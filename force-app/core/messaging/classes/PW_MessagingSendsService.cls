@@ -57,8 +57,8 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
                 result.errorKey = refused.getLabelKey();
             }
         }
-        ledger.applyDailyLimit(remainingDailyEmails());
-        queueForDelivery(ledger.save());
+        ledger.applyDailyLimit(remainingDailyEmails(), canQueue());
+        queueForDelivery(ledger.save(), ledger.hiddenBodies);
         return results;
     }
 
@@ -94,12 +94,17 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
         return single == null ? null : single.getLimit() - single.getValue();
     }
 
-    private static void queueForDelivery(Set<Id> messageIds) {
+    private static void queueForDelivery(Set<Id> messageIds, Map<Id, String> hiddenBodies) {
         // When no Queueable slot is left in this transaction, the Messages stay Queued and the
-        // next release sends them.
-        if (!messageIds.isEmpty() && Limits.getQueueableJobs() < Limits.getLimitQueueableJobs()) {
-            System.enqueueJob(new PW_HeldSendJob.Run(messageIds));
+        // next release sends them (those with a hidden link were already failed). Bodies with
+        // their hidden links travel only in the queued job, never in a record.
+        if (!messageIds.isEmpty() && canQueue()) {
+            System.enqueueJob(new PW_HeldSendJob.Run(messageIds).withHiddenBodies(hiddenBodies));
         }
+    }
+
+    private static Boolean canQueue() {
+        return Limits.getQueueableJobs() < Limits.getLimitQueueableJobs();
     }
 
     private static Datetime now() {
@@ -112,21 +117,24 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
      */
     private inherited sharing class Ledger {
         private final List<Prepared> prepared = new List<Prepared>();
+        final Map<Id, String> hiddenBodies = new Map<Id, String>();
 
         void add(Prepared item) {
             prepared.add(item);
         }
 
-        void applyDailyLimit(Integer allowance) {
-            Integer remaining = allowance;
+        // Past the allowance, email waits for a release. Email with a hidden link cannot wait,
+        // since the link is not stored, so it fails instead; so does any when no job can be queued.
+        void applyDailyLimit(Integer allowance, Boolean canQueue) {
+            Integer remaining = allowance ?? prepared.size();
             for (Prepared item : prepared) {
-                if (item.sendNow && remaining != null) {
-                    item.overLimit = remaining <= 0;
-                    item.sendNow = !item.overLimit;
-                    remaining--;
-                }
-                if (item.overLimit) {
-                    item.message.PW_Error_Detail__c = DAILY_LIMIT_DETAIL;
+                Boolean overLimit = item.sendNow && remaining-- <= 0;
+                item.sendNow = item.sendNow && !overLimit;
+                if (item.hiddenBody != null && !(item.sendNow && canQueue)) {
+                    item.refuse(PW_Exception.LABEL_UNEXPECTED, PW_HeldSendJob.UNSENT_HIDDEN_LINK);
+                    item.message.PW_Status__c = PW_HeldSendJob.STATUS_FAILED;
+                } else if (overLimit) {
+                    item.refuse(LABEL_DAILY_LIMIT, DAILY_LIMIT_DETAIL);
                 }
             }
         }
@@ -143,8 +151,10 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
             for (Integer i = 0; i < saved.size(); i++) {
                 if (prepared[i].record(saved[i])) {
                     sendNow.add(saved[i].getId());
+                    hiddenBodies.put(saved[i].getId(), prepared[i].hiddenBody);
                 }
             }
+            hiddenBodies.remove(null);
             return sendNow;
         }
     }
@@ -155,25 +165,28 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
     private inherited sharing class Prepared {
         final PW_RecordResultDto result;
         final PW_Message__c message;
+        final String hiddenBody;
         Boolean sendNow = false;
-        Boolean overLimit = false;
+        String refusal;
 
         Prepared(PW_RecordResultDto result, PW_MessagingSendsComposer.Composed composed) {
             this.result = result;
             this.message = composed.message;
             this.sendNow = composed.sendNow;
+            this.hiddenBody = composed.hiddenBody;
+        }
+
+        void refuse(String labelKey, String detail) {
+            refusal = labelKey;
+            sendNow = false;
+            message.PW_Error_Detail__c = detail;
         }
 
         Boolean record(Database.SaveResult saved) {
             Boolean ok = saved.isSuccess();
             result.recordId = saved.getId();
-            result.success = ok && !overLimit;
-            if (overLimit) {
-                result.errorKey = LABEL_DAILY_LIMIT;
-            }
-            if (!ok) {
-                result.errorKey = PW_Exception.LABEL_UNEXPECTED;
-            }
+            result.success = ok && refusal == null;
+            result.errorKey = ok ? refusal : PW_Exception.LABEL_UNEXPECTED;
             return result.success && sendNow;
         }
     }

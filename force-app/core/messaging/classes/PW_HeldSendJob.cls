@@ -21,7 +21,13 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
     public static final String STATUS_FAILED = 'Failed';
 
     private static final String SOURCE = 'PW_HeldSendJob';
+
+    // The emails of the last hand-over, so tests can read what went out.
+    @TestVisible
+    private static List<Messaging.SingleEmailMessage> handedOver;
     private static final Integer DETAIL_MAX_LENGTH = 255;
+    /** Error Detail of a Message whose hidden link could not go out at once. */
+    public static final String UNSENT_HIDDEN_LINK = 'Not sent: its link is not kept, so it cannot wait. Ask again.';
 
     /**
      * Runs at the top of every hour.
@@ -58,6 +64,7 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
         for (PW_Message__c message : messages) {
             emails.add(toEmail(message, senderId, settings?.PW_Org_Display_Name__c));
         }
+        handedOver = emails;
         List<Messaging.SendEmailResult> outcomes;
         try {
             outcomes = Messaging.sendEmail(emails, false);
@@ -151,6 +158,7 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
      */
     public inherited sharing class Run implements Queueable {
         private final Set<Id> messageIds;
+        private Map<Id, String> hiddenBodies = new Map<Id, String>();
 
         /**
          * Builds the work.
@@ -158,6 +166,17 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
          */
         public Run(Set<Id> messageIds) {
             this.messageIds = messageIds;
+        }
+
+        /**
+         * Gives the bodies with their hidden links (sign-in and verify links), by Message Id. They
+         * live only in this job, never in a record; the stored body shows them hidden.
+         * @param bodies the bodies with their hidden links
+         * @return this job
+         */
+        public Run withHiddenBodies(Map<Id, String> bodies) {
+            hiddenBodies = bodies ?? new Map<Id, String>();
+            return this;
         }
 
         /**
@@ -169,8 +188,35 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
             if (messageIds == null) {
                 PW_MessagingServices.sends().releaseHeldSends(Datetime.now());
             } else {
-                deliver(PW_MessagingSendsSystem.queuedMessages(messageIds));
+                List<PW_Message__c> messages = PW_MessagingSendsSystem.queuedMessages(messageIds);
+                for (PW_Message__c message : messages) {
+                    message.PW_Body__c = hiddenBodies.get(message.Id) ?? message.PW_Body__c;
+                }
+                deliver(messages);
+                failUnsentHiddenLinks(messages);
             }
+        }
+
+        // A Message whose hidden link could not go out now fails: a later release has only the
+        // hidden body.
+        private void failUnsentHiddenLinks(List<PW_Message__c> messages) {
+            List<PW_Message__c> unsent = new List<PW_Message__c>();
+            for (PW_Message__c message : messages) {
+                if (
+                    hiddenBodies.containsKey(message.Id) &&
+                    message.PW_Status__c != STATUS_SENT &&
+                    message.PW_Status__c != STATUS_FAILED
+                ) {
+                    unsent.add(
+                        new PW_Message__c(
+                            Id = message.Id,
+                            PW_Status__c = STATUS_FAILED,
+                            PW_Error_Detail__c = UNSENT_HIDDEN_LINK
+                        )
+                    );
+                }
+            }
+            PW_MessagingSendsSystem.saveDelivery(unsent);
         }
     }
 }
