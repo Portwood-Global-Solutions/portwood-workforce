@@ -156,6 +156,9 @@ always says it in words too.
 
 ## 6. Forms and wizard step layout
 
+A single-screen form of fewer than 5 fields is a form, not a wizard: it keeps one blue button,
+plain words, and errors on the field, but has no steps, Stop, or review.
+
 A wizard step, top to bottom, inside one card 640px wide:
 
 1. **Step bar**: "Step 2 of 8" then the step names. With more than 6 steps, or under 1024px,
