@@ -2,7 +2,7 @@
 
 import type { InputOf, OutputOf, PwTransport } from './operations.ts';
 
-/** Assignment: Puts people on shifts and takes them off (volunteers today; the model has no volunteer-only assumptions, so other workers can be added later): staff assignment, self sign-up in the portal, group sign-up, cancellations, rosters, and each person's schedule. Every sign-up goes through Eligibility first. */
+/** Assignment: Puts people on shifts and takes them off (volunteers today; the model has no volunteer-only assumptions, so other workers can be added later): staff assignment, self sign-up in the portal, group sign-up, cancellations, rosters, and each person's schedule. Every sign-up goes through Eligibility first. A23: an Open-Ended (drop-in) shift is never full: claims and assignments on it are confirmed, never waitlisted, whatever People Needed says. */
 export class AssignmentClient {
   private readonly transport: PwTransport;
 
@@ -92,7 +92,7 @@ export class EligibilityClient {
     this.transport = transport;
   }
 
-  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
+  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance. */
   checkMyEligibility(input: InputOf<'Eligibility.checkMyEligibility'>): Promise<OutputOf<'Eligibility.checkMyEligibility'>> {
     return this.transport.invoke('Eligibility.checkMyEligibility', input);
   }
@@ -199,7 +199,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.addLedWalkIn', input);
   }
 
-  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). */
   closeOutLedShift(input: InputOf<'Hours.closeOutLedShift'>): Promise<OutputOf<'Hours.closeOutLedShift'>> {
     return this.transport.invoke('Hours.closeOutLedShift', input);
   }
@@ -254,7 +254,7 @@ export class ImpactClient {
   }
 }
 
-/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. */
+/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. A23: Incidents get no sharing and no new Modify All, so everyone sees only the ones they reported; updateIncident reaches the rest through a system path. */
 export class IncidentsClient {
   private readonly transport: PwTransport;
 
@@ -262,7 +262,7 @@ export class IncidentsClient {
     this.transport = transport;
   }
 
-  /** A shift lead files an incident for a shift they lead. */
+  /** A shift lead files an incident for a shift they lead. A23: Location is the shift's Location. Its budget counts notifySafetyContacts. */
   reportLedIncident(input: InputOf<'Incidents.reportLedIncident'>): Promise<OutputOf<'Incidents.reportLedIncident'>> {
     return this.transport.invoke('Incidents.reportLedIncident', input);
   }
@@ -569,7 +569,7 @@ export class RecognitionClient {
   }
 }
 
-/** Screening: Screening plans and the onboarding pipeline: ordered steps per program or role, a board of volunteers by step, references answered on a public single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up. A plan covers one program or one role, never both. Enrolling someone never starts a background check: a Background Check step waits for a Safety Officer, who starts the check from the Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears. Only a Safety Officer or an admin can decide a Background Check step. Clearance counts a step as done when its Screening Progress is Passed or Waived; it never reads background check records. Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a role. */
+/** Screening: Screening plans and the onboarding pipeline: ordered steps per program or role, a board of volunteers by step, references answered on a public single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up. A plan covers one program or one role, never both. Enrolling someone never starts a background check: a Background Check step waits for a Safety Officer, who starts the check from the Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears. Only someone who may edit Background Checks (a describe check on PW_Background_Check__c: Safety Officers and admins) can decide a Background Check step. Clearance counts a step as done when its Screening Progress is Passed or Waived, or, for a Training step, when the person has a current Passed enrollment in the step's course (A23); it never reads background check records. Staff change Screening Progress others made through the A23 shares (CHP-010). Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a role. */
 export class ScreeningClient {
   private readonly transport: PwTransport;
 
@@ -577,17 +577,17 @@ export class ScreeningClient {
     this.transport = transport;
   }
 
-  /** Open the public reference form behind a single-use link. */
+  /** Open the public reference form behind a single-use link. A23: the questions come from the newest active intake form whose Purpose is Reference Check. The rate limit is one bucket per network, referenceForm: plus the network, at Public Forms per Hour. */
   getReferenceForm(input: InputOf<'Screening.getReferenceForm'>): Promise<OutputOf<'Screening.getReferenceForm'>> {
     return this.transport.invoke('Screening.getReferenceForm', input);
   }
 
-  /** Store a referee's answers and use up the link. */
+  /** Store a referee's answers and use up the link. A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With Reservations, and No. It shares the referenceForm: bucket with getReferenceForm. */
   submitReference(input: InputOf<'Screening.submitReference'>): Promise<OutputOf<'Screening.submitReference'>> {
     return this.transport.invoke('Screening.submitReference', input);
   }
 
-  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step. */
   listMyScreeningSteps(): Promise<OutputOf<'Screening.listMyScreeningSteps'>> {
     return this.transport.invoke('Screening.listMyScreeningSteps', {});
   }

@@ -39,7 +39,8 @@ read Messages can sign in as the person or approve their email change (RT-18). A
 secret value is never held for quiet hours or the daily limit: it is sent at once, or its row fails.
 
 The secret names are `loginLink`, `loginDigits`, `joinLink`, `approveLink`, `verifyLink`, `myDataLink`,
-`manageLink`, `actionKey`, `confirmLink`, and `cancelLink` (`SECRET_MERGE_NAMES` in `tools/generators/contracts/lib/score.ts`;
+`manageLink`, `actionKey`, `confirmLink`, `cancelLink`, `formLink` (the single-use reference form), and
+`inviteLink` (a one-click shift invite) (`SECRET_MERGE_NAMES` in `tools/generators/contracts/lib/score.ts`;
 Messaging keeps the same list until a generated catalog replaces it). Each is marked secret wherever it
 appears, and only these may be. A value named like a key or code (ending in `Digits`, `Key`, `Token`,
 `Code`, or `Secret`), and every link (ending in `Link`) in a template PortalIdentity sends or one that

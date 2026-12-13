@@ -10,6 +10,7 @@ objects:
     description: The ordered steps a program or role needs before someone is cleared, like a hiring pipeline.
     name: { type: Text, label: Plan Name }
     sharing: Read
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CRED
       chapterCoordinator: CRE
@@ -116,6 +117,7 @@ objects:
     description: One person's progress on one screening step.
     name: { type: AutoNumber, label: Progress Number, format: 'SCR-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREV
       chapterCoordinator: CRE
@@ -199,6 +201,7 @@ objects:
     description: A reference check. The referee answers on a single-use portal form link.
     name: { type: AutoNumber, label: Reference Number, format: 'REF-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREV
       chapterCoordinator: CRE

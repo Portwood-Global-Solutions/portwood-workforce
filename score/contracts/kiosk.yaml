@@ -178,7 +178,8 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 300 }
   retireDevice:
     part: Devices
-    summary: Turn a kiosk off and revoke its sessions.
+    summary: >-
+      Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem.
     callers: [staff]
     exposure: [aura]
     inputs:

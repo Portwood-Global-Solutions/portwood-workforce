@@ -265,7 +265,8 @@ operations:
     budget: { soql: 5, dml: 4, cpuMs: 3000 }
   closeOutLedShift:
     part: Roster
-    summary: A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came.
+    summary: >-
+      A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem).
     callers: [leadToken]
     exposure: [rest]
     inputs:
