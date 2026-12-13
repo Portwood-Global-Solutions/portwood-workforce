@@ -2,7 +2,7 @@
 
 You are one agent in the Movement 0 build of Portwood Volunteers. Read `CLAUDE.md` at the repo root before anything else; it holds the standing rules and standards and it wins over this brief.
 
-Repo: `/Users/davemoudy/Portwood Demos/portwood-volunteers` (local git, `main` branch; there is no remote yet, so never push).
+Repo: this repository's root; `main` is protected by the pull request workflow. Build agents commit to their own branch and never push; the conductor pushes branches and opens the pull requests, and CI decides what merges.
 
 ## How to work
 
@@ -10,8 +10,8 @@ Repo: `/Users/davemoudy/Portwood Demos/portwood-volunteers` (local git, `main` b
 2. Change only the files your track owns (listed in your task). If you need something another track owns, code against the names fixed below and note the need in your hand-off.
 3. Salesforce: the Dev Hub alias is `Portwood Global - Production`. Create your own scratch org from `config/project-scratch-def.json` with alias `pwv-<track>`, `--duration-days 7`, and deploy and test there. Never change the Dev Hub itself (no users, permission sets, packages, or settings), never touch any other org, never create packages or package versions.
 4. Run `sf code-analyzer run` on what you wrote until it reports zero violations at every severity, with no rule disabled and no suppression.
-5. Commit to your branch with `git commit -s` (identity comes from git config). Do not merge to main; the conductor merges.
-6. Never commit secrets, auth URLs, org usernames, or anything from `portwood-volunteers-plan/`.
+5. Commit to your branch with `git commit -s` (identity comes from git config). Do not push and do not merge to main; the conductor pushes your branch and merges it through a pull request.
+6. Never commit secrets, auth URLs, org usernames, local machine paths (such as a home folder), or anything from the private planning folder.
 7. Finish with a hand-off: what you built, how you verified it (commands and results), what is not done, and anything other tracks must know.
 
 ## Names fixed now so tracks can work in parallel
