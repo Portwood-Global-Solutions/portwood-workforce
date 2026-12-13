@@ -72,8 +72,16 @@ private class PW_MatchingSkillsServiceTest {
         return value;
     }
 
-    private static String labelKeyOf(Exception error) {
-        return error instanceof PW_Exception ? ((PW_Exception) error).getLabelKey() : error.getTypeName();
+    private static Contact personWhoTravels(Integer km, Id ownerId) {
+        return PW_TestDataFactory.createContacts(
+            new List<Map<SObjectField, Object>>{
+                new Map<SObjectField, Object>{ Contact.PW_Max_Distance_Km__c => km, Contact.OwnerId => ownerId }
+            }
+        )[0];
+    }
+
+    private static Decimal distanceOf(Id contactId) {
+        return [SELECT PW_Max_Distance_Km__c FROM Contact WHERE Id = :contactId WITH SYSTEM_MODE].PW_Max_Distance_Km__c;
     }
 
     private static Integer recordsOf(Id contactId) {
@@ -122,7 +130,10 @@ private class PW_MatchingSkillsServiceTest {
 
     @IsTest
     static void givesTheSignedInVolunteerOnlyTheirOwn() {
-        List<Contact> people = PW_TestDataFactory.createContacts(2);
+        List<Contact> people = new List<Contact>{
+            personWhoTravels(25, UserInfo.getUserId()),
+            personWhoTravels(40, UserInfo.getUserId())
+        };
         PW_Skill__c forklift = skill('Forklift', 'Skill');
         giveSkill(people[0].Id, forklift.Id, 'Expert');
         giveSlot(people[0].Id, 'Saturday', 8);
@@ -146,12 +157,13 @@ private class PW_MatchingSkillsServiceTest {
         Assert.areEqual('Saturday', mine.availability[0].dayOfWeek, 'Her Saturday');
         Assert.areEqual('08:00', mine.availability[0].startTime, 'From 08:00');
         Assert.areEqual('11:00', mine.availability[0].endTime, 'To 11:00');
-        Assert.isNull(mine.maxDistanceKm, 'No distance is kept yet');
+        Assert.areEqual(25, mine.maxDistanceKm, 'Ava will travel 25 km');
     }
 
     @IsTest
     static void replacesSkillsAndAvailability() {
         Contact ava = PW_TestDataFactory.createContacts(1)[0];
+        Contact ben = personWhoTravels(40, UserInfo.getUserId());
         PW_Skill__c forklift = skill('Forklift', 'Skill');
         PW_Skill__c spanish = skill('Spanish', 'Language');
         giveSkill(ava.Id, forklift.Id, 'Beginner');
@@ -176,6 +188,9 @@ private class PW_MatchingSkillsServiceTest {
         Assert.isTrue(queries <= 3, 'Within 3 queries, used ' + queries);
         Assert.isTrue(statements <= 5, 'Within 5 DML statements, used ' + statements);
         Assert.areEqual(spanish.Id, saved.skills[0].skillId, 'The answer shows the saved skill');
+        Assert.areEqual(25, saved.maxDistanceKm, 'The answer shows the saved travel distance');
+        Assert.areEqual(25, distanceOf(ava.Id), 'Ava will travel 25 km');
+        Assert.areEqual(40, distanceOf(ben.Id), 'Only the signed-in person\'s distance changes');
         Assert.areEqual('12:00', saved.availability[0].endTime, 'The answer shows the saved slot');
         List<PW_Volunteer_Skill__c> skills = [
             SELECT PW_Skill__c, PW_Level__c
@@ -200,7 +215,7 @@ private class PW_MatchingSkillsServiceTest {
 
     @IsTest
     static void keepsTheRecordOfASkillThatStays() {
-        Contact ava = PW_TestDataFactory.createContacts(1)[0];
+        Contact ava = personWhoTravels(10, UserInfo.getUserId());
         PW_Skill__c forklift = skill('Forklift', 'Skill');
         PW_Skill__c spanish = skill('Spanish', 'Language');
         giveSkill(ava.Id, forklift.Id, 'Beginner');
@@ -223,6 +238,7 @@ private class PW_MatchingSkillsServiceTest {
         Assert.areEqual(forkliftRecord, kept.Id, 'The same record is kept');
         Assert.areEqual('Advanced', kept.PW_Level__c, 'With the new level');
         Assert.isTrue(kept.PW_Verified__c, 'Staff verification is kept');
+        Assert.isNull(distanceOf(ava.Id), 'A blank distance saves as any distance');
         Assert.areEqual(
             1,
             [SELECT COUNT() FROM PW_Volunteer_Skill__c WHERE PW_Skill__c = :spanish.Id WITH SYSTEM_MODE],
@@ -244,7 +260,7 @@ private class PW_MatchingSkillsServiceTest {
                     );
                 Assert.fail('An end before the start must be refused');
             } catch (PW_Exception error) {
-                Assert.areEqual('PW_Error_Mat_Bad_Time', labelKeyOf(error), 'Refused with the bad time message');
+                Assert.areEqual('PW_Error_Mat_Bad_Time', error.getLabelKey(), 'Refused with the bad time message');
             }
         }
         Assert.areEqual(1, recordsOf(ava.Id), 'Nothing changed');
@@ -252,17 +268,25 @@ private class PW_MatchingSkillsServiceTest {
 
     @IsTest
     static void refusesBadAnswers() {
-        Contact ava = PW_TestDataFactory.createContacts(1)[0];
+        Contact ava = personWhoTravels(10, UserInfo.getUserId());
         PW_Skill__c forklift = skill('Forklift', 'Skill');
         PW_Skill__c retired = (PW_Skill__c) PW_TestDataFactoryPeople.skill().put('PW_Active__c', false).insertOne();
         giveSkill(ava.Id, forklift.Id, 'Expert');
         PW_AvailabilitySlotDto backwards = slotInput('Saturday', '08:00', '12:00');
         backwards.effectiveFrom = Date.today();
         backwards.effectiveTo = Date.today().addDays(-1);
+        String slotJson = '{"dayOfWeek":"Monday","startTime":"08:00","endTime":"09:00"}';
         PW_SkillsAndAvailabilityDto tooMany = answers(null, null);
-        for (Integer i = 0; i <= PW_MatchingSkillsService.MAX_ITEMS; i++) {
-            tooMany.availability.add(slotInput('Monday', '08:00', '09:00'));
-        }
+        tooMany.availability = (List<PW_AvailabilitySlotDto>) JSON.deserialize(
+            '[' + (slotJson + ',').repeat(PW_MatchingSkillsService.MAX_ITEMS) + slotJson + ']',
+            List<PW_AvailabilitySlotDto>.class
+        );
+        PW_SkillsAndAvailabilityDto noDistance = answers(null, null);
+        noDistance.maxDistanceKm = 0;
+        PW_SkillsAndAvailabilityDto belowZero = answers(null, null);
+        belowZero.maxDistanceKm = -5;
+        PW_SkillsAndAvailabilityDto tooFar = answers(null, null);
+        tooFar.maxDistanceKm = PW_MatchingSkillsService.MAX_DISTANCE_KM + 1;
         List<PW_SkillsAndAvailabilityDto> cases = new List<PW_SkillsAndAvailabilityDto>{
             null,
             answers(null, slotInput('Saturday', '25:00', '26:00')),
@@ -271,7 +295,10 @@ private class PW_MatchingSkillsServiceTest {
             answers(skillInput(forklift.Id, 'Wizard'), null),
             answers(skillInput(retired.Id, 'Expert'), null),
             answers(null, backwards),
-            tooMany
+            tooMany,
+            noDistance,
+            belowZero,
+            tooFar
         };
 
         System.runAs(userWith(new List<String>())) {
@@ -280,11 +307,12 @@ private class PW_MatchingSkillsServiceTest {
                     new PW_MatchingSkillsService().saveMySkillsAndAvailability(signedIn(ava.Id), value);
                     Assert.fail('A bad answer must be refused: ' + JSON.serialize(value).left(200));
                 } catch (PW_Exception error) {
-                    Assert.areEqual('PW_Error_Validation', labelKeyOf(error), 'Refused as a validation error');
+                    Assert.areEqual('PW_Error_Validation', error.getLabelKey(), 'Refused as a validation error');
                 }
             }
         }
         Assert.areEqual(1, recordsOf(ava.Id), 'Nothing changed');
+        Assert.areEqual(10, distanceOf(ava.Id), 'The distance did not change');
     }
 
     @IsTest
@@ -372,7 +400,7 @@ private class PW_MatchingSkillsServiceTest {
                     new PW_MatchingSkillsService().getSkillsAndAvailability(contactId);
                     Assert.fail('A missing person must be refused: ' + contactId);
                 } catch (PW_Exception error) {
-                    Assert.areEqual('PW_Error_Not_Found', labelKeyOf(error), 'Refused as not found');
+                    Assert.areEqual('PW_Error_Not_Found', error.getLabelKey(), 'Refused as not found');
                 }
             }
         }
@@ -396,5 +424,27 @@ private class PW_MatchingSkillsServiceTest {
             }
         }
         Assert.isNull(result, 'No skills come back');
+    }
+
+    @IsTest
+    static void givesStaffEachPersonsTravelDistance() {
+        User staff = userWith(new List<String>{ 'PW_Coordinator' });
+        List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+        for (Integer km = 1; km <= 200; km++) {
+            rows.add(new Map<SObjectField, Object>{ Contact.PW_Max_Distance_Km__c => km, Contact.OwnerId => staff.Id });
+        }
+        List<Contact> people = PW_TestDataFactory.createContacts(rows);
+
+        System.runAs(staff) {
+            PW_MatchingSkillsService service = new PW_MatchingSkillsService();
+            Test.startTest();
+            for (Integer i = 0; i < people.size(); i += 7) {
+                Integer before = Limits.getQueries();
+                PW_SkillsAndAvailabilityDto result = service.getSkillsAndAvailability(people[i].Id);
+                Assert.areEqual(i + 1, result.maxDistanceKm, 'Each person\'s own distance');
+                Assert.isTrue(Limits.getQueries() - before <= 3, 'Each read within 3 queries');
+            }
+            Test.stopTest();
+        }
     }
 }

@@ -21,6 +21,12 @@ public inherited sharing class PW_MatchingSkillsSelector {
         'PW_Effective_To__c FROM PW_Availability__c WHERE PW_Contact__c = :contactId ' +
         'ORDER BY PW_Day_Of_Week__c ASC, PW_Start_Time__c ASC, Id ASC LIMIT :maxRows';
 
+    /** One person, with how far they will travel. */
+    public static final String PERSON_QUERY = 'SELECT Id, PW_Max_Distance_Km__c FROM Contact WHERE Id = :contactId LIMIT 1';
+
+    /** One person, for a user who may not read how far they will travel. */
+    public static final String PERSON_ONLY_QUERY = 'SELECT Id FROM Contact WHERE Id = :contactId LIMIT 1';
+
     /**
      * Whether the running user can see a person.
      * @param contactId the person
@@ -28,10 +34,35 @@ public inherited sharing class PW_MatchingSkillsSelector {
      * @throws PW_Exception.NotAuthorizedException when the user cannot read Contacts at all
      */
     public Boolean canSeePerson(Id contactId) {
+        return selectPerson(contactId) != null;
+    }
+
+    /**
+     * One person, as the running user sees them. How far they will travel is read only when the
+     * user may read it.
+     * @param contactId the person
+     * @return the Contact, or null when it is gone or the user cannot see it
+     * @throws PW_Exception.NotAuthorizedException when the user cannot read Contacts at all
+     */
+    public Contact selectPerson(Id contactId) {
         if (!Schema.SObjectType.Contact.isAccessible()) {
             throw PW_Exception.notAuthorized('The user cannot read people');
         }
-        return [SELECT COUNT() FROM Contact WHERE Id = :contactId WITH USER_MODE LIMIT 1] > 0;
+        String soql = Schema.SObjectType.Contact.fields.PW_Max_Distance_Km__c.isAccessible()
+            ? PERSON_QUERY
+            : PERSON_ONLY_QUERY;
+        List<Contact> people = Database.queryWithBinds(soql, personBinds(contactId), AccessLevel.USER_MODE);
+        return people.isEmpty() ? null : people[0];
+    }
+
+    /**
+     * How far a person will travel, when it was read.
+     * @param person a Contact from selectPerson or PW_MatchingSkillsSystem
+     * @return the distance in kilometers, or null for any distance
+     */
+    public static Integer distanceOf(Contact person) {
+        Decimal km = (Decimal) person?.getPopulatedFieldsAsMap().get('PW_Max_Distance_Km__c');
+        return km?.intValue();
     }
 
     /**

@@ -9,14 +9,15 @@
  * replaced as a whole. Every answer is checked before anything is saved, and the save is all or
  * nothing.
  *
- * The contract's maxDistanceKm has no Contact field in the score yet, so it is answered blank and
- * not saved.
+ * How far a volunteer will travel (maxDistanceKm) is kept on the Contact; blank means any distance.
  */
 public with sharing class PW_MatchingSkillsService implements PW_IMatchingSkillsService {
     /** Most skills or availability slots one person can save. */
     public static final Integer MAX_ITEMS = 200;
     public static final String LABEL_BAD_TIME = 'PW_Error_Mat_Bad_Time';
     public static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
+    /** Farthest travel distance, in kilometers, a volunteer can save. */
+    public static final Integer MAX_DISTANCE_KM = 99999;
 
     private static final Set<String> LEVELS = new Set<String>{ 'Beginner', 'Intermediate', 'Advanced', 'Expert' };
     private static final Set<String> DAYS = new Set<String>{
@@ -55,7 +56,9 @@ public with sharing class PW_MatchingSkillsService implements PW_IMatchingSkills
     public PW_SkillsAndAvailabilityDto getMySkillsAndAvailability(PW_Identity identity) {
         Id contactId = selfOf(identity);
         PW_MatchingSkillsSystem store = new PW_MatchingSkillsSystem();
-        return toDto(store.skillsOf(contactId), store.availabilityOf(contactId));
+        PW_SkillsAndAvailabilityDto result = toDto(store.skillsOf(contactId), store.availabilityOf(contactId));
+        result.maxDistanceKm = store.distanceOf(contactId);
+        return result;
     }
 
     /**
@@ -93,11 +96,14 @@ public with sharing class PW_MatchingSkillsService implements PW_IMatchingSkills
         Savepoint beforeSave = Database.setSavepoint();
         try {
             store.saveChanges(removals, skills, slots);
+            store.saveDistance(contactId, checked.maxDistanceKm);
         } catch (DmlException error) {
             Database.rollback(beforeSave);
             throw error;
         }
-        return toDto(skills, slots);
+        PW_SkillsAndAvailabilityDto result = toDto(skills, slots);
+        result.maxDistanceKm = checked.maxDistanceKm;
+        return result;
     }
 
     /**
@@ -107,10 +113,16 @@ public with sharing class PW_MatchingSkillsService implements PW_IMatchingSkills
      */
     public PW_SkillsAndAvailabilityDto getSkillsAndAvailability(Id contactId) {
         PW_MatchingSkillsSelector selector = new PW_MatchingSkillsSelector();
-        if (contactId?.getSObjectType() != Contact.SObjectType || !selector.canSeePerson(contactId)) {
+        Contact person = contactId?.getSObjectType() == Contact.SObjectType ? selector.selectPerson(contactId) : null;
+        if (person == null) {
             throw new PW_Exception('No such person: ' + contactId).withLabelKey(LABEL_NOT_FOUND);
         }
-        return toDto(selector.selectSkills(contactId), selector.selectAvailability(contactId));
+        PW_SkillsAndAvailabilityDto result = toDto(
+            selector.selectSkills(contactId),
+            selector.selectAvailability(contactId)
+        );
+        result.maxDistanceKm = PW_MatchingSkillsSelector.distanceOf(person);
+        return result;
     }
 
     private static Id selfOf(PW_Identity identity) {
@@ -163,6 +175,8 @@ public with sharing class PW_MatchingSkillsService implements PW_IMatchingSkills
         Integer skillCount = value.skills?.size() ?? 0;
         Integer slotCount = value.availability?.size() ?? 0;
         requireThat(skillCount <= MAX_ITEMS && slotCount <= MAX_ITEMS, 'Too many skills or slots');
+        Integer km = value.maxDistanceKm ?? 1;
+        requireThat(km >= 1 && km <= MAX_DISTANCE_KM, 'The travel distance is not 1 to 99999 km');
         return value;
     }
 

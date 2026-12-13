@@ -56,4 +56,17 @@ private class PW_MatchingSkillsSystemTest {
             Assert.areEqual('Expert', store.skillsOf(ava.Id)[0].PW_Level__c, 'The skill is saved');
         }
     }
+
+    @IsTest
+    static void readsAndSavesHowFarOnePersonWillTravel() {
+        Contact ava = PW_TestDataFactory.createContacts(1)[0];
+
+        System.runAs(noAccessUser()) {
+            PW_MatchingSkillsSystem store = new PW_MatchingSkillsSystem();
+            Assert.isNull(store.distanceOf(ava.Id), 'No distance yet');
+            store.saveDistance(ava.Id, 30);
+            Assert.areEqual(30, store.distanceOf(ava.Id), 'The saved distance');
+            Assert.isNull(store.distanceOf(PW_TestDataFactoryPeople.skill().insertOne().Id), 'Not a person');
+        }
+    }
 }

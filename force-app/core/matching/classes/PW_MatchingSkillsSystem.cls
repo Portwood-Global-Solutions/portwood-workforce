@@ -1,6 +1,6 @@
 /**
  * Portal and public reads and writes of skills and availability: the public skill catalog, and the
- * signed-in volunteer's own skills and weekly availability.
+ * signed-in volunteer's own skills, weekly availability, and how far they will travel.
  *
  * Why system mode and without sharing: the portal guest user holds no object permissions and no
  * sharing (by design, see the guest-safe endpoint standards), yet a visitor must see the skill
@@ -85,6 +85,25 @@ public without sharing class PW_MatchingSkillsSystem {
         if (!slots.isEmpty()) {
             Database.insert(slots, AccessLevel.SYSTEM_MODE);
         }
+    }
+
+    /**
+     * How far one person will travel.
+     * @param contactId the signed-in person's Contact
+     * @return the distance in kilometers, or null for any distance
+     */
+    public Integer distanceOf(Id contactId) {
+        List<Contact> people = (List<Contact>) query(PW_MatchingSkillsSelector.PERSON_QUERY, contactId);
+        return people.isEmpty() ? null : PW_MatchingSkillsSelector.distanceOf(people[0]);
+    }
+
+    /**
+     * Saves how far one person will travel.
+     * @param contactId the signed-in person's Contact
+     * @param km the distance in kilometers, or null for any distance
+     */
+    public void saveDistance(Id contactId, Integer km) {
+        Database.update(new Contact(Id = contactId, PW_Max_Distance_Km__c = km), AccessLevel.SYSTEM_MODE);
     }
 
     private static List<SObject> query(String soql, Id contactId) {
