@@ -369,7 +369,8 @@ cards:
     goal: "The recurring schedule wizard: pick a program, then one of its roles (from listPrograms, each
       program's roles), an optional event the shifts staff (from EventRegistration.listEvents; skipped means no
       event), days, times, and how far ahead to make shifts; preview the dates (closed dates skipped) and
-      publish."
+      publish. score/labels/schedule-wizard.yaml needs the key wizard.shfScheduleWizard.draftFailed, the
+      wizard's own message when its draft cannot be saved (found through draftErrorKey, CON-004)."
     score_slices:
       - score/contracts/shift-generation.yaml#previewPattern
       - score/contracts/shift-generation.yaml#publishPattern

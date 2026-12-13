@@ -741,3 +741,27 @@ Feature: Assignment
     When a person opens Sign Up My Group
     Then the page sends them to Sign in
     And no signed-in operation is called
+
+  # ---------------------------------------------------------------------------------------------
+  # ASG-012 Assignment service: keep the staff rating note
+  # ---------------------------------------------------------------------------------------------
+
+  @card:ASG-012 @api @op:Assignment.rateAssignments
+  Scenario: A staff rating keeps its note
+    Given a Completed Assignment for "Ana Ruiz" on a shift that ended yesterday
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator rates Ana 5 with note "Great with new people"
+    Then Ana's Assignment has Staff Rating 5 and Rating Note "Great with new people"
+      """
+      Rating Note = PW_Assignment__c.PW_Rating_Note__c
+      """
+    And a portal user cannot read the Rating Note
+
+  @card:ASG-012 @api @op:Assignment.rateAssignments @negative
+  Scenario: A rating note longer than 1,000 characters is refused for that line only
+    Given Completed Assignments for "Ana Ruiz" and "Ben Cole" on a shift that ended yesterday
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator rates Ana 4 with a note of 1,001 characters and Ben 4 with note "Steady"
+    Then Ana's RecordResult has success false and errorKey "PW_Error_Validation"
+    And Ben's Assignment has Staff Rating 4 and Rating Note "Steady"
+
