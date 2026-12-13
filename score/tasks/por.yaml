@@ -12,10 +12,14 @@ cards:
     user_facing: true
     screens:
       - portal-shell
-    goal: 'Make every portal page pluggable: routes and menu entries come from each page folder
+    goal: "Make every portal page pluggable: routes and menu entries come from each page folder
       (src/screens/<key>/route.tsx); the portal keeps the magic-link session (read from #, then removed from
       the address bar), applies the org branding, and hands pages the generated Portal client on the mock
-      transport or the generated fetch transport.'
+      transport or the generated fetch transport. It plugs into the scaffold from POR-002 through
+      src/routes.tsx, without editing App.tsx or main.tsx. Large org mode sign-in (red team finding RT-06) is
+      IDN-006's: the two RT-06 red team scripts are still tagged @card:POR-001 until the red team retags them
+      to IDN-006, so this card is marked done only after that retag (the security-todo check refuses a done
+      card with open todo scripts)."
     score_slices:
       - score/contracts/setup.yaml#getPortalBranding
       - score/contracts/portal-identity.yaml#whoAmI
@@ -45,11 +49,14 @@ cards:
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
-      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/i18n/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/App.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/main.tsx
       - score/design/tokens.json
       - score/acceptance/por.feature
-    depends_on: []
+    depends_on:
+      - POR-002
     acceptance:
       feature: score/acceptance/por.feature
       scenarios:
@@ -92,6 +99,118 @@ cards:
           link: '{{site}}/#/'
         - do: Click Sign out when you are done on a shared computer.
           screen: The Sign out button in the menu
+          link: '{{site}}/#/'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: POR-002
+    slice: first
+    priority: 1
+    title: Turn on the volunteer portal
+    section: portal
+    effort: high
+    user_facing: true
+    screens: []
+    goal: "Port the portal scaffold from the M0 spike (git show m0/spike:<path>), dropping everything
+      spike-only (PW_GuestSpike* controllers, PW_Spike_* objects and permission sets, opportunity.html,
+      src/api/spikeClient.ts, src/session.ts). Bring over the Network, the CustomSite, the
+      DigitalExperienceBundle and its config, and the PW_Portal UI bundle: PW_Portal.uibundle-meta.xml,
+      index.html, package.json and package-lock.json, tsconfig.json, tsconfig.node.json, ui-bundle.json,
+      vite.config.ts, src/main.tsx, src/App.tsx, src/styles.css, and the public images. Keep decision
+      record 0001's rules: the Network carries no newSenderAddress, and its networkMemberGroups block is
+      written by the model generator, so leave it as generated. The UI kit is the Console's: vite.config.ts
+      and tsconfig.json alias @/ui, @/wizard, and the i18n runtime to
+      force-app/core/main/default/uiBundles/PW_Console/src (decision D1), with no copy in the portal. App.tsx
+      sets up the providers (i18n, the generated client on the mock transport in Vitest and dev, the fetch
+      transport in the org) and a hash router that takes its routes from src/routes.tsx when that file
+      exists (import.meta.glob), and otherwise shows a plain 'portal is on' page, so POR-001 plugs in
+      without editing App.tsx. Add the Vitest harness (src/test/setup.ts, jsdom, axe) and the labels in
+      score/labels/portal-scaffold.yaml. Generated folders (src/api/generated, src/api/mocks,
+      src/i18n/generated, src/styles tokens and theme) stay generator output."
+    score_slices:
+      - score/design/tokens.json
+      - score/model/permission-sets.yaml#PW_Portal_Member
+      - score/labels/portal-scaffold.yaml
+    implements: []
+    consumes: []
+    files:
+      - force-app/portal/main/default/networks/PW_Volunteer_Portal.network-meta.xml
+      - force-app/portal/main/default/sites/PW_Volunteer_Portal.site-meta.xml
+      - force-app/portal/main/default/digitalExperienceConfigs/PW_Volunteer_Portal1.digitalExperienceConfig-meta.xml
+      - force-app/portal/main/default/digitalExperiences/site/PW_Volunteer_Portal1/
+      - force-app/portal/main/default/uiBundles/PW_Portal/PW_Portal.uibundle-meta.xml
+      - force-app/portal/main/default/uiBundles/PW_Portal/index.html
+      - force-app/portal/main/default/uiBundles/PW_Portal/package.json
+      - force-app/portal/main/default/uiBundles/PW_Portal/package-lock.json
+      - force-app/portal/main/default/uiBundles/PW_Portal/tsconfig.json
+      - force-app/portal/main/default/uiBundles/PW_Portal/tsconfig.node.json
+      - force-app/portal/main/default/uiBundles/PW_Portal/ui-bundle.json
+      - force-app/portal/main/default/uiBundles/PW_Portal/vite.config.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/public/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/main.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/App.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/styles.css
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/test/setup.ts
+      - score/labels/portal-scaffold.yaml
+      - docs/how-to/turn-on-the-volunteer-portal.md
+      - docs/how-to/images/turn-on-the-volunteer-portal/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/App.test.tsx
+      - tests/regression/ui/por/POR-002.spec.ts
+      - tests/regression/api/por/POR-002.spec.ts
+      - tests/journeys/docs/turn-on-the-volunteer-portal.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/i18n/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - force-app/portal/main/default/permissionsets/
+      - force-app/portal/main/default/permissionsetgroups/
+      - docs/decisions/0001-portal-framework.md
+      - score/design/tokens.json
+      - score/acceptance/por.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/por.feature
+      scenarios:
+        - The volunteer portal site is on and loads the portal app
+        - The portal site answers an unknown guest operation with a plain 404
+        - The portal scaffold uses the Console's UI kit
+    test_plan:
+      unit:
+        - renders the 'portal is on' page from the generated fixtures on the mock transport
+        - uses the routes from src/routes.tsx when the file exists, and the 'portal is on' page when it does not
+        - '@/ui and @/wizard resolve to the Console kit; the portal has no copy of it'
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - an unknown hash route shows the not-found text from the catalog, not a blank page
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - works for a guest with no session and sends no session field on public operations
+        - the built page loads nothing from any host but the site's own
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/por/POR-002.spec.ts
+        api: tests/regression/api/por/POR-002.spec.ts
+    article:
+      slug: turn-on-the-volunteer-portal
+      title: Turn on the volunteer portal
+      audience: admin
+      module: portal
+      prerequisites: []
+      next: get-around-the-volunteer-portal
+      steps:
+        - do: In Setup, open Digital Experiences > All Sites.
+          screen: All Sites with PW Volunteer Portal listed
+          link: '{{org}}/lightning/setup/SetupNetworks/home'
+        - do: Click Workspaces next to PW Volunteer Portal, then Administration > Settings, and click Activate.
+          screen: The site's Settings page with Activate outlined
+          link: '{{org}}/lightning/setup/SetupNetworks/home'
+        - do: Open the site's address to check that the portal loads.
+          screen: The portal's first page with the org name
           link: '{{site}}/#/'
     budget:
       ci_attempts: 3

@@ -30,4 +30,13 @@ public inherited sharing class PW_PortalIdentityServices {
     public static PW_IPortalIdentityProfileService profile() {
         return (PW_IPortalIdentityProfileService) PW_ServiceRegistry.resolve('PW_PortalIdentityProfileService', PW_PortalIdentityProfileServiceStub.class);
     }
+
+    /**
+     * The Login part: the large org mode password sign-in, through Site.login (decision record
+     * 0001, F1).
+     * @return PW_PortalIdentityLoginService once it is built, else its generated stub
+     */
+    public static PW_IPortalIdentityLoginService login() {
+        return (PW_IPortalIdentityLoginService) PW_ServiceRegistry.resolve('PW_PortalIdentityLoginService', PW_PortalIdentityLoginServiceStub.class);
+    }
 }

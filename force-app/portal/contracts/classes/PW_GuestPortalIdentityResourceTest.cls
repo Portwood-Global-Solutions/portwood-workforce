@@ -17,6 +17,7 @@ private class PW_GuestPortalIdentityResourceTest {
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_PortalIdentitySignInService', new PW_PortalIdentitySignInServiceStub());
         PW_ServiceRegistry.setOverride('PW_PortalIdentityProfileService', new PW_PortalIdentityProfileServiceStub());
+        PW_ServiceRegistry.setOverride('PW_PortalIdentityLoginService', new PW_PortalIdentityLoginServiceStub());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

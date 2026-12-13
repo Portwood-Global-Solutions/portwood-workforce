@@ -16,6 +16,7 @@ private class PW_GuestMessagingResourceTest {
 
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_MessagingSendsService', new PW_MessagingSendsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_MessagingBroadcastsService', new PW_MessagingBroadcastsServiceStub());
         PW_ServiceRegistry.setOverride('PW_MessagingInboxService', new PW_MessagingInboxServiceStub());
         PW_ServiceRegistry.setOverride('PW_MessagingPreferencesService', new PW_MessagingPreferencesServiceStub());
     }

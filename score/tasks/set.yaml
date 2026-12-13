@@ -178,7 +178,8 @@ cards:
     user_facing: false
     goal: 'Build PW_SetupDraftsService, implementing PW_ISetupDraftsService from score/contracts/setup.yaml:
       wizard drafts that stop saves. Queries go in PW_SetupDraftsSelector with bind variables and WITH
-      USER_MODE.'
+      USER_MODE. In score/model/platform.yaml this card changes only PW_Wizard_Draft__c.PW_State_Json__c,
+      from apexOnly to staffOnly (then npm run generate); every other part of that file stays as it is.'
     score_slices:
       - score/contracts/setup.yaml#Drafts
       - score/model/platform.yaml#PW_Wizard_Draft__c
@@ -190,6 +191,7 @@ cards:
     files:
       - force-app/core/setup/classes/PW_SetupDraftsService.cls
       - force-app/core/setup/classes/PW_SetupDraftsSelector.cls
+      - score/model/platform.yaml
     test_files:
       - force-app/core/setup/classes/PW_SetupDraftsServiceTest.cls
       - force-app/core/setup/classes/PW_SetupDraftsSelectorTest.cls

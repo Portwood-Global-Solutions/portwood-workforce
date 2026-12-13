@@ -45,7 +45,7 @@ global with sharing class PW_ConsoleMessagingResource {
          * @return the operation result
          */
         public Object call() {
-            return PW_MessagingServices.sends().previewAudience(query);
+            return PW_MessagingServices.broadcasts().previewAudience(query);
         }
     }
 
@@ -65,7 +65,7 @@ global with sharing class PW_ConsoleMessagingResource {
          * @return the operation result
          */
         public Object call() {
-            return PW_MessagingServices.sends().sendMessage(draft);
+            return PW_MessagingServices.broadcasts().sendMessage(draft);
         }
     }
 
@@ -84,7 +84,7 @@ global with sharing class PW_ConsoleMessagingResource {
          * @return the operation result
          */
         public Object call() {
-            return PW_MessagingServices.sends().stopSend(batchId);
+            return PW_MessagingServices.broadcasts().stopSend(batchId);
         }
     }
 
@@ -99,7 +99,7 @@ global with sharing class PW_ConsoleMessagingResource {
          * @return the operation result
          */
         public Object call() {
-            return PW_MessagingServices.sends().listPendingSends();
+            return PW_MessagingServices.broadcasts().listPendingSends();
         }
     }
 

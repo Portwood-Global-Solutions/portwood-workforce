@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_PortalIdentityServices, ApexClass:PW_PortalIdentitySignInServiceStub, ApexClass:PW_PortalIdentityProfileServiceStub')
+@IsTest(testFor='ApexClass:PW_PortalIdentityServices, ApexClass:PW_PortalIdentitySignInServiceStub, ApexClass:PW_PortalIdentityProfileServiceStub, ApexClass:PW_PortalIdentityLoginServiceStub')
 private class PW_PortalIdentityContractTest {
 
     private static User runner() {
@@ -16,6 +16,7 @@ private class PW_PortalIdentityContractTest {
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_PortalIdentitySignInService', new PW_PortalIdentitySignInServiceStub());
         PW_ServiceRegistry.setOverride('PW_PortalIdentityProfileService', new PW_PortalIdentityProfileServiceStub());
+        PW_ServiceRegistry.setOverride('PW_PortalIdentityLoginService', new PW_PortalIdentityLoginServiceStub());
     }
 
     @IsTest
@@ -23,6 +24,7 @@ private class PW_PortalIdentityContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_PortalIdentityServices.signIn(), PW_IPortalIdentitySignInService.class, 'The registry should hand out the SignIn part');
             Assert.isInstanceOfType(PW_PortalIdentityServices.profile(), PW_IPortalIdentityProfileService.class, 'The registry should hand out the Profile part');
+            Assert.isInstanceOfType(PW_PortalIdentityServices.login(), PW_IPortalIdentityLoginService.class, 'The registry should hand out the Login part');
         }
     }
 
@@ -152,6 +154,19 @@ private class PW_PortalIdentityContractTest {
                 Assert.fail('createPortalUsers should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('PortalIdentity.createPortalUsers', PW_ContractSupport.lastNotImplemented, 'The Profile part should answer createPortalUsers');
+            }
+        }
+    }
+
+    @IsTest
+    static void loginLargeOrgReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_PortalIdentityServices.login().loginLargeOrg(null, null);
+                Assert.fail('loginLargeOrg should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PortalIdentity.loginLargeOrg', PW_ContractSupport.lastNotImplemented, 'The Login part should answer loginLargeOrg');
             }
         }
     }

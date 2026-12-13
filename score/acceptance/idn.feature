@@ -584,3 +584,53 @@ Feature: Portal identity
     When Ana, using only the keyboard at 320 px wide, changes her email to "ben.cole@example.org" and presses Enter on Save
     Then the step shows the message for "PW_Error_Idn_Email_Taken" in plain words next to the email
     And every control is reachable with visible focus and axe finds no WCAG 2.1 AA violations
+
+  # ---------------------------------------------------------------------------------------------
+  # IDN-006 Portal identity service: large org mode login (RT-06, decision record 0001 F1)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IDN-006 @api @op:PortalIdentity.loginLargeOrg @guest @security
+  Scenario: A large org mode volunteer signs in with a username and password
+    Given Portwood Settings Sign-In Mode is "Large"
+    And a volunteer "Ana Ruiz" with an Experience Cloud user, a site member through PW_Portal_Member
+    When Ana's browser posts the plain HTML sign-in form, username and password in the POST body, to the login resource
+    Then the answer is HTTP 303 See Other with Location set to the site's frontdoor address
+    And the answer body holds no address, session, or token
+    And the answer has Cache-Control "no-store"
+
+  @card:IDN-006 @api @op:PortalIdentity.loginLargeOrg @guest @security
+  Scenario: Every failed password sign-in gets the same answer
+    Given Portwood Settings Sign-In Mode is "Large"
+    And a volunteer "Ana Ruiz" with an Experience Cloud user
+    When a visitor posts Ana's username with a wrong password, then an unknown username, then a deactivated user's username
+    Then all three answers are the same HTTP status, body, and headers, with Cache-Control "no-store"
+    And no log line, Error Log, or Rate Limit Bucket holds a username or a password, only the username's digest
+
+  @card:IDN-006 @api @op:PortalIdentity.loginLargeOrg @guest @security
+  Scenario: Too many tries for one username answers 429 before Site.login
+    Given Portwood Settings Sign-In Mode is "Large"
+    And a volunteer "Ana Ruiz" with an Experience Cloud user
+    When a visitor posts Ana's username with a wrong password 6 times in 15 minutes
+    Then the 6th answer is HTTP 429 with labelKey "PW_Error_Rate_Limited", and Site.login was not called for it
+    And after 20 tries in one day, Ana's username answers 429 for the rest of the day, even with the right password
+
+  @card:IDN-006 @api @op:PortalIdentity.loginLargeOrg @guest @security
+  Scenario: Too many tries from one network answers 429, and X-Forwarded-For changes nothing
+    Given Portwood Settings Sign-In Mode is "Large"
+    When one network posts 31 sign-ins in 15 minutes, each for a different username, with a different X-Forwarded-For header each time
+    Then the 31st answer is HTTP 429 with labelKey "PW_Error_Rate_Limited"
+    And the count is kept per network (an IPv6 address counts by its /64), taken from the connection, never from X-Forwarded-For
+
+  @card:IDN-006 @api @op:PortalIdentity.loginLargeOrg @guest @negative
+  Scenario: The password sign-in takes its answers only from the POST body
+    Given Portwood Settings Sign-In Mode is "Large"
+    When a visitor sends the username and password in the query string, or a username over 80 characters, or a password over 128
+    Then the answer is HTTP 400 with labelKey "PW_Error_Validation"
+    And Site.login is not called
+
+  @card:IDN-006 @api @op:PortalIdentity.loginLargeOrg @guest @negative
+  Scenario: Small org mode refuses the password sign-in
+    Given Portwood Settings Sign-In Mode is "Small"
+    When a visitor posts a username and password to the login resource
+    Then the answer is HTTP 400 with labelKey "PW_Error_Feature_Off" and Cache-Control "no-store"
+    And Site.login is not called
