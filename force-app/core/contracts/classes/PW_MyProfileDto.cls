@@ -60,4 +60,17 @@ public inherited sharing class PW_MyProfileDto {
      */
     @AuraEnabled
     public String preferredLanguage;
+
+    /**
+     * Answer only, ignored when sent: myProfile.email.checkCurrent when the save started an email
+     * change. At most 80 characters. Optional.
+     */
+    @AuraEnabled
+    public String messageKey;
+
+    /**
+     * Answer only. At most 80 characters. Format: email. Optional.
+     */
+    @AuraEnabled
+    public String pendingEmail;
 }

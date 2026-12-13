@@ -736,6 +736,7 @@ cards:
       - score/acceptance/prv.feature
     depends_on:
       - PRV-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:

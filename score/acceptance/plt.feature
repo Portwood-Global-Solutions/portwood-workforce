@@ -80,3 +80,21 @@ Feature: Platform: identity and sharing
     When "Nia" lists programs and tries to change "South Pantry" and one of its shifts
     Then "Nia" sees "North Pantry" and not "South Pantry"
     And neither change is saved
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-004 LWC test harness
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-004 @api
+  Scenario: The LWC tests run with axe checks in one command
+    Given the sample component under tools/lwc-harness with a labelled input
+    When npm run test:lwc runs
+    Then its Jest test passes under sfdx-lwc-jest with the sa11y WCAG 2.1 AA rules
+    And when the label is removed the same run fails and names the axe rule and the element
+
+  @card:PLT-004 @api
+  Scenario: The local gate and the GitHub static checks run the LWC tests
+    When npm run ci:local runs with --fast and with --full, and the GitHub static checks run
+    Then each runs npm run test:lwc and fails when it fails
+    And with no LWC under force-app yet, each passes and says no LWC tests were found
+

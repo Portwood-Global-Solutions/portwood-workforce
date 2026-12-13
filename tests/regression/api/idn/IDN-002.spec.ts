@@ -23,13 +23,12 @@ test.describe('IDN-002 Portal identity service: profile', () => {
         async () => {
             // Tags: @card:IDN-002 @api @op:PortalIdentity.saveMyProfile @guest
             // Given Ana is signed in to the portal with Email "ana.ruiz@example.org"
-            // And no other Contact uses "ana.r@example.net"
-            // When Ana saves her profile with email "ana.r@example.net", phone "555-0199", and emergencyContactPhone "555-0142"
-            // Then Ana's Contact has Email "ana.r@example.net", Phone "555-0199", and Emergency Contact Phone "555-0142"
+            // When Ana saves her profile with the same email, phone "555-0199", and emergencyContactPhone "555-0142"
+            // Then Ana's Contact has Phone "555-0199" and Emergency Contact Phone "555-0142"
             //   """
-            //   Contact: Email, Phone, PW_Emergency_Contact_Phone__c
+            //   Contact: Phone, PW_Emergency_Contact_Phone__c
             //   """
-            // And the answer shows the saved values
+            // And the answer shows the saved values, with no messageKey and no pendingEmail
             // And the call stays within 2 SOQL queries and 1 DML statement
         }
     );

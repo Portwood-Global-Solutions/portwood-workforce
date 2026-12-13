@@ -813,8 +813,18 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Validation",
-      "PW_Error_Idn_Email_Taken"
+      "PW_Error_Idn_Email_Taken",
+      "PW_Error_Rate_Limited"
     ]
+  },
+  "PortalIdentity.confirmEmailChange": {
+    "service": "PortalIdentity",
+    "operation": "confirmEmailChange",
+    "path": "/portwood/v1/portal-identity/confirmEmailChange",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["linkKey"],
+    "errors": ["PW_Error_Idn_Link_Expired", "PW_Error_Rate_Limited"]
   },
   "PortalIdentity.referFriend": {
     "service": "PortalIdentity",

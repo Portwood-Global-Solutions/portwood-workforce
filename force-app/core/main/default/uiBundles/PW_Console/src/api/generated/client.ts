@@ -550,7 +550,7 @@ export class PlacementsClient {
   }
 }
 
-/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
+/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, an email change approved from the current address and verified at the new one, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
 export class PortalIdentityClient {
   private readonly transport: PwTransport;
 
