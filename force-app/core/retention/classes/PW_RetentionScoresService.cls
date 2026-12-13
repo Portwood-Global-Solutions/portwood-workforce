@@ -12,7 +12,9 @@ public with sharing class PW_RetentionScoresService implements PW_IRetentionScor
     private static final String HIGH = 'High';
     private static final String MEDIUM = 'Medium';
     private static final String LOW = 'Low';
-    private static final List<String> RISKS = new List<String>{ LOW, MEDIUM, HIGH };
+    private static final String ACTIVE = 'Active';
+    private static final String INACTIVE = 'Inactive';
+    private static final List<String> RISK_ORDER = new List<String>{ LOW, MEDIUM, HIGH };
     private static final List<String> SOURCES = new List<String>{ 'Portwood', 'NPSP', 'Nonprofit Cloud' };
     private static final Integer DEFAULT_LIMIT = 50;
     private static final Integer MAX_NOTE = 2000;
@@ -29,7 +31,7 @@ public with sharing class PW_RetentionScoresService implements PW_IRetentionScor
      * @return the volunteers, highest risk first
      */
     public List<PW_VolunteerRiskDto> listAtRiskVolunteers(PW_RiskFilterDto filter) {
-        Integer floor = RISKS.indexOf(filter?.minimumRisk ?? MEDIUM);
+        Integer floor = RISK_ORDER.indexOf(filter?.minimumRisk ?? MEDIUM);
         Integer limitCount = filter?.limitCount ?? DEFAULT_LIMIT;
         if (floor < 0 || limitCount < 1 || limitCount > TOO_MANY) {
             throw PW_Exception.validation(
@@ -38,8 +40,8 @@ public with sharing class PW_RetentionScoresService implements PW_IRetentionScor
             );
         }
         Set<String> risks = new Set<String>();
-        for (Integer index = floor; index < RISKS.size(); index++) {
-            risks.add(RISKS[index]);
+        for (Integer index = floor; index < RISK_ORDER.size(); index++) {
+            risks.add(RISK_ORDER[index]);
         }
         filter.limitCount = limitCount;
         List<Contact> people = selector.atRisk(risks, filter);
@@ -318,7 +320,7 @@ public with sharing class PW_RetentionScoresService implements PW_IRetentionScor
          */
         Integer score() {
             Integer counted = completed + noShows + lateCancels;
-            return counted == 0 ? null : Math.round(100.0 * completed / counted).intValue();
+            return counted == 0 ? null : Math.round(100.0 * completed / counted);
         }
     }
 

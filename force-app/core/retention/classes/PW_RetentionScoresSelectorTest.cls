@@ -13,7 +13,10 @@ private class PW_RetentionScoresSelectorTest {
                 .insertOne();
             PW_TestDataFactory.contact().put('PW_Lapse_Risk__c', 'High').insertOne();
             PW_RetentionScoresSelector selector = new PW_RetentionScoresSelector();
-            List<Contact> found = selector.atRisk(new Set<String>{ 'High' }, new Set<Id>(), north.Id, 10);
+            PW_RiskFilterDto filter = new PW_RiskFilterDto();
+            filter.chapterId = north.Id;
+            filter.limitCount = 10;
+            List<Contact> found = selector.atRisk(new Set<String>{ 'High' }, filter);
             Assert.areEqual(1, found.size(), 'Only the chapter');
             Assert.areEqual(inside.Id, found[0].Id, 'The person in it');
             Set<Id> ids = new Set<Id>{ inside.Id };

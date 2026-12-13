@@ -46,7 +46,7 @@ public inherited sharing class PW_DonorFlagJob implements Schedulable, PW_JobCat
          * A pass that starts from where the last one stopped.
          * @param state the last Id of the previous pass, or null
          */
-        Pass(Id state) {
+        public Pass(Id state) {
             this.state = state;
         }
 

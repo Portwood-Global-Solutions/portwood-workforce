@@ -43,7 +43,7 @@ public inherited sharing class PW_LifecycleJob implements Schedulable, PW_JobCat
          * A pass that starts from where the last one stopped.
          * @param state the day to measure from
          */
-        Pass(Date state) {
+        public Pass(Date state) {
             this.state = state;
         }
 
