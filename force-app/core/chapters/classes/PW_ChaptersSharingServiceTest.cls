@@ -1,5 +1,5 @@
 @IsTest(
-    testFor='ApexClass:PW_ChaptersSharingService, ApexClass:PW_ChaptersSharingPlan, ApexClass:PW_ChaptersSharingMembers'
+    testFor='ApexClass:PW_ChaptersSharingService, ApexClass:PW_ChaptersSharingPlan, ApexClass:PW_ChaptersSharingMembers, ApexClass:PW_ChaptersSharingPeople'
 )
 private class PW_ChaptersSharingServiceTest {
     private static final PW_ChaptersSharingService SERVICE = new PW_ChaptersSharingService();
@@ -193,11 +193,11 @@ private class PW_ChaptersSharingServiceTest {
                 .insertMany(1)[0];
 
             Test.startTest();
-            Integer changed = SERVICE.shareChapterRecords(new List<Id>{ tutoring.Id, ana.Id, entry.Id });
+            Integer changed = SERVICE.shareChapterRecords(new List<Id>{ tutoring.Id, entry.Id });
             Assert.isTrue(Limits.getQueries() <= 8, 'shareChapterRecords should stay within 8 SOQL queries');
             Assert.isTrue(Limits.getDmlStatements() <= 2, 'shareChapterRecords should stay within 2 DML statements');
             Test.stopTest();
-            Assert.areEqual(3, changed, 'One old share removed and two new ones written; Ana is left to CHP-008');
+            Assert.areEqual(3, changed, 'One old share removed and two new ones written');
         }
         Id riverGroup = groupOf(riverCity.Id);
         Id northGroup = groupOf(north.Id);
@@ -240,7 +240,12 @@ private class PW_ChaptersSharingServiceTest {
                     .keySet()
             );
             records.addAll(
-                new Map<Id, Contact>(PW_TestDataFactory.contact().put('PW_Chapter__c', riverCity.Id).insertMany(50))
+                new Map<Id, Contact>(
+                        PW_TestDataFactory.contact()
+                            .put('PW_Chapter__c', riverCity.Id)
+                            .put('PW_Volunteer_Status__c', null)
+                            .insertMany(50)
+                    )
                     .keySet()
             );
             Test.startTest();
@@ -249,7 +254,7 @@ private class PW_ChaptersSharingServiceTest {
             Assert.isTrue(Limits.getDmlStatements() <= 2, 'shareChapterRecords should stay within 2 DML statements');
             Assert.isTrue(Limits.getCpuTime() <= 3000, 'shareChapterRecords should stay within 3000 ms of CPU');
             Test.stopTest();
-            Assert.areEqual(150, changed, 'One share per program; volunteers are left to CHP-008');
+            Assert.areEqual(150, changed, 'One share per program; Contacts that are not volunteers get none');
         }
         Assert.areEqual(
             150,
@@ -419,5 +424,112 @@ private class PW_ChaptersSharingServiceTest {
             [SELECT COUNT() FROM GroupMember WHERE Group.DeveloperName LIKE 'PW_Chapter_%'],
             'Each chapter group holds its five staff'
         );
+    }
+
+    private static Contact volunteer(Id accountId, Boolean managesHousehold, Id chapterId) {
+        return PW_TestDataFactory.contact()
+            .put('AccountId', accountId)
+            .put('PW_Manages_Household__c', managesHousehold)
+            .put('PW_Chapter__c', chapterId)
+            .insertMany(1)[0];
+    }
+
+    private static Integer volunteerShares(Set<Id> recordIds, Id groupId, String level) {
+        if (PW_ChaptersSharingSystem.contactDefault() == 'ControlledByParent') {
+            return [
+                SELECT COUNT()
+                FROM AccountShare
+                WHERE
+                    AccountId IN :recordIds
+                    AND UserOrGroupId = :groupId
+                    AND RowCause = 'Manual'
+                    AND AccountAccessLevel = :level
+            ];
+        }
+        return Database.countQueryWithBinds(
+            'SELECT COUNT() FROM ContactShare WHERE ContactId IN :recordIds AND UserOrGroupId = :groupId AND RowCause = \'Manual\'',
+            new Map<String, Object>{ 'recordIds' => recordIds, 'groupId' => groupId },
+            AccessLevel.SYSTEM_MODE
+        );
+    }
+
+    @IsTest
+    static void volunteersAreSharedWithAllStaffAndTheirChapter() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
+        User runner = admin();
+        PW_Chapter__c north;
+        Contact ana;
+        Contact ben;
+        System.runAs(runner) {
+            north = chapter('North Chapter', null);
+            SERVICE.recalculateSharing(new List<Id>{ north.Id });
+        }
+        Boolean byAccount = PW_ChaptersSharingSystem.contactDefault() == 'ControlledByParent';
+        System.runAs(runner) {
+            List<Account> accounts = PW_TestDataFactory.account().insertMany(2);
+            ana = volunteer(accounts[0].Id, true, north.Id);
+            ben = volunteer(accounts[1].Id, false, null);
+            Test.startTest();
+            Integer changed = SERVICE.shareChapterRecords(new List<Id>{ ana.Id, ben.Id });
+            Assert.isTrue(Limits.getQueries() <= 12, 'shareChapterRecords should stay within 12 SOQL queries');
+            Assert.isTrue(Limits.getDmlStatements() <= 2, 'shareChapterRecords should stay within 2 DML statements');
+            Test.stopTest();
+            Assert.areEqual(3, changed, 'Ana gets all staff and North, Ben gets all staff');
+            Assert.areEqual(0, SERVICE.shareChapterRecords(new List<Id>{ ana.Id, ben.Id }), 'Nothing changes again');
+            update new Contact(Id = ana.Id, PW_Chapter__c = null);
+            Assert.areEqual(1, SERVICE.shareChapterRecords(new List<Id>{ ana.Id }), 'North\'s share goes with Ana');
+        }
+        Set<Id> anaRecord = new Set<Id>{ byAccount ? ana.AccountId : ana.Id };
+        Set<Id> benRecord = new Set<Id>{ byAccount ? ben.AccountId : ben.Id };
+        Assert.areEqual(1, volunteerShares(anaRecord, allStaffGroup(), 'Edit'), 'All staff can edit Ana\'s household');
+        Assert.areEqual(0, volunteerShares(anaRecord, groupOf(north.Id), 'Edit'), 'North no longer shares Ana');
+        Assert.areEqual(
+            1,
+            volunteerShares(benRecord, allStaffGroup(), byAccount ? 'Read' : 'Edit'),
+            'A company Account is only read, so its other Contacts stay closed'
+        );
+    }
+
+    @IsTest
+    static void aVolunteerWithNoAccountGetsNoShare() {
+        System.runAs(admin()) {
+            PW_TriggerHandler.bypass('Contact');
+            Contact noa = PW_TestDataFactory.contact().insertMany(1)[0];
+            Contact visitor = PW_TestDataFactory.contact()
+                .put('PW_Volunteer_Status__c', null)
+                .put('AccountId', PW_TestDataFactory.account().insertMany(1)[0].Id)
+                .insertMany(1)[0];
+            Assert.areEqual(
+                0,
+                SERVICE.shareChapterRecords(new List<Id>{ noa.Id, visitor.Id }),
+                'No Account, or not a volunteer: no share, and no error'
+            );
+        }
+    }
+
+    @IsTest
+    static void twoHundredVolunteersWithHouseholdsAreSharedInOneCall() {
+        System.runAs(admin()) {
+            List<Account> households = PW_TestDataFactory.account().insertMany(200);
+            List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+            for (Account household : households) {
+                rows.add(
+                    new Map<SObjectField, Object>{
+                        Contact.AccountId => household.Id,
+                        Contact.PW_Manages_Household__c => true
+                    }
+                );
+            }
+            List<Id> people = new List<Id>(
+                new Map<Id, Contact>(PW_TestDataFactory.contact().insertRows(rows)).keySet()
+            );
+            Test.startTest();
+            Integer changed = SERVICE.shareChapterRecords(people);
+            Assert.isTrue(Limits.getQueries() <= 12, 'shareChapterRecords should stay within 12 SOQL queries');
+            Assert.isTrue(Limits.getDmlStatements() <= 2, 'shareChapterRecords should stay within 2 DML statements');
+            Assert.isTrue(Limits.getCpuTime() <= 3000, 'shareChapterRecords should stay within 3000 ms of CPU');
+            Test.stopTest();
+            Assert.areEqual(200, changed, 'Each volunteer is shared with all staff');
+        }
     }
 }

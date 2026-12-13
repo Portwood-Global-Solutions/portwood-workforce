@@ -80,8 +80,8 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
     /**
      * Shares each record with its chapter's group, or with PW_All_Staff when it has no chapter or
      * Chapters is off, and removes every other Portwood share on it.
-     * @param recordIds up to 200 Programs, Time Entries, Applications, Placements, or Team Day Requests;
-     * Contacts are accepted and left to CHP-008
+     * @param recordIds up to 200 Programs, Contacts, Time Entries, Applications, Placements, or Team Day
+     * Requests; volunteer Contacts are shared through PW_ChaptersSharingPeople
      * @return how many shares were written or removed
      */
     public Integer shareChapterRecords(List<Id> recordIds) {
@@ -93,12 +93,18 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
                 new Set<String>{ PW_ChaptersSharingSystem.ALL_STAFF_GROUP }
             )
             .get(PW_ChaptersSharingSystem.ALL_STAFF_GROUP);
-        PW_ChaptersSharingPlan plan = new PW_ChaptersSharingPlan(
-            chaptersOn() ? selector.groupByChapter() : null,
-            allStaff?.Id
-        );
+        Map<Id, Id> groupByChapter = selector.groupByChapter();
+        Map<Id, Id> targets = chaptersOn() ? groupByChapter : null;
+        PW_ChaptersSharingPlan plan = new PW_ChaptersSharingPlan(targets, allStaff?.Id);
+        Set<Id> people = byType.remove(Contact.SObjectType);
         for (Schema.SObjectType recordType : byType.keySet()) {
             plan.plan(PW_ChaptersSharingSystem.recordsWithShares(recordType, byType.get(recordType)));
+        }
+        if (people != null) {
+            Set<Id> portwoodGroups = new Set<Id>(groupByChapter.values());
+            portwoodGroups.add(allStaff?.Id);
+            portwoodGroups.remove(null);
+            new PW_ChaptersSharingPeople(targets, allStaff?.Id).plan(people, portwoodGroups, plan);
         }
         return PW_ChaptersSharingSystem.replaceShares(plan.stale, plan.added);
     }

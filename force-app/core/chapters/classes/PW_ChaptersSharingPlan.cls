@@ -3,8 +3,8 @@
  * record whose Chapter field names a chapter gets one Edit share with that chapter's group (none until
  * the chapter has a group); a record with no chapter, and every record while Chapters is off, gets one
  * Edit share with PW_All_Staff (reason PW_All_Staff__c). Every other Portwood share on it is removed. Programs, Time Entries, Applications, Placements, and Team Day Requests get Apex shares
- * with reason PW_Chapter_Member__c. Volunteer Contacts are accepted but left to CHP-008, which shares
- * them through their Contact or Account depending on the org's Contact sharing.
+ * with reason PW_Chapter_Member__c (PW_All_Staff__c for all staff). Volunteer Contacts are sorted out
+ * here and planned by PW_ChaptersSharingPeople.
  */
 public inherited sharing class PW_ChaptersSharingPlan {
     private static final String EDIT = 'Edit';
@@ -34,8 +34,8 @@ public inherited sharing class PW_ChaptersSharingPlan {
     }
 
     /**
-     * Sorts record Ids by object, refusing any that cannot belong to a chapter. Contacts are skipped
-     * (CHP-008 shares volunteers).
+     * Sorts record Ids by object, refusing any that cannot belong to a chapter. Contacts are kept
+     * under Contact.SObjectType for PW_ChaptersSharingPeople.
      * @param recordIds the record Ids
      * @return the Ids by object
      */
@@ -43,10 +43,7 @@ public inherited sharing class PW_ChaptersSharingPlan {
         Map<Schema.SObjectType, Set<Id>> sorted = new Map<Schema.SObjectType, Set<Id>>();
         for (Id recordId : recordIds) {
             Schema.SObjectType recordType = recordId?.getSObjectType();
-            if (recordType == Contact.SObjectType) {
-                continue;
-            }
-            if (!SHARE_TYPES.containsKey(recordType)) {
+            if (recordType != Contact.SObjectType && !SHARE_TYPES.containsKey(recordType)) {
                 throw new PW_Exception('Only chapter records can be shared').withLabelKey('PW_Error_Chp_Wrong_Object');
             }
             if (!sorted.containsKey(recordType)) {

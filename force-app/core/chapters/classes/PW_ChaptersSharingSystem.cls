@@ -7,7 +7,8 @@
  * Portwood permission set grants edit on Group, GroupMember, or the share objects. Only
  * PW_ChaptersSharingService and PW_ChapterSharingJob call this class, with Ids they have checked:
  * records whose own Chapter field names the chapter, and groups named after Portwood chapters. It
- * only touches shares with Portwood's row causes (PW_Chapter_Member__c, PW_All_Staff__c), groups named
+ * only touches shares with Portwood's row causes (PW_Chapter_Member__c, PW_All_Staff__c), Manual Contact
+ * and Account shares with Portwood's groups (A15: volunteers are private to their owner), groups named
  * PW_Chapter_<chapter Id>, and the packaged PW_All_Staff group. It reads Chapter Staff and permission
  * set assignments in system mode because group membership must follow them whoever triggered the run.
  */
@@ -79,6 +80,87 @@ public without sharing class PW_ChaptersSharingSystem {
             userIds.add(assignment.AssigneeId);
         }
         return userIds;
+    }
+
+    /**
+     * The org's Contact default: None (Private), Read, Edit, or ControlledByParent.
+     * @return Organization.DefaultContactAccess
+     */
+    public static String contactDefault() {
+        return [SELECT DefaultContactAccess FROM Organization WITH SYSTEM_MODE LIMIT 1].DefaultContactAccess;
+    }
+
+    /**
+     * The given Contacts that are volunteers with an Account.
+     * @param contactIds the Contacts
+     * @return the volunteers with AccountId and PW_Chapter__c
+     */
+    public static List<Contact> volunteers(Set<Id> contactIds) {
+        return [
+            SELECT Id, AccountId, PW_Chapter__c
+            FROM Contact
+            WHERE Id IN :contactIds AND PW_Volunteer_Status__c != NULL AND AccountId != NULL
+            WITH SYSTEM_MODE
+        ];
+    }
+
+    /**
+     * The Accounts of the given volunteers.
+     * @param contactIds the Contacts
+     * @return their Account Ids
+     */
+    public static Set<Id> accountsOf(Set<Id> contactIds) {
+        Set<Id> accountIds = new Set<Id>();
+        for (Contact person : volunteers(contactIds)) {
+            accountIds.add(person.AccountId);
+        }
+        return accountIds;
+    }
+
+    /**
+     * Every volunteer on the given Accounts, with the standard fields so IsPersonAccount is read
+     * where the org has Person Accounts and never named where it does not.
+     * @param accountIds the Accounts
+     * @return the volunteers
+     */
+    public static List<Contact> volunteersOn(Set<Id> accountIds) {
+        return [
+            SELECT FIELDS(STANDARD), PW_Chapter__c, PW_Manages_Household__c
+            FROM Contact
+            WHERE AccountId IN :accountIds AND PW_Volunteer_Status__c != NULL
+            WITH SYSTEM_MODE
+        ];
+    }
+
+    /**
+     * Manual Contact shares with Portwood's groups, read as text because ContactShare's fields are not
+     * typed in an org whose Contact sharing is Controlled by Parent.
+     * @param contactIds the Contacts
+     * @param groupIds Portwood's groups
+     * @return the shares, with ContactId and UserOrGroupId
+     */
+    public static List<SObject> contactShares(Set<Id> contactIds, Set<Id> groupIds) {
+        return Database.queryWithBinds(
+            'SELECT Id, ContactId, UserOrGroupId FROM ContactShare ' +
+            'WHERE ContactId IN :contactIds AND RowCause = \'Manual\' AND UserOrGroupId IN :groupIds',
+            new Map<String, Object>{ 'contactIds' => contactIds, 'groupIds' => groupIds },
+            AccessLevel.SYSTEM_MODE
+        );
+    }
+
+    /**
+     * Manual Account shares with Portwood's groups.
+     * @param accountIds the Accounts
+     * @param groupIds Portwood's groups
+     * @return the shares
+     */
+    public static List<AccountShare> accountShares(Set<Id> accountIds, Set<Id> groupIds) {
+        return [
+            SELECT Id, AccountId, UserOrGroupId, AccountAccessLevel
+            FROM AccountShare
+            WHERE AccountId IN :accountIds AND RowCause = 'Manual' AND UserOrGroupId IN :groupIds
+            WITH SYSTEM_MODE
+        ];
     }
 
     /**
