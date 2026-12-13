@@ -1083,17 +1083,3 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then Ava's email starts with the English greeting with "Ava" and ends with the English footer and its unsubscribe link
     And Eva's email has the Spanish greeting and footer
     And no greeting or footer text is written in Apex; each comes from a custom label
-
-  # ---------------------------------------------------------------------------------------------
-  # MSG-010 Tags for message audiences (later card)
-  # ---------------------------------------------------------------------------------------------
-
-  @card:MSG-010 @api @op:Messaging.sendMessage
-  Scenario: Send news to everyone with a tag
-    Given the tag model from the score's tag amendment
-    And volunteers "Ava Reed" and "Ben Ortiz" tagged "Spanish speakers", both with News Email Opt-In checked, and "Cy Lane" not tagged
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    When "Casey Coordinator" calls Messaging.sendMessage to the Tag audience "Spanish speakers" with a subject, a body, and no kind
-    Then the call succeeds and returns a SendResult with queued 2
-    And the Bulk Send has Kind "News"
-

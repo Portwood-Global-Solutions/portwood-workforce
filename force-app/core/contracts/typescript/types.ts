@@ -1012,7 +1012,7 @@ export interface EligibilityReason {
   requirementId?: RecordId | null;
   /** message key */
   messageKey: string;
-  /** action key */
+  /** The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention for ELG-001 and ELG-003; screens show the elg.* label for it) */
   actionKey?: string | null;
   /** action url */
   actionUrl?: string | null;
@@ -2770,7 +2770,7 @@ export interface RequirementStatus {
   blocking: boolean;
   /** expires on */
   expiresOn?: IsoDate | null;
-  /** action key */
+  /** The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention for ELG-001 and ELG-003; screens show the elg.* label for it) */
   actionKey?: string | null;
 }
 

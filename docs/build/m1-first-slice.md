@@ -123,7 +123,10 @@ builders, 9 with 16, plus one `--full` run per round.
 | A12 | Events gaps found by the builders: staff need each ticket type for walk-ups; a waitlisted booking needs its place in line; `registerPublic` needs `PW_Error_Evt_Sold_Out`; promotion to a paid ticket needs a rule; ticket QR codes need a library with no CDN | **In the contract and model**: `EventView.ticketTypes` (`EventTicketTypeView`) in card **EVT-009** (after EVT-001; listEvents 4 SOQL, saveEventDraft and publishEvent 6); `RegistrationResult.waitlistPosition` and the sold-out answer in **EVT-010** (after EVT-003); the paid seat hold (D12) in **EVT-011** (after EVT-003 and EVT-010): Registration `PW_Hold_Expires__c`, Payment Status `Expired`, setting `PW_Paid_Hold_Hours__c` (48), templates `PW_Event_Seat_Held` and `PW_Event_Hold_Expired`, the hourly `PW_EventHoldJob`, promoteEventWaitlists 9 SOQL and 5 DML; the vendored QR library in **PLT-006** (`src/ui/qr/`, both bundles). EVT-005 and EVT-006 depend on them |
 | A13 | Identity gaps: scratch orgs cannot make portal users; IDN-003 picks people with `getSettings`; budgets of `referFriend` and `saveMyProfile`; changing a portal email needs proof from both addresses; 6-digit codes; `en_US` | **In the contract and model**: **PLT-005** sets `enableOotbProfExtUserOpsEnable` in the scratch definitions, and IDN-003's article has the subscriber step; IDN-003 consumes `getSettings` now and **IDN-010** moves it to `listPeople`; `referFriend` 4 SOQL; `saveMyProfile` never writes the email and has a real budget; the email change (D10) is the public `confirmEmailChange` in a new EmailChange part, built by **IDN-008** with Login Challenge `PW_Purpose__c`, `PW_Stage__c`, and `PW_New_Email__c` and three templates; 8-digit codes (D11) in **IDN-009**; `preferredLanguage` uses the global `Language` enum (`en_US`, `es`); MSG-001 HTML-escapes merge values |
 | A14 | Provider gaps: requests and results ran with the caller's sharing and no intake rule; Background Check and Expense Claim had no sharing; three budgets were low; PRV-004 lacked mileage and stipend rules | **In the contract and model**: `PW_ProviderSlotsChecksSystem` (PRV-002) and `PW_ProviderSlotsPaymentsSystem` (PRV-003) publish `PW_Provider_Request__e` with data scoped to the resolved Contact and take results only for an open request and an allowed status change (`PW_Error_Prv_Bad_Status_Change`); each result action needs the custom permission `PW_Provider_Intake` (Admin), and gifts get it in **PRV-011**; `shareChapterRecords` shares Background Checks and Expense Claims by their person's chapter (10 SOQL; PLT-002 adds the reasons, CHP-007 the shares); budgets requestBackgroundChecks 3 DML, requestCheckout 2, buildPayoutBatch 4; PRV-004 adds `assignmentId`, the mileage rule of the assignment's program, and a 255-character description, and **PRV-012** adds hourly and per-shift stipends. POR-001 reserves `#/waivers`, `#/tickets`, and `#/events`. Safety officers already read Contact |
-| A15 | Contacts with no Account are private, so staff could not see volunteers: no Portwood set has View All on Contact, the all-staff group never shared a Contact, and most volunteers had no Account. Checked in a scratch org (deleted after): with Contact sharing Private, a Manual ContactShare on a Contact with no Account is saved but gives no access, to a user or a group; on a Contact with an Account it works; View All on Contact shows both. With Controlled by Parent, ContactShare and `AccountShare.ContactAccessLevel` cannot be written (typed code does not even compile there), and Contact access follows `AccountAccessLevel` | **In the contract and model**: `People.assignHouseholds` in a new Households part, built by **PPL-003**: one household Account per volunteer (never one shared Account), owned by the new Household Owner setting, skipped with Person Accounts, NPSP households, or Make Households off; the Contact trigger calls it, and the nightly `PW_HouseholdJob` backfills. **CHP-008** (after CHP-005, CHP-007, and PPL-003) shares every volunteer with `PW_All_Staff` and their chapter group: a Manual ContactShare, or under Controlled by Parent a Manual AccountShare (Edit on a household Account, Read on any other), built as dynamic SObjects; `shareChapterRecords` 12 SOQL. New optional set `PW_Contact_View_All` (View All on Contact, no field access, through a new `recordsOnly` model option), never assigned by Portwood. IDN-003 depends on PPL-003, because a portal user needs a Contact with an Account whose owner has a role |
+| A15 | Contacts with no Account are private, so staff could not see volunteers: no Portwood set has View All on Contact, the all-staff group never shared a Contact, and most volunteers had no Account. Checked in a scratch org (deleted after): with Contact sharing Private, a Manual ContactShare on a Contact with no Account is saved but gives no access, to a user or a group; on a Contact with an Account it works; View All on Contact shows both. With Controlled by Parent, ContactShare and `AccountShare.ContactAccessLevel` cannot be written (typed code does not even compile there), and Contact access follows `AccountAccessLevel` | **In the contract and model**: `People.assignHouseholds` in a new Households part, built by **PPL-003**: one household Account per volunteer (never one shared Account), owned by the new Household Owner setting, skipped with NPSP households or Make Households off (Person Account orgs, as our scratch orgs and pwv-preview are, get business household Accounts with the business record type set explicitly; person accounts are untouched); the Contact trigger calls it, and the nightly `PW_HouseholdJob` backfills. **CHP-008** (after CHP-005, CHP-007, and PPL-003) shares every volunteer with `PW_All_Staff` and their chapter group: a Manual ContactShare, or under Controlled by Parent a Manual AccountShare (Edit on a household Account, Read on any other), built as dynamic SObjects; `shareChapterRecords` 12 SOQL. New optional set `PW_Contact_View_All` (View All on Contact, no field access, through a new `recordsOnly` model option), never assigned by Portwood. IDN-003 depends on PPL-003, because a portal user needs a Contact with an Account whose owner has a role |
+| A16 | Bulk sends had one opt-out class, news, so a message to a shift roster skipped everyone who had not opted in to news | **In the contract and model** (D13): Bulk Send Kind (`PW_Kind__c`: Operational, News), `BulkSendKind` on `MessageDraft` and `PendingSend`, and a new template opt-out class `operational` for `PW_Bulk_Message`. The Tag audience has no tag model: `sendMessage` refuses it with `PW_Error_Validation`, and a later card, MSG-010, comes with a tag amendment after Movement 1 (kept off the board, because the catch-up MSG-008 and then CON-005 would wait for it). MSG-007's scenarios cover the kind |
+| A17 | Builder gaps from ELG-002, MAT-002, and WVR-006: `.gitignore` `reports/` also hid the force-app report folders; the Compliance folders were public; `SkillsAndAvailability.maxDistanceKm` had no field; ELG action keys had no convention | **Fixed or on cards**: `.gitignore` ignores only `/reports/code-analyzer/`. New **WVR-008** (follows WVR-006, after PLT-002) shares the Compliance report and dashboard folders View with `PW_All_Staff` and drops public access. New Contact field Max Travel Distance (km) (`PW_Max_Distance_Km__c`, Number(5,0), the access of the other preference fields) and **MAT-007** (follows MAT-002) to save and return it. `actionKey` is `signWaiver`, `takeCourse`, `addCredential`, or `startBackgroundCheck` (described in the Eligibility contract, for ELG-001 and ELG-003) |
+| A18 | Builder gaps from SHF-001 and SHF-002: a coordinator could not edit a program another coordinator made that day, because the chapter or all-staff share was written only at night; generated shifts left the Check-In Code blank; `publishPattern` 3 DML and `generateShifts` 2 DML with writes Shift and Shift Pattern | **In the contract and on cards**: option A already covers the rest (PLT-002 and CHP-007 share Programs Read/Edit with the chapter group or `PW_All_Staff`; Roles, Shifts, and Role Requirements follow the Program; Role Requirement is master-detail on the Role side and needs only Read on the Requirement, through `writeRequiresMasterRead`). New `Chapters.queueSharing` (system, a Queueable `PW_ChapterSharingQueue`, one per transaction) on **CHP-008**; new **SHF-012** (follows SHF-001) calls it after a program save, so others can edit it in seconds. New **PLT-007**: a Shift trigger gives every new shift an 8-character Check-In Code, whoever made it. The two budgets were already in the contract (A5, A6) |
 
 | # | Decision |
 | --- | --- |
@@ -137,6 +140,7 @@ builders, 9 with 16, plus one `--full` run per round.
 | D10 | **A portal email change needs the current address to approve it**, then the new address to confirm it (A13, option (a)). Both links go out the way the sign-in link does, so no raw key is kept in a Message. A request for an email already in use is limited to 5 a day per person. |
 | D11 | **Sign-in codes are 8 digits.** With the default limits a person can make at most 1,200 guesses a day for one address, a 1 in 83,333 chance (IDN-009, after the RT-16 and RT-17 fixes, with a red team re-test). |
 | D12 | **A paid seat from an event waitlist is held for 48 hours** (a setting) while the payment app sends its pay link; unpaid, it goes to the next person (EVT-011). |
+| D13 | **A bulk send is Operational or News** (A16). Operational is for a Shift, Event, Role, or Program roster: it ignores News Email Opt-In but still skips Email Opt Out and Preferred Channel Portal Only, and quiet hours apply. News is for wider audiences and also needs News Email Opt-In. A blank kind is Operational for a roster and News otherwise; Operational for an audience that is not a roster is refused. |
 
 ### Sharing fix: option A (decided)
 
@@ -311,12 +315,12 @@ org gate was the bottleneck. It is gone, and the lock costs about 5 minutes a ca
 
 ### A working app: every golden journey clickable
 
-**About 40 hours with 8 builders; about 25 hours with 16.** "Working" means all 191 Movement 1 build
+**About 40 hours with 8 builders; about 25 hours with 16.** "Working" means all 195 Movement 1 build
 cards merged and deployed to the preview org, so every screen and portal page runs on live services,
 then a last `--full` run and a click-through of every journey. Catch-up cards are not in it. The table
-was simulated with 175 cards. The 16 added since (ASG-012, ASG-013, IDN-008 to IDN-010, PLT-004 to
-PLT-006, PRV-011, PRV-012, EVT-009 to EVT-011, MSG-009, PPL-003, and CHP-008) add about 3 hours with 8
-builders and about 1.5 hours of lock with 16, which the totals above include.
+was simulated with 175 cards. The 20 added since (ASG-012, ASG-013, IDN-008 to IDN-010, PLT-004 to
+PLT-007, PRV-011, PRV-012, EVT-009 to EVT-011, MSG-009, PPL-003, CHP-008, SHF-012, WVR-008, and MAT-007)
+add about 4 hours with 8 builders and about 2 hours of lock with 16, which the totals above include.
 
 | Pace | Builders | Lock per card | All merged | Plus final `--full` and click-through | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -330,15 +334,15 @@ builders and about 1.5 hours of lock with 16, which the totals above include.
 
 The arithmetic at the nominal pace, 8 builders:
 
-1. **Builders**: 191 cards × (1.25 h build + 0.15 h checks) = 267 builder-hours, plus retries (about
-   28 cards × 0.5 h = 14 h) = 281 builder-hours ÷ 8 = **35 h**. This is the bound with 8 builders.
-2. **The deploy lock**: 191 × 5 min = 15.9 h, plus retries (2 h) and the sync after each merge round
+1. **Builders**: 195 cards × (1.25 h build + 0.15 h checks) = 273 builder-hours, plus retries (about
+   28 cards × 0.5 h = 14 h) = 287 builder-hours ÷ 8 = **36 h**. This is the bound with 8 builders.
+2. **The deploy lock**: 195 × 5 min = 16.3 h, plus retries (2 h) and the sync after each merge round
    (about 15 rounds × 9 min = 2 h) = **about 20 h**. This is the floor for any number of builders;
    with 16 builders the lock is the bound.
 3. **Merge tiers**: the slice (about 4.5 h on its critical path), then five merge tiers below of
    about 1.5 h each, plus the sample data chain (SET-007 to SET-010, four cards in a row) = about
    **13 h**.
-4. The largest is 35 h; the simulation, with the real graph and 175 cards, gave 32.9 h. Add the last
+4. The largest is 36 h; the simulation, with the real graph and 175 cards, gave 32.9 h. Add the last
    `--full` round with fixes (about 2 h) and a click-through of every journey (about 2 h): **about 40 h**.
 
 What moves it:
@@ -441,7 +445,8 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   A); ASG-012 (A11, the rating note); ASG-013 (the portal schedule, cancel, and lead roster, moved out of
   ASG-002); PLT-004 (the LWC test harness, which the 14 LWC cards depend on); EVT-009 to EVT-011 and
   PLT-006 (A12); IDN-008, IDN-009, IDN-010, and PLT-005 (A13); PRV-011 and PRV-012 (A14); MSG-009 (the
-  email greeting and footer labels, after MSG-001); PPL-003 and CHP-008 (A15); 31 catch-up cards; and CON-005, which restores the full rules.
+  email greeting and footer labels, after MSG-001); PPL-003 and CHP-008 (A15); WVR-008 and MAT-007 (A17);
+  SHF-012 and PLT-007 (A18); 31 catch-up cards; and CON-005, which restores the full rules.
 - **Changed cards**: CON-001, EVT-004, EVT-006, HRS-004 (the first commit on this branch); ASG-001
   (also owns the shared classes `PW_AssignmentBooking`, `PW_AssignmentChecks`, `PW_AssignmentNotices`,
   and `PW_AssignmentViews`, with their tests); ASG-002 (depends on ASG-001 and reads those classes;
@@ -471,7 +476,9 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   (follows PRV-002 for `score/model/provider-slots.yaml`); CHP-007 (shares Background Checks and
   Expense Claims; volunteer Contacts move to CHP-008); IDN-003 (depends on PPL-003); POR-001 (reserves three routes); SHF-010 (owns `score/screens/program-wizard.yaml`
   for its Where step; its article is deferred); MSG-001 (`PW_HeldSendJob` runs hourly); EVT-005 and
-  EVT-006 (depend on the A12 cards and PLT-006).
+  EVT-006 (depend on the A12 cards and PLT-006); MSG-007 (the bulk send kind, A16); CHP-008
+  (`queueSharing`, A18; Edit on a volunteer's own person account); PPL-003 (Person Account orgs get
+  business household Accounts, 4 SOQL); SHF-008, PLT-003, WVR-007, and MAT-006 (cover the new cards).
 - **Tooling** also gains a `platform` section (shared code no contract describes, with at least one
   regression script), and a card that is not done may take over a path of a `done` card; that card's
   regression scripts still run when the path changes. PLT-001 takes the identity classes from PLAT-000
@@ -480,7 +487,7 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   `test.todo` scripts are tagged `@card:IDN-006` (they were tagged POR-001).
 - Regression skeletons of the changed and new cards were regenerated (none had been started).
 
-Movement 1 now has **223 cards: 191 build cards, 31 catch-up cards, and CON-005** (225 with the two
+Movement 1 now has **227 cards: 195 build cards, 31 catch-up cards, and CON-005** (229 with the two
 Movement 0 example cards).
 
 ## Not made here

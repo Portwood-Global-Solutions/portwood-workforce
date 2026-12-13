@@ -499,6 +499,16 @@
           }
         },
         {
+          "apiName": "PW_Max_Distance_Km__c",
+          "type": "Number",
+          "precision": 5,
+          "scale": 0,
+          "required": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Preferred_Language__c",
           "type": "Picklist",
           "required": false,

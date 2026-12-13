@@ -27,8 +27,8 @@ public interface PW_IMessagingBroadcastsService {
      * Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News Email
      * Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both.
      * Operational is refused with PW_Error_Validation for an audience that is not a roster, so news
-     * never skips the opt-in. The Tag audience has no tag model yet (MSG-010), so it is refused
-     * with PW_Error_Validation.
+     * never skips the opt-in. The Tag audience has no tag model yet (a later card, MSG-010, after
+     * Movement 1), so it is refused with PW_Error_Validation.
      *
      * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Msg_No_Recipients,
      * PW_Error_Msg_Empty_Message, PW_Error_Validation.

@@ -2,7 +2,7 @@
 
 # Movement 1 task board
 
-224 task cards in 31 modules, in 8 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+227 task cards in 31 modules, in 8 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
@@ -22,11 +22,11 @@
 | INS | Insights | 7 | 2 | 2 | 0 | 0 | 1 | 1 | 0 | 1 |
 | INT | Intake | 7 | 2 | 2 | 1 | 1 | 0 | 0 | 0 | 1 |
 | KSK | Kiosk | 7 | 3 | 1 | 2 | 0 | 0 | 0 | 0 | 1 |
-| MAT | Matching | 6 | 2 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
+| MAT | Matching | 7 | 3 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
 | MIG | Import | 5 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 1 |
-| MSG | Messaging | 10 | 6 | 2 | 1 | 0 | 0 | 0 | 0 | 1 |
+| MSG | Messaging | 9 | 5 | 2 | 1 | 0 | 0 | 0 | 0 | 1 |
 | PLC | Placements | 5 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
-| PLT | - | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 1 |
+| PLT | - | 7 | 0 | 0 | 0 | 0 | 0 | 0 | 6 | 1 |
 | POR | - | 3 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 1 |
 | PPL | People | 3 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | PRV | ProviderSlots | 12 | 6 | 3 | 1 | 1 | 0 | 0 | 0 | 1 |
@@ -34,12 +34,12 @@
 | RET | Retention | 6 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 1 |
 | SCR | Screening | 7 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
 | SET | Setup | 10 | 3 | 2 | 0 | 0 | 0 | 0 | 4 | 1 |
-| SHF | ShiftGeneration | 11 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
+| SHF | ShiftGeneration | 12 | 6 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
 | SWP | Swaps | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | TRN | Training | 6 | 2 | 2 | 1 | 0 | 0 | 0 | 0 | 1 |
 | WTL | Waitlist | 4 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
-| WVR | Waiver | 7 | 2 | 2 | 1 | 0 | 1 | 0 | 0 | 1 |
-| **Total** |  | **224** | **78** | **51** | **30** | **14** | **6** | **2** | **11** | **32** |
+| WVR | Waiver | 8 | 2 | 2 | 1 | 0 | 1 | 0 | 1 | 1 |
+| **Total** |  | **227** | **79** | **51** | **30** | **14** | **6** | **2** | **13** | **32** |
 
 ## Slice: first
 
@@ -77,12 +77,12 @@
 
 | Wave | Cards | Card IDs |
 | ---: | ---: | --- |
-| 1 | 49 | CHP-001, CHP-005, CON-001, CON-004, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, HRS-002, HRS-003, HRS-012, IDN-001, IDN-006, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, PLT-001, PLT-004, PLT-005, PLT-006, POR-002, PPL-001, PPL-003, PRV-001, PRV-002, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, SHF-007, SHF-009, WVR-006 |
-| 2 | 82 | ASG-001, ASG-003, ASG-009, CHP-002, CHP-004, CON-002, DRQ-001, DRQ-003, ELG-003, EVT-004, EVT-009, GRP-004, GRP-005, GRP-006, HRS-004, HRS-005, HRS-006, HRS-011, IDN-002, IDN-003, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INS-004, INS-005, INS-006, INT-003, INT-004, KSK-001, KSK-004, MAT-001, MAT-003, MAT-005, MIG-003, MIG-004, MSG-004, MSG-005, MSG-007, MSG-009, PLC-001, PLC-002, PLT-002, POR-001, PPL-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-009, PRV-011, REC-001, REC-003, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, TRN-001, TRN-002, TRN-003, TRN-004, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004 |
-| 3 | 52 | ASG-002, ASG-004, ASG-006, ASG-007, ASG-008, ASG-012, CHP-003, CHP-007, CON-003, DRQ-004, ELG-004, EVT-003, EVT-005, GRP-002, GRP-007, GRP-008, HRS-001, HRS-007, HRS-008, HRS-009, HRS-010, IDN-004, IDN-005, IDN-010, IMP-006, INC-005, INC-006, INT-002, INT-005, KSK-005, KSK-006, MAT-004, MIG-005, MSG-006, MSG-010, PLC-003, PLC-004, PLT-003, POR-003, PRV-008, REC-004, RET-006, SCR-005, SCR-006, SET-007, SHF-010, SHF-011, SWP-002, SWP-004, TRN-005, WTL-003, WVR-005 |
-| 4 | 25 | ASG-011, ASG-013, CHP-008, DRQ-005, EVT-010, GRP-009, HRS-013, IDN-008, IDN-009, INC-007, INS-001, INT-006, KSK-002, MAT-006, MSG-008, PLC-005, PRV-012, REC-005, SCR-007, SET-008, SHF-008, SWP-005, TRN-006, WTL-004, WVR-007 |
-| 5 | 11 | ASG-005, CHP-006, EVT-006, EVT-011, GRP-010, IDN-007, INS-007, INT-007, KSK-007, PRV-010, SET-009 |
-| 6 | 3 | ASG-010, EVT-008, SET-010 |
+| 1 | 50 | CHP-001, CHP-005, CON-001, CON-004, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, HRS-002, HRS-003, HRS-012, IDN-001, IDN-006, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, PLT-001, PLT-004, PLT-005, PLT-006, PLT-007, POR-002, PPL-001, PPL-003, PRV-001, PRV-002, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, SHF-007, SHF-009, WVR-006 |
+| 2 | 83 | ASG-001, ASG-003, ASG-009, CHP-002, CHP-004, CON-002, DRQ-001, DRQ-003, ELG-003, EVT-004, EVT-009, GRP-004, GRP-005, GRP-006, HRS-004, HRS-005, HRS-006, HRS-011, IDN-002, IDN-003, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INS-004, INS-005, INS-006, INT-003, INT-004, KSK-001, KSK-004, MAT-001, MAT-003, MAT-005, MAT-007, MIG-003, MIG-004, MSG-004, MSG-005, MSG-007, MSG-009, PLC-001, PLC-002, PLT-002, POR-001, PPL-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-009, PRV-011, REC-001, REC-003, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, TRN-001, TRN-002, TRN-003, TRN-004, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004 |
+| 3 | 52 | ASG-002, ASG-004, ASG-006, ASG-007, ASG-008, ASG-012, CHP-003, CHP-007, CON-003, DRQ-004, ELG-004, EVT-003, EVT-005, GRP-002, GRP-007, GRP-008, HRS-001, HRS-007, HRS-008, HRS-009, HRS-010, IDN-004, IDN-005, IDN-010, IMP-006, INC-005, INC-006, INT-002, INT-005, KSK-005, KSK-006, MAT-004, MIG-005, MSG-006, PLC-003, PLC-004, PLT-003, POR-003, PRV-008, REC-004, RET-006, SCR-005, SCR-006, SET-007, SHF-010, SHF-011, SWP-002, SWP-004, TRN-005, WTL-003, WVR-005, WVR-008 |
+| 4 | 24 | ASG-011, ASG-013, CHP-008, DRQ-005, EVT-010, GRP-009, HRS-013, IDN-008, IDN-009, INC-007, INS-001, INT-006, KSK-002, MAT-006, MSG-008, PLC-005, PRV-012, REC-005, SCR-007, SET-008, SWP-005, TRN-006, WTL-004, WVR-007 |
+| 5 | 12 | ASG-005, CHP-006, EVT-006, EVT-011, GRP-010, IDN-007, INS-007, INT-007, KSK-007, PRV-010, SET-009, SHF-012 |
+| 6 | 4 | ASG-010, EVT-008, SET-010, SHF-008 |
 | 7 | 1 | SET-006 |
 | 8 | 1 | CON-005 |
 
@@ -280,7 +280,8 @@
 | MAT-003 | Find the right people for a shift | screen | 2 | CON-001 |
 | MAT-004 | Tell us your skills and when you are free | portal | 3 | POR-001 |
 | MAT-005 | See skills and free times on a record | lwc | 2 | MAT-002, PLT-004 |
-| MAT-006 | Catch up the MAT cards: tests, articles, regression scripts, red team | catchup | 4 | MAT-001, MAT-002, MAT-003, MAT-004, MAT-005 |
+| MAT-006 | Catch up the MAT cards: tests, articles, regression scripts, red team | catchup | 4 | MAT-001, MAT-002, MAT-003, MAT-004, MAT-005, MAT-007 |
+| MAT-007 | Matching service: save how far a volunteer will travel | service | 2 | MAT-002 |
 
 ### MIG
 
@@ -303,9 +304,8 @@
 | MSG-005 | Answer volunteer replies | screen | 2 | CON-001 |
 | MSG-006 | Read messages and choose how we reach you | portal | 3 | POR-001 |
 | MSG-007 | Messaging service: bulk messages and reminders | service | 2 | MSG-001 |
-| MSG-008 | Catch up the MSG cards: tests, articles, regression scripts, red team | catchup | 4 | MSG-001, MSG-002, MSG-003, MSG-004, MSG-005, MSG-006, MSG-007, MSG-009, MSG-010 |
+| MSG-008 | Catch up the MSG cards: tests, articles, regression scripts, red team | catchup | 4 | MSG-001, MSG-002, MSG-003, MSG-004, MSG-005, MSG-006, MSG-007, MSG-009 |
 | MSG-009 | Messaging service: email greeting and footer labels | service | 2 | MSG-001 |
-| MSG-010 | Messaging service: tags for message audiences | service | 3 | MSG-007 |
 
 ### PLC
 
@@ -323,10 +323,11 @@
 | --- | --- | --- | ---: | --- |
 | PLT-001 | Kiosk mode identity bound to a kiosk device (PLT-KIOSK) | platform | 1 | - |
 | PLT-002 | Staff can check in and edit records in their own chapter | platform | 2 | PRV-002 |
-| PLT-003 | Catch up the PLT cards: tests, articles, regression scripts, red team | catchup | 3 | PLT-001, PLT-002, PLT-004, PLT-005, PLT-006 |
+| PLT-003 | Catch up the PLT cards: tests, articles, regression scripts, red team | catchup | 3 | PLT-001, PLT-002, PLT-004, PLT-005, PLT-006, PLT-007 |
 | PLT-004 | LWC test harness | platform | 1 | - |
 | PLT-005 | Scratch orgs can make portal users | platform | 1 | - |
 | PLT-006 | Bundled QR codes for tickets | platform | 1 | - |
+| PLT-007 | Every shift gets a check-in code | platform | 1 | - |
 
 ### POR
 
@@ -420,10 +421,11 @@
 | SHF-005 | Plan a recurring schedule | screen | 2 | CON-001 |
 | SHF-006 | Manage shifts on the calendar | screen | 2 | CON-001 |
 | SHF-007 | Shift generation service: open shifts | service | 1 | - |
-| SHF-008 | Catch up the SHF cards: tests, articles, regression scripts, red team | catchup | 4 | SHF-001, SHF-002, SHF-003, SHF-004, SHF-005, SHF-006, SHF-007, SHF-009, SHF-010, SHF-011 |
+| SHF-008 | Catch up the SHF cards: tests, articles, regression scripts, red team | catchup | 6 | SHF-001, SHF-002, SHF-003, SHF-004, SHF-005, SHF-006, SHF-007, SHF-009, SHF-010, SHF-011, SHF-012 |
 | SHF-009 | Shift generation service: locations | service | 1 | - |
 | SHF-010 | Start a new program: pick where it happens | screen | 3 | SHF-004, SHF-009 |
 | SHF-011 | Close a location for a day | screen | 3 | SHF-006, SHF-009 |
+| SHF-012 | Shift generation service: share new programs at once | service | 5 | SHF-001, CHP-008, PLT-002 |
 
 ### SWP
 
@@ -465,4 +467,5 @@
 | WVR-004 | See who signed a waiver | screen | 2 | CON-001 |
 | WVR-005 | Sign a waiver | portal | 3 | POR-001 |
 | WVR-006 | Report on waivers, training, and checks | report | 1 | - |
-| WVR-007 | Catch up the WVR cards: tests, articles, regression scripts, red team | catchup | 4 | WVR-001, WVR-002, WVR-003, WVR-004, WVR-005, WVR-006 |
+| WVR-007 | Catch up the WVR cards: tests, articles, regression scripts, red team | catchup | 4 | WVR-001, WVR-002, WVR-003, WVR-004, WVR-005, WVR-006, WVR-008 |
+| WVR-008 | Compliance report folders are for staff only | platform | 3 | WVR-006, PLT-002 |

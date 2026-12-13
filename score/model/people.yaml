@@ -253,6 +253,11 @@ objects:
         label: First Reminder (Hours Before)
         help: Hours before a shift for this person's first reminder. Blank uses Portwood Settings.
         sample: { kind: blank }
+      PW_Max_Distance_Km__c:
+        type: Number(5,0)
+        label: Max Travel Distance (km)
+        help: How far, in kilometers, this person will travel to a shift. Blank means any distance.
+        sample: { kind: blank }
       PW_Preferred_Language__c:
         type: Picklist
         label: Preferred Language

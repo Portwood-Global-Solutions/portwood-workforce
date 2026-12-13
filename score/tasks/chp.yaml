@@ -530,7 +530,8 @@ cards:
       shared Read/Edit with PW_All_Staff, and with their chapter group when they have one. Read the Contact
       default from Organization.DefaultContactAccess (not EntityDefinition, which answered Private for
       Controlled by Parent in the A15 check): Private or Read gives a Manual ContactShare; Controlled by Parent
-      gives a Manual AccountShare on the Account of the person (Edit on a household Account, Read on any other;
+      gives a Manual AccountShare on the Account of the person (Edit on a household Account or their own person
+      account, Read on any other;
       Opportunity and Case None); Public Read/Write gives nothing. Build both kinds of share as SObjects from
       the describe (SObjectType.newSObject and put), never as typed ContactShare or AccountShare fields: the
       A15 check found that new ContactShare(ContactId = ...) and AccountShare.ContactAccessLevel do not
@@ -538,11 +539,14 @@ cards:
       our scratch orgs, so typed code would break the deploy and the package install there. A volunteer with
       no Account is skipped (the share would be saved and give no access); PW_HouseholdJob runs at 01:30,
       before PW_ChapterSharingJob at 02:30, so the nightly run shares them once they have one. A follow-up of
-      CHP-005 and CHP-007, in their sharing files.'
+      CHP-005 and CHP-007, in their sharing files. Also implement queueSharing with the Queueable
+      PW_ChapterSharingQueue (one enqueue per transaction), so services can share new and moved records at
+      once; SHF-012 is the first caller.'
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
       - score/model/README.md
-    implements: []
+    implements:
+      - Chapters.queueSharing
     consumes: []
     follows:
       - CHP-005
@@ -551,8 +555,10 @@ cards:
       - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
+      - force-app/core/chapters/classes/PW_ChapterSharingQueue.cls
     test_files:
       - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
+      - force-app/core/chapters/classes/PW_ChapterSharingQueueTest.cls
       - tests/regression/api/chp/CHP-008.spec.ts
     read_only:
       - score/contracts/chapters.yaml
@@ -571,6 +577,7 @@ cards:
         - Volunteers are shared with all staff and their chapter through a Contact share
         - When Contact sharing follows the Account, volunteers are shared through their household Account
         - A volunteer with no Account gets no share until they have one
+        - A new program is shared with staff in seconds, not at night
     test_plan:
       unit:
         - 'shareChapterRecords: a volunteer gets an Edit share with PW_All_Staff and, with a chapter, with the
@@ -582,6 +589,7 @@ cards:
           @IsTest(testFor=...)
       bulk:
         - 200 volunteers with household Accounts are shared in one call within the budget
+        - queueSharing for 200 records enqueues one job, and calling it twice in a transaction still enqueues one
       negative:
         - a company Account gets a Read share only, so the other Contacts of the company are not opened for
           editing
@@ -635,7 +643,7 @@ cards:
         - 'CHP-004: tests written apart from the code (pwAssignChapter.test.js); regression scripts tests/regression/ui/chp/CHP-004.spec.ts and tests/regression/api/chp/CHP-004.spec.ts pass every scenario, with no fixme; the article move-a-record-to-a-chapter with a screenshot of every step'
         - 'CHP-005: tests written apart from the code (PW_ChaptersSharingServiceTest.cls, PW_ChaptersSharingSelectorTest.cls, PW_ChaptersSharingSystemTest.cls, PW_ChapterSharingJobTest.cls); regression scripts tests/regression/api/chp/CHP-005.spec.ts pass every scenario, with no fixme'
         - 'CHP-007: tests written apart from the code (PW_ChapterStaffSyncJobTest.cls, PW_ChapterStaffTriggerHandlerTest.cls, PW_ChaptersSharingServiceTest.cls); regression scripts tests/regression/api/chp/CHP-007.spec.ts pass every scenario, with no fixme; a red team pass over who can read and change what'
-        - 'CHP-008: tests written apart from the code (PW_ChaptersSharingServiceTest.cls); regression scripts tests/regression/api/chp/CHP-008.spec.ts pass every scenario, with no fixme, in a scratch org with Controlled by Parent and one with Private Contact sharing'
+        - 'CHP-008: tests written apart from the code (PW_ChaptersSharingServiceTest.cls, PW_ChapterSharingQueueTest.cls); regression scripts tests/regression/api/chp/CHP-008.spec.ts pass every scenario, with no fixme, in a scratch org with Controlled by Parent and one with Private Contact sharing'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

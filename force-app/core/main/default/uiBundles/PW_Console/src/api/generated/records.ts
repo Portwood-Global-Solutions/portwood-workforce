@@ -200,6 +200,8 @@ export interface ContactRecord {
   PW_Quiet_End_Hour__c: number | null;
   /** First Reminder (Hours Before). Hours before a shift for this person's first reminder. Blank uses Portwood Settings. */
   PW_Reminder_Lead_Hours__c: number | null;
+  /** Max Travel Distance (km). How far, in kilometers, this person will travel to a shift. Blank means any distance. */
+  PW_Max_Distance_Km__c: number | null;
   /** Preferred Language. The language for the portal and volunteer emails. */
   PW_Preferred_Language__c: ContactPreferredLanguage | null;
   /** Referred By. The volunteer who brought this person in. */

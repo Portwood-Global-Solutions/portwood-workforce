@@ -474,3 +474,9 @@ Feature: Chapters
     Then no share is written for Eli and the call does not fail
     And when Eli gets a household Account and PW_ChapterSharingJob runs, Eli's Contact has an Edit share with PW_All_Staff
 
+  @card:CHP-008 @api @op:Chapters.queueSharing @system
+  Scenario: A new program is shared with staff in seconds, not at night
+    Given Chapters is off, and a coordinator "Kim Diaz" and a coordinator "Lee Park", both in PW_All_Staff
+    When "Kim Diaz" saves a new Program "Book Drive" and the service calls Chapters.queueSharing for it
+    Then one PW_ChapterSharingQueue job is queued
+    And when the job runs, "Book Drive" has an Edit share with PW_All_Staff and "Lee Park" can edit it
