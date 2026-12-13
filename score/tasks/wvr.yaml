@@ -198,13 +198,12 @@ cards:
       guest:
         - 'listWaiversToSign: no session, a blank, expired, revoked, or forged session, or one without the
           self or kiosk scope answers 401 before any query'
-        - "listWaiversToSign: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "listWaiversToSign: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found (a kiosk: PW_Error_Ksk_Not_Here); PW_Error_Not_Authorized is only for a failed session"
         - 'signWaiver: no session, a blank, expired, revoked, or forged session, or one without the self or
           kiosk scope answers 401 before any query'
-        - "signWaiver: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "signWaiver: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found (a kiosk: PW_Error_Ksk_Not_Here); PW_Error_Not_Authorized is only for a failed session"
         - "signWaiver from a kiosk: a forContactId with no Assignment today at the kiosk's location and no
-          walk-in check-in there today answers PW_Error_Not_Authorized"
+          walk-in check-in there today answers PW_Error_Ksk_Not_Here; PW_Error_Not_Authorized is only for a failed session"
         - 'listMySignedWaivers: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
       blue_button: []

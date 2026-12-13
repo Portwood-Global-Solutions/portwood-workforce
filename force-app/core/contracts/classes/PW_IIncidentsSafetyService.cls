@@ -28,7 +28,7 @@ public interface PW_IIncidentsSafetyService {
      * A shift lead files an incident for a shift they lead.
      *
      * Callers: leadToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
+     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param draft Draft.
      * @return an incident for staff and the safety officer. The private details (what happened,

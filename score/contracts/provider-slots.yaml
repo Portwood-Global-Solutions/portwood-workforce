@@ -380,7 +380,7 @@ operations:
     inputs:
       claim: ExpenseClaimInput
     output: ExpenseClaimView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found]
     reads: [StipendRule, Assignment]
     writes: [ExpenseClaim, ContentVersion]
     budget: { soql: 2, dml: 3, cpuMs: 1500, heapKb: 6000 }

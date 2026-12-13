@@ -174,8 +174,7 @@ cards:
           scope answers 401 before any query'
         - 'replyAsVolunteer: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "replyAsVolunteer: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "replyAsVolunteer: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'replyAsVolunteer: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
@@ -270,8 +269,7 @@ cards:
           scope answers 401 before any query'
         - 'saveMyPreferences: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "saveMyPreferences: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "saveMyPreferences: takes no record Id; it answers only the signed-in person's own records"
         - 'getMyCalendarFeed: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
         - 'applyOneClick: works with no session and returns only allow-listed fields of published records'

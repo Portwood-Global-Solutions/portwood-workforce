@@ -42,7 +42,7 @@ public interface PW_IMessagingInboxService {
      * The signed-in volunteer writes to the org from the portal.
      *
      * Callers: guestToken. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Rate_Limited.
+     * PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param bodyText Body text. At most 32768 characters.
      * @param inReplyToId In reply to id. Optional.

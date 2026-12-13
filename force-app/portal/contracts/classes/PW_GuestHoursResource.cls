@@ -40,9 +40,9 @@ global without sharing class PW_GuestHoursResource {
 
     /**
      * The JSON body of Hours.applyLedRosterActions: a shift lead checks people in, out, or marks
-     * no-shows on a shift they lead. An assignment on a shift the lead does not lead answers
-     * PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an Id that is not an
-     * Assignment, answers PW_Error_Not_Authorized.
+     * no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that
+     * is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or
+     * non-lead session answers PW_Error_Not_Authorized (A21).
      *
      * Callers: leadToken. Budget: 5 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today.
@@ -127,7 +127,7 @@ global without sharing class PW_GuestHoursResource {
      * approval.
      *
      * Callers: guestToken. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Hrs_Hours_Too_High.
+     * PW_Error_Validation, PW_Error_Hrs_Hours_Too_High, PW_Error_Not_Found.
      */
     public class SubmitTimeEntryCall implements PW_ContractSupport.Call {
         public String session;

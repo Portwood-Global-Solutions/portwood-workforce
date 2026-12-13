@@ -269,7 +269,7 @@ operations:
     inputs:
       ticketCode: { type: String, maxLength: 64 }
     output: ScanResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Ksk_Not_Here]
     reads: [Registration, Event, Attendee]
     writes: [Registration, Attendee]
     budget: { soql: 3, dml: 2, cpuMs: 500 }

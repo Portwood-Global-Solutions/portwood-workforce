@@ -366,8 +366,7 @@ cards:
       guest:
         - 'submitMyExpenseClaim: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "submitMyExpenseClaim: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "submitMyExpenseClaim: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/prv/PRV-004.spec.ts

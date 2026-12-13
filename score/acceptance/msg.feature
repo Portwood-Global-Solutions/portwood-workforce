@@ -530,7 +530,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ben Ortiz" has a Message "Private note to Ben"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with bodyText "Hi" and inReplyToId the Id of "Private note to Ben"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Message is logged
 
   @card:MSG-002 @api @op:Messaging.replyAsVolunteer @guest @negative

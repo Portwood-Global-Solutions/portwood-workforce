@@ -23,7 +23,7 @@ public interface PW_IIncidentsSurveysService {
      * Store the signed-in volunteer's rating for a shift or event they served.
      *
      * Callers: guestToken. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating.
+     * PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param input Input.
      * @return the same answer for every caller, so a public form never reveals whether an email
