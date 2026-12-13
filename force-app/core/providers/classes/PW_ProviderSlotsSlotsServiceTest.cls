@@ -1,9 +1,13 @@
 /**
- * Tests for the Slots part of the Provider Slots service (PRV-001): slot statuses and the Give
- * link. Provider Adapters are custom metadata, so the adapter cases use records built in memory.
+ * Tests for the Slots part of the Provider Slots service (PRV-001): slot statuses, picking an
+ * adapter, the test request, and the Give link. Provider Adapters are custom metadata, so the
+ * adapter cases use records built in memory, and saving an adapter goes to a recording deployer.
+ * Gifts are tested with PW_RecordGiftAction.
  */
 @IsTest(testFor='ApexClass:PW_ProviderSlotsSlotsService')
 private class PW_ProviderSlotsSlotsServiceTest {
+    private static final String GIVE_URL = 'https://example.org/give';
+
     private static User admin() {
         return PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
     }
@@ -144,31 +148,209 @@ private class PW_ProviderSlotsSlotsServiceTest {
         }
     }
 
+    private static PW_SlotConfigInputDto config(String slot, String kind, String name) {
+        PW_SlotConfigInputDto input = new PW_SlotConfigInputDto();
+        input.slot = slot;
+        input.adapterKind = kind;
+        input.adapterName = name;
+        return input;
+    }
+
+    private static String configRefusal(PW_SlotConfigInputDto input) {
+        try {
+            new PW_ProviderSlotsSlotsService().configureSlot(input);
+        } catch (PW_Exception error) {
+            return error.getLabelKey();
+        }
+        return null;
+    }
+
+    private static String testRefusal(String slot) {
+        try {
+            new PW_ProviderSlotsSlotsService().sendTestRequest(slot);
+        } catch (PW_Exception error) {
+            return error.getLabelKey();
+        }
+        return null;
+    }
+
     @IsTest
-    static void operationsNotBuiltYetSayso() {
+    static void configureSlotSavesAnApexAdapter() {
+        RecordingDeployer deployer = new RecordingDeployer();
+        PW_ProviderSlotsSlotsSystem.deployer = deployer;
         System.runAs(admin()) {
-            PW_ProviderSlotsSlotsService service = new PW_ProviderSlotsSlotsService();
-            List<String> refused = new List<String>();
-            try {
-                service.configureSlot(null);
-            } catch (PW_Exception error) {
-                refused.add(error.getLabelKey());
-            }
-            try {
-                service.sendTestRequest('Payment');
-            } catch (PW_Exception error) {
-                refused.add(error.getLabelKey());
-            }
-            try {
-                service.recordGifts(null);
-            } catch (PW_Exception error) {
-                refused.add(error.getLabelKey());
-            }
+            Test.startTest();
+            PW_SlotStatusDto status = new PW_ProviderSlotsSlotsService()
+                .configureSlot(config('Payment', 'Apex', ' PW_ProviderSlotsSlotsService '));
+            Integer queries = Limits.getQueries();
+            Test.stopTest();
+
+            Assert.isTrue(queries <= 2, 'Configure slot should use at most 2 SOQL queries, used ' + queries);
+            Assert.areEqual('Apex', status.adapterKind, 'The slot uses the Apex adapter');
+            Assert.areEqual('PW_ProviderSlotsSlotsService', status.adapterName, 'Named by its class');
+            Assert.isTrue(status.ready, 'An existing class is ready');
             Assert.areEqual(
-                new List<String>{ 'PW_Error_Not_Implemented', 'PW_Error_Not_Implemented', 'PW_Error_Not_Implemented' },
-                refused,
-                'Unbuilt operations should say not built yet'
+                'PW_Provider_Adapter__mdt.PW_Payment_Plugged_In',
+                deployer.fullNames[0],
+                'The plugged-in Payment adapter is saved'
             );
+            Assert.areEqual(true, deployer.values[0].get('PW_Active__c'), 'And turned on');
+            Assert.areEqual(
+                'PW_ProviderSlotsSlotsService',
+                deployer.values[0].get('PW_Handler_Class__c'),
+                'With its class'
+            );
+        }
+    }
+
+    @IsTest
+    static void configureSlotSavesTheDonationLinkOnManual() {
+        RecordingDeployer deployer = new RecordingDeployer();
+        PW_ProviderSlotsSlotsSystem.deployer = deployer;
+        System.runAs(admin()) {
+            PW_SlotConfigInputDto input = config('Donation', 'Manual', null);
+            input.giveUrl = ' ' + GIVE_URL + ' ';
+            PW_SlotStatusDto status = new PW_ProviderSlotsSlotsService().configureSlot(input);
+
+            Assert.areEqual('Manual', status.adapterName, 'Manual is named Manual');
+            Assert.areEqual(
+                'PW_Provider_Adapter__mdt.PW_Donation_Manual',
+                deployer.fullNames[0],
+                'Choosing Manual saves the slot\'s Manual adapter'
+            );
+            Assert.areEqual(GIVE_URL, deployer.values[0].get('PW_Give_Url__c'), 'With the Give link');
+        }
+    }
+
+    @IsTest
+    static void configureSlotRefusesMissingOrWrongAnswers() {
+        RecordingDeployer deployer = new RecordingDeployer();
+        PW_ProviderSlotsSlotsSystem.deployer = deployer;
+        PW_SlotConfigInputDto linkOnPayment = config('Payment', 'Manual', null);
+        linkOnPayment.giveUrl = GIVE_URL;
+        PW_SlotConfigInputDto plainLink = config('Donation', 'Manual', null);
+        plainLink.giveUrl = 'http://example.org/give';
+        List<PW_SlotConfigInputDto> cases = new List<PW_SlotConfigInputDto>{
+            null,
+            config('Background Check', 'Flow', ''),
+            config('Payment', 'Apex', null),
+            config('Coffee', 'Manual', null),
+            config('Stipend', 'Telepathy', null),
+            config('Payment', 'Apex', 'A'.repeat(81)),
+            linkOnPayment,
+            plainLink
+        };
+        System.runAs(admin()) {
+            for (PW_SlotConfigInputDto input : cases) {
+                Assert.areEqual(PW_Exception.LABEL_VALIDATION, configRefusal(input), 'Refused: ' + input);
+            }
+        }
+        Assert.isTrue(deployer.fullNames.isEmpty(), 'No refused answer saves anything');
+    }
+
+    @IsTest
+    static void configureSlotRefusesAMissingFlowOrClass() {
+        RecordingDeployer deployer = new RecordingDeployer();
+        PW_ProviderSlotsSlotsSystem.deployer = deployer;
+        System.runAs(admin()) {
+            for (
+                PW_SlotConfigInputDto input : new List<PW_SlotConfigInputDto>{
+                    config('Payment', 'Apex', 'NoSuchPaymentAdapter'),
+                    config('Payment', 'Apex', 'not a class!'),
+                    config('Background Check', 'Flow', 'No_Such_Background_Check_Flow')
+                }
+            ) {
+                Assert.areEqual(
+                    PW_ProviderSlotsSlotsService.LABEL_BAD_ADAPTER,
+                    configRefusal(input),
+                    'Refused: ' + input.adapterName
+                );
+            }
+        }
+        Assert.isTrue(deployer.fullNames.isEmpty(), 'The slot keeps its adapter');
+    }
+
+    @IsTest
+    static void configureSlotIsForAdminsOnly() {
+        RecordingDeployer deployer = new RecordingDeployer();
+        PW_ProviderSlotsSlotsSystem.deployer = deployer;
+        User coordinator = PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne();
+        System.runAs(coordinator) {
+            Assert.areEqual(
+                PW_Exception.LABEL_NOT_AUTHORIZED,
+                configRefusal(config('Payment', 'Demo', null)),
+                'A coordinator cannot pick adapters'
+            );
+        }
+        Assert.isTrue(deployer.fullNames.isEmpty(), 'Nothing is saved');
+    }
+
+    @IsTest
+    static void sendTestRequestPublishesThroughAReadySlot() {
+        System.runAs(admin()) {
+            PW_SlotStatusDto before = new PW_ProviderSlotsSlotsService().getSlotStatuses()[0];
+            Test.startTest();
+            String refusal = testRefusal(before.slot);
+            Integer queries = Limits.getQueries();
+            Test.stopTest();
+
+            Assert.isTrue(queries <= 2, 'A test request should use at most 2 SOQL queries, used ' + queries);
+            Assert.areEqual(
+                before.ready ? null : PW_ProviderSlotsSlotsService.LABEL_NOT_READY,
+                refusal,
+                'A ready slot takes a test request; a slot that is not ready refuses it'
+            );
+        }
+    }
+
+    @IsTest
+    static void sendTestRequestReportsWhenItWasSent() {
+        System.runAs(admin()) {
+            PW_SlotStatusDto status;
+            for (PW_SlotStatusDto row : new PW_ProviderSlotsSlotsService().getSlotStatuses()) {
+                if (row.ready) {
+                    status = new PW_ProviderSlotsSlotsService().sendTestRequest(row.slot);
+                }
+            }
+            Assert.isTrue(status == null || status.lastTestAt != null, 'A sent test says when it was sent');
+            Assert.isTrue(status == null || status.ready, 'And that the slot is ready');
+        }
+    }
+
+    @IsTest
+    static void sendTestRequestRefusesASlotThatIsNotReady() {
+        User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
+        System.runAs(nobody) {
+            Assert.areEqual(
+                PW_ProviderSlotsSlotsService.LABEL_NOT_READY,
+                testRefusal('Payment'),
+                'A slot with no adapter the user can see is not ready'
+            );
+            Assert.areEqual(PW_Exception.LABEL_VALIDATION, testRefusal('Coffee'), 'An unknown slot is refused');
+        }
+    }
+
+    /** Records adapter deployments instead of starting them, since tests cannot deploy metadata. */
+    private class RecordingDeployer implements PW_ProviderSlotsSlotsSystem.Deployer {
+        public List<String> fullNames = new List<String>();
+        public List<Map<String, Object>> values = new List<Map<String, Object>>();
+
+        /**
+         * Records each adapter record in the deployment.
+         * @param container the metadata to deploy
+         * @return a pretend deployment Id
+         */
+        public String enqueue(Metadata.DeployContainer container) {
+            for (Metadata.Metadata item : container.getMetadata()) {
+                Metadata.CustomMetadata record = (Metadata.CustomMetadata) item;
+                Map<String, Object> fields = new Map<String, Object>();
+                for (Metadata.CustomMetadataValue value : record.values) {
+                    fields.put(value.field, value.value);
+                }
+                fullNames.add(record.fullName);
+                values.add(fields);
+            }
+            return '0AfTEST';
         }
     }
 }

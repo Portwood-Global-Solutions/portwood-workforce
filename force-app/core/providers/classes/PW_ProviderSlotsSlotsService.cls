@@ -1,10 +1,8 @@
 /**
  * The Slots part of the Provider Slots service: which adapter fills each slot and whether it is
- * ready, and the Give link. No callouts: adapters answer platform events and send results back
- * through invocable actions (standing rule 2).
- *
- * configureSlot, sendTestRequest, and recordGifts are not built yet; they still answer with the
- * labeled not-built-yet error, as the generated stub does.
+ * ready, picking a slot's adapter, the test request, gifts, and the Give link. No callouts:
+ * adapters answer Provider Request platform events and send results back through invocable actions
+ * (standing rule 2).
  */
 public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSlotsSlotsService {
     /** Label key for a slot with no usable adapter. */
@@ -17,6 +15,24 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     public static final String KIND_MANUAL = 'Manual';
     public static final String KIND_FLOW = 'Flow';
     public static final String KIND_APEX = 'Apex';
+    /** Every adapter kind a slot may use. */
+    public static final Set<String> KINDS = new Set<String>{ KIND_MANUAL, KIND_FLOW, KIND_APEX, 'Event Only', 'Demo' };
+    /** Label key for too many gifts in one call. */
+    public static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
+    /** Label key for a gift whose Provider Reference is already recorded. */
+    public static final String LABEL_REPLAYED = 'PW_Error_Prv_Replayed_Result';
+    /** The most gifts one call takes. */
+    public static final Integer MAX_GIFTS = 200;
+
+    private static final String DONATION_SLOT = 'Donation';
+    private static final Integer MAX_HANDLER = 80;
+    private static final Integer MAX_URL = 255;
+    private static final Integer MAX_REFERENCE = 255;
+    private static final Pattern HANDLER_SHAPE = Pattern.compile('^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)?$');
+
+    private static final Readiness READINESS = new Readiness();
+    private static final ConfigCheck CONFIG_CHECK = new ConfigCheck();
+    private static final GiftBook GIFT_BOOK = new GiftBook();
 
     private final PW_ProviderSlotsSlotsSelector selector;
 
@@ -28,19 +44,13 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     }
 
     /**
-     * Each slot's adapter and whether it is ready. A user who cannot read Provider Adapters gets no
-     * rows.
+     * Each slot's adapter and whether it is ready. A user who cannot read Provider Adapters sees
+     * every slot with no adapter.
      * @return one status per slot
      */
     public List<PW_SlotStatusDto> getSlotStatuses() {
-        List<PW_Provider_Adapter__mdt> adapters;
-        try {
-            adapters = selector.selectActiveAdapters();
-        } catch (QueryException error) {
-            return new List<PW_SlotStatusDto>();
-        }
-        Map<String, PW_Provider_Adapter__mdt> bySlot = activeBySlot(adapters);
-        Set<String> activeFlows = PW_ProviderSlotsSlotsSystem.activeFlows(flowNames(bySlot.values()));
+        Map<String, PW_Provider_Adapter__mdt> bySlot = activeBySlot(activeAdapters());
+        Set<String> activeFlows = PW_ProviderSlotsSlotsSystem.activeFlows(READINESS.flowNames(bySlot.values()));
         List<PW_SlotStatusDto> statuses = new List<PW_SlotStatusDto>();
         for (String slot : SLOTS) {
             statuses.add(statusFor(slot, bySlot.get(slot), activeFlows));
@@ -49,30 +59,84 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     }
 
     /**
-     * Not built yet: pick a slot's adapter.
+     * Picks a slot's adapter. A Flow must be active and an Apex class must exist. Saving deploys the
+     * Provider Adapter records in the background, so the slot shows its new adapter once the
+     * deployment finishes. Admins only.
      * @param input the Plug in a provider wizard's answers
-     * @return never returns; throws PW_Error_Not_Implemented
+     * @return the slot's status with its new adapter
      */
     public PW_SlotStatusDto configureSlot(PW_SlotConfigInputDto input) {
-        throw PW_ContractSupport.notImplemented('ProviderSlots.configureSlot');
+        if (!CONFIG_CHECK.valid(input)) {
+            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Slot answers are missing or wrong');
+        }
+        if (!PW_ProviderSlotsSlotsSystem.isPortwoodAdmin(UserInfo.getUserId())) {
+            throw PW_Exception.notAuthorized('Only a Portwood admin picks adapters');
+        }
+        String handler = CONFIG_CHECK.handlerOf(input);
+        if (!CONFIG_CHECK.handlerExists(input.adapterKind, handler)) {
+            throw PW_Exception.validation(LABEL_BAD_ADAPTER, 'No active Flow or Apex class named ' + handler);
+        }
+        PW_ProviderSlotsSlotsSystem.saveAdapter(input, handler);
+        PW_SlotStatusDto status = new PW_SlotStatusDto();
+        status.slot = input.slot;
+        status.adapterKind = input.adapterKind;
+        status.adapterName = handler ?? input.adapterKind;
+        status.ready = true;
+        return status;
     }
 
     /**
-     * Not built yet: send a test request through a slot.
+     * Sends a test Provider Request through a slot. The adapter answers it like any request, so
+     * an admin can see the slot works end to end. Nothing is created or changed.
      * @param slot the slot
-     * @return never returns; throws PW_Error_Not_Implemented
+     * @return the slot's status, with lastTestAt set to when the test was sent
      */
     public PW_SlotStatusDto sendTestRequest(String slot) {
-        throw PW_ContractSupport.notImplemented('ProviderSlots.sendTestRequest');
+        if (!SLOTS.contains(slot)) {
+            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown slot');
+        }
+        PW_Provider_Adapter__mdt adapter = activeBySlot(activeAdapters()).get(slot);
+        Set<String> activeFlows = PW_ProviderSlotsSlotsSystem.activeFlows(
+            READINESS.flowNames(new List<PW_Provider_Adapter__mdt>{ adapter })
+        );
+        PW_SlotStatusDto status = statusFor(slot, adapter, activeFlows);
+        if (!status.ready || !PW_ProviderSlotsSlotsSystem.publishTest(slot, adapter.PW_Adapter_Name__c)) {
+            throw PW_Exception.validation(LABEL_NOT_READY, 'The slot cannot take a test request');
+        }
+        status.lastTestAt = Datetime.now();
+        return status;
     }
 
     /**
-     * Not built yet: store gifts from the donation slot.
-     * @param gifts the gifts
-     * @return never returns; throws PW_Error_Not_Implemented
+     * Stores gifts from the donation slot, in user mode. A gift whose Provider Reference is already
+     * recorded anywhere in the org is refused, as is a second gift with the same reference in this
+     * call. Each gift gets its own result, in order.
+     * @param gifts the gifts, 200 at most
+     * @return one result per gift
      */
     public List<PW_RecordResultDto> recordGifts(List<PW_GiftInputDto> gifts) {
-        throw PW_ContractSupport.notImplemented('ProviderSlots.recordGifts');
+        List<PW_GiftInputDto> items = gifts ?? new List<PW_GiftInputDto>();
+        if (items.size() > MAX_GIFTS) {
+            throw PW_Exception.validation(LABEL_TOO_MANY, 'Too many gifts');
+        }
+        if (!Schema.SObjectType.PW_Gift__c.isCreateable()) {
+            throw PW_Exception.notAuthorized('Cannot create gifts');
+        }
+        Set<String> used = PW_ProviderSlotsSlotsSystem.usedGiftReferences(GIFT_BOOK.referencesOf(items));
+        String provider = PW_ProviderSlotsSlotsSystem.donationAdapterName();
+        List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
+        List<PW_Gift__c> rows = new List<PW_Gift__c>();
+        List<PW_RecordResultDto> pending = new List<PW_RecordResultDto>();
+        for (PW_GiftInputDto gift : items) {
+            PW_RecordResultDto result = GIFT_BOOK.check(gift, used);
+            results.add(result);
+            if (result.errorKey == null) {
+                rows.add(GIFT_BOOK.giftRecord(gift, provider));
+                pending.add(result);
+            }
+        }
+        GIFT_BOOK.save(rows, pending);
+        return results;
     }
 
     /**
@@ -81,6 +145,14 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
      */
     public String getGiveLink() {
         return PW_ProviderSlotsSlotsSystem.giveLink();
+    }
+
+    private List<PW_Provider_Adapter__mdt> activeAdapters() {
+        try {
+            return selector.selectActiveAdapters();
+        } catch (QueryException error) {
+            return new List<PW_Provider_Adapter__mdt>();
+        }
     }
 
     /**
@@ -93,22 +165,11 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     private static Map<String, PW_Provider_Adapter__mdt> activeBySlot(List<PW_Provider_Adapter__mdt> adapters) {
         Map<String, PW_Provider_Adapter__mdt> bySlot = new Map<String, PW_Provider_Adapter__mdt>();
         for (PW_Provider_Adapter__mdt adapter : adapters) {
-            PW_Provider_Adapter__mdt chosen = bySlot.get(adapter.PW_Slot__c);
-            if (chosen == null || kindOf(chosen) == KIND_MANUAL) {
+            if (READINESS.kindOf(bySlot.get(adapter.PW_Slot__c)) == KIND_MANUAL) {
                 bySlot.put(adapter.PW_Slot__c, adapter);
             }
         }
         return bySlot;
-    }
-
-    private static Set<String> flowNames(List<PW_Provider_Adapter__mdt> adapters) {
-        Set<String> names = new Set<String>();
-        for (PW_Provider_Adapter__mdt adapter : adapters) {
-            if (kindOf(adapter) == KIND_FLOW && String.isNotBlank(adapter.PW_Handler_Class__c)) {
-                names.add(adapter.PW_Handler_Class__c.trim());
-            }
-        }
-        return names;
     }
 
     /**
@@ -122,33 +183,219 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     private static PW_SlotStatusDto statusFor(String slot, PW_Provider_Adapter__mdt adapter, Set<String> activeFlows) {
         PW_SlotStatusDto status = new PW_SlotStatusDto();
         status.slot = slot;
-        status.adapterKind = adapter == null ? KIND_MANUAL : kindOf(adapter);
-        status.adapterName = adapter == null ? null : nameOf(adapter);
-        status.reasonKey = adapter == null ? LABEL_NOT_READY : reasonFor(adapter, activeFlows);
+        status.adapterKind = READINESS.kindOf(adapter);
+        status.adapterName = READINESS.nameOf(adapter);
+        status.reasonKey = READINESS.reasonFor(adapter, activeFlows);
         status.ready = status.reasonKey == null;
         return status;
     }
 
-    private static String reasonFor(PW_Provider_Adapter__mdt adapter, Set<String> activeFlows) {
-        String kind = kindOf(adapter);
-        if (kind != KIND_FLOW && kind != KIND_APEX) {
-            return null;
-        }
-        String handler = adapter.PW_Handler_Class__c == null ? '' : adapter.PW_Handler_Class__c.trim();
-        if (String.isBlank(handler)) {
-            return LABEL_NOT_READY;
-        }
-        Boolean found = kind == KIND_FLOW ? activeFlows.contains(handler.toLowerCase()) : Type.forName(handler) != null;
-        return found ? null : LABEL_BAD_ADAPTER;
+    private static Boolean needsHandler(String kind) {
+        return kind == KIND_FLOW || kind == KIND_APEX;
     }
 
-    private static String kindOf(PW_Provider_Adapter__mdt adapter) {
-        return String.isBlank(adapter.PW_Kind__c) ? KIND_MANUAL : adapter.PW_Kind__c;
+    /**
+     * Whether an adapter can take requests.
+     */
+    private class Readiness {
+        /**
+         * The Flow names of the Flow adapters.
+         * @param adapters the adapters; null entries are skipped
+         * @return the Flow API names
+         */
+        public Set<String> flowNames(List<PW_Provider_Adapter__mdt> adapters) {
+            Set<String> names = new Set<String>();
+            for (PW_Provider_Adapter__mdt adapter : adapters) {
+                if (kindOf(adapter) == KIND_FLOW) {
+                    names.add(handlerOf(adapter));
+                }
+            }
+            names.remove('');
+            return names;
+        }
+
+        /**
+         * Why an adapter cannot take requests, as a label key.
+         * @param adapter the adapter, or null for none
+         * @param activeFlows active Flow API names, lower case
+         * @return the label key, or null when it is ready
+         */
+        public String reasonFor(PW_Provider_Adapter__mdt adapter, Set<String> activeFlows) {
+            String kind = kindOf(adapter);
+            String handler = handlerOf(adapter);
+            if (adapter == null || (needsHandler(kind) && String.isBlank(handler))) {
+                return LABEL_NOT_READY;
+            }
+            Boolean found = kind == KIND_FLOW
+                ? activeFlows.contains(handler.toLowerCase())
+                : kind != KIND_APEX || Type.forName(handler) != null;
+            return found ? null : LABEL_BAD_ADAPTER;
+        }
+
+        /**
+         * An adapter's kind.
+         * @param adapter the adapter, or null
+         * @return its kind, Manual when blank or none
+         */
+        public String kindOf(PW_Provider_Adapter__mdt adapter) {
+            return String.isBlank(adapter?.PW_Kind__c) ? KIND_MANUAL : adapter.PW_Kind__c;
+        }
+
+        /**
+         * An adapter's name for the screen: its Flow or class, else its adapter name.
+         * @param adapter the adapter, or null
+         * @return the name, or null for none
+         */
+        public String nameOf(PW_Provider_Adapter__mdt adapter) {
+            String handler = handlerOf(adapter);
+            return String.isBlank(handler) ? adapter?.PW_Adapter_Name__c : handler;
+        }
+
+        private String handlerOf(PW_Provider_Adapter__mdt adapter) {
+            return (adapter?.PW_Handler_Class__c ?? '').trim();
+        }
     }
 
-    private static String nameOf(PW_Provider_Adapter__mdt adapter) {
-        return String.isBlank(adapter.PW_Handler_Class__c)
-            ? adapter.PW_Adapter_Name__c
-            : adapter.PW_Handler_Class__c.trim();
+    /**
+     * Checks the Plug in a provider wizard's answers.
+     */
+    private class ConfigCheck {
+        /**
+         * Whether every answer is there and the right shape.
+         * @param input the answers
+         * @return true when they are
+         */
+        public Boolean valid(PW_SlotConfigInputDto input) {
+            return input != null &&
+                SLOTS.contains(input.slot) &&
+                KINDS.contains(input.adapterKind) &&
+                validHandler(input) &&
+                validGiveUrl(input);
+        }
+
+        /**
+         * The Flow or class name, trimmed, for kinds that need one.
+         * @param input the answers
+         * @return the name, or null
+         */
+        public String handlerOf(PW_SlotConfigInputDto input) {
+            return needsHandler(input.adapterKind) ? input.adapterName.trim() : null;
+        }
+
+        /**
+         * Whether a Flow is active or an Apex class exists. Kinds with no handler always pass.
+         * @param kind the adapter kind
+         * @param handler the Flow or class name, or null
+         * @return true when it can be used
+         */
+        public Boolean handlerExists(String kind, String handler) {
+            if (handler == null) {
+                return true;
+            }
+            if (!HANDLER_SHAPE.matcher(handler).matches()) {
+                return false;
+            }
+            return kind == KIND_FLOW
+                ? !PW_ProviderSlotsSlotsSystem.activeFlows(new Set<String>{ handler }).isEmpty()
+                : Type.forName(handler) != null;
+        }
+
+        private Boolean validHandler(PW_SlotConfigInputDto input) {
+            Integer size = input.adapterName?.trim()?.length() ?? 0;
+            return !needsHandler(input.adapterKind) || (size > 0 && size <= MAX_HANDLER);
+        }
+
+        private Boolean validGiveUrl(PW_SlotConfigInputDto input) {
+            String url = input.giveUrl?.trim() ?? '';
+            return url.length() == 0 ||
+                (input.slot == DONATION_SLOT &&
+                url.length() <= MAX_URL &&
+                url.startsWithIgnoreCase('https://') &&
+                !url.containsWhitespace());
+        }
+    }
+
+    /**
+     * Checks and saves gifts.
+     */
+    private with sharing class GiftBook {
+        /**
+         * The Provider References of the gifts, lower case.
+         * @param gifts the gifts
+         * @return their references
+         */
+        public Set<String> referencesOf(List<PW_GiftInputDto> gifts) {
+            Set<String> references = new Set<String>();
+            for (PW_GiftInputDto gift : gifts) {
+                references.add(referenceOf(gift));
+            }
+            references.remove('');
+            return references;
+        }
+
+        /**
+         * Checks one gift. A gift that may be saved claims its reference, so a second gift with the
+         * same reference in the call is refused.
+         * @param gift the gift
+         * @param used Provider References already recorded, lower case
+         * @return its result, with an error key when it is refused
+         */
+        public PW_RecordResultDto check(PW_GiftInputDto gift, Set<String> used) {
+            PW_RecordResultDto result = new PW_RecordResultDto();
+            result.success = false;
+            if (!complete(gift)) {
+                result.errorKey = PW_Exception.LABEL_VALIDATION;
+            } else if (!used.add(referenceOf(gift))) {
+                result.errorKey = LABEL_REPLAYED;
+            }
+            return result;
+        }
+
+        /**
+         * The Gift record for a checked gift.
+         * @param gift the gift
+         * @param provider the adapter that recorded it
+         * @return the unsaved record
+         */
+        public PW_Gift__c giftRecord(PW_GiftInputDto gift, String provider) {
+            return new PW_Gift__c(
+                PW_Contact__c = gift.contactId,
+                PW_Amount__c = gift.amount,
+                PW_Gift_Date__c = gift.giftDate,
+                PW_Status__c = 'Received',
+                PW_Provider__c = provider.left(40),
+                PW_Provider_Ref__c = gift.providerReference.trim()
+            );
+        }
+
+        /**
+         * Saves the gifts in user mode with one DML statement and fills in their results.
+         * @param rows the gifts to save
+         * @param pending their results, in the same order
+         */
+        public void save(List<PW_Gift__c> rows, List<PW_RecordResultDto> pending) {
+            if (rows.isEmpty()) {
+                return;
+            }
+            List<Database.SaveResult> saved = Database.insert(rows, false, AccessLevel.USER_MODE);
+            for (Integer i = 0; i < saved.size(); i++) {
+                pending[i].success = saved[i].isSuccess();
+                pending[i].recordId = saved[i].getId();
+                pending[i].errorKey = saved[i].isSuccess() ? null : PW_Exception.LABEL_VALIDATION;
+            }
+        }
+
+        private String referenceOf(PW_GiftInputDto gift) {
+            return (gift?.providerReference ?? '').trim().toLowerCase();
+        }
+
+        private Boolean complete(PW_GiftInputDto gift) {
+            Integer size = gift?.providerReference?.trim()?.length() ?? 0;
+            return gift?.contactId?.getSobjectType() == Contact.SObjectType &&
+                gift.amount > 0 &&
+                gift.giftDate != null &&
+                size > 0 &&
+                size <= MAX_REFERENCE;
+        }
     }
 }
