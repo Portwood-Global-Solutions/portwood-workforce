@@ -5,7 +5,7 @@
  * logged to PW_ErrorLog and the nightly PW_ChapterSharingJob repairs it.
  */
 public with sharing class PW_ChapterStaffSyncJob implements Queueable {
-    private static final Integer CHUNK = 200;
+    private static final Integer PER_CALL = 200;
     private static PW_ChapterStaffSyncJob pending;
     private final Set<Id> chapterIds = new Set<Id>();
 
@@ -37,7 +37,7 @@ public with sharing class PW_ChapterStaffSyncJob implements Queueable {
         List<Id> chunk = new List<Id>();
         for (Id chapterId : chapterIds) {
             chunk.add(chapterId);
-            if (chunk.size() == CHUNK) {
+            if (chunk.size() == PER_CALL) {
                 new PW_ChaptersSharingService().syncMembers(chunk);
                 chunk = new List<Id>();
             }
