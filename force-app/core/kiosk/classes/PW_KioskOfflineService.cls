@@ -34,7 +34,7 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
             ? PW_KioskOfflineSystem.shiftWithRoster(shiftId)
             : null;
         if (shift == null) {
-            throw PW_Exception.notAuthorized('Not a shift');
+            throw new PW_Exception('Not a shift').withLabelKey(NOT_YOUR_SHIFT);
         }
         if (shift.PW_Lead_Contact__c != lead) {
             throw new PW_Exception('The lead does not lead this shift').withLabelKey(NOT_YOUR_SHIFT);
@@ -313,7 +313,7 @@ public with sharing class PW_KioskOfflineService implements PW_IKioskOfflineServ
 
         private String refusal(PW_Assignment__c booking, PW_OfflineRosterActionDto action) {
             if (booking == null) {
-                return PW_Exception.LABEL_NOT_AUTHORIZED;
+                return kiosk == null ? NOT_YOUR_SHIFT : NOT_HERE;
             }
             if (kiosk != null && !kiosk.holds(booking)) {
                 return NOT_HERE;

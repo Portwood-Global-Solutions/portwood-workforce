@@ -129,8 +129,8 @@ private class PW_KioskOfflineServiceTest {
                 try {
                     service().getOfflineRoster(lead, notAShift);
                     Assert.fail('Refused');
-                } catch (PW_Exception.NotAuthorizedException error) {
-                    Assert.isNotNull(error.getMessage(), 'Not a shift');
+                } catch (PW_Exception error) {
+                    Assert.areEqual('PW_Error_Hrs_Not_Your_Shift', error.getLabelKey(), 'Not a shift');
                 }
             }
         }
@@ -254,9 +254,9 @@ private class PW_KioskOfflineServiceTest {
                 );
             Assert.isNull(results[0].errorKey, 'Ava is checked in');
             Assert.areEqual('PW_Error_Hrs_Not_Your_Shift', results[1].errorKey, 'Not Leo\'s shift');
-            Assert.areEqual('PW_Error_Not_Authorized', results[2].errorKey, 'Not an assignment');
+            Assert.areEqual('PW_Error_Hrs_Not_Your_Shift', results[2].errorKey, 'Not an assignment');
             Assert.areEqual('PW_Error_Validation', results[3].errorKey, 'Not an action');
-            Assert.areEqual('PW_Error_Not_Authorized', results[4].errorKey, 'Nothing named');
+            Assert.areEqual('PW_Error_Hrs_Not_Your_Shift', results[4].errorKey, 'Nothing named');
             Assert.areEqual('Checked In', reread(ava.Id).PW_Status__c, 'Ava is in');
             Assert.areEqual('Confirmed', reread(avery.Id).PW_Status__c, 'Avery is untouched');
 
