@@ -10,7 +10,7 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>PW_Impact_Entry__c$PW_Amount__c</field>
     </columns>
-    <description>The total counted for each outcome, active or retired.</description>
+    <description>The total for each outcome, active or retired; shown entries go largest first.</description>
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
@@ -27,6 +27,8 @@
     <showDetails>false</showDetails>
     <showGrandTotal>true</showGrandTotal>
     <showSubTotals>true</showSubTotals>
+    <sortColumn>PW_Impact_Entry__c$PW_Amount__c</sortColumn>
+    <sortOrder>Desc</sortOrder>
     <timeFrameFilter>
         <dateColumn>PW_Impact_Entry__c$PW_Date__c</dateColumn>
         <interval>INTERVAL_CUSTOM</interval>

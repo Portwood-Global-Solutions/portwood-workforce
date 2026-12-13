@@ -10,7 +10,7 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>PW_Impact_Entry__c$PW_Amount__c</field>
     </columns>
-    <description>How much of each outcome was counted each month, and for which program. Retired outcomes still show their past entries.</description>
+    <description>Each outcome by month for last year and this year, by program, retired ones included.</description>
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>
@@ -39,6 +39,6 @@
     <showSubTotals>true</showSubTotals>
     <timeFrameFilter>
         <dateColumn>PW_Impact_Entry__c$PW_Date__c</dateColumn>
-        <interval>INTERVAL_CUSTOM</interval>
+        <interval>INTERVAL_PREVCURY</interval>
     </timeFrameFilter>
 </Report>
