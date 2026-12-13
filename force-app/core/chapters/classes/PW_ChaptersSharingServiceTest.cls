@@ -1,4 +1,6 @@
-@IsTest(testFor='ApexClass:PW_ChaptersSharingService, ApexClass:PW_ChaptersSharingPlan')
+@IsTest(
+    testFor='ApexClass:PW_ChaptersSharingService, ApexClass:PW_ChaptersSharingPlan, ApexClass:PW_ChaptersSharingMembers'
+)
 private class PW_ChaptersSharingServiceTest {
     private static final PW_ChaptersSharingService SERVICE = new PW_ChaptersSharingService();
 
@@ -25,6 +27,18 @@ private class PW_ChaptersSharingServiceTest {
         return (Id) [SELECT PW_Sharing_Group_Id__c FROM PW_Chapter__c WHERE Id = :chapterId].PW_Sharing_Group_Id__c;
     }
 
+    private static Set<Id> membersOf(Id groupId) {
+        Set<Id> userIds = new Set<Id>();
+        for (GroupMember member : [SELECT UserOrGroupId FROM GroupMember WHERE GroupId = :groupId]) {
+            userIds.add(member.UserOrGroupId);
+        }
+        return userIds;
+    }
+
+    private static Id allStaffGroup() {
+        return [SELECT Id FROM Group WHERE DeveloperName = 'PW_All_Staff'].Id;
+    }
+
     private static String refusal(String operation, List<Id> ids) {
         try {
             if (operation == 'recalculate') {
@@ -40,6 +54,7 @@ private class PW_ChaptersSharingServiceTest {
 
     @IsTest
     static void recalculateKeepsTheCoordinatorAsTheGroupsOnlyMember() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         User casey = coordinatorUser();
         User dana = coordinatorUser();
         User runner = admin();
@@ -86,6 +101,7 @@ private class PW_ChaptersSharingServiceTest {
 
     @IsTest
     static void recalculateTakes200ChaptersInOneCall() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         List<User> coordinators = new List<User>{ coordinatorUser(), coordinatorUser(), coordinatorUser() };
         User runner = admin();
         List<Id> chapterIds = new List<Id>();
@@ -124,6 +140,7 @@ private class PW_ChaptersSharingServiceTest {
 
     @IsTest
     static void tooManyOrWrongIdsAreRefused() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         System.runAs(admin()) {
             List<Id> chapterIds = new List<Id>(
                 new Map<Id, PW_Chapter__c>(PW_TestDataFactoryPrograms.chapter().insertMany(201)).keySet()
@@ -152,6 +169,7 @@ private class PW_ChaptersSharingServiceTest {
 
     @IsTest
     static void recordsAreSharedWithTheirChapterAndOldSharesTakenBack() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         User runner = admin();
         User casey = coordinatorUser();
         PW_Chapter__c riverCity;
@@ -207,6 +225,7 @@ private class PW_ChaptersSharingServiceTest {
 
     @IsTest
     static void twoHundredRecordsAreSharedInOneCall() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         User runner = admin();
         PW_Chapter__c riverCity;
         System.runAs(runner) {
@@ -236,6 +255,169 @@ private class PW_ChaptersSharingServiceTest {
             150,
             [SELECT COUNT() FROM PW_Program__Share WHERE RowCause = 'PW_Chapter_Member__c'],
             'Each program is shared'
+        );
+    }
+
+    @IsTest
+    static void aChaptersStaffJoinTheChaptersGroup() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
+        User casey = coordinatorUser();
+        User sam = userWith(new List<String>{ 'PW_Shift_Lead' });
+        User lee = userWith(new List<String>{ 'PW_Event_Staff' });
+        User runner = admin();
+        PW_Chapter__c north;
+        PW_Chapter_Staff__c leeStaff;
+        System.runAs(runner) {
+            north = chapter('North Chapter', casey.Id);
+            SERVICE.recalculateSharing(new List<Id>{ north.Id });
+            PW_TestDataFactoryPrograms.chapterStaff().withChapter(north.Id).withUser(sam.Id).insertOne();
+            leeStaff = PW_TestDataFactoryPrograms.chapterStaff().withChapter(north.Id).withUser(lee.Id).insertOne();
+        }
+        System.runAs(runner) {
+            SERVICE.syncMembers(new List<Id>{ north.Id });
+        }
+        Id groupId = groupOf(north.Id);
+        Assert.areEqual(new Set<Id>{ casey.Id, sam.Id, lee.Id }, membersOf(groupId), 'Casey and the staff are members');
+        System.runAs(runner) {
+            delete leeStaff;
+        }
+        System.runAs(runner) {
+            SERVICE.syncMembers(new List<Id>{ north.Id });
+        }
+        Assert.areEqual(new Set<Id>{ casey.Id, sam.Id }, membersOf(groupId), 'Lee leaves with the staff record');
+    }
+
+    @IsTest
+    static void theAllStaffGroupFollowsTheStaffGroupsEvenWithChaptersOff() {
+        PW_ChaptersSharingService.chaptersOnOverride = false;
+        User sam = userWith(new List<String>{ 'PW_Shift_Lead' });
+        User casey = coordinatorUser();
+        User pat = userWith(new List<String>{ 'PW_Chapter_Coordinator', 'PW_Coordinator' });
+        User runner = admin();
+        Id allStaff = allStaffGroup();
+        System.runAs(runner) {
+            new PW_TestDataFactoryEngine(GroupMember.SObjectType)
+                .saveRows(
+                    new List<Map<SObjectField, Object>>{
+                        new Map<SObjectField, Object>{
+                            GroupMember.GroupId => allStaff,
+                            GroupMember.UserOrGroupId => casey.Id
+                        }
+                    }
+                );
+        }
+        System.runAs(runner) {
+            Test.startTest();
+            Assert.areEqual(0, SERVICE.recalculateSharing(new List<Id>()), 'With Chapters off no chapter is touched');
+            Test.stopTest();
+        }
+        Set<Id> members = membersOf(allStaff);
+        Assert.isTrue(members.containsAll(new Set<Id>{ sam.Id, pat.Id, runner.Id }), 'Org-wide staff are members');
+        Assert.isFalse(members.contains(casey.Id), 'A user with only Chapter Coordinator never is');
+    }
+
+    @IsTest
+    static void aRecordWithNoChapterIsSharedWithAllStaffUntilItHasOne() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
+        User runner = admin();
+        PW_Chapter__c north;
+        PW_Program__c tutoring;
+        System.runAs(runner) {
+            north = chapter('North Chapter', null);
+            SERVICE.recalculateSharing(new List<Id>{ north.Id });
+        }
+        System.runAs(runner) {
+            tutoring = PW_TestDataFactoryPrograms.program().put('PW_Chapter__c', null).insertOne();
+            List<Id> ids = new List<Id>{ tutoring.Id };
+            Assert.areEqual(1, SERVICE.shareChapterRecords(ids), 'One all-staff share is written');
+            Assert.areEqual(0, SERVICE.shareChapterRecords(ids), 'Sharing again changes nothing');
+            Assert.areEqual(
+                allStaffGroup(),
+                [
+                    SELECT UserOrGroupId
+                    FROM PW_Program__Share
+                    WHERE ParentId = :tutoring.Id AND RowCause = 'PW_All_Staff__c'
+                ]
+                .UserOrGroupId,
+                'All staff share the program'
+            );
+            update new PW_Program__c(Id = tutoring.Id, PW_Chapter__c = north.Id);
+            Assert.areEqual(2, SERVICE.shareChapterRecords(ids), 'The all-staff share goes and North\'s comes');
+        }
+        Assert.areEqual(
+            0,
+            [SELECT COUNT() FROM PW_Program__Share WHERE ParentId = :tutoring.Id AND RowCause = 'PW_All_Staff__c'],
+            'No all-staff share is left'
+        );
+    }
+
+    @IsTest
+    static void withChaptersOffEveryRecordIsSharedWithAllStaff() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
+        User runner = admin();
+        PW_Chapter__c north;
+        PW_Program__c tutoring;
+        System.runAs(runner) {
+            north = chapter('North Chapter', null);
+            SERVICE.recalculateSharing(new List<Id>{ north.Id });
+        }
+        System.runAs(runner) {
+            tutoring = PW_TestDataFactoryPrograms.program().put('PW_Chapter__c', north.Id).insertOne();
+            SERVICE.shareChapterRecords(new List<Id>{ tutoring.Id });
+            PW_ChaptersSharingService.chaptersOnOverride = false;
+            Assert.areEqual(
+                2,
+                SERVICE.shareChapterRecords(new List<Id>{ tutoring.Id }),
+                'North\'s share goes and the all-staff share comes'
+            );
+        }
+        PW_Program__Share share = [
+            SELECT UserOrGroupId, AccessLevel, RowCause
+            FROM PW_Program__Share
+            WHERE ParentId = :tutoring.Id AND RowCause IN ('PW_Chapter_Member__c', 'PW_All_Staff__c')
+        ];
+        Assert.areEqual(allStaffGroup(), share.UserOrGroupId, 'All staff share the program');
+        Assert.areEqual('Edit', share.AccessLevel, 'All staff can edit it');
+    }
+
+    @IsTest
+    static void keep200ChaptersStaffInStepInOneCall() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
+        List<User> staff = new List<User>();
+        for (Integer index = 0; index < 5; index++) {
+            staff.add(userWith(new List<String>{ 'PW_Shift_Lead' }));
+        }
+        User runner = admin();
+        List<Id> chapterIds;
+        System.runAs(runner) {
+            chapterIds = new List<Id>(
+                new Map<Id, PW_Chapter__c>(PW_TestDataFactoryPrograms.chapter().insertMany(200)).keySet()
+            );
+            List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+            for (Id chapterId : chapterIds) {
+                for (User member : staff) {
+                    rows.add(
+                        new Map<SObjectField, Object>{
+                            PW_Chapter_Staff__c.PW_Chapter__c => chapterId,
+                            PW_Chapter_Staff__c.PW_User__c => member.Id
+                        }
+                    );
+                }
+            }
+            PW_TestDataFactoryPrograms.chapterStaff().insertRows(rows);
+        }
+        System.runAs(runner) {
+            Test.startTest();
+            Assert.areEqual(200, SERVICE.recalculateSharing(chapterIds), 'All 200 chapters are brought in step');
+            Assert.isTrue(Limits.getQueries() <= 5, 'recalculateSharing should stay within 5 SOQL queries');
+            Assert.isTrue(Limits.getDmlStatements() <= 3, 'recalculateSharing should stay within 3 DML statements');
+            Assert.isTrue(Limits.getCpuTime() <= 3000, 'recalculateSharing should stay within 3000 ms of CPU');
+            Test.stopTest();
+        }
+        Assert.areEqual(
+            1000,
+            [SELECT COUNT() FROM GroupMember WHERE Group.DeveloperName LIKE 'PW_Chapter_%'],
+            'Each chapter group holds its five staff'
         );
     }
 }

@@ -38,4 +38,19 @@ public inherited sharing class PW_ChaptersSharingSelector {
         }
         return groups;
     }
+
+    /**
+     * Chapter Staff records for any of the given chapters and users, to find duplicate pairs.
+     * @param chapterIds the chapters
+     * @param userIds the users
+     * @return the saved staff records
+     */
+    public List<PW_Chapter_Staff__c> staffPairs(Set<Id> chapterIds, Set<Id> userIds) {
+        return [
+            SELECT Id, PW_Chapter__c, PW_User__c
+            FROM PW_Chapter_Staff__c
+            WHERE PW_Chapter__c IN :chapterIds AND PW_User__c IN :userIds
+            WITH USER_MODE
+        ];
+    }
 }

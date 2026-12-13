@@ -2,6 +2,7 @@
 private class PW_ChapterSharingQueueTest {
     @IsTest
     static void queuedRecordsAreSharedInOneRun() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
             PW_Chapter__c north = PW_TestDataFactoryPrograms.chapter().insertOne();
             new PW_ChaptersSharingService().recalculateSharing(new List<Id>{ north.Id });
@@ -34,6 +35,7 @@ private class PW_ChapterSharingQueueTest {
 
     @IsTest
     static void aRunThatCannotShareIsLogged() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
             Id acme = PW_TestDataFactory.account().insertMany(1)[0].Id;
             Test.startTest();

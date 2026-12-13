@@ -2,6 +2,7 @@
 private class PW_ChapterSharingJobTest {
     @IsTest
     static void theNightlyPassSharesChapterRecords() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
             PW_Chapter__c north = PW_TestDataFactoryPrograms.chapter().insertOne();
             new PW_ChaptersSharingService().recalculateSharing(new List<Id>{ north.Id });
@@ -19,11 +20,12 @@ private class PW_ChapterSharingJobTest {
 
     @IsTest
     static void everyStepFindsItsRecordsAndTheScheduleStartsThePass() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
-            for (Integer step = 0; step <= 4; step++) {
+            for (Integer step = 0; step <= 5; step++) {
                 Assert.isNotNull(new PW_ChapterSharingJob(step).start(null), 'Step ' + step + ' has a query');
             }
-            new PW_ChapterSharingJob(4).finish(null);
+            new PW_ChapterSharingJob(5).finish(null);
             Test.startTest();
             PW_ChapterSharingJob nightly = new PW_ChapterSharingJob();
             Assert.areEqual('0 30 2 * * ?', nightly.cronExpression(), 'The pass runs nightly at 02:30');

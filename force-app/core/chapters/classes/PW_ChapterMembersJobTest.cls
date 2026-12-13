@@ -2,6 +2,7 @@
 private class PW_ChapterMembersJobTest {
     @IsTest
     static void theQueuedPassBringsMembersInStep() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         User casey = PW_TestDataFactory.createUser(
             'Minimum Access - Salesforce',
             new List<String>{ 'PW_Chapter_Coordinator' }
@@ -66,6 +67,7 @@ private class PW_ChapterMembersJobTest {
 
     @IsTest
     static void aFailedPassIsLogged() {
+        PW_ChaptersSharingService.chaptersOnOverride = true;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
             Integer dropped = PW_ErrorLog.droppedCount();
             new PW_ChapterMembersJob.FailureLog().execute(new FailedJob());

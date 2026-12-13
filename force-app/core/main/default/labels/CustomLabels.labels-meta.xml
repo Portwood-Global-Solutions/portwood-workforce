@@ -1130,6 +1130,22 @@
         <value>A chapter lead must be someone who can log in to Salesforce.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Chp_Staff_Duplicate</fullName>
+        <categories>errors-chapters</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A Chapter Staff record names a user who is already staff of the same chapter.</shortDescription>
+        <value>This person is already on this chapter's staff.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Chp_Staff_No_User</fullName>
+        <categories>errors-chapters</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A Chapter Staff record was saved without a user.</shortDescription>
+        <value>Choose the Salesforce user who works for this chapter.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Chp_Wrong_Object</fullName>
         <categories>errors-chapters</categories>
         <language>en_US</language>

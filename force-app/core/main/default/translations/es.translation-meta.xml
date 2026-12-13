@@ -566,6 +566,14 @@
         <name>PW_Error_Chp_Not_Coordinator_User</name>
     </customLabels>
     <customLabels>
+        <label>Esta persona ya forma parte del personal de este capítulo.</label>
+        <name>PW_Error_Chp_Staff_Duplicate</name>
+    </customLabels>
+    <customLabels>
+        <label>Elige el usuario de Salesforce que trabaja para este capítulo.</label>
+        <name>PW_Error_Chp_Staff_No_User</name>
+    </customLabels>
+    <customLabels>
         <label>Solo puedes agregar programas y personas a un capítulo. Los eventos van con su programa.</label>
         <name>PW_Error_Chp_Wrong_Object</name>
     </customLabels>
