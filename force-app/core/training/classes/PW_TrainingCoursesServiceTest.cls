@@ -1,6 +1,6 @@
 /**
- * Tests for the Courses part of the Training service (TRN-001): saving courses and quizzes,
- * listing them, enrolling people, recording in-person results, giving more quiz tries, and the
+ * Tests for the Courses part of the Training service (TRN-001, TRN-007): saving courses and
+ * quizzes, listing them and their rosters, enrolling people, recording in-person results, giving more quiz tries, and the
  * portal quiz.
  */
 @IsTest(testFor='ApexClass:PW_TrainingCoursesService')
@@ -117,6 +117,15 @@ private class PW_TrainingCoursesServiceTest {
         String ofRecord(List<PW_CourseResultInputDto> results) {
             try {
                 service.recordCourseResults(results);
+            } catch (PW_Exception error) {
+                return error.getLabelKey();
+            }
+            return null;
+        }
+
+        String ofRoster(Id courseId) {
+            try {
+                service.listCourseRoster(courseId);
             } catch (PW_Exception error) {
                 return error.getLabelKey();
             }
@@ -580,6 +589,116 @@ private class PW_TrainingCoursesServiceTest {
             [SELECT COUNT() FROM PW_Course_Enrollment__c WHERE PW_Status__c = 'Passed' WITH SYSTEM_MODE],
             'Everyone passed'
         );
+    }
+
+    // listCourseRoster ---------------------------------------------------------------------------
+
+    @IsTest
+    static void rosterListsEveryoneByNameWithTheirProgress() {
+        System.runAs(coordinator()) {
+            PW_Course__c course = PW_TestDataFactoryTraining.course().insertOne();
+            PW_Course__c other = PW_TestDataFactoryTraining.course().insertOne();
+            List<Contact> people = PW_TestDataFactory.createContacts(
+                new List<Map<SObjectField, Object>>{
+                    new Map<SObjectField, Object>{ Contact.FirstName => 'Cy', Contact.LastName => 'Ruiz' },
+                    new Map<SObjectField, Object>{ Contact.FirstName => 'Ben', Contact.LastName => 'Cole' },
+                    new Map<SObjectField, Object>{ Contact.FirstName => 'Ada', Contact.LastName => 'Avila' }
+                }
+            );
+            PW_TestDataFactoryTraining.courseEnrollment()
+                .withCourse(course.Id)
+                .insertRows(
+                    new List<Map<SObjectField, Object>>{
+                        new Map<SObjectField, Object>{
+                            PW_Course_Enrollment__c.PW_Contact__c => people[0].Id,
+                            PW_Course_Enrollment__c.PW_Status__c => 'Passed',
+                            PW_Course_Enrollment__c.PW_Score__c => 90,
+                            PW_Course_Enrollment__c.PW_Attempts__c => 1,
+                            PW_Course_Enrollment__c.PW_Completed_On__c => Date.today()
+                        },
+                        new Map<SObjectField, Object>{
+                            PW_Course_Enrollment__c.PW_Contact__c => people[1].Id,
+                            PW_Course_Enrollment__c.PW_Status__c => 'Failed',
+                            PW_Course_Enrollment__c.PW_Score__c => 40,
+                            PW_Course_Enrollment__c.PW_Attempts__c => 2,
+                            PW_Course_Enrollment__c.PW_Completed_On__c => Date.today()
+                        },
+                        new Map<SObjectField, Object>{
+                            PW_Course_Enrollment__c.PW_Contact__c => people[2].Id,
+                            PW_Course_Enrollment__c.PW_Status__c => 'Enrolled',
+                            PW_Course_Enrollment__c.PW_Attempts__c => null
+                        }
+                    }
+                );
+            enrollment(people[0].Id, other.Id, 'Enrolled');
+
+            Test.startTest();
+            List<PW_CourseEnrollmentViewDto> roster = new PW_TrainingCoursesService().listCourseRoster(course.Id);
+            Integer queries = Limits.getQueries();
+            Test.stopTest();
+
+            Assert.areEqual(3, roster.size(), 'Only this course\'s three people');
+            Assert.areEqual('Ada Avila', roster[0].name, 'Sorted by name: Ada first');
+            Assert.areEqual('Ben Cole', roster[1].name, 'Sorted by name: Ben second');
+            Assert.areEqual('Cy Ruiz', roster[2].name, 'Sorted by name: Cy last');
+            Assert.areEqual(0, roster[0].attempts, 'No attempts yet reads as 0');
+            Assert.isNull(roster[0].score, 'Ada has no score yet');
+            Assert.isNull(roster[1].passedOn, 'Ben did not pass, so he has no passed day');
+            Assert.areEqual(2, roster[1].attempts, 'Ben tried twice');
+            Assert.areEqual(people[0].Id, roster[2].contactId, 'The roster names the person');
+            Assert.areEqual('Passed', roster[2].status, 'Cy passed');
+            Assert.areEqual(90, roster[2].score, 'Cy scored 90');
+            Assert.areEqual(Date.today(), roster[2].passedOn, 'Cy passed today');
+            Assert.isTrue(queries <= 2, 'listCourseRoster should stay within 2 SOQL, used ' + queries);
+        }
+    }
+
+    @IsTest
+    static void rosterAnswersTheFirstTwoThousandByName() {
+        System.runAs(coordinator()) {
+            PW_Course__c course = PW_TestDataFactoryTraining.course().insertOne();
+            List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+            for (Contact person : PW_TestDataFactory.createContacts(2001)) {
+                rows.add(new Map<SObjectField, Object>{ PW_Course_Enrollment__c.PW_Contact__c => person.Id });
+            }
+            PW_TestDataFactoryTraining.courseEnrollment().withCourse(course.Id).insertRows(rows);
+
+            Test.startTest();
+            List<PW_CourseEnrollmentViewDto> roster = new PW_TrainingCoursesService().listCourseRoster(course.Id);
+            Integer queries = Limits.getQueries();
+            Integer cpu = Limits.getCpuTime();
+            Test.stopTest();
+
+            Assert.areEqual(2000, roster.size(), 'The roster stops at 2,000');
+            Assert.isTrue(queries <= 2, 'listCourseRoster should stay within 2 SOQL, used ' + queries);
+            Assert.isTrue(cpu <= 1500, 'listCourseRoster should stay within 1500 ms CPU, used ' + cpu);
+        }
+    }
+
+    @IsTest
+    static void rosterRefusesACourseThatIsGone() {
+        System.runAs(coordinator()) {
+            PW_Course__c gone = PW_TestDataFactoryTraining.course().insertOne();
+            delete as system gone;
+            Assert.areEqual(
+                PW_TrainingCoursesService.LABEL_NOT_FOUND,
+                new Refusal().ofRoster(gone.Id),
+                'A removed course is not found'
+            );
+        }
+    }
+
+    @IsTest
+    static void rosterRefusesAUserWithoutAPortwoodPermissionSet() {
+        PW_Course__c course = PW_TestDataFactoryTraining.course().insertOne();
+        enrollment(PW_TestDataFactory.createContacts(1)[0].Id, course.Id, 'Enrolled');
+        System.runAs(PW_TestDataFactory.user().insertOne()) {
+            Assert.areEqual(
+                PW_Exception.LABEL_NOT_AUTHORIZED,
+                new Refusal().ofRoster(course.Id),
+                'A user without Portwood access sees no enrollments'
+            );
+        }
     }
 
     // grantQuizTries ----------------------------------------------------------------------------

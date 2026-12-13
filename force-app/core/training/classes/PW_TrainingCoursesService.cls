@@ -94,6 +94,35 @@ public with sharing class PW_TrainingCoursesService implements PW_ITrainingCours
     }
 
     /**
+     * Lists everyone enrolled in one course, sorted by name, at most 2,000, with status, score,
+     * quiz attempts, and the day they passed. A user who cannot read enrollments is refused.
+     * @param courseId the course
+     * @return one entry per enrollment
+     */
+    public List<PW_CourseEnrollmentViewDto> listCourseRoster(Id courseId) {
+        requireAccess(Schema.SObjectType.PW_Course_Enrollment__c.isAccessible());
+        List<PW_CourseEnrollmentViewDto> roster = new List<PW_CourseEnrollmentViewDto>();
+        refuseUnless(
+            !selector.selectCourse(courseId).isEmpty(),
+            PW_Exception.validation(LABEL_NOT_FOUND, 'The course is gone or hidden')
+        );
+        for (PW_Course_Enrollment__c enrollment : selector.selectRoster(courseId)) {
+            PW_CourseEnrollmentViewDto view = new PW_CourseEnrollmentViewDto();
+            view.enrollmentId = enrollment.Id;
+            view.contactId = enrollment.PW_Contact__c;
+            view.name = enrollment.PW_Contact__r.Name;
+            view.status = enrollment.PW_Status__c;
+            view.score = PW_TrainingCoursesSystem.toInteger(enrollment.PW_Score__c);
+            view.attempts = PW_TrainingCoursesSystem.toInteger(enrollment.PW_Attempts__c ?? 0);
+            // Only a pass has a passed day.
+            view.passedOn = new Map<String, Date>{ PASSED => enrollment.PW_Completed_On__c }
+                .get(enrollment.PW_Status__c);
+            roster.add(view);
+        }
+        return roster;
+    }
+
+    /**
      * Enrolls people in a course and emails each new enrollment the link. Someone already enrolled
      * keeps their enrollment and gets no second email.
      * @param courseId the course
@@ -328,9 +357,7 @@ public with sharing class PW_TrainingCoursesService implements PW_ITrainingCours
             }
             wanted.remove(null);
             List<PW_Course__c> found = selector.selectCourseWithEnrollments(courseId, wanted);
-            if (found.isEmpty()) {
-                throw PW_Exception.validation(LABEL_NOT_FOUND, 'The course is gone or hidden');
-            }
+            refuseUnless(!found.isEmpty(), PW_Exception.validation(LABEL_NOT_FOUND, 'The course is gone or hidden'));
             for (PW_Course_Enrollment__c existing : found[0].PW_Enrollments__r) {
                 resultOf.put(existing.PW_Contact__c, result(existing.Id, null));
                 wanted.remove(existing.PW_Contact__c);
@@ -440,7 +467,8 @@ public with sharing class PW_TrainingCoursesService implements PW_ITrainingCours
         }
 
         private Boolean outsideScore(Integer score) {
-            return score != null && (score < 0 || score > 100);
+            // A blank score is allowed: Apex compares null as neither below 0 nor above 100.
+            return score < 0 || score > 100;
         }
 
         // The enrollment change for one result, and the credential a first pass earns.
