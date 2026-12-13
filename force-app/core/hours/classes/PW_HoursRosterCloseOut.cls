@@ -2,13 +2,13 @@
  * One Hours.closeOutShift call (HRS-001, decision D4): the people who came are Completed with
  * their Hours and Hours Status recorded, the people who did not are No Show, and the Shift is
  * Completed, all in one DML statement; one Assignment Changed event goes out per changed
- * Assignment; then the people who came get a PW_Thank_You email. Someone who never checked out
+ * Assignment; then PW_HoursThankYouJob sends the people who came a PW_Thank_You email after the
+ * close-out commits. Someone who never checked out
  * gets the shift's length; someone who left early gets check-in to the time they left. Runs in
  * user mode.
  */
 public with sharing class PW_HoursRosterCloseOut {
     private static final String TEMPLATE_THANK_YOU = 'PW_Thank_You';
-    private static final String LOG_SOURCE = 'PW_HoursRosterCloseOut';
 
     private final PW_Shift__c shift;
     private final String hoursStatus;
@@ -139,15 +139,8 @@ public with sharing class PW_HoursRosterCloseOut {
             };
             sends.add(send);
         }
-        Integer queued = 0;
-        try {
-            for (PW_RecordResultDto sent : PW_MessagingServices.sends().sendTemplated(sends)) {
-                queued += sent.success == true ? 1 : 0;
-            }
-        } catch (Exception error) {
-            // The hours are what matter: a failed email is logged and the close-out stands.
-            PW_ErrorLog.log(LOG_SOURCE, error, shift.Id);
-        }
-        return queued;
+        // Sent after the close-out commits, so the emails never hold up or undo the hours.
+        System.enqueueJob(new PW_HoursThankYouJob(sends, shift.Id));
+        return sends.size();
     }
 }

@@ -3,7 +3,7 @@
  * score/tasks/hrs.yaml and its scenarios in score/acceptance/hrs.feature.
  */
 @IsTest(
-    testFor='ApexClass:PW_HoursRosterService, ApexClass:PW_HoursRosterSelector, ApexClass:PW_HoursRosterRules, ApexClass:PW_HoursRosterChecks, ApexClass:PW_HoursRosterRun, ApexClass:PW_HoursRosterCloseOut, ApexClass:PW_HoursRosterWalkIn, ApexClass:PW_HoursPromoteNextJob'
+    testFor='ApexClass:PW_HoursRosterService, ApexClass:PW_HoursRosterSelector, ApexClass:PW_HoursRosterRules, ApexClass:PW_HoursRosterChecks, ApexClass:PW_HoursRosterRun, ApexClass:PW_HoursRosterCloseOut, ApexClass:PW_HoursRosterWalkIn, ApexClass:PW_HoursPromoteNextJob, ApexClass:PW_HoursThankYouJob'
 )
 private class PW_HoursRosterServiceTest {
     private static final String ZONE = 'America/Chicago';
@@ -650,8 +650,21 @@ private class PW_HoursRosterServiceTest {
         Assert.areEqual(2, sends.size(), 'Thank-yous for Ana and Ben only, none for Dee');
         Assert.areEqual('PW_Thank_You', sends[0].templateKey, 'The thank-you template');
         Assert.areEqual(request.thankYouNote, sends[0].mergeValues.get('note'), 'The note goes in');
+        Assert.isTrue(sends[0].mergeValues.containsKey('hoursLink'), 'The My hours link goes in');
         Assert.isTrue(queries <= 5, 'Within 5 SOQL: ' + queries);
         Assert.isTrue(dml <= 3, 'Within 3 DML: ' + dml);
+    }
+
+    @IsTest
+    static void theThankYouLinksToMyHoursOnThePortal() {
+        String link;
+        String none;
+        System.runAs(coordinator()) {
+            link = PW_HoursThankYouJob.hoursLink('https://pantry.my.site.com/volunteers/');
+            none = PW_HoursThankYouJob.hoursLink(null);
+        }
+        Assert.areEqual('https://pantry.my.site.com/volunteers/#/hours', link, 'The portal My hours page');
+        Assert.areEqual('', none, 'No portal address, no link');
     }
 
     @IsTest
@@ -689,10 +702,12 @@ private class PW_HoursRosterServiceTest {
 
         PW_CloseOutResultDto result;
         System.runAs(staff) {
+            Test.startTest();
             result = service().closeOutShift(closeOut(foodSort.Id, new List<Id>{ booked.Id }, null));
+            Test.stopTest();
         }
 
-        Assert.areEqual(0, result.thankYousQueued, 'No thank-you went out');
+        Assert.areEqual(1, result.thankYousQueued, 'The thank-you was queued; its failure is logged by the job');
         Assert.areEqual('Completed', reload(booked.Id).PW_Status__c, 'The close-out stands');
     }
 
