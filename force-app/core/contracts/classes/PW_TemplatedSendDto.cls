@@ -3,8 +3,9 @@
  * the contract and run the generator.
  *
  * One email another service asks Messaging to send, to exactly one of a Contact, a staff User, or a
- * plain email address (for someone not in Salesforce yet, such as a referee or a referred friend).
- * templateKey is a key from score/templates; mergeValues fill its {placeholders}.
+ * plain email address (for someone not in Salesforce yet, such as a referee or a referred friend,
+ * or the new address in an email change). templateKey is a key from score/templates; mergeValues
+ * fill its {placeholders}.
  *
  * Used by Messaging.sendTemplated.
  */
@@ -26,6 +27,14 @@ public inherited sharing class PW_TemplatedSendDto {
      */
     @AuraEnabled
     public String emailAddress;
+
+    /**
+     * For an emailAddress send only: the language to write it in (identity mail to a new address
+     * passes the person's own). Blank is English. A Contact or User always gets their own language.
+     * One of: en_US, es. Optional.
+     */
+    @AuraEnabled
+    public String language;
 
     /**
      * Template key. At most 80 characters.

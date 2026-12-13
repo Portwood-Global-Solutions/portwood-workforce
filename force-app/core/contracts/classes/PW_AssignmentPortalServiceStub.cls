@@ -55,6 +55,19 @@ public inherited sharing class PW_AssignmentPortalServiceStub implements PW_IAss
     }
 
     /**
+     * Not built yet: the shifts the signed-in lead leads (Lead Volunteer is the session's Contact)
+     * from fromDate to toDate, soonest first, at most 50, for the lead tools' list of shifts. A
+     * range over 31 days, or one that ends before it starts, is refused with PW_Error_Validation.
+     * @param identity the resolved portal identity; limit every read and write to it
+     * @param fromDate The first day (from is an Apex reserved word).
+     * @param toDate The last day.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_ShiftViewDto> listMyLedShifts(PW_Identity identity, Date fromDate, Date toDate) {
+        throw PW_ContractSupport.notImplemented('Assignment.listMyLedShifts');
+    }
+
+    /**
      * Not built yet: the roster of a shift the signed-in lead leads today, first-timers flagged.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param shiftId Shift id.

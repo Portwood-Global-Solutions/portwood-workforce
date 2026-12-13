@@ -16,7 +16,8 @@ cards:
       in PW_AssignmentStaffSelector with bind variables and WITH USER_MODE. Also build the Flow action
       PW_AssignToShiftAction, the Flow action PW_CancelAssignmentAction. Calls Eligibility.checkEligibility,
       Messaging.sendTemplated (score/templates/assignment.yaml), and Waitlist.promoteNext through the generated
-      PW_*Services accessors.'
+      PW_*Services accessors. Flow action labels and descriptions (@InvocableMethod and @InvocableVariable)
+      must be literals, so they stay plain English, not label keys; each class header lists them.'
     score_slices:
       - score/contracts/assignment.yaml#Staff
       - score/model/people.yaml#Contact
@@ -116,14 +117,13 @@ cards:
     effort: high
     user_facing: false
     goal: "Build PW_AssignmentPortalService, implementing PW_IAssignmentPortalService from
-      score/contracts/assignment.yaml: self sign-up, group sign-up, cancel, my schedule, and the lead roster
-      in the portal. Queries go in PW_AssignmentPortalSelector with bind variables and WITH USER_MODE. Portal
+      score/contracts/assignment.yaml: self sign-up and group sign-up in the portal (my schedule, cancel, and
+      the lead roster are ASG-013's). Queries go in PW_AssignmentPortalSelector with bind variables and WITH USER_MODE. Portal
       and public operations read and write through PW_AssignmentPortalSystem (without sharing, with a header
       comment), filtered to the resolved identity's Contact or what it may act for; the generated
       PW_GuestAssignmentResource already resolves the session. Calls Eligibility.checkEligibility,
       Waitlist.getMyWaitlistPlace, Messaging.sendTemplated (score/templates/assignment.yaml), and
-      Waitlist.promoteNext through the generated PW_*Services accessors. The cancel cutoff is the setting
-      cancelCutoffHours (default 2 hours). Booking, checks, notices, and views shared with the staff service
+      Waitlist.promoteNext through the generated PW_*Services accessors. Booking, checks, notices, and views shared with the staff service
       live in ASG-001's PW_AssignmentBooking, PW_AssignmentChecks, PW_AssignmentNotices, and
       PW_AssignmentViews, so this card starts after ASG-001 merges."
     score_slices:
@@ -139,9 +139,6 @@ cards:
     implements:
       - Assignment.claimShift
       - Assignment.claimShiftForMembers
-      - Assignment.cancelMyAssignment
-      - Assignment.listMySchedule
-      - Assignment.listLedRoster
     consumes:
       - Eligibility.checkEligibility
       - Waitlist.getMyWaitlistPlace
@@ -179,9 +176,6 @@ cards:
       scenarios:
         - The signed-in person claims an open shift; a full shift puts them on the waitlist
         - A group leader or household manager books members of their own group or family onto one shift
-        - The signed-in person cancels one of their own shifts
-        - The signed-in person's shifts in a date range (My Schedule, My Dashboard)
-        - The roster of a shift the signed-in lead leads today, first-timers flagged
         - "Claim shift is refused: You can't take this shift yet. See what's missing below"
         - 'Claim shift is refused: You already have a shift at that time'
         - Assignment portal refuses a missing, expired, or forged session
@@ -191,12 +185,6 @@ cards:
           budget 12 SOQL, 2 DML, 1500 ms CPU'
         - 'claimShiftForMembers: A group leader or household manager books members of their own group or
           family onto one shift; budget 14 SOQL, 2 DML, 2500 ms CPU'
-        - 'cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 1 DML, 800
-          ms CPU'
-        - "listMySchedule: The signed-in person's shifts in a date range (My Schedule, My Dashboard); budget 2
-          SOQL, 0 DML, 500 ms CPU"
-        - 'listLedRoster: The roster of a shift the signed-in lead leads today, first-timers flagged; budget 4
-          SOQL, 0 DML, 500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -208,10 +196,6 @@ cards:
         - claimShift refuses with PW_Error_Asg_Overlap ("You already have a shift at that time.")
         - claimShiftForMembers refuses with PW_Error_Asg_Not_Your_Member ("You can only sign up people in your
           own group or family.")
-        - cancelMyAssignment refuses with PW_Error_Asg_Too_Late_To_Cancel ("This shift starts too soon to
-          cancel here. Call your coordinator.")
-        - listMySchedule refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
-          red.")
       guest:
         - 'claimShift: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
@@ -220,16 +204,6 @@ cards:
           self scope answers 401 before any query'
         - "claimShiftForMembers: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - 'cancelMyAssignment: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query'
-        - "cancelMyAssignment: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
-        - 'listMySchedule: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query'
-        - "listMySchedule: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - 'listLedRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
-          scope answers 401 before any query'
-        - "listLedRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
       blue_button: []
       regression:
         api: tests/regression/api/asg/ASG-002.spec.ts
@@ -259,6 +233,7 @@ cards:
       - Assignment.cancelAssignments
       - Assignment.rateAssignments
       - Eligibility.checkEligibility
+      - People.listPeople
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/shift-roster/
       - score/screens/shift-roster.yaml
@@ -279,6 +254,7 @@ cards:
       - score/acceptance/asg.feature
     depends_on:
       - CON-001
+      - PPL-001
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios:
@@ -479,6 +455,7 @@ cards:
       - score/acceptance/asg.feature
     depends_on:
       - POR-001
+      - ASG-013
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios:
@@ -566,6 +543,7 @@ cards:
       - score/acceptance/asg.feature
     depends_on:
       - ASG-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios:
@@ -641,6 +619,7 @@ cards:
       - score/acceptance/asg.feature
     depends_on:
       - ASG-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios:
@@ -715,6 +694,7 @@ cards:
     depends_on:
       - ASG-001
       - ELG-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios:
@@ -862,6 +842,8 @@ cards:
       - ASG-009
       - ASG-011
       - ASG-012
+      - ASG-013
+      - ASG-014
     files: []
     test_files: []
     read_only:
@@ -878,6 +860,8 @@ cards:
       - ASG-009
       - ASG-011
       - ASG-012
+      - ASG-013
+      - ASG-014
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios: []
@@ -894,6 +878,8 @@ cards:
         - 'ASG-009: tests written apart from the code (PersonScheduleScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-009.spec.ts and tests/regression/api/asg/ASG-009.spec.ts pass every scenario, with no fixme; the article see-a-person-schedule-in-the-console with a screenshot of every step'
         - 'ASG-011: tests written apart from the code (GroupSignUpScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-011.spec.ts and tests/regression/api/asg/ASG-011.spec.ts pass every scenario, with no fixme; the article sign-up-your-group-for-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
         - 'ASG-012: tests written apart from the code (PW_AssignmentStaffServiceTest.cls); regression scripts tests/regression/api/asg/ASG-012.spec.ts pass every scenario, with no fixme'
+        - 'ASG-013: tests written apart from the code (PW_AssignmentPortalServiceTest.cls, PW_AssignmentPortalSelectorTest.cls, PW_AssignmentPortalSystemTest.cls); regression scripts tests/regression/api/asg/ASG-013.spec.ts pass every scenario, with no fixme; a red team pass over its portal operations'
+        - 'ASG-014: tests written apart from the code (PW_AssignmentPortalServiceTest.cls); regression scripts tests/regression/api/asg/ASG-014.spec.ts pass every scenario, with no fixme; a red team pass over the lead path'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -902,7 +888,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4400
+      changed_lines: 5200
   - id: ASG-011
     title: Sign up your group for a shift
     section: portal
@@ -1047,6 +1033,166 @@ cards:
       blue_button: []
       regression:
         api: tests/regression/api/asg/ASG-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
+  - id: ASG-013
+    title: 'Portal assignment service: my schedule and cancel'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build listMySchedule, cancelMyAssignment, and listLedRoster (lead scope) from
+      score/contracts/assignment.yaml in ASG-002's portal service files, PW_AssignmentPortalService,
+      PW_AssignmentPortalSelector, and PW_AssignmentPortalSystem. A follow-up of ASG-002, which built the
+      sign-up operations. Queries use bind variables and WITH USER_MODE; portal reads and writes go through
+      PW_AssignmentPortalSystem, filtered to the resolved identity's Contact, or for listLedRoster to shifts the
+      identity leads today. cancelMyAssignment keeps the cancel cutoff (setting cancelCutoffHours, default 2
+      hours), sends PW_Booking_Cancelled through Messaging.sendTemplated, and calls Waitlist.promoteNext."
+    score_slices:
+      - score/contracts/assignment.yaml#listMySchedule
+      - score/contracts/assignment.yaml#cancelMyAssignment
+      - score/contracts/assignment.yaml#listLedRoster
+      - score/model/people.yaml#Contact
+    implements:
+      - Assignment.cancelMyAssignment
+      - Assignment.listMySchedule
+      - Assignment.listLedRoster
+    consumes:
+      - Messaging.sendTemplated
+      - Waitlist.promoteNext
+    follows:
+      - ASG-002
+    files:
+      - force-app/core/assignment/classes/PW_AssignmentPortalService.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSelector.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSystem.cls
+    test_files:
+      - force-app/core/assignment/classes/PW_AssignmentPortalServiceTest.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSelectorTest.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSystemTest.cls
+      - tests/regression/api/asg/ASG-013.spec.ts
+    read_only:
+      - score/contracts/assignment.yaml
+      - score/templates/assignment.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/assignment/classes/PW_AssignmentBooking.cls
+      - force-app/core/assignment/classes/PW_AssignmentChecks.cls
+      - force-app/core/assignment/classes/PW_AssignmentNotices.cls
+      - force-app/core/assignment/classes/PW_AssignmentViews.cls
+      - score/acceptance/asg.feature
+    depends_on:
+      - ASG-002
+      - MSG-001
+      - WTL-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - The signed-in person cancels one of their own shifts
+        - 'Cancel my assignment is refused: This shift starts too soon to cancel here. Call your coordinator'
+        - A volunteer cannot cancel another person's assignment
+        - The signed-in person's shifts in a date range (My Schedule, My Dashboard)
+        - My schedule is refused when the end date is before the start date
+        - The roster of a shift the signed-in lead leads today, first-timers flagged
+        - A lead cannot open the roster of a shift they do not lead
+        - My schedule, cancel, and the lead roster refuse a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 1 DML, 800
+          ms CPU'
+        - "listMySchedule: The signed-in person's shifts in a date range (My Schedule, My Dashboard); budget 2
+          SOQL, 0 DML, 500 ms CPU"
+        - 'listLedRoster: The roster of a shift the signed-in lead leads today, first-timers flagged; budget 4
+          SOQL, 0 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listMySchedule for a person with 200 assignments in the range stays within its budget
+      negative:
+        - cancelMyAssignment refuses with PW_Error_Asg_Too_Late_To_Cancel ("This shift starts too soon to
+          cancel here. Call your coordinator.")
+        - listMySchedule refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+      guest:
+        - 'cancelMyAssignment: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
+        - "cancelMyAssignment: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - 'listMySchedule: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - "listMySchedule: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - 'listLedRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query'
+        - "listLedRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/asg/ASG-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-014
+    title: 'Portal assignment service: shifts I lead'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A20: the portal lead tools need the list of shifts a lead leads before they open one roster.
+      Implement Assignment.listMyLedShifts in the portal assignment service: the shifts whose Lead Volunteer is
+      the session's Contact, from one date to the other (at most 31 days, else PW_Error_Validation), soonest
+      first, at most 50, as ShiftView (score/contracts/shift-generation.yaml). Read through
+      PW_AssignmentPortalSystem, filtered to the resolved Contact, like listLedRoster. A follow-up of ASG-002 and
+      ASG-013, in their portal files."
+    score_slices:
+      - score/contracts/assignment.yaml#listMyLedShifts
+    implements:
+      - Assignment.listMyLedShifts
+    consumes: []
+    follows:
+      - ASG-002
+      - ASG-013
+    files:
+      - force-app/core/assignment/classes/PW_AssignmentPortalService.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSelector.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSystem.cls
+    test_files:
+      - force-app/core/assignment/classes/PW_AssignmentPortalServiceTest.cls
+      - tests/regression/api/asg/ASG-014.spec.ts
+    read_only:
+      - score/contracts/assignment.yaml
+      - score/contracts/shift-generation.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/asg.feature
+    depends_on:
+      - ASG-002
+      - ASG-013
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - The shifts a lead leads, soonest first
+        - Shifts I lead is refused for a range over 31 days
+    test_plan:
+      unit:
+        - 'listMyLedShifts: only shifts whose Lead Volunteer is the session Contact, soonest first, at most 50;
+          budget 2 SOQL, 0 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - with 200 shifts led in range, listMyLedShifts answers the 50 soonest within its budget
+      negative:
+        - a range over 31 days, or one that ends before it starts, refuses with PW_Error_Validation
+      guest:
+        - "listMyLedShifts: a lead sees only shifts they lead, never another lead's, whatever dates they send"
+      blue_button: []
+      regression:
+        api: tests/regression/api/asg/ASG-014.spec.ts
     budget:
       ci_attempts: 3
       changed_lines: 150

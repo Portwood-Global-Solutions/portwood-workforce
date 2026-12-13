@@ -390,3 +390,14 @@ Feature: Impact
     When that user looks for the PW_Impact_Reports and PW_Impact_Dashboards folders
     Then neither folder is shown to them
     And no impact report uses a field a Portwood permission set hides from coordinators
+
+  # ---------------------------------------------------------------------------------------------
+  # IMP-007 Impact report folders are for staff only
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IMP-007 @api
+  Scenario: Only staff can open the impact reports
+    Given a coordinator "Kim Diaz" in PW_All_Staff and a user "Una Unlisted" with no Portwood permission set group
+    When each looks for the Impact report and dashboard folders
+    Then "Kim Diaz" can open both folders and run the reports, but not change the folders
+    And "Una Unlisted" sees neither folder

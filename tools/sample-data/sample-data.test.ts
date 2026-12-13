@@ -219,39 +219,44 @@ test('guardian: set only for minors, always an adult, and the household manager 
     }
 });
 
-test('household: about share of people in flagged, named accounts with one manager each', () => {
+test('household: about share of people in family accounts, everyone else alone, one manager each', () => {
     const rule = ruleOf('Contact', 'AccountId');
     assert.equal(rule.kind, 'household');
+    assert.equal(rule['solo'], true);
     const data = dataset('demo');
     const contacts = data.byType.get('Contact') ?? [];
     const accounts = data.byType.get('Account') ?? [];
     const households = accounts.filter((record) => record.fromStory);
-    assert.ok(households.length > 0);
+    const [low, high] = rule['size'] as [number, number];
+    let inFamilies = 0;
+    const familyNames: unknown[] = [];
     for (const account of households) {
         assert.equal(account.values.get(String(rule['accountFlag'])), true);
         const members = contacts.filter((contact) => contact.refs.get('AccountId') === account.ref);
-        const [low, high] = rule['size'] as [number, number];
-        assert.ok(members.length >= low && members.length <= high, 'household size follows the rule');
+        assert.ok(
+            members.length === 1 || (members.length >= low && members.length <= high),
+            'household size follows the rule'
+        );
         const managers = members.filter((member) => member.values.get(String(rule['managerFlag'])) === true);
         assert.equal(managers.length, 1);
         assert.equal(account.values.get('Name'), `${String(managers[0]?.values.get('LastName'))} Household`);
+        if (members.length > 1) {
+            inFamilies += members.length;
+            familyNames.push(account.values.get('Name'));
+        }
     }
-    const inHouseholds = contacts.filter((contact) => contact.refs.has('AccountId')).length;
+    assert.ok(familyNames.length > 0, 'some people live in family households');
+    assert.ok(Math.abs(inFamilies - contacts.length * Number(rule['share'])) <= high);
     assert.ok(
-        Math.abs(inHouseholds - contacts.length * Number(rule['share'])) <= Number((rule['size'] as number[])[1])
+        contacts.every((contact) => contact.refs.has('AccountId')),
+        'every person has a household account (solo), so staff sharing can reach them'
     );
     assert.ok(
         accounts
             .filter((record) => !record.fromStory)
             .every((record) => record.values.get('PW_Is_Household__c') === false)
     );
-    assert.ok(
-        contacts
-            .filter((contact) => !contact.refs.has('AccountId'))
-            .every((contact) => contact.values.get('PW_Manages_Household__c') === false)
-    );
-    const names = households.map((record) => record.values.get('Name'));
-    assert.equal(new Set(names).size, names.length, 'no two households share a name');
+    assert.equal(new Set(familyNames).size, familyNames.length, 'no two family households share a name');
 });
 
 test("byAge and copy: a minor's waiver is accepted by their guardian; group members are Minor only when minors", () => {
