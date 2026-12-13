@@ -13,14 +13,20 @@
  *   Email; the Broadcasts part checks News Email Opt-In itself for a bulk send that is news;
  * - reminder: only people with Shift Reminders on;
  * - quiet hours: email to a person (a Contact) waits while it is quiet hours for them (their own
- *   hours, else Portwood Settings, in the Default Time Zone), except the sign-in link. Staff
- *   Users and plain addresses get email at once.
+ *   hours, else Portwood Settings, in the Default Time Zone), except urgent identity mail (the
+ *   sign-in link and email address changes). Staff Users and plain addresses get email at once.
+ *
+ * Hidden merge values (sign-in links and codes, invite, approve, and verify links, one-click
+ * keys; see `PW_MessagingHiddenLinks`) are rendered only into the email that goes out. The stored Message
+ * body shows `[link hidden]` instead, so nobody who can read Messages can reuse them. Because the
+ * link is not stored, an email that carries one never waits: it goes out at once or fails.
  */
 public inherited sharing class PW_MessagingSendsComposer {
     /** Label key for a person who cannot get this email (no address, opted out). */
     public static final String LABEL_NO_RECIPIENT = 'PW_Error_Msg_No_Recipients';
 
     private static final Set<String> URGENT_TEMPLATES = new Set<String>{ 'PW_Login_Link' };
+    private static final String URGENT_PREFIX = 'PW_Address_Change';
     private static final Set<String> NEWS_TEMPLATES = new Set<String>{
         'PW_Shift_Invite',
         'PW_We_Miss_You',
@@ -80,7 +86,8 @@ public inherited sharing class PW_MessagingSendsComposer {
         Recipient person = resolve(send);
         person.checkAllowed(send.templateKey);
         Composed item = new Composed();
-        item.sendNow = !quiet.holds(send.templateKey, person.toContact);
+        Map<String, String> stored = PW_MessagingHiddenLinks.storedValues(send.mergeValues);
+        item.sendNow = stored != null || !quiet.holds(send.templateKey, person.toContact);
         item.message = new PW_Message__c(
             PW_Contact__c = person.toContact?.Id,
             PW_User__c = person.userId,
@@ -91,11 +98,16 @@ public inherited sharing class PW_MessagingSendsComposer {
             PW_Email_Address__c = person.address,
             PW_Template_Name__c = send.templateKey,
             PW_Related_Record_Id__c = send.relatedRecordId,
-            PW_Subject__c = text(send, 'Subject', person.language)
+            PW_Subject__c = text(labelName(send, 'Subject'), person.language, stored ?? send.mergeValues)
                 .replaceAll('[\\r\\n]+', ' ')
                 .abbreviate(SUBJECT_MAX_LENGTH),
-            PW_Body__c = text(send, 'Body', person.language).abbreviate(BODY_MAX_LENGTH)
+            PW_Body__c = text(labelName(send, 'Body'), person.language, stored ?? send.mergeValues)
+                .abbreviate(BODY_MAX_LENGTH)
         );
+        if (stored != null) {
+            item.hiddenBody = text(labelName(send, 'Body'), person.language, send.mergeValues)
+                .abbreviate(BODY_MAX_LENGTH);
+        }
         if (send.relatedRecordId?.getSObjectType() == PW_Broadcast__c.SObjectType) {
             // A Bulk Send's Messages wait for its Send At; releaseHeldSends sends them.
             item.message.PW_Broadcast__c = send.relatedRecordId;
@@ -104,8 +116,20 @@ public inherited sharing class PW_MessagingSendsComposer {
         return item;
     }
 
-    private String text(PW_TemplatedSendDto send, String part, String language) {
-        String name = 'PW_Email_' + send.templateKey.removeStart('PW_') + '_' + part;
+    /**
+     * Whether a template goes out at once, opt-out and quiet hours aside.
+     * @param templateKey the template
+     * @return true for the sign-in link and email address changes
+     */
+    public static Boolean isUrgent(String templateKey) {
+        return URGENT_TEMPLATES.contains(templateKey) || (templateKey ?? '').startsWith(URGENT_PREFIX);
+    }
+
+    private static String labelName(PW_TemplatedSendDto send, String part) {
+        return 'PW_Email_' + send.templateKey.removeStart('PW_') + '_' + part;
+    }
+
+    private String text(String name, String language, Map<String, String> mergeValues) {
         String cacheKey = name + '|' + language;
         if (!labelCache.containsKey(cacheKey)) {
             labelCache.put(cacheKey, labelOrNull(name, language));
@@ -114,7 +138,7 @@ public inherited sharing class PW_MessagingSendsComposer {
         if (template == null) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'No label ' + name);
         }
-        return render(template, send.mergeValues);
+        return render(template, mergeValues);
     }
 
     private String labelOrNull(String name, String language) {
@@ -187,6 +211,8 @@ public inherited sharing class PW_MessagingSendsComposer {
         public PW_Message__c message;
         /** False while the email waits for quiet hours. */
         public Boolean sendNow;
+        /** The body with its hidden links, for the outgoing email only; null when it has none. */
+        public String hiddenBody;
     }
 
     /**
@@ -218,7 +244,7 @@ public inherited sharing class PW_MessagingSendsComposer {
          * @return true while it is quiet hours for them
          */
         public Boolean holds(String templateKey, Contact person) {
-            if (person == null || URGENT_TEMPLATES.contains(templateKey)) {
+            if (person == null || isUrgent(templateKey)) {
                 return false;
             }
             return isQuietHour(
@@ -297,7 +323,7 @@ public inherited sharing class PW_MessagingSendsComposer {
 
         private Boolean takes(String templateKey) {
             if (toContact.HasOptedOutOfEmail) {
-                return URGENT_TEMPLATES.contains(templateKey);
+                return isUrgent(templateKey);
             }
             Boolean byEmail = toContact.PW_Preferred_Channel__c != 'Portal Only';
             if (NEWS_TEMPLATES.contains(templateKey)) {
