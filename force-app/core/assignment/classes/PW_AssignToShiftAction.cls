@@ -1,6 +1,9 @@
 /**
  * Flow action for Assignment.assignPeople: staff put people on one shift from a Flow. A thin
  * wrapper; the rules live in PW_AssignmentStaffService.
+ *
+ * The action and field labels below are plain literals: Apex annotation values must be literals,
+ * so they cannot come from score labels.
  */
 public with sharing class PW_AssignToShiftAction {
     /**
@@ -41,15 +44,15 @@ public with sharing class PW_AssignToShiftAction {
      * What the Flow passes in.
      */
     public inherited sharing class Request {
-        @InvocableVariable(label='Shift ID' required=true)
+        @InvocableVariable(label='Shift ID' description='The shift to book.' required=true)
         public Id shiftId;
-        @InvocableVariable(label='Person IDs' required=true)
+        @InvocableVariable(label='Person IDs' description='The people to book.' required=true)
         public List<Id> contactIds;
-        @InvocableVariable(label='Group ID')
+        @InvocableVariable(label='Group ID' description='The group they come with, if any.')
         public Id groupId;
-        @InvocableVariable(label='Notify (Email or None)')
+        @InvocableVariable(label='Notify' description='Email or None. Email if blank.')
         public String notify;
-        @InvocableVariable(label='Override Reason')
+        @InvocableVariable(label='Override Reason' description='Why staff book someone who is missing something.')
         public String overrideReason;
     }
 
@@ -57,11 +60,11 @@ public with sharing class PW_AssignToShiftAction {
      * What the Flow gets back: one entry per person in each list, in the order asked.
      */
     public inherited sharing class Result {
-        @InvocableVariable(label='Assignment IDs')
+        @InvocableVariable(label='Assignment IDs' description='One per person, blank if not booked.')
         public List<Id> assignmentIds = new List<Id>();
-        @InvocableVariable(label='Statuses')
+        @InvocableVariable(label='Statuses' description='One per person, in the order asked.')
         public List<String> statuses = new List<String>();
-        @InvocableVariable(label='Number Placed')
+        @InvocableVariable(label='Number Placed' description='How many people were booked or put in line.')
         public Integer placedCount = 0;
     }
 }
