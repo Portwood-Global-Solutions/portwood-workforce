@@ -26,7 +26,7 @@ function mockIdentity(options: Parameters<typeof createMockTransport>[0] = {}) {
     ...options,
     handlers: {
       'PortalIdentity.requestSignIn': () =>
-        sample('SignInAck', { codeLength: 6 }),
+        sample('SignInAck', { codeLength: 8 }),
       ...options.handlers,
     },
   });
@@ -94,7 +94,7 @@ describe('the Sign in page', () => {
     expect(
       screen.getByText(t('signIn.check.body', { email: EMAIL }))
     ).toBeInTheDocument();
-    expect(screen.getByText(t('signIn.code.hint', { count: 6 }))).toBeVisible();
+    expect(screen.getByText(t('signIn.code.hint', { count: 8 }))).toBeVisible();
     expect(transport.calls).toEqual([
       {
         key: 'PortalIdentity.requestSignIn',
@@ -113,14 +113,14 @@ describe('the Sign in page', () => {
     const user = await askForLink();
     await user.type(
       await screen.findByLabelText(t('signIn.code.label')),
-      '123456'
+      '12345678'
     );
     await user.click(screen.getByRole('button', { name: t('signIn.submit') }));
     await waitFor(() => expect(onSignedIn).toHaveBeenCalledWith(session));
     expect(transport.calls[1]).toEqual({
       key: 'PortalIdentity.exchangeCode',
       input: {
-        exchange: { email: EMAIL, code: '123456' },
+        exchange: { email: EMAIL, code: '12345678' },
         deviceLabel: 'Chrome on Windows',
       },
     });
@@ -151,7 +151,7 @@ describe('the Sign in page', () => {
         handlers: {
           // The org may answer anything; the page never shows its messageKey.
           'PortalIdentity.requestSignIn': () =>
-            sample('SignInAck', { codeLength: 6, messageKey: email }),
+            sample('SignInAck', { codeLength: 8, messageKey: email }),
         },
       });
       const { container, unmount } = renderSignIn(identity);
@@ -167,18 +167,50 @@ describe('the Sign in page', () => {
     expect(answers[0]).toBe(answers[1]);
   });
 
-  it('asks for 6 numbers when the answer gives an odd code length', async () => {
+  it('asks for 8 numbers when the answer gives no usable code length', async () => {
     const { identity } = mockIdentity({
       handlers: {
         'PortalIdentity.requestSignIn': () =>
-          sample('SignInAck', { codeLength: 40 }),
+          sample('SignInAck', { codeLength: 0 }),
       },
     });
     renderSignIn(identity);
     await askForLink();
     expect(
-      await screen.findByText(t('signIn.code.hint', { count: 6 }))
+      await screen.findByText(t('signIn.code.hint', { count: 8 }))
     ).toBeVisible();
+  });
+
+  it('asks for as many numbers as the answer says', async () => {
+    const { identity } = mockIdentity({
+      handlers: {
+        'PortalIdentity.requestSignIn': () =>
+          sample('SignInAck', { codeLength: 10 }),
+      },
+    });
+    renderSignIn(identity);
+    await askForLink();
+    expect(
+      await screen.findByText(t('signIn.code.hint', { count: 10 }))
+    ).toBeVisible();
+  });
+
+  it('takes a pasted code with spaces and dashes', async () => {
+    const session = sample('PortalSessionInfo', { firstName: 'Ana' });
+    const { identity, transport } = mockIdentity({
+      handlers: { 'PortalIdentity.exchangeCode': () => session },
+    });
+    const { onSignedIn } = renderSignIn(identity);
+    const user = await askForLink();
+    const box = await screen.findByLabelText(t('signIn.code.label'));
+    expect(box).toHaveAttribute('autocomplete', 'one-time-code');
+    await user.click(box);
+    await user.paste(' 1234-5678 ');
+    await user.click(screen.getByRole('button', { name: t('signIn.submit') }));
+    await waitFor(() => expect(onSignedIn).toHaveBeenCalledWith(session));
+    expect(transport.calls[1]).toMatchObject({
+      input: { exchange: { email: EMAIL, code: '12345678' } },
+    });
   });
 
   it('sends one request when Send is pressed twice', async () => {
@@ -186,7 +218,7 @@ describe('the Sign in page', () => {
     const requestSignIn = vi.fn(
       () =>
         new Promise<ReturnType<typeof sample<'SignInAck'>>>(resolve => {
-          finish = () => resolve(sample('SignInAck', { codeLength: 6 }));
+          finish = () => resolve(sample('SignInAck', { codeLength: 8 }));
         })
     );
     const { identity } = mockIdentity();
@@ -223,7 +255,7 @@ describe('the Sign in page', () => {
     );
     await user.click(screen.getByRole('button', { name: t('signIn.submit') }));
     expect(
-      screen.getByText(t('signIn.code.invalid', { count: 6 }))
+      screen.getByText(t('signIn.code.invalid', { count: 8 }))
     ).toBeVisible();
     expect(transport.calls).toHaveLength(1);
   });
@@ -263,14 +295,14 @@ describe('the Sign in page', () => {
       const user = await askForLink();
       await user.type(
         await screen.findByLabelText(t('signIn.code.label')),
-        '654321'
+        '87654321'
       );
       await user.click(
         screen.getByRole('button', { name: t('signIn.submit') })
       );
       expect(await screen.findByRole('alert')).toHaveTextContent(t(messageKey));
       expect(screen.getByLabelText(t('signIn.code.label'))).toHaveValue(
-        '654321'
+        '87654321'
       );
       expect(onSignedIn).not.toHaveBeenCalled();
     }
@@ -342,7 +374,7 @@ describe('the Sign in page as a guest', () => {
       bodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
       const answer =
         bodies.length === 1
-          ? sample('SignInAck', { codeLength: 6 })
+          ? sample('SignInAck', { codeLength: 8 })
           : sample('PortalSessionInfo');
       return new Response(JSON.stringify(answer), { status: 200 });
     });
@@ -358,7 +390,7 @@ describe('the Sign in page as a guest', () => {
     const user = await askForLink();
     await user.type(
       await screen.findByLabelText(t('signIn.code.label')),
-      '123456'
+      '12345678'
     );
     await user.click(screen.getByRole('button', { name: t('signIn.submit') }));
     await waitFor(() => expect(onSignedIn).toHaveBeenCalled());
@@ -366,7 +398,7 @@ describe('the Sign in page as a guest', () => {
     for (const body of bodies) expect(body).not.toHaveProperty('session');
     for (const [url] of fetch.mock.calls) {
       expect(String(url)).not.toMatch(/[?#]/);
-      expect(String(url)).not.toContain('123456');
+      expect(String(url)).not.toContain('12345678');
     }
   });
 

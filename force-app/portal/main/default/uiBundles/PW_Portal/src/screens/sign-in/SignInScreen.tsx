@@ -27,7 +27,9 @@ export interface SignInScreenProps {
 }
 
 const MAX_EMAIL = 80;
-const DEFAULT_CODE_LENGTH = 6;
+const DEFAULT_CODE_LENGTH = 8;
+/** Room for the spaces and dashes people paste between the numbers. */
+const CODE_SEPARATORS = /[\s-]/g;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UNEXPECTED: MessageKey = 'shared.error.unexpected';
 
@@ -91,7 +93,7 @@ export function SignInScreen({
     try {
       const ack = await identity.requestSignIn({ request: { email: address } });
       setCodeLength(
-        ack.codeLength > 0 && ack.codeLength <= 6
+        Number.isInteger(ack.codeLength) && ack.codeLength > 0
           ? ack.codeLength
           : DEFAULT_CODE_LENGTH
       );
@@ -123,7 +125,7 @@ export function SignInScreen({
   async function onSignIn(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    const digits = code.trim();
+    const digits = code.replace(CODE_SEPARATORS, '');
     if (digits.length !== codeLength || !/^\d+$/.test(digits)) {
       setFieldError(t('signIn.code.invalid', { count: codeLength }));
       return;
@@ -213,7 +215,7 @@ export function SignInScreen({
               label={t('signIn.code.label')}
               hint={t('signIn.code.hint', { count: codeLength })}
               error={fieldError}
-              maxLength={codeLength}
+              maxLength={codeLength * 2}
               required
               value={code}
               onChange={setCode}
