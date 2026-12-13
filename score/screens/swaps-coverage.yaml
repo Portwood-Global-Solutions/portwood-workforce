@@ -33,6 +33,8 @@ regions:
       - After the request is sent, the Cover requests tab opens and shows it.
       - The cover list shows Open requests by default; checkboxes add Filled, Cancelled, and Expired.
       - Spots show as filled of needed, with the waves sent and the status in words.
+follow_ups:
+  - A free shift picker in Find cover, for any shift and not only a swap's shift or a ?shift= link. It waits on a shift search operation; this card does not consume one.
 errors:
   - PW_Error_Validation
   - PW_Error_Too_Many
