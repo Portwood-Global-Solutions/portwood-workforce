@@ -121,7 +121,7 @@ public with sharing class PW_SampleDataRecords implements PW_SampleDataRules.Kin
         }
         String parentType = parentId.getSObjectType().getDescribe(SObjectDescribeOptions.DEFERRED).getName();
         String key = parentType + '.' + fieldName;
-        if (!copied.containsKey(key)) {
+        if (!copied.containsKey(key) || !copied.get(key).containsKey(parentId)) {
             copied.put(key, readField(draft.rules, parentType, fieldName));
         }
         return copied.get(key).get(parentId);

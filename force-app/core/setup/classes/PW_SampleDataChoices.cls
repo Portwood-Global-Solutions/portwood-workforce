@@ -21,9 +21,10 @@ public with sharing class PW_SampleDataChoices implements PW_SampleDataRules.Kin
             return null;
         }
         if (kind == 'list') {
-            return rule.get('unique') == true
-                ? values[Math.mod(draft.index, values.size())]
-                : draft.random.pick(values);
+            if (rule.get('unique') == true) {
+                return values[Math.mod(draft.index, values.size())];
+            }
+            return draft.random.pick(values);
         }
         if (kind == 'pick') {
             return draft.random.weighted(values, (List<Object>) rule.get('weights'));

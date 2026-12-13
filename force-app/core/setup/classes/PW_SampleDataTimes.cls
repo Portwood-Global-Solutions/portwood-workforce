@@ -43,7 +43,10 @@ public with sharing class PW_SampleDataTimes implements PW_SampleDataRules.KindS
         }
         if (base instanceof Datetime) {
             Datetime moved = ((Datetime) base).addMinutes(minutes);
-            return draft.field.type == 'Date' ? (Object) moved.date() : moved;
+            if (draft.field.type == 'Date') {
+                return moved.date();
+            }
+            return moved;
         }
         if (base instanceof Date) {
             return ((Date) base).addDays(minutes / minutesADay);
