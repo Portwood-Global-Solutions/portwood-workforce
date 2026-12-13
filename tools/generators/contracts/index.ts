@@ -10,6 +10,7 @@
 // mocks, and fixtures for the Console and the portal; and docs/build/task-board.md.
 // Runs with plain `node` (Node 22.18 or later strips the types). Output is deterministic.
 
+import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CORE_DIR, PORTAL_DIR, emitApex } from './lib/apex.ts';
@@ -22,6 +23,17 @@ import { loadCards } from './lib/tasks.ts';
 import { BUNDLES, SHARED_DIR, emitTypeScript } from './lib/typescript.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+
+/** The names of every Apex class under force-app, so a grant is written only for a class that exists. */
+function apexClassNames(): Set<string> {
+    const names = new Set<string>();
+    for (const entry of readdirSync(join(ROOT, 'force-app'), { recursive: true, withFileTypes: true })) {
+        if (entry.isFile() && entry.name.endsWith('.cls')) {
+            names.add(entry.name.slice(0, -'.cls'.length));
+        }
+    }
+    return names;
+}
 
 function main(): number {
     const check = process.argv.includes('--check');
@@ -37,7 +49,11 @@ function main(): number {
     const cards = loadCards(ROOT);
     const files = new Map<string, string>([...emitApex(contracts), ...emitTypeScript(contracts)]);
     files.set(BOARD_FILE, emitBoard(cards, contracts));
-    files.set(PERMISSION_FRAGMENT_FILE, emitPermissionFragment(contracts));
+    const classes = apexClassNames();
+    files.set(
+        PERMISSION_FRAGMENT_FILE,
+        emitPermissionFragment(contracts, (name) => classes.has(name))
+    );
     const owned = [
         CORE_DIR,
         PORTAL_DIR,

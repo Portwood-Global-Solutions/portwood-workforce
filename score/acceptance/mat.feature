@@ -572,7 +572,7 @@ Feature: Matching people to shifts, and skills and availability
     And another volunteer "Ben Ortiz"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/matching/saveMySkillsAndAvailability with a skillId that is the Id of Contact "Ben Ortiz"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 400 with label key "PW_Error_Validation"
     And no Volunteer Skill is saved for "Ava Reed" or "Ben Ortiz"
 
   @card:MAT-002 @api @op:Matching.getMySkillsAndAvailability @op:Matching.saveMySkillsAndAvailability @guest @negative @security
@@ -975,3 +975,18 @@ Feature: Matching people to shifts, and skills and availability
     When "Casey Coordinator" opens Contact "Ava Reed"
     Then the "Open in Console" link points at the Console route for "Ava Reed"'s skills and availability
     And the card is usable by keyboard only and the sa11y check finds no violations
+
+  # ---------------------------------------------------------------------------------------------
+  # MAT-007 Save how far a volunteer will travel
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MAT-007 @api @op:Matching.saveMySkillsAndAvailability @guest
+  Scenario: A volunteer saves how far they will travel
+    Given "Ava Reed" has a portal session
+    When Ava saves her skills and availability with maxDistanceKm 25
+      """
+      Contact (PW_Max_Distance_Km__c)
+      """
+    Then Ava's Contact has Max Travel Distance (km) 25
+    And getMySkillsAndAvailability answers maxDistanceKm 25
+    And saving maxDistanceKm 0 is refused with "PW_Error_Validation"

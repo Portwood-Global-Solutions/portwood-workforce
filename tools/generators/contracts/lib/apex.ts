@@ -8,6 +8,7 @@ import {
     type Field,
     type Operation,
     type Part,
+    type Provider,
     type TypeDef,
     type TypeRef,
     SCOPE_OF,
@@ -433,10 +434,14 @@ function emitStaffController(contract: Contract, set: ContractSet): string {
     return fileText(lines);
 }
 
-/** The JSON body a portal operation reads: the session key for signed-in calls, then its inputs. */
+/**
+ * The JSON body a portal operation reads: the session key, then its inputs. A public operation reads
+ * no session, but its body still accepts one and ignores it (A21): signed-in portal pages send the
+ * session with every call, and the strict reader would otherwise refuse the field.
+ */
 function restFields(op: Operation): { type: string; name: string }[] {
     const fields = op.inputs.map((field) => ({ type: apexType(field.type), name: field.name }));
-    if (isPortal(op)) {
+    if (isPortal(op) || op.audience === 'public') {
         fields.unshift({ type: 'String', name: SESSION_FIELD });
     }
     return fields;
@@ -451,7 +456,8 @@ function emitGuestResource(contract: Contract): string {
             header(contract.file),
             `Portal endpoints for the ${contract.service} service: POST ` +
                 `/services/apexrest/portwood/v1/${restSegment(contract)}/<operation> with the inputs as one JSON ` +
-                `object, plus "${SESSION_FIELD}" (the portal session key) for signed-in calls. ` +
+                `object, plus "${SESSION_FIELD}" (the portal session key) for signed-in calls; a public call ` +
+                `accepts "${SESSION_FIELD}" and ignores it. ` +
                 `${REST_SUPPORT} reads the body, runs the operation, and writes the JSON answer or a ` +
                 'labeled error with its HTTP status.',
             'Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the ' +
@@ -1585,6 +1591,134 @@ function emitSupportTest(first: Contract): string {
     ]);
 }
 
+/** The interface of an extension point, with one documented method per entry. */
+function emitProviderInterface(contract: Contract, provider: Provider): string {
+    const lines = [
+        ...docComment('', [
+            header(contract.file),
+            sentence(provider.summary),
+            `Portwood Settings field ${provider.setting} names the class that implements it; ` +
+                `${provider.name}s.resolve() finds it. The class must be public, implement this interface, ` +
+                'and have a public no-argument constructor.'
+        ]),
+        `public interface ${provider.name} {`
+    ];
+    provider.methods.forEach((method, index) => {
+        if (index > 0) {
+            lines.push('');
+        }
+        const signature = method.params.map((param) => `${param.type} ${param.name}`).join(', ');
+        lines.push(
+            ...docComment(
+                MEMBER,
+                [sentence(method.summary)],
+                [
+                    ...method.params.map((param) => `@param ${param.name} ${param.description}`),
+                    `@return ${method.returns.description}`
+                ]
+            ),
+            `${MEMBER}${method.returns.type} ${method.name}(${signature});`
+        );
+    });
+    lines.push('}');
+    return fileText(lines);
+}
+
+/** The resolver: reads the setting and answers the provider, or throws the provider's labeled error. */
+function emitProviderResolver(contract: Contract, provider: Provider): string {
+    return fileText([
+        ...docComment('', [
+            header(contract.file),
+            `Finds the ${provider.name} that Portwood Settings field ${provider.setting} names. A blank ` +
+                `setting, a class that does not exist, or one that does not implement ${provider.name} ` +
+                `throws ${provider.error}, so each caller refuses the same way.`
+        ]),
+        `public inherited sharing class ${provider.name}s {`,
+        `${MEMBER}private static final String SETTINGS_RECORD = 'Default';`,
+        '',
+        `${MEMBER}/** A provider a test puts in place, used instead of the setting. */`,
+        `${MEMBER}@TestVisible`,
+        `${MEMBER}private static ${provider.name} testProvider;`,
+        '',
+        `${MEMBER}/** A class name a test puts in place of the setting. */`,
+        `${MEMBER}@TestVisible`,
+        `${MEMBER}private static String testClassName;`,
+        '',
+        ...docComment(
+            MEMBER,
+            [`The ${provider.name} the setting names.`],
+            [`@return the provider; throws ${provider.error} when there is none`]
+        ),
+        `${MEMBER}public static ${provider.name} resolve() {`,
+        `${BODY}if (testProvider != null) {`,
+        `${BODY}${INDENT}return testProvider;`,
+        `${BODY}}`,
+        `${BODY}String className = testClassName;`,
+        `${BODY}if (className == null) {`,
+        `${BODY}${INDENT}PW_Settings__mdt settings = PW_Settings__mdt.getInstance(SETTINGS_RECORD);`,
+        `${BODY}${INDENT}className = settings == null ? null : settings.${provider.setting};`,
+        `${BODY}}`,
+        `${BODY}Object instance;`,
+        `${BODY}try {`,
+        `${BODY}${INDENT}Type providerType = String.isBlank(className) ? null : Type.forName(className);`,
+        `${BODY}${INDENT}instance = providerType == null ? null : providerType.newInstance();`,
+        `${BODY}} catch (TypeException error) {`,
+        `${BODY}${INDENT}instance = null;`,
+        `${BODY}}`,
+        `${BODY}if (instance instanceof ${provider.name}) {`,
+        `${BODY}${INDENT}return (${provider.name}) instance;`,
+        `${BODY}}`,
+        `${BODY}throw new PW_Exception('No ${provider.name}: ' + className).withLabelKey('${provider.error}');`,
+        `${MEMBER}}`,
+        '}'
+    ]);
+}
+
+/** Tests for the resolver: a test provider wins, and a missing or wrong class throws the labeled error. */
+function emitProviderResolverTest(contract: Contract, provider: Provider): string {
+    const fakeMethods = provider.methods.flatMap((method) => [
+        `${BODY}public ${method.returns.type} ${method.name}(${method.params.map((param) => `${param.type} ${param.name}`).join(', ')}) {`,
+        `${BODY}${INDENT}return null;`,
+        `${BODY}}`
+    ]);
+    const refuses = (name: string, className: string, why: string): string[] => [
+        '',
+        `${MEMBER}@IsTest`,
+        `${MEMBER}static void ${name}() {`,
+        `${BODY}${provider.name}s.testClassName = ${className};`,
+        `${BODY}try {`,
+        `${BODY}${INDENT}${provider.name}s.resolve();`,
+        `${BODY}${INDENT}Assert.fail('${why}');`,
+        `${BODY}} catch (PW_Exception error) {`,
+        `${BODY}${INDENT}Assert.areEqual('${provider.error}', error.getLabelKey(), 'The resolver should throw its labeled error');`,
+        `${BODY}}`,
+        `${MEMBER}}`
+    ];
+    return fileText([
+        ...docComment('', [header(contract.file), `Tests for ${provider.name}s.resolve().`]),
+        `@IsTest(testFor='ApexClass:${provider.name}s')`,
+        `private class ${provider.name}sTest {`,
+        `${MEMBER}private class FakeProvider implements ${provider.name} {`,
+        ...fakeMethods,
+        `${MEMBER}}`,
+        '',
+        `${MEMBER}@IsTest`,
+        `${MEMBER}static void testProviderWins() {`,
+        `${BODY}FakeProvider fake = new FakeProvider();`,
+        `${BODY}${provider.name}s.testProvider = fake;`,
+        `${BODY}Assert.areEqual(fake, ${provider.name}s.resolve(), 'A provider a test puts in place should be used');`,
+        `${MEMBER}}`,
+        ...refuses('blankSettingThrows', "''", 'A blank setting should throw'),
+        ...refuses('unknownClassThrows', "'PW_NoSuchProviderClass'", 'A class that does not exist should throw'),
+        ...refuses(
+            'classThatIsNotAProviderThrows',
+            `'${provider.name}s'`,
+            'A class that does not implement the interface should throw'
+        ),
+        '}'
+    ]);
+}
+
 export function emitApex(set: ContractSet): Map<string, string> {
     const files = new Map<string, string>();
     const add = (dir: string, className: string, body: string, source: string): void => {
@@ -1613,6 +1747,11 @@ export function emitApex(set: ContractSet): Map<string, string> {
         add(CORE_DIR, dtoName(def.name), emitDto(def, set, usedBy.get(def.name) ?? []), def.source);
     }
     for (const contract of set.contracts) {
+        for (const provider of contract.providers) {
+            add(CORE_DIR, provider.name, emitProviderInterface(contract, provider), contract.file);
+            add(CORE_DIR, `${provider.name}s`, emitProviderResolver(contract, provider), contract.file);
+            add(CORE_DIR, `${provider.name}sTest`, emitProviderResolverTest(contract, provider), contract.file);
+        }
         add(CORE_DIR, servicesName(contract), emitServices(contract), contract.file);
         for (const part of contract.parts) {
             add(

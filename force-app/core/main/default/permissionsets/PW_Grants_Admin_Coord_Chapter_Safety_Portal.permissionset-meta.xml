@@ -27,6 +27,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Application__c.PW_Matched_Existing__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Application__c.PW_Program__c</field>
         <readable>true</readable>
     </fieldPermissions>

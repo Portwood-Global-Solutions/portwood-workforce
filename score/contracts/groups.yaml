@@ -15,6 +15,7 @@ access: [Admin, Coordinator, ChapterCoordinator]
 
 parts:
   Groups: Groups and households, and their members.
+  Directory: Staff list groups and open one with its members (A22).
   TeamDays: Corporate team day requests and partner reports.
   Requirements: Court, school, and scholarship hours and verification letters.
 
@@ -38,6 +39,7 @@ objects:
 enums:
   GroupKind: [Family, Company Team, School, Faith Group, Community Group, Other]
   GroupRole: [Leader, Member, Minor]
+  GroupSort: [Name, Newest, Largest]
   TeamDayStatus: [New, In Review, Scheduled, Declined, Completed]
   ServiceRequirementKind: [Court Ordered, School, Scholarship, Employer, Other]
   ServiceRequirementStatus: [Active, Met, Overdue, Closed]
@@ -46,6 +48,7 @@ enums:
 picklists:
   GroupKind: PW_Volunteer_Group__c.PW_Group_Type__c
   GroupRole: PW_Group_Member__c.PW_Member_Type__c
+  GroupSort: none
   TeamDayStatus: PW_Team_Day_Request__c.PW_Status__c
   ServiceRequirementKind: PW_Service_Requirement__c.PW_Requirement_Type__c
   ServiceRequirementStatus: PW_Service_Requirement__c.PW_Status__c
@@ -58,7 +61,8 @@ types:
       groupId: Id?
       name: { type: String, maxLength: 80 }
       kind: GroupKind
-      leaderContactId: Id
+      leaderContactId:
+        { type: Id, optional: true, description: 'A22: optional; a group can be saved before it has a leader' }
       accountId: Id?
   GroupView:
     description: A group at a glance.
@@ -88,6 +92,11 @@ types:
       role: GroupRole
       minor: Boolean
       waiverCurrent: Boolean
+  GroupDetail:
+    description: One group with its members, for staff (A22).
+    fields:
+      details: GroupView
+      members: List<GroupMemberView>
   MyGroup:
     description: The group or household the signed-in volunteer leads.
     fields:
@@ -216,6 +225,38 @@ operations:
     reads: [VolunteerGroup, GroupMember, Contact]
     writes: [Contact, GroupMember]
     budget: { soql: 4, dml: 2, cpuMs: 1500 }
+  listGroups:
+    part: Directory
+    summary: >-
+      Staff list active groups and households with their member counts (the Member Count roll-up), sorted
+      by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId
+      of the last group of an earlier answer, continues after it. Only groups the user can see are listed
+      (user mode).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      sortBy: GroupSort
+      afterGroupId:
+        { type: Id, optional: true, description: The last groupId of an earlier answer; the list continues after it }
+    output: List<GroupView>
+    errors: [PW_Error_Validation]
+    reads: [VolunteerGroup, Contact]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 1500, rows: 2001 }
+  getGroup:
+    part: Directory
+    summary: >-
+      One group with its members and whether each one's waiver is current, for staff. A group that does
+      not exist or that the user cannot see answers PW_Error_Not_Found.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      groupId: Id
+    output: GroupDetail
+    errors: [PW_Error_Not_Found]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 800 }
   getMyGroup:
     part: Groups
     summary: The group or household the signed-in volunteer leads, with members.
@@ -229,16 +270,25 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 500 }
   addMyGroupMembers:
     part: Groups
-    summary: A group leader or household manager adds members.
+    summary: >-
+      A group leader or household manager adds members. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [guestToken]
     exposure: [rest]
     inputs:
       members: { type: List<MemberInput>, maxItems: 20 }
     output: List<GroupMemberView>
-    errors: [PW_Error_Not_Authorized, PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation]
+    errors:
+      [
+        PW_Error_Not_Authorized,
+        PW_Error_Grp_Not_Leader,
+        PW_Error_Grp_Too_Young,
+        PW_Error_Validation,
+        PW_Error_Not_Found
+      ]
     reads: [VolunteerGroup, GroupMember, Contact]
     writes: [Contact, GroupMember, Account]
-    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+    budget: { soql: 9, dml: 5, cpuMs: 1000 }
   removeMyGroupMember:
     part: Groups
     summary: A group leader takes someone out of their group (their Contact stays).

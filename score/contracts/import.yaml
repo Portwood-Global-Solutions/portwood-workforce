@@ -119,7 +119,9 @@ operations:
     budget: { soql: 3, dml: 1, cpuMs: 4000 }
   runTrial:
     part: Sheets
-    summary: Import the first 10 rows so the admin can check them.
+    summary: >-
+      Import the first 10 rows so the admin can check them. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -128,7 +130,7 @@ operations:
     errors: [PW_Error_Not_Found]
     reads: [ImportBatch, ImportRow, Contact, Program, Role, Shift]
     writes: [Contact, Assignment, TimeEntry, Shift, ImportRow, ImportBatch]
-    budget: { soql: 8, dml: 6, cpuMs: 4000 }
+    budget: { soql: 12, dml: 8, cpuMs: 4000 }
   runImport:
     part: Sheets
     summary: Import the rest in the background, with triggers bypassed and rollups rebuilt after.
@@ -145,7 +147,8 @@ operations:
     part: Sheets
     summary: >-
       Import one chunk of rows (the batch job's work). Before updating an existing record, it saves the
-      fields it changes in the row's Values Before; one bad row is marked Problem and the rest go on.
+      fields it changes in the row's Values Before; one bad row is marked Problem and the rest go on. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [system]
     exposure: [internal]
     inputs:
@@ -155,7 +158,7 @@ operations:
     errors: [PW_Error_Too_Many]
     reads: [ImportBatch, ImportRow, Contact, Program, Role, Shift, TriggerSetting]
     writes: [Contact, Assignment, TimeEntry, Shift, ImportRow, ImportBatch]
-    budget: { soql: 10, dml: 8, cpuMs: 9000 }
+    budget: { soql: 14, dml: 10, cpuMs: 9000 }
   undoImport:
     part: Sheets
     summary: >-
@@ -183,12 +186,14 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 1500 }
   stageV4sMigration:
     part: V4s
-    summary: Stage a migration of V4S jobs, shifts, and hours to Portwood objects.
+    summary: >-
+      Stage a migration of V4S jobs, shifts, and hours to Portwood objects. More than 3,000 records of one
+      kind (jobs, shifts, or hours) is refused with PW_Error_Too_Many before anything is staged.
     callers: [staff]
     exposure: [aura]
     inputs: {}
     output: ImportPreview
-    errors: [PW_Error_Mig_No_V4s]
+    errors: [PW_Error_Mig_No_V4s, PW_Error_Too_Many]
     reads: [Contact]
     writes: [ImportBatch, ImportRow]
     budget: { soql: 6, dml: 2, cpuMs: 9000, heapKb: 10000 }
