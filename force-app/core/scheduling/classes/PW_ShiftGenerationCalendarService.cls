@@ -1,15 +1,31 @@
 /**
  * The Calendar part of the ShiftGeneration service (score/contracts/shift-generation.yaml):
  * one-off shifts, the calendar, bulk edit, copy, and cancel. Runs in user mode as the signed-in
- * staff user; every query is in PW_ShiftGenerationCalendarSelector.
+ * staff user; every query is in PW_ShiftGenerationCalendarSelector. Emails go through
+ * Messaging.sendTemplated and waitlist moves through Waitlist.promoteNext.
  */
 public with sharing class PW_ShiftGenerationCalendarService implements PW_IShiftGenerationCalendarService {
+    private static final String LABEL_VALIDATION = PW_Exception.LABEL_VALIDATION;
     private static final String LABEL_ENDS_BEFORE_START = 'PW_Error_Shf_Ends_Before_Start';
-    private static final String DEFAULT_VISIBILITY = 'Same as Role';
+    private static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
+    private static final String LABEL_TOO_MANY_SHIFTS = 'PW_Error_Shf_Too_Many_Shifts';
+    private static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
     private static final String STATUS_OPEN = 'Open';
-    private static final Checks CHECKS = new Checks();
-    private static final Saves SAVES = new Saves();
-    private static final Views VIEWS = new Views();
+    private static final Integer MAX_IDS = 200;
+    private static final Integer MAX_REASON = 1000;
+    private static final Integer MAX_RANGE_DAYS = 92;
+    private static final Integer DEFAULT_SHIFT_LIMIT = 500;
+    private static final Set<String> VISIBILITIES = new Set<String>{
+        'Same as Role',
+        'Public',
+        'Volunteers Only',
+        'Invite Only'
+    };
+    private static final Set<StatusCode> DENIED = new Set<StatusCode>{
+        StatusCode.INSUFFICIENT_ACCESS_OR_READONLY,
+        StatusCode.INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY,
+        StatusCode.CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
+    };
 
     private final PW_ShiftGenerationCalendarSelector selector;
 
@@ -26,7 +42,22 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
      * @return the saved shift as the calendar shows it
      */
     public PW_ShiftViewDto createShift(PW_ShiftDraftDto draft) {
-        CHECKS.draft(draft);
+        require(draft != null, LABEL_VALIDATION);
+        require(
+            isIdOf(draft.roleId, PW_Role__c.SObjectType, false) &&
+                isIdOf(draft.eventId, PW_Event__c.SObjectType, true) &&
+                isIdOf(draft.locationId, PW_Location__c.SObjectType, true) &&
+                isIdOf(draft.leadContactId, Contact.SObjectType, true),
+            LABEL_VALIDATION
+        );
+        require(
+            draft.startsAt != null &&
+                draft.endsAt != null &&
+                (draft.capacity ?? 0) > 0 &&
+                isVisibility(draft.visibility),
+            LABEL_VALIDATION
+        );
+        require(draft.endsAt > draft.startsAt, LABEL_ENDS_BEFORE_START);
         PW_Shift__c shift = new PW_Shift__c(
             PW_Role__c = draft.roleId,
             PW_Event__c = draft.eventId,
@@ -34,12 +65,12 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
             PW_End__c = draft.endsAt,
             PW_Capacity__c = draft.capacity,
             PW_Location__c = draft.locationId,
-            PW_Visibility__c = String.isBlank(draft.visibility) ? DEFAULT_VISIBILITY : draft.visibility,
+            PW_Visibility__c = String.isBlank(draft.visibility) ? 'Same as Role' : draft.visibility,
             PW_Lead_Contact__c = draft.leadContactId,
             PW_Status__c = STATUS_OPEN
         );
-        SAVES.insertAll(new List<PW_Shift__c>{ shift });
-        return VIEWS.of(selector.selectViewsByIds(new Set<Id>{ shift.Id }))[0];
+        insertAll(new List<PW_Shift__c>{ shift });
+        return views(selector.selectViewsByIds(new Set<Id>{ shift.Id }))[0];
     }
 
     /**
@@ -48,178 +79,204 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
      * @return one view per shift, soonest first
      */
     public List<PW_ShiftViewDto> listCalendar(PW_CalendarQueryDto query) {
-        return VIEWS.of(selector.selectCalendar(CHECKS.calendar(query)));
+        require(query?.range?.startDate != null && query.range.endDate != null, LABEL_VALIDATION);
+        Date startDate = query.range.startDate;
+        Date endDate = query.range.endDate;
+        require(endDate >= startDate && startDate.daysBetween(endDate) < MAX_RANGE_DAYS, LABEL_VALIDATION);
+        PW_ShiftGenerationCalendarSelector.CalendarFilter filter = new PW_ShiftGenerationCalendarSelector.CalendarFilter();
+        filter.fromAt = Datetime.newInstance(startDate, Time.newInstance(0, 0, 0, 0));
+        filter.toAt = Datetime.newInstance(endDate.addDays(1), Time.newInstance(0, 0, 0, 0));
+        filter.programIds = idsOf(query.programIds);
+        filter.locationIds = idsOf(query.locationIds);
+        filter.chapterId = query.chapterId;
+        return views(selector.selectCalendar(filter));
     }
 
     /**
-     * Not built yet: change many shifts at once.
-     * @param change the shifts and what changes
-     * @return never returns yet
+     * Change time, place, capacity, role, or visibility for many shifts at once. People booked on a
+     * shift whose time or place changed get PW_Shift_Changed; a raised People Needed fills spots
+     * from the waitlist.
+     * @param change the shifts and what changes; empty fields stay as they are
+     * @return the changed shifts as the calendar shows them
      */
     public List<PW_ShiftViewDto> updateShifts(PW_ShiftChangeDto change) {
-        throw PW_ContractSupport.notImplemented('ShiftGeneration.updateShifts');
+        Set<Id> shiftIds = shiftIds(change?.shiftIds);
+        require(
+            isIdOf(change.locationId, PW_Location__c.SObjectType, true) &&
+                isIdOf(change.roleId, PW_Role__c.SObjectType, true) &&
+                isVisibility(change.visibility),
+            LABEL_VALIDATION
+        );
+        require((change.capacity ?? 1) > 0, LABEL_VALIDATION);
+        require((change.newDurationMinutes ?? 1) > 0, LABEL_ENDS_BEFORE_START);
+        List<PW_Shift__c> shifts = selector.selectWithBookings(shiftIds);
+        require(shifts.size() == shiftIds.size(), LABEL_VALIDATION);
+        PW_ShiftGenerationCalendarChange changer = new PW_ShiftGenerationCalendarChange(change);
+        List<PW_Shift__c> updates = new List<PW_Shift__c>();
+        for (PW_Shift__c shift : shifts) {
+            updates.add(changer.apply(shift));
+        }
+        updateAll(updates);
+        List<PW_ShiftViewDto> changed = views(selector.selectViewsByIds(shiftIds));
+        new PW_ShiftGenerationCalendarNotices().shiftsChanged(shifts, changed, changer.movedIds);
+        if (!changer.raisedIds.isEmpty()) {
+            PW_WaitlistServices.core().promoteNext(new List<Id>(changer.raisedIds));
+        }
+        return changed;
     }
 
     /**
-     * Not built yet: copy shifts to new dates.
-     * @param request the shifts, the offset, and how many copies
-     * @return never returns yet
+     * Copy shifts to new dates, skipping copies that land on a closed date.
+     * @param request the shifts, the days between copies, and how many copies
+     * @return the new shifts as the calendar shows them
      */
     public List<PW_ShiftViewDto> copyShifts(PW_CopyShiftsRequestDto request) {
-        throw PW_ContractSupport.notImplemented('ShiftGeneration.copyShifts');
+        Set<Id> shiftIds = shiftIds(request?.sourceShiftIds);
+        require((request.offsetDays ?? 0) != 0 && (request.copies ?? 0) > 0, LABEL_VALIDATION);
+        require(shiftIds.size() * request.copies <= shiftLimit(), LABEL_TOO_MANY_SHIFTS);
+        List<PW_Shift__c> sources = selector.selectViewsByIds(shiftIds);
+        require(sources.size() == shiftIds.size(), LABEL_VALIDATION);
+        Integer reach = Math.abs(request.offsetDays * request.copies);
+        PW_ShiftGenerationCalendarSelector.CalendarFilter filter = new PW_ShiftGenerationCalendarSelector.CalendarFilter();
+        List<Datetime> starts = new List<Datetime>();
+        for (PW_Shift__c source : sources) {
+            filter.locationIds.add(placeOf(source));
+            filter.programIds.add(source.PW_Role__r.PW_Program__c);
+            starts.add(source.PW_Start__c);
+        }
+        starts.sort();
+        filter.fromAt = starts[0].addDays(-reach);
+        filter.toAt = starts[starts.size() - 1].addDays(reach);
+        PW_ShiftGenerationCalendarCopy closed = new PW_ShiftGenerationCalendarCopy(selector.selectClosedDates(filter));
+        List<PW_Shift__c> copies = new List<PW_Shift__c>();
+        for (PW_Shift__c source : sources) {
+            copies.addAll(closed.copiesOf(source, request));
+        }
+        insertAll(copies);
+        return views(selector.selectViewsByIds(new Map<Id, PW_Shift__c>(copies).keySet()));
     }
 
     /**
-     * Not built yet: cancel shifts and tell everyone on them.
-     * @param request the shifts and the reason
-     * @return never returns yet
+     * Cancel shifts, tell everyone on them (PW_Shift_Cancelled), and offer open shifts in the same
+     * role when offerAlternatives is true.
+     * @param request the shifts, the reason, and whether to offer other shifts
+     * @return what the cancel did
      */
     public PW_CancelOutcomeDto cancelShifts(PW_CancelShiftsRequestDto request) {
-        throw PW_ContractSupport.notImplemented('ShiftGeneration.cancelShifts');
+        Set<Id> shiftIds = shiftIds(request?.shiftIds);
+        require((request.reason ?? '').length() <= MAX_REASON, LABEL_VALIDATION);
+        PW_ShiftGenerationCalendarCancel canceller = new PW_ShiftGenerationCalendarCancel(request.reason);
+        canceller.cancelShifts(selector.selectToCancel(shiftIds));
+        updateAll(canceller.changes());
+        Map<Id, PW_Shift__c> offered = new Map<Id, PW_Shift__c>();
+        if (request.offerAlternatives == true) {
+            offered = canceller.alternatives(selector);
+        }
+        return canceller.outcome(
+            new PW_ShiftGenerationCalendarNotices().shiftsCancelled(canceller.shifts, canceller.reason, offered)
+        );
     }
 
     /**
-     * Not built yet: cancel every shift and event at a location for one day.
+     * Cancel every shift and event at a location for one day and tell everyone affected
+     * (PW_Location_Closed).
      * @param request the location, the day, and the reason
-     * @return never returns yet
+     * @return what the cancel did
      */
     public PW_CancelOutcomeDto cancelLocationDay(PW_CancelDayRequestDto request) {
-        throw PW_ContractSupport.notImplemented('ShiftGeneration.cancelLocationDay');
-    }
-
-    /**
-     * Input checks. Each throws a labeled PW_Exception when the input cannot be used.
-     */
-    private class Checks {
-        private final Set<String> visibilities = new Set<String>{
-            'Same as Role',
-            'Public',
-            'Volunteers Only',
-            'Invite Only'
+        require(
+            request != null && isIdOf(request.locationId, PW_Location__c.SObjectType, false) && request.day != null,
+            LABEL_VALIDATION
+        );
+        require(String.isNotBlank(request.reason) && request.reason.length() <= MAX_REASON, LABEL_VALIDATION);
+        PW_Location__c location = selector.selectLocation(request.locationId);
+        require(location != null, LABEL_NOT_FOUND);
+        Datetime fromAt = Datetime.newInstance(request.day, Time.newInstance(0, 0, 0, 0));
+        Datetime toAt = Datetime.newInstance(request.day.addDays(1), Time.newInstance(0, 0, 0, 0));
+        PW_ShiftGenerationCalendarCancel canceller = new PW_ShiftGenerationCalendarCancel(request.reason);
+        canceller.cancelShifts(selector.selectOpenAtLocation(location.Id, fromAt, toAt));
+        canceller.cancelEvents(selector.selectEventsAtLocation(location.Id, fromAt, toAt));
+        updateAll(canceller.changes());
+        Map<String, String> values = new Map<String, String>{
+            'locationName' => location.Name,
+            'closedOn' => request.day.format(),
+            'reason' => canceller.reason
         };
-        private final Integer maxRangeDays = 92;
+        PW_ShiftGenerationCalendarNotices notices = new PW_ShiftGenerationCalendarNotices();
+        Integer booked = notices.locationClosed(canceller.shifts, values);
+        notices.toAttendees(canceller.attendeeIds, location.Id, values);
+        return canceller.outcome(booked);
+    }
 
-        /**
-         * Checks a hand-made shift.
-         * @param draft the shift draft
-         */
-        public void draft(PW_ShiftDraftDto draft) {
-            if (draft == null || !hasValidIds(draft) || !hasValidValues(draft)) {
-                throw PW_Exception.validation(
-                    PW_Exception.LABEL_VALIDATION,
-                    'The shift draft is incomplete or invalid'
-                );
-            }
-            if (draft.endsAt <= draft.startsAt) {
-                throw PW_Exception.validation(LABEL_ENDS_BEFORE_START, 'The shift ends before it starts');
-            }
-        }
-
-        private Boolean hasValidIds(PW_ShiftDraftDto draft) {
-            return isIdOf(draft.roleId, PW_Role__c.SObjectType, false) &&
-                isIdOf(draft.eventId, PW_Event__c.SObjectType, true) &&
-                isIdOf(draft.locationId, PW_Location__c.SObjectType, true) &&
-                isIdOf(draft.leadContactId, Contact.SObjectType, true);
-        }
-
-        private Boolean hasValidValues(PW_ShiftDraftDto draft) {
-            Boolean visibilityOk = String.isBlank(draft.visibility) || visibilities.contains(draft.visibility);
-            return draft.startsAt != null &&
-                draft.endsAt != null &&
-                draft.capacity != null &&
-                draft.capacity > 0 &&
-                visibilityOk;
-        }
-
-        private Boolean isIdOf(Id value, SObjectType expected, Boolean optional) {
-            return value == null ? optional : value.getSObjectType() == expected;
-        }
-
-        /**
-         * Checks a calendar query and turns it into the selector's filter.
-         * @param query the calendar query
-         * @return the window and filters to query
-         */
-        public PW_ShiftGenerationCalendarSelector.CalendarFilter calendar(PW_CalendarQueryDto query) {
-            if (query == null || query.range == null || query.range.startDate == null || query.range.endDate == null) {
-                throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'The calendar needs a start and end date');
-            }
-            Date startDate = query.range.startDate;
-            Date endDate = query.range.endDate;
-            if (endDate < startDate || startDate.daysBetween(endDate) >= maxRangeDays) {
-                throw PW_Exception.validation(
-                    PW_Exception.LABEL_VALIDATION,
-                    'The calendar range is backwards or too long'
-                );
-            }
-            PW_ShiftGenerationCalendarSelector.CalendarFilter filter = new PW_ShiftGenerationCalendarSelector.CalendarFilter();
-            filter.fromAt = Datetime.newInstance(startDate, Time.newInstance(0, 0, 0, 0));
-            filter.toAt = Datetime.newInstance(endDate.addDays(1), Time.newInstance(0, 0, 0, 0));
-            filter.programIds = idsOf(query.programIds);
-            filter.locationIds = idsOf(query.locationIds);
-            filter.chapterId = query.chapterId;
-            return filter;
-        }
-
-        private Set<Id> idsOf(List<Id> values) {
-            Set<Id> ids = new Set<Id>();
-            if (values != null) {
-                ids.addAll(values);
-                ids.remove(null);
-            }
-            return ids;
+    private static void require(Boolean ok, String labelKey) {
+        if (!ok) {
+            throw PW_Exception.validation(labelKey, 'Refused: ' + labelKey);
         }
     }
 
-    /**
-     * Saves records in user mode and turns save failures into labeled errors.
-     */
-    private inherited sharing class Saves {
-        /**
-         * Inserts records in user mode, all or none.
-         * @param records the records to insert
-         */
-        public void insertAll(List<SObject> records) {
-            try {
-                Database.insert(records, true, AccessLevel.USER_MODE);
-            } catch (DmlException error) {
-                throw toPortwoodError(error);
-            } catch (SecurityException error) {
-                throw PW_Exception.notAuthorized(error.getMessage());
-            }
-        }
+    private static Boolean isIdOf(Id value, SObjectType expected, Boolean optional) {
+        return value == null ? optional : value.getSObjectType() == expected;
+    }
 
-        private PW_Exception toPortwoodError(DmlException error) {
-            StatusCode code = error.getDmlType(0);
-            if (
-                code == StatusCode.INSUFFICIENT_ACCESS_OR_READONLY ||
-                code == StatusCode.INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY ||
-                code == StatusCode.CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY
-            ) {
-                return PW_Exception.notAuthorized(error.getMessage());
-            }
-            return PW_Exception.validation(PW_Exception.LABEL_VALIDATION, error.getMessage());
+    private static Boolean isVisibility(String value) {
+        return String.isBlank(value) || VISIBILITIES.contains(value);
+    }
+
+    private static Set<Id> idsOf(List<Id> values) {
+        Set<Id> ids = new Set<Id>(values ?? new List<Id>());
+        ids.remove(null);
+        return ids;
+    }
+
+    private static Set<Id> shiftIds(List<Id> values) {
+        Set<Id> ids = idsOf(values);
+        require(!ids.isEmpty(), LABEL_VALIDATION);
+        require(ids.size() <= MAX_IDS, LABEL_TOO_MANY);
+        for (Id value : ids) {
+            require(value.getSObjectType() == PW_Shift__c.SObjectType, LABEL_VALIDATION);
+        }
+        return ids;
+    }
+
+    private static Integer shiftLimit() {
+        Decimal configured = PW_Settings__mdt.getInstance('Default')?.PW_Shift_Limit__c;
+        return Math.max(configured?.intValue() ?? DEFAULT_SHIFT_LIMIT, 1);
+    }
+
+    private static Id placeOf(PW_Shift__c shift) {
+        return shift.PW_Location__c ?? shift.PW_Role__r?.PW_Location__c;
+    }
+
+    private static void insertAll(List<SObject> records) {
+        try {
+            Database.insert(records, true, AccessLevel.USER_MODE);
+        } catch (DmlException error) {
+            throw toPortwoodError(error);
+        } catch (SecurityException error) {
+            throw PW_Exception.notAuthorized(error.getMessage());
         }
     }
 
-    /**
-     * Turns shifts read by the selector into the views the calendar shows.
-     */
-    private class Views {
-        /**
-         * Builds one view per shift.
-         * @param shifts shifts with the selector's view fields
-         * @return the views, in the same order
-         */
-        public List<PW_ShiftViewDto> of(List<PW_Shift__c> shifts) {
-            List<PW_ShiftViewDto> views = new List<PW_ShiftViewDto>();
-            for (PW_Shift__c shift : shifts) {
-                views.add(toView(shift));
-            }
-            return views;
+    private static void updateAll(List<SObject> records) {
+        try {
+            Database.update(records, true, AccessLevel.USER_MODE);
+        } catch (DmlException error) {
+            throw toPortwoodError(error);
+        } catch (SecurityException error) {
+            throw PW_Exception.notAuthorized(error.getMessage());
         }
+    }
 
-        private PW_ShiftViewDto toView(PW_Shift__c shift) {
+    private static PW_Exception toPortwoodError(DmlException error) {
+        if (DENIED.contains(error.getDmlType(0))) {
+            return PW_Exception.notAuthorized(error.getMessage());
+        }
+        return PW_Exception.validation(LABEL_VALIDATION, error.getMessage());
+    }
+
+    private static List<PW_ShiftViewDto> views(List<PW_Shift__c> shifts) {
+        List<PW_ShiftViewDto> views = new List<PW_ShiftViewDto>();
+        for (PW_Shift__c shift : shifts) {
             PW_ShiftViewDto view = new PW_ShiftViewDto();
             view.shiftId = shift.Id;
             view.roleId = shift.PW_Role__c;
@@ -227,24 +284,15 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
             view.programName = shift.PW_Role__r?.PW_Program__r?.Name;
             view.startsAt = shift.PW_Start__c;
             view.endsAt = shift.PW_End__c;
-            view.capacity = toInteger(shift.PW_Capacity__c);
-            view.filled = toInteger(shift.PW_Filled__c);
-            view.openSpots = shift.PW_Open_Spots__c == null
-                ? Math.max(0, view.capacity - view.filled)
-                : shift.PW_Open_Spots__c.intValue();
+            view.capacity = (shift.PW_Capacity__c ?? 0).intValue();
+            view.filled = (shift.PW_Filled__c ?? 0).intValue();
+            view.openSpots = shift.PW_Open_Spots__c?.intValue() ?? Math.max(0, view.capacity - view.filled);
             view.status = shift.PW_Status__c;
             view.visibility = shift.PW_Visibility__c;
-            view.locationName = shift.PW_Location__c != null
-                ? shift.PW_Location__r?.Name
-                : shift.PW_Role__r?.PW_Location__r?.Name;
-            view.leadName = shift.PW_Lead_Contact__c != null
-                ? shift.PW_Lead_Contact__r?.Name
-                : shift.PW_Lead_User__r?.Name;
-            return view;
+            view.locationName = shift.PW_Location__r?.Name ?? shift.PW_Role__r?.PW_Location__r?.Name;
+            view.leadName = shift.PW_Lead_Contact__r?.Name ?? shift.PW_Lead_User__r?.Name;
+            views.add(view);
         }
-
-        private Integer toInteger(Decimal value) {
-            return value == null ? 0 : value.intValue();
-        }
+        return views;
     }
 }
