@@ -1,5 +1,6 @@
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { en } from '@/i18n/generated/catalog';
 import { describe, expect, it } from 'vitest';
 import { ApiProvider } from '@/api/ApiProvider';
 import { createConsoleClient } from '@/api/generated';
@@ -264,37 +265,55 @@ describe('Log hours (HRS-006)', () => {
     });
   });
 
+  async function publishOnePerson(labelKey: string) {
+    const transport = transportFor({
+      failures: { 'Hours.logHours': labelKey },
+    });
+    const user = userEvent.setup();
+    renderScreen({ transport });
+    await goTo('Who are the hours for?');
+    await user.click(screen.getByLabelText(ana.name));
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await goTo('What day was the work?');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await goTo('How many hours did each person give?');
+    await user.type(screen.getByLabelText('Hours for each person'), '2');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await goTo('What did they do?');
+    await user.type(screen.getByLabelText('What they did'), 'Sorting');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: 'Publish' }));
+    return transport;
+  }
+
+  it('keeps the answers and says nothing was saved when logHours fails in a way no one named', async () => {
+    const transport = await publishOnePerson('PW_Error_Unexpected');
+    expect(
+      await screen.findByText(/We could not publish this, so nothing went live/)
+    ).toBeInTheDocument();
+    expect(callsTo(transport, 'Hours.getHoursTotals')).toHaveLength(0);
+    expect(document.querySelector('[data-pw-wizard-done]')).toBeNull();
+  });
+
   it.each([
-    'PW_Error_Validation',
-    'PW_Error_Too_Many',
-    'PW_Error_Hrs_Hours_Too_High',
-  ])(
-    'keeps the answers and says nothing was saved when logHours fails with %s',
-    async labelKey => {
-      const transport = transportFor({
-        failures: { 'Hours.logHours': labelKey },
+    ['PW_Error_Hrs_Hours_Too_High', 'hours', 'hours.error.hoursTooHigh'],
+    ['PW_Error_Too_Many', 'who', 'shared.error.tooMany'],
+    ['PW_Error_Validation', 'review', 'shared.error.validation'],
+  ] as const)(
+    'shows %s in plain words on the step that fixes it (%s)',
+    async (labelKey, stepId, messageKey) => {
+      const transport = await publishOnePerson(labelKey);
+      const step = await waitFor(() => {
+        const form = document.querySelector<HTMLFormElement>(
+          `form[data-pw-wizard-step="${stepId}"][data-pw-state="ready"]`
+        );
+        if (!form || !form.textContent?.includes(en[messageKey]))
+          throw new Error(`not showing ${messageKey} on ${stepId} yet`);
+        return form;
       });
-      const user = userEvent.setup();
-      renderScreen({ transport });
-      await goTo('Who are the hours for?');
-      await user.click(screen.getByLabelText(ana.name));
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-      await goTo('What day was the work?');
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-      await goTo('How many hours did each person give?');
-      await user.type(screen.getByLabelText('Hours for each person'), '2');
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-      await goTo('What did they do?');
-      await user.type(screen.getByLabelText('What they did'), 'Sorting');
-      await user.click(screen.getByRole('button', { name: 'Next' }));
-      await user.click(await screen.findByRole('button', { name: 'Publish' }));
-      expect(
-        await screen.findByText(
-          /We could not publish this, so nothing went live/
-        )
-      ).toBeInTheDocument();
+      expect(step.textContent).not.toMatch(/PW_Error|[{}]/);
+      expect(screen.queryByText(/We could not publish this/)).toBeNull();
       expect(callsTo(transport, 'Hours.getHoursTotals')).toHaveLength(0);
-      expect(document.querySelector('[data-pw-wizard-done]')).toBeNull();
     }
   );
 

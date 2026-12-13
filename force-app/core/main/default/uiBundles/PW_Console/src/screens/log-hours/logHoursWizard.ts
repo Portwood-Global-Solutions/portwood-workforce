@@ -1,4 +1,4 @@
-import type { ConsoleClient } from '@/api/generated';
+import { PwApiError, type ConsoleClient } from '@/api/generated';
 import { toIsoDate, type Translator } from '@/i18n';
 import type {
   Answers,
@@ -6,6 +6,7 @@ import type {
   FieldSpec,
   PublishResult,
   WizardDefinition,
+  WizardErrorTarget,
 } from '@/wizard';
 
 export const LOG_HOURS_ID = 'log-hours';
@@ -15,6 +16,24 @@ export const LOG_HOURS_HELP = 'log-hours-for-someone';
 export const MAX_PEOPLE = 200;
 /** No one works more hours than a day holds; the org's own daily limit is checked by the service. */
 export const MAX_HOURS = 24;
+
+/** Where each logHours error is fixed, in plain words (CON-003 error mapper). */
+const PUBLISH_ERRORS: Record<string, WizardErrorTarget> = {
+  PW_Error_Hrs_Hours_Too_High: {
+    key: 'hours.error.hoursTooHigh',
+    stepId: 'hours',
+    field: 'hours',
+  },
+  PW_Error_Too_Many: { key: 'shared.error.tooMany', stepId: 'who' },
+  PW_Error_Validation: { key: 'shared.error.validation' },
+};
+
+/** The plain message, and the step to reopen, for a refused Publish; null keeps the generic one. */
+export function logHoursError(error: unknown): WizardErrorTarget | null {
+  return error instanceof PwApiError
+    ? (PUBLISH_ERRORS[error.labelKey] ?? null)
+    : null;
+}
 
 /** Someone hours can be logged for: a volunteer today, any worker later. */
 export interface PersonChoice {
@@ -219,6 +238,8 @@ export function createLogHoursWizard({
       });
       return totalsMessage(picked);
     },
+    errorKey: (error, { phase }) =>
+      phase === 'publish' ? logHoursError(error) : null,
     whatsNext: () => [
       {
         id: 'approve',
