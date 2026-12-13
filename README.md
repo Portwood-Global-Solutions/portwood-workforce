@@ -49,8 +49,8 @@ To try Portwood or work on it, deploy the code to a scratch org. The full walk-t
 You need Git, Node.js 22 or later, the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli), and a Dev Hub.
 
 ```bash
-git clone https://github.com/Portwood-Global-Solutions/portwood-volunteers.git
-cd portwood-volunteers
+git clone https://github.com/Portwood-Global-Solutions/portwood-workforce.git
+cd portwood-workforce
 npm install
 sf org login web --set-default-dev-hub --alias devhub
 sf org create scratch --definition-file config/project-scratch-def.json --alias pwv-dev --duration-days 7 --set-default

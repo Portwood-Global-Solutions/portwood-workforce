@@ -18,7 +18,7 @@
           "instruction": "Copy the Portwood Workforce code to your computer and go into its folder.",
           "image": "images/set-up-a-development-org/step-01.png",
           "alt": "Step 1: A terminal window shows the git clone command and the lines that say the copy is done.",
-          "link": "https://github.com/Portwood-Global-Solutions/portwood-volunteers",
+          "link": "https://github.com/Portwood-Global-Solutions/portwood-workforce",
           "linkLabel": "Portwood Workforce code on GitHub"
         },
         {
@@ -27,7 +27,7 @@
           "instruction": "Run this command to add the tools the code needs.",
           "image": "images/set-up-a-development-org/step-02.png",
           "alt": "Step 2: A terminal window shows npm install and the line that says it found no problems.",
-          "link": "https://github.com/Portwood-Global-Solutions/portwood-volunteers/blob/main/package.json",
+          "link": "https://github.com/Portwood-Global-Solutions/portwood-workforce/blob/main/package.json",
           "linkLabel": "The list of tools"
         },
         {
@@ -45,7 +45,7 @@
           "instruction": "Make a new scratch org that lasts seven days.",
           "image": "images/set-up-a-development-org/step-04.png",
           "alt": "Step 4: A terminal window shows the create command and the line that says the scratch org is ready.",
-          "link": "https://github.com/Portwood-Global-Solutions/portwood-volunteers/blob/main/config/project-scratch-def.json",
+          "link": "https://github.com/Portwood-Global-Solutions/portwood-workforce/blob/main/config/project-scratch-def.json",
           "linkLabel": "The org settings file"
         },
         {

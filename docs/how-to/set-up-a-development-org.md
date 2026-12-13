@@ -31,7 +31,7 @@ A scratch org is a free test org. It lasts a few days, and then it goes away. Us
 Copy the Portwood Workforce code to your computer and go into its folder.
 
 ```bash
-git clone https://github.com/Portwood-Global-Solutions/portwood-volunteers.git && cd portwood-volunteers
+git clone https://github.com/Portwood-Global-Solutions/portwood-workforce.git && cd portwood-workforce
 ```
 
 ![Step 1: A terminal window shows the git clone command and the lines that say the copy is done.](images/set-up-a-development-org/step-01.png)

@@ -11,8 +11,8 @@ const GREETING = { pattern: 'Good (?:morning|afternoon|evening)', replacement: '
 
 test(`set up a development org @article:${SLUG}`, async ({ page, org }) => {
     await captureTerminal(page, SLUG, 1, {
-        command: 'git clone https://github.com/Portwood-Global-Solutions/portwood-volunteers.git && cd portwood-volunteers',
-        output: ["Cloning into 'portwood-volunteers'...", 'Receiving objects: 100%, done.', 'Resolving deltas: 100%, done.']
+        command: 'git clone https://github.com/Portwood-Global-Solutions/portwood-workforce.git && cd portwood-workforce',
+        output: ["Cloning into 'portwood-workforce'...", 'Receiving objects: 100%, done.', 'Resolving deltas: 100%, done.']
     });
 
     await captureTerminal(page, SLUG, 2, {
