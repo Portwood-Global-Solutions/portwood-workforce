@@ -50,9 +50,11 @@ global with sharing class PW_ConsoleInsightsResource {
 
     /**
      * The JSON body of Insights.getInsights: tiles and trends for the Insights page, read from
-     * snapshots for past days.
+     * snapshots for past days. A22: report links carry reportId, found by developer name with one
+     * query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a
+     * describe check, no query).
      *
-     * Callers: staff. Budget: 8 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 9 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
      * PW_Error_Ins_Unknown_Metric, PW_Error_Ins_Range_Too_Long.
      */
     public class GetInsightsCall implements PW_ContractSupport.Call {
@@ -102,9 +104,10 @@ global with sharing class PW_ConsoleInsightsResource {
     }
 
     /**
-     * The JSON body of Insights.answerQuestion: answer one question for a range and programs.
+     * The JSON body of Insights.answerQuestion: answer one question for a range and programs. A22:
+     * report links carry reportId, found by developer name with one query on Report.
      *
-     * Callers: staff. Budget: 6 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors:
+     * Callers: staff. Budget: 7 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors:
      * PW_Error_Ins_Unknown_Question, PW_Error_Validation.
      */
     public class AnswerQuestionCall implements PW_ContractSupport.Call {

@@ -19,7 +19,12 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
      * their place (RT-18). Secret values live only in memory, so a send that carries one is never
      * held to send later from its Message: it goes now, or its row fails (with
      * PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its
-     * language (blank is English).
+     * language (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped
+     * for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own
+     * message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey,
+     * times in UTC) attached, and like one with a secret value it is never held: it goes now, or
+     * its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click
+     * shift invite) are secret too.
      * @param sends Sends. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
