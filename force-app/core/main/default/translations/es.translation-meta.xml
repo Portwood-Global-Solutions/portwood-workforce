@@ -202,12 +202,28 @@
         <name>PW_Email_Event_Waitlist_Joined_Subject</name>
     </customLabels>
     <customLabels>
+        <label>{orgName} te envió este correo porque te inscribiste para ayudar.</label>
+        <name>PW_Email_Footer</name>
+    </customLabels>
+    <customLabels>
+        <label>Para recibir menos correos o dejar de recibirlos, ve a {link}</label>
+        <name>PW_Email_Footer_Unsubscribe</name>
+    </customLabels>
+    <customLabels>
         <label>Hola {friendName}, {senderName} es voluntario con nosotros y nos pidió invitarte. {note} Mira cómo puedes ayudar: {joinLink}</label>
         <name>PW_Email_Friend_Invite_Body</name>
     </customLabels>
     <customLabels>
         <label>{senderName} cree que te gustaría ser voluntario</label>
         <name>PW_Email_Friend_Invite_Subject</name>
+    </customLabels>
+    <customLabels>
+        <label>Hola, {firstName}:</label>
+        <name>PW_Email_Greeting</name>
+    </customLabels>
+    <customLabels>
+        <label>Hola:</label>
+        <name>PW_Email_Greeting_No_Name</name>
     </customLabels>
     <customLabels>
         <label>(oculto por seguridad)</label>

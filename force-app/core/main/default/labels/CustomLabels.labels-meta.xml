@@ -402,6 +402,22 @@
         <value>You are on the waitlist for {eventName}</value>
     </labels>
     <labels>
+        <fullName>PW_Email_Footer</fullName>
+        <categories>email-messaging</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Last line of every email. Names the organization and why they get it.</shortDescription>
+        <value>{orgName} sent you this email because you signed up to help with us.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Email_Footer_Unsubscribe</fullName>
+        <categories>email-messaging</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unsubscribe line for news, bulk, and reminder emails.</shortDescription>
+        <value>To get fewer emails or stop them, go to {link}</value>
+    </labels>
+    <labels>
         <fullName>PW_Email_Friend_Invite_Body</fullName>
         <categories>email-portal-identity</categories>
         <language>en_US</language>
@@ -416,6 +432,22 @@
         <protected>false</protected>
         <shortDescription>Subject of the email that invites a friend to volunteer</shortDescription>
         <value>{senderName} thinks you would like to volunteer</value>
+    </labels>
+    <labels>
+        <fullName>PW_Email_Greeting</fullName>
+        <categories>email-messaging</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>First line of every email when the first name is known.</shortDescription>
+        <value>Hi {firstName},</value>
+    </labels>
+    <labels>
+        <fullName>PW_Email_Greeting_No_Name</fullName>
+        <categories>email-messaging</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>First line of every email when the first name is not known.</shortDescription>
+        <value>Hello,</value>
     </labels>
     <labels>
         <fullName>PW_Email_Hidden_Value</fullName>

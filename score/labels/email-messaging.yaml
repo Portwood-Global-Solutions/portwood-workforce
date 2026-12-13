@@ -63,3 +63,31 @@ email.eventReminder.body:
   es: 'Te recordamos {event} el {when} en {place}. Tu boleto y los detalles están aquí: {link}'
   es_review: true
   description: Body of an event reminder email, with a link to the ticket.
+
+email.greeting:
+  customLabel: PW_Email_Greeting
+  en: Hi {firstName},
+  es: 'Hola, {firstName}:'
+  es_review: true
+  description: First line of every email when the first name is known.
+
+email.greetingNoName:
+  customLabel: PW_Email_Greeting_No_Name
+  en: Hello,
+  es: 'Hola:'
+  es_review: true
+  description: First line of every email when the first name is not known.
+
+email.footer:
+  customLabel: PW_Email_Footer
+  en: '{orgName} sent you this email because you signed up to help with us.'
+  es: '{orgName} te envió este correo porque te inscribiste para ayudar.'
+  es_review: true
+  description: Last line of every email. Names the organization and why they get it.
+
+email.footerUnsubscribe:
+  customLabel: PW_Email_Footer_Unsubscribe
+  en: 'To get fewer emails or stop them, go to {link}'
+  es: 'Para recibir menos correos o dejar de recibirlos, ve a {link}'
+  es_review: true
+  description: Unsubscribe line for news, bulk, and reminder emails.
