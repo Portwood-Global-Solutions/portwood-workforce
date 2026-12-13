@@ -23,7 +23,7 @@ Every feature is testable through a script so later work cannot break it: a Play
 Platform objects (the data architect writes them into the score; the platform track codes against them):
 
 - `PW_Trigger_Setting__c` (hierarchy custom setting): `PW_Bypass_All__c` (checkbox), `PW_Bypassed_Objects__c` (long text, comma-separated API names).
-- `PW_Error_Log__e` (platform event, Publish Immediately so logs survive rollback): `PW_Source__c`, `PW_Message__c`, `PW_Stack__c`, `PW_Context_Id__c`, `PW_Severity__c`.
+- `PW_Error_Log_Event__e` (platform event, Publish Immediately so logs survive rollback; `__e` cannot share a name with `PW_Error_Log__c`): `PW_Source__c`, `PW_Message__c`, `PW_Stack__c`, `PW_Context_Id__c`, `PW_Severity__c`.
 - `PW_Error_Log__c` (custom object the event subscriber writes): same fields plus `PW_Occurred_At__c`.
 - `PW_Portal_Session__c`: `PW_Contact__c` (lookup Contact), `PW_Session_Key_Digest__c` (text 64, unique, external id), `PW_Expires_At__c`, `PW_Revoked__c` (checkbox), `PW_Device_Label__c`, `PW_Last_Used_At__c`, `PW_Mode__c` (picklist Magic Link, Kiosk, Lead).
 - `PW_Login_Challenge__c`: `PW_Contact__c`, `PW_Email_Digest__c` (text 64), `PW_Code_Digest__c` (text 64), `PW_Link_Digest__c` (text 64, unique), `PW_Expires_At__c`, `PW_Attempts__c` (number), `PW_Consumed__c` (checkbox).
