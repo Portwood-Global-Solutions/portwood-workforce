@@ -47,6 +47,10 @@ public inherited sharing class PW_DataRequestsRequestsServiceStub implements PW_
      * data); a correction means staff already fixed the details and sends PW_Data_Corrected; a
      * deletion anonymizes the person through anonymizeContacts and sends nothing, because the email
      * address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined.
+     * A23: Data Requests are never shared. decideDataRequests checks the caller may edit Data
+     * Requests (a describe check: coordinators and admins), reads the requests in user mode
+     * (coordinators have View All, so requests made in the portal are found), then updates them
+     * through PW_DataRequestsRequestsSystem; anyone else gets PW_Error_Not_Authorized.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */

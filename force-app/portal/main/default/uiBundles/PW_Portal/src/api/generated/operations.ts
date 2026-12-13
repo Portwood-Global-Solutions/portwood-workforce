@@ -64,7 +64,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyDataFile;
   };
-  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
+  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance. */
   'Eligibility.checkMyEligibility': {
     input: { shiftIds: T.RecordId[]; };
     output: T.EligibilityResult[];
@@ -84,7 +84,7 @@ export type OperationMap = {
     input: { eventId: T.RecordId; };
     output: T.PublicEventView;
   };
-  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). */
+  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'EventRegistration.registerPublic': {
     input: { request: T.RegistrationRequest; };
     output: T.SubmitResult;
@@ -109,7 +109,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyGroup;
   };
-  /** A group leader or household manager adds members. */
+  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Groups.addMyGroupMembers': {
     input: { members: T.MemberInput[]; };
     output: T.GroupMemberView[];
@@ -139,12 +139,12 @@ export type OperationMap = {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
   };
-  /** A shift lead adds a walk-in to a shift they lead. */
+  /** A shift lead adds a walk-in to a shift they lead. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Hours.addLedWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). */
   'Hours.closeOutLedShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
@@ -189,7 +189,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ImpactMetricView[];
   };
-  /** A shift lead files an incident for a shift they lead. */
+  /** A shift lead files an incident for a shift they lead. A23: Location is the shift's Location. Its budget counts notifySafetyContacts. */
   'Incidents.reportLedIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
@@ -214,7 +214,7 @@ export type OperationMap = {
     input: { slug: string; };
     output: T.IntakeFormView;
   };
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   'Intake.submitApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.SubmitResult;
@@ -239,7 +239,7 @@ export type OperationMap = {
     input: { assignmentId: T.RecordId; };
     output: T.KioskCheckInResult;
   };
-  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. */
+  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household step. */
   'Kiosk.kioskWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.KioskCheckInResult;
@@ -264,7 +264,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.OfflineRoster[];
   };
-  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. */
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), and a row that would take the person past dailyHoursLimit on that day fails with PW_Error_Hrs_Hours_Too_High. */
   'Kiosk.syncOfflineActions': {
     input: { actions: T.OfflineRosterAction[]; };
     output: T.RosterActionResult[];
@@ -319,7 +319,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
   };
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within this budget of 3 DML. */
   'Messaging.applyOneClick': {
     input: { actionKey: string; };
     output: T.OneClickResult;
@@ -414,17 +414,17 @@ export type OperationMap = {
     input: { choice: T.LeaderboardChoice; };
     output: T.LeaderboardChoice;
   };
-  /** Open the public reference form behind a single-use link. */
+  /** Open the public reference form behind a single-use link. A23: the questions come from the newest active intake form whose Purpose is Reference Check. The rate limit is one bucket per network, referenceForm: plus the network, at Public Forms per Hour. */
   'Screening.getReferenceForm': {
     input: { referenceKey: string; };
     output: T.ReferenceFormView;
   };
-  /** Store a referee's answers and use up the link. */
+  /** Store a referee's answers and use up the link. A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With Reservations, and No. It shares the referenceForm: bucket with getReferenceForm. */
   'Screening.submitReference': {
     input: { response: T.ReferenceResponse; };
     output: T.SubmitResult;
   };
-  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step. */
   'Screening.listMyScreeningSteps': {
     input: Record<string, never>;
     output: T.MyScreeningStep[];

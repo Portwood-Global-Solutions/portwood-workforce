@@ -1108,3 +1108,57 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then Ava's email starts with the English greeting with "Ava" and ends with the English footer and its unsubscribe link
     And Eva's email has the Spanish greeting and footer
     And no greeting or footer text is written in Apex; each comes from a custom label
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-011 Messaging service: one-click links in reminders (A21)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-011 @api @op:Messaging.sendReminders @system
+  Scenario: A shift reminder carries one-click Confirm and Cancel links
+    Given a Confirmed Assignment for "Ana Ruiz" on a Shift "Saturday Sort" whose reminder time has come
+    When the reminder job runs
+    Then Ana gets a PW_Shift_Reminder email with a confirmLink and a cancelLink
+    And her reminder's Message has a Link Digest and Link Expires On the shift's start
+    And the Message body shows "(hidden for security)" in place of both links
+
+  @card:MSG-011 @api @op:Messaging.applyOneClick @op:Assignment.cancelAssignments @public
+  Scenario: A one-click Cancel from a reminder hands the spot to the waitlist
+    Given Ana's reminder for the full Shift "Saturday Sort" and "Ben Cole" first on its waitlist
+    When someone opens the reminder's cancelLink
+    Then Ana's Assignment has Status "Cancelled" and she gets the usual cancel notice
+    And Ben's Assignment becomes "Confirmed" through Waitlist.promoteNext
+    And opening the same link again answers "PW_Error_Msg_Link_Used"
+
+  @card:MSG-011 @api @op:Messaging.applyOneClick @public @negative @security
+  Scenario: A forged or expired one-click Cancel key cancels nothing
+    Given Ana's reminder for the Shift "Saturday Sort", whose cancelLink has expired, and "Ben Cole" first on its waitlist
+    When someone posts the expired key, then a forged key one character different from a live one, to portwood/v1/messaging/applyOneClick with no session
+    Then both answers are HTTP 400 with label key "PW_Error_Msg_Link_Used"
+    And Ana's Assignment is still "Confirmed", Ben is still on the waitlist, and no cancel notice is queued
+    And PW_AssignmentSystem.cancelAsSystem was never called
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-012 A calendar file on a templated email (A23)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @system
+  Scenario: An interview email carries a calendar file
+    Given "Ana Ruiz" has an email address
+    When Screening asks Messaging to send PW_Interview_Booked to Ana with a calendar invite for next Tuesday 10:00 for 30 minutes at "Main Office, Room 2"
+      """
+      calendarInvite: { eventKey: "<Ana's Screening Progress Id>", title: "Interview", startsAt: "<next Tuesday 10:00>", durationMinutes: 30, place: "Main Office, Room 2" }
+      """
+    Then the email has invite.ics attached, one event from 10:00 to 10:30 with UID from the eventKey
+    And booking a new time with the same eventKey sends an event with the same UID
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @system
+  Scenario: A send with a calendar file in quiet hours goes now
+    Given it is quiet hours for "Ana Ruiz"
+    When Screening asks Messaging to send PW_Interview_Booked to Ana with a calendar invite
+    Then the email goes now with its calendar file and is not held
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @bulk
+  Scenario: Send 200 emails with calendar files in one call
+    Given 200 volunteers with email addresses
+    When one sendTemplated call sends each of them an email with a calendar invite
+    Then each email has its own invite.ics and the call stays within its budget

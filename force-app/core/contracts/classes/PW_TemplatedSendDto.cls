@@ -49,8 +49,22 @@ public inherited sharing class PW_TemplatedSendDto {
     public Id relatedRecordId;
 
     /**
+     * The Thread Ref (PW_Message__c.PW_Thread_Ref__c) of the conversation this email answers, so
+     * the logged Message joins it. Used with a conversation template (A21). At most 80 characters.
+     * Optional.
+     */
+    @AuraEnabled
+    public String threadRef;
+
+    /**
      * Merge values.
      */
     @AuraEnabled
     public Map<String, String> mergeValues;
+
+    /**
+     * A23: a calendar file to attach (invite.ics), such as an interview time. Optional.
+     */
+    @AuraEnabled
+    public PW_CalendarInviteDto calendarInvite;
 }

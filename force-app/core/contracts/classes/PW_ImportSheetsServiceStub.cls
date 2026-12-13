@@ -26,7 +26,8 @@ public inherited sharing class PW_ImportSheetsServiceStub implements PW_IImportS
     }
 
     /**
-     * Not built yet: import the first 10 rows so the admin can check them.
+     * Not built yet: import the first 10 rows so the admin can check them. With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      * @param batchId Batch id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -47,7 +48,8 @@ public inherited sharing class PW_ImportSheetsServiceStub implements PW_IImportS
     /**
      * Not built yet: import one chunk of rows (the batch job's work). Before updating an existing
      * record, it saves the fields it changes in the row's Values Before; one bad row is marked
-     * Problem and the rest go on.
+     * Problem and the rest go on. With Make Households on, inserting a Contact adds the household
+     * step's 4 SOQL and 2 DML, counted here (A21).
      * @param batchId Batch id.
      * @param rowIds Row ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented

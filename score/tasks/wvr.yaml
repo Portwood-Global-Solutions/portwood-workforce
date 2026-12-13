@@ -56,9 +56,10 @@ cards:
         - "saveTemplateDraft: Save the waiver wizard's draft (a new waiver, or a new version of a live one);
           budget 2 SOQL, 1 DML, 600 ms CPU"
         - 'activateTemplate: Publish a waiver version; the old version retires and its acceptances keep
-          pointing at it; budget 2 SOQL, 1 DML, 600 ms CPU'
-        - 'listTemplates: List waivers and their versions for the Waiver Editor; budget 2 SOQL, 0 DML, 500 ms
-          CPU'
+          pointing at it; writes the requirements from PW_Scope_Json__c; budget 5 SOQL, 4 DML, 1500 ms CPU'
+        - 'listTemplates: List waivers and their versions for the Waiver Editor, with roleIds filled; budget 3
+          SOQL, 0 DML, 500 ms CPU'
+        - saveTemplateDraft saves the picked programIds and roleIds as JSON in PW_Scope_Json__c
         - 'sendWaiverRequests: Email volunteers a link to sign a waiver (the Send Waiver Request quick
           action); budget 4 SOQL, 1 DML, 1500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in

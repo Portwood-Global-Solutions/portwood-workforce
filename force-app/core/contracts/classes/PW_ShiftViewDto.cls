@@ -57,10 +57,16 @@ public inherited sharing class PW_ShiftViewDto {
     public Integer filled;
 
     /**
-     * Open spots.
+     * 0 for an Open-Ended shift; show it as a drop-in with no limit.
      */
     @AuraEnabled
     public Integer openSpots;
+
+    /**
+     * A23: a drop-in shift with no limit on people.
+     */
+    @AuraEnabled
+    public Boolean openEnded;
 
     /**
      * Status. One of: Open, Full, Cancelled, Completed.
