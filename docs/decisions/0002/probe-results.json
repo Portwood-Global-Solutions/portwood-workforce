@@ -1,0 +1,50 @@
+{
+  "opened": {
+    "appLauncherPath": "/app/c__PW_Console",
+    "consoleHost": "<mydomain>.scratch.my.salesforce.app",
+    "lightningHost": "<mydomain>.scratch.lightning.force.com",
+    "firstWizardStep": "Which program is this for?"
+  },
+  "sfdcEnvKeys": ["namespace", "appName", "basePath", "apiPath", "orgUrl", "bundleId", "enableErrorTracking"],
+  "apiPath": "/",
+  "auraFrameworkOnPage": false,
+  "calls": {
+    "auraOnBundleHost": {
+      "status": 403,
+      "contentType": "text/html; charset=UTF-8",
+      "body": " <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\"> <html class=\"\" style=\"display:none !important;\" lang=\"e"
+    },
+    "auraOnApiPath": {
+      "status": 403,
+      "contentType": "text/html; charset=UTF-8",
+      "body": " <!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.01 Transitional//EN\" \"http://www.w3.org/TR/html4/loose.dtd\"> <html class=\"\" style=\"display:none !important;\" lang=\"e"
+    },
+    "auraOnLightningHost": {
+      "error": "TypeError: Failed to fetch"
+    },
+    "csrf": {
+      "status": 200,
+      "gotToken": true
+    },
+    "apexRestWithCsrf": {
+      "status": 501,
+      "contentType": "application/json",
+      "body": "{\"message\":\"Something went wrong. Please try again. If it keeps happening, ask your coordinator for help.\",\"labelKey\":\"PW_Error_Not_Implemented\"}"
+    },
+    "apexRestWithoutCsrf": {
+      "status": 401,
+      "contentType": "application/json;charset=UTF-8",
+      "body": "[{\"errorCode\":\"UNAUTHORIZED_EXCEPTION\",\"message\":\"Session expired or invalid token usage\"}]"
+    },
+    "graphql": {
+      "status": 200,
+      "contentType": "application/json;charset=UTF-8",
+      "body": "{\"data\":{\"uiapi\":{\"query\":{\"Contact\":{\"totalCount\":0}}}},\"errors\":[],\"extensions\":{}}"
+    },
+    "invocableActionsList": {
+      "status": 401,
+      "contentType": "application/json;charset=UTF-8",
+      "body": "[{\"errorCode\":\"INVALID_SESSION_ID\",\"message\":\"Session expired or invalid\"}]"
+    }
+  }
+}
