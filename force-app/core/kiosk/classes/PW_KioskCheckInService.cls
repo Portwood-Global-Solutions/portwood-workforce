@@ -125,7 +125,7 @@ public with sharing class PW_KioskCheckInService implements PW_IKioskCheckInServ
         PW_RateLimiter.check('kiosk-walkin:device:' + day.deviceId, WALK_INS_PER_HOUR, HOUR_SECONDS);
         PW_Shift__c shift = PW_KioskCheckInSystem.shift(request.shiftId);
         if (shift == null) {
-            throw PW_Exception.notAuthorized('Not a shift');
+            throw new PW_Exception('Not a shift').withLabelKey(LABEL_NOT_HERE);
         }
         if (!day.holds(shift)) {
             throw new PW_Exception('The shift is not today at this kiosk').withLabelKey(LABEL_NOT_HERE);
@@ -212,7 +212,7 @@ public with sharing class PW_KioskCheckInService implements PW_IKioskCheckInServ
             ? PW_KioskCheckInSystem.assignmentForUpdate(assignmentId)
             : null;
         if (booking == null) {
-            throw PW_Exception.notAuthorized('Not an assignment');
+            throw new PW_Exception('Not an assignment').withLabelKey(LABEL_NOT_HERE);
         }
         if (!day.holds(booking.PW_Shift__r) || !PW_KioskCheckInSystem.ON_LIST.contains(booking.PW_Status__c)) {
             throw new PW_Exception('Not on today\'s list at this kiosk').withLabelKey(LABEL_NOT_HERE);
@@ -315,7 +315,7 @@ public with sharing class PW_KioskCheckInService implements PW_IKioskCheckInServ
             for (Id itemId : itemIds) {
                 PW_Equipment__c item = items.get(itemId);
                 if (item == null || locationId == null || item.PW_Location__c != locationId) {
-                    throw PW_Exception.notAuthorized('The item is not kept at this kiosk');
+                    throw new PW_Exception('The item is not kept at this kiosk').withLabelKey(LABEL_NOT_HERE);
                 }
                 outByItem.put(itemId, new List<PW_Equipment_Loan__c>(item.PW_Loans__r));
                 heldBy.put(itemId, latestHolder(item.PW_Loans__r));

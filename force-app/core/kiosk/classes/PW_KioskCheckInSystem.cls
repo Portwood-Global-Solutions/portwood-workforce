@@ -310,7 +310,7 @@ public without sharing class PW_KioskCheckInSystem {
          */
         public void requireMode(String mode) {
             if (!modes.contains(mode) || (mode == 'Tickets' && eventId == null)) {
-                throw PW_Exception.notAuthorized('The kiosk is not set up for ' + mode);
+                throw PW_Exception.validation('PW_Error_Validation', 'The kiosk is not set up for ' + mode);
             }
         }
 

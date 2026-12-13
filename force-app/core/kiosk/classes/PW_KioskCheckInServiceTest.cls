@@ -198,8 +198,8 @@ private class PW_KioskCheckInServiceTest {
             Map<Id, String> expected = new Map<Id, String>{
                 world.averyBooking.Id => 'PW_Error_Ksk_Not_Here',
                 cancelled.Id => 'PW_Error_Ksk_Not_Here',
-                world.ava.Id => 'PW_Error_Not_Authorized',
-                world.today.Id => 'PW_Error_Not_Authorized'
+                world.ava.Id => 'PW_Error_Ksk_Not_Here',
+                world.today.Id => 'PW_Error_Ksk_Not_Here'
             };
             for (Id target : expected.keySet()) {
                 try {
@@ -308,7 +308,7 @@ private class PW_KioskCheckInServiceTest {
             } catch (Exception error) {
                 seen.add(labelOf(error));
             }
-            Assert.areEqual('PW_Error_Not_Authorized', seen[0], 'No Walk-Ins mode');
+            Assert.areEqual('PW_Error_Validation', seen[0], 'No Walk-Ins mode');
             Assert.areEqual('PW_Error_Ksk_Not_Here', seen[1], 'Not this kiosk\'s place');
             Assert.areEqual('PW_Error_Validation', seen[2], 'A name is needed');
             Assert.areEqual(
@@ -366,8 +366,8 @@ private class PW_KioskCheckInServiceTest {
             try {
                 service().kioskScanTicket(world.kiosk('Check-In'), 'GALA-0001');
                 Assert.fail('Not a Tickets kiosk');
-            } catch (PW_Exception.NotAuthorizedException error) {
-                Assert.isNotNull(error.getMessage(), 'Refused');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PW_Error_Validation', error.getLabelKey(), 'Refused: no Tickets mode');
             }
         }
     }
@@ -404,8 +404,8 @@ private class PW_KioskCheckInServiceTest {
             try {
                 service().kioskEquipment(kiosk, request);
                 Assert.fail('Kept elsewhere');
-            } catch (PW_Exception.NotAuthorizedException error) {
-                Assert.isNotNull(error.getMessage(), 'Kept at South Pantry');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PW_Error_Ksk_Not_Here', error.getLabelKey(), 'Kept at South Pantry');
             }
             request.equipmentIds = new List<Id>{ vest.Id };
             request.action = 'Return';
