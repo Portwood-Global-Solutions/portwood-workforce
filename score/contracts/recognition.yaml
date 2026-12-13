@@ -108,10 +108,37 @@ errors:
   PW_Error_Rec_No_Threshold: Set a number of hours, shifts, or years.
   PW_Error_Rec_No_Document_Provider: Certificates need a document provider. Check Portwood Settings.
 
+# A22: the extension point that makes PDFs. The generator writes the interface PW_DocumentProvider and
+# the resolver PW_DocumentProviders; PLT-009 builds the default provider so documents work out of the box.
+providers:
+  PW_DocumentProvider:
+    summary: >-
+      Makes PDF documents for Portwood: milestone certificates (Recognition.issueCertificates), verification
+      letters (Groups.requestVerificationLetter), and funder documents (Impact.generateFunderDocument).
+      Portwood ships PW_PdfDocumentProvider (Visualforce renderAs pdf, no callout); another app, such as a
+      document generation package, can name its own class instead.
+    setting: PW_Document_Provider__c
+    error: PW_Error_Rec_No_Document_Provider
+    methods:
+      renderPdf:
+        summary: >-
+          Render one document as a PDF. Call it before any DML in the transaction: a Visualforce render
+          counts as a callout.
+        params:
+          templateKey:
+            {
+              type: String,
+              description: 'Which document: PW_Milestone_Certificate, PW_Verification_Letter, or PW_Funder_Document'
+            }
+          recordId: { type: Id, description: The record the document is about }
+          values: { type: 'Map<String, String>', description: 'The merge values by name, already formatted as text' }
+        returns: { type: Blob, description: the PDF }
+
 operations:
   evaluateAwards:
     part: Awards
-    summary: Give any milestones and badges volunteers have newly earned (after hours approval, and nightly for anniversaries).
+    summary: >-
+      Give any milestones and badges volunteers have newly earned (after hours approval, and nightly for anniversaries). A22: milestones and badges are inserted in user mode; then PW_RecognitionAwardsSystem.markThanked(ids) sets Notified in system mode, because the volunteer cannot edit that field. 4 DML.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -120,7 +147,7 @@ operations:
     errors: [PW_Error_Too_Many]
     reads: [Contact, Milestone, VolunteerMilestone, Badge, VolunteerBadge]
     writes: [VolunteerMilestone, VolunteerBadge, Message]
-    budget: { soql: 6, dml: 3, cpuMs: 3000 }
+    budget: { soql: 6, dml: 4, cpuMs: 3000 }
   saveMilestone:
     part: Awards
     summary: Save a milestone.

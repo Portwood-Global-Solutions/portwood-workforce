@@ -267,6 +267,17 @@ private class PW_ConsoleScreeningResourceTest {
         }
 
         /**
+         * Records Screening.getClearanceAsSystem and answers with a sample.
+         * @param contactIds Contact ids. At most 200 items.
+         * @param roleIds Role ids. At most 50 items.
+         * @return one entry per item: whether a volunteer has passed every required step for a
+         *     role.
+         */
+        public List<PW_ClearanceViewDto> getClearanceAsSystem(List<Id> contactIds, List<Id> roleIds) {
+            return (List<PW_ClearanceViewDto>) RECORDER.answer('getClearanceAsSystem', new List<Object>{ contactIds, roleIds }, new List<PW_ClearanceViewDto>{ new PW_ClearanceViewDto() });
+        }
+
+        /**
          * Records Screening.listMyScreeningSteps and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
          * @return one entry per item: a step as the volunteer sees it.

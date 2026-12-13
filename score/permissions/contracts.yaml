@@ -139,7 +139,6 @@ grants:
   guest:
     classes:
       - PW_GuestAssignmentResource
-      - PW_GuestCalendarFeedResource
       - PW_GuestChaptersResource
       - PW_GuestDataRequestsResource
       - PW_GuestEligibilityResource
@@ -151,7 +150,6 @@ grants:
       - PW_GuestInsightsResource
       - PW_GuestIntakeResource
       - PW_GuestKioskResource
-      - PW_GuestLoginResource
       - PW_GuestMatchingResource
       - PW_GuestMessagingResource
       - PW_GuestPlacementsResource
