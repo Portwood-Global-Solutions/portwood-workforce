@@ -1,0 +1,7 @@
+# Provider slots. An adapter stores results through the Record Background Check Result, Record
+# Payment, and Record Payout Flow actions, which write in system mode, so only a user holding the
+# PW_Provider_Intake custom permission may call them. Admins hold it; an org grants it to the user
+# its adapter runs as.
+grants:
+  admin:
+    customPermissions: [PW_Provider_Intake]

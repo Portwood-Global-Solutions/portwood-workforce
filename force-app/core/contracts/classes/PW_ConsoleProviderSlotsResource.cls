@@ -94,7 +94,7 @@ global with sharing class PW_ConsoleProviderSlotsResource {
      * Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as
      * the system for onboarding steps.
      *
-     * Callers: staff, system. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff, system. Budget: 4 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized.
      */
     public class RequestBackgroundChecksCall implements PW_ContractSupport.Call {

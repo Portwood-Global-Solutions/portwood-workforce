@@ -4,14 +4,14 @@
     <description>Licensed site leads. Read shifts and rosters, check people in and out, edit assignment status and hours, report incidents.</description>
     <label>Portwood Shift Lead</label>
     <permissionSets>PW_Grants_Admin_Coord_Lead</permissionSets>
-    <permissionSets>PW_Grants_Admin_Coord_Lead_Chapter_Portal</permissionSets>
+    <permissionSets>PW_Grants_Admin_Coord_Lead_Chapter_Safety_Portal</permissionSets>
     <permissionSets>PW_Grants_Admin_Coord_Lead_Chapter</permissionSets>
     <permissionSets>PW_Grants_Admin_Coord_Lead_Event</permissionSets>
-    <permissionSets>PW_Grants_Admin_Coord_Lead_Chapter_Safety_Portal</permissionSets>
+    <permissionSets>PW_Grants_Admin_Coord_Lead_Chapter_Portal</permissionSets>
     <permissionSets>PW_Grants_Admin_Coord_Lead_Event_Chapter</permissionSets>
-    <permissionSets>PW_Grants_Admin_Coord_Lead_Safety</permissionSets>
+    <permissionSets>PW_Grants_Admin_Coord_Lead_Event_Safety</permissionSets>
     <permissionSets>PW_Grants_Admin_Coord_Lead_Event_Chapter_Portal</permissionSets>
     <permissionSets>PW_Grants_All</permissionSets>
-    <permissionSets>PW_Grants_Admin_Coord_Lead_Event_Safety</permissionSets>
+    <permissionSets>PW_Grants_Admin_Coord_Lead_Safety</permissionSets>
     <permissionSets>PW_Grants_All_Staff</permissionSets>
 </PermissionSetGroup>
