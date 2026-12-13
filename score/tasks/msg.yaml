@@ -106,7 +106,7 @@ cards:
       PW_MessagingInboxSelector with bind variables and WITH USER_MODE. Portal and public operations read and
       write through PW_MessagingInboxSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestMessagingResource already resolves the
-      session. A23: Messages are never shared. In listThreads, a caller with View All on Message reads every thread; a caller who may edit Messages without View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode, read through PW_MessagingInboxSystem filtered to those Contact Ids; anyone else only the threads they wrote in."
+      session. A23: Messages are never shared. In listThreads, a caller with View All on Message reads every thread; a caller who may edit Messages without View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode, read through PW_MessagingInboxSystem filtered to those Contact Ids; anyone else only the threads they wrote in. A25: replyToVolunteer marks the thread's unread Inbound Messages Read through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared."
     score_slices:
       - score/contracts/messaging.yaml#Inbox
       - score/model/people.yaml#Contact
@@ -247,7 +247,7 @@ cards:
           300 ms CPU"
         - "getMyCalendarFeed: The signed-in volunteer's private calendar link, made on first ask; budget 1
           SOQL, 1 DML, 300 ms CPU"
-        - 'applyOneClick: Confirm, cancel, or unsubscribe from a single-use link in an email; budget 5 SOQL, 3
+        - 'applyOneClick: Confirm, cancel, or unsubscribe from a single-use link in an email; budget 5 SOQL, 4
           DML, 1000 ms CPU'
         - "renderCalendarFeed: The ICS text of one volunteer's upcoming shifts, served to calendar apps by
           feed key; budget 4 SOQL, 1 DML, 1500 ms CPU"

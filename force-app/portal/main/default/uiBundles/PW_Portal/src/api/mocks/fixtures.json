@@ -312,7 +312,10 @@
       "noShows": 3,
       "valueOfTime": 12.5,
       "firstServedOn": "2027-03-06",
-      "lastServedOn": "2027-03-06"
+      "lastServedOn": "2027-03-06",
+      "rangeHours": 12.5,
+      "rangeValueOfTime": 12.5,
+      "rangeShifts": 3
     },
     "ImpactEntryInput": {
       "metricId": "a0PPW0001894411258",
@@ -1515,7 +1518,10 @@
       "noShows": 3,
       "valueOfTime": 12.5,
       "firstServedOn": "2027-03-06",
-      "lastServedOn": "2027-03-06"
+      "lastServedOn": "2027-03-06",
+      "rangeHours": 12.5,
+      "rangeValueOfTime": 12.5,
+      "rangeShifts": 3
     },
     "Hours.listLedHoursForApproval": [
       {

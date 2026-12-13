@@ -667,7 +667,10 @@
       "noShows": 3,
       "valueOfTime": 12.5,
       "firstServedOn": "2027-03-06",
-      "lastServedOn": "2027-03-06"
+      "lastServedOn": "2027-03-06",
+      "rangeHours": 12.5,
+      "rangeValueOfTime": 12.5,
+      "rangeShifts": 3
     },
     "ImpactEntryInput": {
       "metricId": "a0PPW0001894411258",
@@ -762,6 +765,18 @@
           "messageKey": "sample.key"
         }
       ]
+    },
+    "ImportProgress": {
+      "batchId": "a0PPW0003664612304",
+      "kind": "Volunteers",
+      "status": "Draft",
+      "rowCount": 3,
+      "rowsDone": 3,
+      "created": 3,
+      "updated": 3,
+      "skipped": 3,
+      "failed": 3,
+      "undoUntil": "2027-03-06T18:00:00.000Z"
     },
     "ImportRowIssue": {
       "rowNumber": 3,
@@ -2347,7 +2362,10 @@
         "noShows": 3,
         "valueOfTime": 12.5,
         "firstServedOn": "2027-03-06",
-        "lastServedOn": "2027-03-06"
+        "lastServedOn": "2027-03-06",
+        "rangeHours": 12.5,
+        "rangeValueOfTime": 12.5,
+        "rangeShifts": 3
       }
     ],
     "Hours.listHoursForApproval": [
@@ -2504,6 +2522,39 @@
       "skipped": 3,
       "failed": 3,
       "undoUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "Import.getImportBatch": {
+      "batchId": "a0PPW0003664612304",
+      "kind": "Volunteers",
+      "status": "Draft",
+      "rowCount": 3,
+      "rowsDone": 3,
+      "created": 3,
+      "updated": 3,
+      "skipped": 3,
+      "failed": 3,
+      "undoUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "Import.openStagedBatch": {
+      "batchId": "a0PPW0002627531995",
+      "kind": "Volunteers",
+      "status": "Draft",
+      "rowCount": 3,
+      "columns": [
+        {
+          "column": "Sample column",
+          "targetField": "Sample target field",
+          "sampleValues": ["Sample sample values"]
+        }
+      ],
+      "likelyDuplicates": 3,
+      "issues": [
+        {
+          "rowNumber": 3,
+          "column": "Sample column",
+          "messageKey": "sample.key"
+        }
+      ]
     },
     "Import.detectV4s": {
       "installed": true,
