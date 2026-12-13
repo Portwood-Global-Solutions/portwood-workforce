@@ -1,7 +1,7 @@
 @IsTest(testFor='ApexClass:PW_ChapterSharingQueue')
 private class PW_ChapterSharingQueueTest {
     @IsTest
-    static void queuedRecordsAreSharedInOneRun() {
+    static void eachCallQueuesItsOwnRun() {
         PW_ChaptersSharingService.chaptersOnOverride = true;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
             PW_Chapter__c north = PW_TestDataFactoryPrograms.chapter().insertOne();
@@ -19,27 +19,22 @@ private class PW_ChapterSharingQueueTest {
             }
             Test.startTest();
             Assert.areEqual(200, sharing.queueSharing(firstBatch), 'Two hundred records are queued');
-            Assert.areEqual(
-                0,
-                sharing.queueSharing(new List<Id>{ programs[200] }),
-                'A second call queues nothing; the nightly run shares it'
-            );
+            Assert.areEqual(1, sharing.queueSharing(new List<Id>{ programs[200] }), 'A second call queues its own run');
             Assert.areEqual(0, sharing.queueSharing(null), 'No records, nothing queued');
             Assert.areEqual(0, Limits.getQueries(), 'queueSharing reads nothing');
             Assert.areEqual(0, Limits.getDmlStatements(), 'queueSharing writes nothing');
-            Assert.areEqual(1, Limits.getQueueableJobs(), 'One run per transaction');
+            Assert.areEqual(2, Limits.getQueueableJobs(), 'One run per call');
             Test.stopTest();
         }
         Assert.areEqual(
-            200,
+            201,
             [SELECT COUNT() FROM PW_Program__Share WHERE RowCause = 'PW_Chapter_Member__c'],
-            'Every program of the queued run is shared'
+            'Every queued program is shared'
         );
     }
 
     @IsTest
     static void aRunThatCannotShareIsLogged() {
-        PW_ChaptersSharingService.chaptersOnOverride = true;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
             Id acme = PW_TestDataFactory.account().insertMany(1)[0].Id;
             Test.startTest();
@@ -49,6 +44,25 @@ private class PW_ChapterSharingQueueTest {
                 0,
                 [SELECT COUNT() FROM PW_Program__Share WHERE RowCause = 'PW_Chapter_Member__c'],
                 'Nothing is shared'
+            );
+        }
+    }
+
+    @IsTest
+    static void withNoQueueableLeftACallQueuesNothingAndDoesNotThrow() {
+        System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
+            List<Id> tutoring = new List<Id>{ PW_TestDataFactoryPrograms.program().insertOne().Id };
+            PW_IChaptersSharingService sharing = new PW_ChaptersSharingService();
+            Integer calls = 0;
+            while (Limits.getQueueableJobs() < Limits.getLimitQueueableJobs() && calls < 100) {
+                sharing.queueSharing(tutoring);
+                calls++;
+            }
+            Assert.areEqual(0, sharing.queueSharing(tutoring), 'No Queueable is left, so nothing is queued');
+            Assert.areEqual(
+                Limits.getLimitQueueableJobs(),
+                Limits.getQueueableJobs(),
+                'No job beyond the limit was queued'
             );
         }
     }

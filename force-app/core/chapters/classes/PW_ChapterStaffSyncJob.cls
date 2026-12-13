@@ -1,30 +1,29 @@
 /**
- * Brings chapter groups in step after Chapter Staff changes. The first Chapter Staff save of a
- * transaction queues its one job with the changed chapters; the job runs Chapters.syncMembers for them,
- * 200 at a time, in its own transaction, because group members are setup records. A queued job keeps
- * the state it had when queued, so later saves in the same transaction cannot join it; the nightly run
- * brings their chapters in step. A failure is
- * logged to PW_ErrorLog and the nightly PW_ChapterSharingJob repairs it.
+ * Brings chapter groups in step after Chapter Staff changes. Each Chapter Staff save (each trigger chunk)
+ * queues its own job with the chapters it changed while the transaction has a Queueable left; the job
+ * runs Chapters.syncMembers for them, 200 at a time, in its own transaction, because group members are
+ * setup records. With no Queueable left nothing is queued and the save goes on; the nightly
+ * PW_ChapterSharingJob brings those chapters in step. A failure is logged to PW_ErrorLog and the
+ * nightly run repairs it.
  */
 public with sharing class PW_ChapterStaffSyncJob implements Queueable {
     private static final Integer PER_CALL = 200;
-    private static Boolean queued = false;
-    private final Set<Id> chapterIds = new Set<Id>();
+    private final Set<Id> chapterIds;
+
+    private PW_ChapterStaffSyncJob(Set<Id> chapterIds) {
+        this.chapterIds = chapterIds;
+    }
 
     /**
-     * Queues this transaction's one sync with the given chapters.
+     * Queues a sync for the given chapters, if the transaction has a Queueable left.
      * @param chapterIds the chapters whose staff changed
-     * @return how many chapters were queued; none when this transaction already queued its sync or no job
-     * may be queued, and the nightly run repairs them
+     * @return how many chapters were queued; none when no Queueable is left, and the nightly run repairs them
      */
     public static Integer queue(Set<Id> chapterIds) {
-        if (queued || Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
+        if (Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
             return 0;
         }
-        PW_ChapterStaffSyncJob sync = new PW_ChapterStaffSyncJob();
-        sync.chapterIds.addAll(chapterIds);
-        System.enqueueJob(sync);
-        queued = true;
+        System.enqueueJob(new PW_ChapterStaffSyncJob(new Set<Id>(chapterIds)));
         return chapterIds.size();
     }
 
