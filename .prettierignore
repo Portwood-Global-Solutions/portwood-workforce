@@ -34,6 +34,7 @@ force-app/portal/main/default/permissionsetgroups/
 force-app/core/main/default/globalValueSets/
 force-app/core/main/default/classes/PW_TestDataFactory*.cls
 score/model/generated/
+force-app/core/main/default/staticresources/PW_SampleDataPlan.*
 # Tokens generator (tools/generators/tokens)
 force-app/core/main/default/staticresources/PW_Tokens.css
 # Labels generator (tools/generators/labels): Prettier rewraps <value> and changes the label text
