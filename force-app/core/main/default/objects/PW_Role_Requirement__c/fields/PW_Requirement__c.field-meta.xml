@@ -9,4 +9,5 @@
     <relationshipName>PW_Role_Requirements</relationshipName>
     <relationshipOrder>1</relationshipOrder>
     <type>MasterDetail</type>
+    <writeRequiresMasterRead>true</writeRequiresMasterRead>
 </CustomField>

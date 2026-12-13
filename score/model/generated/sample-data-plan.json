@@ -4274,6 +4274,54 @@
       ]
     },
     {
+      "apiName": "PW_Chapter_Staff__c",
+      "area": "programs",
+      "label": "Chapter Staff",
+      "count": 3,
+      "unique": [
+        "PW_Chapter__c",
+        "PW_User__c"
+      ],
+      "dependsOn": [
+        "PW_Chapter__c"
+      ],
+      "name": {
+        "type": "AutoNumber",
+        "format": "CS-{000000}"
+      },
+      "fields": [
+        {
+          "apiName": "PW_Chapter__c",
+          "type": "MasterDetail",
+          "required": false,
+          "referenceTo": "PW_Chapter__c",
+          "rule": {
+            "kind": "parent",
+            "strategy": "spread"
+          }
+        },
+        {
+          "apiName": "PW_User__c",
+          "type": "Lookup",
+          "required": false,
+          "referenceTo": "User",
+          "rule": {
+            "kind": "currentUser"
+          }
+        },
+        {
+          "apiName": "PW_Seed_Ref__c",
+          "type": "Text",
+          "length": 40,
+          "required": false,
+          "unique": true,
+          "rule": {
+            "kind": "sampleKey"
+          }
+        }
+      ]
+    },
+    {
       "apiName": "PW_Closed_Date__c",
       "area": "programs",
       "label": "Closed Date",

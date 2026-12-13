@@ -452,7 +452,7 @@ objects:
     description: Hours not tied to a shift, such as remote work or a placement. Approved entries count toward a person's totals.
     name: { type: AutoNumber, label: Time Entry Number, format: 'TE-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -693,7 +693,7 @@ objects:
     description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
     name: { type: AutoNumber, label: Placement Number, format: 'PLC-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

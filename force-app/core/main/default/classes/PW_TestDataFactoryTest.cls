@@ -143,6 +143,7 @@ private class PW_TestDataFactoryTest {
             List<SObject> records = new List<SObject>();
             Test.startTest();
             records.addAll((List<SObject>) PW_TestDataFactoryPrograms.chapterFollow().insertMany(2));
+            records.addAll((List<SObject>) PW_TestDataFactoryPrograms.chapterStaff().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryPrograms.chapter().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryPrograms.closedDate().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryPrograms.invite().insertMany(2));
@@ -151,7 +152,7 @@ private class PW_TestDataFactoryTest {
             records.addAll((List<SObject>) PW_TestDataFactoryPrograms.roleSkill().insertMany(2));
             records.addAll((List<SObject>) PW_TestDataFactoryPrograms.role().insertMany(2));
             Test.stopTest();
-            Assert.areEqual(16, records.size(), 'Programs: every builder should save two records');
+            Assert.areEqual(18, records.size(), 'Programs: every builder should save two records');
             Assert.areEqual(0, unsaved(records), 'Programs: every record should have an Id');
         }
     }
