@@ -4,14 +4,20 @@ import { createBundledHelpAdapter, type HelpAdapter } from '@/ui';
 import { createStaticCustomFieldsAdapter, type WizardAdapters } from '@/wizard';
 import type { ConsoleClient } from '@/api/generated';
 import { createAppConsoleClient } from '@/api/ApiProvider';
-import { createSetupDraftAdapter } from './draftAdapter';
+import {
+  createSetupDraftAdapter,
+  draftErrorKey,
+  isDraftGone,
+} from './draftAdapter';
 
 /**
  * The Console's wizard adapters. Drafts are Wizard Draft records saved through
  * the Setup service, on the same client every screen gets (createAppConsoleClient
  * in ApiProvider.tsx: the org's REST resources, or the fixtures in Vitest and
  * local dev). No wizard asks for extra fields until a contract describes an
- * org's required fields; the demo route keeps its own sample field.
+ * org's required fields; the demo route keeps its own sample field. A draft
+ * someone finished or deleted elsewhere shows in plain words on Stop, and the
+ * next Stop saves a new one (the CON-003 error mapper).
  */
 export function createConsoleWizardAdapters(
   client: ConsoleClient = createAppConsoleClient()
@@ -19,6 +25,10 @@ export function createConsoleWizardAdapters(
   return {
     drafts: createSetupDraftAdapter(client.setup),
     customFields: createStaticCustomFieldsAdapter(),
+    errorKey: error =>
+      isDraftGone(error)
+        ? { key: draftErrorKey(error), forgetDraft: true }
+        : null,
   };
 }
 

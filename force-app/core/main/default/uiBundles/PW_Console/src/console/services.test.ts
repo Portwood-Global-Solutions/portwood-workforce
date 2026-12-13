@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { createConsoleClient } from '@/api/generated';
+import { createConsoleClient, PwApiError } from '@/api/generated';
 import { createMockTransport, sample } from '@/api/mocks';
 import { wizardDraftFixtures } from '@/test/fixtures';
 import { createConsoleWizardAdapters } from './services';
@@ -93,5 +93,22 @@ describe('the Console wizard adapters', () => {
         wizardId: sample('WizardDraftView').wizardKey,
       }),
     ]);
+  });
+
+  it('say a gone draft in plain words and let the next Stop save a new one, and pass on other errors', () => {
+    const { errorKey } = createConsoleWizardAdapters();
+    const gone = new PwApiError(
+      'PW_Error_Set_Draft_Gone',
+      'Setup.saveWizardDraft'
+    );
+    expect(errorKey?.(gone, { phase: 'save', answers: {} })).toEqual({
+      key: 'setup.error.draftGone',
+      forgetDraft: true,
+    });
+    const other = new PwApiError(
+      'PW_Error_Validation',
+      'Setup.saveWizardDraft'
+    );
+    expect(errorKey?.(other, { phase: 'save', answers: {} })).toBeNull();
   });
 });
