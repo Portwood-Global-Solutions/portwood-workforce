@@ -561,6 +561,11 @@ objects:
     plural: Provider Adapters
     description: Which adapter fills each provider slot. Manual adapters ship with Portwood; an outside package adds its own row.
     visibility: Public
+    # getSlotStatuses reads the adapter catalog for every staff caller the contract lists.
+    access:
+      coordinator: R
+      eventStaff: R
+      safetyOfficer: R
     fields:
       PW_Slot__c:
         type: Picklist
@@ -641,6 +646,13 @@ objects:
     plural: Provider Requests
     description: Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action.
     publishBehavior: PublishAfterCommit
+    # Publishing needs Create on the event even from Apex: safety officers order checks,
+    # coordinators build payout batches, event staff and portal logins take payments.
+    access:
+      coordinator: CR
+      eventStaff: CR
+      safetyOfficer: CR
+      portal: CR
     fields:
       PW_Slot__c:
         type: Text(40)

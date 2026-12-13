@@ -19,12 +19,12 @@
     </customMetadataTypeAccesses>
     <customMetadataTypeAccesses>
         <enabled>true</enabled>
-        <name>PW_Provider_Adapter__mdt</name>
-    </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
         <name>PW_Scheduled_Job__mdt</name>
     </customMetadataTypeAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>PW_Provider_Intake</name>
+    </customPermissions>
     <customSettingAccesses>
         <enabled>true</enabled>
         <name>PW_Trigger_Setting__c</name>
@@ -1013,11 +1013,6 @@
         <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Program__c</object>
         <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowRead>true</allowRead>
-        <object>PW_Provider_Request__e</object>
     </objectPermissions>
     <objectPermissions>
         <allowDelete>true</allowDelete>
