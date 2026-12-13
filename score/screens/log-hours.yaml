@@ -1,0 +1,46 @@
+# The Log hours wizard in the Portwood Console. Owner: HRS-006.
+# Built in force-app/core/main/default/uiBundles/PW_Console/src/screens/log-hours/.
+key: log-hours
+card: HRS-006
+app: console
+route: hours/new
+deep_link: '{{org}}/app/c__PW_Console#/hours/new'
+title: hours.log.title
+help: log-hours-for-someone
+menu: { section: hours, label: hours.log.title, icon: clock, order: 20 }
+kind: wizard
+wizard_id: log-hours
+opened_from:
+  - { screen: hours-approval, label: hours.approval.logHours }
+  - { screen: home, how: a draft on Home opens hours/new?draft=<draftId> }
+loads:
+  - people # who can be picked; no contract operation lists people yet (see gaps)
+  - Setup.listWizardDrafts # through the drafts adapter, to resume a draft
+steps:
+  - id: who
+    question: hours.log.who.question
+    fields: [person_<contactId> checkbox per person offered]
+    rules: [at least one person, at most 200 people (PW_Error_Too_Many)]
+  - id: when
+    question: hours.log.when.question
+    fields: [workDate]
+    default: today
+    rules: [not after today (PW_Error_Validation on the service)]
+  - id: hours
+    question: hours.log.hours.question
+    fields: [hours]
+    rules: [at least 0.25, at most 24 (PW_Error_Hrs_Hours_Too_High); the org's daily limit is the service's]
+  - id: what
+    question: hours.log.what.question
+    fields: [description]
+    rules: [required, at most 1000 characters]
+review: [who, when and hours, what]
+publish:
+  - Hours.logHours # one call: every person, one entry; saved Approved by the service
+  - Hours.getHoursTotals # the done view names each person's total; a failure here still reports the save
+stop: Setup.saveWizardDraft # through the drafts adapter (CON-002)
+whats_next:
+  - { label: hours.log.next.approve, to: hours/approve }
+gaps:
+  - The Who step needs a staff operation that lists or finds people (Contacts) by name. Until the contract
+    has one, the page shows the Not Implemented message in the org.

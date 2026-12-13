@@ -1,0 +1,148 @@
+# Strings for the Log hours wizard (score/screens/log-hours.yaml). Owner: HRS-006.
+
+hours.log.title:
+  en: Log hours
+  es: Registrar horas
+  es_review: true
+  description: Wizard title and menu item.
+hours.log.loading:
+  en: Getting the list of people…
+  es: Buscando la lista de personas…
+  es_review: true
+  description: Shown while the wizard loads.
+
+hours.log.who.name:
+  en: Who
+  es: Quién
+  es_review: true
+  description: Step name in the progress list.
+hours.log.who.question:
+  en: Who are the hours for?
+  es: ¿Para quién son las horas?
+  es_review: true
+  description: Step question.
+hours.log.who.hint:
+  en: Pick everyone who did the same work.
+  es: Elige a todos los que hicieron el mismo trabajo.
+  es_review: true
+  description: Step hint.
+hours.log.who.none:
+  en: Pick at least one person.
+  es: Elige al menos a una persona.
+  es_review: true
+  description: Shown when no one is picked.
+
+hours.log.when.name:
+  en: When
+  es: Cuándo
+  es_review: true
+  description: Step name in the progress list.
+hours.log.when.question:
+  en: What day was the work?
+  es: ¿Qué día fue el trabajo?
+  es_review: true
+  description: Step question.
+hours.log.when.hint:
+  en: Pick today or a day before. Hours cannot be in the future.
+  es: Elige hoy o un día antes. Las horas no pueden ser en el futuro.
+  es_review: true
+  description: Step hint.
+hours.log.when.field:
+  en: Day of the work
+  es: Día del trabajo
+  es_review: true
+  description: Date field.
+hours.log.when.future:
+  en: That day has not come yet. Pick today or a day before.
+  es: Ese día todavía no llega. Elige hoy o un día antes.
+  es_review: true
+  description: Shown for a date in the future.
+
+hours.log.hours.name:
+  en: Hours
+  es: Horas
+  es_review: true
+  description: Step name in the progress list.
+hours.log.hours.question:
+  en: How many hours did each person give?
+  es: ¿Cuántas horas dio cada persona?
+  es_review: true
+  description: Step question.
+hours.log.hours.hint:
+  en: Use the same number for everyone. Use .5 for half an hour.
+  es: Usa el mismo número para todos. Usa .5 para media hora.
+  es_review: true
+  description: Step hint.
+hours.log.hours.field:
+  en: Hours for each person
+  es: Horas para cada persona
+  es_review: true
+  description: Number field.
+
+hours.log.what.name:
+  en: What
+  es: Qué
+  es_review: true
+  description: Step name in the progress list.
+hours.log.what.question:
+  en: What did they do?
+  es: ¿Qué hicieron?
+  es_review: true
+  description: Step question.
+hours.log.what.hint:
+  en: A few words, like "Sorted food at the pantry."
+  es: Unas pocas palabras, como "Ordenamos comida en la despensa."
+  es_review: true
+  description: Step hint.
+hours.log.what.field:
+  en: What they did
+  es: Lo que hicieron
+  es_review: true
+  description: Text field.
+
+hours.log.review.who:
+  plural:
+    one: { en: 'For 1 person: {names}', es: 'Para 1 persona: {names}' }
+    other: { en: 'For {count} people: {names}', es: 'Para {count} personas: {names}' }
+  es_review: true
+  description: Review sentence.
+hours.log.review.when:
+  en: '{hours} hours each on {date}'
+  es: '{hours} horas cada una el {date}'
+  es_review: true
+  description: Review sentence.
+hours.log.review.what:
+  en: 'Work: {description}'
+  es: 'Trabajo: {description}'
+  es_review: true
+  description: Review sentence.
+hours.log.done:
+  plural:
+    one:
+      {
+        en: 'Hours saved for 1 person. Totals now: {totals}',
+        es: 'Horas guardadas para 1 persona. Totales ahora: {totals}'
+      }
+    other:
+      {
+        en: 'Hours saved for {count} people. Totals now: {totals}',
+        es: 'Horas guardadas para {count} personas. Totales ahora: {totals}'
+      }
+  es_review: true
+  description: Shown after saving, with each person's total hours.
+hours.log.saved:
+  plural:
+    one: { en: Hours saved for 1 person., es: Horas guardadas para 1 persona. }
+    other: { en: 'Hours saved for {count} people.', es: 'Horas guardadas para {count} personas.' }
+  es_review: true
+  description: Shown after saving when the totals could not be read.
+hours.log.done.total:
+  en: '{name}, {hours} hours in all'
+  es: '{name}, {hours} horas en total'
+  es_review: true
+  description: One person's total hours, in the done message.
+hours.log.next.approve:
+  en: Approve hours
+  es: Aprobar horas
+  es_review: true
+  description: Button after saving.
