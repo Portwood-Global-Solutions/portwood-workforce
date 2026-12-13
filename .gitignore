@@ -48,3 +48,6 @@ logs
 
 # Worktrees used by build agents
 /.worktrees/
+
+# Code Analyzer reports (attached to releases, not committed)
+reports/
