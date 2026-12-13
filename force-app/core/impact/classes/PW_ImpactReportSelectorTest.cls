@@ -45,12 +45,7 @@ private class PW_ImpactReportSelectorTest {
             may.endDate = Date.newInstance(2026, 5, 31);
             PW_ImpactReportSelector everything = new PW_ImpactReportSelector(may, new Set<Id>(), null);
             PW_ImpactReportSelector chapterOnly = new PW_ImpactReportSelector(may, new Set<Id>(), chapter.Id);
-            PW_ImpactReportSelector programOnly = new PW_ImpactReportSelector(
-                first,
-                last,
-                new Set<Id>{ other.Id },
-                null
-            );
+            PW_ImpactReportSelector programOnly = new PW_ImpactReportSelector(may, new Set<Id>{ other.Id }, null);
 
             Assert.areEqual(2, everything.selectHoursByProgramAndPerson().size(), 'Hours in the period are read');
             Assert.areEqual(2, everything.selectApprovedEntries().size(), 'Entries outside the period are left out');
