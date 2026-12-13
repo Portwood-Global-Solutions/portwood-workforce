@@ -55,6 +55,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Assignment__c.PW_Rating_Note__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Assignment__c.PW_Staff_Rating__c</field>
         <readable>true</readable>
     </fieldPermissions>

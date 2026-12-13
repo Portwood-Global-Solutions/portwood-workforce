@@ -84,7 +84,8 @@ private class PW_AssignmentStaffServiceTest {
                 PW_Waitlist_Position__c,
                 PW_Cancelled_On__c,
                 PW_Cancel_Reason__c,
-                PW_Staff_Rating__c
+                PW_Staff_Rating__c,
+                PW_Rating_Note__c
             FROM PW_Assignment__c
             WHERE PW_Shift__c = :shiftId
             WITH SYSTEM_MODE
@@ -434,6 +435,7 @@ private class PW_AssignmentStaffServiceTest {
             Assert.areEqual('PW_Error_Not_Found', results[5].errorKey, 'no assignment');
             List<PW_Assignment__c> saved = bookingsOn(ended.Id);
             Assert.areEqual(5, saved[0].PW_Staff_Rating__c, 'Ana has 5');
+            Assert.areEqual('Great with new people', saved[0].PW_Rating_Note__c, 'and the note is kept');
             Assert.isNull(saved[1].PW_Staff_Rating__c, 'Ben has none');
             Assert.areEqual(3, saved[2].PW_Staff_Rating__c, 'Cal has 3');
             Assert.isTrue(queries <= 1, 'within 1 SOQL: ' + queries);
@@ -466,9 +468,52 @@ private class PW_AssignmentStaffServiceTest {
             );
             Assert.isTrue(queries <= 1, 'within 1 SOQL: ' + queries);
             Assert.isTrue(cpu <= 800, 'within 800 ms CPU: ' + cpu);
+            List<PW_Assignment__c> saved = bookingsOn(rows[0].PW_Shift__c);
+            Assert.areEqual('Great with new people', saved[0].PW_Rating_Note__c, 'the first note is kept');
+            Assert.areEqual('Great with new people', saved[199].PW_Rating_Note__c, 'and the last');
             Assert.areEqual('PW_Error_Too_Many', labelOf('rate', tooMany), 'more than 200');
             Assert.areEqual('PW_Error_Validation', labelOf('rate', new List<PW_AssignmentRatingDto>()), 'none');
         }
+    }
+
+    @IsTest
+    static void aRatingNoteIsKeptClearedOrRefusedAlone() {
+        System.runAs(runner()) {
+            PW_Shift__c ended = shift(5, Datetime.now().addDays(-1));
+            List<PW_Assignment__c> rows = book(ended.Id, people(new List<String>{ 'Ana', 'Ben', 'Cal' }), 'Completed');
+            service().rateAssignments(new List<PW_AssignmentRatingDto>{ rating(rows[2].Id, 3) });
+            PW_AssignmentRatingDto tooLong = rating(rows[1].Id, 4);
+            tooLong.note = 'x'.repeat(1001);
+            PW_AssignmentRatingDto blank = rating(rows[2].Id, 4);
+            blank.note = ' ';
+
+            Test.startTest();
+            List<PW_RecordResultDto> results = service()
+                .rateAssignments(new List<PW_AssignmentRatingDto>{ rating(rows[0].Id, 5), tooLong, blank });
+            Test.stopTest();
+
+            List<PW_Assignment__c> saved = bookingsOn(ended.Id);
+            Assert.isTrue(results[0].success, 'Ana is rated');
+            Assert.areEqual('Great with new people', saved[0].PW_Rating_Note__c, 'with her note');
+            Assert.areEqual('PW_Error_Validation', results[1].errorKey, 'a note over 1,000 characters');
+            Assert.isNull(saved[1].PW_Staff_Rating__c, 'Ben is not rated');
+            Assert.isTrue(results[2].success, 'Cal is rated again');
+            Assert.isNull(saved[2].PW_Rating_Note__c, 'a blank note clears the old one');
+            String portalView = JSON.serialize(PW_AssignmentViews.of(saved));
+            Assert.isFalse(portalView.contains('Great with new people'), 'no portal view carries the note');
+        }
+        Assert.areEqual(
+            0,
+            [
+                SELECT COUNT()
+                FROM FieldPermissions
+                WHERE
+                    Field = 'PW_Assignment__c.PW_Rating_Note__c'
+                    AND Parent.Name IN ('PW_Guest', 'PW_Portal_Member')
+                    AND PermissionsRead = TRUE
+            ],
+            'the portal permission sets cannot read the note'
+        );
     }
 
     @IsTest

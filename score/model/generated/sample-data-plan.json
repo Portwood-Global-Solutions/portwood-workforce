@@ -2965,6 +2965,15 @@
           }
         },
         {
+          "apiName": "PW_Rating_Note__c",
+          "type": "LongText",
+          "length": 1000,
+          "required": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Cancelled_On__c",
           "type": "DateTime",
           "required": false,

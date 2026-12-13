@@ -414,6 +414,12 @@ objects:
         staffOnly: true
         help: A private 1 to 5 rating staff can give after the shift. Never shown on the portal.
         sample: { kind: number, min: 3, max: 5, blank: 0.7 }
+      PW_Rating_Note__c:
+        type: LongText(1000)
+        label: Rating Note
+        staffOnly: true
+        help: A private note staff can add with the rating. Never shown on the portal.
+        sample: { kind: blank }
       PW_Cancelled_On__c:
         type: DateTime
         label: Cancelled On

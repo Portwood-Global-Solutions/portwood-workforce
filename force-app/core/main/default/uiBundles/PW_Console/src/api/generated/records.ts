@@ -419,6 +419,8 @@ export interface AssignmentRecord {
   PW_First_Shift__c: boolean;
   /** Staff Rating. A private 1 to 5 rating staff can give after the shift. Never shown on the portal. */
   PW_Staff_Rating__c: number | null;
+  /** Rating Note. A private note staff can add with the rating. Never shown on the portal. */
+  PW_Rating_Note__c: string | null;
   /** Cancelled On. When the booking was cancelled. */
   PW_Cancelled_On__c: string | null;
   /** Cancel Reason. Why the booking was cancelled. */

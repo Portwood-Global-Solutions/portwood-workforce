@@ -152,7 +152,13 @@ public with sharing class PW_AssignmentStaffService implements PW_IAssignmentSta
                 PW_RecordResultDto line = line(assignmentId, error(rating, found.get(assignmentId), pending));
                 if (line.success) {
                     pending.put(assignmentId, line);
-                    changes.add(new PW_Assignment__c(Id = assignmentId, PW_Staff_Rating__c = rating.rating));
+                    changes.add(
+                        new PW_Assignment__c(
+                            Id = assignmentId,
+                            PW_Staff_Rating__c = rating.rating,
+                            PW_Rating_Note__c = String.isBlank(rating.note) ? null : rating.note
+                        )
+                    );
                 }
                 results.add(line);
             }
