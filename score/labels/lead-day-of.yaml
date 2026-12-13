@@ -1,0 +1,387 @@
+# Words of the lead's Today page in the portal (card HRS-009): pick a shift you lead, check people
+# in and out, add walk-ins, log impact, report a problem, and close out.
+leadDayOf.menu:
+  en: 'Lead tools'
+  es: 'Herramientas de líder'
+  es_review: true
+  note: "Portal menu item that opens the lead's Today page."
+leadDayOf.title:
+  en: 'Today'
+  es: 'Hoy'
+  es_review: true
+  note: "Heading of the lead's day-of page."
+leadDayOf.intro:
+  en: 'Pick a shift you lead. Then check people in as they come.'
+  es: 'Elige un turno que diriges. Luego registra a cada persona al llegar.'
+  es_review: true
+  note: 'One line under the Today heading.'
+leadDayOf.loading:
+  en: 'Loading…'
+  es: 'Cargando…'
+  es_review: true
+  note: 'Shown while the page loads.'
+leadDayOf.shifts.caption:
+  en: 'Shifts you lead in the next 7 days'
+  es: 'Turnos que diriges en los próximos 7 días'
+  es_review: true
+  note: "Caption of the list of the lead's shifts."
+leadDayOf.shifts.none:
+  en: 'You do not lead any shifts in the next 7 days.'
+  es: 'No diriges ningún turno en los próximos 7 días.'
+  es_review: true
+  note: 'Shown when the lead has no shifts coming up.'
+leadDayOf.shifts.when:
+  en: '{day}, {time}'
+  es: '{day}, {time}'
+  es_review: true
+  note: 'When a shift is. day is the date, time the start and end.'
+leadDayOf.shifts.open:
+  en: 'Open {shift}'
+  es: 'Abrir {shift}'
+  es_review: true
+  note: "Button that opens a shift's roster. shift is the role name."
+leadDayOf.back:
+  en: 'All my shifts'
+  es: 'Todos mis turnos'
+  es_review: true
+  note: 'Link back to the list of shifts the lead leads.'
+leadDayOf.roster.caption:
+  en: 'People on this shift'
+  es: 'Personas en este turno'
+  es_review: true
+  note: 'Caption of the roster table.'
+leadDayOf.roster.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  note: 'Roster column header.'
+leadDayOf.roster.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  note: 'Roster column header.'
+leadDayOf.roster.actions:
+  en: 'Actions'
+  es: 'Acciones'
+  es_review: true
+  note: 'Roster column header.'
+leadDayOf.roster.none:
+  en: 'No one is on this shift yet.'
+  es: 'Todavía no hay nadie en este turno.'
+  es_review: true
+  note: 'Shown when the roster is empty.'
+leadDayOf.roster.firstShift:
+  en: 'First shift'
+  es: 'Primer turno'
+  es_review: true
+  note: 'Tag next to a person on their first shift.'
+leadDayOf.roster.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  note: 'Which page of the roster is shown.'
+leadDayOf.roster.prev:
+  en: 'Previous page'
+  es: 'Página anterior'
+  es_review: true
+  note: 'Button that shows the previous roster page.'
+leadDayOf.roster.next:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  note: 'Button that shows the next roster page.'
+leadDayOf.status.requested:
+  en: 'Asked to join'
+  es: 'Pidió unirse'
+  es_review: true
+  note: 'Status of a person who asked to join.'
+leadDayOf.status.confirmed:
+  en: 'Coming'
+  es: 'Viene'
+  es_review: true
+  note: 'Status of a confirmed person.'
+leadDayOf.status.waitlisted:
+  en: 'On the wait list'
+  es: 'En lista de espera'
+  es_review: true
+  note: 'Status of a person on the wait list.'
+leadDayOf.status.cancelled:
+  en: 'Cancelled'
+  es: 'Cancelado'
+  es_review: true
+  note: 'Status of a cancelled booking.'
+leadDayOf.status.checkedIn:
+  en: 'Here now'
+  es: 'Aquí ahora'
+  es_review: true
+  note: 'Status of a person who is checked in.'
+leadDayOf.status.completed:
+  en: 'Done'
+  es: 'Terminado'
+  es_review: true
+  note: 'Status of a person whose shift is done.'
+leadDayOf.status.noShow:
+  en: 'Did not come'
+  es: 'No vino'
+  es_review: true
+  note: 'Status of a person who did not come.'
+leadDayOf.action.checkIn:
+  en: 'Check in {name}'
+  es: 'Registrar llegada de {name}'
+  es_review: true
+  note: 'Button that checks a person in. name is the person.'
+leadDayOf.action.checkOut:
+  en: 'Check out {name}'
+  es: 'Registrar salida de {name}'
+  es_review: true
+  note: 'Button that checks a person out.'
+leadDayOf.action.noShow:
+  en: '{name} did not come'
+  es: '{name} no vino'
+  es_review: true
+  note: 'Button that marks a person as not here.'
+leadDayOf.action.undo:
+  en: 'Undo for {name}'
+  es: 'Deshacer para {name}'
+  es_review: true
+  note: 'Button that undoes the last change for a person.'
+leadDayOf.action.saved:
+  en: 'Saved.'
+  es: 'Guardado.'
+  es_review: true
+  note: 'Shown after a roster change is saved.'
+leadDayOf.walkIn.open:
+  en: 'Add a walk-in'
+  es: 'Agregar a alguien sin cita'
+  es_review: true
+  note: 'Button that opens the walk-in form.'
+leadDayOf.walkIn.heading:
+  en: 'Add someone who just showed up'
+  es: 'Agrega a alguien que acaba de llegar'
+  es_review: true
+  note: 'Heading of the walk-in form.'
+leadDayOf.walkIn.firstName:
+  en: 'First name'
+  es: 'Nombre'
+  es_review: true
+  note: 'Walk-in field.'
+leadDayOf.walkIn.lastName:
+  en: 'Last name'
+  es: 'Apellido'
+  es_review: true
+  note: 'Walk-in field.'
+leadDayOf.walkIn.email:
+  en: 'Email (if they have one)'
+  es: 'Correo (si tiene)'
+  es_review: true
+  note: 'Walk-in field.'
+leadDayOf.walkIn.phone:
+  en: 'Phone (if they have one)'
+  es: 'Teléfono (si tiene)'
+  es_review: true
+  note: 'Walk-in field.'
+leadDayOf.walkIn.missing:
+  en: 'Type a first and last name.'
+  es: 'Escribe nombre y apellido.'
+  es_review: true
+  note: 'Error when a name is missing.'
+leadDayOf.walkIn.save:
+  en: 'Add and check in'
+  es: 'Agregar y registrar'
+  es_review: true
+  note: 'Button that adds the walk-in.'
+leadDayOf.walkIn.added:
+  en: '{name} is checked in.'
+  es: '{name} ya está registrado.'
+  es_review: true
+  note: 'Shown after a walk-in is added.'
+leadDayOf.walkIn.waiver:
+  en: '{name} still needs to sign the waiver.'
+  es: '{name} todavía tiene que firmar la exención.'
+  es_review: true
+  note: 'Shown when the walk-in has no current waiver.'
+leadDayOf.cancel:
+  en: 'Cancel'
+  es: 'Cancelar'
+  es_review: true
+  note: 'Button that closes a form without saving.'
+leadDayOf.impact.open:
+  en: 'Log impact'
+  es: 'Registrar impacto'
+  es_review: true
+  note: 'Button that opens the impact form.'
+leadDayOf.impact.heading:
+  en: 'What did the team get done?'
+  es: '¿Qué logró el equipo?'
+  es_review: true
+  note: 'Heading of the impact form.'
+leadDayOf.impact.none:
+  en: 'There is nothing to count yet.'
+  es: 'Todavía no hay nada que contar.'
+  es_review: true
+  note: 'Shown when no impact measures are active.'
+leadDayOf.impact.value:
+  en: '{name} ({unit})'
+  es: '{name} ({unit})'
+  es_review: true
+  note: 'Label of one impact number field.'
+leadDayOf.impact.empty:
+  en: 'Type at least one number.'
+  es: 'Escribe al menos un número.'
+  es_review: true
+  note: 'Error when no number is typed.'
+leadDayOf.impact.save:
+  en: 'Save impact'
+  es: 'Guardar impacto'
+  es_review: true
+  note: 'Button that saves the impact numbers.'
+leadDayOf.impact.saved:
+  en: 'Impact saved.'
+  es: 'Impacto guardado.'
+  es_review: true
+  note: 'Shown after impact is saved.'
+leadDayOf.incident.open:
+  en: 'Report a problem'
+  es: 'Informar un problema'
+  es_review: true
+  note: 'Button that opens the incident form.'
+leadDayOf.incident.heading:
+  en: 'Report a problem or injury'
+  es: 'Informa un problema o una lesión'
+  es_review: true
+  note: 'Heading of the incident form.'
+leadDayOf.incident.kind.label:
+  en: 'What happened?'
+  es: '¿Qué pasó?'
+  es_review: true
+  note: 'Incident field: the kind.'
+leadDayOf.incident.kind.injury:
+  en: 'Someone got hurt'
+  es: 'Alguien se lastimó'
+  es_review: true
+  note: 'Incident kind Injury.'
+leadDayOf.incident.kind.nearMiss:
+  en: 'Almost an accident'
+  es: 'Casi un accidente'
+  es_review: true
+  note: 'Incident kind Near Miss.'
+leadDayOf.incident.kind.damage:
+  en: 'Something broke'
+  es: 'Algo se rompió'
+  es_review: true
+  note: 'Incident kind Property Damage.'
+leadDayOf.incident.kind.behavior:
+  en: "Someone's behavior"
+  es: 'El comportamiento de alguien'
+  es_review: true
+  note: 'Incident kind Behavior.'
+leadDayOf.incident.kind.illness:
+  en: 'Someone got sick'
+  es: 'Alguien se enfermó'
+  es_review: true
+  note: 'Incident kind Illness.'
+leadDayOf.incident.kind.other:
+  en: 'Something else'
+  es: 'Otra cosa'
+  es_review: true
+  note: 'Incident kind Other.'
+leadDayOf.incident.severity.label:
+  en: 'How serious is it?'
+  es: '¿Qué tan grave es?'
+  es_review: true
+  note: 'Incident field: the severity.'
+leadDayOf.incident.severity.low:
+  en: 'Not serious'
+  es: 'No es grave'
+  es_review: true
+  note: 'Severity Low.'
+leadDayOf.incident.severity.medium:
+  en: 'A little serious'
+  es: 'Algo grave'
+  es_review: true
+  note: 'Severity Medium.'
+leadDayOf.incident.severity.high:
+  en: 'Serious'
+  es: 'Grave'
+  es_review: true
+  note: 'Severity High.'
+leadDayOf.incident.severity.critical:
+  en: 'Very serious'
+  es: 'Muy grave'
+  es_review: true
+  note: 'Severity Critical.'
+leadDayOf.incident.hurt.label:
+  en: 'Was anyone hurt?'
+  es: '¿Alguien se lastimó?'
+  es_review: true
+  note: 'Incident field.'
+leadDayOf.incident.hurt.yes:
+  en: 'Yes'
+  es: 'Sí'
+  es_review: true
+  note: 'Answer Yes.'
+leadDayOf.incident.hurt.no:
+  en: 'No'
+  es: 'No'
+  es_review: true
+  note: 'Answer No.'
+leadDayOf.incident.hurt.unsure:
+  en: 'Not sure'
+  es: 'No sé'
+  es_review: true
+  note: 'Answer Unsure.'
+leadDayOf.incident.description:
+  en: 'Tell us what happened'
+  es: 'Cuéntanos qué pasó'
+  es_review: true
+  note: 'Incident field: the description.'
+leadDayOf.incident.missing:
+  en: 'Say what happened.'
+  es: 'Di qué pasó.'
+  es_review: true
+  note: 'Error when the description is blank.'
+leadDayOf.incident.send:
+  en: 'Send report'
+  es: 'Enviar informe'
+  es_review: true
+  note: 'Button that sends the incident report.'
+leadDayOf.incident.sent:
+  en: 'Report sent. A coordinator will follow up.'
+  es: 'Informe enviado. Un coordinador hará seguimiento.'
+  es_review: true
+  note: 'Shown after the report is sent.'
+leadDayOf.closeOut.open:
+  en: 'Close out the shift'
+  es: 'Cerrar el turno'
+  es_review: true
+  note: 'Button that opens the close-out box.'
+leadDayOf.closeOut.heading:
+  en: 'Close out the shift'
+  es: 'Cerrar el turno'
+  es_review: true
+  note: 'Heading of the close-out box.'
+leadDayOf.closeOut.hint:
+  en: 'People who are not here now will be marked as did not come.'
+  es: 'Quien no esté aquí se marcará como que no vino.'
+  es_review: true
+  note: 'One line in the close-out box.'
+leadDayOf.closeOut.came:
+  en: 'Came: {count}'
+  es: 'Vinieron: {count}'
+  es_review: true
+  note: 'How many people came.'
+leadDayOf.closeOut.missed:
+  en: 'Did not come: {count}'
+  es: 'No vinieron: {count}'
+  es_review: true
+  note: 'How many people did not come.'
+leadDayOf.closeOut.confirm:
+  en: 'Close out now'
+  es: 'Cerrar ahora'
+  es_review: true
+  note: 'Button that closes out the shift.'
+leadDayOf.closeOut.done:
+  en: 'Closed out: {completed} completed and {noShows} did not come.'
+  es: 'Turno cerrado: {completed} terminaron y {noShows} no vinieron.'
+  es_review: true
+  note: 'Shown after the shift is closed out.'

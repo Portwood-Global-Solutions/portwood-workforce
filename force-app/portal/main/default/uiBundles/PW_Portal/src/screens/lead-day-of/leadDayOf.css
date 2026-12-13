@@ -1,0 +1,31 @@
+.pw-lead-day {
+  display: grid;
+  gap: var(--pw-space-4);
+}
+
+.pw-lead-day__shifts {
+  display: grid;
+  gap: var(--pw-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-lead-day__shifts li,
+.pw-lead-day__taps,
+.pw-lead-day__tools,
+.pw-lead-day__buttons,
+.pw-lead-day__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
+
+.pw-lead-day__panel {
+  display: grid;
+  gap: var(--pw-space-3);
+  padding: var(--pw-space-4);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-md);
+}

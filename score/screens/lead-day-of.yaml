@@ -1,0 +1,49 @@
+# The lead's Today page in the volunteer portal. Owner: HRS-009.
+# Built in force-app/portal/main/default/uiBundles/PW_Portal/src/screens/lead-day-of/.
+key: lead-day-of
+card: HRS-009
+app: portal
+route: lead/today # src/screens/lead-day-of/route.tsx (POR-001 shell), lead access, menu entry leadDayOf.menu
+deep_link: '{{site}}/#/lead/today'
+title: leadDayOf.title
+help: run-your-shift-as-a-shift-lead
+kind: page # day-of taps, one or two clicks each, on a phone: not a wizard
+signed_in: true # with no session the page sends the person to Sign in and calls nothing
+loads:
+  - Assignment.listMyLedShifts # with no ?shift=: the next 7 days, soonest first
+  - Assignment.listLedRoster # with ?shift=<id>: that shift's roster
+  - Impact.listActiveMetricsForLead # when Log impact opens
+actions:
+  - Hours.applyLedRosterActions # Check in, Check out, Did not come, Undo on each row
+  - Hours.addLedWalkIn # Add a walk-in
+  - Impact.logLedImpact # Save impact
+  - Incidents.reportLedIncident # Send report
+  - Hours.closeOutLedShift # Close out now
+regions:
+  shifts:
+    rules:
+      - Lists the shifts the lead leads from today to 6 days from now, soonest first; each opens its roster at ?shift=<id>.
+  roster:
+    page_size: 25
+    rules:
+      - People on the shift (not cancelled, not on the wait list), sorted by name, with a First shift tag.
+      - Each row offers the taps its status allows; every button names the person.
+      - A shift the lead does not lead shows the error in plain words and no roster.
+  tools:
+    rules:
+      - Add a walk-in needs a first and last name; email and phone are optional. A walk-in with no current waiver is called out.
+      - Log impact shows one number per active measure; at least one number is needed.
+      - Report a problem asks what happened, how serious, whether anyone was hurt, and a description (needed).
+      - Close out counts Here now and Done as came and everyone else on the shift as did not come, then shows the totals.
+  session:
+    rules:
+      - A 401 (PW_Error_Not_Authorized) clears the stored session and shows Sign in.
+      - The session goes only in the POST body, never in a URL or a log line.
+      - Works at 320 px wide; rows and buttons wrap.
+errors:
+  - PW_Error_Not_Authorized
+  - PW_Error_Not_Found
+  - PW_Error_Hrs_Not_Your_Shift
+  - PW_Error_Hrs_Not_Checked_In
+  - PW_Error_Hrs_Shift_Not_Today
+  - PW_Error_Validation
