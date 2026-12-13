@@ -569,7 +569,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And 200 Registrations with Amount Due 40.00 and Payment Status "Pending"
     When the system calls ProviderSlots.requestCheckout with all 200 registrationIds
     Then 200 Payments are saved and 200 Provider Request events are published
-    And the call uses at most 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
+    And the call uses at most 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults
   Scenario: Store payment results and confirm or release the registrations
@@ -676,7 +676,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
       | kind is "Mileage" and miles is missing           |
       | amount is -10                                    |
       | claimDate is 5 days from today                   |
-      | the receipt file is larger than 3 MB             |
+      | the receipt file is larger than 2 MB             |
     When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a claim where the case's problem
     Then the answer is HTTP 400 with label key "PW_Error_Validation"
     And no Expense Claim is saved
@@ -733,7 +733,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a volunteer "Ben Ortiz" with an Assignment "A-9" on a Shift that ended yesterday
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a complete mileage claim that names Assignment "A-9"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Expense Claim is saved
 
   @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims
@@ -1467,3 +1467,71 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     When "Sam Safety" opens Background Check "BC-1"
     Then the "Open in Console" link points at "#/background-checks" for Background Check "BC-1"
     And the card is usable by keyboard only and the sa11y check finds no violations
+
+  # ---------------------------------------------------------------------------------------------
+  # A14: provider requests and results go through the System classes
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults @negative @security
+  Scenario: A background check result needs the provider intake permission and an allowed status change
+    Given "Ben Ortiz" has a Background Check "BC-1" with Status "Clear" and requestKey "{request key 1}"
+    And a Flow runs the Record Background Check Result action as a user without the custom permission PW_Provider_Intake
+    When it sends a result for "{request key 1}" with status "Clear"
+    Then the result fails with "PW_Error_Not_Authorized" before any query
+    When the same result is sent by a user who holds PW_Provider_Intake, with status "Requested"
+    Then that result fails with "PW_Error_Prv_Bad_Status_Change"
+    And Background Check "BC-1" still has Status "Clear"
+
+  @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @security
+  Scenario: A guest checkout publishes only its own booking
+    Given the payments slot is set up
+    And a Published Event "Spring Fun Run" with Ticket Type "Supporter" at price 25.00
+    And no session
+    When anyone books one "Supporter" ticket with email "noa.park@example.org"
+    Then one PW_Provider_Request__e is published, from PW_ProviderSlotsPaymentsSystem, for Noa's Registration
+    And its Record ID and payload name only that Registration and its amount, and no other Contact or Registration
+    And the site guest user has no Create access on PW_Provider_Request__e
+
+  @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults @negative @security
+  Scenario: A payment result needs the provider intake permission and an open request
+    Given Noa's Registration has Payment Status "Pending" and an open checkout request "{request key 2}"
+    When a user without PW_Provider_Intake records a Paid result for "{request key 2}"
+    Then the result fails with "PW_Error_Not_Authorized"
+    When a user who holds PW_Provider_Intake records a Paid result for a Correlation ID Portwood never sent
+    Then the result fails with "PW_Error_Prv_Unknown_Request"
+    And Noa's Registration still has Payment Status "Pending"
+
+  @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest
+  Scenario: Mileage uses the rule of the assignment's program
+    Given Portwood Settings Stipends On is checked
+    And active Per Mile Stipend Rules "Food Bank mileage" at 0.50 for Program "Food Bank" and "Default mileage" at 0.67, the newest
+    And "Ava Reed" has an Assignment "A-7" on a "Food Bank" Shift that ended yesterday
+    And "Ava Reed" has a portal session
+    When Ava claims 10 miles for Assignment "A-7" with description "Drove to the warehouse"
+    Then the Expense Claim has Amount 5.00 and names Assignment "A-7"
+    And a claim of 10 miles with no assignment has Amount 6.70
+    And the answer's contactName is blank
+
+  @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @negative @security
+  Scenario: A payout result needs the provider intake permission
+    Given a Payout "PO-1" with Status "Sent" and request key "{request key 3}"
+    When a user without PW_Provider_Intake records a Paid result for "{request key 3}"
+    Then the result fails with "PW_Error_Not_Authorized"
+    And Payout "PO-1" still has Status "Sent"
+
+  @card:PRV-011 @api @op:ProviderSlots.recordGifts @negative @security
+  Scenario: A gift needs the provider intake permission
+    Given neither NPSP nor Nonprofit Cloud is installed, and the donation slot is set up
+    When a user without PW_Provider_Intake records a gift of 20.00 for "Ava Reed"
+    Then the result fails with "PW_Error_Not_Authorized" and no Gift is saved
+    And the same gift from a user who holds PW_Provider_Intake is saved
+
+  @card:PRV-012 @api @op:ProviderSlots.buildPayoutBatch
+  Scenario: Hourly and per-shift stipends join the payout batch
+    Given Portwood Settings Stipends On is checked
+    And Stipend Rules "Tutor hourly" Per Hour 15 for Role "Tutor" and "Event day flat" Per Shift 50 for Program "Events"
+    And "Ava Reed" has 3 approved hours as a "Tutor" and one attended "Events" shift in the period, and one no-show
+    When a coordinator builds the payout batch for the period
+    Then Ava's Payout is 95.00 (3 hours at 15 and one shift at 50), and the no-show pays nothing
+    And the call stays within 5 SOQL queries and 4 DML statements
+

@@ -73,7 +73,7 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         // And 200 Registrations with Amount Due 40.00 and Payment Status "Pending"
         // When the system calls ProviderSlots.requestCheckout with all 200 registrationIds
         // Then 200 Payments are saved and 200 Provider Request events are published
-        // And the call uses at most 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
+        // And the call uses at most 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
     });
 
     test.fixme(
@@ -142,4 +142,29 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         // Then the call returns 200 RecordResults with success true
         // And the call uses at most 3 SOQL queries, 3 DML statements, and 1500 ms of CPU
     });
+
+    test.fixme('A guest checkout publishes only its own booking @card:PRV-003', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @security
+        // Given the payments slot is set up
+        // And a Published Event "Spring Fun Run" with Ticket Type "Supporter" at price 25.00
+        // And no session
+        // When anyone books one "Supporter" ticket with email "noa.park@example.org"
+        // Then one PW_Provider_Request__e is published, from PW_ProviderSlotsPaymentsSystem, for Noa's Registration
+        // And its Record ID and payload name only that Registration and its amount, and no other Contact or Registration
+        // And the site guest user has no Create access on PW_Provider_Request__e
+    });
+
+    test.fixme(
+        'A payment result needs the provider intake permission and an open request @card:PRV-003',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults @negative @security
+            // Given Noa's Registration has Payment Status "Pending" and an open checkout request "{request key 2}"
+            // When a user without PW_Provider_Intake records a Paid result for "{request key 2}"
+            // Then the result fails with "PW_Error_Not_Authorized"
+            // When a user who holds PW_Provider_Intake records a Paid result for a Correlation ID Portwood never sent
+            // Then the result fails with "PW_Error_Prv_Unknown_Request"
+            // And Noa's Registration still has Payment Status "Pending"
+        }
+    );
 });

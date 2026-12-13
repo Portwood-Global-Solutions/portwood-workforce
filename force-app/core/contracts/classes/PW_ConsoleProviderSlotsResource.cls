@@ -193,7 +193,7 @@ global with sharing class PW_ConsoleProviderSlotsResource {
      * period into payouts, checking each person's year-to-date total against the Yearly Stipend
      * Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over.
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 6000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 4 DML, 6000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Prv_Slot_Not_Ready.
      */
     public class BuildPayoutBatchCall implements PW_ContractSupport.Call {

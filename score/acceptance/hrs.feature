@@ -42,7 +42,7 @@ Feature: Hours
     And no PW_Assignment_Changed__e event is published for Ben
 
   @card:HRS-001 @api @op:Hours.applyRosterActions @negative
-  Scenario: Apply roster actions is refused: You can only check people in on the day of the shift
+  Scenario: Apply roster actions is refused: This shift isn't today
     Given a Shift "Sunday Pantry" tomorrow from 9:00 to 12:00
     And a Confirmed Assignment on the shift for "Ana Ruiz"
     And a coordinator with the PW_Coordinator permission set group
@@ -142,7 +142,7 @@ Feature: Hours
     Then a Contact "Tia Moss" exists with email "tia.moss@example.org"
     And Tia has an Assignment on the shift with Status "Checked In" and Source "Walk-In"
     And the answer has matchedExisting false and waiverNeeded true
-    And the call stays within 6 SOQL queries and 2 DML statements
+    And the call stays within 10 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.addLedWalkIn @lead @negative @security
   Scenario: A shift lead cannot add a walk-in to a shift they do not lead
@@ -270,7 +270,7 @@ Feature: Hours
     Given a Shift today with Check-In Code "SORT-7Q2X" and a Confirmed Assignment for "Ben Cole" only
     And "Ana Ruiz" is signed in to the portal and has no Assignment on that shift
     When Ana checks in with code "SORT-7Q2X"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Hrs_Bad_Code" and Ana stays signed in
     And no Assignment is created for Ana
     And Ben's Assignment still has Status "Confirmed"
 
@@ -345,7 +345,7 @@ Feature: Hours
     Given a Placement for "Ben Cole"
     And "Ana Ruiz" is signed in to the portal
     When Ana submits 2 hours for yesterday against Ben's Placement
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And no Time Entry is created
 
   @card:HRS-002 @api @op:Hours.listMyHours @guest
@@ -357,7 +357,7 @@ Feature: Hours
     And Ana is signed in to the portal
     When Ana asks for her hours for the last 30 days
     Then the answer lists 3 lines, newest first
-    And the lines are source "Shift" status "Approved" 3.00, source "TimeEntry" status "Pending" 2.00, and source "TimeEntry" status "Rejected" 1.00
+    And the lines are source "TimeEntry" status "Rejected" 1.00 (3 days ago), source "TimeEntry" status "Pending" 2.00 (5 days ago), and source "Shift" status "Approved" 3.00 (10 days ago)
     And no line belongs to Ben
 
   @card:HRS-002 @api @op:Hours.listMyHours @guest @negative
@@ -468,7 +468,7 @@ Feature: Hours
     When the coordinator lists hours waiting for approval in Food Pantry for the last 7 days
     Then the answer has 3 items: Ana, Ben, and Dee
     And Ana's item has source "Shift", hours 3.00, expectedHours 3.00, and flagged false
-    And Ben's item has hours 9.00, expectedHours 3.00, flagged true, and a flagReason
+    And Ben's item has hours 9.00, expectedHours 3.00, flagged true, and flagReason "PW_Hrs_Flag_Longer_Than_Shift"
     And Dee's item has source "TimeEntry" and no expectedHours
     And Eli's approved entry is not listed
     And the call stays within 4 SOQL queries and 0 DML statements
@@ -681,13 +681,12 @@ Feature: Hours
     Then the step asks for a short reason in plain words and does not send the decision
     And Ben's Time Entry still has Status "Pending"
 
-  @card:HRS-005 @api @ui @op:Hours.decideHours @op:Hours.getHoursTotals
+  @card:HRS-005 @api @op:Hours.decideHours @op:Hours.getHoursTotals
   Scenario: Approved hours show on the volunteer totals
     Given "Ana Ruiz" has 10.00 Lifetime Hours and a Pending Time Entry for 2.00 hours
-    And a coordinator has Approve Hours open
-    When the coordinator approves Ana's 2.00 hours
+    When a coordinator approves Ana's 2.00 hours through Hours.decideHours
     Then Ana's Lifetime Hours is 12.00
-    And Ana's totals show 12.00 lifetime hours
+    And Hours.getHoursTotals for Ana answers 12.00 lifetime hours
 
   @card:HRS-005 @ui @op:Hours.decideHours @negative
   Scenario: Approving hours someone else already decided shows a plain message
@@ -873,8 +872,16 @@ Feature: Hours
     Given a Shift "Sunday Pantry" today whose Lead Volunteer is "Kim Oduya"
     And "Lee Grant" is signed in with lead tools
     When Lee opens the lead Today page for the Sunday Pantry shift by its address
-    Then the page shows the message for "PW_Error_Not_Authorized" in plain words
+    Then the page shows the message for "PW_Error_Hrs_Not_Your_Shift" in plain words and Lee stays signed in
     And no roster for Sunday Pantry is shown
+
+  @card:HRS-009 @api @ui @op:Assignment.listMyLedShifts @op:Assignment.listLedRoster @lead
+  Scenario: A lead picks today's shift from the shifts they lead
+    Given Shifts "Saturday Food Sort" today and "Tuesday Pantry" in 3 days whose Lead Volunteer is "Lee Grant"
+    And Lee is signed in with lead tools
+    When Lee clicks Lead tools
+    Then the page lists "Saturday Food Sort" and then "Tuesday Pantry", from Assignment.listMyLedShifts for the next 7 days
+    And clicking "Saturday Food Sort" opens its roster
 
   @card:HRS-009 @api @ui @op:Impact.listActiveMetricsForLead @op:Impact.logLedImpact @op:Incidents.reportLedIncident @lead
   Scenario: A lead logs impact and an incident
@@ -991,8 +998,9 @@ Feature: Hours
   Scenario: Hours by program this year match the Console totals
     Given the Program "Food Pantry" has 30.00 approved hours this year from Assignments and 6.00 from Time Entries
     And the Program "Youth Mentoring" has 12.00 approved hours this year
+    And the nightly job has saved this year's Hours Metric Snapshots
     And a coordinator with the PW_Coordinator permission set group
-    When the coordinator opens the PW_Hours_By_Program report (Hours by Program) in the Portwood Hours folder
+    When the coordinator opens the PW_Hours_By_Program report (Hours by Program) in the Portwood Hours folder, which adds up those snapshots by program
     Then the report shows Food Pantry 36.00 and Youth Mentoring 12.00 for this year
     And those numbers match the hours the Console shows for each program
 

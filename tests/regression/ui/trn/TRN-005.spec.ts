@@ -65,7 +65,7 @@ test.describe('TRN-005 Take a training course', () => {
     test.fixme('A file that is too big says to pick a smaller one @card:TRN-005', { tag: '@ui' }, async () => {
         // Tags: @card:TRN-005 @api @ui @op:Training.uploadCredential @guest @negative
         // Given Ana is signed in to the portal with the Upload box open
-        // When Ana picks a 3.5 MB file and taps Send
+        // When Ana picks a 2.5 MB file and taps Send
         // Then the step shows the message for "PW_Error_Trn_File_Too_Big"
         // And no Credential is saved
     });

@@ -39,6 +39,9 @@ cards:
       - force-app/core/waitlist/classes/PW_WaitlistCoreService.cls
       - force-app/core/waitlist/classes/PW_WaitlistCoreSelector.cls
       - force-app/core/waitlist/classes/PW_WaitlistCoreSystem.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCorePass.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCoreChecks.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCoreNotices.cls
     test_files:
       - force-app/core/waitlist/classes/PW_WaitlistCoreServiceTest.cls
       - force-app/core/waitlist/classes/PW_WaitlistCoreSelectorTest.cls
@@ -80,13 +83,13 @@ cards:
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
-        - promoteNext with 200 items in one call stays within its budget
+        - promoteNext with 50 shifts (its most, A21) in one call stays within its budget with one
+          Eligibility.checkEligibility call
         - promoteManually with 200 items in one call stays within its budget
         - reorderWaitlist with 200 items in one call stays within its budget
       negative:
         - listWaitlist refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
-        - promoteNext refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
-          again.")
+        - promoteNext refuses more than 50 shifts with PW_Error_Too_Many and changes nothing
         - promoteManually refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
           in red.")
         - promoteManually refuses with PW_Error_Wtl_Not_Waitlisted ("That person is not on the waitlist for
@@ -232,6 +235,7 @@ cards:
       - score/acceptance/wtl.feature
     depends_on:
       - WTL-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/wtl.feature
       scenarios:

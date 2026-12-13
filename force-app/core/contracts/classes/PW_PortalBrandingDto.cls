@@ -14,7 +14,8 @@ public inherited sharing class PW_PortalBrandingDto {
     public String organizationName;
 
     /**
-     * A link to the file in Logo File (PW_Logo_File__c). Optional.
+     * A link a guest can open to the file in Logo File (PW_Logo_File__c); saveOrgProfile shares the
+     * file with the portal site. Optional.
      */
     @AuraEnabled
     public String logoUrl;

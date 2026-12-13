@@ -73,11 +73,103 @@ export interface Template {
     subject: string;
     body: string;
     merge: string[];
+    /** The merge values marked `secret: true`: they go only into the sent email, never into a log. */
+    secret: string[];
+    /** The operations that send it (Service.operation). */
+    sentBy: string[];
     optOut: string;
+    /**
+     * A conversation template (A21): one person writing to another, such as a staff reply. Its logged
+     * Message body is the `message` merge value only, it is never held, and it fails at the daily limit.
+     */
+    conversation: boolean;
 }
 
 export const TEMPLATE_AUDIENCES = ['volunteer', 'guardian', 'staff', 'referee', 'supervisor', 'contact', 'requester'];
-export const TEMPLATE_OPT_OUT = ['transactional', 'reminder', 'news'];
+export const TEMPLATE_OPT_OUT = ['urgent', 'transactional', 'reminder', 'operational', 'news'];
+
+/** Only these services may send an urgent template (no opt-out, no quiet hours): sign-in and email change. */
+export const URGENT_SENDERS = ['PortalIdentity'];
+
+/**
+ * The secret merge names. Messaging keeps the same list until a generated catalog replaces it, so a
+ * template that uses one of these names must mark it secret, and a template may mark only these secret.
+ * Add a name here (and in Messaging) before marking it.
+ */
+export const SECRET_MERGE_NAMES = [
+    'loginLink',
+    'loginDigits',
+    'joinLink',
+    'approveLink',
+    'verifyLink',
+    'myDataLink',
+    'manageLink',
+    'actionKey',
+    'confirmLink',
+    'cancelLink'
+];
+
+/** A merge value named like a key or code is always secret. */
+const KEY_NAME = /(Digits|Key|Token|Code|Secret)$/;
+
+/** A merge value named like a link. */
+const LINK_NAME = /(?:^l|L)ink$/;
+
+/**
+ * The problems with one template's secret merge values (score/templates/README.md): the names in
+ * SECRET_MERGE_NAMES are secret wherever they appear and are the only ones that may be; a value named like
+ * a key or code is secret everywhere; and every link in a template an identity service sends, or in an
+ * urgent one, is secret too, because those links sign a person in or change their email.
+ * @param template the template
+ * @returns one message per problem
+ */
+export function secretProblems(template: Template): string[] {
+    const sentBy = template.sentBy;
+    const problems: string[] = [];
+    const identity = sentBy.some((op) => URGENT_SENDERS.includes(op.split('.')[0] ?? ''));
+    for (const name of template.secret) {
+        if (!SECRET_MERGE_NAMES.includes(name)) {
+            problems.push(
+                `merge ${name} is marked secret but is not in SECRET_MERGE_NAMES; add it there and in Messaging`
+            );
+        }
+    }
+    for (const name of template.merge) {
+        const secret = template.secret.includes(name);
+        if (SECRET_MERGE_NAMES.includes(name) && !secret) {
+            problems.push(`merge ${name} is a secret name; mark it { name: ${name}, secret: true }`);
+        } else if (KEY_NAME.test(name) && !secret) {
+            problems.push(`merge ${name} is a key or code; mark it { name: ${name}, secret: true }`);
+        } else if (LINK_NAME.test(name) && !secret && (identity || template.optOut === 'urgent')) {
+            problems.push(
+                `merge ${name} is a link in identity or urgent mail; mark it { name: ${name}, secret: true }`
+            );
+        }
+    }
+    const others = sentBy.filter((op) => !URGENT_SENDERS.includes(op.split('.')[0] ?? ''));
+    if (template.optOut === 'urgent' && (sentBy.length === 0 || others.length > 0)) {
+        problems.push(`optOut urgent is only for templates that ${URGENT_SENDERS.join(', ')} alone sends`);
+    }
+    return problems;
+}
+
+/**
+ * One merge entry: a plain name, or { name, secret }.
+ * @param item the YAML entry
+ * @returns its name and whether it is secret, or a problem
+ */
+function mergeEntry(item: unknown): { name: string; secret: boolean } | { problem: string } {
+    if (typeof item === 'string') {
+        return { name: item, secret: false };
+    }
+    if (isRecord(item) && typeof item.name === 'string' && typeof item.secret === 'boolean') {
+        const extra = Object.keys(item).filter((key) => key !== 'name' && key !== 'secret');
+        if (extra.length === 0) {
+            return { name: item.name, secret: item.secret };
+        }
+    }
+    return { problem: 'a merge entry is a name or { name: <name>, secret: true }' };
+}
 
 /** Every email template, in file order. */
 export function loadTemplates(root: string): { templates: Template[]; problems: { file: string; message: string }[] } {
@@ -93,6 +185,19 @@ export function loadTemplates(root: string): { templates: Template[]; problems: 
         }
         for (const [key, spec] of Object.entries(doc.templates)) {
             const body = isRecord(spec) ? spec : {};
+            const merge: string[] = [];
+            const secret: string[] = [];
+            for (const item of Array.isArray(body.merge) ? body.merge : []) {
+                const entry = mergeEntry(item);
+                if ('problem' in entry) {
+                    problems.push({ file, message: `templates.${key}.merge: ${entry.problem}` });
+                    continue;
+                }
+                merge.push(entry.name);
+                if (entry.secret) {
+                    secret.push(entry.name);
+                }
+            }
             templates.push({
                 key,
                 file,
@@ -100,8 +205,11 @@ export function loadTemplates(root: string): { templates: Template[]; problems: 
                 when: String(body.when ?? ''),
                 subject: String(body.subject ?? ''),
                 body: String(body.body ?? ''),
-                merge: Array.isArray(body.merge) ? body.merge.map((item: unknown) => String(item)) : [],
-                optOut: String(body.optOut ?? '')
+                merge,
+                secret,
+                sentBy: Array.isArray(body.sentBy) ? body.sentBy.map((item: unknown) => String(item)) : [],
+                optOut: String(body.optOut ?? ''),
+                conversation: body.conversation === true
             });
         }
     }
@@ -315,6 +423,15 @@ export function checkScore(
         if (!TEMPLATE_OPT_OUT.includes(template.optOut)) {
             problems.push({ file: template.file, message: `${where}.optOut: one of ${TEMPLATE_OPT_OUT.join(', ')}` });
         }
+        if (template.conversation && (!template.merge.includes('message') || template.secret.length > 0)) {
+            problems.push({
+                file: template.file,
+                message: `${where}.conversation: a conversation template lists message under merge and has no secret value`
+            });
+        }
+        if (template.conversation && template.optOut !== 'transactional') {
+            problems.push({ file: template.file, message: `${where}.conversation: optOut must be transactional` });
+        }
         if (template.when.trim() === '') {
             problems.push({ file: template.file, message: `${where}.when: say when it is sent` });
         }
@@ -352,6 +469,11 @@ export function checkScore(
         }
     }
     const sentBy = new Map<string, string[]>();
+    for (const template of templates) {
+        for (const message of secretProblems(template)) {
+            problems.push({ file: template.file, message: `templates.${template.key}: ${message}` });
+        }
+    }
     for (const name of yamlFiles(join(root, TEMPLATE_DIR))) {
         const doc = readYaml(join(root, TEMPLATE_DIR, name));
         const map = isRecord(doc) && isRecord(doc.templates) ? doc.templates : {};

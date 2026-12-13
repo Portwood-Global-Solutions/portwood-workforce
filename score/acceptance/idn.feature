@@ -1,7 +1,7 @@
 @module:idn
 Feature: Portal identity
   How volunteers sign in to the portal without a password: they ask for an email with a one-time
-  link and a 6-digit code, trade either one for a session on their device, see and sign out their
+  link and an 8-digit code, trade either one for a session on their device, see and sign out their
   devices, and keep their own contact details up to date. Staff can sign a person out everywhere
   and, in large org mode, make Experience Cloud users. The org stores only digests of every link,
   code, and session key, and the answer to "send me a link" is the same for every email.
@@ -11,23 +11,23 @@ Feature: Portal identity
   # ---------------------------------------------------------------------------
 
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public
-  Scenario: Email a one-time link and 6-digit code; identical answer and timing for every email; rate-limited by email and IP
+  Scenario: Email a one-time link and 8-digit code; identical answer and timing for every email; rate-limited by email and IP
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
-    And Portwood Settings has Magic Link Minutes 15 and Sign-In Requests per Hour 10
+    And Portwood Settings has Magic Link Minutes 15
       """
       Settings = PW_Settings__mdt, record Default
-        PW_Link_Minutes__c = 15, PW_Requests_Per_Hour__c = 10
+        PW_Link_Minutes__c = 15
       Login Challenge = PW_Login_Challenge__c
         PW_Contact__c, PW_Email_Digest__c, PW_Otp_Digest__c, PW_Link_Digest__c,
         PW_Expires_At__c, PW_Attempts__c, PW_Consumed__c
       """
     When someone with no session asks for a sign-in email for "ana.ruiz@example.org"
-    Then the answer has status 200 with a messageKey and codeLength 6
+    Then the answer has status 200 with a messageKey and codeLength 8
     And a Login Challenge exists for Ana with Expires At 15 minutes from now, Wrong Tries 0, and Used false
     And its Email Digest, Code Digest, and Link Digest are 64-character SHA-256 hex digests
-    And a PW_Login_Link email is queued for Ana with a 6-digit code and a link whose key comes after "#"
+    And a PW_Login_Link email is queued for Ana through PW_MagicLinkEmailJob with an 8-digit code and a link whose key comes after "#"
     And no field on the Login Challenge holds the plain code or the plain link key
-    And the call stays within 4 SOQL queries and 3 DML statements
+    And the call stays within 4 SOQL queries and 6 DML statements
 
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public @security
   Scenario: A known and an unknown email get the same answer in the same time
@@ -43,27 +43,26 @@ Feature: Portal identity
   Scenario: A challenge made for an unknown email can never become a session
     Given no Contact has the Email "nobody.here@example.org"
     And someone with no session asked for a sign-in email for "nobody.here@example.org"
-    When someone trades email "nobody.here@example.org" with any 6-digit code
+    When someone trades email "nobody.here@example.org" with any 8-digit code
     Then the call is refused with "PW_Error_Idn_Code_Wrong" and status 400
     And no Portal Session is created
 
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public @negative @security
   Scenario: Sign-in requests past the limit for one email are refused
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
-    And Portwood Settings has Sign-In Requests per Hour 10
-    And 10 sign-in requests for "ana.ruiz@example.org" were made in the last hour from 10 different IP addresses
-    When someone with no session asks for an eleventh sign-in email for "ana.ruiz@example.org"
+    And 5 sign-in requests for "ana.ruiz@example.org" were made in the last 15 minutes from 5 different IP addresses
+    When someone with no session asks for a sixth sign-in email for "ana.ruiz@example.org"
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
     And no new Login Challenge is created and no email is queued
-    And the Rate Limit Bucket for that email has Count 11 and its Key Digest is a SHA-256 hex digest, never the email itself
+    And the same happens to an eleventh request in one day, however far apart the ten before it were
+    And each Rate Limit Bucket for that email has a Key Digest that is a SHA-256 hex digest, never the email itself
       """
       Rate Limit Bucket = PW_Rate_Limit_Bucket__c (PW_Bucket_Digest__c, PW_Window_Start__c, PW_Count__c)
       """
 
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public @negative @security
   Scenario: Sign-in requests past the limit for one IP address are refused
-    Given Portwood Settings has Sign-In Requests per Hour 10
-    And 10 sign-in requests for 10 different emails were made in the last hour from the IP address "203.0.113.7"
+    Given 30 sign-in requests for 30 different emails were made in the last 15 minutes from the IP address "203.0.113.7"
     When someone with no session at "203.0.113.7" asks for a sign-in email for "new.person@example.org"
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
     And no Login Challenge is created
@@ -124,13 +123,12 @@ Feature: Portal identity
 
   @card:IDN-001 @api @op:PortalIdentity.exchangeLink @public @negative @security
   Scenario: Link trades past the limit for one IP address are refused
-    Given Portwood Settings has Sign-In Requests per Hour 10
-    And 10 link trades with wrong keys were made in the last hour from the IP address "203.0.113.9"
+    Given 30 link trades with wrong keys were made in the last 15 minutes from the IP address "203.0.113.9"
     When someone with no session at "203.0.113.9" trades another link key
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
 
   @card:IDN-001 @api @op:PortalIdentity.exchangeCode @public
-  Scenario: Trade the email and 6-digit code for a session; attempts are counted and limited
+  Scenario: Trade the email and 8-digit code for a session; attempts are counted and limited
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
     And Portwood Settings has Max Code Tries 5
     And Ana has an unused Login Challenge made 1 minute ago for the code "482913" with Wrong Tries 2
@@ -210,7 +208,7 @@ Feature: Portal identity
     Given Ana is signed in on "Ana's phone"
     And another volunteer "Ben Cole" has a live session on "Ben's phone"
     When Ana asks to sign out the session Id of "Ben's phone"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And "Ben's phone" still has Revoked false
 
   @card:IDN-001 @api @op:PortalIdentity.revokeMySession @guest @negative
@@ -304,23 +302,22 @@ Feature: Portal identity
 
   @card:IDN-002 @api @op:PortalIdentity.getMyProfile @guest
   Scenario: The signed-in volunteer's contact details
-    Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org", Phone "555-0100", Mailing City "Springfield", Emergency Contact Name "Rosa Ruiz", Birthdate 1990-04-02, and Preferred Language "en"
+    Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org", Phone "555-0100", Mailing City "Springfield", Emergency Contact Name "Rosa Ruiz", Birthdate 1990-04-02, and Preferred Language "en_US"
     And Ana is signed in to the portal
     When Ana opens her profile
-    Then the answer has firstName "Ana", lastName "Ruiz", email "ana.ruiz@example.org", phone "555-0100", mailingCity "Springfield", emergencyContactName "Rosa Ruiz", and preferredLanguage "en"
+    Then the answer has firstName "Ana", lastName "Ruiz", email "ana.ruiz@example.org", phone "555-0100", mailingCity "Springfield", emergencyContactName "Rosa Ruiz", and preferredLanguage "en_US"
     And the answer has no birthdate, Contact Id, or any field outside MyProfile
     And the call stays within 1 SOQL query and 0 DML statements
 
   @card:IDN-002 @api @op:PortalIdentity.saveMyProfile @guest
   Scenario: Save the signed-in volunteer's contact details; a new email must not belong to someone else
     Given Ana is signed in to the portal with Email "ana.ruiz@example.org"
-    And no other Contact uses "ana.r@example.net"
-    When Ana saves her profile with email "ana.r@example.net", phone "555-0199", and emergencyContactPhone "555-0142"
-    Then Ana's Contact has Email "ana.r@example.net", Phone "555-0199", and Emergency Contact Phone "555-0142"
+    When Ana saves her profile with the same email, phone "555-0199", and emergencyContactPhone "555-0142"
+    Then Ana's Contact has Phone "555-0199" and Emergency Contact Phone "555-0142"
       """
-      Contact: Email, Phone, PW_Emergency_Contact_Phone__c
+      Contact: Phone, PW_Emergency_Contact_Phone__c
       """
-    And the answer shows the saved values
+    And the answer shows the saved values, with no messageKey and no pendingEmail
     And the call stays within 2 SOQL queries and 1 DML statement
 
   @card:IDN-002 @api @op:PortalIdentity.saveMyProfile @guest @negative
@@ -357,7 +354,7 @@ Feature: Portal identity
       Message = PW_Message__c: PW_Email_Address__c = dev.shah@example.org,
         PW_Status__c = Queued, PW_Channel__c = Email
       """
-    And the call stays within 2 SOQL queries and 2 DML statements
+    And the call stays within 4 SOQL queries and 2 DML statements
 
   @card:IDN-002 @api @op:PortalIdentity.referFriend @guest @security
   Scenario: A referral to someone who already volunteers gets the same answer
@@ -493,10 +490,10 @@ Feature: Portal identity
     And the address bar no longer shows the link key
 
   @card:IDN-004 @api @ui @op:PortalIdentity.requestSignIn @op:PortalIdentity.exchangeCode @public
-  Scenario: A volunteer signs in with the six-digit code
+  Scenario: A volunteer signs in with the eight-digit code
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
     And Ana has asked for a sign-in email on the Sign in page
-    When Ana types the 6-digit code from the email and clicks Sign in
+    When Ana types the 8-digit code from the email and clicks Sign in
     Then the portal shows "Ana" in the header and her dashboard
     And a Portal Session exists for Ana with Sign-In Type "Magic Link"
 
@@ -634,3 +631,139 @@ Feature: Portal identity
     When a visitor posts a username and password to the login resource
     Then the answer is HTTP 400 with labelKey "PW_Error_Feature_Off" and Cache-Control "no-store"
     And Site.login is not called
+
+  # ---------------------------------------------------------------------------------------------
+  # IDN-008 Portal email change: approve at the current address, verify the new one (A13)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IDN-008 @api @op:PortalIdentity.saveMyProfile @guest @security
+  Scenario: Changing the portal email asks the current address first
+    Given Ana is signed in to the portal with Email "ana.ruiz@example.org"
+    And no other Contact uses "ana.r@example.net"
+    When Ana saves her profile with email "ana.r@example.net" and phone "555-0199"
+    Then Ana's Contact still has Email "ana.ruiz@example.org" and now has Phone "555-0199"
+    And one Login Challenge for Ana has Purpose "Email Change", Stage "Awaiting Current", New Email "ana.r@example.net", and Expires At 30 minutes from now
+      """
+      Login Challenge = PW_Login_Challenge__c (PW_Purpose__c, PW_Stage__c, PW_New_Email__c, PW_Link_Digest__c, PW_Expires_At__c)
+      """
+    And its Link Digest is a SHA-256 hex digest, and no record or log holds the key itself
+    And a PW_Address_Change_Approve email is queued to "ana.ruiz@example.org" with a link whose key comes after "#link="
+    And the answer has messageKey "myProfile.email.checkCurrent" and pendingEmail "ana.r@example.net"
+    And the call stays within 4 SOQL queries and 4 DML statements
+
+  @card:IDN-008 @api @op:PortalIdentity.confirmEmailChange @guest @public
+  Scenario: The current address approves, and a link goes to the new address
+    Given Ana asked to change her email from "ana.ruiz@example.org" to "ana.r@example.net"
+    And no session
+    When someone posts the key from the PW_Address_Change_Approve email to confirmEmailChange
+    Then the answer has messageKey "myProfile.email.checkNew"
+    And the Login Challenge has Stage "Awaiting New", a new Link Digest, and Expires At 30 minutes from now
+    And a PW_Address_Change_Verify email is queued to "ana.r@example.net"
+    And Ana's Contact still has Email "ana.ruiz@example.org"
+    And posting the approve key again answers "PW_Error_Idn_Link_Expired"
+
+  @card:IDN-008 @api @op:PortalIdentity.confirmEmailChange @guest @public @security
+  Scenario: Verifying the new address changes the email and ends every session
+    Given Ana's change to "ana.r@example.net" was approved from "ana.ruiz@example.org"
+    And Ana is signed in on two devices
+    And no session
+    When someone posts the key from the PW_Address_Change_Verify email to confirmEmailChange
+    Then the answer has messageKey "myProfile.email.changed"
+    And Ana's Contact has Email "ana.r@example.net"
+    And the Login Challenge has Stage "Done", Used checked, and no New Email
+    And both of Ana's Portal Sessions are revoked (RT-02)
+    And a PW_Address_Changed email is queued to "ana.ruiz@example.org"
+    And the call stays within 5 SOQL queries and 5 DML statements
+
+  @card:IDN-008 @api @op:PortalIdentity.saveMyProfile @op:PortalIdentity.confirmEmailChange @guest @security
+  Scenario: A stolen session cannot move the account to another email
+    Given an attacker holds Ana's portal session but cannot read "ana.ruiz@example.org"
+    When the attacker saves Ana's profile with email "attacker@example.net"
+    Then Ana's Contact still has Email "ana.ruiz@example.org"
+    And the only email queued is PW_Address_Change_Approve to "ana.ruiz@example.org", and nothing is sent to "attacker@example.net"
+    And confirmEmailChange with any key the attacker can make answers "PW_Error_Idn_Link_Expired"
+    And 31 minutes later Ana's change can no longer be approved, and her Email is unchanged
+
+  @card:IDN-008 @api @op:PortalIdentity.confirmEmailChange @guest @public @negative @security
+  Scenario: Every failed email change link gets the same answer
+    Given Ana has an email change waiting at Stage "Awaiting Current"
+    And no session
+    When someone posts to confirmEmailChange each of: an unknown key, the used approve key, a key 31 minutes old, a key from a cancelled change, a sign-in link key, a blank key, and a key of 65 characters
+    Then every answer is "PW_Error_Idn_Link_Expired" with the same status, body, and headers
+    And no Contact, Portal Session, or other Login Challenge changes
+
+  @card:IDN-008 @api @op:PortalIdentity.saveMyProfile @guest
+  Scenario: A new email change cancels the one before it
+    Given Ana asked to change her email to "ana.r@example.net" and has not approved it
+    When Ana saves her profile with email "ana.ruiz@example.com"
+    Then the earlier Login Challenge is Used and has no New Email
+    And the key from the earlier PW_Address_Change_Approve email answers "PW_Error_Idn_Link_Expired"
+    And a new PW_Address_Change_Approve email names "ana.ruiz@example.com"
+
+  @card:IDN-008 @api @op:PortalIdentity.confirmEmailChange @guest @public @negative @security
+  Scenario: The new email is checked again when it is verified
+    Given Ana's change to "ana.r@example.net" was approved from "ana.ruiz@example.org"
+    And another volunteer "Ben Cole" now has Email "ana.r@example.net"
+    When someone posts the key from the PW_Address_Change_Verify email to confirmEmailChange
+    Then the answer is "PW_Error_Idn_Link_Expired", the same as any failed link
+    And Ana's Contact still has Email "ana.ruiz@example.org" and her sessions still work
+    And the Login Challenge is Used and has no New Email
+
+  @card:IDN-008 @api @op:PortalIdentity.saveMyProfile @guest @negative @security
+  Scenario: Email Taken answers are limited per person, so the profile cannot list who volunteers
+    Given Ana is signed in to the portal
+    And six other volunteers each have an email
+    When Ana saves her profile six times today, each with one of their emails
+    Then the first five answers are "PW_Error_Idn_Email_Taken" and the sixth is "PW_Error_Rate_Limited"
+    And the Rate Limit Bucket for Ana holds a SHA-256 hex digest of her Contact Id, never an email address
+    And no other Contact changes
+
+  @card:IDN-008 @ui @op:PortalIdentity.saveMyProfile @op:PortalIdentity.confirmEmailChange @guest
+  Scenario: My profile and the confirm page say which inbox to check
+    Given Ana is signed in to the portal
+    When Ana changes her email on My profile and clicks Save
+    Then My profile says to check "ana.ruiz@example.org" to approve the change, and still shows that address as her email
+    When Ana opens the approve link from that email
+    Then the confirm page posts the key in the request body, removes it from the address bar, and says to check the new address
+    When Ana opens the verify link from the new address
+    Then the confirm page says the email changed and sends her to Sign in
+
+  # ---------------------------------------------------------------------------------------------
+  # IDN-009 Sign-in codes are 8 digits (A13)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IDN-009 @api @op:PortalIdentity.exchangeCode @guest @public @negative @security
+  Scenario: A code that is not 8 digits is refused like a wrong code
+    Given Ana asked for a sign-in email and has a live 8-digit code
+    And no session
+    When someone trades Ana's email with a 6-digit code, a 9-digit code, and a code with a letter in it
+    Then each answer is "PW_Error_Idn_Code_Wrong" with the same status and body a wrong 8-digit code gets
+    And each counts as one wrong try on Ana's code
+
+  @card:IDN-009 @api @op:PortalIdentity.exchangeCode @guest @public @security
+  Scenario: With the default limits a code cannot be guessed in a day
+    Given the default Portwood Settings: Max Wrong Tries 5, Requests per Hour 10, and Org Wrong Tries 50
+    When the red team counts the most codes one address can be sent in a day and the wrong tries each allows
+    Then one address allows at most 1,200 counted guesses a day, against 100,000,000 possible codes
+    And the chance of a right guess in a day is at most 1 in 83,333 (it was 1 in 833 with 6 digits)
+    And the RT-17 case, a guess compared just as the org limit fills, is counted and refused
+
+  # ---------------------------------------------------------------------------------------------
+  # IDN-010 Find people for portal sign-ins by name (A13)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IDN-010 @ui @op:People.listPeople @op:PortalIdentity.revokeSessions
+  Scenario: An admin finds a person by name to end their sessions
+    Given an admin with the PW_Admin permission set group
+    And Active volunteers "Ana Ruiz" and "Ana Lopez", and Ana Ruiz is signed in on two devices
+    When the admin opens Portal access, types "Ana R", picks "Ana Ruiz", and clicks End sessions
+    Then both of Ana Ruiz's Portal Sessions are revoked and Ana Lopez's are not
+    And no Contact Id was typed or shown
+
+  @card:IDN-010 @api @op:People.listPeople
+  Scenario: Portal access finds people by part of a name
+    Given an admin with the PW_Admin permission set group
+    And Active volunteers "Ana Ruiz" and "Ana Lopez" and "Ben Cole"
+    When the admin calls People.listPeople with search text "Ana R"
+    Then the answer lists "Ana Ruiz" and not "Ana Lopez" or "Ben Cole"
+

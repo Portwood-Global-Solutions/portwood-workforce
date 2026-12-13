@@ -26,10 +26,12 @@ public interface PW_IProviderSlotsChecksService {
     /**
      * Store background check results from a Flow or an adapter, through the invocable action only:
      * status, dates, and the provider's reference. A Needs Review result tells the safety officers
-     * (template PW_Check_Needs_Review).
+     * (template PW_Check_Needs_Review). A result may repeat In Progress (a provider's progress
+     * update): that is allowed and changes only the dates (A21).
      *
      * Callers: system. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Prv_Consent_Missing.
+     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Prv_Consent_Missing,
+     * PW_Error_Not_Authorized, PW_Error_Prv_Bad_Status_Change.
      * @param results Results. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.
