@@ -1,0 +1,82 @@
+<template>
+    <div class="slds-var-p-around_small">
+        <div class="slds-grid slds-grid_align-spread slds-var-m-bottom_small">
+            <h2 class="slds-text-heading_small">{labels.pickShift}</h2>
+            <a lwc:if={consoleUrl} href={consoleUrl} class="slds-text-link">{labels.openInConsole}</a>
+        </div>
+        <lightning-record-picker
+            label={labels.person}
+            object-api-name="Contact"
+            value={contactId}
+            required
+            onchange={handlePerson}
+            class="slds-var-m-bottom_small"
+        ></lightning-record-picker>
+        <div lwc:if={errorMessage} role="alert" class="slds-text-color_error slds-var-m-bottom_small">
+            {errorMessage}
+        </div>
+        <p lwc:if={checking} role="status">{labels.loading}</p>
+        <template lwc:if={hasShifts}>
+            <table class="slds-table slds-table_bordered slds-table_cell-buffer">
+                <caption class="slds-assistive-text">
+                    {labels.title}
+                </caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{labels.columnShift}</th>
+                        <th scope="col">{labels.columnWhen}</th>
+                        <th scope="col">{labels.columnStatus}</th>
+                        <th scope="col">{labels.columnPick}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template for:each={rows} for:item="row">
+                        <tr key={row.key}>
+                            <th scope="row">{row.name}</th>
+                            <td>{row.when}</td>
+                            <td>{row.status}</td>
+                            <td>
+                                <lightning-button
+                                    label={row.pickLabel}
+                                    title={row.pickTitle}
+                                    variant={row.variant}
+                                    aria-pressed={row.pressed}
+                                    icon-name="utility:check"
+                                    data-id={row.key}
+                                    disabled={row.cannotPick}
+                                    onclick={handlePick}
+                                ></lightning-button>
+                            </td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+            <div lwc:if={hasPages} class="slds-grid slds-grid_align-spread slds-var-m-top_small">
+                <lightning-button
+                    icon-name="utility:chevronleft"
+                    label={labels.previous}
+                    disabled={onFirstPage}
+                    onclick={handlePrevious}
+                ></lightning-button>
+                <span role="status">{pageText}</span>
+                <lightning-button
+                    icon-name="utility:chevronright"
+                    icon-position="right"
+                    label={labels.next}
+                    disabled={onLastPage}
+                    onclick={handleNext}
+                ></lightning-button>
+            </div>
+        </template>
+        <p lwc:if={showNone}>{labels.none}</p>
+        <div class="slds-var-m-top_medium">
+            <lightning-button
+                variant="brand"
+                icon-name="utility:check"
+                label={labels.assign}
+                disabled={assignDisabled}
+                onclick={handleAssign}
+            ></lightning-button>
+        </div>
+    </div>
+</template>
