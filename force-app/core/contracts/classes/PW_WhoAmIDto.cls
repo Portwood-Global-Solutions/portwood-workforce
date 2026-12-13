@@ -44,7 +44,7 @@ public inherited sharing class PW_WhoAmIDto {
     public Boolean householdManager;
 
     /**
-     * Preferred language.
+     * Preferred language. One of: en_US, es.
      */
     @AuraEnabled
     public String preferredLanguage;

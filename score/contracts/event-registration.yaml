@@ -96,6 +96,14 @@ types:
       waitlisted: Integer
       checkedIn: Integer
       publicUrl: String?
+      ticketTypes: List<EventTicketTypeView>
+  EventTicketTypeView:
+    description: A ticket type as staff see it, for walk-up registration at the door.
+    fields:
+      ticketTypeId: Id
+      name: String
+      price: Decimal
+      remaining: { type: Integer, optional: true, description: Seats left; blank when the ticket type has no capacity }
   EventQuery:
     description: Which events a list shows.
     fields:
@@ -180,6 +188,7 @@ types:
       ticketCode: String?
       paymentRequired: Boolean
       checkoutRequestId: String?
+      waitlistPosition: { type: Integer, optional: true, description: The place in line when the status is Waitlisted }
   TicketView:
     description: A ticket in My Tickets, with the QR payload.
     fields:
@@ -222,9 +231,9 @@ operations:
       draft: EventDraft
     output: EventView
     errors: [PW_Error_Validation, PW_Error_Shf_Ends_Before_Start]
-    reads: [Event, EventSession, TicketType, Program, Location]
+    reads: [Event, EventSession, TicketType, Program, Location, Registration]
     writes: [Event, EventSession, TicketType]
-    budget: { soql: 5, dml: 3, cpuMs: 1500 }
+    budget: { soql: 6, dml: 3, cpuMs: 1500 }
   publishEvent:
     part: Setup
     summary: >-
@@ -238,12 +247,12 @@ operations:
       eventId: Id
     output: EventView
     errors: [PW_Error_Not_Found, PW_Error_Evt_No_Tickets, PW_Error_Prv_Slot_Not_Ready]
-    reads: [Event, TicketType, ProviderAdapter, CampaignMemberStatus]
+    reads: [Event, TicketType, ProviderAdapter, CampaignMemberStatus, Registration]
     writes: [Event, Campaign, CampaignMemberStatus]
-    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+    budget: { soql: 6, dml: 3, cpuMs: 1000 }
   listEvents:
     part: Setup
-    summary: Events for staff, with registration counts.
+    summary: Events for staff, with registration counts and each ticket type with the seats it has left.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -251,9 +260,9 @@ operations:
       query: EventQuery
     output: List<EventView>
     errors: [PW_Error_Validation]
-    reads: [Event, Registration, Location]
+    reads: [Event, Registration, Location, TicketType]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+    budget: { soql: 4, dml: 0, cpuMs: 1000 }
   scanTicket:
     part: Door
     summary: >-
@@ -316,7 +325,14 @@ operations:
     inputs:
       request: RegistrationRequest
     output: SubmitResult
-    errors: [PW_Error_Rate_Limited, PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Validation]
+    errors:
+      [
+        PW_Error_Rate_Limited,
+        PW_Error_Evt_Registration_Closed,
+        PW_Error_Evt_Too_Young,
+        PW_Error_Evt_Sold_Out,
+        PW_Error_Validation
+      ]
     reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
     writes: [Contact, Registration, Attendee, Message, RateLimitBucket]
     publishes: [ProviderRequest]
@@ -373,16 +389,23 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 500 }
   promoteEventWaitlists:
     part: Online
-    summary: Fill freed spots on events from their waitlists; each person promoted gets PW_Event_Ticket.
+    summary: >-
+      Fill freed spots on events from their waitlists. A free ticket is booked at once and the person gets
+      PW_Event_Ticket. A paid ticket is held instead: the Registration is Registered with Payment Status Pending
+      and Hold Expires set paidHoldHours ahead (setting, default 48), ProviderSlots.requestCheckout sends the
+      checkout request so the payment app sends its pay link, and PW_Event_Seat_Held tells the person the
+      deadline. Each run first releases held seats whose Hold Expires has passed unpaid (Status Cancelled,
+      Payment Status Expired, PW_Event_Hold_Expired) and gives them to the next in line. The hourly
+      PW_EventHoldJob runs it for events with an expired hold.
     callers: [system]
     exposure: [internal]
     inputs:
       eventIds: List<Id>
     output: Integer
     errors: [PW_Error_Too_Many]
-    reads: [Event, TicketType, Registration]
+    reads: [Event, TicketType, Registration, Settings]
     writes: [Registration, Message]
-    budget: { soql: 5, dml: 2, cpuMs: 3000 }
+    budget: { soql: 9, dml: 5, cpuMs: 4000 }
   syncCampaignMembers:
     part: Setup
     summary: >-
@@ -398,3 +421,6 @@ operations:
     reads: [Registration, Event, CampaignMember]
     writes: [CampaignMember]
     budget: { soql: 3, dml: 2, cpuMs: 1500 }
+
+jobs:
+  PW_EventHoldJob: { schedule: 'hourly', calls: promoteEventWaitlists, batchSize: 200 }

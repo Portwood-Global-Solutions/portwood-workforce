@@ -16,8 +16,17 @@ cards:
       PW_EligibilityChecksSelector with bind variables and WITH USER_MODE. Portal and public operations read
       and write through PW_EligibilityChecksSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestEligibilityResource already
-      resolves the session. Also build the Flow action PW_CheckEligibilityAction."
+      resolves the session. Also build the Flow action PW_CheckEligibilityAction. The seven checks named in
+      PW_Eligibility_Check__mdt (score/model/settings.yaml: PW_AgeEligibilityCheck, PW_WaiverEligibilityCheck,
+      PW_QualificationEligibilityCheck, PW_BackgroundEligibilityCheck, PW_SkillEligibilityCheck,
+      PW_OverlapEligibilityCheck, PW_StatusEligibilityCheck) each implement PW_IEligibilityCheck and read
+      one PW_EligibilityFacts, loaded once for all people and shifts in the call. The reasons and next steps
+      they give are elg.* keys of score/labels/errors-eligibility.yaml; this card owns that file for its elg.*
+      keys. Staff see a background check's status only, never its details: PW_BackgroundEligibilityCheck reads
+      the status through PW_EligibilityChecksSystem and its reason names only the status. Test records come
+      from PW_EligibilityTestData, on top of PW_TestDataFactory."
     score_slices:
+      - score/model/settings.yaml#PW_Eligibility_Check__mdt
       - score/contracts/eligibility.yaml#Checks
       - score/model/people.yaml#Contact
       - score/model/scheduling.yaml#PW_Assignment__c
@@ -41,11 +50,31 @@ cards:
       - force-app/core/eligibility/classes/PW_EligibilityChecksSelector.cls
       - force-app/core/eligibility/classes/PW_EligibilityChecksSystem.cls
       - force-app/core/eligibility/classes/PW_CheckEligibilityAction.cls
+      - force-app/core/eligibility/classes/PW_IEligibilityCheck.cls
+      - force-app/core/eligibility/classes/PW_EligibilityFacts.cls
+      - force-app/core/eligibility/classes/PW_AgeEligibilityCheck.cls
+      - force-app/core/eligibility/classes/PW_WaiverEligibilityCheck.cls
+      - force-app/core/eligibility/classes/PW_QualificationEligibilityCheck.cls
+      - force-app/core/eligibility/classes/PW_BackgroundEligibilityCheck.cls
+      - force-app/core/eligibility/classes/PW_SkillEligibilityCheck.cls
+      - force-app/core/eligibility/classes/PW_OverlapEligibilityCheck.cls
+      - force-app/core/eligibility/classes/PW_StatusEligibilityCheck.cls
+      - score/labels/errors-eligibility.yaml
     test_files:
       - force-app/core/eligibility/classes/PW_EligibilityChecksServiceTest.cls
       - force-app/core/eligibility/classes/PW_EligibilityChecksSelectorTest.cls
       - force-app/core/eligibility/classes/PW_EligibilityChecksSystemTest.cls
       - force-app/core/eligibility/classes/PW_CheckEligibilityActionTest.cls
+      - force-app/core/eligibility/classes/PW_EligibilityFactsTest.cls
+      - force-app/core/eligibility/classes/PW_AgeEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_WaiverEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_QualificationEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_BackgroundEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_SkillEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_OverlapEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_StatusEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_EligibilityTestData.cls
+      - force-app/core/eligibility/classes/PW_EligibilityChecksBulkTest.cls
       - tests/regression/api/elg/ELG-001.spec.ts
     read_only:
       - score/contracts/eligibility.yaml
@@ -212,6 +241,7 @@ cards:
     depends_on:
       - ELG-001
       - ELG-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/elg.feature
       scenarios:
@@ -280,7 +310,7 @@ cards:
       scenarios: []
     test_plan:
       unit:
-        - 'ELG-001: tests written apart from the code (PW_EligibilityChecksServiceTest.cls, PW_EligibilityChecksSelectorTest.cls, PW_EligibilityChecksSystemTest.cls, PW_CheckEligibilityActionTest.cls); regression scripts tests/regression/api/elg/ELG-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'ELG-001: tests written apart from the code (PW_EligibilityChecksServiceTest.cls, PW_EligibilityChecksSelectorTest.cls, PW_EligibilityChecksSystemTest.cls, PW_CheckEligibilityActionTest.cls, PW_EligibilityFactsTest.cls, and a test for each of the seven checks); regression scripts tests/regression/api/elg/ELG-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'ELG-002: tests written apart from the code (PW_EligibilityComplianceServiceTest.cls, PW_EligibilityComplianceSelectorTest.cls, PW_EligibilityComplianceSystemTest.cls); regression scripts tests/regression/api/elg/ELG-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'ELG-003: tests written apart from the code (pwCompliance.test.js); regression scripts tests/regression/ui/elg/ELG-003.spec.ts and tests/regression/api/elg/ELG-003.spec.ts pass every scenario, with no fixme; the article check-if-someone-is-cleared-to-serve with a screenshot of every step'
       bulk: []

@@ -140,6 +140,8 @@ types:
       contactId: Id
       contactName: String
       shiftName: String?
+      programId: { type: Id, optional: true, description: The program of the shift, or of the logged hours }
+      programName: String?
       workDate: Date
       hours: Decimal
       expectedHours: Decimal?

@@ -75,6 +75,12 @@ public inherited sharing class PW_ShiftViewDto {
     public String visibility;
 
     /**
+     * Location id. Optional.
+     */
+    @AuraEnabled
+    public Id locationId;
+
+    /**
      * Location name. Optional.
      */
     @AuraEnabled

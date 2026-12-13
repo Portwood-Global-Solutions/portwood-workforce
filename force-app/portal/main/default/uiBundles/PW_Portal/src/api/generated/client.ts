@@ -36,7 +36,7 @@ export class AssignmentClient {
   }
 }
 
-/** Chapters: Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their program. Chapter coordinators see their own chapter through Apex-managed sharing (reason PW_Chapter_Member__c, and Manual ContactShares for volunteers) to the chapter's public group, while national staff see all Portwood records through View All and volunteers through the org's own Contact sharing (Portwood never grants View All on Contact); volunteers can follow several chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off. */
+/** Chapters: Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their program. Chapter coordinators see their own chapter through Apex-managed sharing (reason PW_Chapter_Member__c, and Manual ContactShares for volunteers) to the chapter's public group, while national staff see all Portwood records through View All and volunteers through the org's own Contact sharing (Portwood never grants View All on Contact); volunteers can follow several chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off, except the Sharing part's all-staff work. Staff edit by chapter (sharing decision, option A): each chapter's group holds its Chapter Coordinator and the users on its Chapter Staff list, so they can change the chapter's programs and everything under them. Records with no chapter, and every record while the chapters feature is off, are shared with the packaged all-staff group PW_All_Staff (reason PW_All_Staff__c), whose members are the users with an org-wide staff group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Safety_Officer), never a Chapter Coordinator alone. */
 export class ChaptersClient {
   private readonly transport: PwTransport;
 
@@ -457,7 +457,7 @@ export class PlacementsClient {
   }
 }
 
-/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
+/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, an email change approved from the current address and verified at the new one, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
 export class PortalIdentityClient {
   private readonly transport: PwTransport;
 
@@ -465,7 +465,7 @@ export class PortalIdentityClient {
     this.transport = transport;
   }
 
-  /** Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
   requestSignIn(input: InputOf<'PortalIdentity.requestSignIn'>): Promise<OutputOf<'PortalIdentity.requestSignIn'>> {
     return this.transport.invoke('PortalIdentity.requestSignIn', input);
   }
@@ -475,7 +475,7 @@ export class PortalIdentityClient {
     return this.transport.invoke('PortalIdentity.exchangeLink', input);
   }
 
-  /** Trade the email and 6-digit code for a session; attempts are counted and limited. */
+  /** Trade the email and 8-digit code for a session; attempts are counted and limited. */
   exchangeCode(input: InputOf<'PortalIdentity.exchangeCode'>): Promise<OutputOf<'PortalIdentity.exchangeCode'>> {
     return this.transport.invoke('PortalIdentity.exchangeCode', input);
   }
@@ -505,9 +505,14 @@ export class PortalIdentityClient {
     return this.transport.invoke('PortalIdentity.getMyProfile', {});
   }
 
-  /** Save the signed-in volunteer's contact details; a new email must not belong to someone else. */
+  /** Save the signed-in volunteer's contact details. A changed email is never written here: the save starts a pending change (a Login Challenge with Purpose Email Change and Stage Awaiting Current, which cancels any earlier one) and emails PW_Address_Change_Approve to the current address, and the answer carries messageKey myProfile.email.checkCurrent and pendingEmail. A new email that belongs to another Contact answers PW_Error_Idn_Email_Taken; those answers count through PW_RateLimiter per Contact, 5 a day, and past that the answer is PW_Error_Rate_Limited. */
   saveMyProfile(input: InputOf<'PortalIdentity.saveMyProfile'>): Promise<OutputOf<'PortalIdentity.saveMyProfile'>> {
     return this.transport.invoke('PortalIdentity.saveMyProfile', input);
+  }
+
+  /** Use a link from an email change, with the key from the link's #link= part in the POST body. A key at Stage Awaiting Current (sent to the current address) approves: the stage moves to Awaiting New, a new key goes to the new address in PW_Address_Change_Verify, and the first key stops working. A key at Stage Awaiting New verifies: the new email is checked again, the Contact's Email changes, the stage is Done, the pending email is cleared, every portal session of the Contact ends (RT-02, through the Contact trigger), and PW_Address_Changed goes to the old address. Keys are SHA-256 digests, single use, compared in constant time, and expire after 30 minutes. Every failure (unknown, used, expired, or cancelled key, a sign-in key, an email taken meanwhile, a malformed key) gets the same answer. Attempts count through PW_RateLimiter per network, as exchangeLink does. */
+  confirmEmailChange(input: InputOf<'PortalIdentity.confirmEmailChange'>): Promise<OutputOf<'PortalIdentity.confirmEmailChange'>> {
+    return this.transport.invoke('PortalIdentity.confirmEmailChange', input);
   }
 
   /** Send a friend an invitation to volunteer (PW_Friend_Invite, to the friend's email address); the same answer whether or not the friend already volunteers. Limited to referralsPerDay per person (default 10). */
@@ -516,7 +521,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. Requests are published from each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
@@ -529,7 +534,7 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.getGiveLink', {});
   }
 
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. */
   submitMyExpenseClaim(input: InputOf<'ProviderSlots.submitMyExpenseClaim'>): Promise<OutputOf<'ProviderSlots.submitMyExpenseClaim'>> {
     return this.transport.invoke('ProviderSlots.submitMyExpenseClaim', input);
   }
