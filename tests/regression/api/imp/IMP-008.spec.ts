@@ -11,7 +11,7 @@ test.describe('IMP-008 Impact service: report hours through the hours service', 
         'The impact report counts shift hours and logged hours the same way as the hours screens @card:IMP-008',
         { tag: '@api' },
         async () => {
-            // Tags: @card:IMP-008 @api @op:Impact.getImpactReport
+            // Tags: @card:IMP-008 @api @op:Impact.getImpactReport @op:Hours.sumHours
             // Given Portwood Settings has Value of an Hour 34.79
             // And a Program "Food Pantry" where "Ana Ruiz" has a Completed Assignment with 3.00 Approved hours and an Approved Time Entry of 2.00 hours, both dated last month
             // And a coordinator

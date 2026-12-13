@@ -145,7 +145,7 @@ cards:
         - Print the impact report through the document provider (PDF natively, branded with DocGen)
     test_plan:
       unit:
-        - 'getImpactReport: The funder impact report for a period, programs, or a grant; budget 10 SOQL, 0 DML,
+        - 'getImpactReport: The funder impact report for a period, programs, or a grant; budget 7 SOQL, 0 DML,
           6000 ms CPU'
         - 'exportHoursCsv: The grant hours export - volunteer, date, program, hours, value - as CSV; budget 4
           SOQL, 1 DML, 8000 ms CPU'
@@ -467,20 +467,19 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A26: IMP-002 summed Time Entries itself because Hours.getHoursTotals had no date range, so the
-      report could disagree with the rest of Portwood (it left out hours recorded on Assignments at
-      check-out, D4). Take the report's hours and valueOfTime from Hours.getHoursTotals with the report's range
-      (HRS-014), through the generated PW_HoursServices accessor, for the report's volunteers, 200 per call:
-      the sum of rangeHours and of rangeValueOfTime. Keep the report's own reads for the rows by program and
-      for unduplicatedVolunteers. The budget is for a report of up to 200 volunteers; each further 200 adds 4
-      SOQL. If a real report would pass 100 SOQL, tell the conductor. A follow-up of IMP-002, in its report
-      service and selector."
+    goal: "A26, A27: IMP-002 summed Time Entries itself because Hours.getHoursTotals had no date range, so the
+      report could disagree with the rest of Portwood (it left out hours recorded on Assignments at check-out,
+      D4). Take the report's hours, valueOfTime, unduplicatedVolunteers, and each row's hours from
+      Hours.sumHours (HRS-014), through the generated PW_HoursServices accessor, with the report's range,
+      programs, and chapter. sumHours adds up with aggregate GROUP BY queries, so the report costs the same
+      SOQL whatever the number of people. Keep the report's own reads for impact entries and metrics. A
+      follow-up of IMP-002, in its report service and selector."
     score_slices:
       - score/contracts/impact.yaml#getImpactReport
-      - score/contracts/hours.yaml#getHoursTotals
+      - score/contracts/hours.yaml#sumHours
     implements: []
     consumes:
-      - Hours.getHoursTotals
+      - Hours.sumHours
     follows:
       - IMP-002
     files:
@@ -506,12 +505,13 @@ cards:
         - The impact report counts shift hours and logged hours the same way as the hours screens
     test_plan:
       unit:
-        - "getImpactReport: hours and valueOfTime equal the sum of getHoursTotals' rangeHours and
-          rangeValueOfTime for the report's volunteers; budget 10 SOQL, 0 DML, 6000 ms CPU"
+        - "getImpactReport: hours, valueOfTime, unduplicatedVolunteers, and each row's hours equal what
+          Hours.sumHours answers for the report's range and programs; budget 7 SOQL, 0 DML, 6000 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
-        - an impact report over 200 volunteers with hours in the range stays within its budget
+        - an impact report over 200 volunteers with hours in the range stays within its budget, and one over
+          2,000 volunteers takes the same number of SOQL queries
       negative:
         - hours dated outside the report's range, and Pending hours, are not counted
       guest: []

@@ -364,7 +364,7 @@ cards:
       PW_ChapterSharingJob. Writes shares and groups through PW_ChaptersSharingSystem (without sharing, with a
       header comment: a coordinator who moves a record cannot share it with another chapter's group in user
       mode). Queries go in PW_ChaptersSharingSelector with bind variables. Setup objects (Group,
-      GroupMember) are written in a separate transaction from the shares (mixed DML). A26: also implement queueSharing with the Queueable PW_ChapterSharingQueue, as built: one run per call while a Queueable is left (A25), so services can share new and moved records at once; SHF-012 is the first caller."
+      GroupMember) are written in a separate transaction from the shares (mixed DML). A26: also implement queueSharing with the Queueable PW_ChapterSharingQueue, as built: one run per call while a Queueable is left (A25), so services can share new and moved records at once; SHF-012 is the first caller. A27: the builder split the work for Code Analyzer's complexity limit (17:55) into PW_ChapterMembersJob, which writes group members in a transaction of its own, and PW_ChaptersSharingPlan; both are this card's files."
     score_slices:
       - score/contracts/chapters.yaml#Sharing
       - score/model/programs.yaml#PW_Chapter__c
@@ -386,12 +386,15 @@ cards:
       - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
       - force-app/core/chapters/classes/PW_ChapterSharingJob.cls
       - force-app/core/chapters/classes/PW_ChapterSharingQueue.cls
+      - force-app/core/chapters/classes/PW_ChapterMembersJob.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingPlan.cls
     test_files:
       - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelectorTest.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSystemTest.cls
       - force-app/core/chapters/classes/PW_ChapterSharingJobTest.cls
       - force-app/core/chapters/classes/PW_ChapterSharingQueueTest.cls
+      - force-app/core/chapters/classes/PW_ChapterMembersJobTest.cls
       - tests/regression/api/chp/CHP-005.spec.ts
     read_only:
       - score/contracts/chapters.yaml

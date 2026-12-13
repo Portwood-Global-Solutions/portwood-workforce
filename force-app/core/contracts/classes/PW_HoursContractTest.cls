@@ -185,6 +185,19 @@ private class PW_HoursContractTest {
     }
 
     @IsTest
+    static void sumHoursReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_HoursServices.entry().sumHours(null);
+                Assert.fail('sumHours should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Hours.sumHours', PW_ContractSupport.lastNotImplemented, 'The Entry part should answer sumHours');
+            }
+        }
+    }
+
+    @IsTest
     static void listHoursForApprovalReachesItsPart() {
         useStub();
         System.runAs(runner()) {

@@ -184,6 +184,26 @@ types:
         }
       rangeShifts:
         { type: Integer, optional: true, description: Completed shifts dated in the asked range; blank with no range }
+  HoursSumQuery:
+    description: What sumHours adds up (A27).
+    fields:
+      range: DateRange
+      programIds: { type: List<Id>, description: Only these programs; empty means every program }
+      chapterId: Id?
+  ProgramHours:
+    description: One program's hours in a HoursSum.
+    fields:
+      programId: Id
+      hours: Decimal
+      valueOfTime: Decimal
+      volunteers: Integer
+  HoursSum:
+    description: Hours added up by the one hours rule, PW_HoursTotalsAggregate (A27).
+    fields:
+      hours: Decimal
+      valueOfTime: Decimal
+      volunteers: { type: Integer, description: People with any counted hours, each counted once }
+      byProgram: List<ProgramHours>
 
 errors:
   PW_Error_Hrs_Not_Checked_In: Check this person in before you check them out.
@@ -368,7 +388,8 @@ operations:
       Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it
       also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed
       Assignments and Approved Time Entries dated in the range, start and end included (two aggregate
-      queries); without one those fields are blank and the rest is unchanged. Impact reports use it (IMP-008).
+      queries); without one those fields are blank and the rest is unchanged. A27: the range totals come from
+      PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses.
     callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
@@ -380,6 +401,24 @@ operations:
     reads: [Contact, Settings, Assignment, TimeEntry]
     writes: []
     budget: { soql: 4, dml: 0, cpuMs: 500 }
+  sumHours:
+    part: Entry
+    summary: >-
+      The hours rule in one place (A27): Approved hours on Completed Assignments plus Approved Time Entries
+      dated in the range, start and end included, optionally only for some programs or one chapter, added up
+      by PW_HoursTotalsAggregate with aggregate GROUP BY queries (by Program and Contact), so it costs the same
+      2 SOQL whatever the number of people. Answers the hours, their value at the Value of an Hour setting,
+      the unduplicated volunteers, and the same per program. getHoursTotals uses the same helper for its range
+      totals; the impact report calls this through PW_HoursServices.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      query: HoursSumQuery
+    output: HoursSum
+    errors: [PW_Error_Validation]
+    reads: [Assignment, TimeEntry, Program, Settings]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 3000, rows: 40000 }
   listHoursForApproval:
     part: Approval
     summary: Hours waiting for staff approval, with lines that look wrong flagged.

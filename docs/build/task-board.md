@@ -393,7 +393,7 @@
 | REC-002 | Recognition service: views | service | 1 | - |
 | REC-003 | Thank volunteers with badges and milestones | screen | 2 | CON-001 |
 | REC-004 | See your badges and milestones | portal | 3 | POR-001 |
-| REC-005 | Catch up the REC cards: tests, articles, regression scripts, red team | catchup | 4 | REC-001, REC-002, REC-003, REC-004 |
+| REC-005 | Catch up the REC cards: tests, articles, regression scripts, red team | catchup | 4 | REC-001, PLT-009, REC-002, REC-003, REC-004 |
 
 ### RET
 

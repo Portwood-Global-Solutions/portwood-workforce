@@ -169,7 +169,7 @@ export type OperationMap = {
     input: { request: T.LogHoursRequest; };
     output: T.TimeEntryView[];
   };
-  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. Impact reports use it (IMP-008). */
+  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses. */
   'Hours.getHoursTotals': {
     input: { contactIds: T.RecordId[]; range?: T.DateRange | null; };
     output: T.HoursTotals[];
@@ -199,7 +199,7 @@ export type OperationMap = {
     input: { entries: T.ImpactEntryInput[]; };
     output: T.RecordResult[];
   };
-  /** The funder impact report for a period, programs, or a grant. A26: hours and valueOfTime come from Hours.getHoursTotals with the report's range, 200 of the report's volunteers per call, so the report counts hours the way the rest of Portwood does; budget for a report of up to 200 volunteers. */
+  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. */
   'Impact.getImpactReport': {
     input: { query: T.ImpactReportQuery; };
     output: T.ImpactReport;

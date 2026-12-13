@@ -26,4 +26,26 @@ test.describe('HRS-014 Hours service: totals for a date range', () => {
         // Then the answer has 200 entries, each with rangeHours
         // And the call stays within 4 SOQL queries, 0 DML statements, and 500 ms of CPU
     });
+
+    test.fixme("Add up a range's hours by program @card:HRS-014", { tag: '@api' }, async () => {
+        // Tags: @card:HRS-014 @api @op:Hours.sumHours @system
+        // Given Portwood Settings has Value of an Hour 34.79
+        // And a Program "Food Pantry" where "Ana Ruiz" has a Completed Assignment with 3.00 Approved hours and an Approved Time Entry of 2.00 hours, both dated last month
+        // And a Program "Tutoring" where "Ana Ruiz" and "Ben Cole" each have an Approved Time Entry of 4.00 hours dated last month
+        // When the system calls Hours.sumHours for last month and both programs
+        // Then the answer has hours 13.00, valueOfTime 452.27, and volunteers 2
+        // And its byProgram lines are "Food Pantry" 5.00 hours with 1 volunteer and "Tutoring" 8.00 hours with 2 volunteers
+    });
+
+    test.fixme(
+        'Adding up hours costs the same queries for 5,000 people as for 5 @card:HRS-014',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:HRS-014 @api @op:Hours.sumHours @system @bulk
+            // Given a Program "Food Pantry" where 5,000 volunteers have 40,000 Approved hours rows dated last month, made by the factory
+            // When the system calls Hours.sumHours for last month and "Food Pantry"
+            // Then the answer has volunteers 5000
+            // And the call stays within 2 SOQL queries, 0 DML statements, and 3000 ms of CPU
+        }
+    );
 });

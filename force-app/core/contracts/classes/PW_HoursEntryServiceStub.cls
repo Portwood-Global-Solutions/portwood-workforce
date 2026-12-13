@@ -53,13 +53,29 @@ public inherited sharing class PW_HoursEntryServiceStub implements PW_IHoursEntr
      * the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the
      * person's Approved hours on Completed Assignments and Approved Time Entries dated in the
      * range, start and end included (two aggregate queries); without one those fields are blank and
-     * the rest is unchanged. Impact reports use it (IMP-008).
+     * the rest is unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place
+     * the hours rule lives, which sumHours also uses.
      * @param contactIds Contact ids. At most 200 items.
      * @param range Range. Optional.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) {
         throw PW_ContractSupport.notImplemented('Hours.getHoursTotals');
+    }
+
+    /**
+     * Not built yet: the hours rule in one place (A27): Approved hours on Completed Assignments
+     * plus Approved Time Entries dated in the range, start and end included, optionally only for
+     * some programs or one chapter, added up by PW_HoursTotalsAggregate with aggregate GROUP BY
+     * queries (by Program and Contact), so it costs the same 2 SOQL whatever the number of people.
+     * Answers the hours, their value at the Value of an Hour setting, the unduplicated volunteers,
+     * and the same per program. getHoursTotals uses the same helper for its range totals; the
+     * impact report calls this through PW_HoursServices.
+     * @param query Query.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public PW_HoursSumDto sumHours(PW_HoursSumQueryDto query) {
+        throw PW_ContractSupport.notImplemented('Hours.sumHours');
     }
 
     /**

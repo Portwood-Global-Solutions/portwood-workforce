@@ -118,7 +118,8 @@ global with sharing class PW_ConsoleHoursResource {
      * summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and
      * rangeShifts from the person's Approved hours on Completed Assignments and Approved Time
      * Entries dated in the range, start and end included (two aggregate queries); without one those
-     * fields are blank and the rest is unchanged. Impact reports use it (IMP-008).
+     * fields are blank and the rest is unchanged. A27: the range totals come from
+     * PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses.
      *
      * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
      */

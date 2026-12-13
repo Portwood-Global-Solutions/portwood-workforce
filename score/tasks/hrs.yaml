@@ -1188,27 +1188,33 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'A26: Hours.getHoursTotals had no date range, so IMP-002 summed Time Entries itself. Add the optional
-      range (DateRange): with it, each HoursTotals also answers rangeHours (Approved hours on Completed
-      Assignments and Approved Time Entries dated in the range, start and end included), rangeValueOfTime
-      (rangeHours times the Value of an Hour setting), and rangeShifts (Completed Assignments in the range),
-      from two aggregate queries grouped by Contact, with bind variables and WITH USER_MODE. Without a range
-      those fields are blank and nothing else changes, so the Volunteer 360 header and getMyHoursTotals keep
-      working. A follow-up of HRS-002, in its entry service and selector.'
+    goal: 'A26, A27: Hours.getHoursTotals had no date range, so IMP-002 summed Time Entries itself and could
+      count hours differently. Put the hours rule in one shared helper, PW_HoursTotalsAggregate (inherited
+      sharing; every query WITH USER_MODE and bind variables): Approved hours on Completed Assignments plus
+      Approved Time Entries dated in a range, start and end included, read with two aggregate GROUP BY queries
+      (by Program and Contact), so the SOQL count stays 2 whatever the number of people, and valued at the
+      Value of an Hour setting. Build Hours.sumHours on it (the hours, their value, the unduplicated
+      volunteers, and the same per program, for the impact report), and give getHoursTotals the optional
+      range: with it, each HoursTotals also answers rangeHours, rangeValueOfTime, and rangeShifts from the same
+      helper; without one those fields are blank and nothing else changes, so the Volunteer 360 header and
+      getMyHoursTotals keep working. A follow-up of HRS-002, in its entry service and selector.'
     score_slices:
       - score/contracts/hours.yaml#getHoursTotals
+      - score/contracts/hours.yaml#sumHours
       - score/model/scheduling.yaml#PW_Assignment__c
       - score/model/scheduling.yaml#PW_Time_Entry__c
       - score/model/settings.yaml#PW_Settings__mdt
-    implements: []
+    implements:
+      - Hours.sumHours
     consumes: []
     follows:
       - HRS-002
     files:
       - force-app/core/hours/classes/PW_HoursEntryService.cls
       - force-app/core/hours/classes/PW_HoursEntrySelector.cls
+      - force-app/core/hours/classes/PW_HoursTotalsAggregate.cls
     test_files:
-      - force-app/core/hours/classes/PW_HoursRangeTotalsTest.cls
+      - force-app/core/hours/classes/PW_HoursTotalsAggregateTest.cls
       - tests/regression/api/hrs/HRS-014.spec.ts
     read_only:
       - score/contracts/hours.yaml
@@ -1224,15 +1230,21 @@ cards:
       scenarios:
         - Totals for a date range count only the hours dated in it
         - Totals for 200 people over a date range in one call
+        - Add up a range's hours by program
+        - Adding up hours costs the same queries for 5,000 people as for 5
     test_plan:
       unit:
         - 'getHoursTotals with a range: rangeHours, rangeValueOfTime, and rangeShifts count only Approved hours
           dated in the range, start and end included; budget 4 SOQL, 0 DML, 500 ms CPU'
         - without a range the three fields are blank and the other totals are unchanged
+        - 'sumHours: the hours, value, unduplicated volunteers, and per-program lines for a range, programs,
+          and chapter; budget 2 SOQL, 0 DML, 3000 ms CPU'
+        - getHoursTotals' range totals and sumHours give the same hours for the same person and range
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
         - getHoursTotals for 200 people over a range stays within its budget
+        - sumHours over 5,000 volunteers and 40,000 hours rows still takes 2 SOQL
       negative:
         - Pending and Rejected hours, and hours dated a day outside the range, are not counted
         - a range whose end is before its start is refused with PW_Error_Validation
@@ -1303,7 +1315,7 @@ cards:
         - 'HRS-010: tests written apart from the code (LeadApprovalsScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-010.spec.ts and tests/regression/api/hrs/HRS-010.spec.ts pass every scenario, with no fixme; the article approve-hours-and-find-cover-as-a-shift-lead with a screenshot of every step; a red team pass over its guest and public paths'
         - 'HRS-011: tests written apart from the code (pwVolunteerSummary.test.js); regression scripts tests/regression/ui/hrs/HRS-011.spec.ts and tests/regression/api/hrs/HRS-011.spec.ts pass every scenario, with no fixme; the article see-a-volunteer-at-a-glance with a screenshot of every step'
         - 'HRS-012: tests written apart from the code; regression scripts tests/regression/ui/hrs/HRS-012.spec.ts and tests/regression/api/hrs/HRS-012.spec.ts pass every scenario, with no fixme; the article report-on-volunteer-hours with a screenshot of every step'
-        - 'HRS-014: tests written apart from the code (PW_HoursRangeTotalsTest.cls); regression scripts tests/regression/api/hrs/HRS-014.spec.ts pass every scenario, with no fixme'
+        - 'HRS-014: tests written apart from the code (PW_HoursTotalsAggregateTest.cls); regression scripts tests/regression/api/hrs/HRS-014.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

@@ -320,6 +320,15 @@ private class PW_ConsoleHoursResourceTest {
         }
 
         /**
+         * Records Hours.sumHours and answers with a sample.
+         * @param query Query.
+         * @return hours added up by the one hours rule, PW_HoursTotalsAggregate (A27).
+         */
+        public PW_HoursSumDto sumHours(PW_HoursSumQueryDto query) {
+            return (PW_HoursSumDto) RECORDER.answer('sumHours', new List<Object>{ query }, new PW_HoursSumDto());
+        }
+
+        /**
          * Records Hours.recalculateTotals and answers with a sample.
          * @param contactIds Contact ids. At most 200 items.
          * @return the integer result

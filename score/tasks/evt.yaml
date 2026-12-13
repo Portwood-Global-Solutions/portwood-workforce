@@ -164,7 +164,7 @@ cards:
       ProviderSlots.requestCheckout, Messaging.sendTemplated through the generated PW_*Services accessors.
       Emails use the keys in score/templates/event-registration.yaml. registerMe honors joinWaitlist and is
       limited by the setting registrationsPerHour; registerPublic by formsPerHour, both through
-      PW_RateLimiter."
+      PW_RateLimiter. A27: the builder split the service for Code Analyzer's complexity limit (17:55) into PW_EventRegistrationOnlineBooking, Demand, Inputs, Limits, Notices, and Rules, with the shared test setup in PW_EventOnlineTestKit; all are this card's files."
     score_slices:
       - score/contracts/event-registration.yaml#Online
       - score/model/people.yaml#Contact
@@ -193,10 +193,17 @@ cards:
       - force-app/core/events/classes/PW_EventRegistrationOnlineService.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSelector.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSystem.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineBooking.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineDemand.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineInputs.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineLimits.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineNotices.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineRules.cls
     test_files:
       - force-app/core/events/classes/PW_EventRegistrationOnlineServiceTest.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSelectorTest.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSystemTest.cls
+      - force-app/core/events/classes/PW_EventOnlineTestKit.cls
       - tests/regression/api/evt/EVT-003.spec.ts
     read_only:
       - score/contracts/event-registration.yaml

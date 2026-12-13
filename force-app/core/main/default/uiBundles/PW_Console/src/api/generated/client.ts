@@ -224,7 +224,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.logHours', input);
   }
 
-  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. Impact reports use it (IMP-008). */
+  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses. */
   getHoursTotals(input: InputOf<'Hours.getHoursTotals'>): Promise<OutputOf<'Hours.getHoursTotals'>> {
     return this.transport.invoke('Hours.getHoursTotals', input);
   }
@@ -263,7 +263,7 @@ export class ImpactClient {
     return this.transport.invoke('Impact.logImpact', input);
   }
 
-  /** The funder impact report for a period, programs, or a grant. A26: hours and valueOfTime come from Hours.getHoursTotals with the report's range, 200 of the report's volunteers per call, so the report counts hours the way the rest of Portwood does; budget for a report of up to 200 volunteers. */
+  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. */
   getImpactReport(input: InputOf<'Impact.getImpactReport'>): Promise<OutputOf<'Impact.getImpactReport'>> {
     return this.transport.invoke('Impact.getImpactReport', input);
   }
