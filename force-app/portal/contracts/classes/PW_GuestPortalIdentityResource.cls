@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the PortalIdentity service: POST
  * /services/apexrest/portwood/v1/portal-identity/<operation> with the inputs as one JSON object,
- * plus "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs
- * the operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * plus "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -42,15 +43,19 @@ global without sharing class PW_GuestPortalIdentityResource {
 
     /**
      * The JSON body of PortalIdentity.requestSignIn: email a one-time link and 8-digit code
-     * (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP
-     * (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one
-     * Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact,
-     * so it can never be traded for a session, and the Queueable sends nothing.
+     * (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP.
+     * This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes
+     * and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts
+     * per /64). Known and unknown emails do the same database work, the rate-limit counts and one
+     * Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be
+     * traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for
+     * a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated.
      *
-     * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Rate_Limited,
+     * Callers: public. Budget: 4 SOQL, 6 DML, 800 ms CPU. Errors: PW_Error_Rate_Limited,
      * PW_Error_Validation.
      */
     public class RequestSignInCall implements PW_ContractSupport.Call {
+        public String session;
         public PW_SignInRequestDto request;
 
         /**
@@ -64,12 +69,13 @@ global without sharing class PW_GuestPortalIdentityResource {
 
     /**
      * The JSON body of PortalIdentity.exchangeLink: trade the emailed link for a 30-day session on
-     * this device.
+     * this device. The core limits link trades to 30 per 15 minutes for one network.
      *
      * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited.
      */
     public class ExchangeLinkCall implements PW_ContractSupport.Call {
+        public String session;
         public String linkKey;
         public String deviceLabel;
 
@@ -90,6 +96,7 @@ global without sharing class PW_GuestPortalIdentityResource {
      * PW_Error_Idn_Code_Wrong, PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited.
      */
     public class ExchangeCodeCall implements PW_ContractSupport.Call {
+        public String session;
         public PW_CodeExchangeDto exchange;
         public String deviceLabel;
 
@@ -234,6 +241,7 @@ global without sharing class PW_GuestPortalIdentityResource {
      * PW_Error_Rate_Limited.
      */
     public class ConfirmEmailChangeCall implements PW_ContractSupport.Call {
+        public String session;
         public String linkKey;
 
         /**

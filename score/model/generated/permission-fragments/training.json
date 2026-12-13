@@ -643,6 +643,12 @@
       "customSettings": [],
       "fieldPermissions": [],
       "objectPermissions": []
+    },
+    "PW_Contact_View_All": {
+      "customMetadataTypes": [],
+      "customSettings": [],
+      "fieldPermissions": [],
+      "objectPermissions": []
     }
   }
 }

@@ -4,9 +4,10 @@ folder: chapters
 summary: >-
   Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their
   program. Chapter coordinators see their own chapter through Apex-managed sharing (reason
-  PW_Chapter_Member__c, and Manual ContactShares for volunteers) to the chapter's public group, while
-  national staff see all Portwood records through View All and volunteers through the org's own
-  Contact sharing (Portwood never grants View All on Contact); volunteers can follow several chapters. Every operation
+  PW_Chapter_Member__c) to the chapter's public group, while national staff see all Portwood records
+  through View All. Volunteers are Contacts, which Portwood never opens with View All: each volunteer is
+  shared with the all-staff group and with their chapter's group, through a Manual ContactShare or, when
+  Contact sharing is Controlled by Parent, a Manual AccountShare on their household Account (A15); volunteers can follow several chapters. Every operation
   answers PW_Error_Feature_Off while the chapters feature is off, except the Sharing part's all-staff work.
 
   Staff edit by chapter (sharing decision, option A): each chapter's group holds its Chapter Coordinator and
@@ -37,9 +38,37 @@ objects:
   TeamDayRequest: PW_Team_Day_Request__c
   BackgroundCheck: PW_Background_Check__c
   ExpenseClaim: PW_Expense_Claim__c
+  ImpactMetric: PW_Impact_Metric__c
+  Role: PW_Role__c
+  Shift: PW_Shift__c
+  VolunteerScreening: PW_Volunteer_Screening__c
+  Reference: PW_Reference__c
+  ScreeningPlan: PW_Screening_Plan__c
+  Qualification: PW_Qualification__c
+  CourseEnrollment: PW_Course_Enrollment__c
+  Course: PW_Course__c
+  StaffNote: PW_Staff_Note__c
+  ServiceRequirement: PW_Service_Requirement__c
+  VolunteerBadge: PW_Volunteer_Badge__c
+  VolunteerMilestone: PW_Volunteer_Milestone__c
+  VolunteerSkill: PW_Volunteer_Skill__c
+  Availability: PW_Availability__c
+  SurveyResponse: PW_Survey_Response__c
+  ShiftSwap: PW_Shift_Swap__c
+  VolunteerGroup: PW_Volunteer_Group__c
+  IntakeForm: PW_Intake_Form__c
+  WaiverTemplate: PW_Waiver_Template__c
+  Requirement: PW_Requirement__c
+  Tag: PW_Tag__c
+  Milestone: PW_Milestone__c
+  PayoutBatch: PW_Payout_Batch__c
+  ImportBatch: PW_Import_Batch__c
   ChapterStaff: PW_Chapter_Staff__c
   PermissionSetAssignment: PermissionSetAssignment
   ContactShare: ContactShare
+  Account: Account
+  AccountShare: AccountShare
+  Organization: Organization
   Settings: PW_Settings__mdt
 
 types:
@@ -141,24 +170,92 @@ operations:
     part: Sharing
     summary: >-
       Share each given record whose Chapter field names a chapter with that chapter's public group
-      (Read/Edit, reason PW_Chapter_Member__c; a Manual ContactShare for volunteers), and remove Portwood's
+      (Read/Edit, reason PW_Chapter_Member__c), and remove Portwood's
       shares that point at any other chapter. A record with no chapter, and every record while the
       chapters feature is off, is shared Read/Edit with the all-staff group instead (reason
-      PW_All_Staff__c; never a Contact), and its all-staff share is removed once it has a chapter. Takes Programs, Contacts, Time Entries, Applications,
-      Placements, Team Day Requests, Background Checks, and Expense Claims (the last two take the chapter of
-      their Person); answers the number of shares written or removed. Besides ContactShare it writes the share
+      PW_All_Staff__c), and its all-staff share is removed once it has a chapter. Volunteer Contacts (those
+      with a Volunteer Status) are different (A15): each is always shared Read/Edit with the all-staff group,
+      and also with its chapter's group when it has one, because Portwood never gives staff View All on
+      Contact. How depends on the org's Contact default, read from Organization.DefaultContactAccess (not
+      EntityDefinition, which answered Private for Controlled by Parent in the A15 check): with Private or
+      Public Read Only, a Manual ContactShare; with Controlled by Parent, where ContactShare and
+      AccountShare.ContactAccessLevel cannot be written and Contact access follows Account access, a Manual
+      AccountShare on the volunteer's Account (AccountAccessLevel Edit on a household Account or the volunteer's own person account, Read on any
+      other Account so a company's other Contacts are not opened for editing; Opportunity and Case None);
+      with Public Read/Write, nothing. Object permissions still cap what each user can do (Shift Leads and
+      Event Staff read Accounts only). A volunteer with no Account is never shared, because Salesforce
+      takes the share and gives no access; People.assignHouseholds gives them an Account first. Manual
+      shares go when a record changes owner, and the nightly job writes them again. Takes Programs, Contacts, Time Entries, Applications,
+      Placements, Team Day Requests, Background Checks, Expense Claims (these two take the chapter of their
+      Person), and Impact Metrics (A20; the chapter of their Program, or all staff when they have none), so
+      any coordinator can log entries on a metric someone else made; answers the number of shares written or removed. Besides ContactShare and AccountShare it writes the share
       objects PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share,
-      PW_Team_Day_Request__Share, PW_Background_Check__Share, and PW_Expense_Claim__Share (the contract rules
-      do not take __Share names under objects).
+      PW_Team_Day_Request__Share, PW_Background_Check__Share, PW_Expense_Claim__Share, and PW_Impact_Metric__Share (the contract rules
+      do not take __Share names under objects). A23: it also takes every other record staff change through Portwood, by the chapter of: their Person (Volunteer Screening, Reference, Qualification, Course Enrollment, Staff Note, Service Requirement, Volunteer Badge, Volunteer Milestone, Volunteer Skill, Availability), their Program (Screening Plan, through its Role when it has no Program; Survey Response, else its Person; Shift Swap, through its offered booking's shift), their Leader (Volunteer Group), or their own Chapter (Intake Form, else its Program); and always with PW_All_Staff only: Course, Waiver Template, Requirement, Tag, Chapter, Milestone, Payout Batch, Import Batch. Incidents and Messages are never shared, and neither are Data Requests, Bulk Sends, or Kiosk Devices, whose operations take a checked system path (see the plan's A23 audit). Pass one object type per call when you can; the triggers and the nightly job do.
     callers: [system]
     exposure: [internal]
     inputs:
       recordIds: { type: List<Id>, maxItems: 200 }
     output: Integer
     errors: [PW_Error_Too_Many, PW_Error_Chp_Wrong_Object]
-    reads: [Chapter, Program, Contact, TimeEntry, Application, Placement, TeamDayRequest, BackgroundCheck, ExpenseClaim]
-    writes: [ContactShare]
-    budget: { soql: 10, dml: 2, cpuMs: 3000 }
+    reads:
+      [
+        Chapter,
+        Program,
+        Contact,
+        Account,
+        Organization,
+        TimeEntry,
+        Application,
+        Placement,
+        TeamDayRequest,
+        BackgroundCheck,
+        ExpenseClaim,
+        ImpactMetric,
+        Role,
+        Shift,
+        VolunteerScreening,
+        Reference,
+        ScreeningPlan,
+        Qualification,
+        CourseEnrollment,
+        Course,
+        StaffNote,
+        ServiceRequirement,
+        VolunteerBadge,
+        VolunteerMilestone,
+        VolunteerSkill,
+        Availability,
+        SurveyResponse,
+        ShiftSwap,
+        VolunteerGroup,
+        IntakeForm,
+        WaiverTemplate,
+        Requirement,
+        Tag,
+        Milestone,
+        PayoutBatch,
+        ImportBatch
+      ]
+    writes: [ContactShare, AccountShare]
+    budget: { soql: 12, dml: 2, cpuMs: 3000 }
+  queueSharing:
+    part: Sharing
+    summary: >-
+      Share the given records soon instead of at the nightly run: queue one PW_ChapterSharingQueue run per
+      transaction that calls shareChapterRecords for them, so a Program, Time Entry, Application, Placement,
+      Team Day Request, Background Check, Expense Claim, or Impact Metric that was just made or moved to another chapter
+      reaches its chapter group or PW_All_Staff in seconds. Services that make or move those records call it
+      after their DML. Answers how many records were queued. A23: one-line after insert and after update triggers on each shared object (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport, so a new record is queued whoever saved it, portal and imports included. When no Queueable is left in the transaction (inside a Queueable or a batch) it queues nothing and leaves the records to the nightly run; it checks Limits.getQueueableJobs() first, because a LimitException cannot be caught.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      recordIds: { type: List<Id>, maxItems: 200 }
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: []
+    writes: []
+    budget: { soql: 0, dml: 0, cpuMs: 200 }
   listPublicChapters:
     part: Core
     summary: Chapters anyone can see and follow; an empty list while the chapters feature is off.

@@ -194,9 +194,9 @@ test('[RT-05] the guest user must be able to write to the error log', async () =
     assert.equal(rows, 1, 'the error logged by the site guest user never reached PW_Error_Log__c');
 });
 
-// The two [RT-06] scripts wait for the real login resource (card POR-001): test.todo runs them and
+// The two [RT-06] scripts wait for the real login resource (card IDN-006): test.todo runs them and
 // reports the result, but a failure does not fail the run. tests/security/README.md has the rule.
-test.todo('[RT-06] the large org mode login endpoint must rate-limit repeated failures @card:POR-001', async () => {
+test.todo('[RT-06] the large org mode login endpoint must rate-limit repeated failures @card:IDN-006', async () => {
     const path = process.env.PW_LOGIN_PATH ?? '/pw/spike/login';
     const username = `nobody.${runTag()}@example.com`;
     const statuses: number[] = [];
@@ -210,7 +210,7 @@ test.todo('[RT-06] the large org mode login endpoint must rate-limit repeated fa
 });
 
 test.todo(
-    '[RT-06] the large org mode login endpoint must not hand a frontdoor URL to page script @card:POR-001',
+    '[RT-06] the large org mode login endpoint must not hand a frontdoor URL to page script @card:IDN-006',
     async () => {
         // Rules in docs/decisions/0001-portal-framework.md, follow-up F1. The real login resource must
         // answer every attempt without a frontdoor URL in its body and with Cache-Control: no-store;

@@ -28,6 +28,9 @@ export type AudienceKind = 'Shift' | 'Event' | 'Role' | 'Program' | 'NoShiftInDa
 /** background check status (from score/contracts/provider-slots.yaml). */
 export type BackgroundCheckStatus = 'Consent Needed' | 'Requested' | 'In Progress' | 'Clear' | 'Needs Review' | 'Not Eligible' | 'Cancelled' | 'Expired';
 
+/** bulk send kind (from score/contracts/messaging.yaml). */
+export type BulkSendKind = 'Operational' | 'News';
+
 /** chapter scope (from score/contracts/matching.yaml). */
 export type ChapterScope = 'All' | 'Followed';
 
@@ -77,7 +80,7 @@ export type DuplicateAction = 'Update Existing' | 'Skip' | 'Create New';
 export type EligibilityReasonCode = 'CapacityFull' | 'Overlap' | 'MissingWaiver' | 'ExpiredWaiver' | 'MissingTraining' | 'ExpiredCredential' | 'BelowMinimumAge' | 'GuardianRequired' | 'MissingSkill' | 'ScreeningIncomplete' | 'BackgroundCheckNotClear' | 'DoNotPlace' | 'ShiftClosed' | 'CustomRule';
 
 /** embed kind (from score/contracts/setup.yaml). */
-export type EmbedKind = 'Frame' | 'Script';
+export type EmbedKind = 'Frame';
 
 /** enrollment status (from score/contracts/training.yaml). */
 export type EnrollmentStatus = 'Enrolled' | 'In Progress' | 'Passed' | 'Failed' | 'Expired';
@@ -102,6 +105,9 @@ export type GroupKind = 'Family' | 'Company Team' | 'School' | 'Faith Group' | '
 
 /** group role (from score/contracts/groups.yaml). */
 export type GroupRole = 'Leader' | 'Member' | 'Minor';
+
+/** group sort (from score/contracts/groups.yaml). */
+export type GroupSort = 'Name' | 'Newest' | 'Largest';
 
 /** hours approval mode (from score/contracts/setup.yaml). */
 export type HoursApprovalMode = 'Automatic' | 'Coordinator' | 'Shift Lead';
@@ -226,6 +232,9 @@ export type SatisfactionGrouping = 'Program' | 'Lead';
 /** scan outcome (from score/contracts/event-registration.yaml). */
 export type ScanOutcome = 'Admitted' | 'AlreadyAdmitted' | 'WrongEvent' | 'Cancelled' | 'NotFound';
 
+/** screening action key (from score/contracts/screening.yaml). */
+export type ScreeningActionKey = 'attendInterview' | 'shareReferences' | 'waitForBackgroundCheck' | 'takeCourse' | 'attendOrientation' | 'uploadDocument' | 'askStaff';
+
 /** screening status (from score/contracts/screening.yaml). */
 export type ScreeningStatus = 'Not Started' | 'In Progress' | 'Passed' | 'Failed' | 'Waived';
 
@@ -240,6 +249,9 @@ export type ServiceRequirementPace = 'On Track' | 'Behind';
 
 /** service requirement status (from score/contracts/groups.yaml). */
 export type ServiceRequirementStatus = 'Active' | 'Met' | 'Overdue' | 'Closed';
+
+/** settings save state (from score/contracts/setup.yaml). */
+export type SettingsSaveState = 'Saving' | 'Saved' | 'Failed';
 
 /** setup step key (from score/contracts/setup.yaml). */
 export type SetupStepKey = 'Organization' | 'SignIn' | 'Features' | 'Sender' | 'FirstProgram' | 'FirstWaiver' | 'Portal' | 'Permissions' | 'SampleData' | 'Documents';
@@ -297,7 +309,7 @@ export interface AnonymizeResult {
 export interface AnswerInput {
   /** question id */
   questionId: RecordId;
-  /** value (at most 32768 characters) */
+  /** A22: a Multi-Select (Pick some) answer is the picked choices joined by ; with no spaces, in the order shown, as Salesforce stores a multi-select (at most 32768 characters) */
   value?: string | null;
   /** file */
   file?: FileInput | null;
@@ -315,6 +327,8 @@ export interface AnswerResult {
   points: TrendPoint[];
   /** A report in score/reports/insights.yaml. */
   reportDeveloperName?: string | null;
+  /** A22: that report in this org, looked up by developer name in one query; blank when the org does not have it */
+  reportId?: RecordId | null;
   /** suppressed */
   suppressed: boolean;
 }
@@ -323,7 +337,7 @@ export interface AnswerResult {
 export interface AnswerView {
   /** question label */
   questionLabel: string;
-  /** value */
+  /** A Multi-Select answer is its choices joined by ; */
   value?: string | null;
   /** file */
   file?: FileLink | null;
@@ -375,6 +389,8 @@ export interface ApplicationSummary {
   submittedOn: IsoDateTime;
   /** possible duplicates */
   possibleDuplicates: number;
+  /** A22: Matched an Existing Person; true when the email matched a Contact already in the org */
+  matchedExisting: boolean;
   /** reviewer name */
   reviewerName?: string | null;
 }
@@ -793,6 +809,24 @@ export interface CourseDraft {
   questions: QuizQuestionDraft[];
 }
 
+/** One person enrolled in a course, for the course roster staff see. */
+export interface CourseEnrollmentView {
+  /** enrollment id */
+  enrollmentId: RecordId;
+  /** contact id */
+  contactId: RecordId;
+  /** name */
+  name: string;
+  /** status */
+  status: EnrollmentStatus;
+  /** score */
+  score?: number | null;
+  /** attempts */
+  attempts: number;
+  /** passed on */
+  passedOn?: IsoDate | null;
+}
+
 /** An in-person result recorded by staff. */
 export interface CourseResultInput {
   /** enrollment id */
@@ -1009,7 +1043,7 @@ export interface EligibilityReason {
   requirementId?: RecordId | null;
   /** message key */
   messageKey: string;
-  /** action key */
+  /** The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention for ELG-001 and ELG-003; screens show the elg.* label for it) */
   actionKey?: string | null;
   /** action url */
   actionUrl?: string | null;
@@ -1201,7 +1235,7 @@ export interface FeatureToggle {
 export interface FileInput {
   /** file name (at most 255 characters) */
   fileName: string;
-  /** Base64 file content of a file up to 3 MB (at most 4194304 characters) */
+  /** Base64 file content of a file up to 2 MB. The base64 text and the decoded file are both in the heap, and a request has 6 MB, so 2 MB is the most that fits. (at most 2796204 characters) */
   fileBase64: string;
 }
 
@@ -1257,6 +1291,14 @@ export interface GenerationResult {
   firstShiftId?: RecordId | null;
 }
 
+/** One group with its members, for staff (A22). */
+export interface GroupDetail {
+  /** details */
+  details: GroupView;
+  /** members (at most 200 items) */
+  members: GroupMemberView[];
+}
+
 /** A group or household. */
 export interface GroupDraft {
   /** group id */
@@ -1265,8 +1307,8 @@ export interface GroupDraft {
   name: string;
   /** kind */
   kind: GroupKind;
-  /** leader contact id */
-  leaderContactId: RecordId;
+  /** A22: optional; a group can be saved before it has a leader */
+  leaderContactId?: RecordId | null;
   /** account id */
   accountId?: RecordId | null;
 }
@@ -1343,7 +1385,7 @@ export interface HoursApprovalItem {
   expectedHours?: number | null;
   /** flagged */
   flagged: boolean;
-  /** flag reason */
+  /** The label key that says why, such as PW_Hrs_Flag_Longer_Than_Shift */
   flagReason?: string | null;
 }
 
@@ -1555,6 +1597,8 @@ export interface IncidentDraft {
   shiftId?: RecordId | null;
   /** event id */
   eventId?: RecordId | null;
+  /** A23: where it happened, for an incident at no shift or event; otherwise the Location is the Shift's or Event's */
+  locationId?: RecordId | null;
   /** occurred at */
   occurredAt: IsoDateTime;
   /** kind */
@@ -1655,6 +1699,8 @@ export interface InsightsResult {
   snapshotDate?: IsoDate | null;
   /** suppressed count */
   suppressedCount: number;
+  /** A22: true when the user may call rebuildSnapshots (edit on Metric Snapshot), so the page shows that button only then */
+  canRebuildSnapshots: boolean;
 }
 
 /** What the Form Builder saves. */
@@ -1691,7 +1737,7 @@ export interface IntakeFormView {
   questions: FormQuestionView[];
 }
 
-/** Book an interview with a volunteer; they get an email with a calendar file. */
+/** Book an interview with a volunteer; they get an email with a calendar file (TemplatedSend.calendarInvite, eventKey the Screening Progress Id, so a new time replaces the old one in their calendar). */
 export interface InterviewRequest {
   /** volunteer screening id */
   volunteerScreeningId: RecordId;
@@ -1923,6 +1969,8 @@ export interface MessageDraft {
   bodyHtml: string;
   /** send at */
   sendAt?: IsoDateTime | null;
+  /** Blank means Operational for a Shift, Event, Role, or Program audience and News for any other */
+  kind?: BulkSendKind | null;
 }
 
 /** One logged message. */
@@ -1963,6 +2011,8 @@ export interface MetricTile {
   suppressed: boolean;
   /** A report in score/reports/insights.yaml. */
   reportDeveloperName?: string | null;
+  /** A22: that report in this org, looked up by developer name in one query; blank when the org does not have it */
+  reportId?: RecordId | null;
 }
 
 /** An hours or service-count threshold. */
@@ -2071,8 +2121,8 @@ export interface MyScreeningStep {
   stepType: ScreeningStepType;
   /** status */
   status: ScreeningStatus;
-  /** action key */
-  actionKey?: string | null;
+  /** What the volunteer does next on this step (A23); blank when the step is done */
+  actionKey?: ScreeningActionKey | null;
 }
 
 /** Where the signed-in person stands in line. */
@@ -2181,8 +2231,8 @@ export interface OpenShiftView {
   locationName?: string | null;
   /** event name */
   eventName?: string | null;
-  /** spots left */
-  spotsLeft: number;
+  /** Blank for an Open-Ended (drop-in) shift */
+  spotsLeft?: number | null;
 }
 
 /** The first steps of Set up Portwood. */
@@ -2243,6 +2293,8 @@ export interface PendingSend {
   createdByName: string;
   /** sends at */
   sendsAt: IsoDateTime;
+  /** kind */
+  kind?: BulkSendKind | null;
 }
 
 /** One page of people, sorted by last name and then first name. */
@@ -2361,7 +2413,7 @@ export interface PlacementView {
 export interface PortalBranding {
   /** Organization Name (PW_Org_Display_Name__c) */
   organizationName: string;
-  /** A link to the file in Logo File (PW_Logo_File__c) */
+  /** A link a guest can open to the file in Logo File (PW_Logo_File__c); saveOrgProfile shares the file with the portal site */
   logoUrl?: string | null;
   /** Brand Color (PW_Brand_Color__c) */
   primaryColor: string;
@@ -2763,7 +2815,7 @@ export interface RequirementStatus {
   blocking: boolean;
   /** expires on */
   expiresOn?: IsoDate | null;
-  /** action key */
+  /** The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention for ELG-001 and ELG-003; screens show the elg.* label for it) */
   actionKey?: string | null;
 }
 
@@ -3093,6 +3145,14 @@ export interface SettingsSaveResult {
   pending: boolean;
 }
 
+/** How a settings save (one background deployment) is going. */
+export interface SettingsSaveStatus {
+  /** state */
+  state: SettingsSaveState;
+  /** When Failed */
+  messageKey?: string | null;
+}
+
 /** Portwood Settings. */
 export interface SettingsView {
   /** identity mode */
@@ -3167,6 +3227,8 @@ export interface ShiftChange {
   newDurationMinutes?: number | null;
   /** capacity */
   capacity?: number | null;
+  /** A23: make the shifts drop-ins (true) or give them a limit again (false) */
+  openEnded?: boolean | null;
   /** location id */
   locationId?: RecordId | null;
   /** role id */
@@ -3187,6 +3249,8 @@ export interface ShiftDraft {
   endsAt: IsoDateTime;
   /** capacity */
   capacity: number;
+  /** A23: a drop-in shift with no limit on people; capacity is then ignored (send 0). Blank means false */
+  openEnded?: boolean | null;
   /** location id */
   locationId?: RecordId | null;
   /** visibility */
@@ -3219,6 +3283,8 @@ export interface ShiftPatternDraft {
   weeksAhead: number;
   /** skip dates (at most 200 items) */
   skipDates: IsoDate[];
+  /** A23: saved on the pattern and copied to every shift it makes: drop-in shifts with no limit on people; capacity is then ignored (send 0). Blank means false */
+  openEnded?: boolean | null;
   /** Saved on the pattern and copied to every shift it makes */
   visibility: ShiftVisibility;
   /** Saved as the pattern's Event and copied to every shift it makes; blank for shifts of no event */
@@ -3257,8 +3323,10 @@ export interface ShiftView {
   capacity: number;
   /** filled */
   filled: number;
-  /** open spots */
+  /** 0 for an Open-Ended shift; show it as a drop-in with no limit */
   openSpots: number;
+  /** A23: a drop-in shift with no limit on people */
+  openEnded: boolean;
   /** status */
   status: ShiftStatus;
   /** visibility */
@@ -3415,6 +3483,18 @@ export interface StaffReply {
   inReplyToId?: RecordId | null;
   /** body text (at most 32768 characters) */
   bodyText: string;
+}
+
+/** One active staff user the admin can give Portwood groups to, with the groups they have. */
+export interface StaffUserView {
+  /** user id */
+  userId: RecordId;
+  /** name */
+  name: string;
+  /** email */
+  email: string;
+  /** groups (at most 200 items) */
+  groups: PortwoodGroup[];
 }
 
 /** Move volunteers on a step to a new status. */
@@ -3967,6 +4047,7 @@ export interface ContractTypes {
   ConvertTeamDay: ConvertTeamDay;
   CopyShiftsRequest: CopyShiftsRequest;
   CourseDraft: CourseDraft;
+  CourseEnrollmentView: CourseEnrollmentView;
   CourseResultInput: CourseResultInput;
   CourseView: CourseView;
   CoverageFilter: CoverageFilter;
@@ -4000,6 +4081,7 @@ export interface ContractTypes {
   FillShiftInvite: FillShiftInvite;
   FormQuestionView: FormQuestionView;
   GenerationResult: GenerationResult;
+  GroupDetail: GroupDetail;
   GroupDraft: GroupDraft;
   GroupMemberView: GroupMemberView;
   GroupView: GroupView;
@@ -4125,6 +4207,7 @@ export interface ContractTypes {
   SettingChange: SettingChange;
   SettingValue: SettingValue;
   SettingsSaveResult: SettingsSaveResult;
+  SettingsSaveStatus: SettingsSaveStatus;
   SettingsView: SettingsView;
   SetupCheckResult: SetupCheckResult;
   SetupStatus: SetupStatus;
@@ -4146,6 +4229,7 @@ export interface ContractTypes {
   StaffNoteInput: StaffNoteInput;
   StaffNoteView: StaffNoteView;
   StaffReply: StaffReply;
+  StaffUserView: StaffUserView;
   StepDecision: StepDecision;
   SubmitResult: SubmitResult;
   SurveyComment: SurveyComment;

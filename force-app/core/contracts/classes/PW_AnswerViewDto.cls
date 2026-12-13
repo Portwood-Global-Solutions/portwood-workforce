@@ -14,7 +14,7 @@ public inherited sharing class PW_AnswerViewDto {
     public String questionLabel;
 
     /**
-     * Value. Optional.
+     * A Multi-Select answer is its choices joined by ;. Optional.
      */
     @AuraEnabled
     public String value;

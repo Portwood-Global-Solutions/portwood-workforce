@@ -120,3 +120,48 @@ Feature: Platform: identity and sharing
     Then the QR code reads back as "K7Q2M9XP"
     And neither bundle requests the QR library, or anything else for it, from another origin
 
+  # ---------------------------------------------------------------------------------------------
+  # PLT-007 Every shift gets a check-in code
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-007 @api
+  Scenario: Every new shift gets a check-in code
+    Given a Program "Food Bank" with a Role "Sorter" and a published weekly schedule
+    When the nightly PW_ShiftGenerationJob makes 12 shifts, and a coordinator adds one shift with Check-In Code "SORT-7Q2X"
+      """
+      Shift = PW_Shift__c (PW_Check_In_Ref__c)
+      """
+    Then each of the 12 generated shifts has an 8-character Check-In Code, all different, with no 0, O, 1, I, or L
+    And the coordinator's shift keeps "SORT-7Q2X"
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-008 Hours, event, engagement, and retention report folders are for staff only
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-008 @api
+  Scenario: Only staff can open the hours, event, engagement, and retention reports
+    Given a coordinator "Kim Diaz" in PW_All_Staff and a user "Una Unlisted" with no Portwood permission set group
+    When each looks for the Hours, Event, Engagement, and Retention report and dashboard folders
+    Then "Kim Diaz" can open all eight folders and run the reports, but not change the folders
+    And "Una Unlisted" sees none of them
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-009 A built-in PDF document provider (A22)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-009 @api @op:Recognition.issueCertificates
+  Scenario: Out of the box, a milestone certificate is a PDF
+    Given the default Portwood Settings, whose Document Provider is PW_PdfDocumentProvider
+    And "Ana Ruiz" earned the milestone "100 Hours"
+    When a coordinator issues Ana's certificate
+    Then a PDF file is saved for Ana's milestone and its link comes back
+      """
+      PW_Settings__mdt.Default.PW_Document_Provider__c = PW_PdfDocumentProvider
+      """
+
+  @card:PLT-009 @api @op:Recognition.issueCertificates @negative
+  Scenario: With Document Provider blank, certificates are refused
+    Given Portwood Settings has Document Provider blank
+    When a coordinator issues Ana's certificate
+    Then the call is refused with "PW_Error_Rec_No_Document_Provider"
+    And no file is saved

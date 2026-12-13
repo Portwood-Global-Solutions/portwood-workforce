@@ -16,7 +16,7 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-03 | **High** | Availability | Sign-in emails never send: the email job runs as the site guest user, who cannot target the Contact | `PW_MagicLinkService.cls` L74; `PW_MagicLinkEmailJob.cls` L45, L59 | Live | Fixed, verified (live) |
 | RT-04 | Medium | Insider impersonation | Portwood Admin can read code digests (reversed offline in 0.3 s) and create or edit sessions and challenges, so staff can sign in as any volunteer | `PW_Admin.permissionset-meta.xml` L44, L69, L74, L104, L139, L148; `PW_LoginChallengeDomain.cls` L37-39 | Live + Apex | Fixed, verified (live + Apex) |
 | RT-05 | Medium | Monitoring | Errors raised as the site guest user are silently dropped from the error log | `PW_ErrorLog.cls` L60-69; `PW_JobFinalizer.cls` L22-24; `PW_Guest.permissionset-meta.xml` (spike) | Live + Apex | Fixed, verified (live + Apex) |
-| RT-06 | Medium | Account takeover | The large org mode login endpoint has no rate limit, and hands the session-starting frontdoor URL to page script | `PW_GuestSpikeLoginController.cls` L31-58 (spike); `App.tsx` L119-122 (spike) | Live (rate limit) | Open: spike only; rules F1 in decision record 0001; card IDN-006 builds the fix (`PortalIdentity.loginLargeOrg`, `PW_GuestLoginResource`); its scripts are `test.todo` for card POR-001 until the red team retags them to IDN-006, and still fail against the spike |
+| RT-06 | Medium | Account takeover | The large org mode login endpoint has no rate limit, and hands the session-starting frontdoor URL to page script | `PW_GuestSpikeLoginController.cls` L31-58 (spike); `App.tsx` L119-122 (spike) | Live (rate limit) | Open: spike only; rules F1 in decision record 0001; card IDN-006 builds the fix (`PortalIdentity.loginLargeOrg`, `PW_GuestLoginResource`); its scripts are `test.todo` for card IDN-006, and still fail against the spike |
 | RT-07 | Medium | Abuse | Sign-in requests can flood one volunteer's inbox (up to 480 emails a day) and use up the org's daily email allowance | `PW_MagicLinkService.cls` L26-29, L70-74; `PW_MagicLinkEmailJob.cls` L45 | Apex (latent until RT-03 is fixed) | Fixed, verified (Apex) |
 | RT-08 | Medium | Functional | The emailed sign-in link opens `/volunteervforcesite/sign-in`, which answers 404; outside a site it opens the internal org domain | `PW_MagicLinkService.cls` L163-170 | Live + Apex | Fixed, verified (live + Apex) |
 | RT-09 | Low | Robustness | `PW_RateLimiter` throws a raw `DmlException` (duplicate bucket) on concurrent first use of a key; an endpoint that does not catch it answers 500 with a stack trace | `PW_RateLimiter.cls` L45-64; `PW_RateLimitSystem.cls` L31-33 | Live | Fixed, verified (live) |
@@ -28,6 +28,7 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-15 | Medium | Availability | Re-test 4: every sign-in request its own limits allow still holds one org-wide row while it makes its challenge, so a flood spread over a few hundred IPv4 addresses slows sign-in for everyone and can use up the org's limit on long-running requests | `PW_RateLimiter.cls` L80-90; `PW_SignInLimits.cls` L73-76; `PW_MagicLinkService.cls` L95-121, L243-249 (`57cfefa`) | Live (simulated networks) | Fixed, verified (live + Apex) in re-test 5, except while the org's email count sits just under a warning threshold: RT-16 |
 | RT-16 | Medium | Availability | Re-test 5: while the org's daily email count is within 16 of the 80% mark or of the cap, every sign-in request locks one warning-marker row as it ends, so a flood of made-up addresses spread over many networks queues again and can use up the org's limit on long-running requests | `PW_SharedLimit.cls` L98-116; `PW_SignInLimits.cls` L96-109, L201-205 (`20d60ba`) | Live (simulated networks) | Open: needs a fix, or the product owner's written acceptance, before a portal goes live |
 | RT-17 | Low | Account takeover | Re-test 5: a wrong code compared just as the org's wrong-code limit fills is refused and undone, its try on the code included, so the limit bounds counted wrong codes but not compared ones: each address with a live code gets one uncounted guess each time the limit fills | `PW_MagicLinkService.cls` L165-186; `PW_SignInLimits.cls` L119-168; `PW_SharedLimit.cls` L80-86 (`20d60ba`) | Live (simulated networks) | Open: Low; raises note R8's ceiling by up to about half |
+| RT-18 | Medium | Insider impersonation | Planned identity mail would log its secrets: sign-in codes and links, and email-change links, would be stored in the Message log staff can read, and a held send would keep them until it went out; the address-change mail could wait for quiet hours or be skipped for an opt-out | `score/templates/portal-identity.yaml`; `PW_MessagingSendsComposer.cls` (MSG-001 branch, before merge) | Review | Open: owner MSG-001. Secret merge values and the `urgent` class are in the score, and the template validator checks them |
 
 **Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. At that point nothing blocked merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2). **Re-test 3: RT-13 is fixed, but its fix introduced RT-14, a High: one network can slow or stop sign-in for the whole org, and with enough concurrent requests hit the org's limit on long-running requests, which refuses everyone's requests. RT-14 blocks merging `m0/security-fixes` into main until it is fixed.** **Re-test 4: RT-14 is fixed and verified, and no high is open, so no finding blocks merging `m0/security-fixes` into main.** The risk the builder accepted with the fix is RT-15 (Medium): requests that pass their own limits still go through the org one at a time, so a flood from a few hundred IPv4 addresses does what RT-14 did from one. It needs a fix, or the product owner's written acceptance, before a portal goes live. **Re-test 5 (`20d60ba`): RT-15 is fixed and RT-13 and RT-14 stay fixed, and no high is open. One medium is open: RT-16, which brings RT-15's queue back while the org's email count sits in one of two 16-email bands just under a warning threshold. Under the rule used so far it does not block the merge; it needs a fix (small) or the product owner's written acceptance before a portal goes live.** Also open: RT-17 (Low), RT-06 (portal card), and the choice of 8-digit codes (note R8).
 
@@ -83,7 +84,7 @@ In the original org, before the tightened check, the `[RT-03]` script passed and
 | Change | Verdict |
 | --- | --- |
 | `knownAndUnknownAddressesGetTheSameResult` expects 1 queued job instead of 2 | Not a weakening. The 2 was the old design (a job for every request, the cause of RT-12). The test still needs byte-identical answers and a stored challenge for both addresses. It never checked timing, and nothing checks the new 14 ms wait; `rt13...` now checks that both paths do the same database work. |
-| The two `[RT-06]` scripts are `test.todo`, tagged `@card:POR-001` | Accepted. They still run and still fail against the spike (node reports them as TODO), and RT-06 stays Open in this report. `npm run generate:check` fails if POR-001 is marked `status: done` while they are todo. Gaps in that check are in note R9. |
+| The two `[RT-06]` scripts are `test.todo`, tagged `@card:IDN-006` (first `@card:POR-001`) | Accepted. They still run and still fail against the spike (node reports them as TODO), and RT-06 stays Open in this report. `npm run generate:check` fails if IDN-006 is marked `status: done` while they are todo. Gaps in that check are in note R9. |
 | `PW_MagicLinkServiceAbuseTest` header; new tests in it, `PW_RateLimiterTest`, and `PW_PortalAddressTest` | Coverage added; no assertion removed. |
 
 **Results (fresh scratch org).**
@@ -498,6 +499,30 @@ The test, harness, and script files scan at zero with the project's Code Analyze
 **Failing test.** None committed: the race happens inside one request. Reproduce with the scratch-only endpoint in How to reproduce.
 
 **Remediation.** Count the wrong code before the code is compared, on one of the five rows, and take the count back (roll back to a savepoint set just before it) when the code is right. The unlocked check still turns a flood away once the limit is full, so the row is held only by the few checks that count. At the least, save the code's try again after the rollback, so five wrong codes still end a code.
+
+### RT-18 (Medium, Movement 1 review): identity mail would log its secrets
+
+**What is wrong.** Messaging logs every templated email as a Message (`PW_Message__c.PW_Body__c`), and
+holds some sends to go out later from that record (quiet hours, the daily limit). The sign-in email
+carries the 8-digit code and the sign-in link, and the email-change emails carry the approve and verify
+links. Anyone who can read Messages, or the error log when a send fails, could use them to sign in as a
+volunteer or approve a change of their email. The address-change emails were also `transactional`, so
+quiet hours could hold the approve link past its 30 minutes, an Email Opt Out could skip it, and the
+"your address changed" notice could arrive too late to warn the person. Mail to the new address, which is
+on no Contact yet, always went in English.
+
+**Found by.** Review of the planned contract and the MSG-001 branch before it merged; no live attack.
+
+**Remediation (in the score).** Merge values can be marked `secret: true` in `score/templates`. A
+secret value goes only into the email handed to Salesforce; the Message, the error log, and debug output
+get the label `email.hiddenValue`. An email that carries one is never held: it is sent at once, or its
+row fails. The secret names are `loginLink`, `loginDigits`, `joinLink`, `approveLink`, `verifyLink`,
+`myDataLink`, `manageLink`, and `actionKey`. A new `urgent` class (sign-in and email-change mail, sent only
+by PortalIdentity) ignores opt-outs and quiet hours. `TemplatedSend.language` writes mail to a plain
+address in the person's language. `npm run contracts:validate` checks each template's secret names and
+who may send urgent mail. MSG-001 builds it; IDN-008 sends the address-change mail this way. Its
+scenarios are in `score/acceptance/msg.feature` ("Sign-in and email-change mail goes at once, and its
+secrets reach only the email").
 
 ## Attacks that held
 
