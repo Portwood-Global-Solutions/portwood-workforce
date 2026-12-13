@@ -36,7 +36,13 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
 
     /**
      * Not built yet: put volunteers on a plan (by hand, or on application approval): one Not
-     * Started Screening Progress per step. It never starts a background check.
+     * Started Screening Progress per step. It never starts a background check. A23: each person
+     * gets their own RecordResult and the call never fails as a whole for one of them:
+     * PW_Error_Scr_Already_Enrolled for someone already on the plan, while the rest enroll; a
+     * missing plan gives every row PW_Error_Not_Found and an inactive plan PW_Error_Validation.
+     * Each new Screening Progress links Application to the person's newest Approved application for
+     * the plan's program (for a role plan, the role's program); there is no role field on
+     * applications.
      * @param planId Plan id.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -47,9 +53,12 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
 
     /**
      * Not built yet: pass, fail, or waive volunteers on a step. A Failed status needs a note. A
-     * Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety
-     * Officer or an admin. A person who has now passed every required step for a role gets
-     * PW_Screening_Cleared.
+     * Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit
+     * PW_Background_Check__c (a describe check, A23). A person who has now passed every required
+     * step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built
+     * from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob)
+     * after the decisions are saved; decideSteps' budget covers its own reads, clearance, and
+     * course enrollments.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -70,7 +79,9 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
 
     /**
      * Not built yet: whether each volunteer has passed every required step for each role
-     * (Eligibility calls this).
+     * (Eligibility calls this). It reads in user mode, so a staff caller sees only what they may; a
+     * portal path uses getClearanceAsSystem. A Training step counts as done for a current Passed
+     * Course Enrollment in its course (A23).
      * @param contactIds Contact ids. At most 200 items.
      * @param roleIds Role ids. At most 50 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -80,8 +91,25 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
     }
 
     /**
+     * Not built yet: a23: getClearance in system mode, for portal paths, where the site guest can
+     * read no Screening Progress. Eligibility calls it from checkMyEligibility and every other
+     * portal path, with Contact Ids it already resolved from the signed-in PW_Identity; staff paths
+     * keep getClearance. It answers only for the contactIds given and reads through
+     * PW_ScreeningPipelineSystem.
+     * @param contactIds Contact ids. At most 200 items.
+     * @param roleIds Role ids. At most 50 items.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_ClearanceViewDto> getClearanceAsSystem(List<Id> contactIds, List<Id> roleIds) {
+        throw PW_ContractSupport.notImplemented('Screening.getClearanceAsSystem');
+    }
+
+    /**
      * Not built yet: the signed-in volunteer's progress through screening. It takes no record Id;
-     * it reads only their own Screening Progress.
+     * it reads only their own Screening Progress. A23: actionKey says what to do next
+     * (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check
+     * waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload
+     * uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step.
      * @param identity the resolved portal identity; limit every read and write to it
      * @return never returns; throws PW_Error_Not_Implemented
      */

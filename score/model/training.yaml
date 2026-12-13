@@ -10,6 +10,7 @@ objects:
     description: A training module. Passing it creates a Credential that can expire.
     name: { type: Text, label: Course Name }
     sharing: Read
+    sharingReasons: { PW_All_Staff__c: All Staff }
     access:
       coordinator: CRED
       chapterCoordinator: CRE
@@ -127,6 +128,7 @@ objects:
     description: A person taking a course, with their score and completion date.
     name: { type: AutoNumber, label: Enrollment Number, format: 'ENR-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

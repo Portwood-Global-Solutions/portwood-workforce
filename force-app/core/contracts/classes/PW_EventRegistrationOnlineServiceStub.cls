@@ -53,7 +53,10 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
 
     /**
      * Not built yet: the signed-in volunteer cancels a booking and gets PW_Registration_Cancelled;
-     * the event's waitlist moves up, and each person promoted gets PW_Event_Ticket.
+     * the event's waitlist moves up, and each person promoted gets PW_Event_Ticket. A25: it does
+     * not promote in its own transaction. It enqueues PW_EventWaitlistQueue, which runs
+     * promoteEventWaitlists for that event (a free ticket is booked, a paid one held); the hourly
+     * PW_EventHoldJob is the safety net.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param registrationId Registration id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -79,7 +82,9 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
      * sends its pay link, and PW_Event_Seat_Held tells the person the deadline. Each run first
      * releases held seats whose Hold Expires has passed unpaid (Status Cancelled, Payment Status
      * Expired, PW_Event_Hold_Expired) and gives them to the next in line. The hourly
-     * PW_EventHoldJob runs it for events with an expired hold.
+     * PW_EventHoldJob runs it for events with an expired hold and, as a safety net (A25), for
+     * events with a free spot and someone waiting; cancelMyRegistration runs it for its event
+     * through PW_EventWaitlistQueue.
      * @param eventIds Event ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
