@@ -5,6 +5,11 @@ swaps.portal.title:
   es: Cambiar un turno
   es_review: true
   description: Page heading of the swap page in the portal.
+swaps.portal.menu:
+  en: Swap a shift
+  es: Cambiar un turno
+  es_review: true
+  description: Entry for the Swap a shift page in the portal menu.
 swaps.portal.intro:
   en: Give away a shift you can't make, or take one someone else gave away.
   es: Deja un turno al que no puedes ir, o toma uno que otra persona dejó.

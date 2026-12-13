@@ -1,14 +1,12 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import {
   createHashRouter,
   RouterProvider,
   type RouteObject,
 } from 'react-router';
-import {
-  createPortalClient,
-  type PortalClient,
-  type PwTransport,
-} from '@/api/generated';
+import type { PwTransport } from '@/api/generated';
+import { ApiProvider } from '@/api/ApiProvider';
+import type { SessionStore } from '@/portal/session';
 import { I18nProvider, useI18n, type Locale } from '@/i18n';
 import {
   ButtonLink,
@@ -25,15 +23,7 @@ import {
   type WizardAdapters,
 } from '@/wizard';
 
-const PortalClientContext = createContext<PortalClient | null>(null);
-
-/** The generated Portal client the app was given (mock transport in Vitest and dev, fetch in the org). */
-export function usePortalClient(): PortalClient {
-  const client = useContext(PortalClientContext);
-  if (!client)
-    throw new Error('usePortalClient needs PortalProviders above it.');
-  return client;
-}
+export { usePortalClient } from '@/api/ApiProvider';
 
 /** No portal help articles ship yet, so the help index starts empty. */
 function emptyHelp(): HelpAdapter {
@@ -53,7 +43,10 @@ function tabOnlyWizardAdapters(): WizardAdapters {
 
 export interface PortalProvidersProps {
   locale: Locale;
-  transport: PwTransport;
+  /** Where calls go. Left out: fixtures in Vitest and dev, the org on the site (ApiProvider). */
+  transport?: PwTransport;
+  /** The session store. Left out: this tab's. */
+  session?: SessionStore;
   helpAdapter?: HelpAdapter;
   wizardAdapters?: WizardAdapters;
   /** Throw on a missing message (tests). */
@@ -65,12 +58,12 @@ export interface PortalProvidersProps {
 export function PortalProviders({
   locale,
   transport,
+  session,
   helpAdapter,
   wizardAdapters,
   strictMessages,
   children,
 }: PortalProvidersProps) {
-  const client = useMemo(() => createPortalClient(transport), [transport]);
   const help = useMemo(() => helpAdapter ?? emptyHelp(), [helpAdapter]);
   const adapters = useMemo(
     () => wizardAdapters ?? tabOnlyWizardAdapters(),
@@ -78,7 +71,7 @@ export function PortalProviders({
   );
   return (
     <I18nProvider locale={locale} strict={strictMessages}>
-      <PortalClientContext.Provider value={client}>
+      <ApiProvider transport={transport} session={session}>
         <ToastProvider>
           <HelpProvider adapter={help}>
             <WizardAdaptersContext.Provider value={adapters}>
@@ -86,7 +79,7 @@ export function PortalProviders({
             </WizardAdaptersContext.Provider>
           </HelpProvider>
         </ToastProvider>
-      </PortalClientContext.Provider>
+      </ApiProvider>
     </I18nProvider>
   );
 }
