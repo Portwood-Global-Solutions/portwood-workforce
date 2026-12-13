@@ -57,9 +57,13 @@ public with sharing class PW_MessagingBroadcastsService implements PW_IMessaging
         if (audience.reachable.isEmpty()) {
             throw PW_Exception.validation(LABEL_NO_RECIPIENTS, 'Nobody in the audience can get email');
         }
-        PW_Broadcast__c bulkSend = newBulkSend(draft, audience, sendAtFor(draft.sendAt, at));
+        PW_Broadcast__c bulkSend = newBulkSend(draft, sendAtFor(draft.sendAt, at));
         bulkSend.PW_Kind__c = kind;
-        Database.insert(bulkSend, AccessLevel.USER_MODE);
+        PW_MessagingBroadcastsSystem.insertBulkSend(
+            bulkSend,
+            JSON.serialize(draft.audience),
+            audience.reachable.size()
+        );
         Map<String, String> values = new Map<String, String>{ 'subject' => draft.subject, 'message' => words };
         return resultOf(bulkSend, queue(bulkSend.Id, audience.reachable, values), audience);
     }
@@ -117,17 +121,15 @@ public with sharing class PW_MessagingBroadcastsService implements PW_IMessaging
         return new PW_ReminderJob.Reminders(asOf ?? now()).send();
     }
 
-    private static PW_Broadcast__c newBulkSend(PW_MessageDraftDto draft, Audience audience, Datetime sendAt) {
+    private static PW_Broadcast__c newBulkSend(PW_MessageDraftDto draft, Datetime sendAt) {
         PW_AudienceQueryDto query = draft.audience;
         return new PW_Broadcast__c(
             Name = draft.subject.abbreviate(NAME_MAX_LENGTH),
             PW_Subject__c = draft.subject,
             PW_Body__c = draft.bodyHtml,
             PW_Audience__c = query.kind,
-            PW_Audience_Json__c = JSON.serialize(query),
             PW_Status__c = PW_MessagingBroadcastsSelector.BULK_SCHEDULED,
             PW_Send_At__c = sendAt,
-            PW_Recipient_Count__c = audience.reachable.size(),
             PW_Shift__c = query.recordId?.getSObjectType() == PW_Shift__c.SObjectType ? query.recordId : null,
             PW_Event__c = query.recordId?.getSObjectType() == PW_Event__c.SObjectType ? query.recordId : null
         );
@@ -138,10 +140,7 @@ public with sharing class PW_MessagingBroadcastsService implements PW_IMessaging
             throw PW_Exception.validation(LABEL_NO_RECIPIENTS, 'Messaging refused every person');
         }
         if (queued != audience.reachable.size()) {
-            Database.update(
-                new PW_Broadcast__c(Id = bulkSend.Id, PW_Recipient_Count__c = queued),
-                AccessLevel.USER_MODE
-            );
+            PW_MessagingBroadcastsSystem.saveRecipientCount(bulkSend.Id, queued);
         }
         PW_SendResultDto result = new PW_SendResultDto();
         result.batchId = bulkSend.Id;
