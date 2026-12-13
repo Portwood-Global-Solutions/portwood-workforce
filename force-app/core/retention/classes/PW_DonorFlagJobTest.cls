@@ -7,6 +7,7 @@ private class PW_DonorFlagJobTest {
     static void onePassRuns() {
         System.runAs(new User(Id = UserInfo.getUserId())) {
             PW_TestDataFactory.contact()
+                .put('PW_Is_Donor__c', true)
                 .put('PW_Volunteer_Status__c', 'Active')
                 .put('PW_Last_Shift_Date__c', Date.today().addDays(-400))
                 .insertOne();
