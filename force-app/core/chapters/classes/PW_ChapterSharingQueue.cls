@@ -1,31 +1,30 @@
 /**
- * Shares records soon after they are made or moved, instead of at the nightly run. The first
- * Chapters.queueSharing call of a transaction queues one run with its records; the run calls
- * Chapters.shareChapterRecords for them 200 at a time. A queued job keeps the state it had when it was
- * queued, so a later call in the same transaction cannot join it: it queues nothing and answers 0, and
- * the nightly PW_ChapterSharingJob shares those records. Never queuing a second job keeps the rest of
- * the transaction's Queueable limit for other code. A failure is logged to PW_ErrorLog and the nightly
- * run repairs it.
+ * Shares records soon after they are made or moved, instead of at the nightly run. Each
+ * Chapters.queueSharing call queues its own run with its own records while the transaction has a
+ * Queueable left (a queued job keeps the Ids it was queued with, so later calls cannot join an earlier
+ * run); the run calls Chapters.shareChapterRecords for them 200 at a time. With no Queueable left a call
+ * queues nothing and answers 0, never throwing, and the nightly PW_ChapterSharingJob shares those
+ * records; a Queueable caller that gets 0 should hand the Ids to its own next link. A failure is logged
+ * to PW_ErrorLog and the nightly run repairs it.
  */
 public with sharing class PW_ChapterSharingQueue implements Queueable {
     private static final Integer PER_CALL = 200;
-    private static Boolean queued = false;
-    private final Set<Id> recordIds = new Set<Id>();
+    private final Set<Id> recordIds;
+
+    private PW_ChapterSharingQueue(Set<Id> recordIds) {
+        this.recordIds = recordIds;
+    }
 
     /**
-     * Queues this transaction's one run with the given records.
+     * Queues a run for the given records, if the transaction has a Queueable left.
      * @param recordIds the records to share
-     * @return how many records were queued; none when this transaction already queued its run or no job
-     * may be queued, and the nightly run shares them
+     * @return how many records were queued; none when no Queueable is left, and the nightly run shares them
      */
     public static Integer add(Set<Id> recordIds) {
-        if (queued || Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
+        if (Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
             return 0;
         }
-        PW_ChapterSharingQueue run = new PW_ChapterSharingQueue();
-        run.recordIds.addAll(recordIds);
-        System.enqueueJob(run);
-        queued = true;
+        System.enqueueJob(new PW_ChapterSharingQueue(new Set<Id>(recordIds)));
         return recordIds.size();
     }
 
