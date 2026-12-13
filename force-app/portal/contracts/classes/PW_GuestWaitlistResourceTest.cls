@@ -19,7 +19,7 @@ private class PW_GuestWaitlistResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/waitlist/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/waitlist/' + operation, body);
         PW_GuestWaitlistResource.handle();
         return RestContext.response;
     }

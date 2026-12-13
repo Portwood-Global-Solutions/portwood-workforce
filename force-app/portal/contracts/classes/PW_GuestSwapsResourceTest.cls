@@ -20,7 +20,7 @@ private class PW_GuestSwapsResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/swaps/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/swaps/' + operation, body);
         PW_GuestSwapsResource.handle();
         return RestContext.response;
     }

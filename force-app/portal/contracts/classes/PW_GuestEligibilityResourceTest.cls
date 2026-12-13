@@ -20,7 +20,7 @@ private class PW_GuestEligibilityResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/eligibility/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/eligibility/' + operation, body);
         PW_GuestEligibilityResource.handle();
         return RestContext.response;
     }

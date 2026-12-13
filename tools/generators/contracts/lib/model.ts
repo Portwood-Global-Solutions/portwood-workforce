@@ -1,7 +1,7 @@
 // Loads score/contracts/*.yaml into one normalized model that the generator and the validator share.
 // Loading never throws for a bad contract: problems are collected so the validator can list them all.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
@@ -18,9 +18,14 @@ export const PRIMITIVES = [
 ] as const;
 export type Primitive = (typeof PRIMITIVES)[number];
 
-export const CALLERS = ['staff', 'guestToken', 'leadToken', 'kioskToken', 'public', 'system'] as const;
+export const CALLERS = ['staff', 'lwc', 'flow', 'guestToken', 'leadToken', 'kioskToken', 'public', 'system'] as const;
 export type Caller = (typeof CALLERS)[number];
 export const TOKEN_CALLERS: readonly Caller[] = ['guestToken', 'leadToken', 'kioskToken'];
+/**
+ * Staff surfaces that call Apex through `@AuraEnabled`: LWC record pages and quick actions (`lwc`)
+ * and Flow screen components (`flow`). The React Console (`staff`) cannot; it uses Apex REST.
+ */
+export const AURA_CALLERS: readonly Caller[] = ['lwc', 'flow'];
 
 export const EXPOSURES = ['aura', 'invocable', 'rest', 'internal'] as const;
 export type Exposure = (typeof EXPOSURES)[number];
@@ -144,6 +149,8 @@ export interface Problem {
 
 export interface ContractSet {
     contracts: Contract[];
+    /** Permission set API name per access name (Admin to PW_Admin), from score/model/permission-sets.yaml. */
+    permissionSets: Map<string, string>;
     types: Map<string, TypeDef>;
     enums: Map<string, EnumDef>;
     errors: Map<string, { text: string; source: string }>;
@@ -153,6 +160,7 @@ export interface ContractSet {
 
 export const CONTRACT_DIR = join('score', 'contracts');
 const COMMON_FILE = '_common.yaml';
+const PERMISSION_SET_FILE = join('score', 'model', 'permission-sets.yaml');
 
 type Raw = Record<string, unknown>;
 
@@ -226,8 +234,9 @@ function parseFields(value: unknown, file: string, problems: Problem[]): Field[]
 
 /**
  * Who reaches an operation, which decides what the generator emits for it. Portal and public
- * operations go on the generated portal REST resource; staff operations on the Aura controller.
- * An operation with its own hand-built REST class (rest: PW_*Resource) is internal here.
+ * operations go on the generated portal REST resource; staff operations on the Console REST
+ * resource. An operation with its own hand-built REST class (rest: PW_*Resource) is internal here.
+ * The `lwc` and `flow` callers add an Aura controller method; they do not change the audience.
  */
 function audienceOf(callers: Caller[], exposure: Exposure[], customRest: boolean): Audience {
     if (callers.some((caller) => TOKEN_CALLERS.includes(caller))) {
@@ -372,6 +381,28 @@ function resolveRef(ref: TypeRef, set: ContractSet, file: string, where: string)
     return ref;
 }
 
+/** The model's permission set API names, keyed by contract access name (`ChapterCoordinator`). */
+function loadPermissionSets(root: string): Map<string, string> {
+    const names = new Map<string, string>();
+    const path = join(root, PERMISSION_SET_FILE);
+    if (!existsSync(path)) {
+        return names;
+    }
+    const sets = asRecord(asRecord(parse(readFileSync(path, 'utf8'))).permissionSets);
+    for (const [alias, spec] of Object.entries(sets)) {
+        const apiName = asRecord(spec).apiName;
+        if (typeof apiName === 'string') {
+            names.set(alias.charAt(0).toUpperCase() + alias.slice(1), apiName);
+        }
+    }
+    return names;
+}
+
+/** True when an LWC or a Flow screen calls the operation, so it needs an `@AuraEnabled` method. */
+export function hasAuraCaller(op: Operation): boolean {
+    return op.exposure.includes('aura') && op.callers.some((caller) => AURA_CALLERS.includes(caller));
+}
+
 /** Reads every contract under `root/score/contracts` and resolves type names across files. */
 export function loadContracts(root: string): ContractSet {
     const dir = join(root, CONTRACT_DIR);
@@ -380,6 +411,7 @@ export function loadContracts(root: string): ContractSet {
         .sort();
     const set: ContractSet = {
         contracts: [],
+        permissionSets: loadPermissionSets(root),
         types: new Map(),
         enums: new Map(),
         errors: new Map(),

@@ -1,0 +1,1410 @@
+{
+  "Assignment.assignPeople": {
+    "service": "Assignment",
+    "operation": "assignPeople",
+    "path": "/portwood/v1/console/assignment/assignPeople",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Too_Many",
+      "PW_Error_Not_Found",
+      "PW_Error_Asg_Shift_Full"
+    ]
+  },
+  "Assignment.cancelAssignments": {
+    "service": "Assignment",
+    "operation": "cancelAssignments",
+    "path": "/portwood/v1/console/assignment/cancelAssignments",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Validation", "PW_Error_Too_Many", "PW_Error_Not_Found"]
+  },
+  "Assignment.listShiftRoster": {
+    "service": "Assignment",
+    "operation": "listShiftRoster",
+    "path": "/portwood/v1/console/assignment/listShiftRoster",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["shiftId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Assignment.listPersonSchedule": {
+    "service": "Assignment",
+    "operation": "listPersonSchedule",
+    "path": "/portwood/v1/console/assignment/listPersonSchedule",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactId", "range"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "Assignment.rateAssignments": {
+    "service": "Assignment",
+    "operation": "rateAssignments",
+    "path": "/portwood/v1/console/assignment/rateAssignments",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["ratings"],
+    "errors": ["PW_Error_Validation", "PW_Error_Too_Many"]
+  },
+  "Chapters.saveChapter": {
+    "service": "Chapters",
+    "operation": "saveChapter",
+    "path": "/portwood/v1/console/chapters/saveChapter",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation", "PW_Error_Chp_Not_Coordinator_User"]
+  },
+  "Chapters.listChapters": {
+    "service": "Chapters",
+    "operation": "listChapters",
+    "path": "/portwood/v1/console/chapters/listChapters",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["range"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Chapters.assignToChapter": {
+    "service": "Chapters",
+    "operation": "assignToChapter",
+    "path": "/portwood/v1/console/chapters/assignToChapter",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Chp_Wrong_Object"]
+  },
+  "DataRequests.listDataRequests": {
+    "service": "DataRequests",
+    "operation": "listDataRequests",
+    "path": "/portwood/v1/console/data-requests/listDataRequests",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["statuses"],
+    "errors": []
+  },
+  "DataRequests.decideDataRequests": {
+    "service": "DataRequests",
+    "operation": "decideDataRequests",
+    "path": "/portwood/v1/console/data-requests/decideDataRequests",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["decision"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Drq_Waiver_Hold"]
+  },
+  "DataRequests.anonymizeContacts": {
+    "service": "DataRequests",
+    "operation": "anonymizeContacts",
+    "path": "/portwood/v1/console/data-requests/anonymizeContacts",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["contactIds"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Drq_Waiver_Hold"]
+  },
+  "Eligibility.checkEligibility": {
+    "service": "Eligibility",
+    "operation": "checkEligibility",
+    "path": "/portwood/v1/console/eligibility/checkEligibility",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactIds", "shiftIds"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Too_Many",
+      "PW_Error_Elg_Unknown_Shift",
+      "PW_Error_Elg_Rule_Failed"
+    ]
+  },
+  "Eligibility.checkRoleClearance": {
+    "service": "Eligibility",
+    "operation": "checkRoleClearance",
+    "path": "/portwood/v1/console/eligibility/checkRoleClearance",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactIds", "roleIds"],
+    "errors": ["PW_Error_Validation", "PW_Error_Too_Many"]
+  },
+  "Eligibility.getComplianceSummary": {
+    "service": "Eligibility",
+    "operation": "getComplianceSummary",
+    "path": "/portwood/v1/console/eligibility/getComplianceSummary",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactIds"],
+    "errors": ["PW_Error_Validation", "PW_Error_Too_Many"]
+  },
+  "EventRegistration.saveEventDraft": {
+    "service": "EventRegistration",
+    "operation": "saveEventDraft",
+    "path": "/portwood/v1/console/event-registration/saveEventDraft",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation", "PW_Error_Shf_Ends_Before_Start"]
+  },
+  "EventRegistration.publishEvent": {
+    "service": "EventRegistration",
+    "operation": "publishEvent",
+    "path": "/portwood/v1/console/event-registration/publishEvent",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["eventId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Evt_No_Tickets"]
+  },
+  "EventRegistration.listEvents": {
+    "service": "EventRegistration",
+    "operation": "listEvents",
+    "path": "/portwood/v1/console/event-registration/listEvents",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "EventRegistration.scanTicket": {
+    "service": "EventRegistration",
+    "operation": "scanTicket",
+    "path": "/portwood/v1/console/event-registration/scanTicket",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["eventId", "ticketCode"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "EventRegistration.registerWalkUp": {
+    "service": "EventRegistration",
+    "operation": "registerWalkUp",
+    "path": "/portwood/v1/console/event-registration/registerWalkUp",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Validation", "PW_Error_Evt_Sold_Out"]
+  },
+  "Groups.saveGroup": {
+    "service": "Groups",
+    "operation": "saveGroup",
+    "path": "/portwood/v1/console/groups/saveGroup",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Groups.addMembers": {
+    "service": "Groups",
+    "operation": "addMembers",
+    "path": "/portwood/v1/console/groups/addMembers",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["groupId", "members"],
+    "errors": ["PW_Error_Validation", "PW_Error_Grp_Minor_Needs_Guardian"]
+  },
+  "Groups.listTeamDayRequests": {
+    "service": "Groups",
+    "operation": "listTeamDayRequests",
+    "path": "/portwood/v1/console/groups/listTeamDayRequests",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["statuses"],
+    "errors": []
+  },
+  "Groups.convertTeamDay": {
+    "service": "Groups",
+    "operation": "convertTeamDay",
+    "path": "/portwood/v1/console/groups/convertTeamDay",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "Groups.getPartnerReport": {
+    "service": "Groups",
+    "operation": "getPartnerReport",
+    "path": "/portwood/v1/console/groups/getPartnerReport",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["range"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Groups.saveServiceRequirement": {
+    "service": "Groups",
+    "operation": "saveServiceRequirement",
+    "path": "/portwood/v1/console/groups/saveServiceRequirement",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Groups.listServiceRequirements": {
+    "service": "Groups",
+    "operation": "listServiceRequirements",
+    "path": "/portwood/v1/console/groups/listServiceRequirements",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactIds"],
+    "errors": ["PW_Error_Too_Many"]
+  },
+  "Hours.applyRosterActions": {
+    "service": "Hours",
+    "operation": "applyRosterActions",
+    "path": "/portwood/v1/console/hours/applyRosterActions",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["actions"],
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Hrs_Not_Checked_In",
+      "PW_Error_Hrs_Shift_Not_Today"
+    ]
+  },
+  "Hours.addWalkIn": {
+    "service": "Hours",
+    "operation": "addWalkIn",
+    "path": "/portwood/v1/console/hours/addWalkIn",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Validation", "PW_Error_Hrs_Shift_Not_Today"]
+  },
+  "Hours.closeOutShift": {
+    "service": "Hours",
+    "operation": "closeOutShift",
+    "path": "/portwood/v1/console/hours/closeOutShift",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Validation", "PW_Error_Not_Found"]
+  },
+  "Hours.logHours": {
+    "service": "Hours",
+    "operation": "logHours",
+    "path": "/portwood/v1/console/hours/logHours",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Validation", "PW_Error_Hrs_Hours_Too_High"]
+  },
+  "Hours.getHoursTotals": {
+    "service": "Hours",
+    "operation": "getHoursTotals",
+    "path": "/portwood/v1/console/hours/getHoursTotals",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactIds"],
+    "errors": ["PW_Error_Too_Many"]
+  },
+  "Hours.listHoursForApproval": {
+    "service": "Hours",
+    "operation": "listHoursForApproval",
+    "path": "/portwood/v1/console/hours/listHoursForApproval",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["filter"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Hours.decideHours": {
+    "service": "Hours",
+    "operation": "decideHours",
+    "path": "/portwood/v1/console/hours/decideHours",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["decision"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Hrs_Already_Decided"]
+  },
+  "Impact.saveMetric": {
+    "service": "Impact",
+    "operation": "saveMetric",
+    "path": "/portwood/v1/console/impact/saveMetric",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Impact.listMetrics": {
+    "service": "Impact",
+    "operation": "listMetrics",
+    "path": "/portwood/v1/console/impact/listMetrics",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Impact.logImpact": {
+    "service": "Impact",
+    "operation": "logImpact",
+    "path": "/portwood/v1/console/impact/logImpact",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["entries"],
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Imp_Metric_Inactive",
+      "PW_Error_Imp_Negative_Value"
+    ]
+  },
+  "Impact.getImpactReport": {
+    "service": "Impact",
+    "operation": "getImpactReport",
+    "path": "/portwood/v1/console/impact/getImpactReport",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Impact.exportHoursCsv": {
+    "service": "Impact",
+    "operation": "exportHoursCsv",
+    "path": "/portwood/v1/console/impact/exportHoursCsv",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Impact.generateFunderDocument": {
+    "service": "Impact",
+    "operation": "generateFunderDocument",
+    "path": "/portwood/v1/console/impact/generateFunderDocument",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["query", "format"],
+    "errors": ["PW_Error_Validation", "PW_Error_Rec_No_Document_Provider"]
+  },
+  "Import.stageFile": {
+    "service": "Import",
+    "operation": "stageFile",
+    "path": "/portwood/v1/console/import/stageFile",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["upload"],
+    "errors": ["PW_Error_Mig_Bad_File", "PW_Error_Validation"]
+  },
+  "Import.saveMapping": {
+    "service": "Import",
+    "operation": "saveMapping",
+    "path": "/portwood/v1/console/import/saveMapping",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["mapping"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Mig_No_Email_Column"]
+  },
+  "Import.runTrial": {
+    "service": "Import",
+    "operation": "runTrial",
+    "path": "/portwood/v1/console/import/runTrial",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Import.runImport": {
+    "service": "Import",
+    "operation": "runImport",
+    "path": "/portwood/v1/console/import/runImport",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Mig_Trial_First"]
+  },
+  "Import.undoImport": {
+    "service": "Import",
+    "operation": "undoImport",
+    "path": "/portwood/v1/console/import/undoImport",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Mig_Undo_Expired"]
+  },
+  "Import.detectV4s": {
+    "service": "Import",
+    "operation": "detectV4s",
+    "path": "/portwood/v1/console/import/detectV4s",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": []
+  },
+  "Import.stageV4sMigration": {
+    "service": "Import",
+    "operation": "stageV4sMigration",
+    "path": "/portwood/v1/console/import/stageV4sMigration",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Mig_No_V4s"]
+  },
+  "Incidents.reportIncident": {
+    "service": "Incidents",
+    "operation": "reportIncident",
+    "path": "/portwood/v1/console/incidents/reportIncident",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Incidents.listIncidents": {
+    "service": "Incidents",
+    "operation": "listIncidents",
+    "path": "/portwood/v1/console/incidents/listIncidents",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["filter"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Incidents.updateIncident": {
+    "service": "Incidents",
+    "operation": "updateIncident",
+    "path": "/portwood/v1/console/incidents/updateIncident",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["followUp"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "Incidents.getSatisfaction": {
+    "service": "Incidents",
+    "operation": "getSatisfaction",
+    "path": "/portwood/v1/console/incidents/getSatisfaction",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Insights.getHomeTodos": {
+    "service": "Insights",
+    "operation": "getHomeTodos",
+    "path": "/portwood/v1/console/insights/getHomeTodos",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": []
+  },
+  "Insights.getInsights": {
+    "service": "Insights",
+    "operation": "getInsights",
+    "path": "/portwood/v1/console/insights/getInsights",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Ins_Unknown_Metric",
+      "PW_Error_Ins_Range_Too_Long"
+    ]
+  },
+  "Insights.exportInsightsCsv": {
+    "service": "Insights",
+    "operation": "exportInsightsCsv",
+    "path": "/portwood/v1/console/insights/exportInsightsCsv",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation", "PW_Error_Ins_Unknown_Metric"]
+  },
+  "Insights.listQuestions": {
+    "service": "Insights",
+    "operation": "listQuestions",
+    "path": "/portwood/v1/console/insights/listQuestions",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Insights.answerQuestion": {
+    "service": "Insights",
+    "operation": "answerQuestion",
+    "path": "/portwood/v1/console/insights/answerQuestion",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["questionKey", "query"],
+    "errors": ["PW_Error_Ins_Unknown_Question", "PW_Error_Validation"]
+  },
+  "Insights.rebuildSnapshots": {
+    "service": "Insights",
+    "operation": "rebuildSnapshots",
+    "path": "/portwood/v1/console/insights/rebuildSnapshots",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["range"],
+    "errors": ["PW_Error_Ins_Range_Too_Long"]
+  },
+  "Intake.submitPaperApplication": {
+    "service": "Intake",
+    "operation": "submitPaperApplication",
+    "path": "/portwood/v1/console/intake/submitPaperApplication",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["submission"],
+    "errors": ["PW_Error_Int_Required_Answer", "PW_Error_Validation"]
+  },
+  "Intake.listForms": {
+    "service": "Intake",
+    "operation": "listForms",
+    "path": "/portwood/v1/console/intake/listForms",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Intake.saveFormDraft": {
+    "service": "Intake",
+    "operation": "saveFormDraft",
+    "path": "/portwood/v1/console/intake/saveFormDraft",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Int_Slug_Taken",
+      "PW_Error_Int_Bad_Field_Map"
+    ]
+  },
+  "Intake.publishForm": {
+    "service": "Intake",
+    "operation": "publishForm",
+    "path": "/portwood/v1/console/intake/publishForm",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["formId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "Intake.listReviewQueue": {
+    "service": "Intake",
+    "operation": "listReviewQueue",
+    "path": "/portwood/v1/console/intake/listReviewQueue",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["filter"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Intake.getApplicationDetail": {
+    "service": "Intake",
+    "operation": "getApplicationDetail",
+    "path": "/portwood/v1/console/intake/getApplicationDetail",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["applicationId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Intake.decideApplications": {
+    "service": "Intake",
+    "operation": "decideApplications",
+    "path": "/portwood/v1/console/intake/decideApplications",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["decision"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Int_Already_Decided"]
+  },
+  "Kiosk.registerDevice": {
+    "service": "Kiosk",
+    "operation": "registerDevice",
+    "path": "/portwood/v1/console/kiosk/registerDevice",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Kiosk.listDevices": {
+    "service": "Kiosk",
+    "operation": "listDevices",
+    "path": "/portwood/v1/console/kiosk/listDevices",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Kiosk.retireDevice": {
+    "service": "Kiosk",
+    "operation": "retireDevice",
+    "path": "/portwood/v1/console/kiosk/retireDevice",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["deviceId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Matching.rankCandidates": {
+    "service": "Matching",
+    "operation": "rankCandidates",
+    "path": "/portwood/v1/console/matching/rankCandidates",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["shiftId", "limitCount"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "Matching.inviteCandidates": {
+    "service": "Matching",
+    "operation": "inviteCandidates",
+    "path": "/portwood/v1/console/matching/inviteCandidates",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["invite"],
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Not_Found",
+      "PW_Error_Asg_Shift_Full"
+    ]
+  },
+  "Matching.getSkillsAndAvailability": {
+    "service": "Matching",
+    "operation": "getSkillsAndAvailability",
+    "path": "/portwood/v1/console/matching/getSkillsAndAvailability",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Messaging.previewAudience": {
+    "service": "Messaging",
+    "operation": "previewAudience",
+    "path": "/portwood/v1/console/messaging/previewAudience",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Messaging.sendMessage": {
+    "service": "Messaging",
+    "operation": "sendMessage",
+    "path": "/portwood/v1/console/messaging/sendMessage",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": [
+      "PW_Error_Msg_No_Recipients",
+      "PW_Error_Msg_Empty_Message",
+      "PW_Error_Validation"
+    ]
+  },
+  "Messaging.stopSend": {
+    "service": "Messaging",
+    "operation": "stopSend",
+    "path": "/portwood/v1/console/messaging/stopSend",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Msg_Too_Late_To_Stop"]
+  },
+  "Messaging.listPendingSends": {
+    "service": "Messaging",
+    "operation": "listPendingSends",
+    "path": "/portwood/v1/console/messaging/listPendingSends",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": []
+  },
+  "Messaging.listThreads": {
+    "service": "Messaging",
+    "operation": "listThreads",
+    "path": "/portwood/v1/console/messaging/listThreads",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Messaging.replyToVolunteer": {
+    "service": "Messaging",
+    "operation": "replyToVolunteer",
+    "path": "/portwood/v1/console/messaging/replyToVolunteer",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["reply"],
+    "errors": ["PW_Error_Validation", "PW_Error_Msg_Daily_Limit"]
+  },
+  "Placements.savePlacement": {
+    "service": "Placements",
+    "operation": "savePlacement",
+    "path": "/portwood/v1/console/placements/savePlacement",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation", "PW_Error_Plc_Overlap"]
+  },
+  "Placements.listPlacements": {
+    "service": "Placements",
+    "operation": "listPlacements",
+    "path": "/portwood/v1/console/placements/listPlacements",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["filter"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Placements.endPlacement": {
+    "service": "Placements",
+    "operation": "endPlacement",
+    "path": "/portwood/v1/console/placements/endPlacement",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["placementId", "endDate"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "PortalIdentity.revokeSessions": {
+    "service": "PortalIdentity",
+    "operation": "revokeSessions",
+    "path": "/portwood/v1/console/portal-identity/revokeSessions",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["contactIds"],
+    "errors": ["PW_Error_Too_Many"]
+  },
+  "PortalIdentity.createPortalUsers": {
+    "service": "PortalIdentity",
+    "operation": "createPortalUsers",
+    "path": "/portwood/v1/console/portal-identity/createPortalUsers",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["contactIds"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Feature_Off"]
+  },
+  "ProviderSlots.getSlotStatuses": {
+    "service": "ProviderSlots",
+    "operation": "getSlotStatuses",
+    "path": "/portwood/v1/console/provider-slots/getSlotStatuses",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "ProviderSlots.configureSlot": {
+    "service": "ProviderSlots",
+    "operation": "configureSlot",
+    "path": "/portwood/v1/console/provider-slots/configureSlot",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["input"],
+    "errors": ["PW_Error_Validation", "PW_Error_Prv_Bad_Adapter"]
+  },
+  "ProviderSlots.sendTestRequest": {
+    "service": "ProviderSlots",
+    "operation": "sendTestRequest",
+    "path": "/portwood/v1/console/provider-slots/sendTestRequest",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["slot"],
+    "errors": ["PW_Error_Prv_Slot_Not_Ready"]
+  },
+  "ProviderSlots.requestBackgroundChecks": {
+    "service": "ProviderSlots",
+    "operation": "requestBackgroundChecks",
+    "path": "/portwood/v1/console/provider-slots/requestBackgroundChecks",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Prv_Slot_Not_Ready"]
+  },
+  "ProviderSlots.listBackgroundChecks": {
+    "service": "ProviderSlots",
+    "operation": "listBackgroundChecks",
+    "path": "/portwood/v1/console/provider-slots/listBackgroundChecks",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["statuses"],
+    "errors": []
+  },
+  "ProviderSlots.reviewBackgroundCheck": {
+    "service": "ProviderSlots",
+    "operation": "reviewBackgroundCheck",
+    "path": "/portwood/v1/console/provider-slots/reviewBackgroundCheck",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["review"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Prv_Waiting_Period"]
+  },
+  "ProviderSlots.listExpenseClaims": {
+    "service": "ProviderSlots",
+    "operation": "listExpenseClaims",
+    "path": "/portwood/v1/console/provider-slots/listExpenseClaims",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["statuses"],
+    "errors": []
+  },
+  "ProviderSlots.decideExpenseClaims": {
+    "service": "ProviderSlots",
+    "operation": "decideExpenseClaims",
+    "path": "/portwood/v1/console/provider-slots/decideExpenseClaims",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["claimIds", "outcome"],
+    "errors": ["PW_Error_Too_Many"]
+  },
+  "ProviderSlots.buildPayoutBatch": {
+    "service": "ProviderSlots",
+    "operation": "buildPayoutBatch",
+    "path": "/portwood/v1/console/provider-slots/buildPayoutBatch",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["range"],
+    "errors": ["PW_Error_Validation", "PW_Error_Prv_Slot_Not_Ready"]
+  },
+  "ProviderSlots.exportPayoutCsv": {
+    "service": "ProviderSlots",
+    "operation": "exportPayoutCsv",
+    "path": "/portwood/v1/console/provider-slots/exportPayoutCsv",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["batchId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Recognition.saveMilestone": {
+    "service": "Recognition",
+    "operation": "saveMilestone",
+    "path": "/portwood/v1/console/recognition/saveMilestone",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation", "PW_Error_Rec_No_Threshold"]
+  },
+  "Recognition.listMilestones": {
+    "service": "Recognition",
+    "operation": "listMilestones",
+    "path": "/portwood/v1/console/recognition/listMilestones",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Recognition.getRecognition": {
+    "service": "Recognition",
+    "operation": "getRecognition",
+    "path": "/portwood/v1/console/recognition/getRecognition",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Recognition.listRecentAwards": {
+    "service": "Recognition",
+    "operation": "listRecentAwards",
+    "path": "/portwood/v1/console/recognition/listRecentAwards",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["days"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Recognition.awardBadge": {
+    "service": "Recognition",
+    "operation": "awardBadge",
+    "path": "/portwood/v1/console/recognition/awardBadge",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["badgeId", "contactIds"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Not_Found"]
+  },
+  "Recognition.issueCertificates": {
+    "service": "Recognition",
+    "operation": "issueCertificates",
+    "path": "/portwood/v1/console/recognition/issueCertificates",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["volunteerMilestoneIds"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Rec_No_Document_Provider"]
+  },
+  "Retention.listAtRiskVolunteers": {
+    "service": "Retention",
+    "operation": "listAtRiskVolunteers",
+    "path": "/portwood/v1/console/retention/listAtRiskVolunteers",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["filter"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Retention.sendNudges": {
+    "service": "Retention",
+    "operation": "sendNudges",
+    "path": "/portwood/v1/console/retention/sendNudges",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Msg_No_Recipients"]
+  },
+  "Retention.addStaffNote": {
+    "service": "Retention",
+    "operation": "addStaffNote",
+    "path": "/portwood/v1/console/retention/addStaffNote",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["input"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Retention.listStaffNotes": {
+    "service": "Retention",
+    "operation": "listStaffNotes",
+    "path": "/portwood/v1/console/retention/listStaffNotes",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Retention.tagRecords": {
+    "service": "Retention",
+    "operation": "tagRecords",
+    "path": "/portwood/v1/console/retention/tagRecords",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Ret_Tag_Too_Long",
+      "PW_Error_Ret_Untaggable_Record"
+    ]
+  },
+  "Retention.listTags": {
+    "service": "Retention",
+    "operation": "listTags",
+    "path": "/portwood/v1/console/retention/listTags",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Screening.savePlan": {
+    "service": "Screening",
+    "operation": "savePlan",
+    "path": "/portwood/v1/console/screening/savePlan",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation", "PW_Error_Scr_Plan_Has_No_Steps"]
+  },
+  "Screening.getBoard": {
+    "service": "Screening",
+    "operation": "getBoard",
+    "path": "/portwood/v1/console/screening/getBoard",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["planId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Screening.enrollVolunteers": {
+    "service": "Screening",
+    "operation": "enrollVolunteers",
+    "path": "/portwood/v1/console/screening/enrollVolunteers",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["planId", "contactIds"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Scr_Already_Enrolled"]
+  },
+  "Screening.decideSteps": {
+    "service": "Screening",
+    "operation": "decideSteps",
+    "path": "/portwood/v1/console/screening/decideSteps",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["decision"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Validation"]
+  },
+  "Screening.requestReferences": {
+    "service": "Screening",
+    "operation": "requestReferences",
+    "path": "/portwood/v1/console/screening/requestReferences",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["requests"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Validation"]
+  },
+  "Screening.scheduleInterview": {
+    "service": "Screening",
+    "operation": "scheduleInterview",
+    "path": "/portwood/v1/console/screening/scheduleInterview",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "Screening.getClearance": {
+    "service": "Screening",
+    "operation": "getClearance",
+    "path": "/portwood/v1/console/screening/getClearance",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactIds", "roleIds"],
+    "errors": ["PW_Error_Too_Many"]
+  },
+  "Setup.getSetupStatus": {
+    "service": "Setup",
+    "operation": "getSetupStatus",
+    "path": "/portwood/v1/console/setup/getSetupStatus",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Set_Not_Admin"]
+  },
+  "Setup.saveOrgProfile": {
+    "service": "Setup",
+    "operation": "saveOrgProfile",
+    "path": "/portwood/v1/console/setup/saveOrgProfile",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["input"],
+    "errors": ["PW_Error_Set_Not_Admin", "PW_Error_Validation"]
+  },
+  "Setup.getSettings": {
+    "service": "Setup",
+    "operation": "getSettings",
+    "path": "/portwood/v1/console/setup/getSettings",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Setup.saveSettings": {
+    "service": "Setup",
+    "operation": "saveSettings",
+    "path": "/portwood/v1/console/setup/saveSettings",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["changes"],
+    "errors": [
+      "PW_Error_Set_Not_Admin",
+      "PW_Error_Set_Unknown_Setting",
+      "PW_Error_Set_Bad_Value"
+    ]
+  },
+  "Setup.setFeatures": {
+    "service": "Setup",
+    "operation": "setFeatures",
+    "path": "/portwood/v1/console/setup/setFeatures",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["toggles"],
+    "errors": ["PW_Error_Set_Not_Admin", "PW_Error_Set_Unknown_Setting"]
+  },
+  "Setup.verifySetupStep": {
+    "service": "Setup",
+    "operation": "verifySetupStep",
+    "path": "/portwood/v1/console/setup/verifySetupStep",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["stepKey"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Setup.assignPermissions": {
+    "service": "Setup",
+    "operation": "assignPermissions",
+    "path": "/portwood/v1/console/setup/assignPermissions",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["assignments"],
+    "errors": ["PW_Error_Set_Not_Admin", "PW_Error_Too_Many"]
+  },
+  "Setup.saveWizardDraft": {
+    "service": "Setup",
+    "operation": "saveWizardDraft",
+    "path": "/portwood/v1/console/setup/saveWizardDraft",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["input"],
+    "errors": ["PW_Error_Validation", "PW_Error_Set_Draft_Gone"]
+  },
+  "Setup.listWizardDrafts": {
+    "service": "Setup",
+    "operation": "listWizardDrafts",
+    "path": "/portwood/v1/console/setup/listWizardDrafts",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": []
+  },
+  "Setup.discardWizardDraft": {
+    "service": "Setup",
+    "operation": "discardWizardDraft",
+    "path": "/portwood/v1/console/setup/discardWizardDraft",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draftId"],
+    "errors": ["PW_Error_Set_Draft_Gone"]
+  },
+  "Setup.loadSampleData": {
+    "service": "Setup",
+    "operation": "loadSampleData",
+    "path": "/portwood/v1/console/setup/loadSampleData",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["size"],
+    "errors": ["PW_Error_Set_Not_Admin"]
+  },
+  "Setup.buildEmbedSnippet": {
+    "service": "Setup",
+    "operation": "buildEmbedSnippet",
+    "path": "/portwood/v1/console/setup/buildEmbedSnippet",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["kind"],
+    "errors": ["PW_Error_Set_Site_Missing"]
+  },
+  "ShiftGeneration.saveProgramDraft": {
+    "service": "ShiftGeneration",
+    "operation": "saveProgramDraft",
+    "path": "/portwood/v1/console/shift-generation/saveProgramDraft",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "ShiftGeneration.publishProgram": {
+    "service": "ShiftGeneration",
+    "operation": "publishProgram",
+    "path": "/portwood/v1/console/shift-generation/publishProgram",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["programId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Shf_No_Roles"]
+  },
+  "ShiftGeneration.listPrograms": {
+    "service": "ShiftGeneration",
+    "operation": "listPrograms",
+    "path": "/portwood/v1/console/shift-generation/listPrograms",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["chapterId"],
+    "errors": []
+  },
+  "ShiftGeneration.previewPattern": {
+    "service": "ShiftGeneration",
+    "operation": "previewPattern",
+    "path": "/portwood/v1/console/shift-generation/previewPattern",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Shf_Bad_Rule",
+      "PW_Error_Shf_Too_Many_Shifts"
+    ]
+  },
+  "ShiftGeneration.publishPattern": {
+    "service": "ShiftGeneration",
+    "operation": "publishPattern",
+    "path": "/portwood/v1/console/shift-generation/publishPattern",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Shf_Bad_Rule",
+      "PW_Error_Shf_Too_Many_Shifts"
+    ]
+  },
+  "ShiftGeneration.createShift": {
+    "service": "ShiftGeneration",
+    "operation": "createShift",
+    "path": "/portwood/v1/console/shift-generation/createShift",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation", "PW_Error_Shf_Ends_Before_Start"]
+  },
+  "ShiftGeneration.listCalendar": {
+    "service": "ShiftGeneration",
+    "operation": "listCalendar",
+    "path": "/portwood/v1/console/shift-generation/listCalendar",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "ShiftGeneration.updateShifts": {
+    "service": "ShiftGeneration",
+    "operation": "updateShifts",
+    "path": "/portwood/v1/console/shift-generation/updateShifts",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["change"],
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Shf_Ends_Before_Start",
+      "PW_Error_Shf_Capacity_Below_Filled"
+    ]
+  },
+  "ShiftGeneration.copyShifts": {
+    "service": "ShiftGeneration",
+    "operation": "copyShifts",
+    "path": "/portwood/v1/console/shift-generation/copyShifts",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Shf_Too_Many_Shifts"]
+  },
+  "ShiftGeneration.cancelShifts": {
+    "service": "ShiftGeneration",
+    "operation": "cancelShifts",
+    "path": "/portwood/v1/console/shift-generation/cancelShifts",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Too_Many"]
+  },
+  "ShiftGeneration.cancelLocationDay": {
+    "service": "ShiftGeneration",
+    "operation": "cancelLocationDay",
+    "path": "/portwood/v1/console/shift-generation/cancelLocationDay",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "Swaps.listSwapsForApproval": {
+    "service": "Swaps",
+    "operation": "listSwapsForApproval",
+    "path": "/portwood/v1/console/swaps/listSwapsForApproval",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Swaps.decideSwaps": {
+    "service": "Swaps",
+    "operation": "decideSwaps",
+    "path": "/portwood/v1/console/swaps/decideSwaps",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["decision"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Asg_Not_Eligible"]
+  },
+  "Swaps.requestCoverage": {
+    "service": "Swaps",
+    "operation": "requestCoverage",
+    "path": "/portwood/v1/console/swaps/requestCoverage",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "Swaps.listCoverage": {
+    "service": "Swaps",
+    "operation": "listCoverage",
+    "path": "/portwood/v1/console/swaps/listCoverage",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["filter"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Training.saveCourse": {
+    "service": "Training",
+    "operation": "saveCourse",
+    "path": "/portwood/v1/console/training/saveCourse",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation", "PW_Error_Trn_No_Questions"]
+  },
+  "Training.listCourses": {
+    "service": "Training",
+    "operation": "listCourses",
+    "path": "/portwood/v1/console/training/listCourses",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Training.enrollInCourse": {
+    "service": "Training",
+    "operation": "enrollInCourse",
+    "path": "/portwood/v1/console/training/enrollInCourse",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["courseId", "contactIds"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Not_Found"]
+  },
+  "Training.recordCourseResults": {
+    "service": "Training",
+    "operation": "recordCourseResults",
+    "path": "/portwood/v1/console/training/recordCourseResults",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["results"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Validation"]
+  },
+  "Training.listCredentialsToVerify": {
+    "service": "Training",
+    "operation": "listCredentialsToVerify",
+    "path": "/portwood/v1/console/training/listCredentialsToVerify",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Training.decideCredentials": {
+    "service": "Training",
+    "operation": "decideCredentials",
+    "path": "/portwood/v1/console/training/decideCredentials",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["decision"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Validation"]
+  },
+  "Waitlist.listWaitlist": {
+    "service": "Waitlist",
+    "operation": "listWaitlist",
+    "path": "/portwood/v1/console/waitlist/listWaitlist",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["shiftId"],
+    "errors": ["PW_Error_Not_Found"]
+  },
+  "Waitlist.promoteManually": {
+    "service": "Waitlist",
+    "operation": "promoteManually",
+    "path": "/portwood/v1/console/waitlist/promoteManually",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["assignmentIds"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Wtl_Not_Waitlisted",
+      "PW_Error_Asg_Shift_Full"
+    ]
+  },
+  "Waitlist.reorderWaitlist": {
+    "service": "Waitlist",
+    "operation": "reorderWaitlist",
+    "path": "/portwood/v1/console/waitlist/reorderWaitlist",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["shiftId", "orderedAssignmentIds"],
+    "errors": ["PW_Error_Validation", "PW_Error_Wtl_Order_Mismatch"]
+  },
+  "Waiver.saveTemplateDraft": {
+    "service": "Waiver",
+    "operation": "saveTemplateDraft",
+    "path": "/portwood/v1/console/waiver/saveTemplateDraft",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": ["PW_Error_Validation", "PW_Error_Wvr_Empty_Body"]
+  },
+  "Waiver.activateTemplate": {
+    "service": "Waiver",
+    "operation": "activateTemplate",
+    "path": "/portwood/v1/console/waiver/activateTemplate",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["templateId"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Wvr_Empty_Body"]
+  },
+  "Waiver.listTemplates": {
+    "service": "Waiver",
+    "operation": "listTemplates",
+    "path": "/portwood/v1/console/waiver/listTemplates",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
+  "Waiver.listSignedWaivers": {
+    "service": "Waiver",
+    "operation": "listSignedWaivers",
+    "path": "/portwood/v1/console/waiver/listSignedWaivers",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["contactIds"],
+    "errors": ["PW_Error_Too_Many"]
+  },
+  "Waiver.sendWaiverRequests": {
+    "service": "Waiver",
+    "operation": "sendWaiverRequests",
+    "path": "/portwood/v1/console/waiver/sendWaiverRequests",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["contactIds", "templateId"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Wvr_Not_Active"]
+  }
+}

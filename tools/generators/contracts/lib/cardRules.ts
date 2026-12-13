@@ -6,9 +6,9 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CORE_DIR, PORTAL_DIR } from './apex.ts';
 import { BOARD_FILE } from './board.ts';
-import type { ContractSet, Operation, Problem } from './model.ts';
+import { type ContractSet, type Operation, type Problem, hasAuraCaller } from './model.ts';
 import { type Card, type CardSet, TASK_DIR, waves } from './tasks.ts';
-import { BUNDLES } from './typescript.ts';
+import { BUNDLES, SHARED_DIR } from './typescript.ts';
 
 export const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data'];
 export const AUDIENCES = ['coordinator', 'lead', 'admin', 'volunteer', 'group-leader', 'contributor'];
@@ -26,6 +26,7 @@ const MAX_CHANGED_LINES = 400;
 const GENERATED_PATHS = [
     `${CORE_DIR}/`,
     `${PORTAL_DIR}/`,
+    `${SHARED_DIR}/`,
     ...BUNDLES.flatMap((bundle) => [`${bundle.apiDir}/generated/`, `${bundle.apiDir}/mocks/`]),
     BOARD_FILE,
     'score/contracts/',
@@ -266,8 +267,11 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
             add('only service and data cards implement operations; screens consume them');
         }
         for (const op of consumed) {
-            if ((card.section === 'screen' || card.section === 'lwc') && op.audience !== 'staff') {
-                add(`${op.key} is a ${op.audience} operation; Console screens and LWCs call staff operations`);
+            if (card.section === 'screen' && op.audience !== 'staff') {
+                add(`${op.key} is a ${op.audience} operation; Console screens call staff operations`);
+            }
+            if (card.section === 'lwc' && op.audience !== 'staff' && !hasAuraCaller(op)) {
+                add(`${op.key} is a ${op.audience} operation; LWCs call staff operations or ones with the lwc caller`);
             }
             if (card.section === 'portal' && op.audience !== 'portal' && op.audience !== 'public') {
                 add(`${op.key} is a ${op.audience} operation; portal pages call portal and public operations`);

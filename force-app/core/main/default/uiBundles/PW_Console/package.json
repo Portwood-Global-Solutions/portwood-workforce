@@ -24,6 +24,7 @@
     "graphql:schema": "node scripts/get-graphql-schema.ts"
   },
   "dependencies": {
+    "@salesforce/platform-sdk": "^12.18.0",
     "lucide-react": "^0.562.0",
     "radix-ui": "^1.4.3",
     "react": "^19.2.0",

@@ -21,7 +21,7 @@ private class PW_GuestGroupsResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/groups/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/groups/' + operation, body);
         PW_GuestGroupsResource.handle();
         return RestContext.response;
     }

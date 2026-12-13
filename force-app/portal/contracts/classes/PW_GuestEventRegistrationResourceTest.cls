@@ -21,7 +21,7 @@ private class PW_GuestEventRegistrationResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/event-registration/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/event-registration/' + operation, body);
         PW_GuestEventRegistrationResource.handle();
         return RestContext.response;
     }

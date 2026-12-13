@@ -4,9 +4,10 @@
 //   node tools/generators/contracts/index.ts           write every generated file
 //   node tools/generators/contracts/index.ts --check   change nothing; exit 1 if any file drifts
 //
-// Writes Apex interfaces, DTOs, stubs, controllers, and contract tests; the permission fragment that
-// grants their classes (score/permissions/contracts.yaml); the typed TypeScript
-// client, mocks, and fixtures for the Console and the portal; and docs/build/task-board.md.
+// Writes Apex interfaces, DTOs, stubs, the Console and portal REST resources, the Aura controllers
+// LWCs and Flow screens call, and contract tests; the permission fragment that grants their classes
+// (score/permissions/contracts.yaml); the shared contract types, and the typed client, transport,
+// mocks, and fixtures for the Console and the portal; and docs/build/task-board.md.
 // Runs with plain `node` (Node 22.18 or later strips the types). Output is deterministic.
 
 import { dirname, join } from 'node:path';
@@ -18,7 +19,7 @@ import { sync } from './lib/output.ts';
 import { PERMISSION_FRAGMENT_FILE, emitPermissionFragment } from './lib/permissions.ts';
 import { checkContracts } from './lib/rules.ts';
 import { loadCards } from './lib/tasks.ts';
-import { BUNDLES, emitTypeScript } from './lib/typescript.ts';
+import { BUNDLES, SHARED_DIR, emitTypeScript } from './lib/typescript.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -40,6 +41,7 @@ function main(): number {
     const owned = [
         CORE_DIR,
         PORTAL_DIR,
+        SHARED_DIR,
         ...BUNDLES.flatMap((bundle) => [`${bundle.apiDir}/generated`, `${bundle.apiDir}/mocks`])
     ];
     // The model generator (tools/generators/model) writes the record types beside the client.

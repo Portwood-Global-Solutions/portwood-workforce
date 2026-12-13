@@ -4,8 +4,8 @@
  *
  * Portal endpoints for the Training service: POST
  * /services/apexrest/portwood/v1/training/<operation> with the inputs as one JSON object, plus
- * "session" (the portal session key) for signed-in calls. PW_GuestRestSupport reads the body, runs
- * the operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs the
+ * operation, and writes the JSON answer or a labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -30,7 +30,7 @@ global without sharing class PW_GuestTrainingResource {
      */
     @HttpPost
     global static void handle() {
-        PW_GuestRestSupport.serve(OPERATIONS);
+        PW_RestSupport.serve(OPERATIONS);
     }
 
     /**

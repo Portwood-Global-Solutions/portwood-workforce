@@ -6,27 +6,27 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
-        <apexClass>PW_IncidentsController</apexClass>
+        <apexClass>PW_ConsoleIncidentsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_InsightsController</apexClass>
+        <apexClass>PW_ConsoleInsightsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ProviderSlotsController</apexClass>
+        <apexClass>PW_ConsoleProviderSlotsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ScreeningController</apexClass>
+        <apexClass>PW_ConsoleScreeningResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_TrainingController</apexClass>
+        <apexClass>PW_ConsoleTrainingResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_WaiverController</apexClass>
+        <apexClass>PW_ConsoleWaiverResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <customMetadataTypeAccesses>

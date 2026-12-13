@@ -6,35 +6,35 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
-        <apexClass>PW_AssignmentController</apexClass>
+        <apexClass>PW_ConsoleAssignmentResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_EligibilityController</apexClass>
+        <apexClass>PW_ConsoleEligibilityResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_HoursController</apexClass>
+        <apexClass>PW_ConsoleHoursResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_IncidentsController</apexClass>
+        <apexClass>PW_ConsoleIncidentsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_MatchingController</apexClass>
+        <apexClass>PW_ConsoleMatchingResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_MessagingController</apexClass>
+        <apexClass>PW_ConsoleMessagingResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_SwapsController</apexClass>
+        <apexClass>PW_ConsoleSwapsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_WaitlistController</apexClass>
+        <apexClass>PW_ConsoleWaitlistResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <customMetadataTypeAccesses>

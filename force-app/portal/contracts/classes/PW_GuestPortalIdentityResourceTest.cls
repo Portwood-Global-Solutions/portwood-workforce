@@ -20,7 +20,7 @@ private class PW_GuestPortalIdentityResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/portal-identity/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/portal-identity/' + operation, body);
         PW_GuestPortalIdentityResource.handle();
         return RestContext.response;
     }

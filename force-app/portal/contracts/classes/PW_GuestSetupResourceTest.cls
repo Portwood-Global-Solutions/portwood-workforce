@@ -21,7 +21,7 @@ private class PW_GuestSetupResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/setup/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/setup/' + operation, body);
         PW_GuestSetupResource.handle();
         return RestContext.response;
     }
