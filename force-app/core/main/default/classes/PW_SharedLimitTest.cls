@@ -2,7 +2,7 @@
  * Tests for PW_SharedLimit: a limit the whole org shares, spread over several rows and counted as
  * a request's last step (red team RT-15).
  */
-@IsTest(testFor='ApexClass:PW_SharedLimit')
+@IsTest(testFor='ApexClass:PW_SharedLimit, ApexClass:PW_ThresholdMarker')
 private class PW_SharedLimitTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());
@@ -170,21 +170,32 @@ private class PW_SharedLimitTest {
         }
     }
 
+    private static PW_SharedLimit uncounted(String key, Integer max, Integer windowSeconds) {
+        return new PW_SharedLimit(new PW_RateLimiter.Rule(key, max, windowSeconds).onlyAllowed().countNothing());
+    }
+
     @IsTest
-    static void nearAThresholdOnlyTheFirstCountedRequestTakesTheMarkerAndUncountedOnesDoTheSameWork() {
+    static void nearAThresholdOnlyTheFirstCountedRequestLocksAndTakesTheMarker() {
         List<String> seen = new List<String>();
         System.runAs(runner()) {
             // A limit of 40 on 4 rows: the band is a total before the request of 36 to 39.
             seed('watched', new Map<Integer, Integer>{ 0 => 35 }, Datetime.now());
             List<PW_SharedLimit> requests = new List<PW_SharedLimit>{
-                limitOf('watched', 40, 900),
-                limitOf('watched', 40, 900),
-                new PW_SharedLimit(new PW_RateLimiter.Rule('watched', 40, 900).onlyAllowed().countNothing()),
+                limitOf('watched', 40, 900).watch(40),
+                uncounted('watched', 40, 900).watch(40),
+                limitOf('watched', 40, 900).watch(40),
+                limitOf('watched', 40, 900).watch(40),
+                uncounted('watched', 40, 900).watch(40),
+                // One that did not watch the threshold sees the marker as this transaction holds it.
                 limitOf('watched', 40, 900)
             };
             for (PW_SharedLimit request : requests) {
-                request.count();
                 Integer queries = Limits.getQueries();
+                request.count();
+                if (seen.isEmpty()) {
+                    seen.add('count ' + (Limits.getQueries() - queries));
+                }
+                queries = Limits.getQueries();
                 Integer statements = Limits.getDmlStatements();
                 Boolean first = request.firstToReach(40);
                 seen.add(
@@ -194,9 +205,82 @@ private class PW_SharedLimitTest {
             seen.add(String.valueOf(limitOf('far', 1000, 900).firstToReach(1000)));
         }
         Assert.areEqual(
-            new List<String>{ 'false 0 0', 'true 1 1', 'false 1 1', 'false 1 1', 'false' },
+            new List<String>{
+                'count 2',
+                'false 0 0',
+                'false 0 0',
+                'true 1 1',
+                'false 0 0',
+                'false 0 0',
+                'false 0 0',
+                'false'
+            },
             seen,
-            'Outside the band no marker; in it the first counted request takes it, and one that counts nothing does the same work without taking it'
+            'The count reads a watched marker with its rows, in its usual two queries; in the band only the first counted request locks and takes the marker, and the rest, counted or not, do no more (red team RT-13, RT-16)'
+        );
+    }
+
+    @IsTest
+    static void aMarkerTakenInAnEarlierWindowIsTakenAgain() {
+        List<Boolean> seen = new List<Boolean>();
+        System.runAs(runner()) {
+            seed('rewatched', new Map<Integer, Integer>{ 0 => 36 }, Datetime.now());
+            // The marker as an earlier window left it.
+            PW_TestDataFactory.createRateLimitBuckets(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex('reached:40:rewatched'),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now().addSeconds(-1000),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => 1
+                    }
+                }
+            );
+            for (Integer i = 0; i < 2; i++) {
+                PW_SharedLimit request = limitOf('rewatched', 40, 900).watch(40);
+                request.count();
+                seen.add(request.firstToReach(40));
+            }
+            // As if this request read the marker free just before a parallel one took it.
+            seen.add(
+                PW_ThresholdMarker.take(PW_Digest.sha256Hex('reached:40:rewatched'), Datetime.now().addMinutes(-1))
+            );
+            // A request that did not watch the threshold reads the marker when asked.
+            seed('unwatched', new Map<Integer, Integer>{ 0 => 36 }, Datetime.now());
+            PW_SharedLimit unwatched = limitOf('unwatched', 40, 900);
+            unwatched.count();
+            seen.add(unwatched.firstToReach(40));
+        }
+        Assert.areEqual(
+            new List<Boolean>{ true, false, false, true },
+            seen,
+            'A new window takes the marker again, once; a request that finds it taken once it holds the lock leaves it; an unwatched threshold is read when asked'
+        );
+    }
+
+    @IsTest
+    static void takeBackUndoesTheCountAndTheNextCountReadsTheRowsAgain() {
+        List<String> seen = new List<String>();
+        System.runAs(runner()) {
+            seed('returned', new Map<Integer, Integer>{ 0 => 5 }, Datetime.now());
+            seed('full', new Map<Integer, Integer>{ 0 => 1 }, Datetime.now());
+            PW_SharedLimit taken = limitOf('returned', 40, 900);
+            taken.count();
+            seen.add(String.valueOf(total('returned')));
+            taken.takeBack();
+            seen.add(total('returned') + ' ' + taken.firstToReach(6));
+            PW_SharedLimit next = limitOf('returned', 40, 900);
+            next.count();
+            seen.add(next.rule.count + ' ' + total('returned'));
+            PW_SharedLimit refused = limitOf('full', 1, 900);
+            refused.count();
+            Integer statements = Limits.getDmlStatements();
+            refused.takeBack();
+            seen.add(String.valueOf(Limits.getDmlStatements() - statements));
+        }
+        Assert.areEqual(
+            new List<String>{ '6', '5 false', '6 6', '0' },
+            seen,
+            'Taking a count back undoes it; the next count reads the rows again; a refused count has nothing to take back'
         );
     }
 
