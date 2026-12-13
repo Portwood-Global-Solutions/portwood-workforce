@@ -111,6 +111,17 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
         return PW_ChaptersSharingSystem.replaceShares(plan.stale, plan.added);
     }
 
+    /**
+     * Shares records soon instead of at the nightly run: adds them to this transaction's one
+     * PW_ChapterSharingQueue run, which calls shareChapterRecords for them.
+     * @param recordIds up to 200 records just made or moved to another chapter
+     * @return how many records were queued
+     */
+    public Integer queueSharing(List<Id> recordIds) {
+        Set<Id> ids = checkedIds(recordIds);
+        return ids.isEmpty() ? 0 : PW_ChapterSharingQueue.add(ids);
+    }
+
     private static Set<Id> checkedIds(List<Id> ids) {
         Set<Id> checked = ids == null ? new Set<Id>() : new Set<Id>(ids);
         checked.remove(null);

@@ -36,20 +36,33 @@ public with sharing class PW_ChapterMembersJob implements Queueable {
     }
 
     /**
-     * Logs a member pass that failed, so an admin can see it.
+     * Logs a chapter sharing job that failed, so an admin can see it.
      */
     public class FailureLog implements Finalizer {
+        private final String source;
+
+        /**
+         * A failure log for the member pass.
+         */
+        public FailureLog() {
+            this('PW_ChapterMembersJob');
+        }
+
+        /**
+         * A failure log for another chapter sharing job.
+         * @param source the job class to name in the log
+         */
+        public FailureLog(String source) {
+            this.source = source;
+        }
+
         /**
          * Logs the failure, if any.
          * @param context the finished queued job
          */
         public void execute(FinalizerContext context) {
             if (context.getResult() == ParentJobResult.UNHANDLED_EXCEPTION) {
-                PW_ErrorLog.log(
-                    'PW_ChapterMembersJob',
-                    context.getException(),
-                    String.valueOf(context.getAsyncApexJobId())
-                );
+                PW_ErrorLog.log(source, context.getException(), String.valueOf(context.getAsyncApexJobId()));
             }
         }
     }
