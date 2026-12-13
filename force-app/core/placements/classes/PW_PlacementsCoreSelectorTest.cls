@@ -24,8 +24,7 @@ private class PW_PlacementsCoreSelectorTest {
         PW_Placement__c open = placement(role.Id, 'Active', null);
         PW_Placement__c ended = placement(role.Id, 'Ended', Date.today().addDays(5));
         PW_TestDataFactoryScheduling.timeEntry()
-            .engine()
-            .saveRows(
+            .insertRows(
                 new List<Map<SObjectField, Object>>{
                     new Map<SObjectField, Object>{
                         PW_Time_Entry__c.PW_Contact__c => soon.PW_Contact__c,

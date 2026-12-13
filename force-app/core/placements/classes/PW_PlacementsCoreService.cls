@@ -73,13 +73,13 @@ public with sharing class PW_PlacementsCoreService implements PW_IPlacementsCore
      * @return the placements at a glance
      */
     public List<PW_PlacementViewDto> listPlacements(PW_PlacementFilterDto filter) {
-        Set<String> statuses = new Set<String>(filter?.statuses ?? new List<String>());
-        if (!STATUSES.containsAll(statuses)) {
+        Set<String> wanted = new Set<String>(filter?.statuses ?? new List<String>());
+        if (!STATUSES.containsAll(wanted)) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown placement status');
         }
         PW_PlacementsCoreSelector selector = new PW_PlacementsCoreSelector(AccessLevel.USER_MODE);
         List<PW_Placement__c> records = selector.filtered(
-            statuses,
+            wanted,
             new Set<Id>(filter?.roleIds ?? new List<Id>()),
             filter?.supervisorUserId
         );

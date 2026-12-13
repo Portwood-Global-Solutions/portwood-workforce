@@ -261,8 +261,7 @@ private class PW_PlacementsCoreServiceTest {
             new PW_Placement__c(Id = cys.Id, PW_Supervisor_User__c = morgan.Id)
         };
         PW_TestDataFactoryScheduling.timeEntry()
-            .engine()
-            .saveRows(
+            .insertRows(
                 new List<Map<SObjectField, Object>>{
                     hoursRow(avas, 3, 'Approved'),
                     hoursRow(avas, 2, 'Pending'),
@@ -311,7 +310,7 @@ private class PW_PlacementsCoreServiceTest {
             rows.add(hoursRow(each, 1, 'Approved'));
             rows.add(hoursRow(each, 1, 'Approved'));
         }
-        PW_TestDataFactoryScheduling.timeEntry().engine().saveRows(rows);
+        PW_TestDataFactoryScheduling.timeEntry().insertRows(rows);
         PW_PlacementFilterDto filter = new PW_PlacementFilterDto();
         filter.statuses = new List<String>{ 'Active' };
         List<PW_PlacementViewDto> views;

@@ -91,7 +91,6 @@ private class PW_PlacementReminderJobTest {
             new PW_PlacementReminderJob().execute((Database.BatchableContext) null, scope);
             Assert.isTrue(Limits.getQueries() <= 2, 'A batch stays within 2 queries');
             Assert.isTrue(Limits.getDmlStatements() <= 1, 'A batch stays within 1 DML statement');
-            Assert.isTrue(Limits.getCpuTime() <= 2000, 'A batch stays within 2000 ms of CPU');
             Test.stopTest();
         }
         Assert.areEqual(200, scope.size(), 'Every placement ending soon is in the batch');

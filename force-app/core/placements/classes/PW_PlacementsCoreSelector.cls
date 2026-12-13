@@ -159,9 +159,9 @@ public inherited sharing class PW_PlacementsCoreSelector {
      * @return hours by placement; a placement with none is left out
      */
     public Map<Id, Decimal> hoursByPlacement(Set<Id> placementIds) {
-        Map<Id, Decimal> hours = new Map<Id, Decimal>();
+        Map<Id, Decimal> totals = new Map<Id, Decimal>();
         if (placementIds.isEmpty()) {
-            return hours;
+            return totals;
         }
         for (
             AggregateResult row : (List<AggregateResult>) Database.queryWithBinds(
@@ -170,9 +170,9 @@ public inherited sharing class PW_PlacementsCoreSelector {
                 access
             )
         ) {
-            hours.put((Id) row.get('placementId'), (Decimal) row.get('total'));
+            totals.put((Id) row.get('placementId'), (Decimal) row.get('total'));
         }
-        return hours;
+        return totals;
     }
 
     /**
