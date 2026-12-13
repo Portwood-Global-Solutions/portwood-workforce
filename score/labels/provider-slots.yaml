@@ -1,0 +1,404 @@
+# Strings of Providers and the Plug in a provider wizard (card PRV-005, screen provider-slots).
+# Format: score/labels/README.md.
+
+slotsScreen.menu:
+  en: 'Providers'
+  es: 'Proveedores'
+  es_review: true
+  description: 'Menu item that opens Providers.'
+
+slotsScreen.list.title:
+  en: 'Providers'
+  es: 'Proveedores'
+  es_review: true
+  description: 'Heading of the Providers page.'
+
+slotsScreen.list.intro:
+  en: 'Each slot sends work to a provider, such as a company that runs checks. Portwood never calls out. The provider answers.'
+  es: 'Cada espacio envía trabajo a un proveedor, como una empresa de verificación de antecedentes. Portwood nunca llama afuera; el proveedor responde.'
+  es_review: true
+  description: 'Line under the Providers heading.'
+
+slotsScreen.list.caption:
+  en: 'Provider slots'
+  es: 'Espacios de proveedores'
+  es_review: true
+  description: 'Caption of the slots table.'
+
+slotsScreen.list.empty:
+  en: "You can't see any provider slots. Ask your Portwood admin."
+  es: 'No puedes ver espacios de proveedores. Pregunta a tu administrador de Portwood.'
+  es_review: true
+  description: 'Shown when the list has no slots.'
+
+slotsScreen.list.slot:
+  en: 'Slot'
+  es: 'Espacio'
+  es_review: true
+  description: 'Column: the slot.'
+
+slotsScreen.list.adapter:
+  en: 'Provider'
+  es: 'Proveedor'
+  es_review: true
+  description: 'Column: the adapter that fills the slot.'
+
+slotsScreen.list.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column: Ready or Off.'
+
+slotsScreen.list.lastTest:
+  en: 'Last test'
+  es: 'Última prueba'
+  es_review: true
+  description: 'Column: when a test request was last sent.'
+
+slotsScreen.list.actions:
+  en: 'Actions'
+  es: 'Acciones'
+  es_review: true
+  description: 'Column with the Set up and Send a test buttons.'
+
+slotsScreen.list.ready:
+  en: 'Ready'
+  es: 'Listo'
+  es_review: true
+  description: 'Status of a slot that can take requests.'
+
+slotsScreen.list.off:
+  en: 'Off'
+  es: 'Apagado'
+  es_review: true
+  description: 'Status of a slot that cannot take requests yet.'
+
+slotsScreen.list.finish:
+  en: 'Finish the setup steps for {slot}'
+  es: 'Termina los pasos de configuración de {slot}'
+  es_review: true
+  description: 'Link from an Off slot to the Plug in a provider wizard.'
+
+slotsScreen.list.noAdapter:
+  en: 'None'
+  es: 'Ninguno'
+  es_review: true
+  description: 'Shown when a slot has no adapter.'
+
+slotsScreen.list.adapterName:
+  en: '{kind}: {name}'
+  es: '{kind}: {name}'
+  es_review: true
+  description: 'The adapter kind and its Flow or class name.'
+
+slotsScreen.list.notTested:
+  en: 'Not tested yet'
+  es: 'Sin probar'
+  es_review: true
+  description: 'Shown when no test was sent this visit.'
+
+slotsScreen.list.testedAt:
+  en: 'Answered {date} at {time}'
+  es: 'Respondida el {date} a las {time}'
+  es_review: true
+  description: 'When the last test request was sent.'
+
+slotsScreen.list.setUp:
+  en: 'Set up {slot}'
+  es: 'Configurar {slot}'
+  es_review: true
+  description: 'Button that opens the Plug in a provider wizard for one slot.'
+
+slotsScreen.list.test:
+  en: 'Send a test to {slot}'
+  es: 'Enviar una prueba a {slot}'
+  es_review: true
+  description: 'Button that sends a test request through one slot.'
+
+slotsScreen.list.testing:
+  en: 'Sending a test'
+  es: 'Enviando una prueba'
+  es_review: true
+  description: 'Shown on the test button while it works.'
+
+slotsScreen.list.tested:
+  en: 'The test request went to {slot}. The provider answers it like a real one.'
+  es: 'La solicitud de prueba fue a {slot}. El proveedor la responde como una real.'
+  es_review: true
+  description: 'Message after a test request is sent.'
+
+slotsScreen.list.pager:
+  en: 'Pages of slots'
+  es: 'Páginas de espacios'
+  es_review: true
+  description: 'Name of the page buttons.'
+
+slotsScreen.list.previous:
+  en: 'Previous page'
+  es: 'Página anterior'
+  es_review: true
+  description: 'Button that shows the previous page.'
+
+slotsScreen.list.next:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  description: 'Button that shows the next page.'
+
+slotsScreen.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page is showing.'
+
+slotsScreen.slot.backgroundCheck:
+  en: 'Background checks'
+  es: 'Verificación de antecedentes'
+  es_review: true
+  description: 'Name of the Background Check slot.'
+
+slotsScreen.slot.payment:
+  en: 'Payments'
+  es: 'Pagos'
+  es_review: true
+  description: 'Name of the Payment slot.'
+
+slotsScreen.slot.donation:
+  en: 'Donations'
+  es: 'Donaciones'
+  es_review: true
+  description: 'Name of the Donation slot.'
+
+slotsScreen.slot.stipend:
+  en: 'Stipends'
+  es: 'Estipendios'
+  es_review: true
+  description: 'Name of the Stipend slot.'
+
+slotsScreen.kind.manual:
+  en: 'Manual'
+  es: 'Manual'
+  es_review: true
+  description: 'Adapter kind: staff do the work by hand.'
+
+slotsScreen.kind.manualHint:
+  en: 'Your team does this by hand. Nothing is sent.'
+  es: 'Tu equipo lo hace a mano. No se envía nada.'
+  es_review: true
+  description: 'Hint for the Manual adapter kind.'
+
+slotsScreen.kind.demo:
+  en: 'Demo'
+  es: 'Demostración'
+  es_review: true
+  description: 'Adapter kind: the built-in demo provider.'
+
+slotsScreen.kind.demoHint:
+  en: 'A pretend provider for trying Portwood out.'
+  es: 'Un proveedor de prueba para probar Portwood.'
+  es_review: true
+  description: 'Hint for the Demo adapter kind.'
+
+slotsScreen.kind.flow:
+  en: 'Flow'
+  es: 'Flujo'
+  es_review: true
+  description: 'Adapter kind: a Flow answers requests.'
+
+slotsScreen.kind.flowHint:
+  en: 'A Flow in your org answers each request.'
+  es: 'Un flujo en tu organización responde cada solicitud.'
+  es_review: true
+  description: 'Hint for the Flow adapter kind.'
+
+slotsScreen.kind.apex:
+  en: 'Apex class'
+  es: 'Clase de Apex'
+  es_review: true
+  description: 'Adapter kind: an Apex class answers requests.'
+
+slotsScreen.kind.apexHint:
+  en: "An Apex class from your provider's package answers each request."
+  es: 'Una clase de Apex del paquete de tu proveedor responde cada solicitud.'
+  es_review: true
+  description: 'Hint for the Apex adapter kind.'
+
+slotsScreen.kind.eventOnly:
+  en: 'Event only'
+  es: 'Solo evento'
+  es_review: true
+  description: 'Adapter kind: an outside system listens to the event.'
+
+slotsScreen.kind.eventOnlyHint:
+  en: 'Another system listens for requests and answers on its own.'
+  es: 'Otro sistema escucha las solicitudes y responde por su cuenta.'
+  es_review: true
+  description: 'Hint for the Event Only adapter kind.'
+
+slotsScreen.setup.title:
+  en: 'Plug in a provider'
+  es: 'Conectar un proveedor'
+  es_review: true
+  description: 'Heading of the Plug in a provider wizard.'
+
+slotsScreen.setup.slot.name:
+  en: 'Slot'
+  es: 'Espacio'
+  es_review: true
+  description: 'Step name: which slot.'
+
+slotsScreen.setup.slot.question:
+  en: 'Which slot are you setting up?'
+  es: '¿Qué espacio vas a configurar?'
+  es_review: true
+  description: 'Question: which slot.'
+
+slotsScreen.setup.slot.hint:
+  en: 'Each slot sends one kind of work to a provider.'
+  es: 'Cada espacio envía un tipo de trabajo a un proveedor.'
+  es_review: true
+  description: 'Hint: which slot.'
+
+slotsScreen.setup.slot.field:
+  en: 'Slot'
+  es: 'Espacio'
+  es_review: true
+  description: 'Field: the slot.'
+
+slotsScreen.setup.kind.name:
+  en: 'Provider'
+  es: 'Proveedor'
+  es_review: true
+  description: 'Step name: which adapter.'
+
+slotsScreen.setup.kind.question:
+  en: 'Who does the work?'
+  es: '¿Quién hace el trabajo?'
+  es_review: true
+  description: 'Question: which adapter kind.'
+
+slotsScreen.setup.kind.hint:
+  en: 'Pick Demo to try it out before you sign up with a provider.'
+  es: 'Elige Demostración para probar antes de contratar a un proveedor.'
+  es_review: true
+  description: 'Hint: which adapter kind.'
+
+slotsScreen.setup.kind.field:
+  en: 'Provider'
+  es: 'Proveedor'
+  es_review: true
+  description: 'Field: the adapter kind.'
+
+slotsScreen.setup.name.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Step name: the Flow or class name.'
+
+slotsScreen.setup.name.question:
+  en: 'What is the Flow or Apex class called?'
+  es: '¿Cómo se llama el flujo o la clase de Apex?'
+  es_review: true
+  description: 'Question: the Flow or class name.'
+
+slotsScreen.setup.name.hint:
+  en: 'Type its API name, like Demo_Background_Check_Adapter.'
+  es: 'Escribe su nombre de API, como Demo_Background_Check_Adapter.'
+  es_review: true
+  description: 'Hint: the Flow or class name.'
+
+slotsScreen.setup.name.field:
+  en: 'API name'
+  es: 'Nombre de API'
+  es_review: true
+  description: 'Field: the Flow or class API name.'
+
+slotsScreen.setup.name.badShape:
+  en: 'Use letters, numbers, and underscores, starting with a letter.'
+  es: 'Usa letras, números y guiones bajos, y empieza con una letra.'
+  es_review: true
+  description: 'The name is not an API name.'
+
+slotsScreen.setup.giveUrl.name:
+  en: 'Give link'
+  es: 'Enlace para donar'
+  es_review: true
+  description: 'Step name: the donation page.'
+
+slotsScreen.setup.giveUrl.question:
+  en: 'Where do people give?'
+  es: '¿Dónde dona la gente?'
+  es_review: true
+  description: 'Question: the donation page.'
+
+slotsScreen.setup.giveUrl.hint:
+  en: "The portal's Give button opens this page. Leave it blank to hide the button."
+  es: 'El botón Donar del portal abre esta página. Déjalo en blanco para ocultar el botón.'
+  es_review: true
+  description: 'Hint: the donation page.'
+
+slotsScreen.setup.giveUrl.field:
+  en: 'Web address'
+  es: 'Dirección web'
+  es_review: true
+  description: 'Field: the donation page address.'
+
+slotsScreen.setup.giveUrl.notSecure:
+  en: 'Use a web address that starts with https://.'
+  es: 'Usa una dirección web que empiece con https://.'
+  es_review: true
+  description: 'The Give link is not a secure web address.'
+
+slotsScreen.setup.review.slot:
+  en: 'Set up {slot}.'
+  es: 'Configurar {slot}.'
+  es_review: true
+  description: 'Review: the slot.'
+
+slotsScreen.setup.review.kind:
+  en: '{kind} does the work.'
+  es: '{kind} hace el trabajo.'
+  es_review: true
+  description: 'Review: the adapter kind.'
+
+slotsScreen.setup.review.name:
+  en: 'It uses {name}.'
+  es: 'Usa {name}.'
+  es_review: true
+  description: 'Review: the Flow or class name.'
+
+slotsScreen.setup.review.giveUrl:
+  en: 'The Give button opens {url}.'
+  es: 'El botón Donar abre {url}.'
+  es_review: true
+  description: 'Review: the donation page.'
+
+slotsScreen.setup.review.noGiveUrl:
+  en: 'The portal shows no Give button.'
+  es: 'El portal no muestra el botón Donar.'
+  es_review: true
+  description: 'Review: no donation page.'
+
+slotsScreen.setup.done:
+  en: 'Your provider is saved. It can take a minute to show. Then send a test.'
+  es: 'Tu proveedor está guardado. Puede tardar un minuto en aparecer. Luego envía una prueba.'
+  es_review: true
+  description: 'Message after the slot is saved.'
+
+slotsScreen.setup.stopped:
+  en: 'Your provider setup is saved as a draft.'
+  es: 'Tu configuración del proveedor se guardó como borrador.'
+  es_review: true
+  description: 'Message after Stop.'
+
+slotsScreen.setup.next.list:
+  en: 'Back to Providers'
+  es: 'Volver a Proveedores'
+  es_review: true
+  description: "What's next: go back to the slots."
+
+wizard.prvSlotSetupWizard.draftFailed:
+  en: 'We could not save your provider setup. Try again.'
+  es: 'No pudimos guardar tu configuración del proveedor. Inténtalo de nuevo.'
+  es_review: true
+  description: 'Stop failed for the Plug in a provider wizard.'

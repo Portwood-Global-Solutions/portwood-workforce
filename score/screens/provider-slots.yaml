@@ -1,0 +1,44 @@
+# Screen: Providers (card PRV-005).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/provider-slots/
+key: provider-slots
+card: PRV-005
+labels: score/labels/provider-slots.yaml
+article: connect-a-background-check-or-payment-provider
+routes:
+  - path: /provider-slots
+    title: slotsScreen.list.title
+    kind: list
+    menu: { section: setup, label: slotsScreen.menu, icon: link }
+    calls: [ProviderSlots.getSlotStatuses, ProviderSlots.sendTestRequest]
+    shows: >-
+      Each slot (background checks, payments, donations, stipends) in that order, 25 a page, with its
+      adapter, Ready or Off in words and with an icon, and when it was last tested. Set up opens the
+      Plug in a provider wizard for the slot; Send a test sends a test request through it. An Off slot
+      links to the wizard.
+    errors:
+      PW_Error_Prv_Slot_Not_Ready: list
+      PW_Error_Not_Authorized: list
+    notes: >-
+      No slot calls out from Portwood: a test request is a Provider Request platform event that the
+      adapter answers.
+  - path: /provider-slots/setup
+    title: slotsScreen.setup.title
+    kind: wizard
+    wizard: prv-slot-setup-wizard
+    calls: [ProviderSlots.getSlotStatuses, ProviderSlots.configureSlot]
+    steps:
+      - {
+          id: slot,
+          field: slot,
+          choices: [Background Check, Payment, Donation, Stipend],
+          default: the slot from ?slot=
+        }
+      - { id: kind, field: adapterKind, choices: [Manual, Demo, Flow, Apex, Event Only], default: the slot's adapter }
+      - { id: name, field: adapterName, max: 80, shown: for Flow or Apex, checks: [an API name] }
+      - { id: giveUrl, field: giveUrl, max: 255, shown: for Donation, checks: [starts with https://] }
+      - { id: review, publish: [configureSlot] }
+    stop: Saves the wizard draft.
+    errors:
+      PW_Error_Prv_Bad_Adapter: name
+      PW_Error_Validation: review
+    whats_next: [/provider-slots]
