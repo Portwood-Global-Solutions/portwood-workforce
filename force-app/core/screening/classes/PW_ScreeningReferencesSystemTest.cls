@@ -305,7 +305,6 @@ private class PW_ScreeningReferencesSystemTest {
                         }
                     )
                 );
-            String kept = reread(reference.Id).PW_Response__c;
 
             PW_Exception again = refusalOfSubmit(
                 response(
@@ -322,9 +321,15 @@ private class PW_ScreeningReferencesSystemTest {
                 again?.getLabelKey(),
                 'A second send is refused with PW_Error_Scr_Link_Used'
             );
-            Assert.areEqual(kept, reread(reference.Id).PW_Response__c, 'The Response is unchanged');
-            Assert.areEqual('With Reservations', reread(reference.Id).PW_Recommends__c, 'So is the recommendation');
         }
+        // Read back as the test's own user: the referee can see no Reference records.
+        PW_Reference__c after = reread(reference.Id);
+        Assert.areEqual(
+            KNOWS + '\nCoach\n\n' + RECOMMEND + '\nWith Reservations',
+            after.PW_Response__c,
+            'The Response keeps the first answers'
+        );
+        Assert.areEqual('With Reservations', after.PW_Recommends__c, 'So does the recommendation');
     }
 
     @IsTest
