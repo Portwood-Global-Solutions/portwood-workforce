@@ -1367,7 +1367,7 @@ export interface HoursApprovalItem {
   expectedHours?: number | null;
   /** flagged */
   flagged: boolean;
-  /** flag reason */
+  /** The label key that says why, such as PW_Hrs_Flag_Longer_Than_Shift */
   flagReason?: string | null;
 }
 
@@ -2207,8 +2207,8 @@ export interface OpenShiftView {
   locationName?: string | null;
   /** event name */
   eventName?: string | null;
-  /** spots left */
-  spotsLeft: number;
+  /** Blank for an Open-Ended (drop-in) shift */
+  spotsLeft?: number | null;
 }
 
 /** The first steps of Set up Portwood. */

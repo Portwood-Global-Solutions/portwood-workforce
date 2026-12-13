@@ -193,9 +193,9 @@
     "email.staffReply.subject": "We wrote back to you",
     "email.staffReply.body": "{message} Reply here or in the portal: {link}",
     "email.shiftReminder.subject": "See you soon: {shift}, {when}",
-    "email.shiftReminder.body": "This is a reminder about {shift} on {when} at {place}. Can't come? Tell us here: {link}",
+    "email.shiftReminder.body": "This is a reminder about {shift} on {when} at {place}. Still coming? Say yes here: {confirmLink}. Can't come? Cancel here: {cancelLink}. Details: {link}",
     "email.eventReminder.subject": "See you soon: {event}, {when}",
-    "email.eventReminder.body": "This is a reminder about {event} on {when} at {place}. Your ticket and details are here: {link}",
+    "email.eventReminder.body": "This is a reminder about {event} on {when} at {place}. Still coming? Say yes here: {confirmLink}. Can't come? Cancel here: {cancelLink}. Your ticket: {link}",
     "email.placementThankYou.subject": "Thank you for serving as {role}",
     "email.placementThankYou.body": "Thank you for serving as {role} from {start} to {end}. You gave {hours} hours. That made a real difference. We hope to see you again soon.",
     "email.placementEnding.subject": "{who} ends as {role} on {end}",
@@ -321,6 +321,7 @@
     "hours.error.notYourShift": "You can only do this for shifts you lead.",
     "hours.error.alreadyCheckedIn": "You are already checked in. Have a great shift!",
     "hours.error.reasonNeeded": "Say why these hours are not approved.",
+    "hours.flag.longerThanShift": "More hours than the shift is long.",
     "impact.error.metricInactive": "That outcome is turned off. Pick another or turn it back on.",
     "impact.error.negativeValue": "Type a number that is 0 or more.",
     "import.error.badFile": "We couldn't read that file. Save it as CSV and try again.",
@@ -403,7 +404,8 @@
     "waiver.error.emptyBody": "Add the waiver text before you publish.",
     "platform.error.emailFormat": "That email address doesn't look right. Check it and try again.",
     "platform.email.magicLinkSubject": "Your sign-in code",
-    "platform.email.magicLinkBody": "Your sign-in code is {0}.\n\nOr open this link to sign in:\n{1}\n\nThe code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email."
+    "platform.email.magicLinkBody": "Your sign-in code is {0}.\n\nOr open this link to sign in:\n{1}\n\nThe code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email.",
+    "people.householdName": "{0} Household"
   },
   "es": {
     "common.app.name": "Portwood Console",
@@ -598,9 +600,9 @@
     "email.staffReply.subject": "Te respondimos",
     "email.staffReply.body": "{message} Responde aquí o en el portal: {link}",
     "email.shiftReminder.subject": "Nos vemos pronto: {shift}, {when}",
-    "email.shiftReminder.body": "Te recordamos {shift} el {when} en {place}. ¿No puedes venir? Avísanos aquí: {link}",
+    "email.shiftReminder.body": "Te recordamos {shift} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Detalles: {link}",
     "email.eventReminder.subject": "Nos vemos pronto: {event}, {when}",
-    "email.eventReminder.body": "Te recordamos {event} el {when} en {place}. Tu boleto y los detalles están aquí: {link}",
+    "email.eventReminder.body": "Te recordamos {event} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Tu boleto: {link}",
     "email.placementThankYou.subject": "Gracias por servir como {role}",
     "email.placementThankYou.body": "Gracias por servir como {role} del {start} al {end}. Diste {hours} horas. Eso hizo una gran diferencia. Esperamos verte pronto.",
     "email.placementEnding.subject": "{who} termina como {role} el {end}",
@@ -726,6 +728,7 @@
     "hours.error.notYourShift": "Solo puedes hacer esto en los turnos que diriges.",
     "hours.error.alreadyCheckedIn": "Ya registraste tu llegada. ¡Que tengas un buen turno!",
     "hours.error.reasonNeeded": "Di por qué no se aprueban estas horas.",
+    "hours.flag.longerThanShift": "Más horas de las que dura el turno.",
     "impact.error.metricInactive": "Ese resultado está apagado. Elige otro o vuelve a encenderlo.",
     "impact.error.negativeValue": "Escribe un número que sea 0 o más.",
     "import.error.badFile": "No pudimos leer ese archivo. Guárdalo como CSV e inténtalo de nuevo.",
@@ -808,7 +811,8 @@
     "waiver.error.emptyBody": "Agrega el texto de la exención antes de publicar.",
     "platform.error.emailFormat": "Ese correo electrónico no parece correcto. Revísalo e inténtalo de nuevo.",
     "platform.email.magicLinkSubject": "Tu código para iniciar sesión",
-    "platform.email.magicLinkBody": "Tu código para iniciar sesión es {0}.\n\nO abre este enlace para iniciar sesión:\n{1}\n\nEl código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo."
+    "platform.email.magicLinkBody": "Tu código para iniciar sesión es {0}.\n\nO abre este enlace para iniciar sesión:\n{1}\n\nEl código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo.",
+    "people.householdName": "Hogar {0}"
   },
   "keyByCustomLabel": {
     "PW_Email_Shift_Confirmation_Subject": "email.shiftConfirmation.subject",
@@ -989,6 +993,7 @@
     "PW_Error_Hrs_Not_Your_Shift": "hours.error.notYourShift",
     "PW_Error_Hrs_Already_Checked_In": "hours.error.alreadyCheckedIn",
     "PW_Error_Hrs_Reason_Needed": "hours.error.reasonNeeded",
+    "PW_Hrs_Flag_Longer_Than_Shift": "hours.flag.longerThanShift",
     "PW_Error_Imp_Metric_Inactive": "impact.error.metricInactive",
     "PW_Error_Imp_Negative_Value": "impact.error.negativeValue",
     "PW_Error_Mig_Bad_File": "import.error.badFile",
@@ -1071,6 +1076,7 @@
     "PW_Error_Wvr_Empty_Body": "waiver.error.emptyBody",
     "PW_Error_Email_Format": "platform.error.emailFormat",
     "PW_Email_Magic_Link_Subject": "platform.email.magicLinkSubject",
-    "PW_Email_Magic_Link_Body": "platform.email.magicLinkBody"
+    "PW_Email_Magic_Link_Body": "platform.email.magicLinkBody",
+    "PW_Household_Name": "people.householdName"
   }
 }

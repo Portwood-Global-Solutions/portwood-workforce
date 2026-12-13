@@ -198,7 +198,7 @@ cards:
     goal: 'Build PW_ProviderSlotsPaymentsService, implementing PW_IProviderSlotsPaymentsService from
       score/contracts/provider-slots.yaml: checkout requests and payment results for paid registrations.
       Queries go in PW_ProviderSlotsPaymentsSelector with bind variables and WITH USER_MODE. Also build the
-      Flow action PW_RecordPaymentAction. PW_ProviderSlotsPaymentsSystem is without sharing (with a header comment), so a guest checkout from registerPublic (EVT-003) can publish its request. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. PW_Provider_Request__e is published from the System class, with only data scoped to the resolved Contact (A14).'
+      Flow action PW_RecordPaymentAction. PW_ProviderSlotsPaymentsSystem is without sharing (with a header comment), so a guest checkout from registerPublic (EVT-003) can save its Payment. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. A22: requestCheckout saves the Payment with its Request ID and does not publish, because a site guest cannot publish PW_Provider_Request__e even from system mode; PRV-013 sends saved requests from a flow that runs as the Automated Process user. Keep the Payment to data scoped to the resolved Contact (A14).'
     score_slices:
       - score/contracts/provider-slots.yaml#Payments
       - score/model/engagement.yaml#PW_Message__c
@@ -239,8 +239,8 @@ cards:
         - A payment result needs the provider intake permission and an open request
     test_plan:
       unit:
-        - 'requestCheckout: Publish a checkout request for paid registrations; budget 3 SOQL, 1 DML, 1500 ms
-          CPU'
+        - 'requestCheckout: Save a checkout request (a Pending Payment with a Request ID) and publish nothing;
+          budget 3 SOQL, 2 DML, 1500 ms CPU'
         - 'recordPaymentResults: Store payment results and confirm or release the registrations; budget 3
           SOQL, 3 DML, 1500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -329,7 +329,7 @@ cards:
     test_plan:
       unit:
         - 'submitMyExpenseClaim: The signed-in volunteer claims mileage or an expense with a receipt photo;
-          budget 2 SOQL, 3 DML, 1500 ms CPU'
+          budget 3 SOQL, 3 DML, 1500 ms CPU'
         - 'listExpenseClaims: Claims waiting for approval; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'decideExpenseClaims: Approve or reject claims; budget 2 SOQL, 2 DML, 1000 ms CPU'
         - 'decideExpenseClaims: approving past the Yearly Stipend Limit with no note fails that row with
@@ -889,6 +889,84 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 250
+  - id: PRV-013
+    title: 'Provider slots service: send checkout requests from a flow'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A22: a site guest cannot publish PW_Provider_Request__e, even from system-mode Apex, so guest
+      checkouts never reached the payment app. requestCheckout (PRV-003) now only saves a Pending Payment
+      with a Request ID. Build PW_ProviderSlotsCheckoutService, implementing
+      PW_IProviderSlotsCheckoutService from score/contracts/provider-slots.yaml: publishCheckoutRequests
+      publishes one event per unsent Payment and sets Request Sent On, in PW_ProviderSlotsCheckoutSystem
+      (without sharing, with a header comment saying why), with queries in
+      PW_ProviderSlotsCheckoutSelector. Build the invocable action PW_PublishCheckoutAction and the
+      packaged record-triggered flow PW_Payment_Request_Publish (PW_Payment__c created with Status Pending and
+      a Request ID; a scheduled path 0 minutes after the record is created calls the action). Build the hourly
+      PW_CheckoutRequestJob (a PW_*Job that implements PW_JobCatalog.ScheduledJob), which sends Pending
+      Payments with a Request ID that are still unsent after 15 minutes. Scratch-org check first, before
+      building on the flow: as the site guest, book a paid ticket on the portal (a test with System.runAs
+      cannot prove this), wait for the scheduled path, and confirm the PW_Provider_Request__e was published by
+      the Automated Process user and the Payment has Request Sent On. Put the result in the pull request. If
+      the path does not run as Automated Process or cannot publish, ship the job alone, set the flow aside,
+      and tell the conductor.'
+    score_slices:
+      - score/contracts/provider-slots.yaml#publishCheckoutRequests
+      - score/model/provider-slots.yaml#PW_Payment__c
+      - score/model/provider-slots.yaml#PW_Provider_Request__e
+    implements:
+      - ProviderSlots.publishCheckoutRequests
+    consumes: []
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsCheckoutService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsCheckoutSelector.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsCheckoutSystem.cls
+      - force-app/core/providers/classes/PW_PublishCheckoutAction.cls
+      - force-app/core/providers/classes/PW_CheckoutRequestJob.cls
+      - force-app/core/main/default/flows/PW_Payment_Request_Publish.flow-meta.xml
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsCheckoutServiceTest.cls
+      - force-app/core/providers/classes/PW_PublishCheckoutActionTest.cls
+      - force-app/core/providers/classes/PW_CheckoutRequestJobTest.cls
+      - tests/regression/api/prv/PRV-013.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsPaymentsSystem.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-003
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - A saved checkout request goes out from the flow as the Automated Process user
+        - The hourly job sends checkout requests the flow missed, once
+        - Send 200 saved checkout requests in one call
+    test_plan:
+      unit:
+        - 'publishCheckoutRequests: one event per unsent Pending Payment, Request Sent On set, a sent one
+          skipped; budget 2 SOQL, 2 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - publishCheckoutRequests with 200 Payments in one call stays within its budget, and PW_CheckoutRequestJob
+          over 200 in one batch does the same
+      negative:
+        - a Payment already sent, or no longer Pending, is not sent again
+        - more than 200 Ids are refused with PW_Error_Too_Many
+        - the Payments slot not ready refuses with PW_Error_Prv_Slot_Not_Ready and the Payments stay unsent
+      guest:
+        - the scratch-org check above, recorded in the pull request
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: PRV-010
     title: 'Catch up the PRV cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -912,6 +990,7 @@ cards:
       - PRV-009
       - PRV-011
       - PRV-012
+      - PRV-013
     files: []
     test_files: []
     read_only:
@@ -928,6 +1007,7 @@ cards:
       - PRV-009
       - PRV-011
       - PRV-012
+      - PRV-013
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios: []
@@ -944,6 +1024,7 @@ cards:
         - 'PRV-009: tests written apart from the code (pwBackgroundCheckReview.test.js); regression scripts tests/regression/ui/prv/PRV-009.spec.ts and tests/regression/api/prv/PRV-009.spec.ts pass every scenario, with no fixme; the article review-a-background-check-result with a screenshot of every step'
         - 'PRV-011: tests written apart from the code (PW_RecordGiftActionTest.cls); regression scripts tests/regression/api/prv/PRV-011.spec.ts pass every scenario, with no fixme'
         - 'PRV-012: tests written apart from the code (PW_ProviderSlotsStipendsServiceTest.cls); regression scripts tests/regression/api/prv/PRV-012.spec.ts pass every scenario, with no fixme'
+        - 'PRV-013: tests written apart from the code (PW_ProviderSlotsCheckoutServiceTest.cls, PW_PublishCheckoutActionTest.cls, PW_CheckoutRequestJobTest.cls); regression scripts tests/regression/api/prv/PRV-013.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -952,4 +1033,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4400
+      changed_lines: 4800

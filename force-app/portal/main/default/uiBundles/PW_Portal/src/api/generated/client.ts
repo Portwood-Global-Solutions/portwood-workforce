@@ -121,7 +121,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.getPublicEvent', input);
   }
 
-  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). */
+  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   registerPublic(input: InputOf<'EventRegistration.registerPublic'>): Promise<OutputOf<'EventRegistration.registerPublic'>> {
     return this.transport.invoke('EventRegistration.registerPublic', input);
   }
@@ -155,7 +155,7 @@ export class GroupsClient {
     return this.transport.invoke('Groups.getMyGroup', {});
   }
 
-  /** A group leader or household manager adds members. */
+  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   addMyGroupMembers(input: InputOf<'Groups.addMyGroupMembers'>): Promise<OutputOf<'Groups.addMyGroupMembers'>> {
     return this.transport.invoke('Groups.addMyGroupMembers', input);
   }
@@ -194,7 +194,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.applyLedRosterActions', input);
   }
 
-  /** A shift lead adds a walk-in to a shift they lead. */
+  /** A shift lead adds a walk-in to a shift they lead. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   addLedWalkIn(input: InputOf<'Hours.addLedWalkIn'>): Promise<OutputOf<'Hours.addLedWalkIn'>> {
     return this.transport.invoke('Hours.addLedWalkIn', input);
   }
@@ -305,7 +305,7 @@ export class IntakeClient {
     return this.transport.invoke('Intake.getPublicForm', input);
   }
 
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   submitApplication(input: InputOf<'Intake.submitApplication'>): Promise<OutputOf<'Intake.submitApplication'>> {
     return this.transport.invoke('Intake.submitApplication', input);
   }
@@ -339,7 +339,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.kioskCheckOut', input);
   }
 
-  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. */
+  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household step. */
   kioskWalkIn(input: InputOf<'Kiosk.kioskWalkIn'>): Promise<OutputOf<'Kiosk.kioskWalkIn'>> {
     return this.transport.invoke('Kiosk.kioskWalkIn', input);
   }
@@ -437,7 +437,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.getMyCalendarFeed', {});
   }
 
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within this budget of 3 DML. */
   applyOneClick(input: InputOf<'Messaging.applyOneClick'>): Promise<OutputOf<'Messaging.applyOneClick'>> {
     return this.transport.invoke('Messaging.applyOneClick', input);
   }

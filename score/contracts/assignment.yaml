@@ -214,7 +214,7 @@ operations:
     reads: [Assignment, Shift, Settings]
     writes: [Assignment]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 1, cpuMs: 800 }
+    budget: { soql: 5, dml: 2, cpuMs: 800 }
   listMySchedule:
     part: Portal
     summary: The signed-in person's shifts in a date range (My Schedule, My Dashboard).

@@ -38,8 +38,10 @@ public interface PW_IHoursRosterService {
 
     /**
      * Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone.
+     * With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML,
+     * counted here (A21).
      *
-     * Callers: staff. Budget: 5 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 9 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Hrs_Shift_Not_Today.
      * @param request Request.
      * @return the walk-in's assignment and whether a waiver is still needed.
@@ -47,9 +49,10 @@ public interface PW_IHoursRosterService {
     PW_WalkInResultDto addWalkIn(PW_WalkInRequestDto request);
 
     /**
-     * A shift lead adds a walk-in to a shift they lead.
+     * A shift lead adds a walk-in to a shift they lead. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: leadToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 10 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Hrs_Shift_Not_Today.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
@@ -62,7 +65,7 @@ public interface PW_IHoursRosterService {
      * to the people who came. Only on the day of the shift, in the org's Default Time Zone; any
      * other day is refused with PW_Error_Hrs_Shift_Not_Today.
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today.
      * @param request Request.
      * @return what closing out did.
@@ -73,7 +76,7 @@ public interface PW_IHoursRosterService {
      * A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who
      * came.
      *
-     * Callers: leadToken. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 6 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
@@ -87,7 +90,7 @@ public interface PW_IHoursRosterService {
      * default 10). A latitude without a longitude, or values out of range, answer
      * PW_Error_Validation.
      *
-     * Callers: guestToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 5 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Hrs_Bad_Code, PW_Error_Hrs_Too_Far,
      * PW_Error_Hrs_Shift_Not_Today, PW_Error_Hrs_Already_Checked_In, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it

@@ -70,9 +70,11 @@ global with sharing class PW_ConsoleImportResource {
     }
 
     /**
-     * The JSON body of Import.runTrial: import the first 10 rows so the admin can check them.
+     * The JSON body of Import.runTrial: import the first 10 rows so the admin can check them. With
+     * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
+     * here (A21).
      *
-     * Callers: staff. Budget: 8 SOQL, 6 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 12 SOQL, 8 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class RunTrialCall implements PW_ContractSupport.Call {
         public Id batchId;

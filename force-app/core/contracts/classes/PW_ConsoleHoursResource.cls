@@ -54,9 +54,10 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.addWalkIn: staff add a walk-in to a shift; an existing Contact is
-     * matched by email or name and phone.
+     * matched by email or name and phone. With Make Households on, inserting a Contact adds the
+     * household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: staff. Budget: 5 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 9 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Hrs_Shift_Not_Today.
      */
     public class AddWalkInCall implements PW_ContractSupport.Call {
@@ -77,7 +78,7 @@ global with sharing class PW_ConsoleHoursResource {
      * shift, in the org's Default Time Zone; any other day is refused with
      * PW_Error_Hrs_Shift_Not_Today.
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today.
      */
     public class CloseOutShiftCall implements PW_ContractSupport.Call {
