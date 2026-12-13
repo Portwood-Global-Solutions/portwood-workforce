@@ -8,7 +8,7 @@ import { test } from '../../lib/fixtures.ts';
 
 test.describe('IDN-001 Portal identity service: sign in', () => {
     test.fixme(
-        'Email a one-time link and 6-digit code; identical answer and timing for every email; rate-limited by email and IP @card:IDN-001',
+        'Email a one-time link and 8-digit code; identical answer and timing for every email; rate-limited by email and IP @card:IDN-001',
         { tag: '@api' },
         async () => {
             // Tags: @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public
@@ -22,10 +22,10 @@ test.describe('IDN-001 Portal identity service: sign in', () => {
             //     PW_Expires_At__c, PW_Attempts__c, PW_Consumed__c
             //   """
             // When someone with no session asks for a sign-in email for "ana.ruiz@example.org"
-            // Then the answer has status 200 with a messageKey and codeLength 6
+            // Then the answer has status 200 with a messageKey and codeLength 8
             // And a Login Challenge exists for Ana with Expires At 15 minutes from now, Wrong Tries 0, and Used false
             // And its Email Digest, Code Digest, and Link Digest are 64-character SHA-256 hex digests
-            // And a PW_Login_Link email is queued for Ana with a 6-digit code and a link whose key comes after "#"
+            // And a PW_Login_Link email is queued for Ana with an 8-digit code and a link whose key comes after "#"
             // And no field on the Login Challenge holds the plain code or the plain link key
             // And the call stays within 4 SOQL queries and 3 DML statements
         }
@@ -53,7 +53,7 @@ test.describe('IDN-001 Portal identity service: sign in', () => {
             // Tags: @card:IDN-001 @api @op:PortalIdentity.exchangeCode @public @negative @security
             // Given no Contact has the Email "nobody.here@example.org"
             // And someone with no session asked for a sign-in email for "nobody.here@example.org"
-            // When someone trades email "nobody.here@example.org" with any 6-digit code
+            // When someone trades email "nobody.here@example.org" with any 8-digit code
             // Then the call is refused with "PW_Error_Idn_Code_Wrong" and status 400
             // And no Portal Session is created
         }
@@ -167,7 +167,7 @@ test.describe('IDN-001 Portal identity service: sign in', () => {
     });
 
     test.fixme(
-        'Trade the email and 6-digit code for a session; attempts are counted and limited @card:IDN-001',
+        'Trade the email and 8-digit code for a session; attempts are counted and limited @card:IDN-001',
         { tag: '@api' },
         async () => {
             // Tags: @card:IDN-001 @api @op:PortalIdentity.exchangeCode @public

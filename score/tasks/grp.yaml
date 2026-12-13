@@ -770,6 +770,7 @@ cards:
     depends_on:
       - GRP-001
       - GRP-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios:
@@ -810,3 +811,61 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: GRP-010
+    title: 'Catch up the GRP cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the GRP cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/grp.yaml
+      - score/acceptance/grp.feature
+    implements: []
+    consumes: []
+    covers:
+      - GRP-001
+      - GRP-002
+      - GRP-003
+      - GRP-004
+      - GRP-005
+      - GRP-006
+      - GRP-007
+      - GRP-008
+      - GRP-009
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-001
+      - GRP-002
+      - GRP-003
+      - GRP-004
+      - GRP-005
+      - GRP-006
+      - GRP-007
+      - GRP-008
+      - GRP-009
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'GRP-001: tests written apart from the code (PW_GroupsGroupsServiceTest.cls, PW_GroupsGroupsSelectorTest.cls, PW_GroupsGroupsSystemTest.cls); regression scripts tests/regression/api/grp/GRP-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'GRP-002: tests written apart from the code (PW_GroupsTeamDaysServiceTest.cls, PW_GroupsTeamDaysSelectorTest.cls, PW_GroupsTeamDaysSystemTest.cls); regression scripts tests/regression/api/grp/GRP-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'GRP-003: tests written apart from the code (PW_GroupsRequirementsServiceTest.cls, PW_GroupsRequirementsSelectorTest.cls, PW_GroupsRequirementsSystemTest.cls); regression scripts tests/regression/api/grp/GRP-003.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'GRP-004: tests written apart from the code (GroupsScreen.test.tsx); regression scripts tests/regression/ui/grp/GRP-004.spec.ts and tests/regression/api/grp/GRP-004.spec.ts pass every scenario, with no fixme; the article manage-groups-and-families with a screenshot of every step'
+        - 'GRP-005: tests written apart from the code (TeamDaysScreen.test.tsx); regression scripts tests/regression/ui/grp/GRP-005.spec.ts and tests/regression/api/grp/GRP-005.spec.ts pass every scenario, with no fixme; the article plan-a-company-team-day with a screenshot of every step'
+        - 'GRP-006: tests written apart from the code (ServiceRequirementsScreen.test.tsx); regression scripts tests/regression/ui/grp/GRP-006.spec.ts and tests/regression/api/grp/GRP-006.spec.ts pass every scenario, with no fixme; the article track-required-service-hours with a screenshot of every step'
+        - 'GRP-007: tests written apart from the code (MyGroupScreen.test.tsx); regression scripts tests/regression/ui/grp/GRP-007.spec.ts and tests/regression/api/grp/GRP-007.spec.ts pass every scenario, with no fixme; the article sign-up-your-group-or-family with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'GRP-008: tests written apart from the code (MyRequirementsScreen.test.tsx); regression scripts tests/regression/ui/grp/GRP-008.spec.ts and tests/regression/api/grp/GRP-008.spec.ts pass every scenario, with no fixme; the article track-hours-for-school-or-court with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'GRP-009: tests written apart from the code (pwGroupMembers.test.js); regression scripts tests/regression/ui/grp/GRP-009.spec.ts and tests/regression/api/grp/GRP-009.spec.ts pass every scenario, with no fixme; the article add-members-from-a-group-record with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 3600

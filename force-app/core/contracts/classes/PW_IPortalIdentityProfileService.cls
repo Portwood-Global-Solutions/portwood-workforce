@@ -20,10 +20,16 @@ public interface PW_IPortalIdentityProfileService {
     PW_MyProfileDto getMyProfile(PW_Identity identity);
 
     /**
-     * Save the signed-in volunteer's contact details; a new email must not belong to someone else.
+     * Save the signed-in volunteer's contact details. A changed email is never written here: the
+     * save starts a pending change (a Login Challenge with Purpose Email Change and Stage Awaiting
+     * Current, which cancels any earlier one) and emails PW_Address_Change_Approve to the current
+     * address, and the answer carries messageKey myProfile.email.checkCurrent and pendingEmail. A
+     * new email that belongs to another Contact answers PW_Error_Idn_Email_Taken; those answers
+     * count through PW_RateLimiter per Contact, 5 a day, and past that the answer is
+     * PW_Error_Rate_Limited.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Idn_Email_Taken.
+     * Callers: guestToken. Budget: 4 SOQL, 4 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation, PW_Error_Idn_Email_Taken, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param profile Profile.
      * @return contact details the volunteer may see and change. Date of birth is never sent back.
@@ -35,7 +41,7 @@ public interface PW_IPortalIdentityProfileService {
      * the same answer whether or not the friend already volunteers. Limited to referralsPerDay per
      * person (default 10).
      *
-     * Callers: guestToken. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 4 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param referral Referral.

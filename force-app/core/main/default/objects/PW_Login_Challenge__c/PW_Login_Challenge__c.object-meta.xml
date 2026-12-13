@@ -4,7 +4,7 @@
     <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>One magic-link or code sign-in attempt. Only digests are stored; each challenge works once and expires.</description>
+    <description>One magic-link or code sign-in attempt, or one portal email change. Only digests are stored; each key works once and expires.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

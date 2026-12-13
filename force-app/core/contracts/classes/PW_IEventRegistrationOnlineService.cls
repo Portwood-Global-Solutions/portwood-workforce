@@ -34,7 +34,8 @@ public interface PW_IEventRegistrationOnlineService {
      * known and unknown emails. Limited per email and per internet address (setting formsPerHour).
      *
      * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
-     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Validation.
+     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Sold_Out,
+     * PW_Error_Validation.
      * @param request Request.
      * @return the same answer for every caller, so a public form never reveals whether an email
      *     address is known.
@@ -78,9 +79,16 @@ public interface PW_IEventRegistrationOnlineService {
     List<PW_TicketViewDto> listMyTickets(PW_Identity identity);
 
     /**
-     * Fill freed spots on events from their waitlists; each person promoted gets PW_Event_Ticket.
+     * Fill freed spots on events from their waitlists. A free ticket is booked at once and the
+     * person gets PW_Event_Ticket. A paid ticket is held instead: the Registration is Registered
+     * with Payment Status Pending and Hold Expires set paidHoldHours ahead (setting, default 48),
+     * ProviderSlots.requestCheckout sends the checkout request so the payment app sends its pay
+     * link, and PW_Event_Seat_Held tells the person the deadline. Each run first releases held
+     * seats whose Hold Expires has passed unpaid (Status Cancelled, Payment Status Expired,
+     * PW_Event_Hold_Expired) and gives them to the next in line. The hourly PW_EventHoldJob runs it
+     * for events with an expired hold.
      *
-     * Callers: system. Budget: 5 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: system. Budget: 9 SOQL, 5 DML, 4000 ms CPU. Errors: PW_Error_Too_Many.
      * @param eventIds Event ids. At most 200 items.
      * @return the integer result
      */

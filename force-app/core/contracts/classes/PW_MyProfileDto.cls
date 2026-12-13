@@ -56,8 +56,21 @@ public inherited sharing class PW_MyProfileDto {
     public String emergencyContactPhone;
 
     /**
-     * Preferred language. At most 10 characters.
+     * Preferred language. One of: en_US, es.
      */
     @AuraEnabled
     public String preferredLanguage;
+
+    /**
+     * Answer only, ignored when sent: myProfile.email.checkCurrent when the save started an email
+     * change. At most 80 characters. Optional.
+     */
+    @AuraEnabled
+    public String messageKey;
+
+    /**
+     * Answer only. At most 80 characters. Format: email. Optional.
+     */
+    @AuraEnabled
+    public String pendingEmail;
 }

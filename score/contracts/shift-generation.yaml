@@ -15,6 +15,7 @@ parts:
   Patterns: Recurring schedules and the generator that makes shifts ahead.
   Calendar: One-off shifts, the calendar, bulk edit, copy, and cancel.
   Openings: Open shifts anyone can see on the portal, before or after signing in.
+  Locations: The places staff pick from when they set up a program or close a place for a day.
 
 objects:
   Program: PW_Program__c
@@ -80,6 +81,12 @@ types:
       roleId: Id
       name: String
       visibility: RoleVisibility
+  LocationSummary:
+    description: One location, for the steps and boxes where staff pick a place.
+    fields:
+      locationId: Id
+      name: String
+      active: Boolean
   ProgramView:
     description: A program at a glance.
     fields:
@@ -152,6 +159,7 @@ types:
       openSpots: Integer
       status: ShiftStatus
       visibility: ShiftVisibility
+      locationId: Id?
       locationName: String?
       leadName: String?
   CalendarQuery:
@@ -284,7 +292,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts]
     reads: [Role, Location, ClosedDate, ShiftPattern, Event, Settings]
     writes: [ShiftPattern, Shift]
-    budget: { soql: 5, dml: 2, cpuMs: 4000 }
+    budget: { soql: 5, dml: 3, cpuMs: 4000 }
   generateShifts:
     part: Patterns
     summary: >-
@@ -297,8 +305,8 @@ operations:
     output: List<GenerationResult>
     errors: [PW_Error_Too_Many]
     reads: [ShiftPattern, Shift, ClosedDate, Location]
-    writes: [Shift]
-    budget: { soql: 4, dml: 1, cpuMs: 8000, rows: 20000 }
+    writes: [Shift, ShiftPattern]
+    budget: { soql: 4, dml: 2, cpuMs: 8000, rows: 20000 }
   createShift:
     part: Calendar
     summary: Make one shift by hand.
@@ -398,5 +406,20 @@ operations:
     writes: []
     budget: { soql: 2, dml: 0, cpuMs: 1500, rows: 2000 }
 
+  listLocations:
+    part: Locations
+    summary: >-
+      Locations for staff to pick from, active ones first and then by name. Inactive locations stay in
+      the list, marked, so an old program or shift still shows its place.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      chapterId: { type: Id, optional: true, description: Blank lists the locations of every chapter }
+    output: List<LocationSummary>
+    errors: []
+    reads: [Location]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 1000, rows: 2000 }
 jobs:
   PW_ShiftGenerationJob: { schedule: 'nightly 00:30', calls: generateShifts, batchSize: 50 }

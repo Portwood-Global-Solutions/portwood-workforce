@@ -26,15 +26,6 @@ test.describe('HRS-005 Approve hours', () => {
         // And Ben's Time Entry still has Status "Pending"
     });
 
-    test.fixme('Approved hours show on the volunteer totals @card:HRS-005', { tag: '@ui' }, async () => {
-        // Tags: @card:HRS-005 @api @ui @op:Hours.decideHours @op:Hours.getHoursTotals
-        // Given "Ana Ruiz" has 10.00 Lifetime Hours and a Pending Time Entry for 2.00 hours
-        // And a coordinator has Approve Hours open
-        // When the coordinator approves Ana's 2.00 hours
-        // Then Ana's Lifetime Hours is 12.00
-        // And Ana's totals show 12.00 lifetime hours
-    });
-
     test.fixme(
         'Approving hours someone else already decided shows a plain message @card:HRS-005',
         { tag: '@ui' },
