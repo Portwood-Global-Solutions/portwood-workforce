@@ -1,0 +1,12 @@
+/* Forms list: the page controls under the table. */
+.pw-forms__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+  margin-top: var(--pw-space-4);
+}
+
+.pw-forms__pages p {
+  margin: 0;
+}

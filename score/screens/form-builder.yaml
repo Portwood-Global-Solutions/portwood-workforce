@@ -1,0 +1,43 @@
+# The sign-up forms list and the form builder wizard in the Portwood Console. Owner: INT-003.
+# Built in force-app/core/main/default/uiBundles/PW_Console/src/screens/form-builder/.
+key: form-builder
+card: INT-003
+app: console
+route: forms/new
+deep_link: '{{org}}/app/c__PW_Console#/forms/new'
+title: forms.builder.title
+help: build-a-sign-up-form
+kind: wizard
+list:
+  route: forms
+  title: forms.list.title
+  menu: { section: people, label: forms.list.title, icon: list, order: 20 }
+  loads:
+    - Intake.listForms # on open; Try again after a failure
+  columns: [name, address, questions, status]
+  page_size: 25
+  rules:
+    - Sorted by name, then web address; Back and More page through them.
+    - Status is in words and a badge (Live or Not live), never color alone.
+    - New form (blue) opens the builder; with no forms, the empty list offers it.
+wizards:
+  intake-form-builder:
+    route: forms/new
+    steps: [name, address, question-1, choices-1, '...', question-20, choices-20]
+    rules:
+      - The web address is filled in from the name (small letters, numbers, and dashes) and checked on the step.
+      - Each question step asks for the words, the kind of answer, the Contact field it fills in, whether it is required, and whether another question follows.
+      - The first question starts as Your email, of kind Email, filling in Email, required.
+      - A question that fills in Email must be required; the last question step refuses a form with no Email question.
+      - A Pick one or Pick some question gets a Choices step, one choice per line.
+      - At most 20 questions.
+      - The review lists the form and every question before Publish.
+      - Publish calls Intake.saveFormDraft, then Intake.publishForm with the saved form id.
+actions:
+  - Intake.saveFormDraft
+  - Intake.publishForm
+errors:
+  - PW_Error_Validation
+  - PW_Error_Int_Slug_Taken
+  - PW_Error_Int_Bad_Field_Map
+  - PW_Error_Not_Found

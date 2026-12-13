@@ -1,0 +1,481 @@
+# Strings for the form builder and the forms list (score/screens/form-builder.yaml). Owner: INT-003.
+
+forms.list.title:
+  en: Sign-up forms
+  es: Formularios de inscripción
+  es_review: true
+  description: Page heading and menu item of the Forms list.
+forms.list.intro:
+  en: The forms people fill in to apply.
+  es: Los formularios que la gente llena para inscribirse.
+  es_review: true
+  description: One line under the page heading.
+forms.list.new:
+  en: New form
+  es: Formulario nuevo
+  es_review: true
+  description: Blue button that starts the form builder.
+forms.list.caption:
+  en: Your forms
+  es: Tus formularios
+  es_review: true
+  description: Caption of the forms table.
+forms.list.name:
+  en: Form
+  es: Formulario
+  es_review: true
+  description: "Column heading: the form's name."
+forms.list.address:
+  en: Web address
+  es: Dirección web
+  es_review: true
+  description: "Column heading: the form's web address."
+forms.list.questions:
+  en: Questions
+  es: Preguntas
+  es_review: true
+  description: 'Column heading: how many questions.'
+forms.list.status:
+  en: Status
+  es: Estado
+  es_review: true
+  description: 'Column heading: live or not.'
+forms.list.live:
+  en: Live
+  es: Publicado
+  es_review: true
+  description: Status of a published form.
+forms.list.notLive:
+  en: Not live
+  es: No publicado
+  es_review: true
+  description: Status of a form that is not published.
+forms.list.edit:
+  en: Change
+  es: Cambiar
+  es_review: true
+  description: Button on a form row that opens it in the form builder.
+forms.list.empty:
+  en: You have no forms yet.
+  es: Todavía no tienes formularios.
+  es_review: true
+  description: Shown when there are no forms.
+forms.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: Which page of the forms list is on show.
+forms.list.previous:
+  en: Back
+  es: Atrás
+  es_review: true
+  description: Shows the previous page of forms.
+forms.list.next:
+  en: More
+  es: Más
+  es_review: true
+  description: Shows the next page of forms.
+forms.builder.title:
+  en: Build a sign-up form
+  es: Crear un formulario de inscripción
+  es_review: true
+  description: Title of the form builder wizard.
+forms.builder.name.name:
+  en: Name
+  es: Nombre
+  es_review: true
+  description: Step name in the progress list.
+forms.builder.name.question:
+  en: What is the form called?
+  es: '¿Cómo se llama el formulario?'
+  es_review: true
+  description: Step question.
+forms.builder.name.hint:
+  en: People see this name at the top of the form.
+  es: La gente ve este nombre arriba del formulario.
+  es_review: true
+  description: Step hint.
+forms.builder.name.field:
+  en: Form name
+  es: Nombre del formulario
+  es_review: true
+  description: Field label.
+forms.builder.address.name:
+  en: Web address
+  es: Dirección web
+  es_review: true
+  description: Step name in the progress list.
+forms.builder.address.question:
+  en: What web address should it have?
+  es: '¿Qué dirección web debe tener?'
+  es_review: true
+  description: Step question.
+forms.builder.address.hint:
+  en: Use small letters, numbers, and dashes, like spring-helpers.
+  es: Usa letras minúsculas, números y guiones, como ayudantes-primavera.
+  es_review: true
+  description: Step hint.
+forms.builder.address.field:
+  en: Web address
+  es: Dirección web
+  es_review: true
+  description: Field label.
+forms.builder.address.bad:
+  en: Use only small letters, numbers, and dashes between them.
+  es: Usa solo letras minúsculas, números y guiones entre ellos.
+  es_review: true
+  description: Error for a web address with other characters.
+forms.builder.question.question:
+  en: What do you want to ask?
+  es: ¿Qué quieres preguntar?
+  es_review: true
+  description: Step question for each form question.
+forms.builder.question.hint:
+  en: Write it the way you would ask it out loud.
+  es: Escríbela como la preguntarías en voz alta.
+  es_review: true
+  description: Step hint.
+forms.builder.question.label:
+  en: Question
+  es: Pregunta
+  es_review: true
+  description: "Field label: the question's words."
+forms.builder.question.type:
+  en: Kind of answer
+  es: Tipo de respuesta
+  es_review: true
+  description: 'Field label: the answer type.'
+forms.builder.question.mapsTo:
+  en: Fills in this Contact field
+  es: Llena este campo del contacto
+  es_review: true
+  description: 'Field label: which Contact field the answer fills in.'
+forms.builder.question.mapsToHint:
+  en: Every form needs an email. Pick Email for one question.
+  es: Todo formulario necesita un correo. Elige Correo en una pregunta.
+  es_review: true
+  description: Hint under the Contact field picker.
+forms.builder.question.mapsToNone:
+  en: Nothing
+  es: Nada
+  es_review: true
+  description: 'Choice: the answer fills in no Contact field.'
+forms.builder.question.required:
+  en: People must answer this
+  es: La gente debe responder esto
+  es_review: true
+  description: 'Checkbox label: the question is required.'
+forms.builder.question.emailRequired:
+  en: Every form needs an email, so this answer must be required.
+  es: Todo formulario necesita un correo, así que esta respuesta es obligatoria.
+  es_review: true
+  description: Error when the email question is not required.
+forms.builder.question.defaultEmail:
+  en: Your email
+  es: Tu correo electrónico
+  es_review: true
+  description: Smart default words for the first question.
+forms.builder.choices.question:
+  en: What can people pick?
+  es: ¿Qué puede elegir la gente?
+  es_review: true
+  description: Step question.
+forms.builder.choices.hint:
+  en: Put each choice on its own line.
+  es: Pon cada opción en su propia línea.
+  es_review: true
+  description: Step hint.
+forms.builder.choices.field:
+  en: Choices
+  es: Opciones
+  es_review: true
+  description: Field label.
+forms.builder.more.needEmail:
+  en: Every form needs a question that fills in Email. Add one.
+  es: Todo formulario necesita una pregunta que llene Correo. Agrega una.
+  es_review: true
+  description: Error when no question fills in Email.
+forms.builder.review.form:
+  en: 'The form {name} will be live at {slug}.'
+  es: 'El formulario {name} estará publicado en {slug}.'
+  es_review: true
+  description: Review sentence.
+forms.builder.review.question:
+  en: '{number}. {label} ({type}{required})'
+  es: '{number}. {label} ({type}{required})'
+  es_review: true
+  description: Review sentence for one question.
+forms.builder.review.required:
+  en: ', must answer'
+  es: ', obligatoria'
+  es_review: true
+  description: Added to a review sentence when the question is required.
+forms.builder.done:
+  en: 'Your form {name} is live.'
+  es: 'Tu formulario {name} está publicado.'
+  es_review: true
+  description: Shown after Publish.
+forms.builder.next.list:
+  en: See your forms
+  es: Ver tus formularios
+  es_review: true
+  description: Button after Publish that opens the forms list.
+
+forms.type.text:
+  en: Short text
+  es: Texto corto
+  es_review: true
+  description: Answer type Text.
+forms.type.longText:
+  en: Long text
+  es: Texto largo
+  es_review: true
+  description: Answer type Long Text.
+forms.type.picklist:
+  en: Pick one
+  es: Elegir una
+  es_review: true
+  description: Answer type Picklist.
+forms.type.multiSelect:
+  en: Pick some
+  es: Elegir varias
+  es_review: true
+  description: Answer type Multi-Select.
+forms.type.date:
+  en: Date
+  es: Fecha
+  es_review: true
+  description: Answer type Date.
+forms.type.checkbox:
+  en: Yes or no
+  es: Sí o no
+  es_review: true
+  description: Answer type Checkbox.
+forms.type.number:
+  en: Number
+  es: Número
+  es_review: true
+  description: Answer type Number.
+forms.type.email:
+  en: Email
+  es: Correo electrónico
+  es_review: true
+  description: Answer type Email.
+forms.type.phone:
+  en: Phone
+  es: Teléfono
+  es_review: true
+  description: Answer type Phone.
+forms.type.file:
+  en: File
+  es: Archivo
+  es_review: true
+  description: Answer type File.
+
+forms.field.email:
+  en: Email
+  es: Correo electrónico
+  es_review: true
+  description: Contact field Email.
+forms.field.phone:
+  en: Phone
+  es: Teléfono
+  es_review: true
+  description: Contact field Phone.
+forms.field.mobilePhone:
+  en: Mobile phone
+  es: Celular
+  es_review: true
+  description: Contact field MobilePhone.
+forms.field.birthdate:
+  en: Birthday
+  es: Fecha de nacimiento
+  es_review: true
+  description: Contact field Birthdate.
+forms.field.mailingStreet:
+  en: Street
+  es: Calle
+  es_review: true
+  description: Contact field MailingStreet.
+forms.field.mailingCity:
+  en: City
+  es: Ciudad
+  es_review: true
+  description: Contact field MailingCity.
+forms.field.mailingState:
+  en: State
+  es: Estado
+  es_review: true
+  description: Contact field MailingState.
+forms.field.mailingPostalCode:
+  en: Postal code
+  es: Código postal
+  es_review: true
+  description: Contact field MailingPostalCode.
+forms.field.mailingCountry:
+  en: Country
+  es: País
+  es_review: true
+  description: Contact field MailingCountry.
+forms.field.emergencyContactName:
+  en: Emergency contact name
+  es: Nombre del contacto de emergencia
+  es_review: true
+  description: Contact field PW_Emergency_Contact_Name__c.
+forms.field.emergencyContactPhone:
+  en: Emergency contact phone
+  es: Teléfono del contacto de emergencia
+  es_review: true
+  description: Contact field PW_Emergency_Contact_Phone__c.
+forms.field.emergencyContactRelation:
+  en: Emergency contact relation
+  es: Relación del contacto de emergencia
+  es_review: true
+  description: Contact field PW_Emergency_Contact_Relation__c.
+forms.field.preferredLanguage:
+  en: Preferred language
+  es: Idioma preferido
+  es_review: true
+  description: Contact field PW_Preferred_Language__c.
+forms.field.emailOptIn:
+  en: Email opt-in
+  es: Acepta correos
+  es_review: true
+  description: Contact field PW_Email_Opt_In__c.
+forms.field.ageRange:
+  en: Age range
+  es: Rango de edad
+  es_review: true
+  description: Contact field PW_Age_Range__c.
+forms.field.gender:
+  en: Gender
+  es: Género
+  es_review: true
+  description: Contact field PW_Gender__c.
+forms.field.raceEthnicity:
+  en: Race or ethnicity
+  es: Raza o etnia
+  es_review: true
+  description: Contact field PW_Race_Ethnicity__c.
+forms.field.veteranStatus:
+  en: Veteran status
+  es: Condición de veterano
+  es_review: true
+  description: Contact field PW_Veteran_Status__c.
+forms.field.disabilityStatus:
+  en: Disability status
+  es: Condición de discapacidad
+  es_review: true
+  description: Contact field PW_Disability_Status__c.
+
+forms.builder.choices.name:
+  en: Choices
+  es: Opciones
+  es_review: true
+  description: Step name in the progress list.
+forms.builder.question.another:
+  en: Add another question after this one
+  es: Agregar otra pregunta después de esta
+  es_review: true
+  description: Checkbox on a question step.
+
+forms.builder.slot.1:
+  en: Question 1
+  es: Pregunta 1
+  es_review: true
+  description: Step name in the progress list for question 1.
+forms.builder.slot.2:
+  en: Question 2
+  es: Pregunta 2
+  es_review: true
+  description: Step name in the progress list for question 2.
+forms.builder.slot.3:
+  en: Question 3
+  es: Pregunta 3
+  es_review: true
+  description: Step name in the progress list for question 3.
+forms.builder.slot.4:
+  en: Question 4
+  es: Pregunta 4
+  es_review: true
+  description: Step name in the progress list for question 4.
+forms.builder.slot.5:
+  en: Question 5
+  es: Pregunta 5
+  es_review: true
+  description: Step name in the progress list for question 5.
+forms.builder.slot.6:
+  en: Question 6
+  es: Pregunta 6
+  es_review: true
+  description: Step name in the progress list for question 6.
+forms.builder.slot.7:
+  en: Question 7
+  es: Pregunta 7
+  es_review: true
+  description: Step name in the progress list for question 7.
+forms.builder.slot.8:
+  en: Question 8
+  es: Pregunta 8
+  es_review: true
+  description: Step name in the progress list for question 8.
+forms.builder.slot.9:
+  en: Question 9
+  es: Pregunta 9
+  es_review: true
+  description: Step name in the progress list for question 9.
+forms.builder.slot.10:
+  en: Question 10
+  es: Pregunta 10
+  es_review: true
+  description: Step name in the progress list for question 10.
+forms.builder.slot.11:
+  en: Question 11
+  es: Pregunta 11
+  es_review: true
+  description: Step name in the progress list for question 11.
+forms.builder.slot.12:
+  en: Question 12
+  es: Pregunta 12
+  es_review: true
+  description: Step name in the progress list for question 12.
+forms.builder.slot.13:
+  en: Question 13
+  es: Pregunta 13
+  es_review: true
+  description: Step name in the progress list for question 13.
+forms.builder.slot.14:
+  en: Question 14
+  es: Pregunta 14
+  es_review: true
+  description: Step name in the progress list for question 14.
+forms.builder.slot.15:
+  en: Question 15
+  es: Pregunta 15
+  es_review: true
+  description: Step name in the progress list for question 15.
+forms.builder.slot.16:
+  en: Question 16
+  es: Pregunta 16
+  es_review: true
+  description: Step name in the progress list for question 16.
+forms.builder.slot.17:
+  en: Question 17
+  es: Pregunta 17
+  es_review: true
+  description: Step name in the progress list for question 17.
+forms.builder.slot.18:
+  en: Question 18
+  es: Pregunta 18
+  es_review: true
+  description: Step name in the progress list for question 18.
+forms.builder.slot.19:
+  en: Question 19
+  es: Pregunta 19
+  es_review: true
+  description: Step name in the progress list for question 19.
+forms.builder.slot.20:
+  en: Question 20
+  es: Pregunta 20
+  es_review: true
+  description: Step name in the progress list for question 20.
