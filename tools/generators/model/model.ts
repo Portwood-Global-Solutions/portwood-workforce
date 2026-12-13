@@ -152,6 +152,8 @@ export interface PermissionSetDef {
     readonly description: string;
     readonly noDataAccess: boolean;
     readonly fieldGroups: readonly string[];
+    /** The package folder the set ships in: `core` (default) or `portal` (it grants portal classes). */
+    readonly package: 'core' | 'portal';
 }
 
 export interface Model {
@@ -571,6 +573,16 @@ function readObject(apiName: string, value: unknown, area: string, sourceFile: s
     };
 }
 
+function packageOf(value: unknown, where: string): 'core' | 'portal' {
+    if (value === undefined || value === 'core') {
+        return 'core';
+    }
+    if (value === 'portal') {
+        return 'portal';
+    }
+    throw new ScoreError(`${where}: expected core or portal`);
+}
+
 function readPermissionSets(root: string): PermissionSetDef[] {
     const file = `${SCORE_DIR}/${PERMISSION_SET_FILE}`;
     const raw = record(parse(readFileSync(join(root, file), 'utf8')), file);
@@ -583,7 +595,8 @@ function readPermissionSets(root: string): PermissionSetDef[] {
             label: str(item['label'], `${where}.label`),
             description: str(item['description'], `${where}.description`),
             noDataAccess: optBool(item['noDataAccess'], `${where}.noDataAccess`),
-            fieldGroups: strList(item['fieldGroups'], `${where}.fieldGroups`)
+            fieldGroups: strList(item['fieldGroups'], `${where}.fieldGroups`),
+            package: packageOf(item['package'], `${where}.package`)
         };
     });
 }

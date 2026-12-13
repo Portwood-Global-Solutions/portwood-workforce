@@ -6,7 +6,7 @@ import { parse } from 'yaml';
 import { fieldLevel, objectLetters, permissionFieldName } from './access.ts';
 import type { AccessLetter, Model, ObjectDef, PermissionSetDef } from './model.ts';
 import { ScoreError, allFields, compare } from './model.ts';
-import { METADATA_ROOT, generatedHeader } from './metadata.ts';
+import { METADATA_ROOT, PORTAL_METADATA_ROOT, generatedHeader } from './metadata.ts';
 import type { XmlNode } from './xml.ts';
 import { xmlDocument } from './xml.ts';
 
@@ -340,7 +340,7 @@ export function permissionFiles(root: string, model: Model): Map<string, string>
             }
         }
         files.set(
-            `${METADATA_ROOT}/permissionsets/${permissionSet.apiName}.permissionset-meta.xml`,
+            `${permissionSet.package === 'portal' ? PORTAL_METADATA_ROOT : METADATA_ROOT}/permissionsets/${permissionSet.apiName}.permissionset-meta.xml`,
             permissionSetXml(permissionSet, grants)
         );
     }

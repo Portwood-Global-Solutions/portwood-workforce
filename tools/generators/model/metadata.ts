@@ -5,6 +5,8 @@ import type { XmlNode, XmlValue } from './xml.ts';
 import { escapeXml, rawElement, xmlDocument } from './xml.ts';
 
 export const METADATA_ROOT = 'force-app/core/main/default';
+/** The portal package's metadata folder: permission sets that grant portal classes ship there. */
+export const PORTAL_METADATA_ROOT = 'force-app/portal/main/default';
 
 /** The comment every generated file starts with. */
 export function generatedHeader(source: string): string {

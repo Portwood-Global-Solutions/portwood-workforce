@@ -4,7 +4,8 @@
 //   node tools/generators/contracts/index.ts           write every generated file
 //   node tools/generators/contracts/index.ts --check   change nothing; exit 1 if any file drifts
 //
-// Writes Apex interfaces, DTOs, stubs, controllers, and contract tests; the typed TypeScript
+// Writes Apex interfaces, DTOs, stubs, controllers, and contract tests; the permission fragment that
+// grants their classes (score/permissions/contracts.yaml); the typed TypeScript
 // client, mocks, and fixtures for the Console and the portal; and docs/build/task-board.md.
 // Runs with plain `node` (Node 22.18 or later strips the types). Output is deterministic.
 
@@ -14,6 +15,7 @@ import { CORE_DIR, PORTAL_DIR, emitApex } from './lib/apex.ts';
 import { BOARD_FILE, emitBoard } from './lib/board.ts';
 import { loadContracts } from './lib/model.ts';
 import { sync } from './lib/output.ts';
+import { PERMISSION_FRAGMENT_FILE, emitPermissionFragment } from './lib/permissions.ts';
 import { checkContracts } from './lib/rules.ts';
 import { loadCards } from './lib/tasks.ts';
 import { BUNDLES, emitTypeScript } from './lib/typescript.ts';
@@ -34,12 +36,15 @@ function main(): number {
     const cards = loadCards(ROOT);
     const files = new Map<string, string>([...emitApex(contracts), ...emitTypeScript(contracts)]);
     files.set(BOARD_FILE, emitBoard(cards, contracts));
+    files.set(PERMISSION_FRAGMENT_FILE, emitPermissionFragment(contracts));
     const owned = [
         CORE_DIR,
         PORTAL_DIR,
         ...BUNDLES.flatMap((bundle) => [`${bundle.apiDir}/generated`, `${bundle.apiDir}/mocks`])
     ];
-    const result = sync(ROOT, files, owned, check);
+    // The model generator (tools/generators/model) writes the record types beside the client.
+    const othersOwn = new Set(BUNDLES.map((bundle) => `${bundle.apiDir}/generated/records.ts`));
+    const result = sync(ROOT, files, owned, check, othersOwn);
     const verb = check ? 'out of date' : 'written';
     for (const path of result.written) {
         process.stdout.write(`${verb}: ${path}\n`);

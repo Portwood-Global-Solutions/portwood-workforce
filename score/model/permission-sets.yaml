@@ -1,7 +1,8 @@
 # Portwood permission sets. The model generator assembles one permission set per entry from
 # the field and object access in every score/model/*.yaml file plus the hand-written fragments
 # other tracks add under score/permissions/*.yaml (class access, tabs, custom permissions).
-# The alias is the key used in the `access` blocks of the area files.
+# The alias is the key used in the `access` blocks of the area files. `package: portal` puts a set
+# in the portal package (force-app/portal) instead of core, for sets that grant portal classes.
 permissionSets:
   admin:
     apiName: PW_Admin
@@ -36,6 +37,8 @@ permissionSets:
     label: Portwood Guest
     description: The portal site guest user. No object or field permissions at all; Apex class access only, added by the portal fragments.
     noDataAccess: true
+    # Ships in the portal package, because it grants the portal's REST resource classes.
+    package: portal
   demographics:
     apiName: PW_Demographics
     label: Portwood Demographics

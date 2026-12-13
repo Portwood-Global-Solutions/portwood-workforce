@@ -1,5 +1,6 @@
-// Writes generated files, or with --check reports any drift. The generator owns its output folders
-// outright, so a file there that it no longer produces is stale and is removed.
+// Writes generated files, or with --check reports any drift. The generator owns its output folders,
+// so a file there that it no longer produces is stale and is removed, except the files another
+// generator writes into the same folder (passed as `othersOwn`).
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -25,7 +26,13 @@ function listFiles(root: string, dir: string): string[] {
  * Brings the repository in line with `files`. In check mode nothing is written; the result lists
  * what would change.
  */
-export function sync(root: string, files: Map<string, string>, ownedDirs: string[], check: boolean): SyncResult {
+export function sync(
+    root: string,
+    files: Map<string, string>,
+    ownedDirs: string[],
+    check: boolean,
+    othersOwn: ReadonlySet<string> = new Set()
+): SyncResult {
     const result: SyncResult = { written: [], removed: [], unchanged: 0 };
     for (const [path, content] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
         const full = join(root, path);
@@ -42,7 +49,7 @@ export function sync(root: string, files: Map<string, string>, ownedDirs: string
     }
     for (const dir of ownedDirs) {
         for (const path of listFiles(root, dir)) {
-            if (!files.has(path)) {
+            if (!files.has(path) && !othersOwn.has(path)) {
                 result.removed.push(path);
                 if (!check) {
                     rmSync(join(root, path));

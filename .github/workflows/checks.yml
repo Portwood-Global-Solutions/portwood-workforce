@@ -76,6 +76,9 @@ jobs:
       - name: Help generator --check
         run: node tools/generators/help/index.ts --check
 
+      - name: Contracts and task cards validate
+        run: npm run contracts:validate
+
       - name: A fresh generator run changes nothing
         run: |
           npm run generate

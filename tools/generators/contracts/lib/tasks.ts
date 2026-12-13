@@ -1,6 +1,6 @@
 // Loads the Movement 1 task cards in score/tasks/*.yaml and works out their dependency waves.
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import type { Problem } from './model.ts';
@@ -151,14 +151,12 @@ function parseCard(raw: Raw, file: string, module: string): Card {
 export function loadCards(root: string): CardSet {
     const dir = join(root, TASK_DIR);
     const set: CardSet = { cards: [], byId: new Map(), problems: [] };
-    let names: string[] = [];
-    try {
-        names = readdirSync(dir)
-            .filter((name) => name.endsWith('.yaml'))
-            .sort();
-    } catch {
+    if (!existsSync(dir)) {
         return set;
     }
+    const names = readdirSync(dir)
+        .filter((name) => name.endsWith('.yaml'))
+        .sort();
     for (const name of names) {
         const file = `score/tasks/${name}`;
         let doc: unknown;

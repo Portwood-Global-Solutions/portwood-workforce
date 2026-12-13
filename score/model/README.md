@@ -13,14 +13,14 @@ classes is written by hand: the model generator builds them from this score.
 
 ## Running the generator
 
-The repository has no root `package.json` yet, so the generator carries its own in
-`tools/generators/model/`. Node 22.18 or later runs the TypeScript directly.
+The generator runs with every other generator from the repo root. Node 22.18 or later runs the
+TypeScript directly.
 
 ```sh
-npm ci --prefix tools/generators/model          # once
-node tools/generators/model/index.ts            # write every output
+npm ci                                          # once, at the repo root
+npm run generate                                # every generator, model included
 node tools/generators/model/index.ts --check    # exit 1 if a fresh run would change any file
-npm run typecheck --prefix tools/generators/model
+npm run typecheck                               # includes tools/generators/model/tsconfig.json
 ```
 
 The generator checks the whole score before it writes anything and lists every problem with its
@@ -138,6 +138,13 @@ grants:
 
 The generator merges every fragment with the model's object and field access into one file per
 permission set, so no two tracks edit the same permission set file.
+
+The contracts generator writes its own fragment, `score/permissions/contracts.yaml` (generated; do
+not edit): each staff set a contract lists under `access` gets that contract's staff controller, and
+the guest set gets every `PW_Guest*Resource` and `PW_GuestRestSupport`. A set marked
+`package: portal` in `permission-sets.yaml` (today `PW_Guest`) is written to
+`force-app/portal/main/default/permissionsets/`, because it grants classes that ship in the portal
+package.
 
 ## The test data factory
 

@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { apexFiles } from './apex.ts';
-import { METADATA_ROOT, metadataFiles } from './metadata.ts';
+import { METADATA_ROOT, PORTAL_METADATA_ROOT, metadataFiles } from './metadata.ts';
 import { ScoreError, compare, loadModel } from './model.ts';
 import { MODEL_FRAGMENT_DIR, permissionFiles } from './permissions.ts';
 import { sampleFiles } from './samples.ts';
@@ -20,6 +20,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const OWNED_FOLDERS: readonly string[] = [
     `${METADATA_ROOT}/objects`,
     `${METADATA_ROOT}/permissionsets`,
+    `${PORTAL_METADATA_ROOT}/permissionsets`,
     `${METADATA_ROOT}/customMetadata`,
     `${METADATA_ROOT}/classes`,
     'score/model/generated',

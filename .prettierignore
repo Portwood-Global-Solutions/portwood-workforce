@@ -22,10 +22,13 @@ tools/code-analyzer/fixtures/
 
 # Generator output: each generator owns these bytes and CI runs it with --check, so Prettier
 # never rewrites them (reformatting XML would also change label and description text).
+# Contracts generator (tools/generators/contracts)
+force-app/*/contracts/
 # Model generator (tools/generators/model)
 force-app/core/main/default/objects/
 force-app/core/main/default/customMetadata/
 force-app/core/main/default/permissionsets/
+force-app/portal/main/default/permissionsets/
 force-app/core/main/default/classes/PW_TestDataFactory*.cls
 score/model/generated/
 # Tokens generator (tools/generators/tokens)
@@ -35,6 +38,7 @@ force-app/core/main/default/labels/
 # Generated TypeScript in the UI bundles (the bundles' own .prettierignore lists the same folders)
 force-app/*/main/default/uiBundles/*/src/styles/tokens.css
 force-app/*/main/default/uiBundles/*/src/api/generated/
+force-app/*/main/default/uiBundles/*/src/api/mocks/
 force-app/*/main/default/uiBundles/*/src/test/fixtures/
 force-app/*/main/default/uiBundles/*/src/i18n/generated/
 force-app/*/main/default/uiBundles/*/src/console/generated/

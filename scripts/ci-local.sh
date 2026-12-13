@@ -45,6 +45,8 @@ step "Prettier" npm run --silent format:check
 step "ESLint" npm run --silent lint
 step "TypeScript" npm run --silent typecheck
 step "Generators (--check)" npm run --silent generate:check
+step "Contracts and task cards" npm run --silent contracts:validate
+step "Generator tests" npm run --silent test:tokens
 step "Docs lint" npm run --silent docs:lint
 step "Code Analyzer" npm run --silent scan
 step "Code Analyzer custom rules" npm run --silent scan:test-rules
