@@ -10,7 +10,12 @@
  */
 public interface PW_IMessagingInboxService {
     /**
-     * Conversations for the Messages screen.
+     * Conversations for the Messages screen. A23: Messages are never shared (shift leads, event
+     * staff, and safety officers see only what they sent). A caller with View All on Message reads
+     * every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets
+     * the threads of the Contacts they can read in user mode (their chapter's), whose Messages are
+     * read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the
+     * threads they wrote in.
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      * @param query Query.
@@ -25,7 +30,9 @@ public interface PW_IMessagingInboxService {
      * it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL
      * (the user-mode visibility read, the reply context, and the composer's system-mode Contact
      * read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages
-     * Read only when there are any).
+     * Read only when there are any). A25: marking the Inbound Messages Read goes through
+     * PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never
+     * shared and a coordinator cannot edit an Inbound Message they do not own.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.

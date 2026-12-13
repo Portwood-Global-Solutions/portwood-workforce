@@ -28,6 +28,8 @@ public inherited sharing class PW_ShiftGenerationProgramsServiceStub implements 
 
     /**
      * Not built yet: programs with their staffing at a glance (Programs list, wizards' first step).
+     * A25: openSpots counts upcoming shifts only, and hoursToDate counts past Completed shifts only
+     * (see ProgramView).
      * @param chapterId Chapter id. Optional.
      * @return never returns; throws PW_Error_Not_Implemented
      */

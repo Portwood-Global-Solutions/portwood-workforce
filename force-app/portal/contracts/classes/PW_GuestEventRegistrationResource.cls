@@ -123,7 +123,9 @@ global without sharing class PW_GuestEventRegistrationResource {
     /**
      * The JSON body of EventRegistration.cancelMyRegistration: the signed-in volunteer cancels a
      * booking and gets PW_Registration_Cancelled; the event's waitlist moves up, and each person
-     * promoted gets PW_Event_Ticket.
+     * promoted gets PW_Event_Ticket. A25: it does not promote in its own transaction. It enqueues
+     * PW_EventWaitlistQueue, which runs promoteEventWaitlists for that event (a free ticket is
+     * booked, a paid one held); the hourly PW_EventHoldJob is the safety net.
      *
      * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found.

@@ -65,7 +65,7 @@ cards:
         - "configureSlot: Pick a slot's adapter; saving checks that the Flow or class exists; budget 2 SOQL, 0
           DML, 1500 ms CPU"
         - 'sendTestRequest: Send a test request through a slot and report whether a result came back; budget 2
-          SOQL, 0 DML, 1500 ms CPU'
+          SOQL, 1 DML, 1500 ms CPU'
         - 'recordGifts: Store gifts from the donation slot; budget 2 SOQL, 1 DML, 1000 ms CPU'
         - "getGiveLink: The org's donation link for the Give button, or none when the slot is off; budget 1
           SOQL, 0 DML, 200 ms CPU"
