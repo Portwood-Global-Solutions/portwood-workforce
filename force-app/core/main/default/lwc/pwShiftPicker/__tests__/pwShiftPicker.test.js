@@ -293,3 +293,22 @@ describe('PW_Assign_To_Shift', () => {
         expect(xml).toContain('{!$Label.PW_Assign_Flow_Done}');
     });
 });
+
+describe('the Contact quick action and PW_Volunteer_Layout', () => {
+    const read = (path) =>
+        new DOMParser().parseFromString(readFileSync(join(__dirname, '../../..', path), 'utf8'), 'application/xml');
+
+    it('the Assign to Shift action runs the flow from a Contact', () => {
+        const action = read('quickActions/Contact.PW_Assign_To_Shift.quickAction-meta.xml');
+        expect(action.querySelector('type').textContent).toBe('Flow');
+        expect(action.querySelector('flowDefinition').textContent).toBe('PW_Assign_To_Shift');
+    });
+
+    it("the volunteer layout shows the action first, with the person's assignments", () => {
+        const layout = read('layouts/Contact-PW_Volunteer_Layout.layout-meta.xml');
+        const first = layout.querySelector('platformActionListItems');
+        expect(first.querySelector('actionName').textContent).toBe('Contact.PW_Assign_To_Shift');
+        expect(first.querySelector('actionType').textContent).toBe('QuickAction');
+        expect(layout.querySelector('relatedLists > relatedList').textContent).toBe('PW_Assignment__c.PW_Contact__c');
+    });
+});

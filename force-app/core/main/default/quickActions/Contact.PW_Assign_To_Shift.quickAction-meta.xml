@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Runs the Assign to a Shift flow for this Contact.</description>
+    <flowDefinition>PW_Assign_To_Shift</flowDefinition>
+    <label>Assign to Shift</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>
