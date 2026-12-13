@@ -30,15 +30,19 @@ private class PW_MagicLinkEmailJobTest {
         ];
     }
 
+    // The daily send count is spread over several rows (PW_SharedLimit): their sum.
     private static Integer sentToday() {
-        String digest = PW_Digest.sha256Hex(PW_MagicLinkEmailJob.DAILY_SEND_KEY);
-        List<PW_Rate_Limit_Bucket__c> buckets = [
+        List<String> digests = PW_SharedLimit.digests(PW_MagicLinkEmailJob.DAILY_SEND_KEY);
+        Integer total = 0;
+        for (PW_Rate_Limit_Bucket__c bucket : [
             SELECT PW_Count__c
             FROM PW_Rate_Limit_Bucket__c
-            WHERE PW_Bucket_Digest__c = :digest
+            WHERE PW_Bucket_Digest__c IN :digests
             WITH SYSTEM_MODE
-        ];
-        return buckets.isEmpty() ? 0 : buckets[0].PW_Count__c.intValue();
+        ]) {
+            total += bucket.PW_Count__c.intValue();
+        }
+        return total;
     }
 
     @IsTest

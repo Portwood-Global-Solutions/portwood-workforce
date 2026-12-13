@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import {
     adminApex,
+    adminApexWhileBusy,
     apexRest,
     countChallenges,
     createVolunteer,
@@ -263,6 +264,41 @@ test('[RT-09] concurrent first use of a rate-limit key must not fail with a serv
 // ---------------------------------------------------------------------------------------------
 // Guards: attacks that were tried and held. These must keep passing.
 // ---------------------------------------------------------------------------------------------
+
+test('[RT-14] a flood of refused sign-in requests from one network must not slow sign-in from other networks', async () => {
+    // Sign-in from other networks is timed in Apex as the admin, each with its own source IP, so it
+    // shares no per-address or per-network row with the flood: only rows every request locks.
+    resetRateLimits();
+    const tag = runTag();
+    const timeSignIn = async (n: number): Promise<number> => {
+        const [ms] = (await adminApexWhileBusy(
+            `Long started = System.currentTimeMillis();\n` +
+                `try { PW_MagicLinkService.requestLink('elsewhere.${tag}.${n}@example.com', '198.51.100.${200 + n}'); } catch (Exception e) { System.debug(LoggingLevel.ERROR, 'OUT 999999'); }\n` +
+                `System.debug(LoggingLevel.ERROR, 'OUT ' + (System.currentTimeMillis() - started));`
+        )) as number[];
+        return ms ?? Number.POSITIVE_INFINITY;
+    };
+    const quiet = [await timeSignIn(0), await timeSignIn(1), await timeSignIn(2)];
+    let flooding = true;
+    const flood = Array.from({ length: 40 }, async (_, worker) => {
+        for (let n = 0; flooding; n++) {
+            await signIn('request', { email: `flood.${tag}.${worker}.${n}@example.com` }).catch(() => undefined);
+        }
+    });
+    await new Promise((resolve) => setTimeout(resolve, 5000));
+    const busy: number[] = [];
+    for (let n = 3; n < 8; n++) {
+        busy.push(await timeSignIn(n));
+    }
+    flooding = false;
+    await Promise.all(flood);
+    resetRateLimits();
+    // Every sign-in elsewhere must still work, and none may wait much longer than in quiet times.
+    assert.ok(
+        Math.max(...busy) < median(quiet) + 500,
+        `during one network's flood of refused requests, sign-in from other networks took ${busy.join(', ')} ms (999999: failed), against ${median(quiet)} ms before`
+    );
+});
 
 test('[guard] a magic link works once; replaying it or its code afterwards fails', async () => {
     resetRateLimits();

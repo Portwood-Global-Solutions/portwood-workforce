@@ -10,10 +10,11 @@
  *   PW_SITE_URL    the site home without a trailing slash, for example https://<my-domain>.my.site.com/volunteer
  *   PW_TARGET_ORG  the sf CLI alias of the same scratch org (used only to seed records as an admin)
  */
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 
 export function required(name: string): string {
     const value = process.env[name];
@@ -76,16 +77,44 @@ export const signIn = (
  * `System.debug(LoggingLevel.ERROR, 'OUT ' + JSON.serialize(value))`.
  */
 export function adminApex(code: string): unknown[] {
-    const dir = mkdtempSync(join(tmpdir(), 'pw-redteam-'));
-    const file = join(dir, 'run.apex');
-    writeFileSync(file, code);
-    const output = execFileSync('sf', ['apex', 'run', '--file', file, '--target-org', required('PW_TARGET_ORG')], {
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'ignore']
-    });
+    const output = execFileSync(
+        'sf',
+        ['apex', 'run', '--file', apexFile(code), '--target-org', required('PW_TARGET_ORG')],
+        {
+            encoding: 'utf8',
+            stdio: ['ignore', 'pipe', 'ignore']
+        }
+    );
     if (!output.includes('Executed successfully') && !output.includes('Compiled successfully')) {
         throw new Error(`Anonymous Apex failed:\n${output.slice(0, 2000)}`);
     }
+    return printed(output);
+}
+
+/**
+ * Like `adminApex`, but leaves the event loop free, so the script's own requests keep going while
+ * it runs. Returns what was printed, or nothing when the run failed or the org refused it.
+ */
+export async function adminApexWhileBusy(code: string): Promise<unknown[]> {
+    try {
+        const { stdout } = await promisify(execFile)(
+            'sf',
+            ['apex', 'run', '--file', apexFile(code), '--target-org', required('PW_TARGET_ORG')],
+            { encoding: 'utf8' }
+        );
+        return printed(stdout);
+    } catch {
+        return [];
+    }
+}
+
+function apexFile(code: string): string {
+    const file = join(mkdtempSync(join(tmpdir(), 'pw-redteam-')), 'run.apex');
+    writeFileSync(file, code);
+    return file;
+}
+
+function printed(output: string): unknown[] {
     return output
         .split('\n')
         .filter((line) => line.includes('|USER_DEBUG|') && line.includes('|OUT '))
