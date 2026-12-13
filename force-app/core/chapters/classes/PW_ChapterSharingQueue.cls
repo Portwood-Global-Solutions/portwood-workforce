@@ -1,29 +1,31 @@
 /**
- * Shares records soon after they are made or moved, instead of at the nightly run. Chapters.queueSharing
- * adds record Ids to this transaction's one queued run; the run calls Chapters.shareChapterRecords for
- * them 200 at a time. A failure is logged to PW_ErrorLog and the nightly PW_ChapterSharingJob repairs it.
+ * Shares records soon after they are made or moved, instead of at the nightly run. The first
+ * Chapters.queueSharing call of a transaction queues one run with its records; the run calls
+ * Chapters.shareChapterRecords for them 200 at a time. A queued job keeps the state it had when it was
+ * queued, so a later call in the same transaction cannot join it: it queues nothing and answers 0, and
+ * the nightly PW_ChapterSharingJob shares those records. Never queuing a second job keeps the rest of
+ * the transaction's Queueable limit for other code. A failure is logged to PW_ErrorLog and the nightly
+ * run repairs it.
  */
 public with sharing class PW_ChapterSharingQueue implements Queueable {
     private static final Integer PER_CALL = 200;
-    private static PW_ChapterSharingQueue pending;
+    private static Boolean queued = false;
     private final Set<Id> recordIds = new Set<Id>();
 
     /**
-     * Adds records to this transaction's queued run, queuing the run the first time.
+     * Queues this transaction's one run with the given records.
      * @param recordIds the records to share
-     * @return how many records were added; none when no job may be queued, and the nightly run shares them
+     * @return how many records were queued; none when this transaction already queued its run or no job
+     * may be queued, and the nightly run shares them
      */
     public static Integer add(Set<Id> recordIds) {
-        if (pending == null && Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
+        if (queued || Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
             return 0;
         }
-        if (pending == null) {
-            pending = new PW_ChapterSharingQueue();
-            pending.recordIds.addAll(recordIds);
-            System.enqueueJob(pending);
-        } else {
-            pending.recordIds.addAll(recordIds);
-        }
+        PW_ChapterSharingQueue run = new PW_ChapterSharingQueue();
+        run.recordIds.addAll(recordIds);
+        System.enqueueJob(run);
+        queued = true;
         return recordIds.size();
     }
 
