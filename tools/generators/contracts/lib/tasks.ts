@@ -70,6 +70,12 @@ export interface Card {
     slice?: string;
     /** The card's merge round inside its slice: 1 merges first. Required when `slice` is set. */
     priority?: number;
+    /**
+     * A catch-up card (`section: catchup`) lists the cards of its module whose deferred work it does:
+     * the separately written tests, the how-to article, the regression scripts, and the red team pass
+     * that the fast lane put off (docs/build/m1-first-slice.md). It may change the files those cards own.
+     */
+    covers: string[];
 }
 
 /** Each delivery slice and the build doc that plans it. */
@@ -157,7 +163,8 @@ function parseCard(raw: Raw, file: string, module: string): Card {
             blue_button: strings(plan.blue_button),
             regression: {}
         },
-        budget: { ci_attempts: Number(budget.ci_attempts ?? 0), changed_lines: Number(budget.changed_lines ?? 0) }
+        budget: { ci_attempts: Number(budget.ci_attempts ?? 0), changed_lines: Number(budget.changed_lines ?? 0) },
+        covers: strings(raw.covers)
     };
     if (typeof regression.ui === 'string') {
         card.test_plan.regression.ui = regression.ui;
