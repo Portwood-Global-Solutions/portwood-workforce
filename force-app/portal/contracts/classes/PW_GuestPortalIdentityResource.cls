@@ -41,7 +41,7 @@ global without sharing class PW_GuestPortalIdentityResource {
     }
 
     /**
-     * The JSON body of PortalIdentity.requestSignIn: email a one-time link and 6-digit code
+     * The JSON body of PortalIdentity.requestSignIn: email a one-time link and 8-digit code
      * (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP
      * (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one
      * Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact,
@@ -83,7 +83,7 @@ global without sharing class PW_GuestPortalIdentityResource {
     }
 
     /**
-     * The JSON body of PortalIdentity.exchangeCode: trade the email and 6-digit code for a session;
+     * The JSON body of PortalIdentity.exchangeCode: trade the email and 8-digit code for a session;
      * attempts are counted and limited.
      *
      * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
@@ -250,7 +250,7 @@ global without sharing class PW_GuestPortalIdentityResource {
      * (PW_Friend_Invite, to the friend's email address); the same answer whether or not the friend
      * already volunteers. Limited to referralsPerDay per person (default 10).
      *
-     * Callers: guestToken. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 4 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Rate_Limited.
      */
     public class ReferFriendCall implements PW_ContractSupport.Call {
