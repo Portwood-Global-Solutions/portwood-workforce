@@ -1,0 +1,143 @@
+# Words of the waitlist screen (WTL-002): who waits for a full shift, in order; move them and promote.
+# Errors from the services use errors-common.yaml, errors-assignment.yaml, and errors-waitlist.yaml.
+
+waitlist.title:
+  en: Waitlist
+  es: Lista de espera
+  es_review: true
+  note: Page title.
+waitlist.intro:
+  en: People who wait for a spot on this shift, in order. Move them up or down, or give one of them the spot now.
+  es: Personas que esperan un lugar en este turno, en orden. Muévelas arriba o abajo, o dale el lugar a una ahora.
+  es_review: true
+  note: One line under the title.
+waitlist.noShift:
+  en: Pick a full shift on the Calendar to see its waitlist.
+  es: Elige un turno lleno en el Calendario para ver su lista de espera.
+  es_review: true
+  note: Shown when the page opens with no shift.
+waitlist.toCalendar:
+  en: Go to the Calendar
+  es: Ir al Calendario
+  es_review: true
+  note: Link to the Calendar when no shift is picked.
+waitlist.toRoster:
+  en: Shift roster
+  es: Lista del turno
+  es_review: true
+  note: Link to the roster of the same shift.
+waitlist.caption:
+  en: People who wait, in order
+  es: Personas que esperan, en orden
+  es_review: true
+  note: Table caption.
+waitlist.empty:
+  en: No one is waiting for this shift.
+  es: Nadie está esperando este turno.
+  es_review: true
+  note: Shown when the waitlist is empty.
+waitlist.column.position:
+  en: Place
+  es: Lugar
+  es_review: true
+  note: Column header for the place in line.
+waitlist.column.person:
+  en: Person
+  es: Persona
+  es_review: true
+  note: Column header.
+waitlist.column.requested:
+  en: Asked on
+  es: Pidió el
+  es_review: true
+  note: Column header for the day the person asked for the shift.
+waitlist.column.eligible:
+  en: Can come
+  es: Puede venir
+  es_review: true
+  note: Column header for whether the person can still come.
+waitlist.column.move:
+  en: Move
+  es: Mover
+  es_review: true
+  note: Column header for the up and down buttons.
+waitlist.column.promote:
+  en: Give the spot
+  es: Dar el lugar
+  es_review: true
+  note: Column header for the Promote button.
+waitlist.eligible.yes:
+  en: Can come
+  es: Puede venir
+  es_review: true
+  note: Badge when the person can still come.
+waitlist.eligible.no:
+  en: Needs a check
+  es: Hay que revisar
+  es_review: true
+  note: Badge when the person may not be able to come now.
+waitlist.action.up:
+  en: Up
+  es: Subir
+  es_review: true
+  note: Button that moves a person up one place.
+waitlist.action.down:
+  en: Down
+  es: Bajar
+  es_review: true
+  note: Button that moves a person down one place.
+waitlist.action.promote:
+  en: Promote
+  es: Promover
+  es_review: true
+  note: Button that gives a person the spot now.
+waitlist.action.saving:
+  en: Saving
+  es: Guardando
+  es_review: true
+  note: Shown on a button while it saves.
+waitlist.row.up:
+  en: 'Move {person} up'
+  es: 'Subir a {person}'
+  es_review: true
+  note: Full name of the Up button on one row.
+waitlist.row.down:
+  en: 'Move {person} down'
+  es: 'Bajar a {person}'
+  es_review: true
+  note: Full name of the Down button on one row.
+waitlist.row.promote:
+  en: 'Promote {person}'
+  es: 'Promover a {person}'
+  es_review: true
+  note: Full name of the Promote button on one row.
+waitlist.promoted:
+  en: '{person} has the spot.'
+  es: '{person} tiene el lugar.'
+  es_review: true
+  note: Shown after a person gets the spot.
+waitlist.skipped:
+  en: '{person} cannot take the spot yet. They keep their place in line.'
+  es: '{person} todavía no puede tomar el lugar. Sigue en su lugar en la fila.'
+  es_review: true
+  note: Shown when the service skipped the person.
+waitlist.moved:
+  en: '{person} is now number {position} in line.'
+  es: '{person} ahora es el número {position} en la fila.'
+  es_review: true
+  note: Shown after a person moves.
+waitlist.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  note: Which page of the waitlist is shown.
+waitlist.page.previous:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  note: Pager button.
+waitlist.page.next:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  note: Pager button.

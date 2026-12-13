@@ -1,0 +1,26 @@
+# Screen: the waitlist of one full shift (card WTL-002).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/waitlist/
+key: waitlist
+card: WTL-002
+labels: score/labels/waitlist.yaml
+article: work-the-waitlist
+routes:
+  - path: /shifts/waitlist
+    title: waitlist.title
+    kind: list
+    opens: 'with ?shift=<Shift Id>, from a shift; with no shift it points to the Calendar'
+    calls: [Waitlist.listWaitlist, Waitlist.promoteManually, Waitlist.reorderWaitlist]
+    list: { rows: 'everyone waiting, by place in line', page: 50, stillEligible: badge in words and color }
+    actions:
+      - id: move
+        inline: Up and Down buttons on each row; each move saves the whole order at once
+        calls: reorderWaitlist
+      - id: promote
+        inline: Promote on each row gives that person the spot, even past the line order
+        calls: promoteManually
+    errors:
+      PW_Error_Not_Found: the page
+      PW_Error_Validation: the page, above the list
+      PW_Error_Wtl_Not_Waitlisted: the page, above the list
+      PW_Error_Asg_Shift_Full: the page, above the list
+      PW_Error_Wtl_Order_Mismatch: the page, above the list; the list reloads

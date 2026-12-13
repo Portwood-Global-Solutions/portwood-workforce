@@ -1,0 +1,22 @@
+.pw-waitlist__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin: var(--pw-space-3) 0;
+}
+
+.pw-waitlist__move {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-2);
+}
+
+/* The kit has one arrow; turn it to point up or down. */
+.pw-waitlist__up svg {
+  transform: rotate(-90deg);
+}
+
+.pw-waitlist__down svg {
+  transform: rotate(90deg);
+}
