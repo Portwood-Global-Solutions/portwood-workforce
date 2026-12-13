@@ -66,4 +66,25 @@ private class PW_AssignmentPortalSystemTest {
         Assert.areEqual(target.Id, locked.Id, 'the shift is read');
         Assert.areEqual(2, rows.size(), 'the line on the shift and her booking at the same time, not the later one');
     }
+
+    @IsTest
+    static void checksEachPersonThroughTheEligibilitySystemRoute() {
+        Contact ana = PW_TestDataFactory.contact().put('LastName', 'Ana').insertOne();
+        Datetime nine = Datetime.now().addDays(2);
+        PW_Shift__c shift = PW_TestDataFactoryScheduling.shift().withStart(nine).withEnd(nine.addHours(3)).insertOne();
+        Map<Id, PW_EligibilityResultDto> answers;
+        Integer queries;
+
+        System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>())) {
+            Test.startTest();
+            answers = new PW_AssignmentPortalSystem().eligibility(new Set<Id>{ ana.Id }, shift.Id);
+            queries = Limits.getQueries();
+            Test.stopTest();
+        }
+
+        Assert.areEqual(1, answers.size(), 'one answer for Ana');
+        Assert.areEqual(shift.Id, answers.get(ana.Id).shiftId, 'about the shift asked for');
+        Assert.isNotNull(answers.get(ana.Id).eligible, 'with a yes or no');
+        Assert.isTrue(queries <= 8, 'one person costs ' + queries + ' SOQL');
+    }
 }

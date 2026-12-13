@@ -13,6 +13,7 @@ public class PW_AssignmentPortalTestKit {
      */
     public static PW_IAssignmentPortalService service() {
         PW_ServiceRegistry.setOverride('PW_EligibilityChecksService', fake);
+        PW_AssignmentPortalSystem.checks = fake;
         PW_ServiceRegistry.setOverride('PW_MessagingSendsService', fake);
         PW_ServiceRegistry.setOverride('PW_WaitlistCoreService', fake);
         return PW_AssignmentServices.portal();
@@ -84,7 +85,7 @@ public class PW_AssignmentPortalTestKit {
      * Stands in for Eligibility, Messaging, and Waitlist: everyone may go unless blocked; emails
      * and waitlist fills are kept.
      */
-    public class Fake implements PW_IEligibilityChecksService, PW_IMessagingSendsService, PW_IWaitlistCoreService {
+    public class Fake implements PW_IEligibilityChecksService, PW_IMessagingSendsService, PW_IWaitlistCoreService, PW_AssignmentPortalSystem.Checks {
         public final Map<Id, String> blocked = new Map<Id, String>();
         public final List<PW_TemplatedSendDto> sent = new List<PW_TemplatedSendDto>();
         public final List<Id> promoted = new List<Id>();
@@ -135,6 +136,16 @@ public class PW_AssignmentPortalTestKit {
          */
         public PW_MyWaitlistPlaceDto getMyWaitlistPlace(PW_Identity identity, Id shiftId) {
             return null;
+        }
+
+        /**
+         * Answers one person on the first shift.
+         * @param contactId the person
+         * @param shiftIds the shifts
+         * @return the answer
+         */
+        public List<PW_EligibilityResultDto> forContact(Id contactId, List<Id> shiftIds) {
+            return checkEligibility(new List<Id>{ contactId }, shiftIds);
         }
 
         /**
