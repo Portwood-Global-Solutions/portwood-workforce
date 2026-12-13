@@ -1,6 +1,6 @@
 /**
  * Publishing one waiver version for PW_WaiverTemplatesService.activateTemplate: the version goes
- * Active with its Text Hash, the live version retires (its signatures keep pointing at it), and the
+ * Active with its Text Hash (stamped by PW_WaiverTemplatesSystem, as the field is system-managed), the live version retires (its signatures keep pointing at it), and the
  * waiver's Waiver requirement moves to the new version. When the draft saved picks in Picked
  * Programs and Roles, the requirement's Role Requirements become every current role of each picked
  * program plus each picked role. Writes in user mode.
@@ -32,13 +32,20 @@ public inherited sharing class PW_WaiverTemplatesPublish {
         template.PW_Status__c = ACTIVE;
         template.PW_Activated_On__c = Datetime.now();
         template.PW_Body_Digest__c = PW_Digest.sha256Hex(template.PW_Body__c);
-        List<PW_Waiver_Template__c> changed = new List<PW_Waiver_Template__c>{ template };
+        List<PW_Waiver_Template__c> changed = new List<PW_Waiver_Template__c>{
+            new PW_Waiver_Template__c(
+                Id = template.Id,
+                PW_Status__c = ACTIVE,
+                PW_Activated_On__c = template.PW_Activated_On__c,
+                PW_Body_Digest__c = template.PW_Body_Digest__c
+            )
+        };
         for (PW_Waiver_Template__c version : selector.selectSeries(template.PW_Series__c)) {
             if (version.Id != template.Id && version.PW_Status__c == ACTIVE) {
                 changed.add(new PW_Waiver_Template__c(Id = version.Id, PW_Status__c = RETIRED));
             }
         }
-        Database.update(changed, AccessLevel.USER_MODE);
+        PW_WaiverTemplatesSystem.saveActivation(changed);
         List<PW_Requirement__c> requirements = selector.selectWaiverRequirements(template.PW_Series__c);
         List<PW_Requirement__c> moved = new List<PW_Requirement__c>();
         for (PW_Requirement__c requirement : requirements) {
@@ -66,6 +73,7 @@ public inherited sharing class PW_WaiverTemplatesPublish {
     private void requireAccess() {
         Boolean allowed =
             Schema.SObjectType.PW_Waiver_Template__c.isUpdateable() &&
+            Schema.SObjectType.PW_Waiver_Template__c.fields.PW_Status__c.isUpdateable() &&
             Schema.SObjectType.PW_Requirement__c.isCreateable() &&
             Schema.SObjectType.PW_Requirement__c.isUpdateable() &&
             Schema.SObjectType.PW_Role_Requirement__c.isCreateable() &&

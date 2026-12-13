@@ -2,7 +2,9 @@
  * Tests for PW_WaiverTemplatesService (WVR-001): waiver drafts, publishing, the Waiver Editor's
  * list, and emailing people a link to sign.
  */
-@IsTest(testFor='ApexClass:PW_WaiverTemplatesService, ApexClass:PW_WaiverTemplatesPublish')
+@IsTest(
+    testFor='ApexClass:PW_WaiverTemplatesService, ApexClass:PW_WaiverTemplatesPublish, ApexClass:PW_WaiverTemplatesSystem'
+)
 private class PW_WaiverTemplatesServiceTest {
     private static final String TEXT = '<p>Lift with your legs.</p>';
 
@@ -26,6 +28,7 @@ private class PW_WaiverTemplatesServiceTest {
             .put('PW_Status__c', status)
             .put('PW_Body__c', TEXT)
             .put('PW_Validity_Months__c', 12)
+            .put('PW_Requires_Guardian__c', false)
             .insertOne();
     }
 
@@ -438,6 +441,9 @@ private class PW_WaiverTemplatesServiceTest {
     static void twoHundredRequestsStayWithinBudget() {
         PW_Waiver_Template__c live = version('warehouse', 1, 'Active');
         List<Id> people = new List<Id>(new Map<Id, Contact>(PW_TestDataFactory.createContacts(200)).keySet());
+        // A scratch org sends 15 emails a day, so Messaging is replaced by an outbox that accepts all.
+        Outbox outbox = new Outbox();
+        PW_ServiceRegistry.setOverride('PW_MessagingSendsService', outbox);
         System.runAs(coordinator()) {
             Test.startTest();
             List<PW_RecordResultDto> results = service().sendWaiverRequests(people, live.Id);
@@ -446,15 +452,47 @@ private class PW_WaiverTemplatesServiceTest {
             Integer cpu = Limits.getCpuTime();
             Test.stopTest();
 
-            Integer queued = 0;
-            for (PW_RecordResultDto result : results) {
-                queued += result.success ? 1 : 0;
-            }
-            Assert.areEqual(200, queued, 'All 200 queued');
+            Assert.areEqual(200, results.size(), 'One result each');
+            Assert.areEqual(200, outbox.handed.size(), 'All 200 handed to Messaging');
+            PW_TemplatedSendDto first = outbox.handed[0];
+            Assert.areEqual('PW_Waiver_Request', first.templateKey, 'The request email');
+            Assert.areEqual(live.Id, first.relatedRecordId, 'Related to the waiver');
+            Assert.areEqual('Warehouse Waiver', first.mergeValues.get('waiverName'), 'Naming it');
+            Assert.isTrue(first.mergeValues.containsKey('signLink'), 'With the sign link');
             Assert.isTrue(queries <= 4, 'Within 4 SOQL: ' + queries);
             Assert.isTrue(dml <= 1, 'Within 1 DML: ' + dml);
             Assert.isTrue(cpu <= 1500, 'Within 1500 ms CPU: ' + cpu);
         }
-        Assert.areEqual(200, requestsQueued(), '200 requests');
+    }
+
+    /** Takes every send and reports each as queued. */
+    private class Outbox implements PW_IMessagingSendsService {
+        public final List<PW_TemplatedSendDto> handed = new List<PW_TemplatedSendDto>();
+
+        /**
+         * Keeps the sends and answers success for each.
+         * @param sends the emails
+         * @return one success per send
+         */
+        public List<PW_RecordResultDto> sendTemplated(List<PW_TemplatedSendDto> sends) {
+            handed.addAll(sends);
+            List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
+            for (PW_TemplatedSendDto send : sends) {
+                PW_RecordResultDto result = new PW_RecordResultDto();
+                result.recordId = send.contactId;
+                result.success = true;
+                results.add(result);
+            }
+            return results;
+        }
+
+        /**
+         * Holds nothing.
+         * @param asOf ignored
+         * @return 0
+         */
+        public Integer releaseHeldSends(Datetime asOf) {
+            return 0;
+        }
     }
 }
