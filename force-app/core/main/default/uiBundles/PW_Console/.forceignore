@@ -1,0 +1,8 @@
+# Only the built app (dist/) and the bundle metadata deploy. The repository
+# root .forceignore is the one the CLI reads; this copy documents the intent.
+package.xml
+node_modules/
+src/
+e2e/
+coverage/
+.DS_Store

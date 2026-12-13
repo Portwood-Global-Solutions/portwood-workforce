@@ -1,0 +1,99 @@
+/* Portwood base styles. Every value comes from a --pw-* token (src/styles/tokens.css). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: var(--pw-size-full);
+}
+
+body {
+  margin: 0;
+  font-family: var(--pw-font-family-sans);
+  font-size: var(--pw-type-body-size);
+  font-weight: var(--pw-type-body-weight);
+  line-height: var(--pw-type-body-line-height);
+  color: var(--pw-color-text-default);
+  background: var(--pw-color-surface-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+a {
+  color: var(--pw-color-text-link);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--pw-color-text-link-hover);
+}
+
+/* One visible focus ring everywhere, for keyboard users. */
+:focus-visible {
+  outline: var(--pw-focus-ring);
+  outline-offset: var(--pw-focus-ring-offset);
+}
+
+[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.pw-visually-hidden {
+  position: absolute;
+  width: var(--pw-size-hairline);
+  height: var(--pw-size-hairline);
+  padding: 0;
+  margin: calc(-1 * var(--pw-size-hairline));
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pw-skip-link {
+  position: absolute;
+  top: var(--pw-space-2);
+  left: var(--pw-space-2);
+  z-index: var(--pw-z-toast);
+  padding: var(--pw-space-2) var(--pw-space-4);
+  background: var(--pw-color-surface-default);
+  color: var(--pw-color-text-link);
+  border-radius: var(--pw-radius-md);
+  box-shadow: var(--pw-shadow-md);
+  transform: translateY(-200%);
+}
+
+.pw-skip-link:focus {
+  transform: none;
+}
+
+.pw-muted {
+  color: var(--pw-color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
