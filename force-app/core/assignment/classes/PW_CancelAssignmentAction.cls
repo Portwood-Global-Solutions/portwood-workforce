@@ -1,6 +1,9 @@
 /**
  * Flow action for Assignment.cancelAssignments: staff take people off shifts from a Flow. A thin
  * wrapper; the rules live in PW_AssignmentStaffService.
+ *
+ * The action and field labels below are plain literals: Apex annotation values must be literals,
+ * so they cannot come from score labels.
  */
 public with sharing class PW_CancelAssignmentAction {
     /**
@@ -33,11 +36,11 @@ public with sharing class PW_CancelAssignmentAction {
      * What the Flow passes in.
      */
     public inherited sharing class Request {
-        @InvocableVariable(label='Assignment IDs' required=true)
+        @InvocableVariable(label='Assignment IDs' description='The bookings to cancel.' required=true)
         public List<Id> assignmentIds;
-        @InvocableVariable(label='Reason')
+        @InvocableVariable(label='Reason' description='Why, up to 255 characters.')
         public String reason;
-        @InvocableVariable(label='Notify (Email or None)')
+        @InvocableVariable(label='Notify' description='Email or None. Email if blank.')
         public String notify;
     }
 
@@ -45,7 +48,7 @@ public with sharing class PW_CancelAssignmentAction {
      * What the Flow gets back.
      */
     public inherited sharing class Result {
-        @InvocableVariable(label='Statuses')
+        @InvocableVariable(label='Statuses' description='One per booking, in the order asked.')
         public List<String> statuses = new List<String>();
     }
 }
