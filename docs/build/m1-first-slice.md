@@ -460,7 +460,7 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   SHF-004 (no location step; that is SHF-010); SHF-006 (consumes `listPrograms`; Close for a day moves to
   SHF-011); HRS-003 (fills the approval item's program); HRS-005 (consumes `listPrograms`; its totals
   scenario is API only); HRS-006 (consumes `listPeople`); SET-001 (`PW_SetupOrgProfile`,
-  `PW_Manage_Setup` with the AssignPermissionSets and ViewSetup user permissions through
+  `PW_Manage_Setup` with the AssignPermissionSets, ViewSetup, and ViewRoles user permissions through
   `score/permissions/setup.yaml` into `PW_Grants_Admin`, and `score/labels/setup-wizard.yaml`; no
   `PW_SampleDataJob`); SET-004 (its labels move to `score/labels/setup-screen.yaml`, because SET-001
   now owns `setup-wizard.yaml`); SHF-005 (its labels need `wizard.shfScheduleWizard.draftFailed`, the

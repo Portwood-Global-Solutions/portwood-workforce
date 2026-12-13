@@ -401,7 +401,7 @@
 | SET-004 | Set up Portwood | screen | 2 | CON-001 |
 | SET-005 | Change Portwood settings | screen | 2 | CON-001 |
 | SET-006 | Catch up the SET cards: tests, articles, regression scripts, red team | catchup | 7 | SET-001, SET-002, SET-003, SET-004, SET-005, SET-007, SET-008, SET-009, SET-010 |
-| SET-007 | Sample data loader: the plan as a static resource | platform | 3 | SET-001 |
+| SET-007 | Sample data loader: the plan as a static resource | platform | 3 | SET-001, POR-002 |
 | SET-008 | Sample data loader: the job and the basic rules | platform | 4 | SET-001, SET-007 |
 | SET-009 | Sample data loader: people, places, and words | platform | 5 | SET-007, SET-008 |
 | SET-010 | Sample data loader: planned counts and the Load button | platform | 6 | SET-001, SET-007, SET-008, SET-009 |

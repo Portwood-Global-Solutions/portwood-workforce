@@ -13,8 +13,8 @@ cards:
       set up portwood wizard, with status, organization, checks, permissions, and sample data. Queries go in
       PW_SetupWizardSelector with bind variables and WITH USER_MODE. Calls ShiftGeneration.saveProgramDraft
       through the generated PW_*Services accessors. Who counts as a Portwood admin is the new custom permission
-      PW_Manage_Setup: add it, and grant it, with the AssignPermissionSets and ViewSetup user permissions, to
-      the admin persona in score/permissions/setup.yaml so the model generator puts them in PW_Grants_Admin.
+      PW_Manage_Setup: add it, and grant it, with the AssignPermissionSets, ViewSetup, and ViewRoles user
+      permissions (Salesforce requires ViewRoles with ViewSetup), to the admin persona in score/permissions/setup.yaml so the model generator puts them in PW_Grants_Admin.
       saveOrgProfile''s background metadata deployment goes in PW_SetupOrgProfile. In a subscriber org,
       deploying metadata from Apex needs the admin to have Customize Application, or the org to turn on
       Deploy Metadata from Non-Certified Package Versions via Apex; the step says so in plain words when
@@ -459,7 +459,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "First of four cards that load sample data in Apex (SET-007 to SET-010). Change the model generator so it also writes the sample-data plan (score/model/generated/sample-data-plan.json) and the word lists the rules draw from (tools/sample-data/words.ts) as the static resource PW_SampleDataPlan, generated and committed like the rest of its output, so an org can load sample data with no outside connection. Then build PW_SampleDataPlanReader, which reads the resource once and hands the job the objects in parent-first order with each field's rule."
+    goal: "First of four cards that load sample data in Apex (SET-007 to SET-010). Change the model generator so it also writes the sample-data plan (score/model/generated/sample-data-plan.json) and the word lists the rules draw from (tools/sample-data/words.ts) as the static resource PW_SampleDataPlan, generated and committed like the rest of its output, so an org can load sample data with no outside connection. Then build PW_SampleDataPlanReader, which reads the resource once and hands the job the objects in parent-first order with each field's rule. Add one .prettierignore line for the generated PW_SampleDataPlan.* files. POR-002 owns .prettierignore; this card follows it for that one line, and any later generator card that needs a line does the same (or takes the file over once POR-002 is done)."
     score_slices:
       - score/model/README.md
       - tools/generators/model/samples.ts
@@ -467,10 +467,13 @@ cards:
       - tools/sample-data/words.ts
     implements: []
     consumes: []
+    follows:
+      - POR-002
     files:
       - tools/generators/model/samples.ts
       - tools/generators/model/sampleResource.ts
       - force-app/core/setup/classes/PW_SampleDataPlanReader.cls
+      - .prettierignore
     test_files:
       - tools/generators/model/sampleResource.test.ts
       - force-app/core/setup/classes/PW_SampleDataPlanReaderTest.cls
@@ -484,6 +487,7 @@ cards:
       - score/acceptance/set.feature
     depends_on:
       - SET-001
+      - POR-002
     acceptance:
       feature: score/acceptance/set.feature
       scenarios:
@@ -510,7 +514,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. The same seed gives the same records."
+    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. PW_SampleDataRandom, PW_SampleDataChoices, PW_SampleDataTimes, and PW_SampleDataRecords are split out of the job and the rules to keep each class under the Code Analyzer complexity limit. The same seed gives the same records."
     score_slices:
       - score/model/generated/sample-data-plan.json
       - tools/sample-data/generate.ts
@@ -520,6 +524,10 @@ cards:
     files:
       - force-app/core/setup/classes/PW_SampleDataJob.cls
       - force-app/core/setup/classes/PW_SampleDataRules.cls
+      - force-app/core/setup/classes/PW_SampleDataRandom.cls
+      - force-app/core/setup/classes/PW_SampleDataChoices.cls
+      - force-app/core/setup/classes/PW_SampleDataTimes.cls
+      - force-app/core/setup/classes/PW_SampleDataRecords.cls
     test_files:
       - force-app/core/setup/classes/PW_SampleDataJobTest.cls
       - force-app/core/setup/classes/PW_SampleDataRulesTest.cls

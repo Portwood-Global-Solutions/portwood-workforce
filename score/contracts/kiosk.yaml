@@ -163,7 +163,7 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Location, Event]
     writes: [KioskDevice]
-    budget: { soql: 2, dml: 1, cpuMs: 500 }
+    budget: { soql: 2, dml: 2, cpuMs: 500 }
   listDevices:
     part: Devices
     summary: Registered kiosks.
