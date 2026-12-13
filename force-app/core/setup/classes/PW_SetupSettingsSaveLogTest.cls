@@ -64,29 +64,30 @@ private class PW_SetupSettingsSaveLogTest {
 
     @IsTest
     static void saveStatusNeedsAnAdminAndADeploymentId() {
-        Map<String, String> keys = new Map<String, String>();
+        List<String> badIds = new List<String>{ null, ' ', 'not an id', deployment(1) + '0000' };
+        List<String> keys = new List<String>();
+        String coordinatorKey;
         System.runAs(admin()) {
-            for (String jobId : new List<String>{ null, ' ', 'not an id', deployment(1) + '0000' }) {
-                try {
-                    statusOf(jobId);
-                    keys.put(String.valueOf(jobId), 'answered');
-                } catch (PW_Exception refused) {
-                    keys.put(String.valueOf(jobId), refused.getLabelKey());
-                }
+            for (String jobId : badIds) {
+                keys.add(refusalFor(jobId));
             }
         }
         System.runAs(coordinator()) {
-            try {
-                statusOf(deployment(1));
-                keys.put('coordinator', 'answered');
-            } catch (PW_Exception refused) {
-                keys.put('coordinator', refused.getLabelKey());
-            }
+            coordinatorKey = refusalFor(deployment(1));
         }
-        for (String jobId : new List<String>{ 'null', ' ', 'not an id', deployment(1) + '0000' }) {
-            Assert.areEqual('PW_Error_Validation', keys.get(jobId), 'A bad deployment Id is refused: ' + jobId);
+        for (Integer i = 0; i < badIds.size(); i++) {
+            Assert.areEqual('PW_Error_Validation', keys[i], 'A bad deployment Id is refused: ' + badIds[i]);
         }
-        Assert.areEqual('PW_Error_Set_Not_Admin', keys.get('coordinator'), 'Only a Portwood admin may ask');
+        Assert.areEqual('PW_Error_Set_Not_Admin', coordinatorKey, 'Only a Portwood admin may ask');
+    }
+
+    private static String refusalFor(String jobId) {
+        try {
+            statusOf(jobId);
+            return 'answered';
+        } catch (PW_Exception refused) {
+            return refused.getLabelKey();
+        }
     }
 
     @IsTest
@@ -102,7 +103,11 @@ private class PW_SetupSettingsSaveLogTest {
             PW_ErrorLog.Entry savedEntry = PW_SetupSettingsSaveLog.entryFor(saved);
             PW_ErrorLog.Entry failedEntry = PW_SetupSettingsSaveLog.entryFor(failed);
             Assert.areEqual(PW_ErrorLog.SEVERITY_INFO, savedEntry.severity, 'A saved deployment logs INFO');
-            Assert.areEqual(deployment(4), savedEntry.contextId, 'The entry carries the deployment Id');
+            Assert.areEqual(
+                String.valueOf(Id.valueOf(deployment(4))),
+                savedEntry.contextId,
+                'The entry carries the deployment Id'
+            );
             Assert.areEqual(PW_ErrorLog.SEVERITY_ERROR, failedEntry.severity, 'A failed deployment logs ERROR');
             Assert.isTrue(failedEntry.message.contains('Field is not writeable'), 'The entry says what went wrong');
             Test.startTest();

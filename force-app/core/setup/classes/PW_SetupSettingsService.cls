@@ -111,7 +111,7 @@ public with sharing class PW_SetupSettingsService implements PW_ISetupSettingsSe
     public PW_SettingsSaveStatusDto getSettingsSaveStatus(String jobId) {
         requireAdmin();
         Set<String> deploymentIds = PW_SetupSettingsSaveLog.deploymentIds(jobId);
-        return PW_SetupSettingsSaveLog.statusOf(selector.saveLogFor(deploymentIds));
+        return PW_SetupSettingsSaveLog.statusOf(PW_SetupSettingsSystem.saveLogFor(deploymentIds));
     }
 
     /**

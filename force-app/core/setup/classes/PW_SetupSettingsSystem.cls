@@ -6,6 +6,10 @@
  * permission set assignments, which most staff cannot query. Each method answers about one user or
  * one file named by Portwood Settings, and returns no records to a client: the service turns the
  * answers into the allow-listed PortalBranding fields.
+ *
+ * The settings save status reads Portwood Error Log entries, which are private and written by the
+ * Automated Process user when the deployment's callback logs, so even an admin does not own them.
+ * The service checks for a Portwood admin first, and only the entry's severity leaves this class.
  */
 public without sharing class PW_SetupSettingsSystem {
     /** The permission set group that makes someone a Portwood admin. */
@@ -88,5 +92,23 @@ public without sharing class PW_SetupSettingsSystem {
             LIMIT 1
         ];
         return documents.isEmpty() ? null : documents[0].LatestPublishedVersionId;
+    }
+
+    /**
+     * Reads the newest log entry a settings deployment's callback wrote. The caller has already
+     * checked that the running user is a Portwood admin.
+     * @param deploymentIds the deployment Id in its 15 and 18 character forms
+     * @return the entry with its severity, or null while the deployment is still running
+     */
+    public static PW_Error_Log__c saveLogFor(Set<String> deploymentIds) {
+        List<PW_Error_Log__c> found = [
+            SELECT Id, PW_Severity__c
+            FROM PW_Error_Log__c
+            WHERE PW_Context_Id__c IN :deploymentIds
+            WITH SYSTEM_MODE
+            ORDER BY CreatedDate DESC, Id DESC
+            LIMIT 1
+        ];
+        return found.isEmpty() ? null : found[0];
     }
 }
