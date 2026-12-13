@@ -1,13 +1,11 @@
-# Merge queue: re-validates the combined changes in a fresh scratch org, runs the regression
-# scripts of the touched cards and then the full suite. A red check removes the change from the
-# queue. A maintainer can also run it by hand on main (workflow_dispatch), against the last commit.
-# The org job reads the Dev Hub credentials from the devhub environment (main and
-# gh-readonly-queue/main/* only); nothing is passed from here.
+# Merge queue: re-runs the static checks on the combined changes. A red check removes the change
+# from the queue. The org-backed checks are not run here: GitHub CI never signs in to a Salesforce
+# org. The maintainer runs `npm run ci:local` on a fresh scratch org before merging
+# (docs/build/org-checks.md).
 name: Portwood Workforce merge queue
 
 on:
   merge_group:
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,5 +14,4 @@ jobs:
   checks:
     uses: ./.github/workflows/checks.yml
     with:
-      mode: queue
-      base: ${{ github.event.merge_group.base_sha || 'HEAD~1' }}
+      base: ${{ github.event.merge_group.base_sha }}

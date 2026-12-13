@@ -33,16 +33,18 @@ The runner prints a summary per project (passed, failed, fixme) and how long eac
 HTML report is in `reports/regression/html/index.html`; git ignores `reports/`. Traces, videos, and
 failure pictures are off, because they could hold a session, a username, or an org Id.
 
-## In CI
+## Where they run
 
-- **Pull requests**: static checks only. The repository is public, so the Dev Hub credentials live in
-  the `devhub` GitHub environment, which only `main` and the merge queue may use; a pull request gets
-  no org and no org-backed regression run (docs/build/ci-integration-user.md).
-- **Merge queue**: the org job leases a fresh org. `scripts/ci/changed-cards.ts` lists the cards whose
-  files (`files` and `test_files` on the card) or regression scripts the change touches, and the job
-  runs `npm run regression -- --card <those IDs> --org <the CI org>` first, then the whole suite:
-  `npm run regression -- --org <the CI org>`.
-- **Static checks, every time**: `node tools/generators/regression/index.ts --check` fails when a spec a
+GitHub CI never signs in to a Salesforce org: the Dev Hub is the maintainer's production org, and no
+standing sign-in to it exists outside the maintainer's machine. So the org-backed runs are local
+(docs/build/org-checks.md):
+
+- **Before a merge**: `npm run ci:local` leases a fresh scratch org, and `scripts/ci/changed-cards.ts`
+  lists the cards whose files (`files` and `test_files` on the card) or regression scripts the change
+  touches; the run then calls `npm run regression -- --card <those IDs> --org <that org>`. The pull
+  request template has a box for it.
+- **The full suite**: `npm run ci:local -- --full`, or `npm run regression -- --fresh`.
+- **Static checks, in GitHub CI on every pull request and in the merge queue**: `node tools/generators/regression/index.ts --check` fails when a spec a
   card names is missing, when a `@card:<ID>` scenario has no test with the same title in that card's
   spec, when a card marked `status: done` still has a `test.fixme` or `test.skip`, or when a spec under
   `tests/regression/{api,ui}/` belongs to no card.
