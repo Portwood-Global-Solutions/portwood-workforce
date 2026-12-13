@@ -209,19 +209,19 @@ private class PW_TrainingCoursesSystemTest {
                 service.getQuiz(ana, ben.Id);
                 Assert.fail('Ana should not open Ben\'s quiz');
             } catch (Exception error) {
-                assertRefused(PW_Exception.LABEL_NOT_AUTHORIZED, error);
+                assertRefused(PW_TrainingCoursesService.LABEL_NOT_FOUND, error);
             }
             try {
                 service.submitQuiz(ana, allRight);
                 Assert.fail('Ana should not submit Ben\'s quiz');
             } catch (Exception error) {
-                assertRefused(PW_Exception.LABEL_NOT_AUTHORIZED, error);
+                assertRefused(PW_TrainingCoursesService.LABEL_NOT_FOUND, error);
             }
             try {
                 service.getQuiz(ana, course.Id);
                 Assert.fail('A course Id is not an enrollment');
             } catch (Exception error) {
-                assertRefused(PW_Exception.LABEL_NOT_AUTHORIZED, error);
+                assertRefused(PW_TrainingCoursesService.LABEL_NOT_FOUND, error);
             }
             Assert.areEqual('Enrolled', reload(ben.Id).PW_Status__c, 'Ben\'s enrollment should be unchanged');
             Assert.areEqual(0, credentialCount(), 'Nobody should get a credential');

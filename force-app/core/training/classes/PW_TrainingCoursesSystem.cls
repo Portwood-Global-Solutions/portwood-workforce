@@ -246,7 +246,12 @@ public without sharing class PW_TrainingCoursesSystem {
                 LIMIT 1
             ];
             if (found.isEmpty()) {
-                throw PW_Exception.notAuthorized('Not one of the volunteer\'s enrollments');
+                // A21: a record outside the signed-in volunteer's scope is Not Found; Not Authorized is
+                // only for a missing, expired, or wrong-scope session.
+                throw PW_Exception.validation(
+                    PW_TrainingCoursesService.LABEL_NOT_FOUND,
+                    'Not one of the volunteer\'s enrollments'
+                );
             }
             Boolean closed = new Set<Boolean>{
                     !OPEN_STATUSES.contains(found[0].PW_Status__c),
