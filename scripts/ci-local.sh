@@ -4,7 +4,7 @@
 #   scripts/ci-local.sh <org alias> [base ref]      (or: npm run ci:local -- <org alias> [base ref])
 #
 # The base ref (default: origin/main, else main) decides which Apex classes the coverage gate
-# checks and which cards' regression scripts run, the same way the pull request workflow does.
+# checks and which cards' regression scripts run, the same way the merge queue's org job does.
 # Every step runs; the summary at the end lists what failed. Exits non-zero if any step failed.
 
 set -uo pipefail

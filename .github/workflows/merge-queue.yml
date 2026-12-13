@@ -1,9 +1,13 @@
-# Merge queue: re-validates the combined changes in a fresh scratch org and runs the full
-# regression suite. A red check removes the change from the queue.
+# Merge queue: re-validates the combined changes in a fresh scratch org, runs the regression
+# scripts of the touched cards and then the full suite. A red check removes the change from the
+# queue. A maintainer can also run it by hand on main (workflow_dispatch), against the last commit.
+# The org job reads the Dev Hub credentials from the devhub environment (main and
+# gh-readonly-queue/main/* only); nothing is passed from here.
 name: Portwood Workforce merge queue
 
 on:
   merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,5 +17,4 @@ jobs:
     uses: ./.github/workflows/checks.yml
     with:
       mode: queue
-      base: ${{ github.event.merge_group.base_sha }}
-    secrets: inherit
+      base: ${{ github.event.merge_group.base_sha || 'HEAD~1' }}

@@ -35,10 +35,13 @@ failure pictures are off, because they could hold a session, a username, or an o
 
 ## In CI
 
-- **Pull requests**: `scripts/ci/changed-cards.ts` lists the cards whose files (`files` and
-  `test_files` on the card) or regression scripts the pull request changes, and the org job runs
-  `npm run regression -- --card <those IDs> --org <the CI org>`.
-- **Merge queue**: the org job runs the whole suite in a fresh org: `npm run regression -- --org <the CI org>`.
+- **Pull requests**: static checks only. The repository is public, so the Dev Hub credentials live in
+  the `devhub` GitHub environment, which only `main` and the merge queue may use; a pull request gets
+  no org and no org-backed regression run (docs/build/ci-integration-user.md).
+- **Merge queue**: the org job leases a fresh org. `scripts/ci/changed-cards.ts` lists the cards whose
+  files (`files` and `test_files` on the card) or regression scripts the change touches, and the job
+  runs `npm run regression -- --card <those IDs> --org <the CI org>` first, then the whole suite:
+  `npm run regression -- --org <the CI org>`.
 - **Static checks, every time**: `node tools/generators/regression/index.ts --check` fails when a spec a
   card names is missing, when a `@card:<ID>` scenario has no test with the same title in that card's
   spec, when a card marked `status: done` still has a `test.fixme` or `test.skip`, or when a spec under

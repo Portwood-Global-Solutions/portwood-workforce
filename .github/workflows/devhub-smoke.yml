@@ -1,0 +1,119 @@
+# Dev Hub smoke test: proves the CI sign-in works from GitHub. Run it by hand on main (Actions >
+# Portwood Workforce Dev Hub smoke test > Run workflow). It signs in to the Dev Hub with the JWT from
+# the devhub environment, creates a 1-day scratch org, shows the Dev Hub's scratch org limits, and
+# always deletes the org and signs out. It prints no key, username, session, login address, or org Id.
+# See docs/build/ci-integration-user.md.
+name: Portwood Workforce Dev Hub smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devhub-smoke
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22.x'
+  SF_DISABLE_AUTOUPDATE: 'true'
+  SF_DISABLE_TELEMETRY: 'true'
+  FORCE_COLOR: '0'
+
+jobs:
+  smoke:
+    name: Sign in, create and delete a scratch org
+    # The devhub environment's branch policy allows main only; say so plainly on any other branch.
+    if: github.ref == 'refs/heads/main'
+    environment: devhub
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install the Salesforce CLI
+        run: npm install --global @salesforce/cli@2 > /dev/null
+
+      - name: Check for the CI credentials
+        env:
+          JWT_KEY: ${{ secrets.SF_DEVHUB_JWT_KEY }}
+          USERNAME: ${{ secrets.SF_DEVHUB_USERNAME }}
+          CLIENT_ID: ${{ secrets.SF_DEVHUB_CLIENT_ID }}
+        run: |
+          missing=""
+          [ -n "$JWT_KEY" ] || missing="$missing SF_DEVHUB_JWT_KEY"
+          [ -n "$USERNAME" ] || missing="$missing SF_DEVHUB_USERNAME"
+          [ -n "$CLIENT_ID" ] || missing="$missing SF_DEVHUB_CLIENT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing from the devhub environment:$missing"
+            exit 1
+          fi
+          echo "All three Dev Hub secrets are present."
+
+      - name: Sign in to the Dev Hub (JWT)
+        env:
+          JWT_KEY: ${{ secrets.SF_DEVHUB_JWT_KEY }}
+          USERNAME: ${{ secrets.SF_DEVHUB_USERNAME }}
+          CLIENT_ID: ${{ secrets.SF_DEVHUB_CLIENT_ID }}
+        run: |
+          umask 077
+          key_file="$RUNNER_TEMP/devhub.key"
+          printf '%s\n' "$JWT_KEY" > "$key_file"
+          status=0
+          sf org login jwt --client-id "$CLIENT_ID" --jwt-key-file "$key_file" --username "$USERNAME" --alias pw-devhub --set-default-dev-hub > /dev/null 2>&1 || status=$?
+          rm -f "$key_file"
+          if [ "$status" -ne 0 ]; then
+            echo "::error::The JWT sign-in failed. Check the External Client App's certificate, its pre-authorized permission set, and the user. See docs/build/ci-integration-user.md, step 5."
+            exit 1
+          fi
+          echo "Signed in to the Dev Hub."
+
+      - name: Show the scratch org limits
+        run: |
+          sf org list limits --target-org pw-devhub --json 2> /dev/null | node -e "
+            let text = '';
+            process.stdin.on('data', (chunk) => (text += chunk)).on('end', () => {
+              const rows = (JSON.parse(text).result ?? []).filter((row) => /ScratchOrgs$/.test(row.name));
+              if (rows.length === 0) { console.log('No scratch org limits came back.'); process.exit(1); }
+              for (const row of rows) console.log(row.name + ': ' + row.remaining + ' of ' + row.max + ' left');
+            });"
+
+      - name: Create a 1-day scratch org
+        id: create
+        run: |
+          alias="pw-smoke-${{ github.run_id }}-${{ github.run_attempt }}"
+          echo "alias=$alias" >> "$GITHUB_OUTPUT"
+          if sf org create scratch --definition-file config/project-scratch-def.json --alias "$alias" --duration-days 1 --wait 30 --target-dev-hub pw-devhub > /dev/null 2>&1; then
+            echo "Created a scratch org."
+          else
+            echo "::error::Could not create a scratch org. Check the CI user's Scratch Org Info and Active Scratch Org permissions."
+            exit 1
+          fi
+
+      - name: Check the scratch org answers
+        run: |
+          sf data query --target-org "${{ steps.create.outputs.alias }}" --query "SELECT COUNT() FROM Organization" --json 2> /dev/null | node -e "
+            let text = '';
+            process.stdin.on('data', (chunk) => (text += chunk)).on('end', () => {
+              const size = JSON.parse(text).result?.totalSize;
+              if (size !== 1) { console.log('The scratch org did not answer a query.'); process.exit(1); }
+              console.log('The scratch org answers queries.');
+            });"
+
+      - name: Delete the scratch org
+        if: always() && steps.create.outputs.alias != ''
+        run: |
+          if sf org delete scratch --target-org "${{ steps.create.outputs.alias }}" --no-prompt > /dev/null 2>&1; then
+            echo "Deleted the scratch org."
+          else
+            echo "::warning::Could not delete the scratch org; it expires in one day."
+          fi
+
+      - name: Sign out
+        if: always()
+        run: sf org logout --all --no-prompt > /dev/null 2>&1 || true

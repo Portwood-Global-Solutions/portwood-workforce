@@ -1,6 +1,6 @@
 # Set up the CI integration user
 
-The Portwood Workforce CI workflows (`.github/workflows/checks.yml`, called by `ci.yml` and `merge-queue.yml`, and `nightly.yml`) sign in to the Dev Hub with a JWT. They read three GitHub secrets:
+The Portwood Workforce CI workflows (`.github/workflows/checks.yml`, called by `ci.yml` and `merge-queue.yml`; `nightly.yml`; and `devhub-smoke.yml`) sign in to the Dev Hub with a JWT. They read three **environment secrets** of the GitHub environment `devhub`. They are not repository secrets, and none should exist under that name:
 
 | Secret | What it holds |
 | --- | --- |
@@ -8,9 +8,13 @@ The Portwood Workforce CI workflows (`.github/workflows/checks.yml`, called by `
 | `SF_DEVHUB_USERNAME` | The username of the CI integration user |
 | `SF_DEVHUB_CLIENT_ID` | The consumer key of the app below |
 
-Until all three exist, pull request CI runs only the checks that need no org and notes that the org job was skipped. The merge queue fails, because it must always test in a fresh scratch org.
+The repository is public, so a pull request must never see these secrets. The `devhub` environment's deployment branch policy allows only `main` and `gh-readonly-queue/main/*` (the merge queue), and every job that signs in to the Dev Hub declares `environment: devhub` and runs only on `merge_group`, a `push` to `main`, `schedule`, or `workflow_dispatch` on `main`. There is no `pull_request_target` workflow. So:
 
-A Dev Hub admin does these steps by hand, once. No build agent does them. The user gets only what CI needs: it creates and deletes scratch orgs and builds package versions. It cannot change the Dev Hub.
+- **A pull request runs the static checks only** (format, lint, generators, docs, Code Analyzer, the tool tests). The org job is skipped, and a short job says so in a notice. A pull request gets no org-backed regression run.
+- **The merge queue runs the org job**: a fresh scratch org, deploy, every Apex test with the coverage gate, the guest security suite, then the regression scripts of the cards the change touches, then the full regression suite. The touched-card regression that used to run on pull requests runs here now.
+- If the secrets are missing, the merge queue fails, because it must always test in a fresh scratch org.
+
+A Dev Hub admin does these steps by hand, once. No build agent does them. The user gets only what CI needs: it creates and deletes scratch orgs. It cannot change the Dev Hub, and for now it cannot build package versions (see step 2).
 
 ## 1. Make the certificate and key
 
@@ -37,7 +41,7 @@ Then, in the permission set:
 - **Object Settings > Scratch Org Infos**: Read, Create, Edit, Delete.
 - **Object Settings > Active Scratch Orgs**: Read, Edit, Delete.
 - **Object Settings > Namespace Registries**: Read.
-- **System Permissions**: `Create and Update Second-Generation Packages` (the nightly rehearsal builds beta versions). Turn on nothing else.
+- **System Permissions**: none. Do **not** add `Create and Update Second-Generation Packages` (CreatePackaging) for now: Salesforce makes it need near-admin permissions, which this user must not have. The nightly rehearsal's package-version step (`nightly.yml`, job `build`) therefore needs a different owner before `PW_REHEARSAL_ENABLED` is turned on; until then the rehearsal stays off.
 
 ## 3. Make the integration user
 
@@ -52,7 +56,7 @@ The user never signs in with a password. Do not give it one you keep.
 
 ## 4. Make the app for the JWT sign-in
 
-New Dev Hubs make an **External Client App**. If your org still allows new connected apps, the same settings apply there.
+Use an **External Client App**. Creating new connected apps is turned off in this Dev Hub, so there is no connected app option.
 
 Open **Setup > External Client App Manager > New External Client App**.
 
@@ -85,24 +89,28 @@ sf org logout --target-org pw-ci-check --no-prompt
 
 The middle command shows `ActiveScratchOrgs` and `DailyScratchOrgs`. If the sign-in fails with `user hasn't approved this consumer`, check that the permission set is on the app's Policies tab and is assigned to the user.
 
-## 6. Add the three GitHub secrets
+## 6. Make the `devhub` environment and add the three secrets to it
 
-In the repository, open **Settings > Secrets and variables > Actions > New repository secret** and add `SF_DEVHUB_JWT_KEY` (the whole of `server.key`, including the `BEGIN` and `END` lines), `SF_DEVHUB_USERNAME`, and `SF_DEVHUB_CLIENT_ID`.
+1. In the repository, open **Settings > Environments > New environment**, name it `devhub`, and **Configure environment**.
+2. **Deployment branches and tags**: choose **Selected branches and tags** and add two rules: `main` and `gh-readonly-queue/main/*`. Nothing else.
+3. Under **Environment secrets**, add `SF_DEVHUB_JWT_KEY` (the whole of `server.key`, including the `BEGIN` and `END` lines), `SF_DEVHUB_USERNAME`, and `SF_DEVHUB_CLIENT_ID`.
 
-Or, with the GitHub CLI, from the folder that holds the key:
+Or, with the GitHub CLI, from the folder that holds the key (after making the environment and its branch rules as above):
 
 ```bash
-gh secret set SF_DEVHUB_JWT_KEY < server.key
-gh secret set SF_DEVHUB_USERNAME --body '<integration username>'
-gh secret set SF_DEVHUB_CLIENT_ID --body '<consumer key>'
+gh secret set SF_DEVHUB_JWT_KEY --env devhub < server.key
+gh secret set SF_DEVHUB_USERNAME --env devhub --body '<integration username>'
+gh secret set SF_DEVHUB_CLIENT_ID --env devhub --body '<consumer key>'
 ```
 
-GitHub never passes these secrets to workflows run from forks, so outside contributors' pull requests skip the org job and the merge queue runs it.
+Check that no repository secrets with these names are left (**Settings > Secrets and variables > Actions**); delete any you find. A job without `environment: devhub` then sees nothing, and a job with it cannot start from any other branch.
+
+To prove the setup from GitHub once these workflows are on `main`, run **Actions > Portwood Workforce Dev Hub smoke test > Run workflow** on `main` (`.github/workflows/devhub-smoke.yml`). It signs in with the JWT, shows the scratch org limits, creates a 1-day scratch org, checks it answers a query, and always deletes it and signs out. It prints no key, username, session, or org Id.
 
 ## 7. Turn on the gates
 
-- **Branch protection for `main`**: require the checks `checks / Format, lint, generators, docs, Code Analyzer` and `checks / Scratch org deploy, Apex tests, guest security, regression`, and turn on the merge queue. Both `ci.yml` and `merge-queue.yml` report these same names.
-- **Nightly rehearsal**: when the packages exist in the Dev Hub, set the repository variable `PW_REHEARSAL_ENABLED` to `true` (**Settings > Secrets and variables > Actions > Variables**). For the NPSP and DocGen rehearsals, also set `PW_NPSP_VERSION_ID` and `PW_DOCGEN_VERSION_ID`.
+- **Branch protection for `main`**: require the checks `checks / Format, lint, generators, docs, Code Analyzer` and `checks / Scratch org deploy, Apex tests, guest security, regression`, and turn on the merge queue. Both `ci.yml` and `merge-queue.yml` report these same names. On a pull request the org check is skipped, which GitHub counts as passing, so the pull request can enter the queue; in the queue it runs for real and must pass.
+- **Nightly rehearsal**: when the packages exist in the Dev Hub and the package-version step has an owner with CreatePackaging (step 2), set the repository variable `PW_REHEARSAL_ENABLED` to `true` (**Settings > Secrets and variables > Actions > Variables**). For the NPSP and DocGen rehearsals, also set `PW_NPSP_VERSION_ID` and `PW_DOCGEN_VERSION_ID`.
 
 ## Rotate or revoke
 

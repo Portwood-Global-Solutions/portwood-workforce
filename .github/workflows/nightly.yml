@@ -5,6 +5,11 @@
 # Off until a maintainer turns it on: set the repository variable PW_REHEARSAL_ENABLED to true once
 # the CI integration user exists (docs/build/ci-integration-user.md) and the packages are
 # created in the Dev Hub. Until then the gate job says so and nothing else runs.
+#
+# Every job that signs in to the Dev Hub declares the devhub environment (its secrets, and a branch
+# policy of main and gh-readonly-queue/main/* only) and runs only on main. The CI user has no
+# CreatePackaging permission for now (it needs near-admin rights), so the build job's package-version
+# step needs another owner before PW_REHEARSAL_ENABLED is turned on; see docs/build/ci-integration-user.md.
 name: Portwood Workforce nightly rehearsal
 
 on:
@@ -43,7 +48,8 @@ jobs:
   build:
     name: Build beta versions from main
     needs: gate
-    if: needs.gate.outputs.enabled == 'true'
+    if: needs.gate.outputs.enabled == 'true' && github.ref == 'refs/heads/main'
+    environment: devhub
     runs-on: ubuntu-latest
     timeout-minutes: 120
     outputs:
@@ -89,6 +95,8 @@ jobs:
   rehearse:
     name: Rehearse (${{ matrix.flavor }})
     needs: build
+    if: github.ref == 'refs/heads/main'
+    environment: devhub
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:

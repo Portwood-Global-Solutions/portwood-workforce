@@ -1,5 +1,6 @@
 # Pull request checks. The jobs live in checks.yml so the merge queue runs the same checks
-# under the same names.
+# under the same names. A pull request runs the static checks only and gets no secrets: the Dev Hub
+# credentials live in the devhub environment, which only main and the merge queue may use.
 name: Portwood Workforce CI
 
 on:
@@ -19,4 +20,3 @@ jobs:
     with:
       mode: pr
       base: ${{ github.event.pull_request.base.sha }}
-    secrets: inherit
