@@ -1,6 +1,6 @@
 /**
- * Record access for portal sign-in: Portal Sessions, Login Challenges, the Contact or User behind
- * them, the sign-in pepper, and the portal site's addresses.
+ * Record access for portal sign-in: Portal Sessions, Login Challenges, the Contact, User, or kiosk
+ * device behind them, the sign-in pepper, and the portal site's addresses.
  *
  * Why system mode and without sharing: the portal guest user holds no object permissions and no
  * sharing (by design, see the guest-safe endpoint standards), yet sign-in must find the Contact
@@ -37,7 +37,8 @@ public without sharing class PW_IdentitySystem {
     }
 
     /**
-     * Reads sessions that can still sign someone in: not revoked, not expired, with a Contact.
+     * Reads sessions that can still sign in: not revoked, not expired, with a Contact or a kiosk
+     * device. The resolver then checks that each still matches its person or its kiosk.
      * @param digests session digests
      * @return the matching sessions
      */
@@ -53,13 +54,18 @@ public without sharing class PW_IdentitySystem {
                 PW_Session_Digest__c,
                 PW_Mode__c,
                 PW_Expires_At__c,
-                PW_Last_Used_At__c
+                PW_Last_Used_At__c,
+                PW_Kiosk_Device__c,
+                PW_Kiosk_Device__r.PW_Active__c,
+                PW_Kiosk_Device__r.PW_Paired_On__c,
+                CreatedDate
             FROM PW_Portal_Session__c
             WHERE
                 PW_Session_Digest__c IN :digests
                 AND PW_Revoked__c = FALSE
                 AND PW_Expires_At__c > :now
-                AND PW_Contact__c != NULL
+                AND (PW_Contact__c != NULL
+                OR PW_Kiosk_Device__c != NULL)
             WITH SYSTEM_MODE
             LIMIT :MAX_ROWS
         ];
