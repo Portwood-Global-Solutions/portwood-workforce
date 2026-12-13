@@ -1,11 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import {
-  PwApiError,
-  type ConsoleClient,
-  type ProgramView,
-} from '@/api/generated';
-import { useI18n, type MessageKey } from '@/i18n';
+import type { ConsoleClient, ProgramView } from '@/api/generated';
+import { useI18n } from '@/i18n';
 import { Icon, Notice, Page, useToast } from '@/ui';
 import {
   useWizardAdapters,
@@ -15,24 +11,13 @@ import {
 } from '@/wizard';
 import {
   createProgramWizard,
-  errorMessageKey,
   programDraftAdapter,
-  PROGRAM_WIZARD_ID,
   PROGRAMS_ROUTE,
-  stepForError,
-  type ProgramAnswers,
 } from './programWizard';
 
 interface Loaded {
   programs: ProgramView[];
   draft: WizardDraft | null;
-}
-
-/** A failed Publish: the words to show, and where the wizard picks up again. */
-interface Retry {
-  messageKey: MessageKey;
-  draft: WizardDraft;
-  attempt: number;
 }
 
 /** New program (#/programs/new): the wizard, resumed from ?draft= when given. */
@@ -45,7 +30,6 @@ export function ProgramWizardScreen({ client }: { client: ConsoleClient }) {
   const draftId = params.get('draft');
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [failed, setFailed] = useState(false);
-  const [retry, setRetry] = useState<Retry | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -65,38 +49,13 @@ export function ProgramWizardScreen({ client }: { client: ConsoleClient }) {
     [base, client]
   );
 
-  const onPublishError = useCallback(
-    (error: unknown, answers: ProgramAnswers, fromDraft?: string) => {
-      const labelKey = error instanceof PwApiError ? error.labelKey : '';
-      // A program someone deleted cannot be published; a retry makes a new one.
-      const kept =
-        labelKey === 'PW_Error_Not_Found'
-          ? { ...answers, programId: undefined }
-          : answers;
-      setRetry(current => ({
-        messageKey: errorMessageKey(error),
-        attempt: (current?.attempt ?? 0) + 1,
-        draft: {
-          draftId: fromDraft,
-          wizardId: PROGRAM_WIZARD_ID,
-          stepId: stepForError(labelKey),
-          stepNumber: 1,
-          title: answers.name ?? '',
-          answers: kept,
-        },
-      }));
-    },
-    []
-  );
-
   const definition = useMemo(
     () =>
       createProgramWizard({
         client,
         programs: loaded?.programs ?? [],
-        onPublishError,
       }),
-    [client, loaded, onPublishError]
+    [client, loaded]
   );
 
   const onExit = useCallback(() => {
@@ -116,18 +75,12 @@ export function ProgramWizardScreen({ client }: { client: ConsoleClient }) {
     );
   } else {
     body = (
-      <>
-        <div role="alert">
-          {retry && <Notice tone="danger" title={t(retry.messageKey)} />}
-        </div>
-        <Wizard
-          key={retry?.attempt ?? 0}
-          definition={definition}
-          adapters={adapters}
-          initialDraft={retry?.draft ?? loaded.draft}
-          onExit={onExit}
-        />
-      </>
+      <Wizard
+        definition={definition}
+        adapters={adapters}
+        initialDraft={loaded.draft}
+        onExit={onExit}
+      />
     );
   }
 

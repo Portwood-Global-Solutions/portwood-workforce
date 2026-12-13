@@ -1,7 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { createConsoleClient, type ProgramView } from '@/api/generated';
+import {
+  createConsoleClient,
+  PwApiError,
+  type ProgramView,
+} from '@/api/generated';
 import {
   createMockTransport,
   sample,
@@ -21,7 +25,12 @@ import {
 } from '@/wizard/testing';
 import { ProgramWizardScreen } from './ProgramWizardScreen';
 import { ProgramsScreen, PROGRAMS_PAGE_SIZE } from './ProgramsScreen';
-import { PROGRAM_WIZARD_ID, roleNames, toProgramDraft } from './programWizard';
+import {
+  PROGRAM_WIZARD_ID,
+  programPublishError,
+  roleNames,
+  toProgramDraft,
+} from './programWizard';
 
 const FOOD_ID = 'a0PPW0000000000001';
 
@@ -268,6 +277,28 @@ describe('New program wizard (SHF-004)', () => {
       'ShiftGeneration.saveProgramDraft'
     )[0];
     expect(resave?.input).toMatchObject({ draft: { programId: FOOD_ID } });
+  });
+});
+
+describe('programPublishError', () => {
+  it('reopens the step that fixes the error, and forgets a deleted program so the next try makes a new one', () => {
+    const op = 'ShiftGeneration.publishProgram';
+    expect(
+      programPublishError(new PwApiError('PW_Error_Shf_No_Roles', op))
+    ).toMatchObject({
+      key: 'shiftGeneration.error.noRoles',
+      stepId: 'roles',
+      field: 'roles',
+    });
+    expect(
+      programPublishError(new PwApiError('PW_Error_Not_Found', op))
+    ).toEqual({
+      key: 'shared.error.notFound',
+      stepId: undefined,
+      field: undefined,
+      answers: { programId: undefined },
+    });
+    expect(programPublishError(new Error('down'))).toBeNull();
   });
 });
 
