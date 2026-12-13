@@ -111,7 +111,8 @@ errors:
 operations:
   evaluateAwards:
     part: Awards
-    summary: Give any milestones and badges volunteers have newly earned (after hours approval, and nightly for anniversaries).
+    summary: >-
+      Give any milestones and badges volunteers have newly earned (after hours approval, and nightly for anniversaries). A22: milestones and badges are inserted in user mode; then PW_RecognitionAwardsSystem.markThanked(ids) sets Notified in system mode, because the volunteer cannot edit that field. 4 DML.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -120,7 +121,7 @@ operations:
     errors: [PW_Error_Too_Many]
     reads: [Contact, Milestone, VolunteerMilestone, Badge, VolunteerBadge]
     writes: [VolunteerMilestone, VolunteerBadge, Message]
-    budget: { soql: 6, dml: 3, cpuMs: 3000 }
+    budget: { soql: 6, dml: 4, cpuMs: 3000 }
   saveMilestone:
     part: Awards
     summary: Save a milestone.

@@ -125,8 +125,7 @@ cards:
       guest:
         - 'checkMyEligibility: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "checkMyEligibility: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "checkMyEligibility: a record Id outside the signed-in identity's scope answers PW_Error_Elg_Unknown_Shift; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/elg/ELG-001.spec.ts
