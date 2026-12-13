@@ -57,6 +57,11 @@ objects:
         help: How many people each shift needs.
         sample: { kind: number, min: 3, max: 15 }
         factory: '6'
+      PW_Open_Ended__c:
+        type: Checkbox
+        label: Open-Ended
+        help: Checked for a drop-in schedule. Its shifts have no limit on people. Copied to every shift it makes.
+        sample: { kind: bool, p: 0.03 }
       PW_Starts_On__c:
         type: Date
         label: Starts On

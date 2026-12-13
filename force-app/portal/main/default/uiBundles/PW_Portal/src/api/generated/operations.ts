@@ -144,7 +144,7 @@ export type OperationMap = {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). */
   'Hours.closeOutLedShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
@@ -189,7 +189,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ImpactMetricView[];
   };
-  /** A shift lead files an incident for a shift they lead. */
+  /** A shift lead files an incident for a shift they lead. A23: Location is the shift's Location. Its budget counts notifySafetyContacts. */
   'Incidents.reportLedIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
@@ -414,12 +414,12 @@ export type OperationMap = {
     input: { choice: T.LeaderboardChoice; };
     output: T.LeaderboardChoice;
   };
-  /** Open the public reference form behind a single-use link. */
+  /** Open the public reference form behind a single-use link. A23: the questions come from the newest active intake form whose Purpose is Reference Check. The rate limit is one bucket per network, referenceForm: plus the network, at Public Forms per Hour. */
   'Screening.getReferenceForm': {
     input: { referenceKey: string; };
     output: T.ReferenceFormView;
   };
-  /** Store a referee's answers and use up the link. */
+  /** Store a referee's answers and use up the link. A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With Reservations, and No. It shares the referenceForm: bucket with getReferenceForm. */
   'Screening.submitReference': {
     input: { response: T.ReferenceResponse; };
     output: T.SubmitResult;

@@ -39,6 +39,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>Contact.AccountId</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>Contact.Email</field>
         <readable>true</readable>
     </fieldPermissions>

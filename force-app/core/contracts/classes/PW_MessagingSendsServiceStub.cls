@@ -23,7 +23,8 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
      * for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own
      * message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey,
      * times in UTC) attached, and like one with a secret value it is never held: it goes now, or
-     * its row fails.
+     * its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click
+     * shift invite) are secret too.
      * @param sends Sends. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
