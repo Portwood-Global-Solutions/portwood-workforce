@@ -3,6 +3,7 @@
 
 import {
     ACCESS,
+    AURA_CALLERS,
     CALLERS,
     EXPOSURES,
     TOKEN_CALLERS,
@@ -15,6 +16,10 @@ import {
     namedTypes
 } from './model.ts';
 import {
+    CONSOLE_SEGMENT,
+    consolePath,
+    consoleResourceName,
+    consoleTestName,
     dtoName,
     guestResourceName,
     guestOps,
@@ -22,6 +27,7 @@ import {
     partInterfaceName,
     partStubName,
     partAccessor,
+    restSegment,
     servicesName,
     staffOps
 } from './apex.ts';
@@ -139,11 +145,22 @@ function checkOperation(op: Operation, contract: Contract, set: ContractSet, add
             `${where}: rest exposure without a guest, lead, kiosk, or public caller needs a hand-built class (rest: PW_<Name>Resource)`
         );
     }
-    if (op.exposure.includes('aura') && !op.callers.includes('staff')) {
-        add(`${where}: aura exposure needs the staff caller`);
+    if (
+        op.exposure.includes('aura') &&
+        !op.callers.some((caller) => caller === 'staff' || AURA_CALLERS.includes(caller))
+    ) {
+        add(`${where}: aura exposure needs the staff, lwc, or flow caller`);
     }
     if (op.callers.includes('staff') && !op.exposure.includes('aura')) {
         add(`${where}: a staff caller needs aura exposure`);
+    }
+    if (op.callers.some((caller) => AURA_CALLERS.includes(caller)) && !op.exposure.includes('aura')) {
+        add(`${where}: the lwc and flow callers need aura exposure (they call an @AuraEnabled method)`);
+    }
+    if (op.callers.includes('staff') && !staffOps(contract).includes(op)) {
+        add(
+            `${where}: a staff operation needs a Console route (${consolePath(contract, op)}); give it aura exposure and no hand-built rest class`
+        );
     }
     if (op.exposure.includes('invocable') !== Boolean(op.invocable)) {
         add(`${where}: invocable exposure and an invocable class name go together`);
@@ -308,9 +325,16 @@ export function checkContracts(set: ContractSet): Problem[] {
                 add(`${op.name}: part ${op.part} is not listed under parts`);
             }
         }
+        if (restSegment(contract) === CONSOLE_SEGMENT) {
+            add(
+                `the file name ${CONSOLE_SEGMENT} is taken by the Console routes (/portwood/v1/${CONSOLE_SEGMENT}/*); rename the file`
+            );
+        }
         const apexNames = [
             guestResourceName(contract),
             guestTestName(contract),
+            consoleResourceName(contract),
+            consoleTestName(contract),
             servicesName(contract),
             ...contract.parts.flatMap((part) => [
                 partInterfaceName(contract, part.name),

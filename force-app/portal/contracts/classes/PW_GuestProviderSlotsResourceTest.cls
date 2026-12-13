@@ -22,7 +22,7 @@ private class PW_GuestProviderSlotsResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/provider-slots/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/provider-slots/' + operation, body);
         PW_GuestProviderSlotsResource.handle();
         return RestContext.response;
     }

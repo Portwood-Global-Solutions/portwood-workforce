@@ -1,5 +1,6 @@
-// Emits the Apex side of the contracts: interfaces, DTOs, stubs, controllers, the registry, the
-// shared support class, and contract tests.
+// Emits the Apex side of the contracts: interfaces, DTOs, stubs, the Console and portal REST
+// resources, the Aura controllers that LWCs and Flow screens call, the registry, the shared support
+// classes, and contract tests.
 
 import {
     type Contract,
@@ -10,6 +11,7 @@ import {
     type TypeDef,
     type TypeRef,
     SCOPE_OF,
+    hasAuraCaller,
     humanize,
     lowerFirst
 } from './model.ts';
@@ -81,14 +83,31 @@ export function guestResourceName(contract: Contract): string {
     return `PW_Guest${contract.service}Resource`;
 }
 
-/** The URL part for a contract's portal resource: its file name, for example `event-registration`. */
+export function consoleResourceName(contract: Contract): string {
+    return `PW_Console${contract.service}Resource`;
+}
+
+/** The core class that serves every generated REST resource, Console and portal. */
+export const REST_SUPPORT = 'PW_RestSupport';
+/** The test helper that sets up RestContext and checks class access. */
+export const REST_TEST_SUPPORT = 'PW_RestTestSupport';
+
+/** The URL part for a contract's REST resources: its file name, for example `event-registration`. */
 export function restSegment(contract: Contract): string {
     return (contract.file.split('/').pop() ?? '').replace(/\.ya?ml$/, '');
 }
 
+/** The URL part every Console resource sits under, after /portwood/v1. No contract file may take it. */
+export const CONSOLE_SEGMENT = 'console';
+
 /** The Apex REST path of a portal operation, after /services/apexrest. */
 export function restPath(contract: Contract, op: Operation): string {
     return `/portwood/v1/${restSegment(contract)}/${op.name}`;
+}
+
+/** The Apex REST path of a Console (staff) operation, after /services/apexrest. */
+export function consolePath(contract: Contract, op: Operation): string {
+    return `/portwood/v1/${CONSOLE_SEGMENT}/${restSegment(contract)}/${op.name}`;
 }
 
 export function staffTestName(contract: Contract): string {
@@ -97,6 +116,10 @@ export function staffTestName(contract: Contract): string {
 
 export function guestTestName(contract: Contract): string {
     return `PW_Guest${contract.service}ResourceTest`;
+}
+
+export function consoleTestName(contract: Contract): string {
+    return `PW_Console${contract.service}ResourceTest`;
 }
 
 function header(source: string): string {
@@ -304,8 +327,14 @@ function emitServices(contract: Contract): string {
     return fileText(lines);
 }
 
+/** Operations the Console calls: each is served by the contract's PW_Console<Service>Resource. */
 export function staffOps(contract: Contract): Operation[] {
     return contract.operations.filter((op) => op.audience === 'staff');
+}
+
+/** Operations an LWC or a Flow screen calls: each gets an @AuraEnabled method on the controller. */
+export function auraOps(contract: Contract): Operation[] {
+    return contract.operations.filter(hasAuraCaller);
 }
 
 export function guestOps(contract: Contract): Operation[] {
@@ -385,15 +414,17 @@ function emitStaffController(contract: Contract, set: ContractSet): string {
     const lines = [
         ...docComment('', [
             header(contract.file),
-            `Lightning entry points for the ${contract.service} service, for staff in the Console and on ` +
-                'record pages. With sharing: the service runs in user mode. Each method hands its inputs to ' +
-                `the part of ${servicesName(contract)} that serves it, and PW_ContractSupport.run turns any error into an ` +
-                'AuraHandledException with a plain-language message.'
+            `Lightning entry points for the ${contract.service} service, for the operations an LWC record ` +
+                'page, quick action, or Flow screen calls (the lwc and flow callers). The Console does not ' +
+                `call these; it uses ${consoleResourceName(contract)}. With sharing: the service runs in user ` +
+                `mode. Each method hands its inputs to the part of ${servicesName(contract)} that serves it, ` +
+                'and PW_ContractSupport.run turns any error into an AuraHandledException with a ' +
+                'plain-language message.'
         ]),
         `public with sharing class ${staffControllerName(contract)} {`
     ];
     let first = true;
-    for (const op of staffOps(contract)) {
+    for (const op of auraOps(contract)) {
         const entry = entryPoint(contract, op, set);
         lines.push(...(first ? entry.slice(1) : entry));
         first = false;
@@ -421,7 +452,7 @@ function emitGuestResource(contract: Contract): string {
             `Portal endpoints for the ${contract.service} service: POST ` +
                 `/services/apexrest/portwood/v1/${restSegment(contract)}/<operation> with the inputs as one JSON ` +
                 `object, plus "${SESSION_FIELD}" (the portal session key) for signed-in calls. ` +
-                'PW_GuestRestSupport reads the body, runs the operation, and writes the JSON answer or a ' +
+                `${REST_SUPPORT} reads the body, runs the operation, and writes the JSON answer or a ` +
                 'labeled error with its HTTP status.',
             'Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the ' +
                 "app's HTML, not data. Without sharing because the site guest user has no object access of " +
@@ -433,6 +464,17 @@ function emitGuestResource(contract: Contract): string {
         `@RestResource(urlMapping='/portwood/v1/${restSegment(contract)}/*')`,
         `global without sharing class ${resource} {`,
         ...scopes.map((name) => `${MEMBER}private static final Set<String> ${name} = ${scopeSet(name)};`),
+        ...resourceMembers(contract, ops)
+    ];
+    return fileText(lines);
+}
+
+/**
+ * What every generated REST resource holds after its header: the map from operation name to the
+ * Call class that reads its JSON body, the @HttpPost entry point, and one Call class per operation.
+ */
+function resourceMembers(contract: Contract, ops: Operation[]): string[] {
+    const lines = [
         `${MEMBER}private static final Map<String, Type> OPERATIONS = new Map<String, Type>{`,
         ...ops.map(
             (op, index) => `${BODY}'${op.name}' => ${capitalize(op.name)}Call.class${index < ops.length - 1 ? ',' : ''}`
@@ -442,7 +484,7 @@ function emitGuestResource(contract: Contract): string {
         ...docComment(MEMBER, ['Runs the operation the last part of the URL names, with the inputs in the JSON body.']),
         `${MEMBER}@HttpPost`,
         `${MEMBER}global static void handle() {`,
-        `${BODY}PW_GuestRestSupport.serve(OPERATIONS);`,
+        `${BODY}${REST_SUPPORT}.serve(OPERATIONS);`,
         `${MEMBER}}`
     ];
     for (const op of ops) {
@@ -458,8 +500,32 @@ function emitGuestResource(contract: Contract): string {
         );
     }
     lines.push('}');
-    return fileText(lines);
+    return lines;
 }
+
+/** The post() helper of a REST resource test: sets up RestContext and calls the resource. */
+function postHelper(path: string, resource: string): string[] {
+    return [
+        '',
+        `${MEMBER}private static RestResponse post(String operation, Map<String, Object> body) {`,
+        `${BODY}${REST_TEST_SUPPORT}.prepare('${path}/' + operation, body);`,
+        `${BODY}${resource}.handle();`,
+        `${BODY}return RestContext.response;`,
+        `${MEMBER}}`
+    ];
+}
+
+/** The two checks on a labeled error answer: its HTTP status and its label key. */
+function statusChecks(indent: string): string[] {
+    return [
+        `${indent}Assert.areEqual(statusOf.get(labelKey), response.statusCode, labelKey + ' should answer its own status');`,
+        `${indent}Assert.areEqual(labelKey, ${REST_TEST_SUPPORT}.labelOf(response), 'The answer should carry the label key');`
+    ];
+}
+
+/** An Apex statement that reads the Contact key prefix into `prefix`, for well-formed test Ids. */
+const CONTACT_PREFIX =
+    'String prefix = Contact.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix();';
 
 function nulls(count: number): string {
     return Array.from({ length: count }, () => 'null').join(', ');
@@ -507,7 +573,7 @@ function testAnnotation(classes: string[]): string {
 /** The generated classes a contract's staff test exercises. */
 function staffTestTargets(contract: Contract): string[] {
     return [
-        ...(staffOps(contract).length > 0 ? [staffControllerName(contract)] : []),
+        ...(auraOps(contract).length > 0 ? [staffControllerName(contract)] : []),
         servicesName(contract),
         ...contract.parts.map((part) => partStubName(contract, part.name))
     ];
@@ -570,9 +636,9 @@ function emitStaffTest(contract: Contract): string {
     const lines = testPreamble(
         contract,
         staffTestName(contract),
-        `Contract tests for ${contract.service}: every staff operation reaches its part through the ` +
-            'controller and answers with a labeled error, every other operation reaches its part, and ' +
-            'the registry hands out every part.',
+        `Contract tests for ${contract.service}: every operation an LWC or Flow screen calls reaches its ` +
+            'part through the controller and answers with a labeled error, every other operation reaches ' +
+            'its part, and the registry hands out every part.',
         staffTestTargets(contract)
     );
     lines.push(
@@ -585,10 +651,10 @@ function emitStaffTest(contract: Contract): string {
             false
         )
     );
-    for (const op of staffOps(contract)) {
+    for (const op of auraOps(contract)) {
         lines.push(...reachesServiceTest(staffControllerName(contract), op));
     }
-    for (const op of contract.operations.filter((item) => item.audience === 'portal' || item.audience === 'internal')) {
+    for (const op of contract.operations.filter((item) => !hasAuraCaller(item) && item.audience !== 'public')) {
         lines.push(...partTest(contract, op));
     }
     lines.push('}');
@@ -608,14 +674,7 @@ function emitGuestTest(contract: Contract): string {
             `${MEMBER}private static final List<String> SESSION_KEYS = new List<String>{ null, '', 'forged-session-key' };`
         ]
     );
-    lines.push(
-        '',
-        `${MEMBER}private static RestResponse post(String operation, Map<String, Object> body) {`,
-        `${BODY}PW_GuestRestTestSupport.prepare('/portwood/v1/${restSegment(contract)}/' + operation, body);`,
-        `${BODY}${resource}.handle();`,
-        `${BODY}return RestContext.response;`,
-        `${MEMBER}}`
-    );
+    lines.push(...postHelper(`/portwood/v1/${restSegment(contract)}`, resource));
     const inner = `${BODY}${INDENT}`;
     for (const op of guestOps(contract)) {
         if (!isPortal(op)) {
@@ -650,34 +709,307 @@ function emitGuestTest(contract: Contract): string {
     return fileText(lines);
 }
 
+function emitConsoleResource(contract: Contract): string {
+    const lines = [
+        ...docComment('', [
+            header(contract.file),
+            `Console endpoints for the ${contract.service} service: POST ` +
+                `/services/apexrest/portwood/v1/${CONSOLE_SEGMENT}/${restSegment(contract)}/<operation> with the ` +
+                'inputs as one JSON object. The React Console calls them through its generated REST transport ' +
+                `(sdk.fetch, which sends the CSRF token). ${REST_SUPPORT} reads the body, runs the operation, ` +
+                'and writes the JSON answer or a labeled error with its HTTP status.',
+            'Apex REST, not @AuraEnabled, because the Console is a UI bundle served from its own domain, ' +
+                'where Aura calls are refused (decision 0002). With sharing: the service runs in user mode as ' +
+                'the signed-in staff user, and only the permission sets the contract names grant this class.'
+        ]),
+        `@RestResource(urlMapping='/portwood/v1/${CONSOLE_SEGMENT}/${restSegment(contract)}/*')`,
+        `global with sharing class ${consoleResourceName(contract)} {`,
+        ...resourceMembers(contract, staffOps(contract))
+    ];
+    return fileText(lines);
+}
+
+const APEX_SAMPLES: Record<string, string> = {
+    Id: 'UserInfo.getUserId()',
+    String: "'sample'",
+    Boolean: 'true',
+    Integer: '1',
+    Long: '1L',
+    Decimal: '1.5',
+    Double: '1.5',
+    Date: 'Date.newInstance(2026, 1, 1)',
+    Datetime: 'Datetime.newInstanceGmt(2026, 1, 1, 9, 0, 0)'
+};
+
+/** An Apex expression for a sample value of a contract type, which a test double answers with. */
+function apexSample(ref: TypeRef, set: ContractSet): string {
+    switch (ref.kind) {
+        case 'primitive':
+            return APEX_SAMPLES[ref.name] ?? 'null';
+        case 'enum':
+            return `'${set.enums.get(ref.name)?.values[0] ?? 'Sample'}'`;
+        case 'type':
+            return `new ${dtoName(ref.name)}()`;
+        case 'list':
+            return `new ${apexType(ref)}{ ${apexSample(ref.of, set)} }`;
+        case 'map':
+            return `new ${apexType(ref)}{ 'sample' => ${apexSample(ref.of, set)} }`;
+        default:
+            return 'null';
+    }
+}
+
+const JSON_SAMPLES: Record<string, string> = {
+    String: "'sample'",
+    Boolean: 'true',
+    Integer: '1',
+    Long: '1',
+    Decimal: '1.5',
+    Double: '1.5',
+    Date: "'2026-01-01'",
+    Datetime: "'2026-01-01T09:00:00Z'"
+};
+
+/** An Apex expression for a JSON list of `count` items of a contract type, for a bulk request body. */
+function jsonList(of: TypeRef, count: number, set: ContractSet): string {
+    if (of.kind === 'primitive' && of.name === 'Id') {
+        return `${REST_TEST_SUPPORT}.ids(${count})`;
+    }
+    let item = 'new Map<String, Object>()';
+    if (of.kind === 'primitive') {
+        item = JSON_SAMPLES[of.name] ?? "'sample'";
+    } else if (of.kind === 'enum') {
+        item = `'${set.enums.get(of.name)?.values[0] ?? 'Sample'}'`;
+    } else if (of.kind === 'list') {
+        item = 'new List<Object>()';
+    }
+    return `${REST_TEST_SUPPORT}.many(${item}, ${count})`;
+}
+
+interface BulkInput {
+    /** The request body, as an Apex map expression. */
+    body: string;
+    /** An Apex expression for the size of the list the service received. */
+    received: string;
+    count: number;
+}
+
+/**
+ * The first list the operation takes, at the top level or one level inside an object input, as a
+ * request body that fills it and the size the double should see. Undefined when it takes no list.
+ */
+function bulkInput(op: Operation, set: ContractSet): BulkInput | undefined {
+    const offset = isPortal(op) ? 1 : 0;
+    const countOf = (field: Field): number => Math.min(field.maxItems ?? DEFAULT_MAX_ITEMS, DEFAULT_MAX_ITEMS);
+    for (const [index, field] of op.inputs.entries()) {
+        const arg = `RECORDER.args[${index + offset}]`;
+        if (field.type.kind === 'list') {
+            const count = countOf(field);
+            return {
+                body: `new Map<String, Object>{ '${field.name}' => ${jsonList(field.type.of, count, set)} }`,
+                received: `((List<Object>) ${arg}).size()`,
+                count
+            };
+        }
+        if (field.type.kind === 'type') {
+            const inner = set.types.get(field.type.name)?.fields.find((item) => item.type.kind === 'list');
+            if (inner && inner.type.kind === 'list') {
+                const count = countOf(inner);
+                const list = jsonList(inner.type.of, count, set);
+                return {
+                    body: `new Map<String, Object>{ '${field.name}' => new Map<String, Object>{ '${inner.name}' => ${list} } }`,
+                    received: `((${dtoName(field.type.name)}) ${arg}).${inner.name}.size()`,
+                    count
+                };
+            }
+        }
+    }
+    return undefined;
+}
+
+/** A test double for one part: every method records its call and answers with a sample. */
+function partDouble(contract: Contract, part: Part, set: ContractSet): string[] {
+    const lines = [
+        '',
+        `${MEMBER}private class ${part.name}Double implements ${partInterfaceName(contract, part.name)} {`
+    ];
+    opsOf(contract, part.name).forEach((op, index) => {
+        const args = [...(isPortal(op) ? ['identity'] : []), ...op.inputs.map((field) => field.name)];
+        if (index > 0) {
+            lines.push('');
+        }
+        lines.push(
+            ...docComment(
+                BODY,
+                [`Records ${op.key} and answers with a sample.`],
+                [...paramTags(op, set, isPortal(op)), `@return ${describeOutput(op, set)}`]
+            ),
+            `${BODY}public ${signature(op, isPortal(op))} {`,
+            `${BODY}${INDENT}return (${apexType(op.output)}) RECORDER.answer('${op.name}', ${args.length > 0 ? `new List<Object>{ ${args.join(', ')} }` : 'new List<Object>()'}, ${apexSample(op.output, set)});`,
+            `${BODY}}`
+        );
+    });
+    lines.push(`${MEMBER}}`);
+    return lines;
+}
+
+/** A Console test method: installs the doubles, then runs the body as the test user. */
+function consoleTestMethod(name: string, body: string[], setup: string[] = []): string[] {
+    return [
+        '',
+        `${MEMBER}@IsTest`,
+        `${MEMBER}static void ${name}() {`,
+        `${BODY}useDoubles();`,
+        ...setup,
+        `${BODY}System.runAs(runner()) {`,
+        ...body,
+        `${BODY}}`,
+        `${MEMBER}}`
+    ];
+}
+
+/** The permission set API name for a contract access name, from the model or by convention. */
+export function permissionSetName(access: string, set: ContractSet): string {
+    return set.permissionSets.get(access) ?? `PW_${access.replace(/(?<=[a-z0-9])(?=[A-Z])/g, '_')}`;
+}
+
+function emitConsoleTest(contract: Contract, set: ContractSet): string {
+    const resource = consoleResourceName(contract);
+    const ops = staffOps(contract);
+    const parts = contract.parts.filter((part) => ops.some((op) => op.part === part.name));
+    const inner = `${BODY}${INDENT}`;
+    const grants = contract.access.map((access) => permissionSetName(access, set)).sort();
+    const errors = new Map<string, number>();
+    for (const key of [...ops.flatMap((op) => op.errors), 'PW_Error_Not_Authorized', 'PW_Error_Validation'].sort()) {
+        errors.set(key, restStatus(key));
+    }
+    const lines = [
+        ...docComment('', [
+            header(contract.file),
+            `Contract tests for ${resource}: only the permission sets the contract names grant the class, ` +
+                'every operation answers 200 with the JSON of what its part returns, list inputs take a ' +
+                'full bulk list, and labeled errors keep their HTTP status. Doubles stand in for the parts.'
+        ]),
+        testAnnotation([resource]),
+        `private class ${consoleTestName(contract)} {`,
+        `${MEMBER}private static final String RESOURCE = '${resource}';`,
+        `${MEMBER}private static final ${REST_TEST_SUPPORT}.Recorder RECORDER = new ${REST_TEST_SUPPORT}.Recorder();`,
+        '',
+        ...RUNNER,
+        '',
+        `${MEMBER}private static void useDoubles() {`,
+        ...parts.map(
+            (part) =>
+                `${BODY}PW_ServiceRegistry.setOverride('${partImplName(contract, part.name)}', new ${part.name}Double());`
+        ),
+        `${MEMBER}}`,
+        ...postHelper(`/portwood/v1/${CONSOLE_SEGMENT}/${restSegment(contract)}`, resource),
+        '',
+        `${MEMBER}@IsTest`,
+        `${MEMBER}static void onlyItsPermissionSetsGrantIt() {`,
+        `${BODY}System.runAs(runner()) {`,
+        `${inner}Assert.isTrue(${REST_TEST_SUPPORT}.refusesOutsiders(RESOURCE), '${resource} should refuse a user without its permission sets');`,
+        `${inner}Assert.isTrue(${REST_TEST_SUPPORT}.letsIn(RESOURCE, '${grants[0]}'), '${grants[0]} should let a user call ${resource}');`,
+        `${inner}Assert.areEqual(`,
+        `${inner}${INDENT}new Set<String>{ ${grants.map((name) => `'${name}'`).join(', ')} },`,
+        `${inner}${INDENT}${REST_TEST_SUPPORT}.setsGranting(RESOURCE),`,
+        `${inner}${INDENT}'Only the permission sets the contract names should grant ${resource}'`,
+        `${inner});`,
+        `${BODY}}`,
+        `${MEMBER}}`
+    ];
+    for (const op of ops) {
+        lines.push(
+            ...consoleTestMethod(`${op.name}Answers`, [
+                `${inner}RestResponse response = post('${op.name}', new Map<String, Object>());`,
+                `${inner}Assert.areEqual(200, response.statusCode, '${op.name} should answer 200');`,
+                `${inner}Assert.areEqual(JSON.serialize(${apexSample(op.output, set)}), response.responseBody.toString(), '${op.name} should answer with the JSON of its result');`,
+                `${inner}Assert.areEqual('${op.name}', RECORDER.operation, 'The resource should hand ${op.name} to its part');`
+            ])
+        );
+        const bulk = bulkInput(op, set);
+        if (bulk) {
+            lines.push(
+                ...consoleTestMethod(`${op.name}TakesABulkList`, [
+                    `${inner}RestResponse response = post('${op.name}', ${bulk.body});`,
+                    `${inner}Assert.areEqual(200, response.statusCode, '${op.name} should take ${bulk.count} items in one call');`,
+                    `${inner}Assert.areEqual(${bulk.count}, ${bulk.received}, '${op.name} should hand every item to its part');`
+                ])
+            );
+        }
+    }
+    const first = ops[0]?.name ?? '';
+    lines.push(
+        ...consoleTestMethod(
+            `${first}KeepsEachErrorStatus`,
+            [
+                `${inner}for (String labelKey : statusOf.keySet()) {`,
+                `${inner}${INDENT}RECORDER.failure = new PW_Exception('Refused in a test').withLabelKey(labelKey);`,
+                `${inner}${INDENT}RestResponse response = post('${first}', new Map<String, Object>());`,
+                ...statusChecks(`${inner}${INDENT}`),
+                `${inner}}`
+            ],
+            [
+                `${BODY}Map<String, Integer> statusOf = new Map<String, Integer>{`,
+                ...[...errors].map(
+                    ([key, status], index) =>
+                        `${BODY}${INDENT}'${key}' => ${status}${index < errors.size - 1 ? ',' : ''}`
+                ),
+                `${BODY}};`
+            ]
+        )
+    );
+    for (const part of parts) {
+        lines.push(...partDouble(contract, part, set));
+    }
+    lines.push('}');
+    return fileText(lines);
+}
+
+/** The HTTP status a REST resource answers for a label key: [Apex constant, label key, status]. */
+const STATUS_BY_LABEL: [string, string, number][] = [
+    ['PW_Exception.LABEL_NOT_AUTHORIZED', 'PW_Error_Not_Authorized', 401],
+    ['LABEL_NOT_FOUND', 'PW_Error_Not_Found', 404],
+    ['PW_Exception.LABEL_RATE_LIMITED', 'PW_Error_Rate_Limited', 429],
+    ['PW_Exception.LABEL_UNEXPECTED', 'PW_Error_Unexpected', 500],
+    ['PW_ContractSupport.LABEL_NOT_IMPLEMENTED', 'PW_Error_Not_Implemented', 501]
+];
+/** The status for every other Portwood error. */
+const BAD_REQUEST = 400;
+
+/** The HTTP status a generated REST resource answers with when an operation fails with `labelKey`. */
+export function restStatus(labelKey: string): number {
+    return STATUS_BY_LABEL.find(([, key]) => key === labelKey)?.[2] ?? BAD_REQUEST;
+}
+
 function emitRestSupport(): string {
     return fileText([
         ...docComment('', [
             header('score/contracts'),
-            'Serves the generated portal REST resources. It finds the operation the last part of the URL ' +
-                'names, reads its inputs from the JSON body (unknown fields, bad Ids, and bad dates are ' +
-                'refused), runs it, and writes the JSON answer. Errors come back as {"labelKey", "message"} ' +
-                'with an HTTP status: 401 not authorized, 404 unknown operation, 429 rate limited, 501 not ' +
-                'built yet, 500 unexpected (logged to PW_ErrorLog; no technical detail leaves the org), and ' +
-                '400 for every other Portwood error.',
+            'Serves every generated Apex REST resource: the Console resources (PW_Console*Resource, staff, ' +
+                'with sharing) and the portal resources (PW_Guest*Resource, without sharing). It finds the ' +
+                'operation the last part of the URL names, reads its inputs from the JSON body (unknown ' +
+                'fields, bad Ids, and bad dates are refused), runs it, and writes the JSON answer. Errors ' +
+                'come back as {"labelKey", "message"} with an HTTP status: 401 not authorized, 404 unknown ' +
+                'operation, 429 rate limited, 501 not built yet, 500 unexpected (logged to PW_ErrorLog; no ' +
+                'technical detail leaves the org), and 400 for every other Portwood error.',
             'Inherited sharing: it reads no records itself; the resource that calls it sets the sharing.'
         ]),
-        'public inherited sharing class PW_GuestRestSupport {',
+        `public inherited sharing class ${REST_SUPPORT} {`,
         `${MEMBER}/** Label key for an operation name the resource does not serve. */`,
         `${MEMBER}public static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';`,
-        `${MEMBER}private static final String SOURCE = 'PW_GuestRestSupport';`,
-        `${MEMBER}private static final Integer BAD_REQUEST = 400;`,
+        `${MEMBER}private static final String SOURCE = '${REST_SUPPORT}';`,
+        `${MEMBER}private static final Integer BAD_REQUEST = ${BAD_REQUEST};`,
         `${MEMBER}private static final Map<String, Integer> STATUS_OF = new Map<String, Integer>{`,
-        `${BODY}PW_Exception.LABEL_NOT_AUTHORIZED => 401,`,
-        `${BODY}LABEL_NOT_FOUND => 404,`,
-        `${BODY}PW_Exception.LABEL_RATE_LIMITED => 429,`,
-        `${BODY}PW_Exception.LABEL_UNEXPECTED => 500,`,
-        `${BODY}PW_ContractSupport.LABEL_NOT_IMPLEMENTED => 501`,
+        ...STATUS_BY_LABEL.map(
+            ([constant, , status], index) =>
+                `${BODY}${constant} => ${status}${index < STATUS_BY_LABEL.length - 1 ? ',' : ''}`
+        ),
         `${MEMBER}};`,
         '',
         ...docComment(
             MEMBER,
-            ['Serves one request to a portal resource and writes its answer to RestContext.response.'],
+            ['Serves one request to a generated REST resource and writes its answer to RestContext.response.'],
             ['@param operations the operation names the resource serves, each with the Call class that reads its body']
         ),
         `${MEMBER}public static void serve(Map<String, Type> operations) {`,
@@ -725,13 +1057,20 @@ function emitRestSupport(): string {
 }
 
 function emitRestTestSupport(): string {
+    const grantQuery =
+        'SELECT Parent.Name FROM SetupEntityAccess WHERE SetupEntityId IN (SELECT Id FROM ApexClass ' +
+        'WHERE Name = :className AND NamespacePrefix = NULL)';
     return fileText([
         ...docComment('', [
             header('score/contracts'),
-            'Test helper for the portal REST resources: sets up RestContext for one POST with a JSON body.'
+            'Test helper for the generated REST resources: sets up RestContext for one POST with a JSON ' +
+                'body, builds lists for the 200-record tests, reads the label key of an answer, and reads ' +
+                'which permission sets grant a resource class. The platform refuses an Apex REST call from a ' +
+                'user whose permission sets and profile do not grant the class, before any Apex runs; a test ' +
+                'cannot make that call, so it checks the grant the refusal rests on.'
         ]),
-        testAnnotation(['PW_GuestRestSupport']),
-        'public class PW_GuestRestTestSupport {',
+        testAnnotation([REST_SUPPORT]),
+        `public class ${REST_TEST_SUPPORT} {`,
         ...docComment(
             MEMBER,
             ['Sets RestContext.request to a POST of the body to the path, and a fresh RestContext.response.'],
@@ -745,21 +1084,151 @@ function emitRestTestSupport(): string {
         `${BODY}RestContext.request = request;`,
         `${BODY}RestContext.response = new RestResponse();`,
         `${MEMBER}}`,
+        '',
+        ...docComment(
+            MEMBER,
+            ['Reads the label key of an error answer.'],
+            ['@param response the answer', '@return the labelKey field of its JSON body']
+        ),
+        `${MEMBER}public static String labelOf(RestResponse response) {`,
+        `${BODY}Map<String, Object> answer = (Map<String, Object>) JSON.deserializeUntyped(response.responseBody.toString());`,
+        `${BODY}return (String) answer.get('labelKey');`,
+        `${MEMBER}}`,
+        '',
+        ...docComment(
+            MEMBER,
+            ['Builds distinct, well-formed record Ids (Contact key prefix) for a list input.'],
+            ['@param count how many', '@return the Ids']
+        ),
+        `${MEMBER}public static List<Id> ids(Integer count) {`,
+        `${BODY}${CONTACT_PREFIX}`,
+        `${BODY}List<Id> result = new List<Id>();`,
+        `${BODY}for (Integer index = 1; index <= count; index++) {`,
+        `${BODY}${INDENT}result.add(Id.valueOf(prefix + String.valueOf(index).leftPad(12, '0')));`,
+        `${BODY}}`,
+        `${BODY}return result;`,
+        `${MEMBER}}`,
+        '',
+        ...docComment(
+            MEMBER,
+            ['Builds a list that holds the same JSON value many times, for a list input.'],
+            [
+                '@param item the value: a string, a number, or a map for an object',
+                '@param count how many',
+                '@return the list'
+            ]
+        ),
+        `${MEMBER}public static List<Object> many(Object item, Integer count) {`,
+        `${BODY}List<Object> result = new List<Object>();`,
+        `${BODY}for (Integer index = 0; index < count; index++) {`,
+        `${BODY}${INDENT}result.add(item);`,
+        `${BODY}}`,
+        `${BODY}return result;`,
+        `${MEMBER}}`,
+        '',
+        ...docComment(
+            MEMBER,
+            ['Says whether any permission set or profile the user holds grants the Apex class.'],
+            [
+                '@param userId the user',
+                '@param className the class, for example a REST resource',
+                '@return true when the platform lets the user call it'
+            ]
+        ),
+        `${MEMBER}public static Boolean canCall(Id userId, String className) {`,
+        `${BODY}return ![`,
+        `${BODY}${INDENT}${grantQuery}`,
+        `${BODY}${INDENT}AND ParentId IN (SELECT PermissionSetId FROM PermissionSetAssignment WHERE AssigneeId = :userId)`,
+        `${BODY}${INDENT}WITH SYSTEM_MODE`,
+        `${BODY}]`,
+        `${BODY}${INDENT}.isEmpty();`,
+        `${MEMBER}}`,
+        '',
+        ...docComment(
+            MEMBER,
+            ['Makes a user with no permission set and says whether the platform would refuse them the class.'],
+            ['@param className the class, for example a REST resource', '@return true when the user cannot call it']
+        ),
+        `${MEMBER}public static Boolean refusesOutsiders(String className) {`,
+        `${BODY}User outsider = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());`,
+        `${BODY}return !canCall(outsider.Id, className);`,
+        `${MEMBER}}`,
+        '',
+        ...docComment(
+            MEMBER,
+            ['Makes a user with one permission set and says whether it lets them call the class.'],
+            [
+                '@param className the class',
+                '@param permissionSet the permission set API name',
+                '@return true when the user can call it'
+            ]
+        ),
+        `${MEMBER}public static Boolean letsIn(String className, String permissionSet) {`,
+        `${BODY}User member = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ permissionSet });`,
+        `${BODY}return canCall(member.Id, className);`,
+        `${MEMBER}}`,
+        '',
+        ...docComment(
+            MEMBER,
+            ['Lists the Portwood permission sets (not profiles) that grant the Apex class.'],
+            ['@param className the class', '@return the permission set API names']
+        ),
+        `${MEMBER}public static Set<String> setsGranting(String className) {`,
+        `${BODY}Set<String> names = new Set<String>();`,
+        `${BODY}for (SetupEntityAccess grant : [`,
+        `${BODY}${INDENT}${grantQuery}`,
+        `${BODY}${INDENT}AND Parent.IsOwnedByProfile = FALSE`,
+        `${BODY}${INDENT}WITH SYSTEM_MODE`,
+        `${BODY}]) {`,
+        `${BODY}${INDENT}if (grant.Parent.Name.startsWith('PW_')) {`,
+        `${BODY}${INDENT}${INDENT}names.add(grant.Parent.Name);`,
+        `${BODY}${INDENT}}`,
+        `${BODY}}`,
+        `${BODY}return names;`,
+        `${MEMBER}}`,
+        '',
+        ...docComment(MEMBER, ['Records the last call a test double served, and can make the double fail.']),
+        `${MEMBER}public class Recorder {`,
+        ...docComment(BODY, ['The name of the last operation the double served.']),
+        `${BODY}public String operation;`,
+        ...docComment(BODY, ['The arguments of that call, in order.']),
+        `${BODY}public List<Object> args;`,
+        ...docComment(BODY, ['When set, the double throws it instead of answering.']),
+        `${BODY}public Exception failure;`,
+        '',
+        ...docComment(
+            BODY,
+            ['Records a call and answers it, or throws the failure when one is set.'],
+            [
+                '@param operation the operation name',
+                '@param args its arguments',
+                '@param result the answer',
+                '@return the answer'
+            ]
+        ),
+        `${BODY}public Object answer(String operation, List<Object> args, Object result) {`,
+        `${BODY}${INDENT}this.operation = operation;`,
+        `${BODY}${INDENT}this.args = args;`,
+        `${BODY}${INDENT}if (failure != null) {`,
+        `${BODY}${INDENT}${INDENT}throw failure;`,
+        `${BODY}${INDENT}}`,
+        `${BODY}${INDENT}return result;`,
+        `${BODY}}`,
+        `${MEMBER}}`,
         '}'
     ]);
 }
 
 function emitRestSupportTest(): string {
     const inner = `${BODY}${INDENT}`;
-    const labelOf = 'private static String labelOf(RestResponse response) {';
     return fileText([
         ...docComment('', [
             header('score/contracts'),
-            'Tests for PW_GuestRestSupport: answers carry JSON, unknown operations are 404, bad bodies are ' +
-                '400, and unexpected errors are 500 with no technical detail.'
+            `Tests for ${REST_SUPPORT}: answers carry JSON, unknown operations are 404, bad bodies are ` +
+                '400, labeled errors keep their status, and unexpected errors are 500 with no technical detail.'
         ]),
-        testAnnotation(['PW_GuestRestSupport']),
-        'private class PW_GuestRestSupportTest {',
+        testAnnotation([REST_SUPPORT]),
+        `private class ${REST_SUPPORT}Test {`,
         `${MEMBER}private static final Map<String, Type> OPERATIONS = new Map<String, Type>{ 'echo' => Echo.class };`,
         '',
         ...docComment(MEMBER, ['A test operation that answers with its input.']),
@@ -775,15 +1244,10 @@ function emitRestSupportTest(): string {
         ...RUNNER,
         '',
         `${MEMBER}private static RestResponse post(String operation, String body) {`,
-        `${BODY}PW_GuestRestTestSupport.prepare('/portwood/v1/test/' + operation, new Map<String, Object>());`,
+        `${BODY}${REST_TEST_SUPPORT}.prepare('/portwood/v1/test/' + operation, new Map<String, Object>());`,
         `${BODY}RestContext.request.requestBody = body == null ? null : Blob.valueOf(body);`,
-        `${BODY}PW_GuestRestSupport.serve(OPERATIONS);`,
+        `${BODY}${REST_SUPPORT}.serve(OPERATIONS);`,
         `${BODY}return RestContext.response;`,
-        `${MEMBER}}`,
-        '',
-        `${MEMBER}${labelOf}`,
-        `${BODY}Map<String, Object> answer = (Map<String, Object>) JSON.deserializeUntyped(response.responseBody.toString());`,
-        `${BODY}return (String) answer.get('labelKey');`,
         `${MEMBER}}`,
         ...testMethod(
             'answersWithJson',
@@ -807,7 +1271,7 @@ function emitRestSupportTest(): string {
             [
                 `${inner}RestResponse response = post('nothing', '{}');`,
                 `${inner}Assert.areEqual(404, response.statusCode, 'An unknown operation should answer 404');`,
-                `${inner}Assert.areEqual(PW_GuestRestSupport.LABEL_NOT_FOUND, labelOf(response), 'The answer should carry the not-found label');`
+                `${inner}Assert.areEqual(${REST_SUPPORT}.LABEL_NOT_FOUND, ${REST_TEST_SUPPORT}.labelOf(response), 'The answer should carry the not-found label');`
             ],
             false
         ),
@@ -816,7 +1280,7 @@ function emitRestSupportTest(): string {
             [
                 `${inner}RestResponse response = post('echo', '{"text":"hello","extra":true}');`,
                 `${inner}Assert.areEqual(400, response.statusCode, 'A field the operation does not take should be refused');`,
-                `${inner}Assert.areEqual(PW_Exception.LABEL_VALIDATION, labelOf(response), 'The answer should carry the validation label');`
+                `${inner}Assert.areEqual(PW_Exception.LABEL_VALIDATION, ${REST_TEST_SUPPORT}.labelOf(response), 'The answer should carry the validation label');`
             ],
             false
         ),
@@ -832,7 +1296,7 @@ function emitRestSupportTest(): string {
             'unexpectedErrorsHideTheirDetail',
             [
                 `${inner}RestResponse response = new RestResponse();`,
-                `${inner}PW_GuestRestSupport.fail(response, new DmlException('technical detail'));`,
+                `${inner}${REST_SUPPORT}.fail(response, new DmlException('technical detail'));`,
                 `${inner}Assert.areEqual(500, response.statusCode, 'An unexpected error should answer 500');`,
                 `${inner}Assert.isFalse(response.responseBody.toString().contains('technical detail'), 'No technical detail should leave the org');`
             ],
@@ -841,10 +1305,20 @@ function emitRestSupportTest(): string {
         ...testMethod(
             'labeledErrorsKeepTheirStatus',
             [
-                `${inner}RestResponse response = new RestResponse();`,
-                `${inner}PW_GuestRestSupport.fail(response, PW_Exception.notAuthorized('No session'));`,
-                `${inner}Assert.areEqual(401, response.statusCode, 'A refused session should answer 401');`,
-                `${inner}Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, labelOf(response), 'The answer should carry the label key');`
+                `${inner}Map<String, Integer> statusOf = new Map<String, Integer>{`,
+                ...[
+                    ...STATUS_BY_LABEL.map(([, key, status]) => [key, status] as const),
+                    ['PW_Error_Validation', BAD_REQUEST] as const
+                ].map(
+                    ([key, status], index, all) =>
+                        `${inner}${INDENT}'${key}' => ${status}${index < all.length - 1 ? ',' : ''}`
+                ),
+                `${inner}};`,
+                `${inner}for (String labelKey : statusOf.keySet()) {`,
+                `${inner}${INDENT}RestResponse response = new RestResponse();`,
+                `${inner}${INDENT}${REST_SUPPORT}.fail(response, new PW_Exception('Refused in a test').withLabelKey(labelKey));`,
+                ...statusChecks(`${inner}${INDENT}`),
+                `${inner}}`
             ],
             false
         ),
@@ -1011,7 +1485,7 @@ function emitSupportTest(first: Contract): string {
         ...RUNNER,
         '',
         `${MEMBER}private static PW_Identity kioskIdentity() {`,
-        `${BODY}String prefix = Contact.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix();`,
+        `${BODY}${CONTACT_PREFIX}`,
         `${BODY}return new PW_Identity(Id.valueOf(prefix + '000000000001'), PW_Identity.MODE_KIOSK, null);`,
         `${MEMBER}}`,
         ...testMethod(
@@ -1124,8 +1598,12 @@ export function emitApex(set: ContractSet): Map<string, string> {
             add(CORE_DIR, partStubName(contract, part.name), emitPartStub(contract, part, set), contract.file);
         }
         add(CORE_DIR, staffTestName(contract), emitStaffTest(contract), contract.file);
-        if (staffOps(contract).length > 0) {
+        if (auraOps(contract).length > 0) {
             add(CORE_DIR, staffControllerName(contract), emitStaffController(contract, set), contract.file);
+        }
+        if (staffOps(contract).length > 0) {
+            add(CORE_DIR, consoleResourceName(contract), emitConsoleResource(contract), contract.file);
+            add(CORE_DIR, consoleTestName(contract), emitConsoleTest(contract, set), contract.file);
         }
         if (guestOps(contract).length > 0) {
             add(PORTAL_DIR, guestResourceName(contract), emitGuestResource(contract), contract.file);
@@ -1134,9 +1612,9 @@ export function emitApex(set: ContractSet): Map<string, string> {
     }
     add(CORE_DIR, 'PW_ContractSupport', emitSupport(), 'score/contracts');
     add(CORE_DIR, 'PW_ServiceRegistry', emitRegistry(), 'score/contracts');
-    add(PORTAL_DIR, 'PW_GuestRestSupport', emitRestSupport(), 'score/contracts');
-    add(PORTAL_DIR, 'PW_GuestRestTestSupport', emitRestTestSupport(), 'score/contracts');
-    add(PORTAL_DIR, 'PW_GuestRestSupportTest', emitRestSupportTest(), 'score/contracts');
+    add(CORE_DIR, REST_SUPPORT, emitRestSupport(), 'score/contracts');
+    add(CORE_DIR, REST_TEST_SUPPORT, emitRestTestSupport(), 'score/contracts');
+    add(CORE_DIR, `${REST_SUPPORT}Test`, emitRestSupportTest(), 'score/contracts');
     const first = set.contracts[0];
     if (first) {
         add(CORE_DIR, 'PW_ContractSupportTest', emitSupportTest(first), 'score/contracts');

@@ -20,7 +20,7 @@ private class PW_GuestImpactResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/impact/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/impact/' + operation, body);
         PW_GuestImpactResource.handle();
         return RestContext.response;
     }

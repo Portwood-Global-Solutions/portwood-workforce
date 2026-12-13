@@ -1,10 +1,18 @@
 // Emits the TypeScript side of the contracts for the React bundles: types, the operation catalog,
-// the typed client, and mock adapters with fixtures and a Vitest contract test.
+// the typed client, the transports, and mock adapters with fixtures and Vitest tests.
+//
+// The contract types live once, outside both bundles, in SHARED_DIR: a type-only module each bundle
+// re-exports. Type-only imports vanish from the build, so no shared source reaches a bundle's
+// sourcemap (Code Analyzer's uibundle engine refuses sources outside the bundle), and the two
+// bundles no longer repeat the types (its copy-paste check). Data (the operation catalog and the
+// mock fixtures) is JSON, which the bundle loads through its JSON-sourcemap Vite plugin. Each
+// bundle's runtime code holds only its own operations and its own transport.
 //
 // Files under src/api/generated are skipped by the bundles' Prettier; files under src/api/mocks are
 // not, so this emitter writes them already in Prettier's style (80 columns, single quotes, ES5
-// trailing commas, `x => y` arrows).
+// trailing commas, `x => y` arrows), and writes JSON the way Prettier prints it.
 
+import { posix } from 'node:path';
 import {
     type ContractSet,
     type EnumDef,
@@ -16,7 +24,7 @@ import {
     lowerFirst,
     reachableTypes
 } from './model.ts';
-import { restPath, SESSION_FIELD, staffControllerName } from './apex.ts';
+import { consolePath, restPath, SESSION_FIELD } from './apex.ts';
 import { GENERATOR, stableHash } from './text.ts';
 
 export interface Bundle {
@@ -41,19 +49,27 @@ export const BUNDLES: Bundle[] = [
     }
 ];
 
+/** The type-only module both bundles share: every contract type and the transport kit types. */
+export const SHARED_DIR = 'force-app/core/contracts/typescript';
+
 /** Names the generated modules export themselves; a contract type may not reuse them. */
 export const RESERVED_TS_NAMES = [
     'RecordId',
     'IsoDate',
     'IsoDateTime',
+    'ContractTypes',
     'Audience',
     'OperationInfo',
+    'OperationTypes',
     'OperationKey',
     'OperationMap',
     'InputOf',
     'OutputOf',
+    'Transport',
     'PwTransport',
     'PwApiError',
+    'ConsoleFetch',
+    'RestTransportOptions',
     'FetchTransportOptions',
     'LabeledAnswer',
     'ConsoleClient',
@@ -62,60 +78,13 @@ export const RESERVED_TS_NAMES = [
     'HandlerMap',
     'MockCall',
     'MockTransport',
-    'MockTransportOptions'
+    'MockTransportOptions',
+    'SampleName'
 ];
 
-const JS_RESERVED = new Set([
-    'break',
-    'case',
-    'catch',
-    'class',
-    'const',
-    'continue',
-    'debugger',
-    'default',
-    'delete',
-    'do',
-    'else',
-    'enum',
-    'export',
-    'extends',
-    'false',
-    'finally',
-    'for',
-    'function',
-    'if',
-    'import',
-    'in',
-    'instanceof',
-    'new',
-    'null',
-    'return',
-    'super',
-    'switch',
-    'this',
-    'throw',
-    'true',
-    'try',
-    'typeof',
-    'var',
-    'void',
-    'while',
-    'with',
-    'yield',
-    'let',
-    'static',
-    'implements',
-    'interface',
-    'package',
-    'private',
-    'protected',
-    'public',
-    'await',
-    'list'
-]);
-
 const WIDTH = 80;
+const NOT_AUTHORIZED = 'PW_Error_Not_Authorized';
+const UNEXPECTED = 'PW_Error_Unexpected';
 
 function header(extra: string[]): string[] {
     return [
@@ -130,6 +99,11 @@ function text(lines: string[]): string {
 
 function quote(value: string): string {
     return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+}
+
+/** The import path from a bundle's folder to a file in SHARED_DIR. */
+function sharedPath(fromDir: string, file: string): string {
+    return posix.relative(fromDir, `${SHARED_DIR}/${file}`);
 }
 
 export function tsType(ref: TypeRef, prefix: string): string {
@@ -184,9 +158,62 @@ function describe(field: Field): string {
     return limits.length > 0 ? `${base} (${limits.join(', ')})` : base;
 }
 
-function emitTypes(enums: EnumDef[], types: TypeDef[]): string {
+// ---------------------------------------------------------------------------------------------
+// JSON, printed the way Prettier prints it, so the bundle's format check passes on mocks.
+
+/**
+ * JSON as Prettier prints it: every non-empty object on its own lines (Prettier keeps an object
+ * expanded when its first key starts a new line), and an array on one line when it holds no object
+ * and fits in 80 columns, else one item per line. `prefix` is what precedes the value on its line
+ * and `suffix` what follows it (a comma), so the width check matches Prettier's.
+ */
+function json(value: unknown, indent = '', prefix = '', suffix = ''): string {
+    if (Array.isArray(value)) {
+        if (value.length === 0) {
+            return '[]';
+        }
+        const hasObject = value.some((item) => typeof item === 'object' && item !== null && !Array.isArray(item));
+        const flat = `[${value.map((item) => json(item)).join(', ')}]`;
+        if (!hasObject && !flat.includes('\n') && (indent + prefix + flat + suffix).length <= WIDTH) {
+            return flat;
+        }
+        const inner = `${indent}  `;
+        const items = value.map((item, index) => {
+            const comma = index < value.length - 1 ? ',' : '';
+            return `${inner}${json(item, inner, '', comma)}${comma}`;
+        });
+        return `[\n${items.join('\n')}\n${indent}]`;
+    }
+    if (typeof value === 'object' && value !== null) {
+        const entries = Object.entries(value);
+        if (entries.length === 0) {
+            return '{}';
+        }
+        const inner = `${indent}  `;
+        const lines = entries.map(([key, item], index) => {
+            const comma = index < entries.length - 1 ? ',' : '';
+            const name = `${JSON.stringify(key)}: `;
+            return `${inner}${name}${json(item, inner, name, comma)}${comma}`;
+        });
+        return `{\n${lines.join('\n')}\n${indent}}`;
+    }
+    return JSON.stringify(value) ?? 'null';
+}
+
+function jsonFile(value: unknown): string {
+    return `${json(value)}\n`;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The shared, type-only module.
+
+function emitSharedTypes(enums: EnumDef[], types: TypeDef[]): string {
     const lines = [
-        ...header([]),
+        ...header([
+            'Every contract type the Console and the portal use, in one place. Each bundle re-exports',
+            'this file from src/api/generated/types.ts with a type-only export, so it never reaches a',
+            'built bundle.'
+        ]),
         '',
         '/** An 18-character Salesforce record Id. */',
         'export type RecordId = string;',
@@ -206,7 +233,118 @@ function emitTypes(enums: EnumDef[], types: TypeDef[]): string {
         }
         lines.push('}');
     }
+    lines.push(
+        '',
+        '/** Every contract type by name, for the typed mock fixtures. */',
+        'export interface ContractTypes {'
+    );
+    for (const def of types) {
+        lines.push(`  ${def.name}: ${def.name};`);
+    }
+    lines.push('}');
     return text(lines);
+}
+
+function emitSharedTransport(): string {
+    return text([
+        ...header([
+            "The shapes every transport and mock shares, generic over a bundle's OperationMap. Types",
+            'only: each bundle writes its own runtime code.'
+        ]),
+        '',
+        "import type { ContractTypes } from './types.ts';",
+        '',
+        '/** staff: the Console, user mode. portal: sends the session key. public: no session. */',
+        "export type Audience = 'staff' | 'portal' | 'public';",
+        '',
+        '/** What a transport needs to know to call one operation. */',
+        'export interface OperationInfo {',
+        '  /** The service, as named in score/contracts. */',
+        '  readonly service: string;',
+        '  /** The operation name, which is also the Apex method name. */',
+        '  readonly operation: string;',
+        '  /** The Apex REST path after /services/apexrest. POST the inputs as one JSON object. */',
+        '  readonly path: string;',
+        '  readonly audience: Audience;',
+        '  /** Read-only and safe to cache. */',
+        '  readonly cacheable: boolean;',
+        '  /** Input names in the order the Apex method takes them. */',
+        '  readonly inputs: string[];',
+        '  /** Label keys the operation may fail with. */',
+        '  readonly errors: string[];',
+        '}',
+        '',
+        '/** Input and output types per operation key. */',
+        'export type OperationTypes = Record<string, { input: unknown; output: unknown }>;',
+        '',
+        '/** Carries one call to the org, or to the mocks. Screens never call a transport directly. */',
+        'export interface Transport<M extends OperationTypes> {',
+        "  invoke<K extends keyof M & string>(key: K, input: M[K]['input']): Promise<M[K]['output']>;",
+        '}',
+        '',
+        '/** The JSON body of a failed call: the label key of the error and its plain-language message. */',
+        'export interface LabeledAnswer {',
+        '  labelKey: string;',
+        '  message?: string;',
+        '}',
+        '',
+        '/** Answers one operation on the mock transport, as the live service would. */',
+        'export type Handler<M extends OperationTypes, K extends keyof M> = (',
+        "  input: M[K]['input']",
+        ") => M[K]['output'] | Promise<M[K]['output']>;",
+        '',
+        '/** One handler per operation. */',
+        'export type HandlerMap<M extends OperationTypes> = { [K in keyof M]: Handler<M, K> };',
+        '',
+        '/** One call the mock transport received. */',
+        'export interface MockCall<M extends OperationTypes> {',
+        '  key: keyof M & string;',
+        '  input: unknown;',
+        '}',
+        '',
+        'export interface MockTransportOptions<M extends OperationTypes> {',
+        '  /** Replace the answer for any operation. */',
+        '  handlers?: Partial<HandlerMap<M>>;',
+        '  /** Make operations fail with a label key, as the live service would. */',
+        '  failures?: Partial<Record<keyof M, string>>;',
+        '  /** Wait this long before answering, to show loading states. */',
+        '  latencyMs?: number;',
+        '}',
+        '',
+        'export interface MockTransport<M extends OperationTypes> extends Transport<M> {',
+        '  /** Every call so far, oldest first. */',
+        '  readonly calls: MockCall<M>[];',
+        '}',
+        '',
+        '/** The fixed mock samples a bundle has: one value per contract type it names. */',
+        'export type Samples<Names extends keyof ContractTypes> = { [Name in Names]: ContractTypes[Name] };'
+    ]);
+}
+
+function emitSharedTsconfig(): string {
+    return jsonFile({
+        compilerOptions: {
+            target: 'ES2022',
+            module: 'ESNext',
+            moduleResolution: 'bundler',
+            isolatedModules: true,
+            strict: true,
+            noEmit: true,
+            skipLibCheck: true
+        },
+        include: ['./*.ts']
+    });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Each bundle's generated client.
+
+function emitBundleTypes(generated: string): string {
+    return text([
+        ...header(['The contract types, shared by the Console and the portal. Types only: nothing here ships.']),
+        '',
+        `export type * from '${sharedPath(generated, 'types.ts')}';`
+    ]);
 }
 
 function inputType(op: Operation): string {
@@ -216,71 +354,45 @@ function inputType(op: Operation): string {
     return `{ ${op.inputs.map((field) => fieldLine(field, 'T.')).join(' ')} }`;
 }
 
-/** Where an operation is served: the Aura controller for staff, the Apex REST path for the portal. */
-function endpointFor(bundle: Bundle, op: Operation, set: ContractSet): string {
+/** The Apex REST path that serves an operation: the Console resource or the portal resource. */
+function pathFor(bundle: Bundle, op: Operation, set: ContractSet): string {
     const contract = set.contracts.find((item) => item.service === op.service);
     if (!contract) {
         return '';
     }
-    return bundle.name === 'Portal' ? restPath(contract, op) : staffControllerName(contract);
+    return bundle.name === 'Portal' ? restPath(contract, op) : consolePath(contract, op);
 }
 
-function emitOperations(bundle: Bundle, ops: Operation[], set: ContractSet): string {
-    const portal = bundle.name === 'Portal';
-    const endpoint = portal
-        ? [
-              '  /** The Apex REST path after /services/apexrest. POST the inputs as one JSON object. */',
-              '  readonly path: string;'
-          ]
-        : ['  /** The Apex class whose @AuraEnabled method serves it. */', '  readonly controller: string;'];
+function operationsJson(bundle: Bundle, ops: Operation[], set: ContractSet): string {
+    const catalog: Record<string, unknown> = {};
+    for (const op of ops) {
+        catalog[op.key] = {
+            service: op.service,
+            operation: op.name,
+            path: pathFor(bundle, op, set),
+            audience: op.audience,
+            cacheable: op.cacheable,
+            inputs: op.inputs.map((field) => field.name),
+            errors: op.errors
+        };
+    }
+    return jsonFile(catalog);
+}
+
+function emitOperations(bundle: Bundle, ops: Operation[], generated: string): string {
+    const kit = sharedPath(generated, 'transport.ts');
     const lines = [
-        ...header([]),
+        ...header(['The catalog itself (service, REST path, audience, inputs, errors) is in operations.json.']),
         '',
+        `import type { OperationInfo, Transport } from '${kit}';`,
+        "import operations from './operations.json';",
         "import type * as T from './types.ts';",
         '',
-        '/** staff: Console, user mode. portal: sends the session key. public: no session. */',
-        "export type Audience = 'staff' | 'portal' | 'public';",
+        `export type { Audience, OperationInfo } from '${kit}';`,
         '',
-        '/** What the transport needs to know to call one operation. */',
-        'export interface OperationInfo {',
-        '  /** The service, as named in score/contracts. */',
-        '  readonly service: string;',
-        '  /** The operation name, which is also the Apex method name. */',
-        '  readonly operation: string;',
-        ...endpoint,
-        '  readonly audience: Audience;',
-        '  /** Read-only and safe to cache. */',
-        '  readonly cacheable: boolean;',
-        '  /** Input names in the order the Apex method takes them. */',
-        '  readonly inputs: readonly string[];',
-        '  /** Label keys the operation may fail with. */',
-        '  readonly errors: readonly string[];',
-        '}',
-        '',
-        '/** Every operation this bundle may call. */',
-        'export const OPERATIONS = {'
+        `/** Input and output types per ${bundle.name.toLowerCase()} operation. */`,
+        'export type OperationMap = {'
     ];
-    for (const op of ops) {
-        lines.push(
-            `  '${op.key}': {`,
-            `    service: '${op.service}',`,
-            `    operation: '${op.name}',`,
-            `    ${portal ? 'path' : 'controller'}: '${endpointFor(bundle, op, set)}',`,
-            `    audience: '${op.audience}',`,
-            `    cacheable: ${op.cacheable},`,
-            `    inputs: [${op.inputs.map((field) => quote(field.name)).join(', ')}],`,
-            `    errors: [${op.errors.map(quote).join(', ')}],`,
-            '  },'
-        );
-    }
-    lines.push(
-        '} satisfies Record<string, OperationInfo>;',
-        '',
-        'export type OperationKey = keyof typeof OPERATIONS;',
-        '',
-        '/** Input and output types per operation. */',
-        'export interface OperationMap {'
-    );
     for (const op of ops) {
         lines.push(
             ...jsDoc('  ', op.summary),
@@ -291,28 +403,24 @@ function emitOperations(bundle: Bundle, ops: Operation[], set: ContractSet): str
         );
     }
     lines.push(
-        '}',
+        '};',
         '',
+        'export type OperationKey = keyof OperationMap;',
         "export type InputOf<K extends OperationKey> = OperationMap[K]['input'];",
-        "export type OutputOf<K extends OperationKey> = OperationMap[K]['output'];"
+        "export type OutputOf<K extends OperationKey> = OperationMap[K]['output'];",
+        '',
+        `/** Carries one ${bundle.name.toLowerCase()} call to the org, or to the mocks. */`,
+        'export type PwTransport = Transport<OperationMap>;',
+        '',
+        `/** Every operation the ${bundle.name.toLowerCase()} may call, with the Apex REST path that serves it. */`,
+        'export const OPERATIONS = operations as Readonly<Record<OperationKey, OperationInfo>>;'
     );
     return text(lines);
 }
 
-function serviceProperty(service: string): string {
-    return lowerFirst(service);
-}
-
-function emitClient(bundle: Bundle, ops: Operation[], set: ContractSet): string {
-    const lines = [
+function emitApiError(): string {
+    return text([
         ...header([]),
-        '',
-        "import type { InputOf, OperationKey, OutputOf } from './operations.ts';",
-        '',
-        '/** Carries one call to the org, or to the mocks. Screens never call a transport directly. */',
-        'export interface PwTransport {',
-        '  invoke<K extends OperationKey>(key: K, input: InputOf<K>): Promise<OutputOf<K>>;',
-        '}',
         '',
         '/** A labeled error from a service. Show it through the message catalog with labelKey. */',
         'export class PwApiError extends Error {',
@@ -326,7 +434,15 @@ function emitClient(bundle: Bundle, ops: Operation[], set: ContractSet): string 
         '    this.operation = operation;',
         '  }',
         '}'
-    ];
+    ]);
+}
+
+function serviceProperty(service: string): string {
+    return lowerFirst(service);
+}
+
+function emitClient(bundle: Bundle, ops: Operation[], set: ContractSet): string {
+    const lines = [...header([]), '', "import type { InputOf, OutputOf, PwTransport } from './operations.ts';"];
     const services = [...new Set(ops.map((op) => op.service))];
     for (const service of services) {
         const contract = set.contracts.find((item) => item.service === service);
@@ -360,6 +476,7 @@ function emitClient(bundle: Bundle, ops: Operation[], set: ContractSet): string 
         lines.push('}');
     }
     const client = `${bundle.name}Client`;
+    const transport = bundle.name === 'Console' ? 'createRestTransport()' : 'createFetchTransport()';
     lines.push('', `/** Every service the ${bundle.name.toLowerCase()} calls. */`, `export interface ${client} {`);
     for (const service of services) {
         lines.push(`  readonly ${serviceProperty(service)}: ${service}Client;`);
@@ -367,7 +484,7 @@ function emitClient(bundle: Bundle, ops: Operation[], set: ContractSet): string 
     lines.push(
         '}',
         '',
-        `/** Builds the ${bundle.name.toLowerCase()} client on a transport: the mocks now, the org later. */`,
+        `/** Builds the ${bundle.name.toLowerCase()} client on a transport: the mocks, or ${transport} for the org. */`,
         `export function create${client}(transport: PwTransport): ${client} {`,
         '  return {'
     );
@@ -384,17 +501,177 @@ function emitGeneratedIndex(bundle: Bundle): string {
         '',
         "export * from './types.ts';",
         "export * from './operations.ts';",
+        "export * from './apiError.ts';",
         "export * from './client.ts';",
-        ...(bundle.name === 'Portal' ? ["export * from './fetchTransport.ts';"] : [])
+        bundle.name === 'Portal' ? "export * from './fetchTransport.ts';" : "export * from './restTransport.ts';"
     ]);
 }
 
-function emitFetchTransport(): string {
+// ---------------------------------------------------------------------------------------------
+// The Console's transport: Apex REST through the Data SDK (decision 0002).
+
+function emitRestTransport(generated: string): string {
+    return text([
+        ...header([
+            'Decision 0002: the Console is a UI bundle on its own domain, where Aura calls are refused, so',
+            'it calls the PW_Console*Resource classes over Apex REST with the Data SDK fetch.'
+        ]),
+        '',
+        "import { createDataSDK } from '@salesforce/platform-sdk';",
+        `import type { LabeledAnswer } from '${sharedPath(generated, 'transport.ts')}';`,
+        "import { PwApiError } from './apiError.ts';",
+        "import { OPERATIONS, type InputOf, type OperationKey, type OutputOf, type PwTransport } from './operations.ts';",
+        '',
+        '/** Sends one request to the org. */',
+        'export type ConsoleFetch = (url: string, init: RequestInit) => Promise<Response>;',
+        '',
+        '/** How the Console reaches the org. */',
+        'export interface RestTransportOptions {',
+        "  /** The fetch to use. The Data SDK's sdk.fetch when left out; tests pass their own. */",
+        '  readonly fetch?: ConsoleFetch;',
+        '}',
+        '',
+        `const NOT_AUTHORIZED = '${NOT_AUTHORIZED}';`,
+        `const UNEXPECTED = '${UNEXPECTED}';`,
+        '',
+        'let dataSdkFetch: Promise<ConsoleFetch> | undefined;',
+        '',
+        '/**',
+        " * The Data SDK's fetch, made once. It sends the request to the org's API host with the session,",
+        ' * and adds the X-CSRF-Token header Salesforce asks for on every Apex REST call from the browser.',
+        ' */',
+        'function sdkFetch(): Promise<ConsoleFetch> {',
+        '  dataSdkFetch ??= createDataSDK().then(sdk => {',
+        '    const send = sdk.fetch?.bind(sdk);',
+        '    if (!send) {',
+        "      throw new PwApiError(UNEXPECTED, 'sdk.fetch');",
+        '    }',
+        '    return send;',
+        '  });',
+        '  return dataSdkFetch;',
+        '}',
+        '',
+        '/** The label of a failed call: the one the org sent, else one that fits the HTTP status. */',
+        'function failureOf(status: number, body: unknown): LabeledAnswer {',
+        '  const answer = body as Partial<LabeledAnswer> | undefined;',
+        "  if (typeof answer?.labelKey === 'string') {",
+        '    return { labelKey: answer.labelKey, message: answer.message };',
+        '  }',
+        '  return { labelKey: status === 401 || status === 403 ? NOT_AUTHORIZED : UNEXPECTED };',
+        '}',
+        '',
+        '/**',
+        ' * Calls the Console REST resources: a POST of the inputs as one JSON object to',
+        ' * /services/apexrest/portwood/v1/console/<module>/<operation>. The resource runs as the',
+        ' * signed-in user, in user mode. A failure becomes a PwApiError with the label key the org sent;',
+        ' * an answer that is not JSON (a sign-in page, an HTML error) never reaches a screen as data.',
+        ' */',
+        'export function createRestTransport(options: RestTransportOptions = {}): PwTransport {',
+        '  async function invoke<K extends OperationKey>(key: K, input: InputOf<K>): Promise<OutputOf<K>> {',
+        '    let response: Response;',
+        '    let body: unknown;',
+        '    try {',
+        '      const send = options.fetch ?? (await sdkFetch());',
+        '      response = await send(`/services/apexrest${OPERATIONS[key].path}`, {',
+        "        method: 'POST',",
+        "        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },",
+        '        body: JSON.stringify(input),',
+        '      });',
+        "      const isJson = response.headers.get('Content-Type')?.includes('application/json');",
+        '      body = isJson ? await response.json() : undefined;',
+        '    } catch {',
+        '      throw new PwApiError(UNEXPECTED, key);',
+        '    }',
+        '    if (response.ok && body !== undefined) {',
+        '      return body as OutputOf<K>;',
+        '    }',
+        '    const failure = failureOf(response.status, body);',
+        '    throw new PwApiError(failure.labelKey, key, failure.message);',
+        '  }',
+        '  return { invoke };',
+        '}'
+    ]);
+}
+
+function emitRestTransportTest(ops: Operation[]): string {
+    const read = ops.find((op) => op.cacheable) ?? ops[0];
+    if (!read) {
+        throw new Error('The Console needs at least one staff operation');
+    }
+    return text([
+        ...header([
+            'The Console REST transport posts JSON to the Console resource and maps every failure to a label key.'
+        ]),
+        '',
+        "import { describe, expect, it, vi, type Mock } from 'vitest';",
+        "import { PwApiError } from './apiError.ts';",
+        "import { OPERATIONS } from './operations.ts';",
+        "import { createRestTransport, type ConsoleFetch } from './restTransport.ts';",
+        '',
+        'const sdkSend = vi.hoisted(() => vi.fn());',
+        "vi.mock('@salesforce/platform-sdk', () => ({",
+        '  createDataSDK: () => Promise.resolve({ fetch: sdkSend }),',
+        '}));',
+        '',
+        `const KEY = '${read.key}';`,
+        '',
+        '/** A fetch that answers once with this status, body, and content type. */',
+        "function org(status: number, body: string, type = 'application/json'): Mock<ConsoleFetch> {",
+        "  return vi.fn<ConsoleFetch>().mockResolvedValue(new Response(body, { status, headers: { 'Content-Type': type } }));",
+        '}',
+        '',
+        "describe('createRestTransport', () => {",
+        "  it('posts the inputs as JSON to the Console resource and reads the answer', async () => {",
+        '    const send = org(200, \'{"ok":true}\');',
+        '    const answer = await createRestTransport({ fetch: send }).invoke(KEY, {} as never);',
+        '    expect(answer).toEqual({ ok: true });',
+        '    const [url, init] = send.mock.calls[0] ?? [];',
+        '    expect(url).toBe(`/services/apexrest${OPERATIONS[KEY].path}`);',
+        '    expect(OPERATIONS[KEY].path).toMatch(/^\\/portwood\\/v1\\/console\\//);',
+        "    expect(init).toMatchObject({ method: 'POST', body: '{}' });",
+        '  });',
+        '',
+        "  it('uses the Data SDK fetch, which adds the CSRF token, when none is passed', async () => {",
+        "    sdkSend.mockResolvedValue(new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } }));",
+        '    await createRestTransport().invoke(KEY, {} as never);',
+        '    expect(sdkSend).toHaveBeenCalledWith(`/services/apexrest${OPERATIONS[KEY].path}`, expect.anything());',
+        '  });',
+        '',
+        "  it('keeps the label key and message the org sent', async () => {",
+        `    const send = org(501, '{"labelKey":"PW_Error_Not_Implemented","message":"Not ready yet."}');`,
+        '    await expect(createRestTransport({ fetch: send }).invoke(KEY, {} as never)).rejects.toMatchObject({',
+        "      labelKey: 'PW_Error_Not_Implemented',",
+        "      message: 'Not ready yet.',",
+        '      operation: KEY,',
+        '    });',
+        '  });',
+        '',
+        '  it.each([',
+        `    ['an unlabeled refusal', 403, '<html>Forbidden</html>', '${NOT_AUTHORIZED}'],`,
+        `    ['a sign-in page answered as 200', 200, '<html>Sign in</html>', '${UNEXPECTED}'],`,
+        "  ])('reads %s as a label key, never as data', async (_case, status, page, labelKey) => {",
+        "    const send = org(status, page, 'text/html');",
+        '    await expect(createRestTransport({ fetch: send }).invoke(KEY, {} as never)).rejects.toMatchObject({ labelKey });',
+        '  });',
+        '',
+        "  it('reads a network failure as unexpected', async () => {",
+        "    const send = vi.fn<ConsoleFetch>().mockRejectedValue(new TypeError('offline'));",
+        '    await expect(createRestTransport({ fetch: send }).invoke(KEY, {} as never)).rejects.toBeInstanceOf(PwApiError);',
+        '  });',
+        '});'
+    ]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// The portal's transport: a plain same-origin fetch to the guest resources.
+
+function emitFetchTransport(generated: string): string {
     return text([
         ...header([]),
         '',
-        "import { PwApiError, type PwTransport } from './client.ts';",
-        "import { OPERATIONS, type InputOf, type OperationKey, type OutputOf } from './operations.ts';",
+        `import type { LabeledAnswer } from '${sharedPath(generated, 'transport.ts')}';`,
+        "import { PwApiError } from './apiError.ts';",
+        "import { OPERATIONS, type InputOf, type OperationKey, type OutputOf, type PwTransport } from './operations.ts';",
         '',
         '/** How the portal reaches the org. */',
         'export interface FetchTransportOptions {',
@@ -408,12 +685,7 @@ function emitFetchTransport(): string {
         '  readonly fetch?: typeof fetch;',
         '}',
         '',
-        "const UNEXPECTED = 'PW_Error_Unexpected';",
-        '',
-        'interface LabeledAnswer {',
-        '  labelKey: string;',
-        '  message?: string;',
-        '}',
+        `const UNEXPECTED = '${UNEXPECTED}';`,
         '',
         'function isLabeled(answer: unknown): answer is LabeledAnswer {',
         '  return (',
@@ -484,7 +756,7 @@ function emitFetchTransportTest(ops: Operation[]): string {
         ...header(['The portal fetch transport posts JSON to the REST path and turns failures into label keys.']),
         '',
         "import { describe, expect, it, vi } from 'vitest';",
-        "import { PwApiError } from './client.ts';",
+        "import { PwApiError } from './apiError.ts';",
         "import { createFetchTransport } from './fetchTransport.ts';",
         "import { OPERATIONS } from './operations.ts';",
         '',
@@ -525,15 +797,15 @@ function emitFetchTransportTest(ops: Operation[]): string {
         '  });',
         '',
         "  it('turns a labeled failure into a PwApiError', async () => {",
-        "    const send = vi.fn().mockResolvedValue(answer(401, { labelKey: 'PW_Error_Not_Authorized', message: 'Sign in again.' }));",
+        `    const send = vi.fn().mockResolvedValue(answer(401, { labelKey: '${NOT_AUTHORIZED}', message: 'Sign in again.' }));`,
         "    const call = createFetchTransport({ apiPath: '', fetch: send }).invoke(SIGNED_IN, {} as never);",
-        "    await expect(call).rejects.toMatchObject({ labelKey: 'PW_Error_Not_Authorized', operation: SIGNED_IN });",
+        `    await expect(call).rejects.toMatchObject({ labelKey: '${NOT_AUTHORIZED}', operation: SIGNED_IN });`,
         '  });',
         '',
         "  it('turns an unreadable failure or a network error into the unexpected label', async () => {",
         "    const broken = vi.fn().mockResolvedValue(new Response('<html>', { status: 500 }));",
         "    await expect(createFetchTransport({ apiPath: '', fetch: broken }).invoke(PUBLIC, {} as never)).rejects.toMatchObject({",
-        "      labelKey: 'PW_Error_Unexpected',",
+        `      labelKey: '${UNEXPECTED}',`,
         '    });',
         "    const offline = vi.fn().mockRejectedValue(new TypeError('offline'));",
         "    await expect(createFetchTransport({ apiPath: '', fetch: offline }).invoke(PUBLIC, {} as never)).rejects.toBeInstanceOf(",
@@ -544,10 +816,8 @@ function emitFetchTransportTest(ops: Operation[]): string {
     ]);
 }
 
-function fixtureName(type: string): string {
-    const name = lowerFirst(type);
-    return JS_RESERVED.has(name) ? `${name}Sample` : name;
-}
+// ---------------------------------------------------------------------------------------------
+// Mock fixtures: fixed sample values, as JSON.
 
 function fakeId(owner: string, field: string): string {
     const lower = field.toLowerCase();
@@ -597,170 +867,132 @@ function sampleDatetime(field: Field): string {
     return /(end|expire|until|due|out)/i.test(field.name) ? '2027-03-06T18:00:00.000Z' : '2027-03-06T15:00:00.000Z';
 }
 
-function sampleValue(ref: TypeRef, field: Field, owner: string, set: ContractSet): string {
+/**
+ * A fixed sample value. `owner` names the type (or service) the field belongs to, for stable Ids;
+ * `stack` holds the types being built, so a type that contains itself gets null or an empty list.
+ */
+function sampleValue(ref: TypeRef, field: Field, owner: string, set: ContractSet, stack: string[]): unknown {
     switch (ref.kind) {
         case 'primitive':
             switch (ref.name) {
                 case 'Id':
-                    return quote(fakeId(owner, field.name));
+                    return fakeId(owner, field.name);
                 case 'String':
-                    return quote(sampleString(field));
+                    return sampleString(field);
                 case 'Boolean':
-                    return 'true';
+                    return true;
                 case 'Date':
-                    return quote(sampleDate(field));
+                    return sampleDate(field);
                 case 'Datetime':
-                    return quote(sampleDatetime(field));
+                    return sampleDatetime(field);
                 case 'Decimal':
-                    return '12.5';
+                    return 12.5;
                 case 'Double':
-                    return '1.5';
+                    return 1.5;
                 default:
-                    return '3';
+                    return 3;
             }
         case 'enum':
-            return quote(set.enums.get(ref.name)?.values[0] ?? '');
+            return set.enums.get(ref.name)?.values[0] ?? '';
         case 'type':
-            return ref.name === owner ? 'null' : `${fixtureName(ref.name)}()`;
+            return stack.includes(ref.name) ? null : sampleObject(ref.name, set, stack);
         case 'list':
-            if (ref.of.kind === 'type' && ref.of.name === owner) {
-                return '[]';
+            if (ref.of.kind === 'type' && stack.includes(ref.of.name)) {
+                return [];
             }
-            return `[${sampleValue(ref.of, field, owner, set)}]`;
+            return [sampleValue(ref.of, field, owner, set, stack)];
         case 'map':
-            return `{ sample: ${sampleValue(ref.of, field, owner, set)} }`;
+            return { sample: sampleValue(ref.of, field, owner, set, stack) };
         default:
-            return 'null';
+            return null;
     }
 }
 
-function property(indent: string, name: string, value: string): string[] {
-    const line = `${indent}${name}: ${value},`;
-    if (line.length <= WIDTH || !value.startsWith('[') || !value.endsWith(']')) {
-        return [line];
+function sampleObject(name: string, set: ContractSet, stack: string[]): Record<string, unknown> {
+    const def = set.types.get(name);
+    const sample: Record<string, unknown> = {};
+    for (const field of def?.fields ?? []) {
+        sample[field.name] = sampleValue(field.type, field, name, set, [...stack, name]);
     }
-    return [`${indent}${name}: [`, `${indent}  ${value.slice(1, -1)},`, `${indent}],`];
+    return sample;
 }
 
-function emitFixtures(bundle: Bundle, types: TypeDef[], set: ContractSet): string {
-    const lines = [
-        ...header([
-            `Sample values for every type the ${bundle.name.toLowerCase()} uses. Every value is fixed, so`,
-            'screens and tests see the same data on every run. Pass overrides to change fields.'
-        ]),
-        "import type * as T from '../generated/types.ts';",
-        '',
-        '/** A list holding one sample. */',
-        'export function list<Item>(make: () => Item): Item[] {',
-        '  return [make()];',
-        '}'
-    ];
+function fixturesJson(types: TypeDef[], ops: Operation[], set: ContractSet): string {
+    const samples: Record<string, unknown> = {};
     for (const def of types) {
-        const name = fixtureName(def.name);
-        const oneLine = `export function ${name}(overrides: Partial<T.${def.name}> = {}): T.${def.name} {`;
-        lines.push('', ...jsDoc('', def.description));
-        if (oneLine.length <= WIDTH) {
-            lines.push(oneLine);
-        } else {
-            lines.push(`export function ${name}(`, `  overrides: Partial<T.${def.name}> = {}`, `): T.${def.name} {`);
-        }
-        lines.push('  return {');
-        for (const field of def.fields) {
-            lines.push(...property('    ', field.name, sampleValue(field.type, field, def.name, set)));
-        }
-        lines.push('    ...overrides,', '  };', '}');
+        samples[def.name] = sampleObject(def.name, set, []);
     }
-    return text(lines);
-}
-
-function handlerBody(op: Operation, set: ContractSet): { expr: string; call: boolean } {
-    const ref = op.output;
-    const field: Field = { name: op.name, type: ref, raw: op.outputRaw, optional: false };
-    if (ref.kind === 'list' && ref.of.kind === 'type') {
-        return { expr: `f.list(f.${fixtureName(ref.of.name)})`, call: true };
-    }
-    if (ref.kind === 'type') {
-        return { expr: `f.${fixtureName(ref.name)}()`, call: true };
-    }
-    return { expr: sampleValue(ref, field, op.service, set), call: false };
-}
-
-function emitHandlers(bundle: Bundle, ops: Operation[], set: ContractSet): string {
-    const lines = [
-        ...header([`The answer each ${bundle.name.toLowerCase()} operation gives on the mock transport.`]),
-        'import type {',
-        '  InputOf,',
-        '  OperationKey,',
-        '  OutputOf,',
-        "} from '../generated/operations.ts';",
-        "import * as f from './fixtures.ts';",
-        '',
-        '/** Answers one operation, as the live service would. */',
-        'export type Handler<K extends OperationKey> = (',
-        '  input: InputOf<K>',
-        ') => OutputOf<K> | Promise<OutputOf<K>>;',
-        '',
-        '/** One handler per operation. */',
-        'export type HandlerMap = { [K in OperationKey]: Handler<K> };',
-        '',
-        '/** What every operation answers unless a screen or a test overrides it. */',
-        'export const defaultHandlers: HandlerMap = {'
-    ];
+    const answers: Record<string, unknown> = {};
     for (const op of ops) {
-        const { expr, call } = handlerBody(op, set);
-        const oneLine = `  '${op.key}': () => ${expr},`;
-        if (oneLine.length <= WIDTH) {
-            lines.push(oneLine);
-        } else if (call || !expr.startsWith('[')) {
-            lines.push(`  '${op.key}': () =>`, `    ${expr},`);
-        } else {
-            lines.push(`  '${op.key}': () => [`, `    ${expr.slice(1, -1)},`, '  ],');
-        }
+        const field: Field = { name: op.name, type: op.output, raw: op.outputRaw, optional: false };
+        answers[op.key] = sampleValue(op.output, field, op.service, set, []);
     }
-    lines.push('};');
-    return text(lines);
+    return jsonFile({ samples, answers });
 }
 
-function emitMockTransport(): string {
+// ---------------------------------------------------------------------------------------------
+// Mock transports. The Console's and the portal's differ: the portal's fails closed without a
+// session, as the guest resources do.
+
+function mockImports(bundle: Bundle, mocks: string): string[] {
+    const portal = bundle.name === 'Portal';
+    const type = portal ? 'type ' : '';
+    return [
+        `import type * as Kit from '${sharedPath(mocks, 'transport.ts')}';`,
+        "import { PwApiError } from '../generated/apiError.ts';",
+        portal ? 'import {' : 'import type {',
+        ...(portal ? ['  OPERATIONS,'] : []),
+        `  ${type}InputOf,`,
+        `  ${type}OperationKey,`,
+        `  ${type}OperationMap,`,
+        `  ${type}OutputOf,`,
+        "} from '../generated/operations.ts';",
+        "import type { ContractTypes } from '../generated/types.ts';",
+        "import fixtures from './fixtures.json';"
+    ];
+}
+
+const SAMPLE = [
+    '/** A contract type the fixtures have a sample for. */',
+    'export type SampleName = keyof typeof fixtures.samples & keyof ContractTypes;',
+    '',
+    'const samples = fixtures.samples as unknown as Kit.Samples<SampleName>;',
+    '',
+    '/** A fresh copy of the fixed sample for a type, with any fields overridden. */',
+    'export function sample<Name extends SampleName>(',
+    '  name: Name,',
+    '  overrides: Partial<ContractTypes[Name]> = {}',
+    '): Kit.Samples<SampleName>[Name] {',
+    '  return { ...structuredClone(samples[name]), ...overrides };',
+    '}'
+];
+
+/** The answer each operation gives unless a test or a screen overrides it. */
+const ANSWERS = ['const answers = fixtures.answers as unknown as {', '  [K in OperationKey]: OutputOf<K>;', '};'];
+
+function emitConsoleMock(bundle: Bundle, mocks: string): string {
     return text([
         ...header([
-            'A transport that answers from the fixtures, so screens work before their services exist.',
-            'Override any handler, make an operation fail with a label key, or add a delay.'
+            'A transport that answers from fixtures.json, so Console screens work before their services',
+            'exist. Override any handler, make an operation fail with a label key, or add a delay.'
         ]),
-        "import { PwApiError, type PwTransport } from '../generated/client.ts';",
-        'import type {',
-        '  InputOf,',
-        '  OperationKey,',
-        '  OutputOf,',
-        "} from '../generated/operations.ts';",
-        "import { defaultHandlers, type HandlerMap } from './handlers.ts';",
+        ...mockImports(bundle, mocks),
         '',
-        '/** One call the mock transport received. */',
-        'export interface MockCall {',
-        '  key: OperationKey;',
-        '  input: unknown;',
-        '}',
+        'export type Handler<K extends OperationKey> = Kit.Handler<OperationMap, K>;',
+        'export type HandlerMap = Kit.HandlerMap<OperationMap>;',
+        'export type MockCall = Kit.MockCall<OperationMap>;',
+        'export type MockTransportOptions = Kit.MockTransportOptions<OperationMap>;',
+        'export type MockTransport = Kit.MockTransport<OperationMap>;',
         '',
-        'export interface MockTransportOptions {',
-        '  /** Replace the answer for any operation. */',
-        '  handlers?: Partial<HandlerMap>;',
-        '  /** Make operations fail with a label key, as the live service would. */',
-        '  failures?: Partial<Record<OperationKey, string>>;',
-        '  /** Wait this long before answering, to show loading states. */',
-        '  latencyMs?: number;',
-        '}',
+        ...SAMPLE,
         '',
-        'export interface MockTransport extends PwTransport {',
-        '  /** Every call so far, oldest first. */',
-        '  readonly calls: MockCall[];',
-        '}',
+        ...ANSWERS,
         '',
-        '/** Builds a transport that answers from the fixtures. */',
+        '/** Builds a transport that answers every Console operation from the fixtures. */',
         'export function createMockTransport(',
         '  options: MockTransportOptions = {}',
         '): MockTransport {',
         '  const calls: MockCall[] = [];',
-        '  const handlers: HandlerMap = { ...defaultHandlers, ...options.handlers };',
         '',
         '  async function invoke<K extends OperationKey>(',
         '    key: K,',
@@ -774,8 +1006,69 @@ function emitMockTransport(): string {
         '    if (failure) {',
         '      throw new PwApiError(failure, key);',
         '    }',
-        '    const handler: HandlerMap[K] = handlers[key];',
-        '    return handler(input);',
+        '    const handler = options.handlers?.[key];',
+        '    return handler ? handler(input) : structuredClone(answers[key]);',
+        '  }',
+        '',
+        '  return { calls, invoke };',
+        '}'
+    ]);
+}
+
+function emitPortalMock(bundle: Bundle, mocks: string): string {
+    return text([
+        ...header([
+            'A transport that answers from fixtures.json, so portal pages work before their services',
+            'exist. Like the guest resources, it refuses a signed-in operation without a session.'
+        ]),
+        ...mockImports(bundle, mocks),
+        '',
+        'export type Handler<K extends OperationKey> = Kit.Handler<OperationMap, K>;',
+        'export type HandlerMap = Kit.HandlerMap<OperationMap>;',
+        'export type MockCall = Kit.MockCall<OperationMap>;',
+        '',
+        'export interface MockTransportOptions extends Kit.MockTransportOptions<OperationMap> {',
+        '  /** The portal session key, or null when signed out. Signed in when left out. */',
+        '  session?: () => string | null;',
+        '}',
+        '',
+        'export type MockTransport = Kit.MockTransport<OperationMap>;',
+        '',
+        `const SIGNED_OUT = '${NOT_AUTHORIZED}';`,
+        '',
+        ...ANSWERS,
+        '',
+        ...SAMPLE,
+        '',
+        '/** True when the operation needs a session and the page has none. */',
+        'function refused(key: OperationKey, options: MockTransportOptions): boolean {',
+        "  const session = options.session ? options.session() : 'mock-session';",
+        "  return OPERATIONS[key].audience === 'portal' && !session;",
+        '}',
+        '',
+        '/** Builds a transport that answers every portal operation from the fixtures. */',
+        'export function createMockTransport(',
+        '  options: MockTransportOptions = {}',
+        '): MockTransport {',
+        '  const calls: MockCall[] = [];',
+        '',
+        '  async function invoke<K extends OperationKey>(',
+        '    key: K,',
+        '    input: InputOf<K>',
+        '  ): Promise<OutputOf<K>> {',
+        '    calls.push({ key, input });',
+        '    if (refused(key, options)) {',
+        '      throw new PwApiError(SIGNED_OUT, key);',
+        '    }',
+        '    if (options.latencyMs) {',
+        '      await new Promise(resolve => setTimeout(resolve, options.latencyMs));',
+        '    }',
+        '    const failure = options.failures?.[key];',
+        '    if (failure) {',
+        '      throw new PwApiError(failure, key);',
+        '    }',
+        '    const handler = options.handlers?.[key];',
+        '    return handler ? handler(input) : structuredClone(answers[key]);',
         '  }',
         '',
         '  return { calls, invoke };',
@@ -784,67 +1077,148 @@ function emitMockTransport(): string {
 }
 
 function emitMocksIndex(): string {
-    return text([
-        ...header([]),
-        "export * from './fixtures.ts';",
-        "export * from './handlers.ts';",
-        "export * from './mockTransport.ts';"
-    ]);
+    return text([...header([]), "export * from './mockTransport.ts';"]);
 }
 
-function emitContractTest(bundle: Bundle): string {
+function emitConsoleContractTest(): string {
     return text([
         ...header([
-            `Every ${bundle.name.toLowerCase()} operation answers from its fixture and can fail with a label key.`
+            'Every Console operation is reachable through the client, answers from its fixture, and can',
+            'fail with a label key.'
         ]),
         "import { describe, expect, it } from 'vitest';",
-        "import { PwApiError } from '../generated/client.ts';",
-        "import { OPERATIONS, type OperationKey } from '../generated/operations.ts';",
-        "import { createMockTransport } from './mockTransport.ts';",
+        "import { PwApiError } from '../generated/apiError.ts';",
+        "import { createConsoleClient } from '../generated/client.ts';",
+        'import {',
+        '  OPERATIONS,',
+        '  type OperationKey,',
+        '  type PwTransport,',
+        "} from '../generated/operations.ts';",
+        "import fixtures from './fixtures.json';",
+        'import {',
+        '  createMockTransport,',
+        '  sample,',
+        '  type SampleName,',
+        "} from './mockTransport.ts';",
+        '',
+        'type Method = (input: object) => Promise<unknown>;',
         '',
         'const keys = Object.keys(OPERATIONS) as OperationKey[];',
         '',
-        "describe('generated mock transport', () => {",
-        "  it.each(keys)('%s answers from its fixture', async key => {",
+        '/** Calls client.<service>.<operation>, the way a screen does. */',
+        'function callThroughClient(key: OperationKey, transport: PwTransport) {',
+        '  const client = createConsoleClient(transport) as unknown as Record<',
+        '    string,',
+        '    Record<string, Method>',
+        '  >;',
+        '  const { service, operation } = OPERATIONS[key];',
+        '  const group = client[service.charAt(0).toLowerCase() + service.slice(1)];',
+        '  return group?.[operation]?.({});',
+        '}',
+        '',
+        "describe('Console client on the mock transport', () => {",
+        "  it.each(keys)('%s answers from its fixture through the client', async key => {",
         '    const transport = createMockTransport();',
-        '    const result = await transport.invoke(key, {} as never);',
-        '    expect(result).not.toBeUndefined();',
+        '    await expect(callThroughClient(key, transport)).resolves.toEqual(',
+        '      fixtures.answers[key]',
+        '    );',
         '    expect(transport.calls).toEqual([{ key, input: {} }]);',
         '  });',
         '',
-        "  it.each(keys)('%s fails with a label key', async key => {",
-        "    const labelKey = OPERATIONS[key].errors[0] ?? 'PW_Error_Unexpected';",
+        "  it.each(keys)('%s fails with a label key it declares', async key => {",
+        `    const labelKey = OPERATIONS[key].errors[0] ?? '${UNEXPECTED}';`,
         '    const transport = createMockTransport({ failures: { [key]: labelKey } });',
-        '    const call = transport.invoke(key, {} as never);',
+        '    const call = callThroughClient(key, transport);',
         '    await expect(call).rejects.toBeInstanceOf(PwApiError);',
         '    await expect(call).rejects.toMatchObject({ labelKey, operation: key });',
+        '  });',
+        '',
+        "  it('hands out fresh samples that take overrides', () => {",
+        '    for (const name of Object.keys(fixtures.samples) as SampleName[]) {',
+        '      expect(sample(name)).toEqual(fixtures.samples[name]);',
+        '      expect(sample(name)).not.toBe(sample(name));',
+        '    }',
         '  });',
         '});'
     ]);
 }
 
-/** Every TypeScript file for both bundles, keyed by repository-relative path. */
+function emitPortalContractTest(): string {
+    return text([
+        ...header([
+            'Every portal operation answers from its fixture when signed in, fails with a label key, and',
+            'refuses a signed-out caller when it needs a session.'
+        ]),
+        "import { describe, expect, it } from 'vitest';",
+        "import { OPERATIONS, type OperationKey } from '../generated/operations.ts';",
+        "import fixtures from './fixtures.json';",
+        "import { createMockTransport } from './mockTransport.ts';",
+        '',
+        'const all = Object.keys(OPERATIONS) as OperationKey[];',
+        "const signedIn = all.filter(key => OPERATIONS[key].audience === 'portal');",
+        "const open = all.filter(key => OPERATIONS[key].audience === 'public');",
+        '',
+        "describe('portal mock transport', () => {",
+        "  it.each(all)('%s answers from its fixture', async key => {",
+        '    const result = await createMockTransport().invoke(key, {} as never);',
+        '    expect(result).toEqual(fixtures.answers[key]);',
+        '  });',
+        '',
+        "  it.each(all)('%s fails with the label key a test sets', async key => {",
+        `    const failures = { [key]: OPERATIONS[key].errors[0] ?? '${UNEXPECTED}' };`,
+        '    await expect(',
+        '      createMockTransport({ failures }).invoke(key, {} as never)',
+        '    ).rejects.toMatchObject({ labelKey: failures[key], operation: key });',
+        '  });',
+        '',
+        "  it.each(signedIn)('%s refuses a signed-out page', async key => {",
+        '    const transport = createMockTransport({ session: () => null });',
+        '    await expect(transport.invoke(key, {} as never)).rejects.toMatchObject({',
+        `      labelKey: '${NOT_AUTHORIZED}',`,
+        '    });',
+        '  });',
+        '',
+        "  it.each(open)('%s needs no session', async key => {",
+        '    const transport = createMockTransport({ session: () => null });',
+        '    await expect(transport.invoke(key, {} as never)).resolves.toBeDefined();',
+        '  });',
+        '});'
+    ]);
+}
+
+/** Every TypeScript file for both bundles and the shared types, keyed by repository-relative path. */
 export function emitTypeScript(set: ContractSet): Map<string, string> {
     const files = new Map<string, string>();
     const allOps = set.contracts.flatMap((contract) => contract.operations);
-    for (const bundle of BUNDLES) {
-        const ops = allOps.filter((op) => bundle.audiences.includes(op.audience));
-        const { types, enums } = reachableTypes(set, ops);
+    const bundleOps = BUNDLES.map((bundle) => allOps.filter((op) => bundle.audiences.includes(op.audience)));
+    const shared = reachableTypes(set, bundleOps.flat());
+    files.set(`${SHARED_DIR}/types.ts`, emitSharedTypes(shared.enums, shared.types));
+    files.set(`${SHARED_DIR}/transport.ts`, emitSharedTransport());
+    files.set(`${SHARED_DIR}/tsconfig.json`, emitSharedTsconfig());
+    BUNDLES.forEach((bundle, index) => {
+        const ops = bundleOps[index] ?? [];
+        const { types } = reachableTypes(set, ops);
         const generated = `${bundle.apiDir}/generated`;
         const mocks = `${bundle.apiDir}/mocks`;
-        files.set(`${generated}/types.ts`, emitTypes(enums, types));
-        files.set(`${generated}/operations.ts`, emitOperations(bundle, ops, set));
+        files.set(`${generated}/types.ts`, emitBundleTypes(generated));
+        files.set(`${generated}/operations.ts`, emitOperations(bundle, ops, generated));
+        files.set(`${generated}/operations.json`, operationsJson(bundle, ops, set));
+        files.set(`${generated}/apiError.ts`, emitApiError());
         files.set(`${generated}/client.ts`, emitClient(bundle, ops, set));
         files.set(`${generated}/index.ts`, emitGeneratedIndex(bundle));
-        if (bundle.name === 'Portal') {
-            files.set(`${generated}/fetchTransport.ts`, emitFetchTransport());
-            files.set(`${generated}/fetchTransport.test.ts`, emitFetchTransportTest(ops));
-        }
-        files.set(`${mocks}/fixtures.ts`, emitFixtures(bundle, types, set));
-        files.set(`${mocks}/handlers.ts`, emitHandlers(bundle, ops, set));
-        files.set(`${mocks}/mockTransport.ts`, emitMockTransport());
+        files.set(`${mocks}/fixtures.json`, fixturesJson(types, ops, set));
         files.set(`${mocks}/index.ts`, emitMocksIndex());
-        files.set(`${mocks}/contract.test.ts`, emitContractTest(bundle));
-    }
+        if (bundle.name === 'Console') {
+            files.set(`${generated}/restTransport.ts`, emitRestTransport(generated));
+            files.set(`${generated}/restTransport.test.ts`, emitRestTransportTest(ops));
+            files.set(`${mocks}/mockTransport.ts`, emitConsoleMock(bundle, mocks));
+            files.set(`${mocks}/contract.test.ts`, emitConsoleContractTest());
+        } else {
+            files.set(`${generated}/fetchTransport.ts`, emitFetchTransport(generated));
+            files.set(`${generated}/fetchTransport.test.ts`, emitFetchTransportTest(ops));
+            files.set(`${mocks}/mockTransport.ts`, emitPortalMock(bundle, mocks));
+            files.set(`${mocks}/contract.test.ts`, emitPortalContractTest());
+        }
+    });
     return files;
 }

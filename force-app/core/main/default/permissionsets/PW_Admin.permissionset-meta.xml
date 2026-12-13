@@ -6,111 +6,111 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
-        <apexClass>PW_AssignmentController</apexClass>
+        <apexClass>PW_ConsoleAssignmentResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ChaptersController</apexClass>
+        <apexClass>PW_ConsoleChaptersResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_DataRequestsController</apexClass>
+        <apexClass>PW_ConsoleDataRequestsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_EligibilityController</apexClass>
+        <apexClass>PW_ConsoleEligibilityResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_EventRegistrationController</apexClass>
+        <apexClass>PW_ConsoleEventRegistrationResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_GroupsController</apexClass>
+        <apexClass>PW_ConsoleGroupsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_HoursController</apexClass>
+        <apexClass>PW_ConsoleHoursResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ImpactController</apexClass>
+        <apexClass>PW_ConsoleImpactResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ImportController</apexClass>
+        <apexClass>PW_ConsoleImportResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_IncidentsController</apexClass>
+        <apexClass>PW_ConsoleIncidentsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_InsightsController</apexClass>
+        <apexClass>PW_ConsoleInsightsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_IntakeController</apexClass>
+        <apexClass>PW_ConsoleIntakeResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_KioskController</apexClass>
+        <apexClass>PW_ConsoleKioskResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_MatchingController</apexClass>
+        <apexClass>PW_ConsoleMatchingResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_MessagingController</apexClass>
+        <apexClass>PW_ConsoleMessagingResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_PlacementsController</apexClass>
+        <apexClass>PW_ConsolePlacementsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_PortalIdentityController</apexClass>
+        <apexClass>PW_ConsolePortalIdentityResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ProviderSlotsController</apexClass>
+        <apexClass>PW_ConsoleProviderSlotsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_RecognitionController</apexClass>
+        <apexClass>PW_ConsoleRecognitionResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_RetentionController</apexClass>
+        <apexClass>PW_ConsoleRetentionResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ScreeningController</apexClass>
+        <apexClass>PW_ConsoleScreeningResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_SetupController</apexClass>
+        <apexClass>PW_ConsoleSetupResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ShiftGenerationController</apexClass>
+        <apexClass>PW_ConsoleShiftGenerationResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_SwapsController</apexClass>
+        <apexClass>PW_ConsoleSwapsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_TrainingController</apexClass>
+        <apexClass>PW_ConsoleTrainingResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_WaitlistController</apexClass>
+        <apexClass>PW_ConsoleWaitlistResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_WaiverController</apexClass>
+        <apexClass>PW_ConsoleWaiverResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <customMetadataTypeAccesses>

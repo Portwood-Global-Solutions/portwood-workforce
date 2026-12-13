@@ -6,39 +6,39 @@
         <visible>true</visible>
     </applicationVisibilities>
     <classAccesses>
-        <apexClass>PW_AssignmentController</apexClass>
+        <apexClass>PW_ConsoleAssignmentResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_EligibilityController</apexClass>
+        <apexClass>PW_ConsoleEligibilityResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_EventRegistrationController</apexClass>
+        <apexClass>PW_ConsoleEventRegistrationResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_HoursController</apexClass>
+        <apexClass>PW_ConsoleHoursResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_IncidentsController</apexClass>
+        <apexClass>PW_ConsoleIncidentsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_InsightsController</apexClass>
+        <apexClass>PW_ConsoleInsightsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_KioskController</apexClass>
+        <apexClass>PW_ConsoleKioskResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_MessagingController</apexClass>
+        <apexClass>PW_ConsoleMessagingResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_ProviderSlotsController</apexClass>
+        <apexClass>PW_ConsoleProviderSlotsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <customMetadataTypeAccesses>

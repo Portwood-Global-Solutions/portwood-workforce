@@ -1,0 +1,3288 @@
+{
+  "samples": {
+    "AnonymizeResult": {
+      "contactId": "003PW0002665644819",
+      "anonymized": true,
+      "hoursKept": 12.5,
+      "sessionsRevoked": 3
+    },
+    "AnswerInput": {
+      "questionId": "a0PPW0000789518404",
+      "value": "Sample value",
+      "file": {
+        "fileName": "Sample file name",
+        "fileBase64": "U2FtcGxl"
+      }
+    },
+    "AnswerResult": {
+      "questionKey": "sample.key",
+      "value": 12.5,
+      "unit": "Count",
+      "points": [
+        {
+          "metricKey": "sample.key",
+          "periodStart": "2027-03-06",
+          "value": 12.5,
+          "suppressed": true
+        }
+      ],
+      "reportDeveloperName": "Sample report developer name",
+      "suppressed": true
+    },
+    "AnswerView": {
+      "questionLabel": "Sample question label",
+      "value": "Sample value",
+      "file": {
+        "contentVersionId": "068PW0000841015485",
+        "fileName": "Sample file name",
+        "downloadUrl": "/sample"
+      }
+    },
+    "ApplicationDetail": {
+      "summary": {
+        "applicationId": "a0PPW0002464562514",
+        "contactId": "003PW0003120101716",
+        "contactName": "Sample contact name",
+        "formName": "Sample form name",
+        "status": "Submitted",
+        "submittedOn": "2027-03-06T15:00:00.000Z",
+        "possibleDuplicates": 3,
+        "reviewerName": "Sample reviewer name"
+      },
+      "answers": [
+        {
+          "questionLabel": "Sample question label",
+          "value": "Sample value",
+          "file": {
+            "contentVersionId": "068PW0000841015485",
+            "fileName": "Sample file name",
+            "downloadUrl": "/sample"
+          }
+        }
+      ],
+      "duplicates": [
+        {
+          "contactId": "003PW0002478937960",
+          "name": "Sample name",
+          "email": "pat.lee@example.org",
+          "matchReason": "Sample match reason",
+          "score": 3
+        }
+      ]
+    },
+    "ApplicationSubmission": {
+      "formSlug": "Sample form slug",
+      "firstName": "Sample first name",
+      "lastName": "Sample last name",
+      "email": "pat.lee@example.org",
+      "phone": "555-0100",
+      "answers": [
+        {
+          "questionId": "a0PPW0000789518404",
+          "value": "Sample value",
+          "file": {
+            "fileName": "Sample file name",
+            "fileBase64": "U2FtcGxl"
+          }
+        }
+      ],
+      "honeypot": "Sample honeypot",
+      "startedAt": "2027-03-06T15:00:00.000Z"
+    },
+    "ApplicationSummary": {
+      "applicationId": "a0PPW0002464562514",
+      "contactId": "003PW0003120101716",
+      "contactName": "Sample contact name",
+      "formName": "Sample form name",
+      "status": "Submitted",
+      "submittedOn": "2027-03-06T15:00:00.000Z",
+      "possibleDuplicates": 3,
+      "reviewerName": "Sample reviewer name"
+    },
+    "AssignRequest": {
+      "shiftId": "a0PPW0003645593286",
+      "contactIds": ["003PW0002391196603"],
+      "groupId": "a0PPW0002544510021",
+      "notify": "Email",
+      "overrideReason": "Sample override reason"
+    },
+    "AssignmentRating": {
+      "assignmentId": "a0PPW0002706153217",
+      "rating": 3,
+      "note": "Sample note"
+    },
+    "AssignmentResult": {
+      "contactId": "003PW0000753944110",
+      "shiftId": "a0PPW0002884580362",
+      "assignmentId": "a0PPW0002057171565",
+      "status": "Requested",
+      "waitlistPosition": 3,
+      "reasons": [
+        {
+          "code": "CapacityFull",
+          "blocking": true,
+          "requirementId": "a0PPW0001069279114",
+          "messageKey": "sample.key",
+          "actionKey": "sample.key",
+          "actionUrl": "/sample"
+        }
+      ]
+    },
+    "AssignmentView": {
+      "assignmentId": "a0PPW0000951206197",
+      "shiftId": "a0PPW0001308255234",
+      "shiftName": "Sample shift name",
+      "roleName": "Sample role name",
+      "contactId": "003PW0002424957734",
+      "contactName": "Sample contact name",
+      "workerType": "Volunteer",
+      "status": "Requested",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "locationName": "Sample location name",
+      "hours": 12.5,
+      "checkedInAt": "2027-03-06T15:00:00.000Z",
+      "checkedOutAt": "2027-03-06T18:00:00.000Z",
+      "firstShift": true
+    },
+    "AttendeeInput": {
+      "firstName": "Sample first name",
+      "lastName": "Sample last name",
+      "ticketTypeId": "a0PPW0003868390176",
+      "minor": true,
+      "sessionIds": ["a0PPW0001690325107"]
+    },
+    "AudiencePreview": {
+      "count": 3,
+      "optedOut": 3,
+      "noEmail": 3,
+      "sampleNames": ["Sample sample names"]
+    },
+    "AudienceQuery": {
+      "kind": "Shift",
+      "recordId": "a0PPW0001548369193",
+      "days": 3,
+      "contactIds": ["003PW0001606669343"],
+      "tagName": "Sample tag name"
+    },
+    "AvailabilitySlot": {
+      "dayOfWeek": "Monday",
+      "startTime": "Sample start time",
+      "endTime": "Sample end time",
+      "effectiveFrom": "2027-03-06",
+      "effectiveTo": "2027-03-06"
+    },
+    "BackgroundCheckRequest": {
+      "contactIds": ["003PW0000121689828"],
+      "packageName": "Sample package name"
+    },
+    "BackgroundCheckView": {
+      "checkId": "a0PPW0002514503033",
+      "contactId": "003PW0003102030685",
+      "contactName": "Sample contact name",
+      "packageName": "Sample package name",
+      "status": "Requested",
+      "requestedOn": "2027-03-06",
+      "completedOn": "2027-03-06",
+      "expiresOn": "2027-03-31",
+      "nextStepDue": "2027-03-31"
+    },
+    "BadgeView": {
+      "badgeId": "a0PPW0002473779477",
+      "name": "Sample name",
+      "description": "Sample description",
+      "iconKey": "sample.key",
+      "earnedOn": "2027-03-06"
+    },
+    "CalendarQuery": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "programIds": ["a0PPW0000781789995"],
+      "locationIds": ["a0PPW0001679498140"],
+      "chapterId": "a0PPW0003635327547"
+    },
+    "CancelDayRequest": {
+      "locationId": "a0PPW0002356792596",
+      "day": "2027-03-06",
+      "reason": "Sample reason"
+    },
+    "CancelOutcome": {
+      "shiftsCancelled": 3,
+      "eventsCancelled": 3,
+      "peopleNotified": 3,
+      "attendeesNotified": 3
+    },
+    "CancelRequest": {
+      "assignmentIds": ["a0PPW0000060802959"],
+      "reason": "Sample reason",
+      "notify": "Email"
+    },
+    "CancelShiftsRequest": {
+      "shiftIds": ["a0PPW0002801244129"],
+      "reason": "Sample reason",
+      "offerAlternatives": true
+    },
+    "ChapterAssignment": {
+      "chapterId": "a0PPW0001132617209",
+      "recordIds": ["a0PPW0003274988004"]
+    },
+    "ChapterDraft": {
+      "chapterId": "a0PPW0003630398423",
+      "name": "Sample name",
+      "region": "Sample region",
+      "coordinatorUserIds": ["005PW0002587161368"]
+    },
+    "ChapterView": {
+      "chapterId": "a0PPW0002167689365",
+      "name": "Sample name",
+      "region": "Sample region",
+      "coordinatorNames": ["Sample coordinator names"],
+      "volunteers": 3,
+      "programs": 3,
+      "hoursThisYear": 12.5,
+      "fillRate": 12.5
+    },
+    "CheckReview": {
+      "checkId": "a0PPW0002025855264",
+      "outcome": "Clear",
+      "note": "Sample note"
+    },
+    "ClearanceView": {
+      "contactId": "003PW0002159600711",
+      "roleId": "a0PPW0002102489103",
+      "cleared": true,
+      "missingSteps": ["Sample missing steps"]
+    },
+    "CloseOutRequest": {
+      "shiftId": "a0PPW0001482281005",
+      "attendedAssignmentIds": ["a0PPW0004281276178"],
+      "noShowAssignmentIds": ["a0PPW0003282370279"],
+      "leftEarly": [
+        {
+          "assignmentId": "a0PPW0003615370611",
+          "leftAt": "2027-03-06T15:00:00.000Z"
+        }
+      ],
+      "thankYouNote": "Sample thank you note"
+    },
+    "CloseOutResult": {
+      "shiftId": "a0PPW0004211399507",
+      "completed": 3,
+      "noShows": 3,
+      "hoursRecorded": 12.5,
+      "thankYousQueued": 3
+    },
+    "ColumnMapping": {
+      "column": "Sample column",
+      "targetField": "Sample target field",
+      "sampleValues": ["Sample sample values"]
+    },
+    "ComplianceSummary": {
+      "contactId": "003PW0002346697817",
+      "badge": "Green",
+      "items": [
+        {
+          "requirementId": "a0PPW0002808290858",
+          "requirementType": "Sample requirement type",
+          "name": "Sample name",
+          "state": "Met",
+          "blocking": true,
+          "expiresOn": "2027-03-31",
+          "actionKey": "sample.key"
+        }
+      ],
+      "nextExpiry": "2027-03-06"
+    },
+    "ConvertTeamDay": {
+      "requestId": "a0PPW0001083945967",
+      "eventName": "Sample event name",
+      "programId": "a0PPW0002421085750",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "reservedSpots": 3
+    },
+    "CopyShiftsRequest": {
+      "sourceShiftIds": ["a0PPW0003371732011"],
+      "offsetDays": 3,
+      "copies": 3
+    },
+    "CourseDraft": {
+      "courseId": "a0PPW0003485051223",
+      "name": "Sample name",
+      "description": "Sample description",
+      "delivery": "Video",
+      "contentUrl": "/sample",
+      "passingScore": 3,
+      "validForMonths": 3,
+      "questions": [
+        {
+          "questionId": "a0PPW0002975602502",
+          "prompt": "Sample prompt",
+          "options": ["Sample options"],
+          "correctIndex": 3
+        }
+      ]
+    },
+    "CourseResultInput": {
+      "enrollmentId": "a0PPW0004228840622",
+      "status": "Enrolled",
+      "score": 3,
+      "completedOn": "2027-03-06"
+    },
+    "CourseView": {
+      "courseId": "a0PPW0001592553493",
+      "name": "Sample name",
+      "delivery": "Video",
+      "contentUrl": "/sample",
+      "passingScore": 3,
+      "validForMonths": 3,
+      "questionCount": 3,
+      "enrolled": 3,
+      "passed": 3
+    },
+    "CoverageFilter": {
+      "statuses": ["Open"],
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      }
+    },
+    "CoverageRequestInput": {
+      "shiftId": "a0PPW0003545185415",
+      "spotsNeeded": 3,
+      "reason": "Sample reason"
+    },
+    "CoverageView": {
+      "coverageId": "a0PPW0004132052279",
+      "shiftId": "a0PPW0000397122281",
+      "shiftName": "Sample shift name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "spotsNeeded": 3,
+      "spotsFilled": 3,
+      "wavesSent": 3,
+      "status": "Open"
+    },
+    "CredentialDecision": {
+      "credentialIds": ["a0PPW0001160554037"],
+      "status": "Pending",
+      "note": "Sample note"
+    },
+    "CredentialView": {
+      "credentialId": "a0PPW0003113517813",
+      "contactId": "003PW0000135440734",
+      "contactName": "Sample contact name",
+      "credentialType": "Sample credential type",
+      "name": "Sample name",
+      "status": "Pending",
+      "issuedOn": "2027-03-06",
+      "expiresOn": "2027-03-31",
+      "file": {
+        "contentVersionId": "068PW0000841015485",
+        "fileName": "Sample file name",
+        "downloadUrl": "/sample"
+      }
+    },
+    "DataRequestDecision": {
+      "requestIds": ["a0PPW0000268996707"],
+      "outcome": "Approved",
+      "note": "Sample note"
+    },
+    "DataRequestView": {
+      "requestId": "a0PPW0003263089677",
+      "contactId": "003PW0003330618428",
+      "contactName": "Sample contact name",
+      "kind": "Export",
+      "status": "Requested",
+      "requestedOn": "2027-03-06T15:00:00.000Z",
+      "completedOn": "2027-03-06T15:00:00.000Z"
+    },
+    "DateRange": {
+      "startDate": "2027-03-06",
+      "endDate": "2027-03-31"
+    },
+    "DuplicateCandidate": {
+      "contactId": "003PW0002478937960",
+      "name": "Sample name",
+      "email": "pat.lee@example.org",
+      "matchReason": "Sample match reason",
+      "score": 3
+    },
+    "EarlyLeave": {
+      "assignmentId": "a0PPW0003615370611",
+      "leftAt": "2027-03-06T15:00:00.000Z"
+    },
+    "EligibilityReason": {
+      "code": "CapacityFull",
+      "blocking": true,
+      "requirementId": "a0PPW0001069279114",
+      "messageKey": "sample.key",
+      "actionKey": "sample.key",
+      "actionUrl": "/sample"
+    },
+    "EligibilityResult": {
+      "contactId": "003PW0001257265208",
+      "shiftId": "a0PPW0003752704476",
+      "roleId": "a0PPW0002715076994",
+      "eligible": true,
+      "reasons": [
+        {
+          "code": "CapacityFull",
+          "blocking": true,
+          "requirementId": "a0PPW0001069279114",
+          "messageKey": "sample.key",
+          "actionKey": "sample.key",
+          "actionUrl": "/sample"
+        }
+      ]
+    },
+    "EventDraft": {
+      "eventId": "a0PPW0000458412937",
+      "programId": "a0PPW0000620737493",
+      "name": "Sample name",
+      "eventType": "Volunteer",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "locationId": "a0PPW0002282051238",
+      "virtualLink": "/sample",
+      "capacity": 3,
+      "registrationOpens": "2027-03-06T15:00:00.000Z",
+      "registrationCloses": "2027-03-06T15:00:00.000Z",
+      "waiverTemplateId": "a0PPW0003446394267",
+      "sessions": [
+        {
+          "sessionId": "a0PPW0002283176013",
+          "name": "Sample name",
+          "startsAt": "2027-03-06T15:00:00.000Z",
+          "endsAt": "2027-03-06T18:00:00.000Z",
+          "room": "Sample room",
+          "capacity": 3,
+          "speaker": "Sample speaker"
+        }
+      ],
+      "ticketTypes": [
+        {
+          "ticketTypeId": "a0PPW0004263598711",
+          "name": "Sample name",
+          "price": 12.5,
+          "capacity": 3,
+          "salesStart": "2027-03-06T15:00:00.000Z",
+          "salesEnd": "2027-03-06T18:00:00.000Z",
+          "requiresWaiver": true,
+          "minimumAge": 3
+        }
+      ]
+    },
+    "EventQuery": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "programIds": ["a0PPW0002575931691"],
+      "statuses": ["Draft"],
+      "chapterId": "a0PPW0002105101371"
+    },
+    "EventView": {
+      "eventId": "a0PPW0003476819913",
+      "name": "Sample name",
+      "eventType": "Volunteer",
+      "status": "Draft",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "locationName": "Sample location name",
+      "capacity": 3,
+      "registered": 3,
+      "waitlisted": 3,
+      "checkedIn": 3,
+      "publicUrl": "/sample"
+    },
+    "ExpenseClaimView": {
+      "claimId": "a0PPW0004114996879",
+      "contactName": "Sample contact name",
+      "kind": "Mileage",
+      "claimDate": "2027-03-06",
+      "amount": 12.5,
+      "status": "Submitted"
+    },
+    "FeatureToggle": {
+      "featureKey": "sample.key",
+      "enabled": true
+    },
+    "FileInput": {
+      "fileName": "Sample file name",
+      "fileBase64": "U2FtcGxl"
+    },
+    "FileLink": {
+      "contentVersionId": "068PW0000841015485",
+      "fileName": "Sample file name",
+      "downloadUrl": "/sample"
+    },
+    "FillShiftInvite": {
+      "shiftId": "a0PPW0000979139606",
+      "contactIds": ["003PW0004124524811"],
+      "personalNote": "Sample personal note"
+    },
+    "FormQuestionView": {
+      "questionId": "a0PPW0000539860601",
+      "label": "Sample label",
+      "hintText": "Sample hint text",
+      "questionType": "Text",
+      "required": true,
+      "sortOrder": 3,
+      "options": ["Sample options"],
+      "mapsToField": "Sample maps to field"
+    },
+    "GenerationResult": {
+      "patternId": "a0PPW0001874108343",
+      "created": 3,
+      "skipped": 3,
+      "firstShiftId": "a0PPW0003097705171"
+    },
+    "GroupDraft": {
+      "groupId": "a0PPW0000053944599",
+      "name": "Sample name",
+      "kind": "Family",
+      "leaderContactId": "003PW0001502028707",
+      "accountId": "a0PPW0001200362395"
+    },
+    "GroupMemberView": {
+      "memberId": "a0PPW0002294281876",
+      "contactId": "003PW0000928071824",
+      "name": "Sample name",
+      "role": "Leader",
+      "minor": true,
+      "waiverCurrent": true
+    },
+    "GroupView": {
+      "groupId": "a0PPW0003218373445",
+      "name": "Sample name",
+      "kind": "Family",
+      "leaderName": "Sample leader name",
+      "memberCount": 3,
+      "hoursThisYear": 12.5,
+      "accountId": "a0PPW0003689165949"
+    },
+    "HomeTodo": {
+      "kind": "ApplicationsToReview",
+      "count": 3,
+      "labelKey": "sample.key",
+      "route": "/sample",
+      "priority": 3
+    },
+    "HoursApprovalItem": {
+      "recordId": "a0PPW0003228916218",
+      "source": "Shift",
+      "contactId": "003PW0001928571287",
+      "contactName": "Sample contact name",
+      "shiftName": "Sample shift name",
+      "workDate": "2027-03-06",
+      "hours": 12.5,
+      "expectedHours": 12.5,
+      "flagged": true,
+      "flagReason": "Sample flag reason"
+    },
+    "HoursDecision": {
+      "recordIds": ["a0PPW0003170614077"],
+      "outcome": "Pending",
+      "adjustedHours": 12.5,
+      "note": "Sample note"
+    },
+    "HoursQueueFilter": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "programIds": ["a0PPW0001873636555"],
+      "shiftId": "a0PPW0003501152022",
+      "flaggedOnly": true
+    },
+    "HoursTotals": {
+      "contactId": "003PW0001683049968",
+      "hoursThisYear": 12.5,
+      "lifetimeHours": 12.5,
+      "shiftsCompleted": 3,
+      "noShows": 3,
+      "valueOfTime": 12.5,
+      "firstServedOn": "2027-03-06",
+      "lastServedOn": "2027-03-06"
+    },
+    "ImpactEntryInput": {
+      "metricId": "a0PPW0001894411258",
+      "shiftId": "a0PPW0001569511484",
+      "eventId": "a0PPW0003224105180",
+      "programId": "a0PPW0002750714776",
+      "value": 12.5,
+      "entryDate": "2027-03-06"
+    },
+    "ImpactMetricDraft": {
+      "metricId": "a0PPW0002542436929",
+      "name": "Sample name",
+      "unit": "Sample unit",
+      "active": true
+    },
+    "ImpactMetricView": {
+      "metricId": "a0PPW0002753471145",
+      "name": "Sample name",
+      "unit": "Sample unit",
+      "active": true,
+      "totalThisYear": 12.5
+    },
+    "ImpactReport": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "hours": 12.5,
+      "valueOfTime": 12.5,
+      "hourlyRate": 12.5,
+      "unduplicatedVolunteers": 3,
+      "rows": [
+        {
+          "metricName": "Sample metric name",
+          "unit": "Sample unit",
+          "programName": "Sample program name",
+          "value": 12.5,
+          "suppressed": true
+        }
+      ],
+      "suppressedGroups": 3
+    },
+    "ImpactReportQuery": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "programIds": ["a0PPW0003590838841"],
+      "chapterId": "a0PPW0001841466937",
+      "grantName": "Sample grant name"
+    },
+    "ImpactRow": {
+      "metricName": "Sample metric name",
+      "unit": "Sample unit",
+      "programName": "Sample program name",
+      "value": 12.5,
+      "suppressed": true
+    },
+    "ImportFile": {
+      "kind": "Volunteers",
+      "file": {
+        "fileName": "Sample file name",
+        "fileBase64": "U2FtcGxl"
+      }
+    },
+    "ImportPreview": {
+      "batchId": "a0PPW0002627531995",
+      "kind": "Volunteers",
+      "status": "Staged",
+      "rowCount": 3,
+      "columns": [
+        {
+          "column": "Sample column",
+          "targetField": "Sample target field",
+          "sampleValues": ["Sample sample values"]
+        }
+      ],
+      "likelyDuplicates": 3,
+      "issues": [
+        {
+          "rowNumber": 3,
+          "column": "Sample column",
+          "messageKey": "sample.key"
+        }
+      ]
+    },
+    "ImportRowIssue": {
+      "rowNumber": 3,
+      "column": "Sample column",
+      "messageKey": "sample.key"
+    },
+    "ImportRunResult": {
+      "batchId": "a0PPW0000032605387",
+      "status": "Staged",
+      "created": 3,
+      "updated": 3,
+      "skipped": 3,
+      "failed": 3,
+      "undoUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "IncidentDraft": {
+      "shiftId": "a0PPW0002889133517",
+      "eventId": "a0PPW0002202439377",
+      "occurredAt": "2027-03-06T15:00:00.000Z",
+      "kind": "Injury",
+      "severity": "Low",
+      "anyoneHurt": "Yes",
+      "description": "Sample description",
+      "involvedContactIds": ["003PW0003495810557"],
+      "nextSteps": "Sample next steps"
+    },
+    "IncidentFilter": {
+      "statuses": ["Open"],
+      "severities": ["Low"],
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      }
+    },
+    "IncidentUpdate": {
+      "incidentId": "a0PPW0000345908235",
+      "status": "Open",
+      "followUpNote": "Sample follow up note",
+      "followUpDue": "2027-03-31"
+    },
+    "IncidentView": {
+      "incidentId": "a0PPW0002042968199",
+      "name": "Sample name",
+      "kind": "Injury",
+      "severity": "Low",
+      "status": "Open",
+      "occurredAt": "2027-03-06T15:00:00.000Z",
+      "shiftName": "Sample shift name",
+      "eventName": "Sample event name",
+      "reportedByName": "Sample reported by name",
+      "followUpDue": "2027-03-31"
+    },
+    "InsightsQuery": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "programIds": ["a0PPW0003086808808"],
+      "chapterId": "a0PPW0003885768906",
+      "metricKeys": ["Sample metric keys"],
+      "granularity": "Day"
+    },
+    "InsightsResult": {
+      "tiles": [
+        {
+          "metricKey": "sample.key",
+          "labelKey": "sample.key",
+          "value": 12.5,
+          "previousValue": 12.5,
+          "unit": "Count",
+          "suppressed": true,
+          "reportDeveloperName": "Sample report developer name"
+        }
+      ],
+      "trend": [
+        {
+          "metricKey": "sample.key",
+          "periodStart": "2027-03-06",
+          "value": 12.5,
+          "suppressed": true
+        }
+      ],
+      "snapshotDate": "2027-03-06",
+      "suppressedCount": 3
+    },
+    "IntakeFormDraft": {
+      "formId": "a0PPW0002277649599",
+      "name": "Sample name",
+      "slug": "Sample slug",
+      "programId": "a0PPW0004194128253",
+      "autoApprove": true,
+      "questions": [
+        {
+          "questionId": "a0PPW0000539860601",
+          "label": "Sample label",
+          "hintText": "Sample hint text",
+          "questionType": "Text",
+          "required": true,
+          "sortOrder": 3,
+          "options": ["Sample options"],
+          "mapsToField": "Sample maps to field"
+        }
+      ]
+    },
+    "IntakeFormView": {
+      "formId": "a0PPW0001223513087",
+      "name": "Sample name",
+      "slug": "Sample slug",
+      "programId": "a0PPW0000144781501",
+      "autoApprove": true,
+      "active": true,
+      "questions": [
+        {
+          "questionId": "a0PPW0000539860601",
+          "label": "Sample label",
+          "hintText": "Sample hint text",
+          "questionType": "Text",
+          "required": true,
+          "sortOrder": 3,
+          "options": ["Sample options"],
+          "mapsToField": "Sample maps to field"
+        }
+      ]
+    },
+    "InterviewRequest": {
+      "volunteerScreeningId": "a0PPW0001429531050",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "durationMinutes": 3,
+      "place": "Sample place"
+    },
+    "InviteResult": {
+      "invited": 3,
+      "skipped": 3,
+      "batchId": "a0PPW0000346093718"
+    },
+    "KioskDeviceDraft": {
+      "deviceId": "a0PPW0004112701958",
+      "name": "Sample name",
+      "locationId": "a0PPW0003006763459",
+      "eventId": "a0PPW0001141736202",
+      "modes": ["Check-in"]
+    },
+    "KioskDeviceView": {
+      "deviceId": "a0PPW0003961435136",
+      "name": "Sample name",
+      "locationName": "Sample location name",
+      "eventName": "Sample event name",
+      "modes": ["Check-in"],
+      "status": "Active",
+      "lastUsedAt": "2027-03-06T15:00:00.000Z"
+    },
+    "KioskSetupResult": {
+      "deviceId": "a0PPW0002356908445",
+      "kioskUrl": "/sample",
+      "unlockCode": "Sample unlock code"
+    },
+    "LogHoursRequest": {
+      "contactId": "003PW0001545370542",
+      "entries": [
+        {
+          "programId": "a0PPW0003788160379",
+          "placementId": "a0PPW0001242924276",
+          "entryDate": "2027-03-06",
+          "hours": 12.5,
+          "description": "Sample description"
+        }
+      ]
+    },
+    "MappingInput": {
+      "batchId": "a0PPW0000847391924",
+      "columns": [
+        {
+          "column": "Sample column",
+          "targetField": "Sample target field",
+          "sampleValues": ["Sample sample values"]
+        }
+      ],
+      "duplicateAction": "Update Existing"
+    },
+    "MatchCandidate": {
+      "contactId": "003PW0003499663208",
+      "name": "Sample name",
+      "score": 3,
+      "skillScore": 3,
+      "availabilityScore": 3,
+      "distanceScore": 3,
+      "reliabilityScore": 3,
+      "recencyScore": 3,
+      "distanceKm": 12.5,
+      "eligible": true,
+      "blockedReason": "Sample blocked reason",
+      "lastServedOn": "2027-03-06"
+    },
+    "MemberInput": {
+      "contactId": "003PW0004224778950",
+      "firstName": "Sample first name",
+      "lastName": "Sample last name",
+      "email": "pat.lee@example.org",
+      "birthdate": "2027-03-06",
+      "role": "Leader"
+    },
+    "MessageDraft": {
+      "audience": {
+        "kind": "Shift",
+        "recordId": "a0PPW0001548369193",
+        "days": 3,
+        "contactIds": ["003PW0001606669343"],
+        "tagName": "Sample tag name"
+      },
+      "templateKey": "sample.key",
+      "subject": "Sample subject",
+      "bodyHtml": "Sample body html",
+      "sendAt": "2027-03-06T18:00:00.000Z"
+    },
+    "MessageView": {
+      "messageId": "a0PPW0002333602749",
+      "contactId": "003PW0002990599314",
+      "contactName": "Sample contact name",
+      "direction": "Inbound",
+      "subject": "Sample subject",
+      "preview": "Sample preview",
+      "status": "Queued",
+      "sentAt": "2027-03-06T15:00:00.000Z",
+      "relatedRecordId": "a0PPW0002541596332"
+    },
+    "MetricTile": {
+      "metricKey": "sample.key",
+      "labelKey": "sample.key",
+      "value": 12.5,
+      "previousValue": 12.5,
+      "unit": "Count",
+      "suppressed": true,
+      "reportDeveloperName": "Sample report developer name"
+    },
+    "MilestoneDraft": {
+      "milestoneId": "a0PPW0002975780685",
+      "name": "Sample name",
+      "thresholdHours": 12.5,
+      "thresholdShifts": 3,
+      "emailCertificate": true
+    },
+    "MilestoneView": {
+      "milestoneId": "a0PPW0002161521761",
+      "name": "Sample name",
+      "thresholdHours": 12.5,
+      "thresholdShifts": 3,
+      "reachedOn": "2027-03-06"
+    },
+    "NudgeRequest": {
+      "contactIds": ["003PW0004179308231"],
+      "templateKey": "sample.key",
+      "personalNote": "Sample personal note"
+    },
+    "OrgProfileInput": {
+      "organizationName": "Sample organization name",
+      "logo": {
+        "fileName": "Sample file name",
+        "fileBase64": "U2FtcGxl"
+      },
+      "identityMode": "Small",
+      "senderAddressId": "a0PPW0001168933434",
+      "timeZone": "Sample time zone"
+    },
+    "PartnerReportRow": {
+      "accountId": "a0PPW0002969554669",
+      "companyName": "Sample company name",
+      "volunteers": 3,
+      "hours": 12.5,
+      "matchingRate": 12.5,
+      "matchingAmount": 12.5
+    },
+    "PayoutBatchView": {
+      "batchId": "a0PPW0001321536739",
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "payouts": 3,
+      "total": 12.5,
+      "status": "Draft"
+    },
+    "PendingSend": {
+      "batchId": "a0PPW0001878664641",
+      "subject": "Sample subject",
+      "recipients": 3,
+      "createdByName": "Sample created by name",
+      "sendsAt": "2027-03-06T18:00:00.000Z"
+    },
+    "PermissionAssignment": {
+      "userId": "005PW0003820479661",
+      "groupName": "Sample group name"
+    },
+    "PlacementDraft": {
+      "placementId": "a0PPW0001873839643",
+      "contactId": "003PW0001102964100",
+      "roleId": "a0PPW0001549368782",
+      "supervisorUserId": "005PW0003884253203",
+      "scheduleText": "Sample schedule text",
+      "startDate": "2027-03-06",
+      "endDate": "2027-03-31",
+      "expectedHoursPerMonth": 12.5
+    },
+    "PlacementFilter": {
+      "statuses": ["Proposed"],
+      "roleIds": ["a0PPW0001842402662"],
+      "supervisorUserId": "005PW0002889015716"
+    },
+    "PlacementView": {
+      "placementId": "a0PPW0001482138869",
+      "contactId": "003PW0001438212598",
+      "contactName": "Sample contact name",
+      "roleName": "Sample role name",
+      "supervisorName": "Sample supervisor name",
+      "scheduleText": "Sample schedule text",
+      "startDate": "2027-03-06",
+      "endDate": "2027-03-31",
+      "status": "Proposed",
+      "hoursThisTerm": 12.5
+    },
+    "ProgramDraft": {
+      "programId": "a0PPW0002075054857",
+      "name": "Sample name",
+      "description": "Sample description",
+      "chapterId": "a0PPW0001609273432",
+      "startDate": "2027-03-06",
+      "endDate": "2027-03-31",
+      "hoursApprover": "Auto",
+      "roles": [
+        {
+          "roleId": "a0PPW0001040022263",
+          "name": "Sample name",
+          "description": "Sample description",
+          "locationId": "a0PPW0003144789676",
+          "minimumAge": 3,
+          "visibility": "Public",
+          "requirementIds": ["a0PPW0003734100929"],
+          "skillIds": ["a0PPW0002099773711"]
+        }
+      ]
+    },
+    "ProgramView": {
+      "programId": "a0PPW0000355763777",
+      "name": "Sample name",
+      "status": "Draft",
+      "roleCount": 3,
+      "upcomingShifts": 3,
+      "openSpots": 3,
+      "hoursToDate": 12.5
+    },
+    "PromotionResult": {
+      "shiftId": "a0PPW0000354958296",
+      "promotedAssignmentIds": ["a0PPW0000740345004"],
+      "skippedAssignmentIds": ["a0PPW0000223042170"],
+      "openSpotsLeft": 3
+    },
+    "ProviderRequestResult": {
+      "requestKey": "sample.key",
+      "slot": "Background Checks",
+      "recordId": "a0PPW0002525488262",
+      "action": "Sample action",
+      "published": true
+    },
+    "QuestionItem": {
+      "questionKey": "sample.key",
+      "labelKey": "sample.key",
+      "metricKeys": ["Sample metric keys"],
+      "defaultDays": 3
+    },
+    "QuizQuestionDraft": {
+      "questionId": "a0PPW0002975602502",
+      "prompt": "Sample prompt",
+      "options": ["Sample options"],
+      "correctIndex": 3
+    },
+    "RecentAward": {
+      "contactId": "003PW0002361241596",
+      "contactName": "Sample contact name",
+      "awardName": "Sample award name",
+      "awardedOn": "2027-03-06",
+      "certificate": {
+        "contentVersionId": "068PW0000841015485",
+        "fileName": "Sample file name",
+        "downloadUrl": "/sample"
+      }
+    },
+    "RecognitionSummary": {
+      "contactId": "003PW0001141075191",
+      "milestones": [
+        {
+          "milestoneId": "a0PPW0002161521761",
+          "name": "Sample name",
+          "thresholdHours": 12.5,
+          "thresholdShifts": 3,
+          "reachedOn": "2027-03-06"
+        }
+      ],
+      "badges": [
+        {
+          "badgeId": "a0PPW0002473779477",
+          "name": "Sample name",
+          "description": "Sample description",
+          "iconKey": "sample.key",
+          "earnedOn": "2027-03-06"
+        }
+      ],
+      "nextMilestoneName": "Sample next milestone name",
+      "hoursToNext": 12.5
+    },
+    "RecordResult": {
+      "recordId": "a0PPW0004272797149",
+      "success": true,
+      "errorKey": "sample.key"
+    },
+    "ReferenceRequest": {
+      "contactId": "003PW0004117266440",
+      "refereeName": "Sample referee name",
+      "refereeEmail": "pat.lee@example.org"
+    },
+    "RegistrationRequest": {
+      "eventId": "a0PPW0001928557554",
+      "attendees": [
+        {
+          "firstName": "Sample first name",
+          "lastName": "Sample last name",
+          "ticketTypeId": "a0PPW0003868390176",
+          "minor": true,
+          "sessionIds": ["a0PPW0001690325107"]
+        }
+      ],
+      "answers": [
+        {
+          "questionId": "a0PPW0000789518404",
+          "value": "Sample value",
+          "file": {
+            "fileName": "Sample file name",
+            "fileBase64": "U2FtcGxl"
+          }
+        }
+      ],
+      "email": "pat.lee@example.org",
+      "firstName": "Sample first name",
+      "lastName": "Sample last name"
+    },
+    "RegistrationResult": {
+      "registrationId": "a0PPW0001141887149",
+      "status": "Registered",
+      "ticketCode": "Sample ticket code",
+      "paymentRequired": true,
+      "checkoutRequestId": "Sample checkout request id"
+    },
+    "RequirementStatus": {
+      "requirementId": "a0PPW0002808290858",
+      "requirementType": "Sample requirement type",
+      "name": "Sample name",
+      "state": "Met",
+      "blocking": true,
+      "expiresOn": "2027-03-31",
+      "actionKey": "sample.key"
+    },
+    "ReviewDecision": {
+      "applicationIds": ["a0PPW0001776503175"],
+      "outcome": "Approved",
+      "note": "Sample note",
+      "mergeIntoContactId": "003PW0003793062580"
+    },
+    "ReviewQueueFilter": {
+      "statuses": ["Submitted"],
+      "formId": "a0PPW0001167480187",
+      "programId": "a0PPW0002034599377",
+      "chapterId": "a0PPW0003435820976"
+    },
+    "RiskFilter": {
+      "minimumRisk": "Low",
+      "programIds": ["a0PPW0002909583888"],
+      "chapterId": "a0PPW0001131683122",
+      "limitCount": 3
+    },
+    "RoleDraft": {
+      "roleId": "a0PPW0001040022263",
+      "name": "Sample name",
+      "description": "Sample description",
+      "locationId": "a0PPW0003144789676",
+      "minimumAge": 3,
+      "visibility": "Public",
+      "requirementIds": ["a0PPW0003734100929"],
+      "skillIds": ["a0PPW0002099773711"]
+    },
+    "RosterAction": {
+      "assignmentId": "a0PPW0000221000106",
+      "action": "CheckIn",
+      "at": "2027-03-06T15:00:00.000Z"
+    },
+    "RosterActionResult": {
+      "assignmentId": "a0PPW0001309657293",
+      "status": "Requested",
+      "checkedInAt": "2027-03-06T15:00:00.000Z",
+      "checkedOutAt": "2027-03-06T18:00:00.000Z",
+      "hours": 12.5,
+      "errorKey": "sample.key"
+    },
+    "SatisfactionQuery": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "groupBy": "Program",
+      "programIds": ["a0PPW0000647961781"]
+    },
+    "SatisfactionRow": {
+      "groupName": "Sample group name",
+      "responses": 3,
+      "averageRating": 12.5,
+      "suppressed": true
+    },
+    "ScanResult": {
+      "outcome": "Admitted",
+      "registrationId": "a0PPW0003344388701",
+      "partyName": "Sample party name",
+      "partySize": 3,
+      "messageKey": "sample.key"
+    },
+    "ScreeningBoardColumn": {
+      "stepId": "a0PPW0001907747300",
+      "stepName": "Sample step name",
+      "stepType": "Interview",
+      "sortOrder": 3,
+      "cards": [
+        {
+          "volunteerScreeningId": "a0PPW0001464996950",
+          "contactId": "003PW0000489769422",
+          "contactName": "Sample contact name",
+          "stepId": "a0PPW0003821334882",
+          "status": "Not Started",
+          "daysInStep": 3,
+          "reviewerName": "Sample reviewer name"
+        }
+      ]
+    },
+    "ScreeningCard": {
+      "volunteerScreeningId": "a0PPW0001464996950",
+      "contactId": "003PW0000489769422",
+      "contactName": "Sample contact name",
+      "stepId": "a0PPW0003821334882",
+      "status": "Not Started",
+      "daysInStep": 3,
+      "reviewerName": "Sample reviewer name"
+    },
+    "ScreeningPlanDraft": {
+      "planId": "a0PPW0003180755413",
+      "name": "Sample name",
+      "programId": "a0PPW0003061985204",
+      "roleId": "a0PPW0003841968694",
+      "steps": [
+        {
+          "stepId": "a0PPW0002003541361",
+          "name": "Sample name",
+          "stepType": "Interview",
+          "sortOrder": 3,
+          "required": true
+        }
+      ]
+    },
+    "ScreeningStepDraft": {
+      "stepId": "a0PPW0002003541361",
+      "name": "Sample name",
+      "stepType": "Interview",
+      "sortOrder": 3,
+      "required": true
+    },
+    "SendResult": {
+      "batchId": "a0PPW0002547493597",
+      "queued": 3,
+      "skippedOptOut": 3,
+      "stopUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "ServiceRequirementDraft": {
+      "requirementId": "a0PPW0001616908458",
+      "contactId": "003PW0002459677101",
+      "kind": "Court",
+      "targetHours": 12.5,
+      "dueDate": "2027-03-31",
+      "supervisorName": "Sample supervisor name",
+      "supervisorEmail": "pat.lee@example.org"
+    },
+    "ServiceRequirementView": {
+      "requirementId": "a0PPW0002627141482",
+      "contactId": "003PW0000999710573",
+      "contactName": "Sample contact name",
+      "kind": "Court",
+      "targetHours": 12.5,
+      "hoursDone": 12.5,
+      "dueDate": "2027-03-31",
+      "status": "Open",
+      "letter": {
+        "contentVersionId": "068PW0000841015485",
+        "fileName": "Sample file name",
+        "downloadUrl": "/sample"
+      }
+    },
+    "SessionDraft": {
+      "sessionId": "a0PPW0002283176013",
+      "name": "Sample name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "room": "Sample room",
+      "capacity": 3,
+      "speaker": "Sample speaker"
+    },
+    "SettingChange": {
+      "settingKey": "sample.key",
+      "value": "Sample value"
+    },
+    "SettingsSaveResult": {
+      "deploymentId": "Sample deployment id",
+      "pending": true
+    },
+    "SettingsView": {
+      "identityMode": "Small",
+      "hoursApprovalMode": "Auto",
+      "waitlistEnabled": true,
+      "smallGroupThreshold": 3,
+      "volunteerHourValue": 12.5,
+      "reminderLeadHours": [3],
+      "inactiveAfterMonths": 3,
+      "features": [
+        {
+          "featureKey": "sample.key",
+          "enabled": true
+        }
+      ]
+    },
+    "SetupCheckResult": {
+      "stepKey": "Organization",
+      "passed": true,
+      "messageKey": "sample.key"
+    },
+    "SetupStatus": {
+      "steps": [
+        {
+          "stepKey": "Organization",
+          "labelKey": "sample.key",
+          "done": true,
+          "setupUrl": "/sample",
+          "checkedAt": "2027-03-06T15:00:00.000Z"
+        }
+      ],
+      "percentComplete": 3,
+      "identityMode": "Small",
+      "portalUrl": "/sample"
+    },
+    "SetupStepStatus": {
+      "stepKey": "Organization",
+      "labelKey": "sample.key",
+      "done": true,
+      "setupUrl": "/sample",
+      "checkedAt": "2027-03-06T15:00:00.000Z"
+    },
+    "ShiftChange": {
+      "shiftIds": ["a0PPW0000280581217"],
+      "moveMinutes": 3,
+      "newDurationMinutes": 3,
+      "capacity": 3,
+      "locationId": "a0PPW0000138802333",
+      "roleId": "a0PPW0000354361390",
+      "visibility": "Public"
+    },
+    "ShiftDraft": {
+      "roleId": "a0PPW0002813363585",
+      "eventId": "a0PPW0000522526897",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "capacity": 3,
+      "locationId": "a0PPW0001226741950",
+      "visibility": "Public",
+      "leadContactId": "003PW0001435099719"
+    },
+    "ShiftPatternDraft": {
+      "patternId": "a0PPW0004244993419",
+      "roleId": "a0PPW0002136355777",
+      "rule": "Sample rule",
+      "startTime": "Sample start time",
+      "durationMinutes": 3,
+      "capacity": 3,
+      "locationId": "a0PPW0002915031550",
+      "startsOn": "2027-03-06",
+      "endsOn": "2027-03-31",
+      "weeksAhead": 3,
+      "skipDates": ["2027-03-06"],
+      "visibility": "Public"
+    },
+    "ShiftPreview": {
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "capacity": 3,
+      "skipped": true,
+      "skipReason": "Sample skip reason"
+    },
+    "ShiftView": {
+      "shiftId": "a0PPW0000441304205",
+      "roleId": "a0PPW0000681786721",
+      "roleName": "Sample role name",
+      "programName": "Sample program name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "capacity": 3,
+      "filled": 3,
+      "openSpots": 3,
+      "status": "Open",
+      "visibility": "Public",
+      "locationName": "Sample location name",
+      "leadName": "Sample lead name"
+    },
+    "SignedWaiverView": {
+      "acceptanceId": "a0PPW0003086168620",
+      "templateName": "Sample template name",
+      "version": 3,
+      "signedOn": "2027-03-06T15:00:00.000Z",
+      "signedByName": "Sample signed by name",
+      "forContactName": "Sample for contact name",
+      "status": "Valid",
+      "expiresOn": "2027-03-31",
+      "signedPdf": {
+        "contentVersionId": "068PW0000841015485",
+        "fileName": "Sample file name",
+        "downloadUrl": "/sample"
+      }
+    },
+    "SkillsAndAvailability": {
+      "skills": [
+        {
+          "skillId": "a0PPW0001873441624",
+          "level": "Beginner"
+        }
+      ],
+      "availability": [
+        {
+          "dayOfWeek": "Monday",
+          "startTime": "Sample start time",
+          "endTime": "Sample end time",
+          "effectiveFrom": "2027-03-06",
+          "effectiveTo": "2027-03-06"
+        }
+      ],
+      "maxDistanceKm": 3
+    },
+    "SlotConfigInput": {
+      "slot": "Background Checks",
+      "adapterKind": "Manual",
+      "adapterName": "Sample adapter name"
+    },
+    "SlotStatus": {
+      "slot": "Background Checks",
+      "adapterKind": "Manual",
+      "adapterName": "Sample adapter name",
+      "ready": true,
+      "reasonKey": "sample.key",
+      "lastTestAt": "2027-03-06T15:00:00.000Z"
+    },
+    "StaffNoteInput": {
+      "contactId": "003PW0002489755424",
+      "body": "Sample body"
+    },
+    "StaffNoteView": {
+      "noteId": "a0PPW0003038514759",
+      "body": "Sample body",
+      "authorName": "Sample author name",
+      "createdAt": "2027-03-06T15:00:00.000Z"
+    },
+    "StaffReply": {
+      "contactId": "003PW0000731892156",
+      "inReplyToId": "a0PPW0000946421564",
+      "bodyText": "Sample body text"
+    },
+    "StepDecision": {
+      "volunteerScreeningIds": ["a0PPW0003051919619"],
+      "status": "Not Started",
+      "note": "Sample note"
+    },
+    "SwapDecision": {
+      "swapIds": ["a0PPW0003080908797"],
+      "outcome": "Approved",
+      "note": "Sample note"
+    },
+    "SwapOffer": {
+      "swapId": "a0PPW0000752772256",
+      "assignmentId": "a0PPW0001511123730",
+      "shiftId": "a0PPW0001831742183",
+      "shiftName": "Sample shift name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "offeredByName": "Sample offered by name",
+      "claimedByName": "Sample claimed by name",
+      "status": "Offered",
+      "note": "Sample note"
+    },
+    "TagRequest": {
+      "recordIds": ["a0PPW0003238531495"],
+      "tagNames": ["Sample tag names"]
+    },
+    "TagView": {
+      "tagId": "a0PPW0004236183429",
+      "name": "Sample name",
+      "uses": 3
+    },
+    "TeamDayView": {
+      "requestId": "a0PPW0004075901385",
+      "companyName": "Sample company name",
+      "contactName": "Sample contact name",
+      "headcount": 3,
+      "preferredDates": ["2027-03-06"],
+      "status": "New",
+      "eventId": "a0PPW0000294930604"
+    },
+    "ThreadQuery": {
+      "unreadOnly": true,
+      "searchText": "Sample search text",
+      "limitCount": 3
+    },
+    "ThreadView": {
+      "contactId": "003PW0003106678267",
+      "contactName": "Sample contact name",
+      "unread": 3,
+      "messages": [
+        {
+          "messageId": "a0PPW0002333602749",
+          "contactId": "003PW0002990599314",
+          "contactName": "Sample contact name",
+          "direction": "Inbound",
+          "subject": "Sample subject",
+          "preview": "Sample preview",
+          "status": "Queued",
+          "sentAt": "2027-03-06T15:00:00.000Z",
+          "relatedRecordId": "a0PPW0002541596332"
+        }
+      ]
+    },
+    "TicketTypeDraft": {
+      "ticketTypeId": "a0PPW0004263598711",
+      "name": "Sample name",
+      "price": 12.5,
+      "capacity": 3,
+      "salesStart": "2027-03-06T15:00:00.000Z",
+      "salesEnd": "2027-03-06T18:00:00.000Z",
+      "requiresWaiver": true,
+      "minimumAge": 3
+    },
+    "TimeEntryInput": {
+      "programId": "a0PPW0003788160379",
+      "placementId": "a0PPW0001242924276",
+      "entryDate": "2027-03-06",
+      "hours": 12.5,
+      "description": "Sample description"
+    },
+    "TimeEntryView": {
+      "recordId": "a0PPW0001531216609",
+      "source": "Shift",
+      "contactId": "003PW0002271062222",
+      "contactName": "Sample contact name",
+      "workDate": "2027-03-06",
+      "hours": 12.5,
+      "description": "Sample description",
+      "programName": "Sample program name",
+      "status": "Pending"
+    },
+    "TrendPoint": {
+      "metricKey": "sample.key",
+      "periodStart": "2027-03-06",
+      "value": 12.5,
+      "suppressed": true
+    },
+    "V4sDetection": {
+      "installed": true,
+      "jobs": 3,
+      "shifts": 3,
+      "hours": 3,
+      "volunteers": 3
+    },
+    "VolunteerRisk": {
+      "contactId": "003PW0002691784729",
+      "name": "Sample name",
+      "reliabilityScore": 3,
+      "lapseRisk": "Low",
+      "lastServedOn": "2027-03-06",
+      "noShows": 3,
+      "cancellations": 3,
+      "suggestedNudgeKey": "sample.key"
+    },
+    "VolunteerSkillInput": {
+      "skillId": "a0PPW0001873441624",
+      "level": "Beginner"
+    },
+    "WaitlistEntry": {
+      "assignmentId": "a0PPW0003476465790",
+      "contactId": "003PW0003318594715",
+      "contactName": "Sample contact name",
+      "position": 3,
+      "requestedAt": "2027-03-06T15:00:00.000Z",
+      "stillEligible": true
+    },
+    "WaiverDraft": {
+      "templateId": "a0PPW0003931750441",
+      "name": "Sample name",
+      "bodyHtml": "Sample body html",
+      "validityMonths": 3,
+      "guardianForMinors": true
+    },
+    "WaiverTemplateView": {
+      "templateId": "a0PPW0000097059587",
+      "name": "Sample name",
+      "version": 3,
+      "status": "Draft",
+      "bodyHtml": "Sample body html",
+      "validityMonths": 3,
+      "guardianForMinors": true,
+      "activeSince": "2027-03-06",
+      "acceptedCount": 3
+    },
+    "WalkInRequest": {
+      "shiftId": "a0PPW0002814938575",
+      "firstName": "Sample first name",
+      "lastName": "Sample last name",
+      "email": "pat.lee@example.org",
+      "phone": "555-0100",
+      "emergencyContactName": "Sample emergency contact name",
+      "emergencyContactPhone": "555-0100"
+    },
+    "WalkInResult": {
+      "contactId": "003PW0001517225497",
+      "assignmentId": "a0PPW0001152196820",
+      "waiverNeeded": true,
+      "matchedExisting": true
+    },
+    "WizardDraftInput": {
+      "draftId": "a0PPW0003115438675",
+      "wizardKey": "sample.key",
+      "title": "Sample title",
+      "stepKey": "sample.key",
+      "payloadJson": "{}"
+    },
+    "WizardDraftView": {
+      "draftId": "a0PPW0003395729976",
+      "wizardKey": "sample.key",
+      "title": "Sample title",
+      "stepKey": "sample.key",
+      "payloadJson": "{}",
+      "updatedAt": "2027-03-06T15:00:00.000Z",
+      "ownerName": "Sample owner name"
+    }
+  },
+  "answers": {
+    "Assignment.assignPeople": [
+      {
+        "contactId": "003PW0000753944110",
+        "shiftId": "a0PPW0002884580362",
+        "assignmentId": "a0PPW0002057171565",
+        "status": "Requested",
+        "waitlistPosition": 3,
+        "reasons": [
+          {
+            "code": "CapacityFull",
+            "blocking": true,
+            "requirementId": "a0PPW0001069279114",
+            "messageKey": "sample.key",
+            "actionKey": "sample.key",
+            "actionUrl": "/sample"
+          }
+        ]
+      }
+    ],
+    "Assignment.cancelAssignments": [
+      {
+        "contactId": "003PW0000753944110",
+        "shiftId": "a0PPW0002884580362",
+        "assignmentId": "a0PPW0002057171565",
+        "status": "Requested",
+        "waitlistPosition": 3,
+        "reasons": [
+          {
+            "code": "CapacityFull",
+            "blocking": true,
+            "requirementId": "a0PPW0001069279114",
+            "messageKey": "sample.key",
+            "actionKey": "sample.key",
+            "actionUrl": "/sample"
+          }
+        ]
+      }
+    ],
+    "Assignment.listShiftRoster": [
+      {
+        "assignmentId": "a0PPW0000951206197",
+        "shiftId": "a0PPW0001308255234",
+        "shiftName": "Sample shift name",
+        "roleName": "Sample role name",
+        "contactId": "003PW0002424957734",
+        "contactName": "Sample contact name",
+        "workerType": "Volunteer",
+        "status": "Requested",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "locationName": "Sample location name",
+        "hours": 12.5,
+        "checkedInAt": "2027-03-06T15:00:00.000Z",
+        "checkedOutAt": "2027-03-06T18:00:00.000Z",
+        "firstShift": true
+      }
+    ],
+    "Assignment.listPersonSchedule": [
+      {
+        "assignmentId": "a0PPW0000951206197",
+        "shiftId": "a0PPW0001308255234",
+        "shiftName": "Sample shift name",
+        "roleName": "Sample role name",
+        "contactId": "003PW0002424957734",
+        "contactName": "Sample contact name",
+        "workerType": "Volunteer",
+        "status": "Requested",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "locationName": "Sample location name",
+        "hours": 12.5,
+        "checkedInAt": "2027-03-06T15:00:00.000Z",
+        "checkedOutAt": "2027-03-06T18:00:00.000Z",
+        "firstShift": true
+      }
+    ],
+    "Assignment.rateAssignments": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Chapters.saveChapter": {
+      "chapterId": "a0PPW0002167689365",
+      "name": "Sample name",
+      "region": "Sample region",
+      "coordinatorNames": ["Sample coordinator names"],
+      "volunteers": 3,
+      "programs": 3,
+      "hoursThisYear": 12.5,
+      "fillRate": 12.5
+    },
+    "Chapters.listChapters": [
+      {
+        "chapterId": "a0PPW0002167689365",
+        "name": "Sample name",
+        "region": "Sample region",
+        "coordinatorNames": ["Sample coordinator names"],
+        "volunteers": 3,
+        "programs": 3,
+        "hoursThisYear": 12.5,
+        "fillRate": 12.5
+      }
+    ],
+    "Chapters.assignToChapter": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "DataRequests.listDataRequests": [
+      {
+        "requestId": "a0PPW0003263089677",
+        "contactId": "003PW0003330618428",
+        "contactName": "Sample contact name",
+        "kind": "Export",
+        "status": "Requested",
+        "requestedOn": "2027-03-06T15:00:00.000Z",
+        "completedOn": "2027-03-06T15:00:00.000Z"
+      }
+    ],
+    "DataRequests.decideDataRequests": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "DataRequests.anonymizeContacts": [
+      {
+        "contactId": "003PW0002665644819",
+        "anonymized": true,
+        "hoursKept": 12.5,
+        "sessionsRevoked": 3
+      }
+    ],
+    "Eligibility.checkEligibility": [
+      {
+        "contactId": "003PW0001257265208",
+        "shiftId": "a0PPW0003752704476",
+        "roleId": "a0PPW0002715076994",
+        "eligible": true,
+        "reasons": [
+          {
+            "code": "CapacityFull",
+            "blocking": true,
+            "requirementId": "a0PPW0001069279114",
+            "messageKey": "sample.key",
+            "actionKey": "sample.key",
+            "actionUrl": "/sample"
+          }
+        ]
+      }
+    ],
+    "Eligibility.checkRoleClearance": [
+      {
+        "contactId": "003PW0001257265208",
+        "shiftId": "a0PPW0003752704476",
+        "roleId": "a0PPW0002715076994",
+        "eligible": true,
+        "reasons": [
+          {
+            "code": "CapacityFull",
+            "blocking": true,
+            "requirementId": "a0PPW0001069279114",
+            "messageKey": "sample.key",
+            "actionKey": "sample.key",
+            "actionUrl": "/sample"
+          }
+        ]
+      }
+    ],
+    "Eligibility.getComplianceSummary": [
+      {
+        "contactId": "003PW0002346697817",
+        "badge": "Green",
+        "items": [
+          {
+            "requirementId": "a0PPW0002808290858",
+            "requirementType": "Sample requirement type",
+            "name": "Sample name",
+            "state": "Met",
+            "blocking": true,
+            "expiresOn": "2027-03-31",
+            "actionKey": "sample.key"
+          }
+        ],
+        "nextExpiry": "2027-03-06"
+      }
+    ],
+    "EventRegistration.saveEventDraft": {
+      "eventId": "a0PPW0003476819913",
+      "name": "Sample name",
+      "eventType": "Volunteer",
+      "status": "Draft",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "locationName": "Sample location name",
+      "capacity": 3,
+      "registered": 3,
+      "waitlisted": 3,
+      "checkedIn": 3,
+      "publicUrl": "/sample"
+    },
+    "EventRegistration.publishEvent": {
+      "eventId": "a0PPW0003476819913",
+      "name": "Sample name",
+      "eventType": "Volunteer",
+      "status": "Draft",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "locationName": "Sample location name",
+      "capacity": 3,
+      "registered": 3,
+      "waitlisted": 3,
+      "checkedIn": 3,
+      "publicUrl": "/sample"
+    },
+    "EventRegistration.listEvents": [
+      {
+        "eventId": "a0PPW0003476819913",
+        "name": "Sample name",
+        "eventType": "Volunteer",
+        "status": "Draft",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "locationName": "Sample location name",
+        "capacity": 3,
+        "registered": 3,
+        "waitlisted": 3,
+        "checkedIn": 3,
+        "publicUrl": "/sample"
+      }
+    ],
+    "EventRegistration.scanTicket": {
+      "outcome": "Admitted",
+      "registrationId": "a0PPW0003344388701",
+      "partyName": "Sample party name",
+      "partySize": 3,
+      "messageKey": "sample.key"
+    },
+    "EventRegistration.registerWalkUp": {
+      "registrationId": "a0PPW0001141887149",
+      "status": "Registered",
+      "ticketCode": "Sample ticket code",
+      "paymentRequired": true,
+      "checkoutRequestId": "Sample checkout request id"
+    },
+    "Groups.saveGroup": {
+      "groupId": "a0PPW0003218373445",
+      "name": "Sample name",
+      "kind": "Family",
+      "leaderName": "Sample leader name",
+      "memberCount": 3,
+      "hoursThisYear": 12.5,
+      "accountId": "a0PPW0003689165949"
+    },
+    "Groups.addMembers": [
+      {
+        "memberId": "a0PPW0002294281876",
+        "contactId": "003PW0000928071824",
+        "name": "Sample name",
+        "role": "Leader",
+        "minor": true,
+        "waiverCurrent": true
+      }
+    ],
+    "Groups.listTeamDayRequests": [
+      {
+        "requestId": "a0PPW0004075901385",
+        "companyName": "Sample company name",
+        "contactName": "Sample contact name",
+        "headcount": 3,
+        "preferredDates": ["2027-03-06"],
+        "status": "New",
+        "eventId": "a0PPW0000294930604"
+      }
+    ],
+    "Groups.convertTeamDay": {
+      "requestId": "a0PPW0004075901385",
+      "companyName": "Sample company name",
+      "contactName": "Sample contact name",
+      "headcount": 3,
+      "preferredDates": ["2027-03-06"],
+      "status": "New",
+      "eventId": "a0PPW0000294930604"
+    },
+    "Groups.getPartnerReport": [
+      {
+        "accountId": "a0PPW0002969554669",
+        "companyName": "Sample company name",
+        "volunteers": 3,
+        "hours": 12.5,
+        "matchingRate": 12.5,
+        "matchingAmount": 12.5
+      }
+    ],
+    "Groups.saveServiceRequirement": {
+      "requirementId": "a0PPW0002627141482",
+      "contactId": "003PW0000999710573",
+      "contactName": "Sample contact name",
+      "kind": "Court",
+      "targetHours": 12.5,
+      "hoursDone": 12.5,
+      "dueDate": "2027-03-31",
+      "status": "Open",
+      "letter": {
+        "contentVersionId": "068PW0000841015485",
+        "fileName": "Sample file name",
+        "downloadUrl": "/sample"
+      }
+    },
+    "Groups.listServiceRequirements": [
+      {
+        "requirementId": "a0PPW0002627141482",
+        "contactId": "003PW0000999710573",
+        "contactName": "Sample contact name",
+        "kind": "Court",
+        "targetHours": 12.5,
+        "hoursDone": 12.5,
+        "dueDate": "2027-03-31",
+        "status": "Open",
+        "letter": {
+          "contentVersionId": "068PW0000841015485",
+          "fileName": "Sample file name",
+          "downloadUrl": "/sample"
+        }
+      }
+    ],
+    "Hours.applyRosterActions": [
+      {
+        "assignmentId": "a0PPW0001309657293",
+        "status": "Requested",
+        "checkedInAt": "2027-03-06T15:00:00.000Z",
+        "checkedOutAt": "2027-03-06T18:00:00.000Z",
+        "hours": 12.5,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Hours.addWalkIn": {
+      "contactId": "003PW0001517225497",
+      "assignmentId": "a0PPW0001152196820",
+      "waiverNeeded": true,
+      "matchedExisting": true
+    },
+    "Hours.closeOutShift": {
+      "shiftId": "a0PPW0004211399507",
+      "completed": 3,
+      "noShows": 3,
+      "hoursRecorded": 12.5,
+      "thankYousQueued": 3
+    },
+    "Hours.logHours": [
+      {
+        "recordId": "a0PPW0001531216609",
+        "source": "Shift",
+        "contactId": "003PW0002271062222",
+        "contactName": "Sample contact name",
+        "workDate": "2027-03-06",
+        "hours": 12.5,
+        "description": "Sample description",
+        "programName": "Sample program name",
+        "status": "Pending"
+      }
+    ],
+    "Hours.getHoursTotals": [
+      {
+        "contactId": "003PW0001683049968",
+        "hoursThisYear": 12.5,
+        "lifetimeHours": 12.5,
+        "shiftsCompleted": 3,
+        "noShows": 3,
+        "valueOfTime": 12.5,
+        "firstServedOn": "2027-03-06",
+        "lastServedOn": "2027-03-06"
+      }
+    ],
+    "Hours.listHoursForApproval": [
+      {
+        "recordId": "a0PPW0003228916218",
+        "source": "Shift",
+        "contactId": "003PW0001928571287",
+        "contactName": "Sample contact name",
+        "shiftName": "Sample shift name",
+        "workDate": "2027-03-06",
+        "hours": 12.5,
+        "expectedHours": 12.5,
+        "flagged": true,
+        "flagReason": "Sample flag reason"
+      }
+    ],
+    "Hours.decideHours": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Impact.saveMetric": {
+      "metricId": "a0PPW0002753471145",
+      "name": "Sample name",
+      "unit": "Sample unit",
+      "active": true,
+      "totalThisYear": 12.5
+    },
+    "Impact.listMetrics": [
+      {
+        "metricId": "a0PPW0002753471145",
+        "name": "Sample name",
+        "unit": "Sample unit",
+        "active": true,
+        "totalThisYear": 12.5
+      }
+    ],
+    "Impact.logImpact": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Impact.getImpactReport": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "hours": 12.5,
+      "valueOfTime": 12.5,
+      "hourlyRate": 12.5,
+      "unduplicatedVolunteers": 3,
+      "rows": [
+        {
+          "metricName": "Sample metric name",
+          "unit": "Sample unit",
+          "programName": "Sample program name",
+          "value": 12.5,
+          "suppressed": true
+        }
+      ],
+      "suppressedGroups": 3
+    },
+    "Impact.exportHoursCsv": {
+      "contentVersionId": "068PW0000841015485",
+      "fileName": "Sample file name",
+      "downloadUrl": "/sample"
+    },
+    "Impact.generateFunderDocument": {
+      "contentVersionId": "068PW0000841015485",
+      "fileName": "Sample file name",
+      "downloadUrl": "/sample"
+    },
+    "Import.stageFile": {
+      "batchId": "a0PPW0002627531995",
+      "kind": "Volunteers",
+      "status": "Staged",
+      "rowCount": 3,
+      "columns": [
+        {
+          "column": "Sample column",
+          "targetField": "Sample target field",
+          "sampleValues": ["Sample sample values"]
+        }
+      ],
+      "likelyDuplicates": 3,
+      "issues": [
+        {
+          "rowNumber": 3,
+          "column": "Sample column",
+          "messageKey": "sample.key"
+        }
+      ]
+    },
+    "Import.saveMapping": {
+      "batchId": "a0PPW0002627531995",
+      "kind": "Volunteers",
+      "status": "Staged",
+      "rowCount": 3,
+      "columns": [
+        {
+          "column": "Sample column",
+          "targetField": "Sample target field",
+          "sampleValues": ["Sample sample values"]
+        }
+      ],
+      "likelyDuplicates": 3,
+      "issues": [
+        {
+          "rowNumber": 3,
+          "column": "Sample column",
+          "messageKey": "sample.key"
+        }
+      ]
+    },
+    "Import.runTrial": {
+      "batchId": "a0PPW0000032605387",
+      "status": "Staged",
+      "created": 3,
+      "updated": 3,
+      "skipped": 3,
+      "failed": 3,
+      "undoUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "Import.runImport": {
+      "batchId": "a0PPW0000032605387",
+      "status": "Staged",
+      "created": 3,
+      "updated": 3,
+      "skipped": 3,
+      "failed": 3,
+      "undoUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "Import.undoImport": {
+      "batchId": "a0PPW0000032605387",
+      "status": "Staged",
+      "created": 3,
+      "updated": 3,
+      "skipped": 3,
+      "failed": 3,
+      "undoUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "Import.detectV4s": {
+      "installed": true,
+      "jobs": 3,
+      "shifts": 3,
+      "hours": 3,
+      "volunteers": 3
+    },
+    "Import.stageV4sMigration": {
+      "batchId": "a0PPW0002627531995",
+      "kind": "Volunteers",
+      "status": "Staged",
+      "rowCount": 3,
+      "columns": [
+        {
+          "column": "Sample column",
+          "targetField": "Sample target field",
+          "sampleValues": ["Sample sample values"]
+        }
+      ],
+      "likelyDuplicates": 3,
+      "issues": [
+        {
+          "rowNumber": 3,
+          "column": "Sample column",
+          "messageKey": "sample.key"
+        }
+      ]
+    },
+    "Incidents.reportIncident": {
+      "incidentId": "a0PPW0002042968199",
+      "name": "Sample name",
+      "kind": "Injury",
+      "severity": "Low",
+      "status": "Open",
+      "occurredAt": "2027-03-06T15:00:00.000Z",
+      "shiftName": "Sample shift name",
+      "eventName": "Sample event name",
+      "reportedByName": "Sample reported by name",
+      "followUpDue": "2027-03-31"
+    },
+    "Incidents.listIncidents": [
+      {
+        "incidentId": "a0PPW0002042968199",
+        "name": "Sample name",
+        "kind": "Injury",
+        "severity": "Low",
+        "status": "Open",
+        "occurredAt": "2027-03-06T15:00:00.000Z",
+        "shiftName": "Sample shift name",
+        "eventName": "Sample event name",
+        "reportedByName": "Sample reported by name",
+        "followUpDue": "2027-03-31"
+      }
+    ],
+    "Incidents.updateIncident": {
+      "incidentId": "a0PPW0002042968199",
+      "name": "Sample name",
+      "kind": "Injury",
+      "severity": "Low",
+      "status": "Open",
+      "occurredAt": "2027-03-06T15:00:00.000Z",
+      "shiftName": "Sample shift name",
+      "eventName": "Sample event name",
+      "reportedByName": "Sample reported by name",
+      "followUpDue": "2027-03-31"
+    },
+    "Incidents.getSatisfaction": [
+      {
+        "groupName": "Sample group name",
+        "responses": 3,
+        "averageRating": 12.5,
+        "suppressed": true
+      }
+    ],
+    "Insights.getHomeTodos": [
+      {
+        "kind": "ApplicationsToReview",
+        "count": 3,
+        "labelKey": "sample.key",
+        "route": "/sample",
+        "priority": 3
+      }
+    ],
+    "Insights.getInsights": {
+      "tiles": [
+        {
+          "metricKey": "sample.key",
+          "labelKey": "sample.key",
+          "value": 12.5,
+          "previousValue": 12.5,
+          "unit": "Count",
+          "suppressed": true,
+          "reportDeveloperName": "Sample report developer name"
+        }
+      ],
+      "trend": [
+        {
+          "metricKey": "sample.key",
+          "periodStart": "2027-03-06",
+          "value": 12.5,
+          "suppressed": true
+        }
+      ],
+      "snapshotDate": "2027-03-06",
+      "suppressedCount": 3
+    },
+    "Insights.exportInsightsCsv": {
+      "contentVersionId": "068PW0000841015485",
+      "fileName": "Sample file name",
+      "downloadUrl": "/sample"
+    },
+    "Insights.listQuestions": [
+      {
+        "questionKey": "sample.key",
+        "labelKey": "sample.key",
+        "metricKeys": ["Sample metric keys"],
+        "defaultDays": 3
+      }
+    ],
+    "Insights.answerQuestion": {
+      "questionKey": "sample.key",
+      "value": 12.5,
+      "unit": "Count",
+      "points": [
+        {
+          "metricKey": "sample.key",
+          "periodStart": "2027-03-06",
+          "value": 12.5,
+          "suppressed": true
+        }
+      ],
+      "reportDeveloperName": "Sample report developer name",
+      "suppressed": true
+    },
+    "Insights.rebuildSnapshots": 3,
+    "Intake.submitPaperApplication": {
+      "summary": {
+        "applicationId": "a0PPW0002464562514",
+        "contactId": "003PW0003120101716",
+        "contactName": "Sample contact name",
+        "formName": "Sample form name",
+        "status": "Submitted",
+        "submittedOn": "2027-03-06T15:00:00.000Z",
+        "possibleDuplicates": 3,
+        "reviewerName": "Sample reviewer name"
+      },
+      "answers": [
+        {
+          "questionLabel": "Sample question label",
+          "value": "Sample value",
+          "file": {
+            "contentVersionId": "068PW0000841015485",
+            "fileName": "Sample file name",
+            "downloadUrl": "/sample"
+          }
+        }
+      ],
+      "duplicates": [
+        {
+          "contactId": "003PW0002478937960",
+          "name": "Sample name",
+          "email": "pat.lee@example.org",
+          "matchReason": "Sample match reason",
+          "score": 3
+        }
+      ]
+    },
+    "Intake.listForms": [
+      {
+        "formId": "a0PPW0001223513087",
+        "name": "Sample name",
+        "slug": "Sample slug",
+        "programId": "a0PPW0000144781501",
+        "autoApprove": true,
+        "active": true,
+        "questions": [
+          {
+            "questionId": "a0PPW0000539860601",
+            "label": "Sample label",
+            "hintText": "Sample hint text",
+            "questionType": "Text",
+            "required": true,
+            "sortOrder": 3,
+            "options": ["Sample options"],
+            "mapsToField": "Sample maps to field"
+          }
+        ]
+      }
+    ],
+    "Intake.saveFormDraft": {
+      "formId": "a0PPW0001223513087",
+      "name": "Sample name",
+      "slug": "Sample slug",
+      "programId": "a0PPW0000144781501",
+      "autoApprove": true,
+      "active": true,
+      "questions": [
+        {
+          "questionId": "a0PPW0000539860601",
+          "label": "Sample label",
+          "hintText": "Sample hint text",
+          "questionType": "Text",
+          "required": true,
+          "sortOrder": 3,
+          "options": ["Sample options"],
+          "mapsToField": "Sample maps to field"
+        }
+      ]
+    },
+    "Intake.publishForm": {
+      "formId": "a0PPW0001223513087",
+      "name": "Sample name",
+      "slug": "Sample slug",
+      "programId": "a0PPW0000144781501",
+      "autoApprove": true,
+      "active": true,
+      "questions": [
+        {
+          "questionId": "a0PPW0000539860601",
+          "label": "Sample label",
+          "hintText": "Sample hint text",
+          "questionType": "Text",
+          "required": true,
+          "sortOrder": 3,
+          "options": ["Sample options"],
+          "mapsToField": "Sample maps to field"
+        }
+      ]
+    },
+    "Intake.listReviewQueue": [
+      {
+        "applicationId": "a0PPW0002464562514",
+        "contactId": "003PW0003120101716",
+        "contactName": "Sample contact name",
+        "formName": "Sample form name",
+        "status": "Submitted",
+        "submittedOn": "2027-03-06T15:00:00.000Z",
+        "possibleDuplicates": 3,
+        "reviewerName": "Sample reviewer name"
+      }
+    ],
+    "Intake.getApplicationDetail": {
+      "summary": {
+        "applicationId": "a0PPW0002464562514",
+        "contactId": "003PW0003120101716",
+        "contactName": "Sample contact name",
+        "formName": "Sample form name",
+        "status": "Submitted",
+        "submittedOn": "2027-03-06T15:00:00.000Z",
+        "possibleDuplicates": 3,
+        "reviewerName": "Sample reviewer name"
+      },
+      "answers": [
+        {
+          "questionLabel": "Sample question label",
+          "value": "Sample value",
+          "file": {
+            "contentVersionId": "068PW0000841015485",
+            "fileName": "Sample file name",
+            "downloadUrl": "/sample"
+          }
+        }
+      ],
+      "duplicates": [
+        {
+          "contactId": "003PW0002478937960",
+          "name": "Sample name",
+          "email": "pat.lee@example.org",
+          "matchReason": "Sample match reason",
+          "score": 3
+        }
+      ]
+    },
+    "Intake.decideApplications": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Kiosk.registerDevice": {
+      "deviceId": "a0PPW0002356908445",
+      "kioskUrl": "/sample",
+      "unlockCode": "Sample unlock code"
+    },
+    "Kiosk.listDevices": [
+      {
+        "deviceId": "a0PPW0003961435136",
+        "name": "Sample name",
+        "locationName": "Sample location name",
+        "eventName": "Sample event name",
+        "modes": ["Check-in"],
+        "status": "Active",
+        "lastUsedAt": "2027-03-06T15:00:00.000Z"
+      }
+    ],
+    "Kiosk.retireDevice": {
+      "deviceId": "a0PPW0003961435136",
+      "name": "Sample name",
+      "locationName": "Sample location name",
+      "eventName": "Sample event name",
+      "modes": ["Check-in"],
+      "status": "Active",
+      "lastUsedAt": "2027-03-06T15:00:00.000Z"
+    },
+    "Matching.rankCandidates": [
+      {
+        "contactId": "003PW0003499663208",
+        "name": "Sample name",
+        "score": 3,
+        "skillScore": 3,
+        "availabilityScore": 3,
+        "distanceScore": 3,
+        "reliabilityScore": 3,
+        "recencyScore": 3,
+        "distanceKm": 12.5,
+        "eligible": true,
+        "blockedReason": "Sample blocked reason",
+        "lastServedOn": "2027-03-06"
+      }
+    ],
+    "Matching.inviteCandidates": {
+      "invited": 3,
+      "skipped": 3,
+      "batchId": "a0PPW0000346093718"
+    },
+    "Matching.getSkillsAndAvailability": {
+      "skills": [
+        {
+          "skillId": "a0PPW0001873441624",
+          "level": "Beginner"
+        }
+      ],
+      "availability": [
+        {
+          "dayOfWeek": "Monday",
+          "startTime": "Sample start time",
+          "endTime": "Sample end time",
+          "effectiveFrom": "2027-03-06",
+          "effectiveTo": "2027-03-06"
+        }
+      ],
+      "maxDistanceKm": 3
+    },
+    "Messaging.previewAudience": {
+      "count": 3,
+      "optedOut": 3,
+      "noEmail": 3,
+      "sampleNames": ["Sample sample names"]
+    },
+    "Messaging.sendMessage": {
+      "batchId": "a0PPW0002547493597",
+      "queued": 3,
+      "skippedOptOut": 3,
+      "stopUntil": "2027-03-06T18:00:00.000Z"
+    },
+    "Messaging.stopSend": 3,
+    "Messaging.listPendingSends": [
+      {
+        "batchId": "a0PPW0001878664641",
+        "subject": "Sample subject",
+        "recipients": 3,
+        "createdByName": "Sample created by name",
+        "sendsAt": "2027-03-06T18:00:00.000Z"
+      }
+    ],
+    "Messaging.listThreads": [
+      {
+        "contactId": "003PW0003106678267",
+        "contactName": "Sample contact name",
+        "unread": 3,
+        "messages": [
+          {
+            "messageId": "a0PPW0002333602749",
+            "contactId": "003PW0002990599314",
+            "contactName": "Sample contact name",
+            "direction": "Inbound",
+            "subject": "Sample subject",
+            "preview": "Sample preview",
+            "status": "Queued",
+            "sentAt": "2027-03-06T15:00:00.000Z",
+            "relatedRecordId": "a0PPW0002541596332"
+          }
+        ]
+      }
+    ],
+    "Messaging.replyToVolunteer": {
+      "messageId": "a0PPW0002333602749",
+      "contactId": "003PW0002990599314",
+      "contactName": "Sample contact name",
+      "direction": "Inbound",
+      "subject": "Sample subject",
+      "preview": "Sample preview",
+      "status": "Queued",
+      "sentAt": "2027-03-06T15:00:00.000Z",
+      "relatedRecordId": "a0PPW0002541596332"
+    },
+    "Placements.savePlacement": {
+      "placementId": "a0PPW0001482138869",
+      "contactId": "003PW0001438212598",
+      "contactName": "Sample contact name",
+      "roleName": "Sample role name",
+      "supervisorName": "Sample supervisor name",
+      "scheduleText": "Sample schedule text",
+      "startDate": "2027-03-06",
+      "endDate": "2027-03-31",
+      "status": "Proposed",
+      "hoursThisTerm": 12.5
+    },
+    "Placements.listPlacements": [
+      {
+        "placementId": "a0PPW0001482138869",
+        "contactId": "003PW0001438212598",
+        "contactName": "Sample contact name",
+        "roleName": "Sample role name",
+        "supervisorName": "Sample supervisor name",
+        "scheduleText": "Sample schedule text",
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31",
+        "status": "Proposed",
+        "hoursThisTerm": 12.5
+      }
+    ],
+    "Placements.endPlacement": {
+      "placementId": "a0PPW0001482138869",
+      "contactId": "003PW0001438212598",
+      "contactName": "Sample contact name",
+      "roleName": "Sample role name",
+      "supervisorName": "Sample supervisor name",
+      "scheduleText": "Sample schedule text",
+      "startDate": "2027-03-06",
+      "endDate": "2027-03-31",
+      "status": "Proposed",
+      "hoursThisTerm": 12.5
+    },
+    "PortalIdentity.revokeSessions": 3,
+    "PortalIdentity.createPortalUsers": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "ProviderSlots.getSlotStatuses": [
+      {
+        "slot": "Background Checks",
+        "adapterKind": "Manual",
+        "adapterName": "Sample adapter name",
+        "ready": true,
+        "reasonKey": "sample.key",
+        "lastTestAt": "2027-03-06T15:00:00.000Z"
+      }
+    ],
+    "ProviderSlots.configureSlot": {
+      "slot": "Background Checks",
+      "adapterKind": "Manual",
+      "adapterName": "Sample adapter name",
+      "ready": true,
+      "reasonKey": "sample.key",
+      "lastTestAt": "2027-03-06T15:00:00.000Z"
+    },
+    "ProviderSlots.sendTestRequest": {
+      "slot": "Background Checks",
+      "adapterKind": "Manual",
+      "adapterName": "Sample adapter name",
+      "ready": true,
+      "reasonKey": "sample.key",
+      "lastTestAt": "2027-03-06T15:00:00.000Z"
+    },
+    "ProviderSlots.requestBackgroundChecks": [
+      {
+        "requestKey": "sample.key",
+        "slot": "Background Checks",
+        "recordId": "a0PPW0002525488262",
+        "action": "Sample action",
+        "published": true
+      }
+    ],
+    "ProviderSlots.listBackgroundChecks": [
+      {
+        "checkId": "a0PPW0002514503033",
+        "contactId": "003PW0003102030685",
+        "contactName": "Sample contact name",
+        "packageName": "Sample package name",
+        "status": "Requested",
+        "requestedOn": "2027-03-06",
+        "completedOn": "2027-03-06",
+        "expiresOn": "2027-03-31",
+        "nextStepDue": "2027-03-31"
+      }
+    ],
+    "ProviderSlots.reviewBackgroundCheck": {
+      "checkId": "a0PPW0002514503033",
+      "contactId": "003PW0003102030685",
+      "contactName": "Sample contact name",
+      "packageName": "Sample package name",
+      "status": "Requested",
+      "requestedOn": "2027-03-06",
+      "completedOn": "2027-03-06",
+      "expiresOn": "2027-03-31",
+      "nextStepDue": "2027-03-31"
+    },
+    "ProviderSlots.listExpenseClaims": [
+      {
+        "claimId": "a0PPW0004114996879",
+        "contactName": "Sample contact name",
+        "kind": "Mileage",
+        "claimDate": "2027-03-06",
+        "amount": 12.5,
+        "status": "Submitted"
+      }
+    ],
+    "ProviderSlots.decideExpenseClaims": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "ProviderSlots.buildPayoutBatch": {
+      "batchId": "a0PPW0001321536739",
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "payouts": 3,
+      "total": 12.5,
+      "status": "Draft"
+    },
+    "ProviderSlots.exportPayoutCsv": {
+      "contentVersionId": "068PW0000841015485",
+      "fileName": "Sample file name",
+      "downloadUrl": "/sample"
+    },
+    "Recognition.saveMilestone": {
+      "milestoneId": "a0PPW0002161521761",
+      "name": "Sample name",
+      "thresholdHours": 12.5,
+      "thresholdShifts": 3,
+      "reachedOn": "2027-03-06"
+    },
+    "Recognition.listMilestones": [
+      {
+        "milestoneId": "a0PPW0002161521761",
+        "name": "Sample name",
+        "thresholdHours": 12.5,
+        "thresholdShifts": 3,
+        "reachedOn": "2027-03-06"
+      }
+    ],
+    "Recognition.getRecognition": {
+      "contactId": "003PW0001141075191",
+      "milestones": [
+        {
+          "milestoneId": "a0PPW0002161521761",
+          "name": "Sample name",
+          "thresholdHours": 12.5,
+          "thresholdShifts": 3,
+          "reachedOn": "2027-03-06"
+        }
+      ],
+      "badges": [
+        {
+          "badgeId": "a0PPW0002473779477",
+          "name": "Sample name",
+          "description": "Sample description",
+          "iconKey": "sample.key",
+          "earnedOn": "2027-03-06"
+        }
+      ],
+      "nextMilestoneName": "Sample next milestone name",
+      "hoursToNext": 12.5
+    },
+    "Recognition.listRecentAwards": [
+      {
+        "contactId": "003PW0002361241596",
+        "contactName": "Sample contact name",
+        "awardName": "Sample award name",
+        "awardedOn": "2027-03-06",
+        "certificate": {
+          "contentVersionId": "068PW0000841015485",
+          "fileName": "Sample file name",
+          "downloadUrl": "/sample"
+        }
+      }
+    ],
+    "Recognition.awardBadge": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Recognition.issueCertificates": [
+      {
+        "contentVersionId": "068PW0000841015485",
+        "fileName": "Sample file name",
+        "downloadUrl": "/sample"
+      }
+    ],
+    "Retention.listAtRiskVolunteers": [
+      {
+        "contactId": "003PW0002691784729",
+        "name": "Sample name",
+        "reliabilityScore": 3,
+        "lapseRisk": "Low",
+        "lastServedOn": "2027-03-06",
+        "noShows": 3,
+        "cancellations": 3,
+        "suggestedNudgeKey": "sample.key"
+      }
+    ],
+    "Retention.sendNudges": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Retention.addStaffNote": {
+      "noteId": "a0PPW0003038514759",
+      "body": "Sample body",
+      "authorName": "Sample author name",
+      "createdAt": "2027-03-06T15:00:00.000Z"
+    },
+    "Retention.listStaffNotes": [
+      {
+        "noteId": "a0PPW0003038514759",
+        "body": "Sample body",
+        "authorName": "Sample author name",
+        "createdAt": "2027-03-06T15:00:00.000Z"
+      }
+    ],
+    "Retention.tagRecords": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Retention.listTags": [
+      {
+        "tagId": "a0PPW0004236183429",
+        "name": "Sample name",
+        "uses": 3
+      }
+    ],
+    "Screening.savePlan": {
+      "planId": "a0PPW0003180755413",
+      "name": "Sample name",
+      "programId": "a0PPW0003061985204",
+      "roleId": "a0PPW0003841968694",
+      "steps": [
+        {
+          "stepId": "a0PPW0002003541361",
+          "name": "Sample name",
+          "stepType": "Interview",
+          "sortOrder": 3,
+          "required": true
+        }
+      ]
+    },
+    "Screening.getBoard": [
+      {
+        "stepId": "a0PPW0001907747300",
+        "stepName": "Sample step name",
+        "stepType": "Interview",
+        "sortOrder": 3,
+        "cards": [
+          {
+            "volunteerScreeningId": "a0PPW0001464996950",
+            "contactId": "003PW0000489769422",
+            "contactName": "Sample contact name",
+            "stepId": "a0PPW0003821334882",
+            "status": "Not Started",
+            "daysInStep": 3,
+            "reviewerName": "Sample reviewer name"
+          }
+        ]
+      }
+    ],
+    "Screening.enrollVolunteers": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Screening.decideSteps": [
+      {
+        "volunteerScreeningId": "a0PPW0001464996950",
+        "contactId": "003PW0000489769422",
+        "contactName": "Sample contact name",
+        "stepId": "a0PPW0003821334882",
+        "status": "Not Started",
+        "daysInStep": 3,
+        "reviewerName": "Sample reviewer name"
+      }
+    ],
+    "Screening.requestReferences": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Screening.scheduleInterview": {
+      "volunteerScreeningId": "a0PPW0001464996950",
+      "contactId": "003PW0000489769422",
+      "contactName": "Sample contact name",
+      "stepId": "a0PPW0003821334882",
+      "status": "Not Started",
+      "daysInStep": 3,
+      "reviewerName": "Sample reviewer name"
+    },
+    "Screening.getClearance": [
+      {
+        "contactId": "003PW0002159600711",
+        "roleId": "a0PPW0002102489103",
+        "cleared": true,
+        "missingSteps": ["Sample missing steps"]
+      }
+    ],
+    "Setup.getSetupStatus": {
+      "steps": [
+        {
+          "stepKey": "Organization",
+          "labelKey": "sample.key",
+          "done": true,
+          "setupUrl": "/sample",
+          "checkedAt": "2027-03-06T15:00:00.000Z"
+        }
+      ],
+      "percentComplete": 3,
+      "identityMode": "Small",
+      "portalUrl": "/sample"
+    },
+    "Setup.saveOrgProfile": {
+      "deploymentId": "Sample deployment id",
+      "pending": true
+    },
+    "Setup.getSettings": {
+      "identityMode": "Small",
+      "hoursApprovalMode": "Auto",
+      "waitlistEnabled": true,
+      "smallGroupThreshold": 3,
+      "volunteerHourValue": 12.5,
+      "reminderLeadHours": [3],
+      "inactiveAfterMonths": 3,
+      "features": [
+        {
+          "featureKey": "sample.key",
+          "enabled": true
+        }
+      ]
+    },
+    "Setup.saveSettings": {
+      "deploymentId": "Sample deployment id",
+      "pending": true
+    },
+    "Setup.setFeatures": {
+      "deploymentId": "Sample deployment id",
+      "pending": true
+    },
+    "Setup.verifySetupStep": {
+      "stepKey": "Organization",
+      "passed": true,
+      "messageKey": "sample.key"
+    },
+    "Setup.assignPermissions": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Setup.saveWizardDraft": {
+      "draftId": "a0PPW0003395729976",
+      "wizardKey": "sample.key",
+      "title": "Sample title",
+      "stepKey": "sample.key",
+      "payloadJson": "{}",
+      "updatedAt": "2027-03-06T15:00:00.000Z",
+      "ownerName": "Sample owner name"
+    },
+    "Setup.listWizardDrafts": [
+      {
+        "draftId": "a0PPW0003395729976",
+        "wizardKey": "sample.key",
+        "title": "Sample title",
+        "stepKey": "sample.key",
+        "payloadJson": "{}",
+        "updatedAt": "2027-03-06T15:00:00.000Z",
+        "ownerName": "Sample owner name"
+      }
+    ],
+    "Setup.discardWizardDraft": [
+      {
+        "draftId": "a0PPW0003395729976",
+        "wizardKey": "sample.key",
+        "title": "Sample title",
+        "stepKey": "sample.key",
+        "payloadJson": "{}",
+        "updatedAt": "2027-03-06T15:00:00.000Z",
+        "ownerName": "Sample owner name"
+      }
+    ],
+    "Setup.loadSampleData": 3,
+    "Setup.buildEmbedSnippet": "Sample build embed snippet",
+    "ShiftGeneration.saveProgramDraft": {
+      "programId": "a0PPW0000355763777",
+      "name": "Sample name",
+      "status": "Draft",
+      "roleCount": 3,
+      "upcomingShifts": 3,
+      "openSpots": 3,
+      "hoursToDate": 12.5
+    },
+    "ShiftGeneration.publishProgram": {
+      "programId": "a0PPW0000355763777",
+      "name": "Sample name",
+      "status": "Draft",
+      "roleCount": 3,
+      "upcomingShifts": 3,
+      "openSpots": 3,
+      "hoursToDate": 12.5
+    },
+    "ShiftGeneration.listPrograms": [
+      {
+        "programId": "a0PPW0000355763777",
+        "name": "Sample name",
+        "status": "Draft",
+        "roleCount": 3,
+        "upcomingShifts": 3,
+        "openSpots": 3,
+        "hoursToDate": 12.5
+      }
+    ],
+    "ShiftGeneration.previewPattern": [
+      {
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "capacity": 3,
+        "skipped": true,
+        "skipReason": "Sample skip reason"
+      }
+    ],
+    "ShiftGeneration.publishPattern": {
+      "patternId": "a0PPW0001874108343",
+      "created": 3,
+      "skipped": 3,
+      "firstShiftId": "a0PPW0003097705171"
+    },
+    "ShiftGeneration.createShift": {
+      "shiftId": "a0PPW0000441304205",
+      "roleId": "a0PPW0000681786721",
+      "roleName": "Sample role name",
+      "programName": "Sample program name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "capacity": 3,
+      "filled": 3,
+      "openSpots": 3,
+      "status": "Open",
+      "visibility": "Public",
+      "locationName": "Sample location name",
+      "leadName": "Sample lead name"
+    },
+    "ShiftGeneration.listCalendar": [
+      {
+        "shiftId": "a0PPW0000441304205",
+        "roleId": "a0PPW0000681786721",
+        "roleName": "Sample role name",
+        "programName": "Sample program name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "capacity": 3,
+        "filled": 3,
+        "openSpots": 3,
+        "status": "Open",
+        "visibility": "Public",
+        "locationName": "Sample location name",
+        "leadName": "Sample lead name"
+      }
+    ],
+    "ShiftGeneration.updateShifts": [
+      {
+        "shiftId": "a0PPW0000441304205",
+        "roleId": "a0PPW0000681786721",
+        "roleName": "Sample role name",
+        "programName": "Sample program name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "capacity": 3,
+        "filled": 3,
+        "openSpots": 3,
+        "status": "Open",
+        "visibility": "Public",
+        "locationName": "Sample location name",
+        "leadName": "Sample lead name"
+      }
+    ],
+    "ShiftGeneration.copyShifts": [
+      {
+        "shiftId": "a0PPW0000441304205",
+        "roleId": "a0PPW0000681786721",
+        "roleName": "Sample role name",
+        "programName": "Sample program name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "capacity": 3,
+        "filled": 3,
+        "openSpots": 3,
+        "status": "Open",
+        "visibility": "Public",
+        "locationName": "Sample location name",
+        "leadName": "Sample lead name"
+      }
+    ],
+    "ShiftGeneration.cancelShifts": {
+      "shiftsCancelled": 3,
+      "eventsCancelled": 3,
+      "peopleNotified": 3,
+      "attendeesNotified": 3
+    },
+    "ShiftGeneration.cancelLocationDay": {
+      "shiftsCancelled": 3,
+      "eventsCancelled": 3,
+      "peopleNotified": 3,
+      "attendeesNotified": 3
+    },
+    "Swaps.listSwapsForApproval": [
+      {
+        "swapId": "a0PPW0000752772256",
+        "assignmentId": "a0PPW0001511123730",
+        "shiftId": "a0PPW0001831742183",
+        "shiftName": "Sample shift name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "offeredByName": "Sample offered by name",
+        "claimedByName": "Sample claimed by name",
+        "status": "Offered",
+        "note": "Sample note"
+      }
+    ],
+    "Swaps.decideSwaps": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Swaps.requestCoverage": {
+      "coverageId": "a0PPW0004132052279",
+      "shiftId": "a0PPW0000397122281",
+      "shiftName": "Sample shift name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "spotsNeeded": 3,
+      "spotsFilled": 3,
+      "wavesSent": 3,
+      "status": "Open"
+    },
+    "Swaps.listCoverage": [
+      {
+        "coverageId": "a0PPW0004132052279",
+        "shiftId": "a0PPW0000397122281",
+        "shiftName": "Sample shift name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "spotsNeeded": 3,
+        "spotsFilled": 3,
+        "wavesSent": 3,
+        "status": "Open"
+      }
+    ],
+    "Training.saveCourse": {
+      "courseId": "a0PPW0001592553493",
+      "name": "Sample name",
+      "delivery": "Video",
+      "contentUrl": "/sample",
+      "passingScore": 3,
+      "validForMonths": 3,
+      "questionCount": 3,
+      "enrolled": 3,
+      "passed": 3
+    },
+    "Training.listCourses": [
+      {
+        "courseId": "a0PPW0001592553493",
+        "name": "Sample name",
+        "delivery": "Video",
+        "contentUrl": "/sample",
+        "passingScore": 3,
+        "validForMonths": 3,
+        "questionCount": 3,
+        "enrolled": 3,
+        "passed": 3
+      }
+    ],
+    "Training.enrollInCourse": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Training.recordCourseResults": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Training.listCredentialsToVerify": [
+      {
+        "credentialId": "a0PPW0003113517813",
+        "contactId": "003PW0000135440734",
+        "contactName": "Sample contact name",
+        "credentialType": "Sample credential type",
+        "name": "Sample name",
+        "status": "Pending",
+        "issuedOn": "2027-03-06",
+        "expiresOn": "2027-03-31",
+        "file": {
+          "contentVersionId": "068PW0000841015485",
+          "fileName": "Sample file name",
+          "downloadUrl": "/sample"
+        }
+      }
+    ],
+    "Training.decideCredentials": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Waitlist.listWaitlist": [
+      {
+        "assignmentId": "a0PPW0003476465790",
+        "contactId": "003PW0003318594715",
+        "contactName": "Sample contact name",
+        "position": 3,
+        "requestedAt": "2027-03-06T15:00:00.000Z",
+        "stillEligible": true
+      }
+    ],
+    "Waitlist.promoteManually": [
+      {
+        "shiftId": "a0PPW0000354958296",
+        "promotedAssignmentIds": ["a0PPW0000740345004"],
+        "skippedAssignmentIds": ["a0PPW0000223042170"],
+        "openSpotsLeft": 3
+      }
+    ],
+    "Waitlist.reorderWaitlist": [
+      {
+        "assignmentId": "a0PPW0003476465790",
+        "contactId": "003PW0003318594715",
+        "contactName": "Sample contact name",
+        "position": 3,
+        "requestedAt": "2027-03-06T15:00:00.000Z",
+        "stillEligible": true
+      }
+    ],
+    "Waiver.saveTemplateDraft": {
+      "templateId": "a0PPW0000097059587",
+      "name": "Sample name",
+      "version": 3,
+      "status": "Draft",
+      "bodyHtml": "Sample body html",
+      "validityMonths": 3,
+      "guardianForMinors": true,
+      "activeSince": "2027-03-06",
+      "acceptedCount": 3
+    },
+    "Waiver.activateTemplate": {
+      "templateId": "a0PPW0000097059587",
+      "name": "Sample name",
+      "version": 3,
+      "status": "Draft",
+      "bodyHtml": "Sample body html",
+      "validityMonths": 3,
+      "guardianForMinors": true,
+      "activeSince": "2027-03-06",
+      "acceptedCount": 3
+    },
+    "Waiver.listTemplates": [
+      {
+        "templateId": "a0PPW0000097059587",
+        "name": "Sample name",
+        "version": 3,
+        "status": "Draft",
+        "bodyHtml": "Sample body html",
+        "validityMonths": 3,
+        "guardianForMinors": true,
+        "activeSince": "2027-03-06",
+        "acceptedCount": 3
+      }
+    ],
+    "Waiver.listSignedWaivers": [
+      {
+        "acceptanceId": "a0PPW0003086168620",
+        "templateName": "Sample template name",
+        "version": 3,
+        "signedOn": "2027-03-06T15:00:00.000Z",
+        "signedByName": "Sample signed by name",
+        "forContactName": "Sample for contact name",
+        "status": "Valid",
+        "expiresOn": "2027-03-31",
+        "signedPdf": {
+          "contentVersionId": "068PW0000841015485",
+          "fileName": "Sample file name",
+          "downloadUrl": "/sample"
+        }
+      }
+    ],
+    "Waiver.sendWaiverRequests": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ]
+  }
+}

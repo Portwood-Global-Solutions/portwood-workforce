@@ -21,7 +21,7 @@ private class PW_GuestInsightsResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/insights/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/insights/' + operation, body);
         PW_GuestInsightsResource.handle();
         return RestContext.response;
     }

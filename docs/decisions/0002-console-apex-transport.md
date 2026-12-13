@@ -15,7 +15,7 @@ Can the React Console call an `@AuraEnabled` Apex method, either through `@sales
 
 **It cannot. Staff operations go through Apex REST.** The Console calls `POST /services/apexrest/portwood/v1/console/<module>/<operation>` through the Data SDK's `sdk.fetch`. On this surface, `sdk.fetch` gets the CSRF token from `/services/data/v67.0/ui-api/session/csrf` and sends it as `X-CSRF-Token`. It also fetches a new token and retries once if the server rejects the old one.
 
-The `@AuraEnabled` controllers stay. LWC record pages, quick actions, and Flow screens call them through `@salesforce/apex`, as the LWC rule in CLAUDE.md says.
+The `@AuraEnabled` controllers stay only where something calls them: LWC record pages, quick actions, and Flow screens call them through `@salesforce/apex`, as the LWC rule in CLAUDE.md says. An operation gets one when the score gives it the `lwc` or `flow` caller.
 
 ## Evidence (scratch org `pwv-gate0`, Enterprise edition, API 67.0)
 
@@ -69,14 +69,60 @@ The contracts generator now emits one transport for staff, the `@AuraEnabled` `P
 
 The change roughly doubles the staff entry points that Graph Engine walks. The scan now analyzes 174 entry points with no problems; recheck its run time after the change.
 
+## Consequences (as built on `m0/console-transport`)
+
+**Apex.** The generator now writes, in `force-app/core/contracts/classes`:
+
+- **27 Console resources.** One `PW_Console<Service>Resource` per contract with staff operations, 150 operations in all.
+  - Each is `@RestResource(urlMapping='/portwood/v1/console/<contract file name>/*')` and `global with sharing`.
+  - Its one `@HttpPost` entry point hands the body to a small `Call` class per operation, which calls the same `PW_<Service>Services` accessor the Aura controllers use. The service runs in user mode as the signed-in user.
+- **`PW_RestSupport`.** It serves both the Console resources and the portal's `PW_Guest*Resource` classes, and replaces the portal's `PW_GuestRestSupport`. It reads the body and runs the call. It answers JSON with `Cache-Control: no-store`, or a `{ labelKey, message }` error: 400 Validation and any other labeled error, 401 Not_Authorized, 404 Not_Found, 429 Rate_Limited, 500 Unexpected, 501 Not_Implemented. It never sends a stack trace. `PW_RestTestSupport` and `PW_RestSupportTest` replace the guest versions too.
+- **No Aura controllers today.** No contract yet marks an operation with the `lwc` or `flow` caller, so the 27 `PW_<Service>Controller` classes are gone. They come back, holding only those operations, once the score names their callers. This is a change from part 5 of the generator change above: `exposure: [aura]` now means staff can call it, and the generator writes the Aura method only for the `lwc` and `flow` callers.
+
+**Tests.** Each Console resource has a generated `PW_Console<Service>ResourceTest`. It sets test doubles for the service's parts through `PW_ServiceRegistry`, then checks:
+
+- that every operation answers 200 with the serialized output and reaches its part;
+- that every operation taking a list (at the top, or one level inside an input type) passes 200 items, or its `maxItems`, through unchanged (78 operations);
+- that each labeled error, including the contract's own, maps to its status and keeps its label key;
+- that only the permission sets the contract's `access` names grant the class, that a user without them cannot call it, and that a user with one can.
+
+Apex tests cannot run a REST request as another user, so the permission test reads the class grants (`SetupEntityAccess`) rather than calling the resource as that user. On the scratch org `pwv-transport` all 797 Apex tests pass, and the 52 generated REST classes have 100% coverage.
+
+**Permissions.** `score/permissions/contracts.yaml` grants each `PW_Console*Resource` to the sets the contract's `access` names. It grants the Aura controller to them only when one exists. `PW_Guest` gets only the guest resources, since `PW_RestSupport` needs no grant of its own. An Apex REST call also needs the "Apex REST Services" user permission. Standard User and System Administrator have it; Minimum Access - Salesforce does not. The fragment does not grant it: adding `userPermissions` to six sets lengthened their shared XML and added three `DetectCopyPasteForXml` findings. If staff can sit on a profile without it, the permission set model has to grant it (an open question for the conductor).
+
+**TypeScript.**
+
+- **Console transport.** `src/api/generated/restTransport.ts` sends each operation as `POST /services/apexrest/portwood/v1/console/...` through `createDataSDK().fetch`. The SDK resolves the URL against `SFDC_ENV.apiPath` and adds `X-CSRF-Token`.
+  - It reads the body only when the answer is JSON.
+  - It turns a labeled error body into `PwApiError` with that label key.
+  - It turns a 401 or 403 with no label, such as an HTML refusal page, into `PW_Error_Not_Authorized`.
+  - It turns anything else that is not data, a network failure included, into `PW_Error_Unexpected`.
+  - Screens use `createConsoleClient(createRestTransport())`. The mocks keep `createMockTransport()`.
+- **The Console holds only staff operations, and the portal only portal and public ones**, each in its own `operations.json` catalog.
+- **Shared types.** The types both bundles need live once, as type-only TypeScript in `force-app/core/contracts/typescript/`. That covers every contract type and the transport and mock shapes. Each bundle re-exports them with `export type *`. The compiler erases them, so they never reach a built bundle or its source map, and `.forceignore` keeps them out of deploys.
+- **Data as JSON.** Mock fixtures are JSON, loaded through each bundle's JSON source-map plugin.
+- **Code Analyzer.** These changes took the 16 `DetectCopyPasteForTypescript` findings between the two bundles to zero, with no settings changed.
+
+**Validator.** `npm run contracts:validate` adds these checks:
+
+- Every `staff` operation has a Console route.
+- `lwc` and `flow` need `aura` exposure.
+- No contract file is named `console`.
+- It warns when an LWC card uses an operation that lacks the `lwc` caller. Today 24 operations used by 14 LWC cards are in that state (26 warnings). The score needs `lwc` added to their callers.
+
+**Graph Engine.** It now walks 51 entry points (27 Console resources and 24 portal resources), down from 174, because the per-operation Aura methods are gone.
+
+**Live round trip.** On `pwv-transport`, the deployed Console called `createConsoleClient(createRestTransport()).chapters.listChapters(...)`. The call ran from a temporary probe that was never committed and was removed after the run; the committed bundle was then redeployed. The page sent `POST /services/apexrest/portwood/v1/console/chapters/listChapters` with `X-CSRF-Token`. The answer was `501 application/json {"labelKey":"PW_Error_Not_Implemented",...}`, from the generated stub, and the client raised `PwApiError` with that label key. See `0002/03-console-rest-roundtrip.png` and `0002/console-roundtrip.json`.
+
 ## Limits
 
 - This probe used one org edition and one API version (67.0). If a later release gives UI bundles an Apex action API, revisit this decision.
 - The Console and Lightning hosts differ, so the Console cannot use the Lightning host's session cookie through `fetch`. Every Console call goes to the bundle's own API path.
-- The probe did not test a Console call made by a user without `PW_Admin`. The permission work in the generator change covers that case, and each operation's API regression script tests it.
+- No live Console call was made by a user without `PW_Admin`. The generated tests check that only the named sets grant each resource, and each operation's API regression script tests the refusal live.
 
 ## How to rerun
 
 1. Deploy `force-app/core` and `force-app/portal` to a scratch org and assign `PW_Admin`.
 2. Open Portwood Console from the App Launcher.
 3. In the browser console on the Console tab, repeat the requests in the Evidence section.
+4. For the round trip through the generated client, call `createConsoleClient(createRestTransport())` from a screen (or a temporary probe) and watch the network panel: a stubbed operation answers `501` with a JSON `PW_Error_Not_Implemented` body.

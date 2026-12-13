@@ -21,7 +21,7 @@ private class PW_GuestHoursResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/hours/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/hours/' + operation, body);
         PW_GuestHoursResource.handle();
         return RestContext.response;
     }

@@ -11,6 +11,9 @@ package.xml
 # Package folder READMEs keep empty package directories in git
 force-app/*/README.md
 
+# The contract types both React bundles share (type-only TypeScript, never deployed)
+force-app/core/contracts/typescript/
+
 # The portal bundle folder holds only the generated client and mocks (and a tsconfig so Code Analyzer
 # can parse them) until the portal track adds the bundle itself. Without its metadata file the CLI
 # stops every deploy with ExpectedSourceFilesError, so the folder stays out until then.

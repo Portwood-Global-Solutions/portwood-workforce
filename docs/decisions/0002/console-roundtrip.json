@@ -1,0 +1,24 @@
+{
+  "consoleOrigin": "https://<mydomain>",
+  "consoleHostIsSalesforceApp": true,
+  "windowHasAura": false,
+  "apiPath": "/",
+  "clientResult": {
+    "ok": false,
+    "name": "PwApiError",
+    "labelKey": "PW_Error_Not_Implemented",
+    "operation": "Chapters.listChapters",
+    "message": "This part of Portwood is not built yet."
+  },
+  "apexRestCalls": [
+    {
+      "method": "POST",
+      "url": "/services/apexrest/portwood/v1/console/chapters/listChapters",
+      "requestSentCsrfToken": true,
+      "requestBody": "{\"range\":{\"startDate\":\"2026-01-01\",\"endDate\":\"2026-12-31\"}}",
+      "status": 501,
+      "contentType": "application/json",
+      "body": "{\"message\":\"This part of Portwood is not built yet.\",\"labelKey\":\"PW_Error_Not_Implemented\"}"
+    }
+  ]
+}

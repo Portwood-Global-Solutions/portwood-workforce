@@ -2,7 +2,7 @@
 // The portal fetch transport posts JSON to the REST path and turns failures into label keys.
 
 import { describe, expect, it, vi } from 'vitest';
-import { PwApiError } from './client.ts';
+import { PwApiError } from './apiError.ts';
 import { createFetchTransport } from './fetchTransport.ts';
 import { OPERATIONS } from './operations.ts';
 

@@ -19,7 +19,7 @@ private class PW_GuestPlacementsResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/placements/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/placements/' + operation, body);
         PW_GuestPlacementsResource.handle();
         return RestContext.response;
     }

@@ -2,5 +2,6 @@
 
 export * from './types.ts';
 export * from './operations.ts';
+export * from './apiError.ts';
 export * from './client.ts';
 export * from './fetchTransport.ts';

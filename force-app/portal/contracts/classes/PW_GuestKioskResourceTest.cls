@@ -21,7 +21,7 @@ private class PW_GuestKioskResourceTest {
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
-        PW_GuestRestTestSupport.prepare('/portwood/v1/kiosk/' + operation, body);
+        PW_RestTestSupport.prepare('/portwood/v1/kiosk/' + operation, body);
         PW_GuestKioskResource.handle();
         return RestContext.response;
     }

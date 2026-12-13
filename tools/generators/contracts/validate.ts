@@ -16,9 +16,9 @@ import { fileURLToPath } from 'node:url';
 import { emitApex } from './lib/apex.ts';
 import { BOARD_FILE, emitBoard } from './lib/board.ts';
 import { checkCards } from './lib/cardRules.ts';
-import { type ContractSet, loadContracts } from './lib/model.ts';
+import { type ContractSet, hasAuraCaller, loadContracts } from './lib/model.ts';
 import { checkContracts } from './lib/rules.ts';
-import { loadCards, waves } from './lib/tasks.ts';
+import { type CardSet, loadCards, waves } from './lib/tasks.ts';
 import { emitTypeScript } from './lib/typescript.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -50,6 +50,27 @@ function modelWarnings(contracts: ContractSet): string[] {
     return warnings;
 }
 
+/**
+ * Warnings for LWC cards that call an operation no LWC caller is marked on: the generator writes an
+ * @AuraEnabled method only for operations with the lwc or flow caller (decision 0002), so the card
+ * has nothing to import until the contract adds the caller.
+ */
+function auraWarnings(cards: CardSet, contracts: ContractSet): string[] {
+    const warnings: string[] = [];
+    for (const card of cards.cards.filter((item) => item.section === 'lwc')) {
+        for (const key of card.consumes) {
+            const op = contracts.operations.get(key);
+            if (op && !hasAuraCaller(op)) {
+                warnings.push(
+                    `${card.file}: warning: ${card.id} (an LWC) calls ${key}, which has no lwc caller, so it ` +
+                        'has no @AuraEnabled method; add lwc to its callers'
+                );
+            }
+        }
+    }
+    return warnings;
+}
+
 function main(): number {
     const contracts = loadContracts(ROOT);
     const cards = loadCards(ROOT);
@@ -67,7 +88,7 @@ function main(): number {
     for (const problem of problems) {
         process.stderr.write(`${problem.file}: ${problem.message}\n`);
     }
-    for (const warning of modelWarnings(contracts)) {
+    for (const warning of [...modelWarnings(contracts), ...auraWarnings(cards, contracts)]) {
         process.stdout.write(`${warning}\n`);
     }
     const wave = waves(cards);
