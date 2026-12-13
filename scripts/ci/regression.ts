@@ -30,6 +30,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadCards } from '../../tools/generators/contracts/lib/tasks.ts';
+import { SpecError, chooseSpecs } from './regression-specs.ts';
 import { devHubArgs } from '../pool/lib.ts';
 import { PACKAGE_DIRS, REPO_ROOT, sf } from '../lib/common.ts';
 
@@ -184,25 +185,22 @@ function must(status: number, what: string): void {
     }
 }
 
-/** The spec files of the chosen cards, or every card's when none is chosen. */
+/** The spec files of the chosen cards, or every card's when none is chosen (scripts/ci/regression-specs.ts). */
 function specFiles(cardIds: string[]): string[] {
-    const cards = loadCards(REPO_ROOT).cards;
-    const chosen = cardIds.length > 0 ? cardIds : cards.map((card) => card.id);
-    const files: string[] = [];
-    for (const id of chosen) {
-        const card = cards.find((item) => item.id === id);
-        if (!card) {
-            throw new UsageError(`No task card ${id} in score/tasks.`);
+    try {
+        const choice = chooseSpecs(loadCards(REPO_ROOT).cards, cardIds, (path) => existsSync(join(REPO_ROOT, path)));
+        if (choice.skipped.length > 0) {
+            process.stdout.write(
+                `${choice.skipped.length} card(s) name no regression scripts (catch-up cards do their covered cards' scripts): ${choice.skipped.join(', ')}\n`
+            );
         }
-        const paths = [card.test_plan.regression.api, card.test_plan.regression.ui].filter(
-            (path): path is string => !!path && existsSync(join(REPO_ROOT, path))
-        );
-        if (paths.length === 0) {
-            throw new UsageError(`${id} has no regression scripts yet. Run: node tools/generators/regression/index.ts`);
+        return choice.files;
+    } catch (error) {
+        if (error instanceof SpecError) {
+            throw new UsageError(error.message);
         }
-        files.push(...paths);
+        throw error;
     }
-    return files;
 }
 
 function createOrg(options: Options): string {
@@ -449,6 +447,10 @@ function main(argv: string[]): number {
             `${(error as Error).message}\nUsage: npm run regression -- [--card <ID>] [--org <alias> | --fresh [--keep]]\n`
         );
         return 2;
+    }
+    if (files.length === 0) {
+        process.stdout.write('\nNo regression scripts to run for these cards.\n');
+        return 0;
     }
     let alias = options.org ?? '';
     let created = false;
