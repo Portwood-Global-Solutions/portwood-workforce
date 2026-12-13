@@ -100,7 +100,7 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
                     Id = messages[i].Id,
                     PW_Status__c = messages[i].PW_Status__c,
                     PW_Sent_At__c = ok ? sentAt : null,
-                    PW_Error_Detail__c = ok ? null : firstError(outcomes[i])
+                    PW_Error_Detail__c = ok ? null : firstError(outcomes[i].getErrors())
                 )
             );
         }
@@ -108,6 +108,7 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
         return sent;
     }
 
+    @TestVisible
     private static Messaging.SingleEmailMessage toEmail(PW_Message__c message, Id senderId, String senderName) {
         Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
         email.setToAddresses(new List<String>{ message.PW_Email_Address__c });
@@ -123,8 +124,8 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
         return email;
     }
 
-    private static String firstError(Messaging.SendEmailResult outcome) {
-        List<Messaging.SendEmailError> errors = outcome.getErrors();
+    @TestVisible
+    private static String firstError(List<Messaging.SendEmailError> errors) {
         String detail = errors == null || errors.isEmpty()
             ? 'Salesforce did not send this email.'
             : errors[0].getMessage();

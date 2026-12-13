@@ -87,4 +87,47 @@ private class PW_HeldSendJobTest {
             Assert.areEqual(allowance ? 0 : 200, queuedCount(), 'Every given Message is handed to Salesforce');
         }
     }
+
+    @IsTest
+    static void eachEmailComesFromTheSenderPortwoodWasGiven() {
+        System.runAs(runner()) {
+            PW_Message__c message = new PW_Message__c(
+                PW_Email_Address__c = 'ana@example.com',
+                PW_Subject__c = 'Your shift',
+                PW_Body__c = 'See you Saturday.'
+            );
+            Id orgWideId =
+                OrgWideEmailAddress.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix() +
+                '000000000001';
+
+            Messaging.SingleEmailMessage fromAddress = PW_HeldSendJob.toEmail(message, orgWideId, 'Food Bank');
+            Messaging.SingleEmailMessage fromName = PW_HeldSendJob.toEmail(message, null, 'Food Bank');
+
+            Assert.areEqual(orgWideId, fromAddress.getOrgWideEmailAddressId(), 'The sender address wins');
+            Assert.isNull(fromAddress.getSenderDisplayName(), 'No display name with a sender address');
+            Assert.areEqual('Food Bank', fromName.getSenderDisplayName(), 'Otherwise the org name shows');
+            Assert.areEqual(
+                new List<String>{ 'ana@example.com' },
+                fromName.getToAddresses(),
+                'Sent to the Message address'
+            );
+            Assert.areEqual('See you Saturday.', fromName.getPlainTextBody(), 'Plain text body');
+        }
+    }
+
+    @IsTest
+    static void aRefusalWithoutDetailStillSaysWhy() {
+        System.runAs(runner()) {
+            Assert.areEqual(
+                'Salesforce did not send this email.',
+                PW_HeldSendJob.firstError(null),
+                'A refusal always has a reason'
+            );
+            Assert.areEqual(
+                'Salesforce did not send this email.',
+                PW_HeldSendJob.firstError(new List<Messaging.SendEmailError>()),
+                'Even with an empty error list'
+            );
+        }
+    }
 }
