@@ -1,0 +1,246 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { OpenShiftView, PortalClient } from '@/api/generated';
+import { useI18n, type MessageKey } from '@/i18n';
+import {
+  Button,
+  Heading,
+  LinkButton,
+  Notice,
+  SelectField,
+  Table,
+  type TableColumn,
+} from '@/ui';
+import { ShiftDetails, type GroupMember } from './ShiftDetails';
+import {
+  errorKey,
+  formatShiftTime,
+  isSignedOut,
+  pageCount,
+  pageOf,
+  PAGE_SIZE,
+  sortShifts,
+  type SortOrder,
+} from './shiftList';
+
+export type { GroupMember } from './ShiftDetails';
+
+export interface SignUpForShiftsScreenProps {
+  /** The generated portal client, on the mock or the fetch transport. */
+  client: PortalClient;
+  /** True when the portal holds a session for this tab. */
+  signedIn: boolean;
+  /** Goes to the Sign in page. */
+  onSignIn: () => void;
+  /** Clears the stored session after an answer says it is gone (a 401). */
+  onSessionExpired: () => void;
+  /** People a group leader or household manager may sign up; empty for everyone else. */
+  members?: readonly GroupMember[];
+  pageSize?: number;
+}
+
+type List =
+  | { state: 'loading' }
+  | { state: 'ready'; shifts: OpenShiftView[] }
+  | { state: 'failed'; key: MessageKey };
+
+const HEADING_ID = 'pw-signup-heading';
+const NO_MEMBERS: readonly GroupMember[] = [];
+
+/** {{site}}/#/shifts: open shifts, one shift's details, and signing up. */
+export function SignUpForShiftsScreen({
+  client,
+  signedIn,
+  onSignIn,
+  onSessionExpired,
+  members = NO_MEMBERS,
+  pageSize = PAGE_SIZE,
+}: SignUpForShiftsScreenProps) {
+  const { t, plural, locale } = useI18n();
+  const [list, setList] = useState<List>({ state: 'loading' });
+  const [order, setOrder] = useState<SortOrder>('soonest');
+  const [page, setPage] = useState(1);
+  const [open, setOpen] = useState<OpenShiftView | null>(null);
+  const [signedOut, setSignedOut] = useState(!signedIn);
+  const [reload, setReload] = useState(0);
+  const returnFocus = useRef<string | null>(null);
+
+  const endSession = useCallback(() => {
+    setSignedOut(true);
+    onSessionExpired();
+  }, [onSessionExpired]);
+
+  useEffect(() => {
+    if (!signedIn) onSignIn();
+  }, [signedIn, onSignIn]);
+
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    let live = true;
+    client.shiftGeneration
+      .listOpenShifts({
+        query: { range: null, programIds: [], chapterIds: [] },
+      })
+      .then(shifts => {
+        if (live) setList({ state: 'ready', shifts });
+      })
+      .catch((caught: unknown) => {
+        if (!live) return;
+        if (isSignedOut(caught)) endSession();
+        setList({ state: 'failed', key: errorKey(caught) });
+      });
+    return () => {
+      live = false;
+    };
+  }, [client, signedIn, endSession, reload]);
+
+  // Keyboard users land on the shift they opened, then back on its row.
+  useEffect(() => {
+    const id = open ? HEADING_ID : returnFocus.current;
+    if (id) document.getElementById(id)?.focus();
+  }, [open]);
+
+  const sorted = useMemo(
+    () => (list.state === 'ready' ? sortShifts(list.shifts, order) : []),
+    [list, order]
+  );
+  const pages = pageCount(sorted.length, pageSize);
+  const rows = pageOf(sorted, Math.min(page, pages), pageSize);
+
+  if (signedOut) {
+    return (
+      <div className="pw-signup">
+        <Heading level={1}>{t('signUp.title')}</Heading>
+        {list.state === 'failed' && (
+          <Notice tone="danger" role="alert">
+            {t(list.key)}
+          </Notice>
+        )}
+        <Notice tone="info">{t('signUp.signIn.needed')}</Notice>
+        <Button
+          variant="go"
+          icon="next"
+          label={t('signUp.signIn.action')}
+          onClick={onSignIn}
+        />
+      </div>
+    );
+  }
+
+  if (open) {
+    return (
+      <div className="pw-signup">
+        <Heading level={1} id={HEADING_ID} tabIndex={-1}>
+          {t('signUp.title')}
+        </Heading>
+        <LinkButton
+          action="back"
+          icon="back"
+          label={t('signUp.details.back')}
+          onClick={() => setOpen(null)}
+        />
+        <ShiftDetails
+          client={client}
+          shift={open}
+          members={members}
+          onSignedOut={endSession}
+        />
+      </div>
+    );
+  }
+
+  const columns: TableColumn<OpenShiftView>[] = [
+    {
+      id: 'shift',
+      header: t('signUp.column.shift'),
+      rowHeader: true,
+      cell: shift => (
+        <LinkButton
+          id={`pw-signup-row-${shift.shiftId}`}
+          icon="chevron"
+          iconPosition="end"
+          label={shift.roleName}
+          onClick={() => {
+            returnFocus.current = `pw-signup-row-${shift.shiftId}`;
+            setOpen(shift);
+          }}
+        />
+      ),
+    },
+    {
+      id: 'when',
+      header: t('signUp.column.when'),
+      cell: shift => formatShiftTime(shift.startsAt, shift.endsAt, locale),
+    },
+    {
+      id: 'where',
+      header: t('signUp.column.where'),
+      cell: shift => shift.locationName ?? t('signUp.place.none'),
+    },
+    {
+      id: 'spots',
+      header: t('signUp.column.spots'),
+      align: 'end',
+      cell: shift => plural('signUp.spotsLeft', shift.spotsLeft),
+    },
+  ];
+
+  return (
+    <div className="pw-signup">
+      <Heading level={1}>{t('signUp.title')}</Heading>
+      <p>{t('signUp.intro')}</p>
+      <SelectField
+        name="sort"
+        required
+        label={t('signUp.sort.label')}
+        value={order}
+        onChange={value => {
+          setOrder(value === 'latest' ? 'latest' : 'soonest');
+          setPage(1);
+        }}
+        options={[
+          { value: 'soonest', label: t('signUp.sort.soonest') },
+          { value: 'latest', label: t('signUp.sort.latest') },
+        ]}
+      />
+      <Table
+        caption={t('signUp.list.caption')}
+        columns={columns}
+        rows={rows}
+        rowKey={shift => shift.shiftId}
+        state={
+          list.state === 'ready'
+            ? 'ready'
+            : list.state === 'loading'
+              ? 'loading'
+              : 'error'
+        }
+        emptyMessage={t('signUp.list.empty')}
+        errorMessage={list.state === 'failed' ? t(list.key) : undefined}
+        onRetry={() => {
+          setList({ state: 'loading' });
+          setReload(count => count + 1);
+        }}
+      />
+      {pages > 1 && (
+        <nav aria-label={t('signUp.page.label')} className="pw-signup__pages">
+          <Button
+            icon="back"
+            label={t('signUp.page.previous')}
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          />
+          <span role="status">
+            {t('signUp.page.status', { page: Math.min(page, pages), pages })}
+          </span>
+          <Button
+            icon="next"
+            iconPosition="end"
+            label={t('signUp.page.next')}
+            disabled={page >= pages}
+            onClick={() => setPage(page + 1)}
+          />
+        </nav>
+      )}
+    </div>
+  );
+}
