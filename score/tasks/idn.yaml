@@ -839,8 +839,8 @@ cards:
     user_facing: true
     screens:
       - portal-access
-    goal: 'A follow-up of IDN-003: Portal access picks people through People.listPeople (search by name or
-      email, paged) instead of a list of Contact Ids, for ending sessions and for Create portal users.'
+    goal: "A follow-up of IDN-003: Portal access picks people through People.listPeople (search by name or
+      email, paged) instead of a list of Contact Ids, for ending sessions and for Create portal users. A23: update score/screens/portal-access.yaml (IDN-003's) so it describes the people picker (People.listPeople) instead of the Contact Id box."
     score_slices:
       - score/contracts/people.yaml#listPeople
       - score/contracts/portal-identity.yaml#revokeSessions
@@ -857,6 +857,7 @@ cards:
       - score/labels/portal-access.yaml
       - docs/how-to/find-people-for-portal-sign-ins.md
       - docs/how-to/images/find-people-for-portal-sign-ins/
+      - score/screens/portal-access.yaml
     test_files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/PeoplePicker.test.tsx
       - tests/regression/api/idn/IDN-010.spec.ts

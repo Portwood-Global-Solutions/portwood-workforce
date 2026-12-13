@@ -406,7 +406,7 @@
         <name>PW_Email_Shift_Confirmation_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {link}</label>
+        <label>Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {inviteLink}</label>
         <name>PW_Email_Shift_Invite_Body</name>
     </customLabels>
     <customLabels>

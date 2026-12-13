@@ -61,4 +61,10 @@ public inherited sharing class PW_TemplatedSendDto {
      */
     @AuraEnabled
     public Map<String, String> mergeValues;
+
+    /**
+     * A23: a calendar file to attach (invite.ics), such as an interview time. Optional.
+     */
+    @AuraEnabled
+    public PW_CalendarInviteDto calendarInvite;
 }

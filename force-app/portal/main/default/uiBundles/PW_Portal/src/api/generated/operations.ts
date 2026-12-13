@@ -64,7 +64,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyDataFile;
   };
-  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
+  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance. */
   'Eligibility.checkMyEligibility': {
     input: { shiftIds: T.RecordId[]; };
     output: T.EligibilityResult[];
@@ -144,7 +144,7 @@ export type OperationMap = {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). */
   'Hours.closeOutLedShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
@@ -189,7 +189,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ImpactMetricView[];
   };
-  /** A shift lead files an incident for a shift they lead. */
+  /** A shift lead files an incident for a shift they lead. A23: Location is the shift's Location. Its budget counts notifySafetyContacts. */
   'Incidents.reportLedIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
@@ -214,7 +214,7 @@ export type OperationMap = {
     input: { slug: string; };
     output: T.IntakeFormView;
   };
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   'Intake.submitApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.SubmitResult;
@@ -414,17 +414,17 @@ export type OperationMap = {
     input: { choice: T.LeaderboardChoice; };
     output: T.LeaderboardChoice;
   };
-  /** Open the public reference form behind a single-use link. */
+  /** Open the public reference form behind a single-use link. A23: the questions come from the newest active intake form whose Purpose is Reference Check. The rate limit is one bucket per network, referenceForm: plus the network, at Public Forms per Hour. */
   'Screening.getReferenceForm': {
     input: { referenceKey: string; };
     output: T.ReferenceFormView;
   };
-  /** Store a referee's answers and use up the link. */
+  /** Store a referee's answers and use up the link. A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With Reservations, and No. It shares the referenceForm: bucket with getReferenceForm. */
   'Screening.submitReference': {
     input: { response: T.ReferenceResponse; };
     output: T.SubmitResult;
   };
-  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step. */
   'Screening.listMyScreeningSteps': {
     input: Record<string, never>;
     output: T.MyScreeningStep[];

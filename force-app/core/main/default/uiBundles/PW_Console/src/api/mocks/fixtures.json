@@ -29,6 +29,7 @@
         }
       ],
       "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0004038360367",
       "suppressed": true
     },
     "AnswerView": {
@@ -49,6 +50,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [
@@ -99,6 +101,7 @@
       "status": "Submitted",
       "submittedOn": "2027-03-06T15:00:00.000Z",
       "possibleDuplicates": 3,
+      "matchedExisting": true,
       "reviewerName": "Sample reviewer name"
     },
     "AssignRequest": {
@@ -777,6 +780,7 @@
     "IncidentDraft": {
       "shiftId": "a0PPW0002889133517",
       "eventId": "a0PPW0002202439377",
+      "locationId": "a0PPW0000310819166",
       "occurredAt": "2027-03-06T15:00:00.000Z",
       "kind": "Injury",
       "severity": "Low",
@@ -837,7 +841,8 @@
           "previousValue": 12.5,
           "unit": "Count",
           "suppressed": true,
-          "reportDeveloperName": "Sample report developer name"
+          "reportDeveloperName": "Sample report developer name",
+          "reportId": "a0PPW0002546026618"
         }
       ],
       "trend": [
@@ -849,7 +854,8 @@
         }
       ],
       "snapshotDate": "2027-03-06",
-      "suppressedCount": 3
+      "suppressedCount": 3,
+      "canRebuildSnapshots": true
     },
     "IntakeFormDraft": {
       "formId": "a0PPW0002277649599",
@@ -1004,7 +1010,8 @@
       "previousValue": 12.5,
       "unit": "Count",
       "suppressed": true,
-      "reportDeveloperName": "Sample report developer name"
+      "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0002546026618"
     },
     "MilestoneDraft": {
       "milestoneId": "a0PPW0002975780685",
@@ -1540,6 +1547,7 @@
       "moveMinutes": 3,
       "newDurationMinutes": 3,
       "capacity": 3,
+      "openEnded": true,
       "locationId": "a0PPW0000138802333",
       "roleId": "a0PPW0000354361390",
       "visibility": "Same as Role"
@@ -1550,6 +1558,7 @@
       "startsAt": "2027-03-06T15:00:00.000Z",
       "endsAt": "2027-03-06T18:00:00.000Z",
       "capacity": 3,
+      "openEnded": true,
       "locationId": "a0PPW0001226741950",
       "visibility": "Same as Role",
       "leadContactId": "003PW0001435099719"
@@ -1566,6 +1575,7 @@
       "endsOn": "2027-03-31",
       "weeksAhead": 3,
       "skipDates": ["2027-03-06"],
+      "openEnded": true,
       "visibility": "Same as Role",
       "eventId": "a0PPW0004257518321"
     },
@@ -1586,6 +1596,7 @@
       "capacity": 3,
       "filled": 3,
       "openSpots": 3,
+      "openEnded": true,
       "status": "Open",
       "visibility": "Same as Role",
       "locationId": "a0PPW0001813698846",
@@ -2609,7 +2620,8 @@
           "previousValue": 12.5,
           "unit": "Count",
           "suppressed": true,
-          "reportDeveloperName": "Sample report developer name"
+          "reportDeveloperName": "Sample report developer name",
+          "reportId": "a0PPW0002546026618"
         }
       ],
       "trend": [
@@ -2621,7 +2633,8 @@
         }
       ],
       "snapshotDate": "2027-03-06",
-      "suppressedCount": 3
+      "suppressedCount": 3,
+      "canRebuildSnapshots": true
     },
     "Insights.exportInsightsCsv": {
       "contentVersionId": "068PW0000841015485",
@@ -2649,6 +2662,7 @@
         }
       ],
       "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0004038360367",
       "suppressed": true
     },
     "Insights.rebuildSnapshots": 3,
@@ -2661,6 +2675,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [
@@ -2755,6 +2770,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       }
     ],
@@ -2767,6 +2783,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [
@@ -3477,6 +3494,7 @@
       "capacity": 3,
       "filled": 3,
       "openSpots": 3,
+      "openEnded": true,
       "status": "Open",
       "visibility": "Same as Role",
       "locationId": "a0PPW0001813698846",
@@ -3494,6 +3512,7 @@
         "capacity": 3,
         "filled": 3,
         "openSpots": 3,
+        "openEnded": true,
         "status": "Open",
         "visibility": "Same as Role",
         "locationId": "a0PPW0001813698846",
@@ -3512,6 +3531,7 @@
         "capacity": 3,
         "filled": 3,
         "openSpots": 3,
+        "openEnded": true,
         "status": "Open",
         "visibility": "Same as Role",
         "locationId": "a0PPW0001813698846",
@@ -3530,6 +3550,7 @@
         "capacity": 3,
         "filled": 3,
         "openSpots": 3,
+        "openEnded": true,
         "status": "Open",
         "visibility": "Same as Role",
         "locationId": "a0PPW0001813698846",

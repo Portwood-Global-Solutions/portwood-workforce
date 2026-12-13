@@ -232,6 +232,9 @@ export type SatisfactionGrouping = 'Program' | 'Lead';
 /** scan outcome (from score/contracts/event-registration.yaml). */
 export type ScanOutcome = 'Admitted' | 'AlreadyAdmitted' | 'WrongEvent' | 'Cancelled' | 'NotFound';
 
+/** screening action key (from score/contracts/screening.yaml). */
+export type ScreeningActionKey = 'attendInterview' | 'shareReferences' | 'waitForBackgroundCheck' | 'takeCourse' | 'attendOrientation' | 'uploadDocument' | 'askStaff';
+
 /** screening status (from score/contracts/screening.yaml). */
 export type ScreeningStatus = 'Not Started' | 'In Progress' | 'Passed' | 'Failed' | 'Waived';
 
@@ -306,7 +309,7 @@ export interface AnonymizeResult {
 export interface AnswerInput {
   /** question id */
   questionId: RecordId;
-  /** value (at most 32768 characters) */
+  /** A22: a Multi-Select (Pick some) answer is the picked choices joined by ; with no spaces, in the order shown, as Salesforce stores a multi-select (at most 32768 characters) */
   value?: string | null;
   /** file */
   file?: FileInput | null;
@@ -324,6 +327,8 @@ export interface AnswerResult {
   points: TrendPoint[];
   /** A report in score/reports/insights.yaml. */
   reportDeveloperName?: string | null;
+  /** A22: that report in this org, looked up by developer name in one query; blank when the org does not have it */
+  reportId?: RecordId | null;
   /** suppressed */
   suppressed: boolean;
 }
@@ -332,7 +337,7 @@ export interface AnswerResult {
 export interface AnswerView {
   /** question label */
   questionLabel: string;
-  /** value */
+  /** A Multi-Select answer is its choices joined by ; */
   value?: string | null;
   /** file */
   file?: FileLink | null;
@@ -384,6 +389,8 @@ export interface ApplicationSummary {
   submittedOn: IsoDateTime;
   /** possible duplicates */
   possibleDuplicates: number;
+  /** A22: Matched an Existing Person; true when the email matched a Contact already in the org */
+  matchedExisting: boolean;
   /** reviewer name */
   reviewerName?: string | null;
 }
@@ -1590,6 +1597,8 @@ export interface IncidentDraft {
   shiftId?: RecordId | null;
   /** event id */
   eventId?: RecordId | null;
+  /** A23: where it happened, for an incident at no shift or event; otherwise the Location is the Shift's or Event's */
+  locationId?: RecordId | null;
   /** occurred at */
   occurredAt: IsoDateTime;
   /** kind */
@@ -1690,6 +1699,8 @@ export interface InsightsResult {
   snapshotDate?: IsoDate | null;
   /** suppressed count */
   suppressedCount: number;
+  /** A22: true when the user may call rebuildSnapshots (edit on Metric Snapshot), so the page shows that button only then */
+  canRebuildSnapshots: boolean;
 }
 
 /** What the Form Builder saves. */
@@ -1726,7 +1737,7 @@ export interface IntakeFormView {
   questions: FormQuestionView[];
 }
 
-/** Book an interview with a volunteer; they get an email with a calendar file. */
+/** Book an interview with a volunteer; they get an email with a calendar file (TemplatedSend.calendarInvite, eventKey the Screening Progress Id, so a new time replaces the old one in their calendar). */
 export interface InterviewRequest {
   /** volunteer screening id */
   volunteerScreeningId: RecordId;
@@ -2000,6 +2011,8 @@ export interface MetricTile {
   suppressed: boolean;
   /** A report in score/reports/insights.yaml. */
   reportDeveloperName?: string | null;
+  /** A22: that report in this org, looked up by developer name in one query; blank when the org does not have it */
+  reportId?: RecordId | null;
 }
 
 /** An hours or service-count threshold. */
@@ -2108,8 +2121,8 @@ export interface MyScreeningStep {
   stepType: ScreeningStepType;
   /** status */
   status: ScreeningStatus;
-  /** action key */
-  actionKey?: string | null;
+  /** What the volunteer does next on this step (A23); blank when the step is done */
+  actionKey?: ScreeningActionKey | null;
 }
 
 /** Where the signed-in person stands in line. */
@@ -3214,6 +3227,8 @@ export interface ShiftChange {
   newDurationMinutes?: number | null;
   /** capacity */
   capacity?: number | null;
+  /** A23: make the shifts drop-ins (true) or give them a limit again (false) */
+  openEnded?: boolean | null;
   /** location id */
   locationId?: RecordId | null;
   /** role id */
@@ -3234,6 +3249,8 @@ export interface ShiftDraft {
   endsAt: IsoDateTime;
   /** capacity */
   capacity: number;
+  /** A23: a drop-in shift with no limit on people; capacity is then ignored (send 0). Blank means false */
+  openEnded?: boolean | null;
   /** location id */
   locationId?: RecordId | null;
   /** visibility */
@@ -3266,6 +3283,8 @@ export interface ShiftPatternDraft {
   weeksAhead: number;
   /** skip dates (at most 200 items) */
   skipDates: IsoDate[];
+  /** A23: saved on the pattern and copied to every shift it makes: drop-in shifts with no limit on people; capacity is then ignored (send 0). Blank means false */
+  openEnded?: boolean | null;
   /** Saved on the pattern and copied to every shift it makes */
   visibility: ShiftVisibility;
   /** Saved as the pattern's Event and copied to every shift it makes; blank for shifts of no event */
@@ -3304,8 +3323,10 @@ export interface ShiftView {
   capacity: number;
   /** filled */
   filled: number;
-  /** open spots */
+  /** 0 for an Open-Ended shift; show it as a drop-in with no limit */
   openSpots: number;
+  /** A23: a drop-in shift with no limit on people */
+  openEnded: boolean;
   /** status */
   status: ShiftStatus;
   /** visibility */
