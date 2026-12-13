@@ -131,7 +131,7 @@ cards:
       unit:
         - 'scanTicket: Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app); budget 3
           SOQL, 2 DML, 500 ms CPU'
-        - 'registerWalkUp: Staff register someone at the door; budget 6 SOQL, 3 DML, 1500 ms CPU'
+        - 'registerWalkUp: Staff register someone at the door; budget 10 SOQL, 5 DML, 1500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -235,7 +235,7 @@ cards:
           0 DML, 1000 ms CPU'
         - 'getPublicEvent: One published event page; budget 4 SOQL, 0 DML, 500 ms CPU'
         - 'registerPublic: Book an event with only an email address; the ticket arrives by email, and the
-          answer is the same for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU'
+          answer is the same for known and unknown emails; budget 12 SOQL, 7 DML, 2000 ms CPU'
         - 'registerMe: The signed-in volunteer books an event for themselves and their party; budget 9 SOQL, 5
           DML, 2000 ms CPU'
         - "cancelMyRegistration: The signed-in volunteer cancels a booking; the event's waitlist moves up;
@@ -272,11 +272,10 @@ cards:
         - 'registerPublic: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
         - 'registerMe: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'cancelMyRegistration: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'listMyTickets: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
       blue_button: []
@@ -598,6 +597,7 @@ cards:
       - force-app/core/main/default/dashboards/PW_Event_Dashboards/
       - docs/how-to/report-on-event-registrations.md
       - docs/how-to/images/report-on-event-registrations/
+      - score/reports/event-registration.yaml
     test_files:
       - tests/regression/ui/evt/EVT-007.spec.ts
       - tests/regression/api/evt/EVT-007.spec.ts

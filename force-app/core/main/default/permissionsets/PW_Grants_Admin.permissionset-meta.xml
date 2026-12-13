@@ -21,10 +21,6 @@
         <enabled>true</enabled>
         <name>PW_Provider_Adapter__mdt</name>
     </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
-        <name>PW_Scheduled_Job__mdt</name>
-    </customMetadataTypeAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>PW_Manage_Setup</name>

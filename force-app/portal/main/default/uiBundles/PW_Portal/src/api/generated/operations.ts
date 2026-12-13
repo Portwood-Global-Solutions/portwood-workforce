@@ -19,7 +19,7 @@ export type OperationMap = {
     input: { shiftId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.AssignmentResult[];
   };
-  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
+  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a call. */
   'Assignment.cancelMyAssignment': {
     input: { assignmentId: T.RecordId; reason?: string | null; };
     output: T.AssignmentResult;
@@ -34,7 +34,7 @@ export type OperationMap = {
     input: { fromDate: T.IsoDate; toDate: T.IsoDate; };
     output: T.ShiftView[];
   };
-  /** The roster of a shift the signed-in lead leads today, first-timers flagged. */
+  /** The roster of a shift the signed-in lead leads today, first-timers flagged. A shift led by someone else answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized, which the portal treats as signed out (A21). */
   'Assignment.listLedRoster': {
     input: { shiftId: T.RecordId; };
     output: T.AssignmentView[];
@@ -84,7 +84,7 @@ export type OperationMap = {
     input: { eventId: T.RecordId; };
     output: T.PublicEventView;
   };
-  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). */
+  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'EventRegistration.registerPublic': {
     input: { request: T.RegistrationRequest; };
     output: T.SubmitResult;
@@ -109,7 +109,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyGroup;
   };
-  /** A group leader or household manager adds members. */
+  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Groups.addMyGroupMembers': {
     input: { members: T.MemberInput[]; };
     output: T.GroupMemberView[];
@@ -134,12 +134,12 @@ export type OperationMap = {
     input: { requirementId: T.RecordId; };
     output: T.LetterResult;
   };
-  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized. */
+  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). */
   'Hours.applyLedRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
   };
-  /** A shift lead adds a walk-in to a shift they lead. */
+  /** A shift lead adds a walk-in to a shift they lead. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Hours.addLedWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
@@ -214,7 +214,7 @@ export type OperationMap = {
     input: { slug: string; };
     output: T.IntakeFormView;
   };
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   'Intake.submitApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.SubmitResult;
@@ -239,7 +239,7 @@ export type OperationMap = {
     input: { assignmentId: T.RecordId; };
     output: T.KioskCheckInResult;
   };
-  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. */
+  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household step. */
   'Kiosk.kioskWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.KioskCheckInResult;
@@ -264,7 +264,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.OfflineRoster[];
   };
-  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. */
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), and a row that would take the person past dailyHoursLimit on that day fails with PW_Error_Hrs_Hours_Too_High. */
   'Kiosk.syncOfflineActions': {
     input: { actions: T.OfflineRosterAction[]; };
     output: T.RosterActionResult[];
@@ -319,7 +319,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
   };
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within this budget of 3 DML. */
   'Messaging.applyOneClick': {
     input: { actionKey: string; };
     output: T.OneClickResult;
@@ -334,12 +334,12 @@ export type OperationMap = {
     input: { entry: T.PlacementHoursInput; };
     output: T.TimeEntryView;
   };
-  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. */
   'PortalIdentity.requestSignIn': {
     input: { request: T.SignInRequest; };
     output: T.SignInAck;
   };
-  /** Trade the emailed link for a 30-day session on this device. */
+  /** Trade the emailed link for a 30-day session on this device. The core limits link trades to 30 per 15 minutes for one network. */
   'PortalIdentity.exchangeLink': {
     input: { linkKey: string; deviceLabel: string; };
     output: T.PortalSessionInfo;

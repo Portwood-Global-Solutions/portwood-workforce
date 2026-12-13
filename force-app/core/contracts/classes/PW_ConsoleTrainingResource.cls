@@ -17,6 +17,7 @@ global with sharing class PW_ConsoleTrainingResource {
     private static final Map<String, Type> OPERATIONS = new Map<String, Type>{
         'saveCourse' => SaveCourseCall.class,
         'listCourses' => ListCoursesCall.class,
+        'listCourseRoster' => ListCourseRosterCall.class,
         'enrollInCourse' => EnrollInCourseCall.class,
         'recordCourseResults' => RecordCourseResultsCall.class,
         'listCredentialsToVerify' => ListCredentialsToVerifyCall.class,
@@ -63,6 +64,26 @@ global with sharing class PW_ConsoleTrainingResource {
          */
         public Object call() {
             return PW_TrainingServices.courses().listCourses();
+        }
+    }
+
+    /**
+     * The JSON body of Training.listCourseRoster: everyone enrolled in one course, with status,
+     * score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course
+     * page where staff enroll people, record in-person results, and give more quiz tries. A course
+     * that does not exist (or was removed) answers PW_Error_Not_Found.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Not_Found.
+     */
+    public class ListCourseRosterCall implements PW_ContractSupport.Call {
+        public Id courseId;
+
+        /**
+         * Calls Training.listCourseRoster.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_TrainingServices.courses().listCourseRoster(courseId);
         }
     }
 
@@ -123,10 +144,10 @@ global with sharing class PW_ConsoleTrainingResource {
     /**
      * The JSON body of Training.decideCredentials: approve (Valid) or decline (Failed) uploaded
      * credentials. Declining needs a note. Approval may set Expires On, and the person gets
-     * PW_Proof_Approved; a decline sends PW_Proof_Declined with the note. Eligibility sees the new
-     * status at once.
+     * PW_Proof_Approved; a decline sends PW_Proof_Declined with the note, which needs a third query
+     * for the portal address it links to. Eligibility sees the new status at once.
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation.
      */
     public class DecideCredentialsCall implements PW_ContractSupport.Call {

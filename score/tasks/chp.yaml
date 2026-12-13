@@ -100,7 +100,7 @@ cards:
           scope answers 401 before any query'
         - 'followChapters: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "followChapters: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "followChapters: a record Id outside the signed-in identity's scope answers PW_Error_Validation; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/chp/CHP-001.spec.ts

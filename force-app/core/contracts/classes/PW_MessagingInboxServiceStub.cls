@@ -18,7 +18,12 @@ public inherited sharing class PW_MessagingInboxServiceStub implements PW_IMessa
 
     /**
      * Not built yet: a coordinator answers a volunteer by email (template PW_Staff_Reply); the
-     * reply is logged on the thread.
+     * reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the
+     * thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds
+     * only the reply text, it is never held, and at the daily limit it fails with
+     * PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and
+     * the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the
+     * thread's unread Inbound Messages Read only when there are any).
      * @param reply Reply.
      * @return never returns; throws PW_Error_Not_Implemented
      */

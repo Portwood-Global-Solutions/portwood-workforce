@@ -146,7 +146,10 @@ types:
       hours: Decimal
       expectedHours: Decimal?
       flagged: Boolean
-      flagReason: String?
+      flagReason:
+        type: String
+        optional: true
+        description: The label key that says why, such as PW_Hrs_Flag_Longer_Than_Shift
   HoursDecision:
     description: Approve or reject hours, optionally fixing the number first.
     fields:
@@ -174,7 +177,7 @@ types:
 
 errors:
   PW_Error_Hrs_Not_Checked_In: Check this person in before you check them out.
-  PW_Error_Hrs_Shift_Not_Today: You can only check people in on the day of the shift.
+  PW_Error_Hrs_Shift_Not_Today: This shift isn't today.
   PW_Error_Hrs_Bad_Code: That code didn't work. Ask the shift lead for the code.
   PW_Error_Hrs_Too_Far: You need to be at the location to check in.
   PW_Error_Hrs_Hours_Too_High: That is more hours than fit in one day.
@@ -188,7 +191,7 @@ operations:
     part: Roster
     summary: >-
       Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist
-      through Waitlist.promoteNext, in a Queueable after the actions commit.
+      through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -203,8 +206,8 @@ operations:
     part: Roster
     summary: >-
       A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift
-      the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an
-      Id that is not an Assignment, answers PW_Error_Not_Authorized.
+      the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only
+      a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21).
     callers: [leadToken]
     exposure: [rest]
     inputs:
@@ -218,7 +221,9 @@ operations:
     budget: { soql: 5, dml: 2, cpuMs: 2000 }
   addWalkIn:
     part: Roster
-    summary: Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone.
+    summary: >-
+      Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -227,10 +232,12 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Hrs_Shift_Not_Today]
     reads: [Contact, Shift, WaiverSignature]
     writes: [Contact, Assignment]
-    budget: { soql: 5, dml: 2, cpuMs: 1000 }
+    budget: { soql: 9, dml: 4, cpuMs: 1000 }
   addLedWalkIn:
     part: Roster
-    summary: A shift lead adds a walk-in to a shift they lead.
+    summary: >-
+      A shift lead adds a walk-in to a shift they lead. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [leadToken]
     exposure: [rest]
     inputs:
@@ -239,7 +246,7 @@ operations:
     errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Hrs_Shift_Not_Today]
     reads: [Contact, Shift, WaiverSignature]
     writes: [Contact, Assignment]
-    budget: { soql: 6, dml: 2, cpuMs: 1000 }
+    budget: { soql: 10, dml: 4, cpuMs: 1000 }
   closeOutShift:
     part: Roster
     summary: >-
@@ -255,7 +262,7 @@ operations:
     reads: [Shift, Assignment, Settings]
     writes: [Assignment, Shift, Message]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 3, cpuMs: 3000 }
+    budget: { soql: 5, dml: 4, cpuMs: 3000 }
   closeOutLedShift:
     part: Roster
     summary: A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came.
@@ -268,7 +275,7 @@ operations:
     reads: [Shift, Assignment, Settings]
     writes: [Assignment, Shift, Message]
     publishes: [AssignmentChanged]
-    budget: { soql: 6, dml: 3, cpuMs: 3000 }
+    budget: { soql: 6, dml: 4, cpuMs: 3000 }
   selfCheckIn:
     part: Roster
     summary: >-
@@ -293,7 +300,7 @@ operations:
     reads: [Shift, Location, Assignment, Settings, RateLimitBucket]
     writes: [Assignment, RateLimitBucket]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 2, cpuMs: 800 }
+    budget: { soql: 5, dml: 3, cpuMs: 800 }
   logHours:
     part: Entry
     summary: >-
@@ -317,7 +324,7 @@ operations:
     inputs:
       entry: TimeEntryInput
     output: TimeEntryView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Hrs_Hours_Too_High]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Hrs_Hours_Too_High, PW_Error_Not_Found]
     reads: [Program, Placement, Settings]
     writes: [TimeEntry]
     budget: { soql: 3, dml: 1, cpuMs: 500 }

@@ -31,9 +31,10 @@ public interface PW_IImportSheetsService {
     PW_ImportPreviewDto saveMapping(PW_MappingInputDto mapping);
 
     /**
-     * Import the first 10 rows so the admin can check them.
+     * Import the first 10 rows so the admin can check them. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: staff. Budget: 8 SOQL, 6 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 12 SOQL, 8 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
      * @param batchId Batch id.
      * @return what a trial or a full run did.
      */
@@ -52,9 +53,10 @@ public interface PW_IImportSheetsService {
     /**
      * Import one chunk of rows (the batch job's work). Before updating an existing record, it saves
      * the fields it changes in the row's Values Before; one bad row is marked Problem and the rest
-     * go on.
+     * go on. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2
+     * DML, counted here (A21).
      *
-     * Callers: system. Budget: 10 SOQL, 8 DML, 9000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: system. Budget: 14 SOQL, 10 DML, 9000 ms CPU. Errors: PW_Error_Too_Many.
      * @param batchId Batch id.
      * @param rowIds Row ids. At most 200 items.
      * @return what a trial or a full run did.

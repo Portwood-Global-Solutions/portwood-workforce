@@ -20,9 +20,14 @@ public interface PW_IMessagingInboxService {
 
     /**
      * A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on
-     * the thread.
+     * the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef;
+     * PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text,
+     * it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL
+     * (the user-mode visibility read, the reply context, and the composer's system-mode Contact
+     * read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages
+     * Read only when there are any).
      *
-     * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.
      * @param reply Reply.
      * @return one logged message.
@@ -42,7 +47,7 @@ public interface PW_IMessagingInboxService {
      * The signed-in volunteer writes to the org from the portal.
      *
      * Callers: guestToken. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Rate_Limited.
+     * PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param bodyText Body text. At most 32768 characters.
      * @param inReplyToId In reply to id. Optional.
