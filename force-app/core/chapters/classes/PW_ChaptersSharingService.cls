@@ -112,10 +112,9 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
     }
 
     /**
-     * Shares records soon instead of at the nightly run: the first call of a transaction queues its one
-     * PW_ChapterSharingQueue run, which calls shareChapterRecords for them. A later call in the same
-     * transaction, or one with no Queueable left, queues nothing and answers 0; the nightly run shares
-     * those records.
+     * Shares records soon instead of at the nightly run: queues a PW_ChapterSharingQueue run of its own
+     * for them, which calls shareChapterRecords. With no Queueable left it queues nothing and answers 0;
+     * the nightly run shares those records.
      * @param recordIds up to 200 records just made or moved to another chapter
      * @return how many records were queued
      */
