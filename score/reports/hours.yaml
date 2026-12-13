@@ -1,0 +1,19 @@
+# Names for HRS-012 (Report on volunteer hours). A21: the time entry report type is PW_Time_Entries, and
+# Hours by Program adds up the nightly Hours Metric Snapshots, which count shift hours and time entries
+# together; a standard report type cannot join Assignments and Time Entries.
+card: HRS-012
+folders:
+  reports: { name: PW_Hours_Reports, label: Portwood Hours }
+  dashboards: { name: PW_Hours_Dashboards, label: Portwood Hours }
+reportTypes:
+  PW_Assignments_With_Shifts: { label: Portwood Assignments with Shifts, base: PW_Assignment__c }
+  PW_Time_Entries: { label: Portwood Time Entries, base: PW_Time_Entry__c }
+reports:
+  PW_Hours_By_Program:
+    { label: Hours by Program, type: PW_Metric_Snapshots, note: this year's Hours snapshots by program }
+  PW_Hours_By_Person: { label: Shift Hours by Person, type: PW_Assignments_With_Shifts }
+  PW_Hours_By_Month: { label: Shift Hours by Month, type: PW_Assignments_With_Shifts }
+  PW_No_Show_Rate_By_Program: { label: No-Show Rate by Program, type: PW_Assignments_With_Shifts }
+  PW_Time_Entry_Hours_By_Program: { label: Time Entry Hours by Program, type: PW_Time_Entries }
+dashboards:
+  PW_Hours_Dashboard: { label: Portwood Hours }

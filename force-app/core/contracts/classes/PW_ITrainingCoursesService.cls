@@ -28,6 +28,18 @@ public interface PW_ITrainingCoursesService {
     List<PW_CourseViewDto> listCourses();
 
     /**
+     * Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed,
+     * sorted by name, at most 2,000, for the course page where staff enroll people, record
+     * in-person results, and give more quiz tries. A course that does not exist (or was removed)
+     * answers PW_Error_Not_Found.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Not_Found.
+     * @param courseId Course id.
+     * @return one entry per item: one person enrolled in a course, for the course roster staff see.
+     */
+    List<PW_CourseEnrollmentViewDto> listCourseRoster(Id courseId);
+
+    /**
      * Enroll volunteers in a course and email them the link.
      *
      * Callers: staff, system. Budget: 3 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
@@ -74,7 +86,7 @@ public interface PW_ITrainingCoursesService {
      * The quiz for one of the signed-in volunteer's enrollments, without answers.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Trn_Quiz_Closed.
+     * PW_Error_Trn_Quiz_Closed, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param enrollmentId Enrollment id.
      * @return one entry per item: a quiz question as the portal sees it, without the answer.
@@ -86,7 +98,7 @@ public interface PW_ITrainingCoursesService {
      * Tries failed attempts the quiz is closed (PW_Error_Trn_Quiz_Closed).
      *
      * Callers: guestToken. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing.
+     * PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param submission Submission.
      * @return the score and, on a pass, the credential.

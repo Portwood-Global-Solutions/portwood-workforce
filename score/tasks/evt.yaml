@@ -272,11 +272,10 @@ cards:
         - 'registerPublic: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
         - 'registerMe: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'cancelMyRegistration: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'listMyTickets: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
       blue_button: []
@@ -598,6 +597,7 @@ cards:
       - force-app/core/main/default/dashboards/PW_Event_Dashboards/
       - docs/how-to/report-on-event-registrations.md
       - docs/how-to/images/report-on-event-registrations/
+      - score/reports/event-registration.yaml
     test_files:
       - tests/regression/ui/evt/EVT-007.spec.ts
       - tests/regression/api/evt/EVT-007.spec.ts

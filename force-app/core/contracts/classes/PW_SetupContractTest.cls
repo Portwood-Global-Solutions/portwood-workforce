@@ -81,6 +81,19 @@ private class PW_SetupContractTest {
     }
 
     @IsTest
+    static void getSettingsSaveStatusReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_SetupServices.settings().getSettingsSaveStatus(null);
+                Assert.fail('getSettingsSaveStatus should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Setup.getSettingsSaveStatus', PW_ContractSupport.lastNotImplemented, 'The Settings part should answer getSettingsSaveStatus');
+            }
+        }
+    }
+
+    @IsTest
     static void setFeaturesReachesItsPart() {
         useStub();
         System.runAs(runner()) {
