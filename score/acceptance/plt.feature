@@ -98,3 +98,38 @@ Feature: Platform: identity and sharing
     Then each runs npm run test:lwc and fails when it fails
     And with no LWC under force-app yet, each passes and says no LWC tests were found
 
+  # ---------------------------------------------------------------------------------------------
+  # PLT-005 Scratch orgs can make portal users (A13)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-005 @api @op:PortalIdentity.createPortalUsers
+  Scenario: A fresh scratch org can make a portal user
+    Given a scratch org made from config/project-scratch-def.json with Sign-In Mode Large
+    And an approved volunteer "Ana Ruiz" with an email
+    When an admin calls createPortalUsers for Ana
+    Then Ana has an active Experience Cloud user with the standard external profile
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-006 Bundled QR codes for tickets (A12)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-006 @api
+  Scenario: A ticket code becomes a QR code with nothing fetched from another site
+    Given the built Console and portal bundles
+    When a page draws the QR code for ticket code "K7Q2M9XP"
+    Then the QR code reads back as "K7Q2M9XP"
+    And neither bundle requests the QR library, or anything else for it, from another origin
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-007 Every shift gets a check-in code
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-007 @api
+  Scenario: Every new shift gets a check-in code
+    Given a Program "Food Bank" with a Role "Sorter" and a published weekly schedule
+    When the nightly PW_ShiftGenerationJob makes 12 shifts, and a coordinator adds one shift with Check-In Code "SORT-7Q2X"
+      """
+      Shift = PW_Shift__c (PW_Check_In_Ref__c)
+      """
+    Then each of the 12 generated shifts has an 8-character Check-In Code, all different, with no 0, O, 1, I, or L
+    And the coordinator's shift keeps "SORT-7Q2X"

@@ -886,6 +886,64 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 300
+  - id: SHF-012
+    title: 'Shift generation service: share new programs at once'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A coordinator could not edit a program another coordinator made today: Programs are Private, and the
+      chapter or all-staff share was written only by the nightly PW_ChapterSharingJob. After saveProgramDraft or
+      publishProgram inserts a Program or changes its Chapter, call Chapters.queueSharing (through the generated
+      PW_ChaptersServices accessor) for those Programs, so the chapter group, or PW_All_Staff when the program
+      has no chapter or Chapters is off, can edit it within seconds. Under sharing option A that is all a
+      coordinator needs: Roles, Shifts, and Role Requirements follow the Program, and linking a Requirement needs
+      only Read on it (PLT-002). A follow-up of SHF-001, in its programs files.'
+    score_slices:
+      - score/contracts/shift-generation.yaml#saveProgramDraft
+      - score/contracts/chapters.yaml#queueSharing
+    implements: []
+    consumes:
+      - Chapters.queueSharing
+    follows:
+      - SHF-001
+    files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationProgramsService.cls
+    test_files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationProgramsServiceTest.cls
+      - tests/regression/api/shf/SHF-012.spec.ts
+    read_only:
+      - score/contracts/shift-generation.yaml
+      - score/contracts/chapters.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/shf.feature
+    depends_on:
+      - SHF-001
+      - CHP-008
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/shf.feature
+      scenarios:
+        - Another coordinator can edit a program as soon as it is saved
+    test_plan:
+      unit:
+        - saveProgramDraft and publishProgram call Chapters.queueSharing once for the Programs they made or moved,
+          and not for a save that changes neither
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - saving 200 programs in one call queues them in one queueSharing call within the save budget
+      negative:
+        - a save that fails rolls back and queues nothing
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/shf/SHF-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
   - id: SHF-008
     title: 'Catch up the SHF cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -908,6 +966,7 @@ cards:
       - SHF-009
       - SHF-010
       - SHF-011
+      - SHF-012
     files: []
     test_files: []
     read_only:
@@ -923,6 +982,7 @@ cards:
       - SHF-009
       - SHF-010
       - SHF-011
+      - SHF-012
     acceptance:
       feature: score/acceptance/shf.feature
       scenarios: []
@@ -938,6 +998,7 @@ cards:
         - 'SHF-009: tests written apart from the code (PW_ShiftGenerationLocationsServiceTest.cls, PW_ShiftGenerationLocationsSelectorTest.cls); regression scripts tests/regression/api/shf/SHF-009.spec.ts pass every scenario, with no fixme'
         - 'SHF-010: tests written apart from the code (WhereStep.test.tsx); regression scripts tests/regression/ui/shf/SHF-010.spec.ts and tests/regression/api/shf/SHF-010.spec.ts pass every scenario, with no fixme; the article choose-where-a-program-happens with a screenshot of every step (deferred: SHF-010 merged without it, so it is written here)'
         - 'SHF-011: tests written apart from the code (CloseForADay.test.tsx); regression scripts tests/regression/ui/shf/SHF-011.spec.ts and tests/regression/api/shf/SHF-011.spec.ts pass every scenario, with no fixme; the article close-a-location-for-a-day with a screenshot of every step'
+        - 'SHF-012: tests written apart from the code (PW_ShiftGenerationProgramsServiceTest.cls); regression scripts tests/regression/api/shf/SHF-012.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -946,4 +1007,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 3200

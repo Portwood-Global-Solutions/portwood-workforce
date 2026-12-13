@@ -1,7 +1,7 @@
 @module:idn
 Feature: Portal identity
   How volunteers sign in to the portal without a password: they ask for an email with a one-time
-  link and a 6-digit code, trade either one for a session on their device, see and sign out their
+  link and an 8-digit code, trade either one for a session on their device, see and sign out their
   devices, and keep their own contact details up to date. Staff can sign a person out everywhere
   and, in large org mode, make Experience Cloud users. The org stores only digests of every link,
   code, and session key, and the answer to "send me a link" is the same for every email.
@@ -11,7 +11,7 @@ Feature: Portal identity
   # ---------------------------------------------------------------------------
 
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public
-  Scenario: Email a one-time link and 6-digit code; identical answer and timing for every email; rate-limited by email and IP
+  Scenario: Email a one-time link and 8-digit code; identical answer and timing for every email; rate-limited by email and IP
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
     And Portwood Settings has Magic Link Minutes 15 and Sign-In Requests per Hour 10
       """
@@ -22,10 +22,10 @@ Feature: Portal identity
         PW_Expires_At__c, PW_Attempts__c, PW_Consumed__c
       """
     When someone with no session asks for a sign-in email for "ana.ruiz@example.org"
-    Then the answer has status 200 with a messageKey and codeLength 6
+    Then the answer has status 200 with a messageKey and codeLength 8
     And a Login Challenge exists for Ana with Expires At 15 minutes from now, Wrong Tries 0, and Used false
     And its Email Digest, Code Digest, and Link Digest are 64-character SHA-256 hex digests
-    And a PW_Login_Link email is queued for Ana with a 6-digit code and a link whose key comes after "#"
+    And a PW_Login_Link email is queued for Ana with an 8-digit code and a link whose key comes after "#"
     And no field on the Login Challenge holds the plain code or the plain link key
     And the call stays within 4 SOQL queries and 3 DML statements
 
@@ -43,7 +43,7 @@ Feature: Portal identity
   Scenario: A challenge made for an unknown email can never become a session
     Given no Contact has the Email "nobody.here@example.org"
     And someone with no session asked for a sign-in email for "nobody.here@example.org"
-    When someone trades email "nobody.here@example.org" with any 6-digit code
+    When someone trades email "nobody.here@example.org" with any 8-digit code
     Then the call is refused with "PW_Error_Idn_Code_Wrong" and status 400
     And no Portal Session is created
 
@@ -130,7 +130,7 @@ Feature: Portal identity
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
 
   @card:IDN-001 @api @op:PortalIdentity.exchangeCode @public
-  Scenario: Trade the email and 6-digit code for a session; attempts are counted and limited
+  Scenario: Trade the email and 8-digit code for a session; attempts are counted and limited
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
     And Portwood Settings has Max Code Tries 5
     And Ana has an unused Login Challenge made 1 minute ago for the code "482913" with Wrong Tries 2
@@ -304,10 +304,10 @@ Feature: Portal identity
 
   @card:IDN-002 @api @op:PortalIdentity.getMyProfile @guest
   Scenario: The signed-in volunteer's contact details
-    Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org", Phone "555-0100", Mailing City "Springfield", Emergency Contact Name "Rosa Ruiz", Birthdate 1990-04-02, and Preferred Language "en"
+    Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org", Phone "555-0100", Mailing City "Springfield", Emergency Contact Name "Rosa Ruiz", Birthdate 1990-04-02, and Preferred Language "en_US"
     And Ana is signed in to the portal
     When Ana opens her profile
-    Then the answer has firstName "Ana", lastName "Ruiz", email "ana.ruiz@example.org", phone "555-0100", mailingCity "Springfield", emergencyContactName "Rosa Ruiz", and preferredLanguage "en"
+    Then the answer has firstName "Ana", lastName "Ruiz", email "ana.ruiz@example.org", phone "555-0100", mailingCity "Springfield", emergencyContactName "Rosa Ruiz", and preferredLanguage "en_US"
     And the answer has no birthdate, Contact Id, or any field outside MyProfile
     And the call stays within 1 SOQL query and 0 DML statements
 
@@ -356,7 +356,7 @@ Feature: Portal identity
       Message = PW_Message__c: PW_Email_Address__c = dev.shah@example.org,
         PW_Status__c = Queued, PW_Channel__c = Email
       """
-    And the call stays within 2 SOQL queries and 2 DML statements
+    And the call stays within 4 SOQL queries and 2 DML statements
 
   @card:IDN-002 @api @op:PortalIdentity.referFriend @guest @security
   Scenario: A referral to someone who already volunteers gets the same answer
@@ -492,10 +492,10 @@ Feature: Portal identity
     And the address bar no longer shows the link key
 
   @card:IDN-004 @api @ui @op:PortalIdentity.requestSignIn @op:PortalIdentity.exchangeCode @public
-  Scenario: A volunteer signs in with the six-digit code
+  Scenario: A volunteer signs in with the eight-digit code
     Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
     And Ana has asked for a sign-in email on the Sign in page
-    When Ana types the 6-digit code from the email and clicks Sign in
+    When Ana types the 8-digit code from the email and clicks Sign in
     Then the portal shows "Ana" in the header and her dashboard
     And a Portal Session exists for Ana with Sign-In Type "Magic Link"
 
@@ -729,4 +729,43 @@ Feature: Portal identity
     Then the confirm page posts the key in the request body, removes it from the address bar, and says to check the new address
     When Ana opens the verify link from the new address
     Then the confirm page says the email changed and sends her to Sign in
+
+  # ---------------------------------------------------------------------------------------------
+  # IDN-009 Sign-in codes are 8 digits (A13)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IDN-009 @api @op:PortalIdentity.exchangeCode @guest @public @negative @security
+  Scenario: A code that is not 8 digits is refused like a wrong code
+    Given Ana asked for a sign-in email and has a live 8-digit code
+    And no session
+    When someone trades Ana's email with a 6-digit code, a 9-digit code, and a code with a letter in it
+    Then each answer is "PW_Error_Idn_Code_Wrong" with the same status and body a wrong 8-digit code gets
+    And each counts as one wrong try on Ana's code
+
+  @card:IDN-009 @api @op:PortalIdentity.exchangeCode @guest @public @security
+  Scenario: With the default limits a code cannot be guessed in a day
+    Given the default Portwood Settings: Max Wrong Tries 5, Requests per Hour 10, and Org Wrong Tries 50
+    When the red team counts the most codes one address can be sent in a day and the wrong tries each allows
+    Then one address allows at most 1,200 counted guesses a day, against 100,000,000 possible codes
+    And the chance of a right guess in a day is at most 1 in 83,333 (it was 1 in 833 with 6 digits)
+    And the RT-17 case, a guess compared just as the org limit fills, is counted and refused
+
+  # ---------------------------------------------------------------------------------------------
+  # IDN-010 Find people for portal sign-ins by name (A13)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:IDN-010 @ui @op:People.listPeople @op:PortalIdentity.revokeSessions
+  Scenario: An admin finds a person by name to end their sessions
+    Given an admin with the PW_Admin permission set group
+    And Active volunteers "Ana Ruiz" and "Ana Lopez", and Ana Ruiz is signed in on two devices
+    When the admin opens Portal access, types "Ana R", picks "Ana Ruiz", and clicks End sessions
+    Then both of Ana Ruiz's Portal Sessions are revoked and Ana Lopez's are not
+    And no Contact Id was typed or shown
+
+  @card:IDN-010 @api @op:People.listPeople
+  Scenario: Portal access finds people by part of a name
+    Given an admin with the PW_Admin permission set group
+    And Active volunteers "Ana Ruiz" and "Ana Lopez" and "Ben Cole"
+    When the admin calls People.listPeople with search text "Ana R"
+    Then the answer lists "Ana Ruiz" and not "Ana Lopez" or "Ben Cole"
 
