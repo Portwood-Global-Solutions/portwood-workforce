@@ -1,6 +1,6 @@
 # Movement 0 shared brief (read first)
 
-You are one agent in the Movement 0 build of Portwood Volunteers. Read `CLAUDE.md` at the repo root before anything else; it holds the standing rules and standards and it wins over this brief.
+You are one agent in the Movement 0 build of Portwood Workforce. Read `CLAUDE.md` at the repo root before anything else; it holds the standing rules and standards and it wins over this brief.
 
 Repo: this repository's root; `main` is protected by the pull request workflow. Build agents commit to their own branch and never push; the conductor pushes branches and opens the pull requests, and CI decides what merges.
 

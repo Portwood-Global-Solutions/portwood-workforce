@@ -1,6 +1,6 @@
-# Portwood Volunteers: standards for every agent
+# Portwood Workforce: standards for every agent
 
-Portwood Volunteers is a free, open-source volunteer and event management app for Salesforce, shipped as unlocked 2GP packages with no namespace under Apache 2.0. Many agents build it in parallel from one machine-readable **score** (`score/`). This file is the contract every agent follows. If a task card disagrees with this file, this file wins; ask the conductor.
+Portwood Workforce is a free, open-source volunteer, workforce, and event management app for Salesforce, shipped as unlocked 2GP packages with no namespace under Apache 2.0. Many agents build it in parallel from one machine-readable **score** (`score/`). This file is the contract every agent follows. If a task card disagrees with this file, this file wins; ask the conductor.
 
 ## Standing rules (these win over everything)
 
@@ -18,6 +18,8 @@ Portwood Volunteers is a free, open-source volunteer and event management app fo
 12. **Every feature ships with a how-to knowledge article** in `docs/how-to/`, using `docs/how-to/_TEMPLATE.md`: each step in order, a screenshot of every step taken from the scratch org, and click-through links that open the exact screen in the org and link to the next article. Articles ship inside the package as in-app help (no outside connection) and publish to the docs site. The Playwright journey runs retake the screenshots so they never go stale. A feature is not done until its article is merged and the in-app help panel links to it.
 
 13. **Every feature is testable through a script, to catch regressions.** Beyond the scratch org testing environment, each feature gets regression scripts, written with its test plan before its code: a Playwright flow through its React or LWC screens and an API-level script against its services, both tagged with the task card ID (`@card:<ID>`). `npm run regression -- --card <ID>` runs one feature and `npm run regression` runs the whole suite, against a fresh scratch org seeded through `PW_TestDataFactory` and the sample data generator. CI runs the scripts for the features a pull request touches; the merge queue runs the full suite; a red script blocks the merge. The same Playwright runs capture the how-to article screenshots.
+
+14. **Name**: the product is **Portwood Workforce** (packages Portwood Workforce, Portwood Workforce Portal, Portwood Workforce for DocGen, Portwood Workforce Email Connectors). Keep volunteer words where they describe the domain: volunteers as people, Volunteer Status, the Volunteers list, "Volunteers for Salesforce" (V4S). Keep the shift, assignment, and hours model general enough that a non-volunteer worker (for example paid staff) could be added later without a rewrite: no volunteer-only assumptions baked into object or service names for Shift, Assignment, Time Entry, Role, or Eligibility.
 
 ## The 16 build rules
 
@@ -57,10 +59,10 @@ Every agent runs on Claude Opus 5.5 with effort set explicitly:
 | `score/labels/*.yaml` | Every user-facing string, keyed per module | source of truth |
 | `score/tasks/*.yaml` | Task cards: goal, inputs, owned files, dependencies, scenarios, test plan, article outline | source of truth |
 | `tools/generators/` | Node generators: score to metadata, Apex, TypeScript, factory, fixtures, labels | tooling |
-| `force-app/core/` | Objects, Apex frameworks and services, LWCs, the React Console (`uiBundles/PW_Console`), in-app help | Portwood Volunteers |
-| `force-app/portal/` | Experience site, guest Apex endpoints, the React portal (`uiBundles/PW_Portal`) | Portwood Volunteers Portal |
-| `force-app/docgen-bridge/` | `PW_DocumentProvider` for Portwood DocGen | Portwood Volunteers for DocGen |
-| `force-app/email-connectors/` | SendGrid and Resend `PW_EmailProvider`s, off by default | Portwood Volunteers Email Connectors |
+| `force-app/core/` | Objects, Apex frameworks and services, LWCs, the React Console (`uiBundles/PW_Console`), in-app help | Portwood Workforce |
+| `force-app/portal/` | Experience site, guest Apex endpoints, the React portal (`uiBundles/PW_Portal`) | Portwood Workforce Portal |
+| `force-app/docgen-bridge/` | `PW_DocumentProvider` for Portwood DocGen | Portwood Workforce for DocGen |
+| `force-app/email-connectors/` | SendGrid and Resend `PW_EmailProvider`s, off by default | Portwood Workforce Email Connectors |
 | `docs/how-to/` | How-to knowledge articles and their screenshots | docs site and in-app help |
 | `tests/journeys/` | Playwright golden journeys and screenshot capture | CI |
 

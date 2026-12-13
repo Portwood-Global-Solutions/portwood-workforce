@@ -3,7 +3,7 @@
     {
       "path": "force-app/core",
       "default": true,
-      "package": "Portwood Volunteers",
+      "package": "Portwood Workforce",
       "versionName": "v0.1.0",
       "versionNumber": "0.1.0.NEXT",
       "versionDescription": "Free, open-source volunteer and event management for Salesforce: guided wizards, the Portwood Console, and no callouts.",
@@ -12,12 +12,12 @@
     {
       "path": "force-app/portal",
       "default": false,
-      "package": "Portwood Volunteers Portal",
+      "package": "Portwood Workforce Portal",
       "versionName": "v0.1.0",
       "versionNumber": "0.1.0.NEXT",
       "versionDescription": "The Portwood volunteer portal: a guest-safe Experience Cloud site with magic-link sign-in.",
       "definitionFile": "config/project-scratch-def.json",
-      "dependencies": [{ "package": "Portwood Volunteers", "versionNumber": "0.1.0.LATEST" }]
+      "dependencies": [{ "package": "Portwood Workforce", "versionNumber": "0.1.0.LATEST" }]
     },
     {
       "path": "force-app/docgen-bridge",
@@ -28,7 +28,7 @@
       "default": false
     }
   ],
-  "name": "portwood-volunteers",
+  "name": "portwood-workforce",
   "namespace": "",
   "sfdcLoginUrl": "https://login.salesforce.com",
   "sourceApiVersion": "67.0",
