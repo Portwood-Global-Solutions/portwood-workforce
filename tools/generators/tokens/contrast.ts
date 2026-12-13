@@ -3,9 +3,11 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { resolveToken, tokenMap, type ContrastPair, type TokenFile } from './lib.ts';
+import { resolveToken, themedTokenMap, tokenMap, type ContrastPair, type TokenFile, type TokenValue } from './lib.ts';
 
 export interface ContrastResult extends ContrastPair {
+    /** The theme the pair was checked under; left out for the defaults. */
+    theme?: string;
     fgValue: string;
     bgValue: string;
     ratio: number;
@@ -44,7 +46,17 @@ export function contrastRatio(a: string, b: string): number {
  * less than 3.
  */
 export function checkContrast(tokens: TokenFile): ContrastResult[] {
-    const map = tokenMap(tokens);
+    const maps: Array<[string | undefined, Map<string, TokenValue>]> = [
+        [undefined, tokenMap(tokens)],
+        ...Object.keys(tokens.themes ?? {}).map((name): [string, Map<string, TokenValue>] => [
+            name,
+            themedTokenMap(tokens, name)
+        ])
+    ];
+    return maps.flatMap(([theme, map]) => checkPairs(tokens, map, theme));
+}
+
+function checkPairs(tokens: TokenFile, map: Map<string, TokenValue>, theme: string | undefined): ContrastResult[] {
     return (tokens.contrast ?? []).map((pair) => {
         if (typeof pair.min !== 'number' || pair.min < 3) {
             throw new Error(`Contrast pair ${pair.fg} on ${pair.bg} must ask for at least 3.`);
@@ -52,7 +64,7 @@ export function checkContrast(tokens: TokenFile): ContrastResult[] {
         const fg = resolveToken(pair.fg, map);
         const bg = resolveToken(pair.bg, map);
         const ratio = contrastRatio(fg, bg);
-        return { ...pair, fgValue: fg, bgValue: bg, ratio, pass: ratio >= pair.min };
+        return { ...pair, ...(theme ? { theme } : {}), fgValue: fg, bgValue: bg, ratio, pass: ratio >= pair.min };
     });
 }
 
@@ -65,7 +77,7 @@ export function formatContrastTable(results: ContrastResult[]): string {
             `${r.fg} (${r.fgValue})`,
             'on',
             `${r.bg} (${r.bgValue})`,
-            `- ${r.use}`
+            `- ${r.use}${r.theme ? ` (theme ${r.theme})` : ''}`
         ].join(' ')
     );
     return rows.join('\n');
