@@ -110,16 +110,8 @@ private class PW_EligibilityChecksServiceTest {
                 results[1].reasons[2].requirementId,
                 'The credential reason names its requirement'
             );
-            Assert.areEqual(
-                'elg.action.signWaiver',
-                results[1].reasons[1].actionKey,
-                'The waiver reason has a next step'
-            );
-            Assert.areEqual(
-                'elg.action.renewCredential',
-                results[1].reasons[2].actionKey,
-                'The credential reason has a next step'
-            );
+            Assert.areEqual('signWaiver', results[1].reasons[1].actionKey, 'The waiver reason has a next step');
+            Assert.areEqual('addCredential', results[1].reasons[2].actionKey, 'The credential reason has a next step');
             Assert.areEqual(new List<String>{ 'Overlap' }, codes(results[2]), 'Cal is booked elsewhere then');
             Assert.isFalse(results[2].eligible, 'An overlap blocks');
         }

@@ -72,7 +72,7 @@ private class PW_EligibilityChecksSystemTest {
             Assert.isFalse(results[1].eligible, 'Ana may not take Forklift Crew');
             PW_EligibilityReasonDto reason = results[1].reasons[0];
             Assert.areEqual('MissingTraining', reason.code, 'Ana needs the course');
-            Assert.areEqual('elg.action.takeCourse', reason.actionKey, 'The next step is the course');
+            Assert.areEqual('takeCourse', reason.actionKey, 'The next step is the course');
             Assert.areEqual('#/requirements', reason.actionUrl, 'A link to start it');
         }
     }
@@ -152,5 +152,88 @@ private class PW_EligibilityChecksSystemTest {
                 Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, error.getLabelKey(), 'Refused as not authorized');
             }
         }
+    }
+
+    @IsTest
+    static void checksAWholeGroupInOneBudgetAndClosesWhatAMemberMayNotSee() {
+        PW_Role__c sorter = PW_EligibilityTestData.role(null);
+        PW_Shift__c open = PW_EligibilityTestData.shiftTomorrow(sorter.Id, 9, 300);
+        PW_Shift__c retreat = PW_TestDataFactoryScheduling.shift()
+            .withRole(sorter.Id)
+            .withStart(PW_EligibilityTestData.tomorrowAt(13))
+            .withEnd(PW_EligibilityTestData.tomorrowAt(16))
+            .put('PW_Visibility__c', 'Invite Only')
+            .insertOne();
+        List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+        for (Integer i = 0; i < 200; i++) {
+            rows.add(
+                new Map<SObjectField, Object>{
+                    Contact.PW_Volunteer_Status__c => 'Active',
+                    Contact.Birthdate => Date.today().addYears(-30)
+                }
+            );
+        }
+        List<Contact> members = PW_TestDataFactory.createContacts(rows);
+        List<Map<SObjectField, Object>> invites = new List<Map<SObjectField, Object>>();
+        for (Integer i = 0; i < 100; i++) {
+            invites.add(
+                new Map<SObjectField, Object>{
+                    PW_Invite__c.PW_Contact__c => members[i].Id,
+                    PW_Invite__c.PW_Shift__c => retreat.Id
+                }
+            );
+        }
+        PW_TestDataFactoryPrograms.invite().insertRows(invites);
+        Set<Id> memberIds = new Map<Id, Contact>(members).keySet();
+        PW_EligibilityChecksService.checksOverride = PW_EligibilityTestData.builtInChecks();
+
+        System.runAs(outsider()) {
+            Test.startTest();
+            Map<Id, List<PW_EligibilityResultDto>> byMember = PW_EligibilityChecksSystem.checkForContacts(
+                memberIds,
+                new Set<Id>{ open.Id, retreat.Id }
+            );
+            Integer queries = Limits.getQueries();
+            Integer cpu = Limits.getCpuTime();
+            Test.stopTest();
+
+            Assert.areEqual(200, byMember.size(), 'Every member');
+            Assert.isTrue(queries <= 10, 'Within 10 queries, used ' + queries);
+            Assert.isTrue(cpu <= 2000, 'Within 2000 ms of CPU, used ' + cpu);
+            Map<Id, PW_EligibilityResultDto> invited = byShift(byMember.get(members[0].Id));
+            Map<Id, PW_EligibilityResultDto> notInvited = byShift(byMember.get(members[199].Id));
+            Assert.isTrue(invited.get(open.Id).eligible, 'An open shift');
+            Assert.isTrue(invited.get(retreat.Id).eligible, 'Invited to the retreat');
+            Assert.isTrue(notInvited.get(open.Id).eligible, 'The open shift is still fine');
+            Assert.isFalse(notInvited.get(retreat.Id).eligible, 'Not invited, so not eligible');
+            Assert.areEqual(
+                new List<String>{ 'ShiftClosed' },
+                PW_EligibilityTestData.codes(notInvited.get(retreat.Id)),
+                'Only that the shift is closed to them'
+            );
+        }
+    }
+
+    @IsTest
+    static void aGroupCheckNeedsResolvedPeople() {
+        PW_Shift__c open = PW_TestDataFactoryScheduling.shift().insertOne();
+        System.runAs(outsider()) {
+            for (Set<Id> people : new List<Set<Id>>{ null, new Set<Id>(), new Set<Id>{ open.Id } }) {
+                try {
+                    PW_EligibilityChecksSystem.checkForContacts(people, new Set<Id>{ open.Id });
+                    Assert.fail('Refused: ' + people);
+                } catch (PW_Exception error) {
+                    Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, error.getLabelKey(), 'Not authorized');
+                }
+            }
+        }
+    }
+
+    private static Map<Id, PW_EligibilityResultDto> byShift(List<PW_EligibilityResultDto> results) {
+        Map<Id, PW_EligibilityResultDto> found = new Map<Id, PW_EligibilityResultDto>();
+        for (PW_EligibilityResultDto result : results) {
+            found.put(result.shiftId, result);
+        }
+        return found;
     }
 }

@@ -121,46 +121,22 @@ elg.action.signWaiver:
   en: Sign the waiver
   es: Firmar la exención
   es_review: true
-  description: Next step for a missing or expired waiver.
-
-elg.action.askGuardian:
-  en: Ask a parent or guardian to sign
-  es: Pedir a un padre, madre o tutor que firme
-  es_review: true
-  description: Next step when a guardian must sign.
+  description: Next step (actionKey signWaiver) for a missing or expired waiver.
 
 elg.action.takeCourse:
   en: Take the class
   es: Tomar la clase
   es_review: true
-  description: Next step for missing training.
+  description: Next step (actionKey takeCourse) for missing training.
 
-elg.action.renewCredential:
-  en: Renew it
-  es: Renovarla
+elg.action.addCredential:
+  en: Add your card or class
+  es: Agregar tu tarjeta o clase
   es_review: true
-  description: Next step for an expired class or card.
+  description: Next step (actionKey addCredential) for an expired class or card.
 
-elg.action.addSkill:
-  en: Add the skill
-  es: Agregar la habilidad
+elg.action.startBackgroundCheck:
+  en: Start your background check
+  es: Iniciar tu verificación de antecedentes
   es_review: true
-  description: Next step for a missing skill.
-
-elg.action.askCoordinator:
-  en: Ask a coordinator
-  es: Preguntar a un coordinador
-  es_review: true
-  description: Next step when only staff can help.
-
-elg.action.pickAnotherShift:
-  en: Pick another shift
-  es: Elegir otro turno
-  es_review: true
-  description: Next step when this shift cannot work.
-
-elg.action.joinWaitlist:
-  en: Join the waitlist
-  es: Unirse a la lista de espera
-  es_review: true
-  description: Next step for a full shift.
+  description: Next step (actionKey startBackgroundCheck) when the background check is not clear.

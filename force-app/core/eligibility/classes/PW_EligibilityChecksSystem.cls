@@ -9,10 +9,11 @@
  * `self` scope before the service runs. The same holds for `checkForContact`, the system-mode
  * route for other portal services that run as the guest (ASG-002 claims a shift with it): its
  * caller passes the Contact it resolved through `PW_IdentityResolver`, never an Id from the
- * client. Staff calls use it for one query only: a user who may not open Background Check records
+ * client. `checkForContacts` is the same route for several resolved people at once (a group
+ * sign-up checks each member), within the same query budget. Staff calls use it for one query only: a user who may not open Background Check records
  * (only safety officers may) still needs to know whether a person is cleared, so
  * `PW_EligibilityChecksSelector` reads each check's status and expiry here, for Contacts the user
- * can already see. Only `PW_EligibilityChecksService.checkMyEligibility`, `checkForContact`, and
+ * can already see. Only `PW_EligibilityChecksService.checkMyEligibility`, `checkForContact`, `checkForContacts`, and
  * that one selector read use this class. It runs only the fixed, read-only queries `PW_EligibilityChecksSelector` names, each
  * filtered by the signed-in person's own Contact Id or by the shifts that person asked about, and
  * the service answers a shift the person may not see as an unknown shift and returns only result
@@ -22,6 +23,10 @@ public without sharing class PW_EligibilityChecksSystem implements PW_Eligibilit
     private static final String INVITE_ONLY = 'Invite Only';
     private static final String SAME_AS_ROLE = 'Same as Role';
     private static final String SAME_AS_PROGRAM = 'Same as Program';
+    private static final String LABEL_UNKNOWN_SHIFT = 'PW_Error_Elg_Unknown_Shift';
+
+    // How many results closeHidden closed, so a one-person portal call can refuse instead.
+    private Integer hiddenCount = 0;
 
     /**
      * Checks one person, already resolved through `PW_IdentityResolver`, against shifts, in system
@@ -33,10 +38,55 @@ public without sharing class PW_EligibilityChecksSystem implements PW_Eligibilit
      * @return one result per shift, all about that person
      */
     public static List<PW_EligibilityResultDto> checkForContact(Id contactId, List<Id> shiftIds) {
-        if (contactId?.getSObjectType() != Contact.SObjectType) {
+        requireContacts(new Set<Id>{ contactId });
+        PW_EligibilityChecksSystem reader = new PW_EligibilityChecksSystem();
+        List<PW_EligibilityResultDto> results = PW_EligibilityChecksService.checkForContacts(
+            reader,
+            new List<Id>{ contactId },
+            shiftIds
+        );
+        if (reader.hiddenCount > 0) {
+            throw new PW_Exception('A shift is not open to this person').withLabelKey(LABEL_UNKNOWN_SHIFT);
+        }
+        return results;
+    }
+
+    /**
+     * Checks several resolved people against shifts at once, in system mode, within the same query
+     * budget as one person (a group sign-up checks each member). A shift a person may not see is
+     * answered for that person as closed and not eligible, without failing the others.
+     * @param contactIds the resolved people, at most 200; never Ids the client sent
+     * @param shiftIds the shifts, at most 50
+     * @return each person's results, one per shift, by Contact Id
+     */
+    public static Map<Id, List<PW_EligibilityResultDto>> checkForContacts(Set<Id> contactIds, Set<Id> shiftIds) {
+        requireContacts(contactIds);
+        Map<Id, List<PW_EligibilityResultDto>> byContact = new Map<Id, List<PW_EligibilityResultDto>>();
+        for (Id contactId : contactIds) {
+            byContact.put(contactId, new List<PW_EligibilityResultDto>());
+        }
+        List<Id> shifts = shiftIds == null ? null : new List<Id>(shiftIds);
+        for (
+            PW_EligibilityResultDto result : PW_EligibilityChecksService.checkForContacts(
+                new PW_EligibilityChecksSystem(),
+                new List<Id>(contactIds),
+                shifts
+            )
+        ) {
+            byContact.get(result.contactId).add(result);
+        }
+        return byContact;
+    }
+
+    private static void requireContacts(Set<Id> contactIds) {
+        if (contactIds == null || contactIds.isEmpty()) {
             throw PW_Exception.notAuthorized('No resolved person');
         }
-        return PW_EligibilityChecksService.checkForContact(new PW_EligibilityChecksSystem(), contactId, shiftIds);
+        for (Id contactId : contactIds) {
+            if (contactId?.getSObjectType() != Contact.SObjectType) {
+                throw PW_Exception.notAuthorized('No resolved person');
+            }
+        }
     }
 
     /**
@@ -50,31 +100,41 @@ public without sharing class PW_EligibilityChecksSystem implements PW_Eligibilit
     }
 
     /**
-     * Whether a person may see every one of these shifts. An Invite Only shift (on its own, or
+     * Closes, for each person, the shifts they may not see: an Invite Only shift (on its own, or
      * through its role or program) needs an Invite for that person to the shift, role, or program.
-     * @param contactId the signed-in person
+     * Such a result is not eligible, with only a ShiftClosed reason, so nothing else about the
+     * shift shows.
+     * @param results the results, one per person and shift
      * @param shifts the shifts, read with their role's and program's visibility
-     * @return true when the person may see them all
      */
-    public Boolean canSeeAll(Id contactId, List<PW_Shift__c> shifts) {
-        List<PW_Shift__c> inviteOnly = new List<PW_Shift__c>();
+    public void closeHidden(List<PW_EligibilityResultDto> results, List<PW_Shift__c> shifts) {
+        Map<Id, PW_Shift__c> inviteOnly = new Map<Id, PW_Shift__c>();
         for (PW_Shift__c shift : shifts) {
             if (visibilityOf(shift) == INVITE_ONLY) {
-                inviteOnly.add(shift);
+                inviteOnly.put(shift.Id, shift);
             }
         }
         if (inviteOnly.isEmpty()) {
-            return true;
+            return;
         }
-        Set<Id> invitedTo = invitedTo(contactId, inviteOnly);
-        for (PW_Shift__c shift : inviteOnly) {
-            Set<Id> ways = new Set<Id>{ shift.Id, shift.PW_Role__c, shift.PW_Role__r?.PW_Program__c };
-            ways.retainAll(invitedTo);
-            if (ways.isEmpty()) {
-                return false;
+        Set<String> invited = invitations(results, inviteOnly.values());
+        for (PW_EligibilityResultDto result : results) {
+            PW_Shift__c shift = inviteOnly.get(result.shiftId);
+            if (shift != null && !isInvited(invited, result.contactId, shift)) {
+                result.eligible = false;
+                result.reasons = new List<PW_EligibilityReasonDto>{ PW_EligibilityFacts.reasonOf('ShiftClosed') };
+                hiddenCount++;
             }
         }
-        return true;
+    }
+
+    private static Boolean isInvited(Set<String> invited, Id contactId, PW_Shift__c shift) {
+        for (Id way : new List<Id>{ shift.Id, shift.PW_Role__c, shift.PW_Role__r?.PW_Program__c }) {
+            if (invited.contains(contactId + '|' + way)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String visibilityOf(PW_Shift__c shift) {
@@ -88,7 +148,13 @@ public without sharing class PW_EligibilityChecksSystem implements PW_Eligibilit
         return visibility;
     }
 
-    private Set<Id> invitedTo(Id contactId, List<PW_Shift__c> shifts) {
+    // Each Invite as 'contactId|invitedToId', for the people and shifts (and their roles and
+    // programs) in one query.
+    private Set<String> invitations(List<PW_EligibilityResultDto> results, List<PW_Shift__c> shifts) {
+        Set<Id> contactIds = new Set<Id>();
+        for (PW_EligibilityResultDto result : results) {
+            contactIds.add(result.contactId);
+        }
         Set<Id> shiftIds = new Set<Id>();
         Set<Id> roleIds = new Set<Id>();
         Set<Id> programIds = new Set<Id>();
@@ -98,17 +164,18 @@ public without sharing class PW_EligibilityChecksSystem implements PW_Eligibilit
             programIds.add(shift.PW_Role__r?.PW_Program__c);
         }
         Map<String, Object> binds = new Map<String, Object>{
-            'contactId' => contactId,
+            'contactIds' => contactIds,
             'shiftIds' => shiftIds,
             'roleIds' => roleIds,
             'programIds' => programIds
         };
-        Set<Id> invited = new Set<Id>();
+        Set<String> invited = new Set<String>();
         for (SObject row : read(PW_EligibilityChecksSelector.Query.INVITES, binds)) {
             PW_Invite__c invite = (PW_Invite__c) row;
-            invited.addAll(new List<Id>{ invite.PW_Shift__c, invite.PW_Role__c, invite.PW_Program__c });
+            for (Id way : new List<Id>{ invite.PW_Shift__c, invite.PW_Role__c, invite.PW_Program__c }) {
+                invited.add(invite.PW_Contact__c + '|' + way);
+            }
         }
-        invited.remove(null);
         return invited;
     }
 }

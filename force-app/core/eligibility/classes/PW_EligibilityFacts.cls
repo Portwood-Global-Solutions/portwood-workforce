@@ -15,21 +15,13 @@ public inherited sharing class PW_EligibilityFacts {
     private static final Set<String> CLOSED_STATUSES = new Set<String>{ 'Cancelled', 'Completed' };
     private static final String STATUS_FULL = 'Full';
     private static final List<SObject> NO_ROWS = new List<SObject>();
+    // The next step for a reason, from the contract's actionKey values; screens show elg.action.<key>.
     private static final Map<String, String> ACTION_BY_CODE = new Map<String, String>{
-        'MissingWaiver' => 'elg.action.signWaiver',
-        'ExpiredWaiver' => 'elg.action.signWaiver',
-        'GuardianRequired' => 'elg.action.askGuardian',
-        'MissingTraining' => 'elg.action.takeCourse',
-        'ExpiredCredential' => 'elg.action.renewCredential',
-        'MissingSkill' => 'elg.action.addSkill',
-        'BackgroundCheckNotClear' => 'elg.action.askCoordinator',
-        'ScreeningIncomplete' => 'elg.action.askCoordinator',
-        'DoNotPlace' => 'elg.action.askCoordinator',
-        'BelowMinimumAge' => 'elg.action.pickAnotherShift',
-        'Overlap' => 'elg.action.pickAnotherShift',
-        'ShiftClosed' => 'elg.action.pickAnotherShift',
-        'CapacityFull' => 'elg.action.joinWaitlist',
-        'CustomRule' => 'elg.action.askCoordinator'
+        'MissingWaiver' => 'signWaiver',
+        'ExpiredWaiver' => 'signWaiver',
+        'MissingTraining' => 'takeCourse',
+        'ExpiredCredential' => 'addCredential',
+        'BackgroundCheckNotClear' => 'startBackgroundCheck'
     };
     private static final Map<String, String> PORTAL_PAGE_BY_CODE = new Map<String, String>{
         'MissingWaiver' => '#/requirements',
@@ -210,6 +202,21 @@ public inherited sharing class PW_EligibilityFacts {
         return shift.PW_Open_Ended__c != true && shift.PW_Open_Spots__c != null && shift.PW_Open_Spots__c <= 0;
     }
 
+    /**
+     * One blocking reason, with its message, next step, and portal page.
+     * @param code the reason code
+     * @return the reason
+     */
+    public static PW_EligibilityReasonDto reasonOf(String code) {
+        PW_EligibilityReasonDto reason = new PW_EligibilityReasonDto();
+        reason.code = code;
+        reason.blocking = true;
+        reason.messageKey = messageKeyOf(code);
+        reason.actionKey = ACTION_BY_CODE.get(code);
+        reason.actionUrl = PORTAL_PAGE_BY_CODE.get(code);
+        return reason;
+    }
+
     private static String messageKeyOf(String code) {
         String key = MESSAGE_KEY_BY_CODE.get(code);
         if (key == null) {
@@ -250,13 +257,9 @@ public inherited sharing class PW_EligibilityFacts {
      * @param requirement the requirement, or null
      */
     public void refuse(Target target, String code, PW_Requirement__c requirement) {
-        PW_EligibilityReasonDto reason = new PW_EligibilityReasonDto();
-        reason.code = code;
+        PW_EligibilityReasonDto reason = reasonOf(code);
         reason.blocking = checkBlocks && (requirement == null || requirement.PW_Blocking__c);
         reason.requirementId = requirement?.Id;
-        reason.messageKey = messageKeyOf(code);
-        reason.actionKey = ACTION_BY_CODE.get(code);
-        reason.actionUrl = PORTAL_PAGE_BY_CODE.get(code);
         target.result.reasons.add(reason);
         target.result.eligible = target.result.eligible && !reason.blocking;
     }

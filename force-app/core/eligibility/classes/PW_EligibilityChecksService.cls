@@ -74,29 +74,28 @@ public with sharing class PW_EligibilityChecksService implements PW_IEligibility
         if (identity?.contactId == null || !identity.hasScope(PW_Identity.SCOPE_SELF)) {
             throw PW_Exception.notAuthorized('No signed-in person');
         }
-        return checkForContact(new PW_EligibilityChecksSystem(), identity.contactId, shiftIds);
+        return PW_EligibilityChecksSystem.checkForContact(identity.contactId, shiftIds);
     }
 
     /**
-     * Checks one already-resolved person against shifts they may see, through the reader given.
-     * `PW_EligibilityChecksSystem.checkForContact` passes its system-mode reader for portal callers
-     * that have resolved the person through `PW_IdentityResolver` (such as claiming a shift).
-     * @param reader how to read (system mode for the portal)
-     * @param contactId the resolved person
+     * Checks already-resolved people against shifts through the reader given, which then closes
+     * each shift a person may not see. `PW_EligibilityChecksSystem` passes its system-mode reader for
+     * portal callers that resolved the people through `PW_IdentityResolver`.
+     * @param reader the system-mode reader
+     * @param contactIds the resolved people, at most 200
      * @param shiftIds the shifts, at most 50
-     * @return one result per shift, all about that person
+     * @return one result per person and shift
      */
-    public static List<PW_EligibilityResultDto> checkForContact(
+    public static List<PW_EligibilityResultDto> checkForContacts(
         PW_EligibilityChecksSystem reader,
-        Id contactId,
+        List<Id> contactIds,
         List<Id> shiftIds
     ) {
-        List<Id> shifts = validIds(shiftIds, PW_Shift__c.SObjectType, MAX_SHIFTS);
-        List<PW_Shift__c> found = readShifts(reader, shifts);
-        if (!reader.canSeeAll(contactId, found)) {
-            throw new PW_Exception('A shift is not open to this person').withLabelKey(LABEL_UNKNOWN_SHIFT);
-        }
-        return checkShifts(reader, new List<Id>{ contactId }, found);
+        List<Id> people = validIds(contactIds, Contact.SObjectType, MAX_PEOPLE);
+        List<PW_Shift__c> found = readShifts(reader, validIds(shiftIds, PW_Shift__c.SObjectType, MAX_SHIFTS));
+        List<PW_EligibilityResultDto> results = checkShifts(reader, people, found);
+        reader.closeHidden(results, found);
+        return results;
     }
 
     private static List<PW_EligibilityResultDto> checkShifts(

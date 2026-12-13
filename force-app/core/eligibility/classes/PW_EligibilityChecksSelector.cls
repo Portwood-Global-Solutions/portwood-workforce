@@ -73,7 +73,8 @@ public inherited sharing class PW_EligibilityChecksSelector implements Reader {
         Query.SCREENINGS => 'SELECT Id, PW_Contact__c, PW_Status__c FROM PW_Volunteer_Screening__c' +
         ' WHERE PW_Contact__c IN :contactIds AND PW_Status__c IN :openStatuses' +
         ' AND PW_Contact__r.PW_Volunteer_Status__c IN :newcomerStatuses ORDER BY Id ASC',
-        Query.INVITES => 'SELECT Id, PW_Program__c, PW_Role__c, PW_Shift__c FROM PW_Invite__c WHERE PW_Contact__c = :contactId' +
+        Query.INVITES => 'SELECT Id, PW_Contact__c, PW_Program__c, PW_Role__c, PW_Shift__c FROM PW_Invite__c' +
+        ' WHERE PW_Contact__c IN :contactIds' +
         ' AND (PW_Shift__c IN :shiftIds OR PW_Role__c IN :roleIds OR PW_Program__c IN :programIds) ORDER BY Id ASC'
     };
 
