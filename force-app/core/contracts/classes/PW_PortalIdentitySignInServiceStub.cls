@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_IPortalIdentitySignInService {
     /**
-     * Not built yet: email a one-time link and 6-digit code (PW_Login_Link); identical answer and
+     * Not built yet: email a one-time link and 8-digit code (PW_Login_Link); identical answer and
      * timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing,
      * both cases do the same work: one rate-limit write, one Login Challenge insert, and one
      * Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a
@@ -31,7 +31,7 @@ public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_
     }
 
     /**
-     * Not built yet: trade the email and 6-digit code for a session; attempts are counted and
+     * Not built yet: trade the email and 8-digit code for a session; attempts are counted and
      * limited.
      * @param exchange Exchange.
      * @param deviceLabel Device label. At most 80 characters.

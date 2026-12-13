@@ -297,6 +297,7 @@ cards:
       - score/acceptance/ret.feature
     depends_on:
       - RET-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/ret.feature
       scenarios:

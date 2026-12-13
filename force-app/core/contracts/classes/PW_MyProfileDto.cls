@@ -56,7 +56,7 @@ public inherited sharing class PW_MyProfileDto {
     public String emergencyContactPhone;
 
     /**
-     * Preferred language. At most 10 characters.
+     * Preferred language. One of: en_US, es.
      */
     @AuraEnabled
     public String preferredLanguage;

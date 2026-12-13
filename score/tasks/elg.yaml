@@ -21,8 +21,10 @@ cards:
       PW_QualificationEligibilityCheck, PW_BackgroundEligibilityCheck, PW_SkillEligibilityCheck,
       PW_OverlapEligibilityCheck, PW_StatusEligibilityCheck) each implement PW_IEligibilityCheck and read
       one PW_EligibilityFacts, loaded once for all people and shifts in the call. The reasons and next steps
-      they give are the elg.reason.* and elg.action.* keys of score/labels/errors-eligibility.yaml; this card
-      owns that file for those keys only."
+      they give are elg.* keys of score/labels/errors-eligibility.yaml; this card owns that file for its elg.*
+      keys. Staff see a background check's status only, never its details: PW_BackgroundEligibilityCheck reads
+      the status through PW_EligibilityChecksSystem and its reason names only the status. Test records come
+      from PW_EligibilityTestData, on top of PW_TestDataFactory."
     score_slices:
       - score/model/settings.yaml#PW_Eligibility_Check__mdt
       - score/contracts/eligibility.yaml#Checks
@@ -71,6 +73,8 @@ cards:
       - force-app/core/eligibility/classes/PW_SkillEligibilityCheckTest.cls
       - force-app/core/eligibility/classes/PW_OverlapEligibilityCheckTest.cls
       - force-app/core/eligibility/classes/PW_StatusEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_EligibilityTestData.cls
+      - force-app/core/eligibility/classes/PW_EligibilityChecksBulkTest.cls
       - tests/regression/api/elg/ELG-001.spec.ts
     read_only:
       - score/contracts/eligibility.yaml
@@ -237,6 +241,7 @@ cards:
     depends_on:
       - ELG-001
       - ELG-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/elg.feature
       scenarios:

@@ -162,12 +162,28 @@
         <name>PW_Email_Data_Request_Received_Subject</name>
     </customLabels>
     <customLabels>
+        <label>Te guardamos un lugar en {eventName} el {eventStart}, pero no se pagó a tiempo, así que pasó a la siguiente persona. Todavía puedes reservar si hay lugares.</label>
+        <name>PW_Email_Event_Hold_Expired_Body</name>
+    </customLabels>
+    <customLabels>
+        <label>Se liberó el lugar que te guardamos para {eventName}</label>
+        <name>PW_Email_Event_Hold_Expired_Subject</name>
+    </customLabels>
+    <customLabels>
         <label>Te recordamos {event} el {when} en {place}. Tu boleto y los detalles están aquí: {link}</label>
         <name>PW_Email_Event_Reminder_Body</name>
     </customLabels>
     <customLabels>
         <label>Nos vemos pronto: {event}, {when}</label>
         <name>PW_Email_Event_Reminder_Subject</name>
+    </customLabels>
+    <customLabels>
+        <label>Se abrió un lugar para {eventName} el {eventStart}, y te lo guardamos hasta {holdUntil}. Busca otro correo con el enlace para pagar. Cuando pagues, recibirás tu boleto por correo. Si no pagas antes, el lugar pasa a la siguiente persona.</label>
+        <name>PW_Email_Event_Seat_Held_Body</name>
+    </customLabels>
+    <customLabels>
+        <label>Se abrió un lugar para {eventName}</label>
+        <name>PW_Email_Event_Seat_Held_Subject</name>
     </customLabels>
     <customLabels>
         <label>Vas a {eventName} el {eventStart} en {locationName}. Tu grupo es de {partySize}. Tu número de boleto es {ticketNumber}. Muéstralo en la entrada. También puedes mostrar el código QR en Mis boletos: {ticketsLink}</label>

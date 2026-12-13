@@ -27,13 +27,14 @@ public interface PW_IChaptersSharingService {
      * Portwood's shares that point at any other chapter. A record with no chapter, and every record
      * while the chapters feature is off, is shared Read/Edit with the all-staff group instead
      * (reason PW_All_Staff__c; never a Contact), and its all-staff share is removed once it has a
-     * chapter. Takes Programs, Contacts, Time Entries, Applications, Placements, and Team Day
-     * Requests; answers the number of shares written or removed. Besides ContactShare it writes the
-     * share objects PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share,
-     * PW_Placement__Share, and PW_Team_Day_Request__Share (the contract rules do not take __Share
-     * names under objects).
+     * chapter. Takes Programs, Contacts, Time Entries, Applications, Placements, Team Day Requests,
+     * Background Checks, and Expense Claims (the last two take the chapter of their Person);
+     * answers the number of shares written or removed. Besides ContactShare it writes the share
+     * objects PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share,
+     * PW_Team_Day_Request__Share, PW_Background_Check__Share, and PW_Expense_Claim__Share (the
+     * contract rules do not take __Share names under objects).
      *
-     * Callers: system. Budget: 8 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: system. Budget: 10 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Chp_Wrong_Object.
      * @param recordIds Record ids. At most 200 items.
      * @return the integer result

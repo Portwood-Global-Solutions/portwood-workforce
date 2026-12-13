@@ -1043,6 +1043,7 @@ cards:
       - ELG-002
       - HRS-002
       - REC-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios:

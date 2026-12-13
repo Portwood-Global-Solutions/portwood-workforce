@@ -496,6 +496,12 @@
       "statuses": ["Draft"],
       "chapterId": "a0PPW0002105101371"
     },
+    "EventTicketTypeView": {
+      "ticketTypeId": "a0PPW0003504412501",
+      "name": "Sample name",
+      "price": 12.5,
+      "remaining": 3
+    },
     "EventView": {
       "eventId": "a0PPW0003476819913",
       "name": "Sample name",
@@ -508,7 +514,15 @@
       "registered": 3,
       "waitlisted": 3,
       "checkedIn": 3,
-      "publicUrl": "/sample"
+      "publicUrl": "/sample",
+      "ticketTypes": [
+        {
+          "ticketTypeId": "a0PPW0003504412501",
+          "name": "Sample name",
+          "price": 12.5,
+          "remaining": 3
+        }
+      ]
     },
     "ExpenseClaimView": {
       "claimId": "a0PPW0004114996879",
@@ -1230,7 +1244,8 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "RequirementStatus": {
       "requirementId": "a0PPW0002808290858",
@@ -2028,7 +2043,15 @@
       "registered": 3,
       "waitlisted": 3,
       "checkedIn": 3,
-      "publicUrl": "/sample"
+      "publicUrl": "/sample",
+      "ticketTypes": [
+        {
+          "ticketTypeId": "a0PPW0003504412501",
+          "name": "Sample name",
+          "price": 12.5,
+          "remaining": 3
+        }
+      ]
     },
     "EventRegistration.publishEvent": {
       "eventId": "a0PPW0003476819913",
@@ -2042,7 +2065,15 @@
       "registered": 3,
       "waitlisted": 3,
       "checkedIn": 3,
-      "publicUrl": "/sample"
+      "publicUrl": "/sample",
+      "ticketTypes": [
+        {
+          "ticketTypeId": "a0PPW0003504412501",
+          "name": "Sample name",
+          "price": 12.5,
+          "remaining": 3
+        }
+      ]
     },
     "EventRegistration.listEvents": [
       {
@@ -2057,7 +2088,15 @@
         "registered": 3,
         "waitlisted": 3,
         "checkedIn": 3,
-        "publicUrl": "/sample"
+        "publicUrl": "/sample",
+        "ticketTypes": [
+          {
+            "ticketTypeId": "a0PPW0003504412501",
+            "name": "Sample name",
+            "price": 12.5,
+            "remaining": 3
+          }
+        ]
       }
     ],
     "EventRegistration.scanTicket": {
@@ -2072,7 +2111,8 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "Groups.saveGroup": {
       "groupId": "a0PPW0003218373445",
