@@ -1,0 +1,40 @@
+# Strings of My messages (card MSG-006, portal screen my-messages).
+# Format: score/labels/README.md.
+# The one-click keys are the words the one-click page shows for each OneClickResult;
+# applyOneClick answers messageKey myMessages.oneClick.<action>.done or .notPossible.
+
+myMessages.oneClick.confirm.done:
+  en: 'Thanks! You are confirmed. See you there.'
+  es: '¡Gracias! Quedaste confirmado. Nos vemos allí.'
+  es_review: true
+  description: 'One-click page after a Confirm link from an email worked.'
+
+myMessages.oneClick.confirm.notPossible:
+  en: 'We could not confirm this. The link may be old or used. Sign in to see your plans.'
+  es: 'No pudimos confirmar esto. El enlace puede ser viejo o ya usado. Entra para ver tus planes.'
+  es_review: true
+  description: 'One-click page when a Confirm link could not be used.'
+
+myMessages.oneClick.cancel.done:
+  en: 'You are no longer signed up. Thanks for telling us.'
+  es: 'Ya no estás inscrito. Gracias por avisarnos.'
+  es_review: true
+  description: 'One-click page after a Cancel link from an email worked.'
+
+myMessages.oneClick.cancel.notPossible:
+  en: 'We could not cancel this. The link may be old or used. Sign in to see your plans.'
+  es: 'No pudimos cancelar esto. El enlace puede ser viejo o ya usado. Entra para ver tus planes.'
+  es_review: true
+  description: 'One-click page when a Cancel link could not be used.'
+
+myMessages.oneClick.unsubscribe.done:
+  en: 'You will not get news emails from us now. You still get emails about your shifts.'
+  es: 'Ya no recibirás correos de noticias. Aún recibirás correos sobre tus turnos.'
+  es_review: true
+  description: 'One-click page after an Unsubscribe link from an email worked.'
+
+myMessages.oneClick.unsubscribe.notPossible:
+  en: 'We could not do this. The link may be old or used. Sign in to change your emails.'
+  es: 'No pudimos hacer esto. El enlace puede ser viejo o ya usado. Entra para cambiar tus correos.'
+  es_review: true
+  description: 'One-click page when an Unsubscribe link could not be used.'
