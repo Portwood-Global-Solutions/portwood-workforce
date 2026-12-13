@@ -328,7 +328,11 @@ private class PW_GroupsRequirementsServiceTest {
         ];
         Assert.areEqual('Met', saved.PW_Status__c, 'The requirement is Met');
         Assert.isNotNull(saved.PW_Letter_File_Id__c, 'The requirement keeps the file');
-        Assert.areEqual(1, [SELECT COUNT() FROM ContentVersion], 'Asking again makes no new file');
+        Assert.areEqual(
+            1,
+            [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :school.Id],
+            'Asking again makes no new file'
+        );
         Assert.areEqual('Met', first.requirement.status, 'The answer is Met');
         Assert.isTrue(first.requirement.letterReady, 'The letter is ready');
         Assert.isNull(first.requirement.letter, 'The portal answer carries no link');
@@ -391,7 +395,15 @@ private class PW_GroupsRequirementsServiceTest {
                 'A class that cannot make letters is no provider'
             );
         }
-        Assert.areEqual(0, [SELECT COUNT() FROM ContentVersion], 'No file should be made');
+        Assert.areEqual(
+            0,
+            [
+                SELECT COUNT()
+                FROM ContentDocumentLink
+                WHERE LinkedEntityId IN :new Set<Id>{ partial.Id, met.Id, samsMet.Id }
+            ],
+            'No file should be made'
+        );
     }
 
     @IsTest
@@ -409,6 +421,29 @@ private class PW_GroupsRequirementsServiceTest {
                 PW_GroupsRequirementsViews.onTrack(view, Date.newInstance(2026, 1, 1), Date.newInstance(2026, 4, 1)),
                 'Half the hours after the due date is behind'
             );
+            Id fileId =
+                ContentVersion.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix() + '000000000009';
+            PW_FileLinkDto link = PW_GroupsRequirementsViews.fileLink(
+                new ContentVersion(Id = fileId, Title = 'Letter', FileExtension = 'pdf')
+            );
+            Assert.areEqual('Letter.pdf', link.fileName, 'The file name has its extension');
+            Assert.isTrue(link.downloadUrl.endsWith(fileId), 'The link downloads the file');
+            Assert.areEqual(
+                'Letter',
+                PW_GroupsRequirementsViews.fileLink(new ContentVersion(Id = fileId, Title = 'Letter')).fileName,
+                'No extension, no dot'
+            );
+            PW_ServiceRequirementViewDto unsaved = PW_GroupsRequirementsViews.view(
+                new PW_Service_Requirement__c(
+                    PW_Target_Hours__c = 10,
+                    PW_Status__c = 'Active',
+                    PW_Due_Date__c = Date.today().addDays(5)
+                ),
+                null,
+                null
+            );
+            Assert.areEqual('On Track', unsaved.pace, 'A requirement made today is on track');
+            Assert.areEqual(0, unsaved.hoursDone, 'No hours is zero');
         }
     }
 }
