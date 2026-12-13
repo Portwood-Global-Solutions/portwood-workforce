@@ -84,7 +84,7 @@ validator fails if a card that is not done is covered by no catch-up card, or by
 
 | Catch-up card | Covers | Catch-up card | Covers | Catch-up card | Covers |
 | --- | ---: | --- | ---: | --- | ---: |
-| ASG-010 | 10 | INC-007 | 6 | PPL-002 | 1 |
+| ASG-010 | 11 | INC-007 | 6 | PPL-002 | 1 |
 | CHP-006 | 6 | INS-007 | 6 | PRV-010 | 9 |
 | CON-003 | 3 | INT-007 | 6 | REC-005 | 4 |
 | DRQ-005 | 4 | KSK-007 | 6 | RET-006 | 5 |
@@ -100,7 +100,7 @@ validator fails if a card that is not done is covered by no catch-up card, or by
 It makes `--full` the default of `npm run ci:local` for every merge, keeps `--fast` for local
 iteration only, and updates `docs/build/org-checks.md`, the pull request template, and this page.
 
-The catch-up work is roughly 175 cards × 0.75 h ≈ 130 builder-hours: about 16 hours with 8
+The catch-up work is roughly 176 cards × 0.75 h ≈ 130 builder-hours: about 16 hours with 8
 builders, 8 with 16, plus one `--full` run per round.
 
 ## Gates, amendments, and decisions
@@ -119,6 +119,7 @@ builders, 8 with 16, plus one `--full` run per round.
 | A8 | `HoursApprovalItem.programId` and `programName` | **In the contract** (HRS-003 fills them; HRS-005 filters by program through `listPrograms`) |
 | A9 | New `People` contract with staff `listPeople` (search by name or email, paged, user mode) | **In the contract**: new module PPL, card **PPL-001**; HRS-006's Who step consumes it |
 | A10 | Sharing option A in the Chapters contract: `recalculateSharing` also keeps Chapter Staff and the `PW_All_Staff` group in step (5 SOQL, 3000 ms CPU); `shareChapterRecords` shares records with no chapter, and every record while Chapters is off, with `PW_All_Staff` | **In the contract**: follow-up **CHP-007** after CHP-005 and PLT-002. The contract names `PW_Chapter_Staff__c`, which PLT-002 adds to the model; until then the validator warns. |
+| A11 | Model gap: `Assignment.rateAssignments` takes a note with each rating (`AssignmentRating.note`, up to 1,000 characters), but the Assignment has no field to keep it | **Proposed as card ASG-012**, a follow-up of ASG-001 and PLT-002: `PW_Assignment__c.PW_Rating_Note__c` (Long Text 1,000, `staffOnly`), saved by `rateAssignments`. The contract does not change. Until it merges, ASG-001 saves the rating and drops the note. |
 
 | # | Decision |
 | --- | --- |
@@ -208,7 +209,7 @@ inbox the team reads, never a person's own name, address, or phone.
 ## The slice in merge order
 
 25 cards. **New**: CON-002, SHF-007, POR-002. **Changed**: CON-001, EVT-004, EVT-006, HRS-004,
-SHF-001, SHF-002, SHF-005, ASG-004, POR-001, MSG-001 (below). The rest are unchanged apart from
+SHF-001, SHF-002, SHF-005, ASG-001, ASG-002, ASG-004, POR-001, MSG-001 (below). The rest are unchanged apart from
 `slice` and `priority`. The slice takes 13 cards from wave 1, 8 from wave 2, and 4 from wave 3.
 
 `priority` is the merge round. A card's "Merges after" cards are all in an earlier round, and it can
@@ -232,18 +233,18 @@ merge as soon as they have merged. It does not wait for the whole earlier round.
 | 2 | SHF-004 | Start a new program | screen | CON-001 | CON-001, SHF-001 |
 | 2 | WTL-001 | Waitlist service | service | ELG-001, MSG-001 | ELG-001, MSG-001 |
 | 3 | ASG-001 | Assignment service: staff | service | ELG-001, MSG-001 | ELG-001, MSG-001, WTL-001 |
-| 3 | ASG-002 | Assignment service: portal | service | ELG-001, MSG-001, WTL-001 | ELG-001, MSG-001, WTL-001 |
 | 3 | EVT-004 | Create an event | screen | CON-001 | CON-001, EVT-001, PRV-001, SHF-001 |
 | 3 | HRS-001 | Hours service: roster | service | WTL-001 | MSG-001, WTL-001 |
 | 3 | POR-001 | Get around the volunteer portal | portal | POR-002 | IDN-001, POR-002, SET-002 |
 | 3 | SHF-003 | Shift generation service: calendar | service | - | MSG-001, WTL-001 |
 | 3 | SHF-005 | Plan a recurring schedule | screen | CON-001 | CON-001, EVT-001, SET-003, SHF-001, SHF-002 |
-| 4 | ASG-004 | Sign up for a shift | portal | POR-001 | ASG-002, ELG-001, POR-001, SHF-007, WTL-001 |
+| 4 | ASG-002 | Assignment service: portal | service | ASG-001, ELG-001, MSG-001, WTL-001 | ASG-001, ELG-001, MSG-001, WTL-001 |
 | 4 | HRS-004 | Check people in on the day | screen | CON-001 | ASG-001, CON-001, HRS-001, SHF-003 |
 | 4 | IDN-004 | Sign in to the volunteer portal | portal | POR-001 | IDN-001, POR-001 |
+| 5 | ASG-004 | Sign up for a shift | portal | POR-001 | ASG-002, ELG-001, POR-001, SHF-007, WTL-001 |
 
 Within a round, start the cards on the critical path first: MSG-001, ELG-001, and POR-002, then
-WTL-001 and POR-001, then ASG-002 and HRS-001. SHF-004, SHF-005, and EVT-004 come next so the Console
+WTL-001, ASG-001, and POR-001, then ASG-002 and HRS-001. SHF-004, SHF-005, and EVT-004 come next so the Console
 half of the flow shows early.
 
 ## What runs in parallel
@@ -265,8 +266,11 @@ At the nominal pace (1.25 hours to build a card with its own tests, 0.15 hours o
 about 5 minutes holding the lock to deploy and test):
 
 - **Portal**: POR-002 (1.5 h) → POR-001 (1.5 h; merges after IDN-001) → ASG-004 (1.5 h) ≈ **4.5 h**.
-- **Services**: MSG-001 or ELG-001 (1.5 h) → WTL-001 (1.5 h) → ASG-002 (1.5 h) → ASG-004's merge
-  ≈ **4.5 h**.
+- **Services**: MSG-001 or ELG-001 (1.5 h) → WTL-001 and ASG-001 side by side (1.5 h) → ASG-002
+  (1.5 h) → ASG-004's merge ≈ **4.5 h**. ASG-002 starts after ASG-001 merges, because it calls
+  ASG-001's shared classes (`PW_AssignmentBooking`, `PW_AssignmentChecks`, `PW_AssignmentNotices`,
+  `PW_AssignmentViews`), which no generated stub stands in for. ASG-001 starts with WTL-001 and merges
+  just after it, so this costs about one turn at the lock (5 minutes; not re-simulated).
 
 MSG-001 is now smaller (two operations), which shortens the services chain. POR-002 put the portal
 scaffold on the critical path; it is the card to watch.
@@ -300,11 +304,12 @@ org gate was the bottleneck. It is gone, and the lock costs about 5 minutes a ca
 
 ### A working app: every golden journey clickable
 
-**About 37 hours with 8 builders; about 23 hours with 16.** "Working" means all 175 Movement 1 build
+**About 37 hours with 8 builders; about 23 hours with 16.** "Working" means all 176 Movement 1 build
 cards merged and deployed to the preview org, so every screen and portal page runs on live services,
-then a last `--full` run and a click-through of every journey. Catch-up cards are not in it.
+then a last `--full` run and a click-through of every journey. Catch-up cards are not in it. The table
+was simulated with 175 cards; ASG-012, added since, adds about 10 minutes.
 
-| Pace | Builders | Lock per card | All 175 merged | Plus final `--full` and click-through | Total |
+| Pace | Builders | Lock per card | All merged | Plus final `--full` and click-through | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | fast | 8 | 5 min | 21.9 h | 3 h | about 25 h |
 | nominal | 8 | 5 min | 32.9 h | 4 h | **about 37 h** |
@@ -316,9 +321,9 @@ then a last `--full` run and a click-through of every journey. Catch-up cards ar
 
 The arithmetic at the nominal pace, 8 builders:
 
-1. **Builders**: 175 cards × (1.25 h build + 0.15 h checks) = 245 builder-hours, plus retries (about
-   26 cards × 0.5 h = 13 h) = 258 builder-hours ÷ 8 = **32 h**. This is the bound with 8 builders.
-2. **The deploy lock**: 175 × 5 min = 14.6 h, plus retries (2 h) and the sync after each merge round
+1. **Builders**: 176 cards × (1.25 h build + 0.15 h checks) = 246 builder-hours, plus retries (about
+   26 cards × 0.5 h = 13 h) = 259 builder-hours ÷ 8 = **32 h**. This is the bound with 8 builders.
+2. **The deploy lock**: 176 × 5 min = 14.7 h, plus retries (2 h) and the sync after each merge round
    (about 15 rounds × 9 min = 2 h) = **about 18.5 h**. This is the floor for any number of builders;
    with 16 builders the lock is the bound.
 3. **Merge tiers**: the slice (about 4.5 h on its critical path), then five merge tiers below of
@@ -387,14 +392,14 @@ Before starting: D7 is done (the test contact, deliverability on, the site activ
 
 ## After the slice: merge after services
 
-149 build cards remain. Builders take them by dependency wave, as the board says (wave 1: 35 left,
+150 build cards remain. Builders take them by dependency wave, as the board says (wave 1: 35 left,
 then the later waves). The **merge** order follows D6: each card merges after the cards that build what
 it calls, so screens arrive with their services. Grouped by how deep that chain is:
 
 | Merge tier | Cards | Services and platform | Screens, pages, LWCs, reports |
 | ---: | ---: | --- | --- |
 | 1 | 61 | CHP-005, CON-004, DRQ-001, DRQ-002, ELG-002, EVT-002, GRP-001, GRP-002, GRP-003, HRS-002, IDN-002, IDN-006, IMP-001, INC-001, INC-002, INS-002, INS-003, INT-001, KSK-002, KSK-003, MAT-001, MAT-002, MIG-001, MIG-002, MSG-002, MSG-003, MSG-007, PLC-001, PLT-001, PLT-002, PPL-001, PRV-002, PRV-003, PRV-004, REC-002, RET-001, RET-002, SCR-001, SCR-002, SET-001, SHF-009, SWP-001, TRN-001, TRN-002, WVR-001, WVR-002 | ASG-003, ASG-006, ASG-007, ASG-008, EVT-007, HRS-008, HRS-012, IMP-005, PRV-005, RET-005, SET-005, SHF-006, WTL-002, WTL-003, WVR-006 |
-| 2 | 69 | CHP-001, CHP-007, EVT-003, IMP-002, INT-002, KSK-001, REC-001, SET-007, SWP-002 | ASG-005, ASG-009, ASG-011, DRQ-003, DRQ-004, ELG-003, EVT-005, GRP-004 to GRP-009, HRS-006, HRS-007, HRS-009, HRS-011, IDN-003, IDN-005, IMP-003, INC-003 to INC-006, INS-005, INS-006, INT-003, KSK-006, MAT-003 to MAT-005, MIG-003, MIG-004, MSG-004 to MSG-006, PLC-002 to PLC-004, PRV-006 to PRV-009, REC-004, RET-003, RET-004, SCR-003 to SCR-006, SET-004, SHF-010, SHF-011, SWP-004, TRN-003 to TRN-005, WVR-003 to WVR-005 |
+| 2 | 70 | ASG-012, CHP-001, CHP-007, EVT-003, IMP-002, INT-002, KSK-001, REC-001, SET-007, SWP-002 | ASG-005, ASG-009, ASG-011, DRQ-003, DRQ-004, ELG-003, EVT-005, GRP-004 to GRP-009, HRS-006, HRS-007, HRS-009, HRS-011, IDN-003, IDN-005, IMP-003, INC-003 to INC-006, INS-005, INS-006, INT-003, KSK-006, MAT-003 to MAT-005, MIG-003, MIG-004, MSG-004 to MSG-006, PLC-002 to PLC-004, PRV-006 to PRV-009, REC-004, RET-003, RET-004, SCR-003 to SCR-006, SET-004, SHF-010, SHF-011, SWP-004, TRN-003 to TRN-005, WVR-003 to WVR-005 |
 | 3 | 14 | HRS-003, SET-008 | CHP-002, CHP-003, CHP-004, EVT-006, IMP-004, INT-004, INT-005, INT-006, KSK-004, KSK-005, REC-003, SWP-003 |
 | 4 | 4 | INS-001, SET-009 | HRS-005, HRS-010 |
 | 5 | 2 | SET-010 | INS-004 |
@@ -424,8 +429,11 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   (A9); SET-007 to SET-010 (the sample data loader in Apex: the plan as the static resource
   `PW_SampleDataPlan`, the chained `PW_SampleDataJob` and the 17 basic rule kinds, the 21 people, place,
   and word kinds, and the planned counts that finish `loadSampleData`); PLT-002 and CHP-007 (sharing option
-  A); 31 catch-up cards; and CON-005, which restores the full rules.
-- **Changed cards**: CON-001, EVT-004, EVT-006, HRS-004 (the first commit on this branch); SHF-001 and
+  A); ASG-012 (A11, the rating note); 31 catch-up cards; and CON-005, which restores the full rules.
+- **Changed cards**: CON-001, EVT-004, EVT-006, HRS-004 (the first commit on this branch); ASG-001
+  (also owns the shared classes `PW_AssignmentBooking`, `PW_AssignmentChecks`, `PW_AssignmentNotices`,
+  and `PW_AssignmentViews`, with their tests); ASG-002 (depends on ASG-001 and reads those classes;
+  priority 4, so ASG-004 moves to priority 5); SHF-001 and
   SHF-002 (A1, A2); SHF-005 (roles of the chosen program, "Which event" step, priority 3); ASG-004
   (open shifts through SHF-007); MAT-001 (out of the slice); POR-001 (depends on POR-002; done only
   after the RT-06 retag); MSG-001 (only `sendTemplated`, `releaseHeldSends`, `PW_HeldSendJob`, and the
@@ -443,7 +451,8 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   `PW_Manage_Setup` with the AssignPermissionSets and ViewSetup user permissions through
   `score/permissions/setup.yaml` into `PW_Grants_Admin`, and `score/labels/setup-wizard.yaml`; no
   `PW_SampleDataJob`); SET-004 (its labels move to `score/labels/setup-screen.yaml`, because SET-001
-  now owns `setup-wizard.yaml`).
+  now owns `setup-wizard.yaml`); SHF-005 (its labels need `wizard.shfScheduleWizard.draftFailed`, the
+  wizard's draft message for CON-004's `draftErrorKey`).
 - **Tooling** also gains a `platform` section (shared code no contract describes, with at least one
   regression script), and a card that is not done may take over a path of a `done` card; that card's
   regression scripts still run when the path changes. PLT-001 takes the identity classes from PLAT-000
@@ -452,7 +461,7 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   POR-001 until the red team moves them.
 - Regression skeletons of the changed and new cards were regenerated (none had been started).
 
-Movement 1 now has **207 cards: 175 build cards, 31 catch-up cards, and CON-005** (209 with the two
+Movement 1 now has **208 cards: 176 build cards, 31 catch-up cards, and CON-005** (210 with the two
 Movement 0 example cards).
 
 ## Not made here
