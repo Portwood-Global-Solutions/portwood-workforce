@@ -552,3 +552,52 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: WVR-007
+    title: 'Catch up the WVR cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the WVR cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/wvr.yaml
+      - score/acceptance/wvr.feature
+    implements: []
+    consumes: []
+    covers:
+      - WVR-001
+      - WVR-002
+      - WVR-003
+      - WVR-004
+      - WVR-005
+      - WVR-006
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/wvr.feature
+    depends_on:
+      - WVR-001
+      - WVR-002
+      - WVR-003
+      - WVR-004
+      - WVR-005
+      - WVR-006
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'WVR-001: tests written apart from the code (PW_WaiverTemplatesServiceTest.cls, PW_WaiverTemplatesSelectorTest.cls); regression scripts tests/regression/api/wvr/WVR-001.spec.ts pass every scenario, with no fixme'
+        - 'WVR-002: tests written apart from the code (PW_WaiverSigningServiceTest.cls, PW_WaiverSigningSelectorTest.cls, PW_WaiverSigningSystemTest.cls, PW_RecordSignatureActionTest.cls, PW_WaiverExpiryJobTest.cls); regression scripts tests/regression/api/wvr/WVR-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'WVR-003: tests written apart from the code (WaiverTemplatesScreen.test.tsx); regression scripts tests/regression/ui/wvr/WVR-003.spec.ts and tests/regression/api/wvr/WVR-003.spec.ts pass every scenario, with no fixme; the article create-a-waiver with a screenshot of every step'
+        - 'WVR-004: tests written apart from the code (SignedWaiversScreen.test.tsx); regression scripts tests/regression/ui/wvr/WVR-004.spec.ts and tests/regression/api/wvr/WVR-004.spec.ts pass every scenario, with no fixme; the article see-who-signed-a-waiver with a screenshot of every step'
+        - 'WVR-005: tests written apart from the code (SignWaiversScreen.test.tsx); regression scripts tests/regression/ui/wvr/WVR-005.spec.ts and tests/regression/api/wvr/WVR-005.spec.ts pass every scenario, with no fixme; the article sign-a-waiver with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'WVR-006: tests written apart from the code; regression scripts tests/regression/ui/wvr/WVR-006.spec.ts and tests/regression/api/wvr/WVR-006.spec.ts pass every scenario, with no fixme; the article report-on-waivers-training-and-checks with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2400

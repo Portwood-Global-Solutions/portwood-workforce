@@ -548,3 +548,52 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SCR-007
+    title: 'Catch up the SCR cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the SCR cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/scr.yaml
+      - score/acceptance/scr.feature
+    implements: []
+    consumes: []
+    covers:
+      - SCR-001
+      - SCR-002
+      - SCR-003
+      - SCR-004
+      - SCR-005
+      - SCR-006
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/scr.feature
+    depends_on:
+      - SCR-001
+      - SCR-002
+      - SCR-003
+      - SCR-004
+      - SCR-005
+      - SCR-006
+    acceptance:
+      feature: score/acceptance/scr.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'SCR-001: tests written apart from the code (PW_ScreeningPipelineServiceTest.cls, PW_ScreeningPipelineSelectorTest.cls, PW_ScreeningPipelineSystemTest.cls); regression scripts tests/regression/api/scr/SCR-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'SCR-002: tests written apart from the code (PW_ScreeningReferencesServiceTest.cls, PW_ScreeningReferencesSelectorTest.cls, PW_ScreeningReferencesSystemTest.cls); regression scripts tests/regression/api/scr/SCR-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'SCR-003: tests written apart from the code (ScreeningPlanScreen.test.tsx); regression scripts tests/regression/ui/scr/SCR-003.spec.ts and tests/regression/api/scr/SCR-003.spec.ts pass every scenario, with no fixme; the article set-up-screening-steps with a screenshot of every step'
+        - 'SCR-004: tests written apart from the code (ScreeningBoardScreen.test.tsx); regression scripts tests/regression/ui/scr/SCR-004.spec.ts and tests/regression/api/scr/SCR-004.spec.ts pass every scenario, with no fixme; the article move-people-through-screening with a screenshot of every step'
+        - 'SCR-005: tests written apart from the code (MyScreeningScreen.test.tsx); regression scripts tests/regression/ui/scr/SCR-005.spec.ts and tests/regression/api/scr/SCR-005.spec.ts pass every scenario, with no fixme; the article finish-your-screening-steps with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'SCR-006: tests written apart from the code (ReferenceFormScreen.test.tsx); regression scripts tests/regression/ui/scr/SCR-006.spec.ts and tests/regression/api/scr/SCR-006.spec.ts pass every scenario, with no fixme; the article give-a-reference with a screenshot of every step; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2400

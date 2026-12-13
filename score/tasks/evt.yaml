@@ -641,3 +641,55 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: EVT-008
+    title: 'Catch up the EVT cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the EVT cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/evt.yaml
+      - score/acceptance/evt.feature
+    implements: []
+    consumes: []
+    covers:
+      - EVT-001
+      - EVT-002
+      - EVT-003
+      - EVT-004
+      - EVT-005
+      - EVT-006
+      - EVT-007
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/evt.feature
+    depends_on:
+      - EVT-001
+      - EVT-002
+      - EVT-003
+      - EVT-004
+      - EVT-005
+      - EVT-006
+      - EVT-007
+    acceptance:
+      feature: score/acceptance/evt.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'EVT-001: tests written apart from the code (PW_EventRegistrationSetupServiceTest.cls, PW_EventRegistrationSetupSelectorTest.cls); regression scripts tests/regression/api/evt/EVT-001.spec.ts pass every scenario, with no fixme'
+        - 'EVT-002: tests written apart from the code (PW_EventRegistrationDoorServiceTest.cls, PW_EventRegistrationDoorSelectorTest.cls); regression scripts tests/regression/api/evt/EVT-002.spec.ts pass every scenario, with no fixme'
+        - 'EVT-003: tests written apart from the code (PW_EventRegistrationOnlineServiceTest.cls, PW_EventRegistrationOnlineSelectorTest.cls, PW_EventRegistrationOnlineSystemTest.cls); regression scripts tests/regression/api/evt/EVT-003.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'EVT-004: tests written apart from the code (EventWizardScreen.test.tsx); regression scripts tests/regression/ui/evt/EVT-004.spec.ts and tests/regression/api/evt/EVT-004.spec.ts pass every scenario, with no fixme; the article create-an-event with a screenshot of every step'
+        - 'EVT-005: tests written apart from the code (EventDoorScreen.test.tsx); regression scripts tests/regression/ui/evt/EVT-005.spec.ts and tests/regression/api/evt/EVT-005.spec.ts pass every scenario, with no fixme; the article check-people-in-at-an-event with a screenshot of every step'
+        - 'EVT-006: tests written apart from the code (EventsScreen.test.tsx); regression scripts tests/regression/ui/evt/EVT-006.spec.ts and tests/regression/api/evt/EVT-006.spec.ts pass every scenario, with no fixme; the article register-for-an-event with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'EVT-007: tests written apart from the code; regression scripts tests/regression/ui/evt/EVT-007.spec.ts and tests/regression/api/evt/EVT-007.spec.ts pass every scenario, with no fixme; the article report-on-event-registrations with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2800
