@@ -8,6 +8,8 @@
  *   most staff cannot query.
  * - A gift's Provider Reference must be refused when any gift in the org already has it, including
  *   gifts the running user cannot see; only the matching references come back, never the gifts.
+ * - Gifts are saved here (A14): the donation adapter's user holds the PW_Provider_Intake custom
+ *   permission, which the service checks first, and need not have access to gifts.
  * - Provider Request events are published here, as the score asks of every part.
  * - Saving a slot's adapter deploys custom metadata, which only Apex in system context can do; the
  *   service checks that the user is a Portwood admin first.
@@ -138,6 +140,16 @@ public without sharing class PW_ProviderSlotsSlotsSystem {
             used.add(gift.PW_Provider_Ref__c.toLowerCase());
         }
         return used;
+    }
+
+    /**
+     * Saves gifts the service has checked, in system mode. Each gift succeeds or fails on its own.
+     * Call only after the service has checked the PW_Provider_Intake custom permission.
+     * @param gifts the gifts to insert
+     * @return one save result per gift, in order
+     */
+    public static List<Database.SaveResult> saveGifts(List<PW_Gift__c> gifts) {
+        return Database.insert(gifts, false, AccessLevel.SYSTEM_MODE);
     }
 
     /**

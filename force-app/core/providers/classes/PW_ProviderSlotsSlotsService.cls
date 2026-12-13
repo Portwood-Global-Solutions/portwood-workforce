@@ -23,6 +23,8 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     public static final String LABEL_REPLAYED = 'PW_Error_Prv_Replayed_Result';
     /** The most gifts one call takes. */
     public static final Integer MAX_GIFTS = 200;
+    /** The custom permission an adapter's user needs to record gifts. */
+    public static final String INTAKE_PERMISSION = 'PW_Provider_Intake';
 
     private static final String DONATION_SLOT = 'Donation';
     private static final Integer MAX_HANDLER = 80;
@@ -108,19 +110,21 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     }
 
     /**
-     * Stores gifts from the donation slot, in user mode. A gift whose Provider Reference is already
-     * recorded anywhere in the org is refused, as is a second gift with the same reference in this
-     * call. Each gift gets its own result, in order.
+     * Stores gifts from the donation slot. Only a user who holds the PW_Provider_Intake custom
+     * permission may record gifts; the gifts are then saved in system mode, since the adapter's user
+     * need not see gifts. A gift whose Provider Reference is already recorded anywhere in the org is
+     * refused, as is a second gift with the same reference in this call. Each gift gets its own
+     * result, in order.
      * @param gifts the gifts, 200 at most
      * @return one result per gift
      */
     public List<PW_RecordResultDto> recordGifts(List<PW_GiftInputDto> gifts) {
+        if (!FeatureManagement.checkPermission(INTAKE_PERMISSION)) {
+            throw PW_Exception.notAuthorized('Recording gifts needs the provider intake permission');
+        }
         List<PW_GiftInputDto> items = gifts ?? new List<PW_GiftInputDto>();
         if (items.size() > MAX_GIFTS) {
             throw PW_Exception.validation(LABEL_TOO_MANY, 'Too many gifts');
-        }
-        if (!Schema.SObjectType.PW_Gift__c.isCreateable()) {
-            throw PW_Exception.notAuthorized('Cannot create gifts');
         }
         Set<String> used = PW_ProviderSlotsSlotsSystem.usedGiftReferences(GIFT_BOOK.referencesOf(items));
         String provider = PW_ProviderSlotsSlotsSystem.donationAdapterName();
@@ -369,7 +373,8 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
         }
 
         /**
-         * Saves the gifts in user mode with one DML statement and fills in their results.
+         * Saves the gifts through the System class with one DML statement and fills in their
+         * results.
          * @param rows the gifts to save
          * @param pending their results, in the same order
          */
@@ -377,7 +382,7 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
             if (rows.isEmpty()) {
                 return;
             }
-            List<Database.SaveResult> saved = Database.insert(rows, false, AccessLevel.USER_MODE);
+            List<Database.SaveResult> saved = PW_ProviderSlotsSlotsSystem.saveGifts(rows);
             for (Integer i = 0; i < saved.size(); i++) {
                 pending[i].success = saved[i].isSuccess();
                 pending[i].recordId = saved[i].getId();
