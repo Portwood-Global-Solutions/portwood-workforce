@@ -7,8 +7,8 @@
 public with sharing class PW_TrainingCredentialsService implements PW_ITrainingCredentialsService {
     /** The most credentials one decision takes. */
     public static final Integer MAX_ITEMS = 200;
-    /** The biggest proof file, in bytes (3 MB). */
-    public static final Integer MAX_FILE_BYTES = 3 * 1024 * 1024;
+    /** The biggest proof file, in bytes (2 MB: the base64 text and the file must both fit in the 6 MB heap). */
+    public static final Integer MAX_FILE_BYTES = 2 * 1024 * 1024;
     /** Label key for a decision over MAX_ITEMS. */
     public static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
     /** Label key for a proof file over MAX_FILE_BYTES. */
@@ -21,7 +21,7 @@ public with sharing class PW_TrainingCredentialsService implements PW_ITrainingC
     private static final String VALID = 'Valid';
     private static final String PENDING = 'Pending';
     // Base64 holds 3 bytes in every 4 characters.
-    private static final Integer MAX_BASE64_LENGTH = MAX_FILE_BYTES / 3 * 4;
+    private static final Integer MAX_BASE64_LENGTH = (MAX_FILE_BYTES + 2) / 3 * 4;
     private static final Set<String> UPLOAD_TYPES = new Set<String>{ 'Certification', 'License', 'Other' };
     private static final Set<String> DECISIONS = new Set<String>{ VALID, 'Failed' };
     // Why staff may not decide a credential: missing (null), or no edit access (false).
@@ -111,7 +111,7 @@ public with sharing class PW_TrainingCredentialsService implements PW_ITrainingC
         checkUpload(upload);
         Blob data = decoded(upload.file);
         upload.file.fileBase64 = null;
-        refuseIf(data.size() > MAX_FILE_BYTES, PW_Exception.validation(LABEL_FILE_TOO_BIG, 'The file is over 3 MB'));
+        refuseIf(data.size() > MAX_FILE_BYTES, PW_Exception.validation(LABEL_FILE_TOO_BIG, 'The file is over 2 MB'));
         return PW_TrainingCredentialsSystem.upload(contactId, upload, data);
     }
 
@@ -221,7 +221,7 @@ public with sharing class PW_TrainingCredentialsService implements PW_ITrainingC
         refuseIf(new Set<Boolean>(problems).contains(true), invalid());
         refuseIf(
             upload.file.fileBase64.length() > MAX_BASE64_LENGTH,
-            PW_Exception.validation(LABEL_FILE_TOO_BIG, 'The file is over 3 MB')
+            PW_Exception.validation(LABEL_FILE_TOO_BIG, 'The file is over 2 MB')
         );
     }
 

@@ -64,7 +64,7 @@ public without sharing class PW_TrainingCredentialsSystem {
      * Saves a Pending credential for the signed-in volunteer, with its proof file.
      * @param contactId the signed-in volunteer
      * @param upload the checked upload
-     * @param data the decoded file, at most 3 MB
+     * @param data the decoded file, at most 2 MB
      * @return the new credential
      */
     public static PW_CredentialViewDto upload(Id contactId, PW_CredentialUploadDto upload, Blob data) {

@@ -359,7 +359,7 @@ private class PW_TrainingCredentialsServiceTest {
             backwards.expiresOn = backwards.issuedOn.addDays(-1);
             Refusal refusal = new Refusal();
 
-            Assert.areEqual('PW_Error_Trn_File_Too_Big', refusal.ofUpload(ana, tooBig), 'Over 3 MB is refused');
+            Assert.areEqual('PW_Error_Trn_File_Too_Big', refusal.ofUpload(ana, tooBig), 'Over 2 MB is refused');
             Assert.areEqual(PW_Exception.LABEL_VALIDATION, refusal.ofUpload(ana, blankName), 'A name is needed');
             Assert.areEqual(PW_Exception.LABEL_VALIDATION, refusal.ofUpload(ana, training), 'Not a Training type');
             Assert.areEqual(PW_Exception.LABEL_VALIDATION, refusal.ofUpload(ana, noFile), 'A file is needed');
