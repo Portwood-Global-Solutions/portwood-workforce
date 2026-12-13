@@ -348,7 +348,7 @@ cards:
     user_facing: false
     goal: 'A21, like WVR-008 and IMP-007: the report folders PW_Hours_Reports, PW_Event_Reports,
       PW_Engagement_Reports, and PW_Retention_Reports and their dashboard folders (HRS-012, EVT-007, INS-006,
-      RET-005) are public, so every internal user can open them. Share each read-only (View) with the packaged
+      RET-005; names in score/reports/) are public, so every internal user can open them. Share each read-only (View) with the packaged
       group PW_All_Staff (PLT-002) through folderShares (sharedToType Group) and drop public access. Check in a
       scratch org that the package keeps the folder shares; if it cannot, tell the conductor and keep the
       folders as they are rather than make them public another way. Users who hold only PW_Chapter_Coordinator
@@ -377,6 +377,7 @@ cards:
       - tests/regression/api/plt/PLT-008.spec.ts
     read_only:
       - force-app/core/main/default/groups/PW_All_Staff.group-meta.xml
+      - score/reports/
       - score/acceptance/plt.feature
     depends_on:
       - HRS-012

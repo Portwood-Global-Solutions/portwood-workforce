@@ -597,6 +597,7 @@ cards:
       - force-app/core/main/default/dashboards/PW_Event_Dashboards/
       - docs/how-to/report-on-event-registrations.md
       - docs/how-to/images/report-on-event-registrations/
+      - score/reports/event-registration.yaml
     test_files:
       - tests/regression/ui/evt/EVT-007.spec.ts
       - tests/regression/api/evt/EVT-007.spec.ts

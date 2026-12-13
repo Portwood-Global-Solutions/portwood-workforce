@@ -1101,8 +1101,11 @@ cards:
     user_facing: true
     screens:
       - hours-reports
-    goal: Report types and standard reports for hours by program, person, and month, plus no-show rates, and the
-      Hours dashboard, with the names in score/reports/hours.yaml.
+    goal: "Report types and standard reports for hours by program, person, and month, plus no-show rates, and the
+      Hours dashboard, with the names in score/reports/hours.yaml. A21: a standard report type cannot join
+      Assignments and Time Entries, so Hours by Program (PW_Hours_By_Program) adds up this year's Hours Metric
+      Snapshots by program, on INS-006's PW_Metric_Snapshots report type; the time entry report type is
+      PW_Time_Entries (it was PW_Time_Entries_With_Shifts)."
     score_slices:
       - score/model/scheduling.yaml#PW_Time_Entry__c
       - score/model/scheduling.yaml#PW_Shift__c
@@ -1112,7 +1115,8 @@ cards:
     implements: []
     consumes: []
     files:
-      - force-app/core/main/default/reportTypes/PW_Time_Entries_With_Shifts.reportType-meta.xml
+      - force-app/core/main/default/reportTypes/PW_Time_Entries.reportType-meta.xml
+      - score/reports/hours.yaml
       - force-app/core/main/default/reportTypes/PW_Assignments_With_Shifts.reportType-meta.xml
       - force-app/core/main/default/reports/PW_Hours_Reports.reportFolder-meta.xml
       - force-app/core/main/default/reports/PW_Hours_Reports/
@@ -1126,8 +1130,10 @@ cards:
       - tests/journeys/docs/report-on-volunteer-hours.docs.ts
     read_only:
       - force-app/core/main/default/objects/
+      - force-app/core/main/default/reportTypes/PW_Metric_Snapshots.reportType-meta.xml
       - score/acceptance/hrs.feature
-    depends_on: []
+    depends_on:
+      - INS-006
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios:
