@@ -109,6 +109,13 @@ test('portal files wait for the portal bundle', () => {
     );
 });
 
+test('the portal bundle is in the repository, so the portal styles are written', () => {
+    const exists = (path: string): boolean => existsSync(resolve(ROOT, path));
+    assert.ok(exists(PORTAL_BUNDLE_META), `${PORTAL_BUNDLE_META} is missing`);
+    assert.deepEqual(waitingOutputs(exists), []);
+    assert.equal(Object.keys(renderAll(tokens, exists)).length, 5);
+});
+
 test('the committed outputs match the tokens (drift check)', () => {
     const exists = (path: string): boolean => existsSync(resolve(ROOT, path));
     for (const [path, content] of Object.entries(renderAll(tokens, exists))) {

@@ -401,7 +401,9 @@
     "waiver.error.emptyBody": "Add the waiver text before you publish.",
     "platform.error.emailFormat": "That email address doesn't look right. Check it and try again.",
     "platform.email.magicLinkSubject": "Your sign-in code",
-    "platform.email.magicLinkBody": "Your sign-in code is {0}.\n\nOr open this link to sign in:\n{1}\n\nThe code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email."
+    "platform.email.magicLinkBody": "Your sign-in code is {0}.\n\nOr open this link to sign in:\n{1}\n\nThe code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email.",
+    "portal.scaffold.title": "The volunteer portal is on",
+    "portal.scaffold.body": "Pages for volunteers will show here soon."
   },
   "es": {
     "common.app.name": "Portwood Console",
@@ -804,7 +806,9 @@
     "waiver.error.emptyBody": "Agrega el texto de la exención antes de publicar.",
     "platform.error.emailFormat": "Ese correo electrónico no parece correcto. Revísalo e inténtalo de nuevo.",
     "platform.email.magicLinkSubject": "Tu código para iniciar sesión",
-    "platform.email.magicLinkBody": "Tu código para iniciar sesión es {0}.\n\nO abre este enlace para iniciar sesión:\n{1}\n\nEl código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo."
+    "platform.email.magicLinkBody": "Tu código para iniciar sesión es {0}.\n\nO abre este enlace para iniciar sesión:\n{1}\n\nEl código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo.",
+    "portal.scaffold.title": "El portal de voluntarios está activo",
+    "portal.scaffold.body": "Las páginas para voluntarios se verán aquí pronto."
   },
   "keyByCustomLabel": {
     "PW_Email_Shift_Confirmation_Subject": "email.shiftConfirmation.subject",

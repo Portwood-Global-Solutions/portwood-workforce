@@ -1,20 +1,61 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "useDefineForClassFields": true,
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
+    "skipLibCheck": true,
+
+    /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
+
+    /* Linting */
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
     "noUncheckedIndexedAccess": true,
-    "skipLibCheck": true,
+    "exactOptionalPropertyTypes": false,
+
+    /*
+     * Path mapping. The UI kit, wizard engine, and i18n runtime are the
+     * Console's (vite.config.ts says why). The packages the kit imports
+     * resolve here, so the kit and the portal type-check against one copy.
+     */
     "paths": {
-      "@/*": ["./src/*"]
-    }
+      "@/ui": ["../../../../../core/main/default/uiBundles/PW_Console/src/ui"],
+      "@/ui/*": [
+        "../../../../../core/main/default/uiBundles/PW_Console/src/ui/*"
+      ],
+      "@/wizard": [
+        "../../../../../core/main/default/uiBundles/PW_Console/src/wizard"
+      ],
+      "@/wizard/*": [
+        "../../../../../core/main/default/uiBundles/PW_Console/src/wizard/*"
+      ],
+      "@/i18n": [
+        "../../../../../core/main/default/uiBundles/PW_Console/src/i18n"
+      ],
+      "@/*": ["./src/*"],
+      "react": ["./node_modules/@types/react"],
+      "react/*": ["./node_modules/@types/react/*"],
+      "react-dom": ["./node_modules/@types/react-dom"],
+      "react-dom/*": ["./node_modules/@types/react-dom/*"],
+      "react-router": [
+        "./node_modules/react-router/dist/production/index.d.ts"
+      ],
+      "radix-ui": ["./node_modules/radix-ui"],
+      "lucide-react": ["./node_modules/lucide-react"],
+      "axe-core": ["./node_modules/axe-core"],
+      "vitest": ["./node_modules/vitest"],
+      "@testing-library/*": ["./node_modules/@testing-library/*"]
+    },
+    "types": ["vite/client", "node"]
   },
-  "include": ["src"]
+  "include": ["src", "vite-env.d.ts", "vite.config.ts"]
 }
