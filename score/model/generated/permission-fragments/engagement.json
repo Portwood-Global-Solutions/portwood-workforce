@@ -22,6 +22,11 @@
           "editable": true
         },
         {
+          "field": "PW_Broadcast__c.PW_Kind__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Broadcast__c.PW_Recipient_Count__c",
           "readable": true,
           "editable": false
@@ -324,6 +329,11 @@
           "editable": true
         },
         {
+          "field": "PW_Broadcast__c.PW_Kind__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Broadcast__c.PW_Recipient_Count__c",
           "readable": true,
           "editable": false
@@ -596,6 +606,11 @@
           "editable": false
         },
         {
+          "field": "PW_Broadcast__c.PW_Kind__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Broadcast__c.PW_Recipient_Count__c",
           "readable": true,
           "editable": false
@@ -786,6 +801,11 @@
         },
         {
           "field": "PW_Broadcast__c.PW_Event__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Broadcast__c.PW_Kind__c",
           "readable": true,
           "editable": false
         },
@@ -1039,6 +1059,11 @@
         },
         {
           "field": "PW_Broadcast__c.PW_Event__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Broadcast__c.PW_Kind__c",
           "readable": true,
           "editable": true
         },
@@ -1639,6 +1664,12 @@
       "objectPermissions": []
     },
     "PW_Demographics": {
+      "customMetadataTypes": [],
+      "customSettings": [],
+      "fieldPermissions": [],
+      "objectPermissions": []
+    },
+    "PW_Contact_View_All": {
       "customMetadataTypes": [],
       "customSettings": [],
       "fieldPermissions": [],

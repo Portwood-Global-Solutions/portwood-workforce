@@ -237,7 +237,8 @@
       "receipt": {
         "fileName": "Sample file name",
         "fileBase64": "U2FtcGxl"
-      }
+      },
+      "assignmentId": "a0PPW0003518557015"
     },
     "ExpenseClaimView": {
       "claimId": "a0PPW0004114996879",
@@ -834,7 +835,8 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "RequirementStatus": {
       "requirementId": "a0PPW0002808290858",
@@ -1291,14 +1293,16 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "EventRegistration.cancelMyRegistration": {
       "registrationId": "a0PPW0001141887149",
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "EventRegistration.listMyTickets": [
       {

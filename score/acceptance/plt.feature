@@ -109,3 +109,14 @@ Feature: Platform: identity and sharing
     When an admin calls createPortalUsers for Ana
     Then Ana has an active Experience Cloud user with the standard external profile
 
+  # ---------------------------------------------------------------------------------------------
+  # PLT-006 Bundled QR codes for tickets (A12)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-006 @api
+  Scenario: A ticket code becomes a QR code with nothing fetched from another site
+    Given the built Console and portal bundles
+    When a page draws the QR code for ticket code "K7Q2M9XP"
+    Then the QR code reads back as "K7Q2M9XP"
+    And neither bundle requests the QR library, or anything else for it, from another origin
+

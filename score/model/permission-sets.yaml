@@ -10,6 +10,8 @@
 # in the shared sets' names. A persona without `group` stays one plain permission set (PW_Guest,
 # and PW_Demographics, which is assigned on top of a group). `package: portal` puts a set or group
 # in the portal package (force-app/portal) instead of core; `includes` adds plain sets to a group.
+# `recordsOnly: true` gives a plain set object access and no field access, for a set that only widens
+# which records someone sees on top of a group that grants the fields (PW_Contact_View_All).
 # `networkMember: true` marks the plain set the portal Network names in `networkMemberGroups`. A
 # Network accepts only permission sets there, never a group, and Salesforce makes someone a site
 # member only when the set is assigned to them directly: the same set inside a group does not count.
@@ -80,3 +82,8 @@ permissionSets:
     label: Portwood Demographics
     description: Staff allowed to read and edit the optional, self-reported demographic fields on Contact. Assign on top of a Portwood permission set group.
     fieldGroups: [demographics]
+  contactViewAll:
+    recordsOnly: true
+    apiName: PW_Contact_View_All
+    label: Portwood Contact View All
+    description: Optional. Read every Contact in the org, volunteers or not, including Contacts with no Account. Portwood never assigns it; an admin assigns it knowingly, on top of a Portwood permission set group, when volunteers must be seen without sharing.

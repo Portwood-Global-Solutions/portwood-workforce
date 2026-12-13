@@ -3,12 +3,14 @@
 // member's fields by `accountName` ("{LastName} Household"), and carry `accountFlag`. The first member
 // manages the household (`managerFlag`); the second is a partner half the time; everyone else is a
 // minor. When the object has a guardian rule, members get birthdates that fit their role, so every
-// minor in a household has the manager as guardian.
+// minor in a household has the manager as guardian. With `solo: true`, everyone else gets a household
+// account of their own (role `solo`): they manage it, and their birthdate is left as their own rule
+// made it. This matches Portwood, which gives every volunteer with no Account a household (A15).
 
 import type { GenRecord, Generator } from './generate.ts';
 import type { PlanField, PlanObject } from './plan.ts';
 
-export type HouseholdRole = 'manager' | 'partner' | 'minor';
+export type HouseholdRole = 'manager' | 'partner' | 'minor' | 'solo';
 
 interface Household {
     readonly accountRef: string;
@@ -100,6 +102,21 @@ export function planHouseholds(gen: Generator, object: PlanObject, field: PlanFi
         }
         next += size;
     }
+    if (field.rule['solo'] !== true) {
+        return;
+    }
+    for (let index = 0; index < count; index += 1) {
+        if (!byIndex.has(index)) {
+            const account = gen.newRecord(accountType, true);
+            if (typeof flag === 'string') {
+                account.values.set(flag, true);
+            }
+            byIndex.set(index, {
+                household: { accountRef: account.ref, accountType, managerIndex: index },
+                role: 'solo'
+            });
+        }
+    }
 }
 
 /** The household a record lives in, if any. */
@@ -146,16 +163,18 @@ export function joinHousehold(gen: Generator, object: PlanObject, field: PlanFie
     const membership = membersOf(gen, object.apiName).get(record.index);
     record.refs.delete(field.apiName);
     if (typeof managerFlag === 'string') {
-        record.values.set(managerFlag, membership?.role === 'manager');
+        record.values.set(managerFlag, membership?.role === 'manager' || membership?.role === 'solo');
     }
     if (membership === undefined) {
         return;
     }
     const { household, role } = membership;
     record.refs.set(field.apiName, household.accountRef);
-    shapeAge(gen, record, role);
+    if (role !== 'solo') {
+        shapeAge(gen, record, role);
+    }
     const names = placeholders(template);
-    if (role !== 'manager') {
+    if (role !== 'manager' && role !== 'solo') {
         const manager = gen.recordsOf(object.apiName)[household.managerIndex];
         for (const name of names) {
             const value = manager?.values.get(name);
@@ -165,7 +184,13 @@ export function joinHousehold(gen: Generator, object: PlanObject, field: PlanFie
         }
         return;
     }
-    // No two households share a name: pick the manager's name fields again until the name is new;
+    if (role === 'solo') {
+        // A household of one takes its person's name as it is: two Lee Households are fine, and
+        // renaming people to keep these names unique would bend every last name in the data.
+        gen.get(household.accountRef)?.values.set('Name', render(template, record));
+        return;
+    }
+    // No two family households share a name: pick the manager's name fields again until the name is new;
     // after 20 tries, join two picks ("Rivera-Chen"), as families often do.
     const first = new Map(names.map((name) => [name, record.values.get(name)]));
     const accountName = gen.unique(`household:${household.accountType}`, (attempt) => {

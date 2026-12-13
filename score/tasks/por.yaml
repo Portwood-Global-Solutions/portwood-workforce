@@ -16,7 +16,8 @@ cards:
       (src/screens/<key>/route.tsx); the portal keeps the magic-link session (read from #, then removed from
       the address bar), applies the org branding, and hands pages the generated Portal client on the mock
       transport or the generated fetch transport. It plugs into the scaffold from POR-002 through
-      src/routes.tsx, without editing App.tsx or main.tsx. Large org mode sign-in (red team finding RT-06) is
+      src/routes.tsx, without editing App.tsx or main.tsx. The route list reserves #/waivers, #/tickets, and
+      #/events for the waiver and event pages (A14). Large org mode sign-in (red team finding RT-06) is
       IDN-006's: the two RT-06 red team scripts are still tagged @card:POR-001 until the red team retags them
       to IDN-006, so this card is marked done only after that retag (the security-todo check refuses a done
       card with open todo scripts)."

@@ -389,7 +389,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: string;
   };
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. */
   'ProviderSlots.submitMyExpenseClaim': {
     input: { claim: T.ExpenseClaimInput; };
     output: T.ExpenseClaimView;

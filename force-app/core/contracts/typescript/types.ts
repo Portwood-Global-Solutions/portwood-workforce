@@ -28,6 +28,9 @@ export type AudienceKind = 'Shift' | 'Event' | 'Role' | 'Program' | 'NoShiftInDa
 /** background check status (from score/contracts/provider-slots.yaml). */
 export type BackgroundCheckStatus = 'Consent Needed' | 'Requested' | 'In Progress' | 'Clear' | 'Needs Review' | 'Not Eligible' | 'Cancelled' | 'Expired';
 
+/** bulk send kind (from score/contracts/messaging.yaml). */
+export type BulkSendKind = 'Operational' | 'News';
+
 /** chapter scope (from score/contracts/matching.yaml). */
 export type ChapterScope = 'All' | 'Followed';
 
@@ -1113,6 +1116,18 @@ export interface EventQuery {
   chapterId?: RecordId | null;
 }
 
+/** A ticket type as staff see it, for walk-up registration at the door. */
+export interface EventTicketTypeView {
+  /** ticket type id */
+  ticketTypeId: RecordId;
+  /** name */
+  name: string;
+  /** price */
+  price: number;
+  /** Seats left; blank when the ticket type has no capacity */
+  remaining?: number | null;
+}
+
 /** An event for staff. */
 export interface EventView {
   /** event id */
@@ -1139,6 +1154,8 @@ export interface EventView {
   checkedIn: number;
   /** public url */
   publicUrl?: string | null;
+  /** ticket types (at most 200 items) */
+  ticketTypes: EventTicketTypeView[];
 }
 
 /** Mileage or an out-of-pocket cost with a receipt photo. */
@@ -1151,18 +1168,20 @@ export interface ExpenseClaimInput {
   amount?: number | null;
   /** miles */
   miles?: number | null;
-  /** description (at most 1000 characters) */
+  /** description (at most 255 characters) */
   description: string;
   /** receipt */
   receipt?: FileInput | null;
+  /** The shift the claim is for; it must be the claimant's own Assignment */
+  assignmentId?: RecordId | null;
 }
 
 /** A claim and its status. */
 export interface ExpenseClaimView {
   /** claim id */
   claimId: RecordId;
-  /** contact name */
-  contactName: string;
+  /** Blank in the claimant's own answer from submitMyExpenseClaim */
+  contactName?: string | null;
   /** kind */
   kind: ClaimKind;
   /** claim date */
@@ -1907,6 +1926,8 @@ export interface MessageDraft {
   bodyHtml: string;
   /** send at */
   sendAt?: IsoDateTime | null;
+  /** Blank means Operational for a Shift, Event, Role, or Program audience and News for any other */
+  kind?: BulkSendKind | null;
 }
 
 /** One logged message. */
@@ -2227,6 +2248,8 @@ export interface PendingSend {
   createdByName: string;
   /** sends at */
   sendsAt: IsoDateTime;
+  /** kind */
+  kind?: BulkSendKind | null;
 }
 
 /** One page of people, sorted by last name and then first name. */
@@ -2729,6 +2752,8 @@ export interface RegistrationResult {
   paymentRequired: boolean;
   /** checkout request id */
   checkoutRequestId?: string | null;
+  /** The place in line when the status is Waitlisted */
+  waitlistPosition?: number | null;
 }
 
 /** Where one person stands on one requirement. */
@@ -3972,6 +3997,7 @@ export interface ContractTypes {
   EquipmentView: EquipmentView;
   EventDraft: EventDraft;
   EventQuery: EventQuery;
+  EventTicketTypeView: EventTicketTypeView;
   EventView: EventView;
   ExpenseClaimInput: ExpenseClaimInput;
   ExpenseClaimView: ExpenseClaimView;

@@ -80,7 +80,9 @@ cards:
       the Chapter Staff object PW_Chapter_Staff__c (label "Chapter Staff"): master-detail to Chapter, a required
       User lookup PW_User__c, one record per chapter and user, Read for coordinators and Chapter Coordinators,
       edit for admins and coordinators; (2) add the Apex sharing reason PW_All_Staff__c ("All Staff") to
-      Program, Time Entry, Application, Placement, and Team Day Request; (3) add the packaged public group
+      Program, Time Entry, Application, Placement, and Team Day Request, and both PW_Chapter_Member__c and
+      PW_All_Staff__c to Background Check and Expense Claim (A14, in score/model/provider-slots.yaml after
+      PRV-002 merges); (3) add the packaged public group
       PW_All_Staff (no members in the package); (4) teach the model generator a master-detail option (sharing:
       read) that writes writeRequiresMasterRead, and set it on Role Requirement''s Requirement field; (5) update
       the sharing notes in score/model/README.md. Org-wide defaults, View All, and Chapter Coordinator access stay
@@ -95,6 +97,8 @@ cards:
       - score/contracts/chapters.yaml#Sharing
     implements: []
     consumes: []
+    follows:
+      - PRV-002
     files:
       - tools/generators/model/metadata.ts
       - tools/generators/model/model.ts
@@ -105,6 +109,7 @@ cards:
       - score/model/intake.yaml
       - score/model/partners.yaml
       - force-app/core/main/default/groups/PW_All_Staff.group-meta.xml
+      - score/model/provider-slots.yaml
     test_files:
       - tools/generators/model/sharing.test.ts
       - force-app/core/main/default/classes/PW_StaffSharingTest.cls
@@ -113,7 +118,8 @@ cards:
       - score/model/permission-sets.yaml
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/plt.feature
-    depends_on: []
+    depends_on:
+      - PRV-002
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios:
@@ -242,6 +248,48 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 50
+  - id: PLT-006
+    title: Bundled QR codes for tickets
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A12: one QR library in the shared kit, bundled into both the Console and the portal, with nothing
+      loaded from a CDN or any other origin at run time. Vendor a small MIT or BSD licensed QR encoder and
+      decoder (pinned version, its license kept beside it) under src/ui/qr/, with a QrCode component that draws
+      a ticket code as an SVG and a scanQr helper that reads a code from a camera frame (the BarcodeDetector
+      API when the browser has it, the vendored decoder otherwise). The portal reaches it through the @/ui alias
+      (D1). EVT-006 shows ticket codes with it and EVT-005 scans them at the door.'
+    score_slices:
+      - score/design/tokens.json
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/qr/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/qr/QrCode.test.tsx
+      - tests/regression/api/plt/PLT-006.spec.ts
+    read_only:
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - A ticket code becomes a QR code with nothing fetched from another site
+    test_plan:
+      unit:
+        - QrCode draws a code that scanQr reads back to the same text, for 200 sample ticket codes
+        - the component has an accessible name and the ticket code as text beside it
+      bulk:
+        - 200 ticket QR codes render on one page within the page's performance budget
+      negative:
+        - the built Console and portal bundles hold the library and make no request to another origin for it
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-006.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -262,6 +310,7 @@ cards:
       - PLT-002
       - PLT-004
       - PLT-005
+      - PLT-006
     files: []
     test_files: []
     read_only:
@@ -271,6 +320,7 @@ cards:
       - PLT-002
       - PLT-004
       - PLT-005
+      - PLT-006
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -282,6 +332,7 @@ cards:
         - 'PLT-002: tests written apart from the code (sharing.test.ts, PW_StaffSharingTest.cls); regression script tests/regression/api/plt/PLT-002.spec.ts passes every scenario, with no fixme; a red team pass over who can read and change what'
         - 'PLT-004: tests written apart from the code (tools/lwc-harness/harness.test.ts); regression scripts tests/regression/api/plt/PLT-004.spec.ts pass every scenario, with no fixme'
         - 'PLT-005: regression scripts tests/regression/api/plt/PLT-005.spec.ts pass every scenario, with no fixme'
+        - 'PLT-006: tests written apart from the code (QrCode.test.tsx); regression scripts tests/regression/api/plt/PLT-006.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -290,4 +341,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1600
+      changed_lines: 2000
