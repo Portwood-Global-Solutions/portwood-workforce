@@ -1,0 +1,10 @@
+{
+  "type": "sfdc_cms__site",
+  "title": "Volunteer Portal",
+  "contentBody": {
+    "authenticationType": "AUTHENTICATED_WITH_PUBLIC_ACCESS_ENABLED",
+    "appContainer": true,
+    "appSpace": "c__PW_Portal"
+  },
+  "urlName": "volunteer"
+}

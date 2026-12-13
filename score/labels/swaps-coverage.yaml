@@ -1,0 +1,287 @@
+# Strings for the Swaps and cover screen (score/screens/swaps-coverage.yaml). Owner: SWP-003.
+
+swaps.coverage.title:
+  en: Swaps and cover
+  es: Cambios y reemplazos
+  es_review: true
+  description: Page heading and menu item of the swaps and cover screen.
+swaps.coverage.intro:
+  en: Approve the swaps people asked for. Ask for cover when a shift is short.
+  es: Aprueba los cambios que pidió la gente. Pide reemplazos cuando falte gente en un turno.
+  es_review: true
+  description: One line under the page heading.
+swaps.coverage.views:
+  en: Show
+  es: Mostrar
+  es_review: true
+  description: Name of the tab list that switches between swaps and cover requests.
+swaps.coverage.tab.swaps:
+  en: Swaps to approve
+  es: Cambios por aprobar
+  es_review: true
+  description: Tab with the swaps waiting for a coordinator.
+swaps.coverage.tab.coverage:
+  en: Cover requests
+  es: Pedidos de reemplazo
+  es_review: true
+  description: Tab with the cover requests and their waves.
+swaps.coverage.sort:
+  en: Sort by
+  es: Ordenar por
+  es_review: true
+  description: Sort control above the swap list.
+swaps.coverage.sort.soonest:
+  en: Soonest shift first
+  es: Turno más próximo primero
+  es_review: true
+  description: Sort option.
+swaps.coverage.sort.latest:
+  en: Latest shift first
+  es: Turno más lejano primero
+  es_review: true
+  description: Sort option.
+swaps.coverage.sort.offeredBy:
+  en: Who gave it away
+  es: Quién lo dejó
+  es_review: true
+  description: 'Sort option: by the name of the person who offered the shift.'
+swaps.coverage.col.pick:
+  en: Pick
+  es: Elegir
+  es_review: true
+  description: Column of checkboxes in the swap list.
+swaps.coverage.col.shift:
+  en: Shift
+  es: Turno
+  es_review: true
+  description: 'Column: the shift being swapped.'
+swaps.coverage.col.when:
+  en: When
+  es: Cuándo
+  es_review: true
+  description: 'Column: when the shift starts.'
+swaps.coverage.col.offeredBy:
+  en: Giving it away
+  es: Lo deja
+  es_review: true
+  description: 'Column: the person who offered the shift.'
+swaps.coverage.col.claimedBy:
+  en: Taking it
+  es: Lo toma
+  es_review: true
+  description: 'Column: the person who claimed the shift.'
+swaps.coverage.col.note:
+  en: Note
+  es: Nota
+  es_review: true
+  description: 'Column: the note the person left with the offer.'
+swaps.coverage.col.cover:
+  en: Cover
+  es: Reemplazo
+  es_review: true
+  description: Column with the Find cover button for each swap.
+swaps.coverage.pickRow:
+  en: 'Pick the swap of {shift} from {name}'
+  es: 'Elegir el cambio de {shift} de {name}'
+  es_review: true
+  description: Screen reader name of a row checkbox.
+swaps.coverage.pickPage:
+  en: Pick every swap on this page
+  es: Elegir todos los cambios de esta página
+  es_review: true
+  description: Checkbox that picks the rows on the page shown.
+swaps.coverage.note:
+  en: Note for the email (optional)
+  es: Nota para el correo (opcional)
+  es_review: true
+  description: Optional note that goes in the email to both people.
+swaps.coverage.noteHint:
+  en: Both people see it. Up to 1000 letters.
+  es: Las dos personas la ven. Hasta 1000 letras.
+  es_review: true
+  description: Hint under the note box.
+swaps.coverage.approve:
+  en: Approve
+  es: Aprobar
+  es_review: true
+  description: Blue button that approves the picked swaps.
+swaps.coverage.decline:
+  en: Decline
+  es: Rechazar
+  es_review: true
+  description: Button that declines the picked swaps.
+swaps.coverage.saving:
+  en: Saving…
+  es: Guardando…
+  es_review: true
+  description: Busy label on a button while it saves.
+swaps.coverage.pickFirst:
+  en: Pick at least one swap first.
+  es: Elige al menos un cambio primero.
+  es_review: true
+  description: Shown when Approve or Decline is pressed with nothing picked.
+swaps.coverage.table.caption:
+  en: Swaps waiting for you
+  es: Cambios que esperan por ti
+  es_review: true
+  description: Caption of the swap list.
+swaps.coverage.empty:
+  en: No swaps are waiting. You are all caught up.
+  es: No hay cambios esperando. Ya terminaste.
+  es_review: true
+  description: Shown when no swap waits.
+swaps.coverage.pages:
+  en: Pages of swaps
+  es: Páginas de cambios
+  es_review: true
+  description: Name of the page controls under the swap list.
+swaps.coverage.pageStatus:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: Where you are in the list.
+swaps.coverage.pagePrevious:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Button to the previous page.
+swaps.coverage.pageNext:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Button to the next page.
+swaps.coverage.rowError:
+  en: 'Not changed: {reason}'
+  es: 'Sin cambio: {reason}'
+  es_review: true
+  description: Shown in a swap's row when the decision failed for it.
+swaps.coverage.findCover:
+  en: Find cover
+  es: Buscar reemplazo
+  es_review: true
+  description: Button that opens the cover request box for a shift.
+swaps.coverage.findCoverFor:
+  en: 'Find cover for {shift}'
+  es: 'Buscar reemplazo para {shift}'
+  es_review: true
+  description: Screen reader name of a Find cover button, and the title of the box.
+swaps.coverage.findCoverHint:
+  en: We email the best matches first, a few at a time, until the spots are filled.
+  es: Escribimos primero a las personas que mejor encajan, unas pocas a la vez, hasta llenar los lugares.
+  es_review: true
+  description: One line under the cover box title.
+swaps.coverage.spots:
+  en: How many people do you need?
+  es: ¿Cuántas personas necesitas?
+  es_review: true
+  description: Number field in the cover box.
+swaps.coverage.spotsHint:
+  en: Count only the open spots.
+  es: Cuenta solo los lugares libres.
+  es_review: true
+  description: Hint under the number field.
+swaps.coverage.reason:
+  en: Why (optional)
+  es: Por qué (opcional)
+  es_review: true
+  description: Optional reason in the cover box.
+swaps.coverage.send:
+  en: Send the first wave
+  es: Enviar la primera ronda
+  es_review: true
+  description: Blue button that sends the cover request.
+swaps.coverage.coverSent:
+  en: 'We asked for cover on {shift}. The first wave went out.'
+  es: 'Pedimos reemplazo para {shift}. Salió la primera ronda.'
+  es_review: true
+  description: Shown after a cover request is sent.
+swaps.coverage.statuses:
+  en: Which requests to show
+  es: Qué pedidos mostrar
+  es_review: true
+  description: Name of the status checkboxes above the cover list.
+swaps.coverage.status.open:
+  en: Open
+  es: Abierto
+  es_review: true
+  description: Cover request status.
+swaps.coverage.status.filled:
+  en: Filled
+  es: Lleno
+  es_review: true
+  description: Cover request status.
+swaps.coverage.status.cancelled:
+  en: Cancelled
+  es: Cancelado
+  es_review: true
+  description: Cover request status.
+swaps.coverage.status.expired:
+  en: Expired
+  es: Vencido
+  es_review: true
+  description: Cover request status.
+swaps.coverage.coverage.caption:
+  en: Cover requests
+  es: Pedidos de reemplazo
+  es_review: true
+  description: Caption of the cover list.
+swaps.coverage.coverage.empty:
+  en: No cover requests match.
+  es: Ningún pedido de reemplazo coincide.
+  es_review: true
+  description: Shown when no cover request matches the statuses picked.
+swaps.coverage.col.spots:
+  en: Spots filled
+  es: Lugares llenos
+  es_review: true
+  description: 'Column: how many spots are filled.'
+swaps.coverage.col.waves:
+  en: Waves sent
+  es: Rondas enviadas
+  es_review: true
+  description: 'Column: how many waves of emails went out.'
+swaps.coverage.col.status:
+  en: Status
+  es: Estado
+  es_review: true
+  description: "Column: the request's status."
+swaps.coverage.spotsFilled:
+  en: '{filled} of {needed}'
+  es: '{filled} de {needed}'
+  es_review: true
+  description: Spots filled out of spots needed.
+swaps.coverage.waiting:
+  plural:
+    one: { en: 1 swap is waiting., es: 1 cambio está esperando. }
+    other: { en: '{count} swaps are waiting.', es: '{count} cambios están esperando.' }
+  es_review: true
+  description: Count above the swap list.
+swaps.coverage.picked:
+  plural:
+    one: { en: 1 picked, es: 1 elegido }
+    other: { en: '{count} picked', es: '{count} elegidos' }
+  es_review: true
+  description: How many swaps are checked.
+swaps.coverage.approved:
+  plural:
+    one: { en: 1 swap was approved., es: Se aprobó 1 cambio. }
+    other: { en: '{count} swaps were approved.', es: 'Se aprobaron {count} cambios.' }
+  es_review: true
+  description: Shown after approving.
+swaps.coverage.declined:
+  plural:
+    one: { en: 1 swap was declined., es: Se rechazó 1 cambio. }
+    other: { en: '{count} swaps were declined.', es: 'Se rechazaron {count} cambios.' }
+  es_review: true
+  description: Shown after declining.
+swaps.coverage.notChanged:
+  plural:
+    one: { en: '1 swap was not changed: {reason}', es: '1 cambio no se cambió: {reason}' }
+    other: { en: '{count} swaps were not changed: {reason}', es: '{count} cambios no se cambiaron: {reason}' }
+  es_review: true
+  description: Shown when some swaps failed; reason is the plain message of the first failure.
+swaps.coverage.whenAt:
+  en: '{date} at {time}'
+  es: '{date} a las {time}'
+  es_review: true
+  description: When a shift starts, as a date and a time.

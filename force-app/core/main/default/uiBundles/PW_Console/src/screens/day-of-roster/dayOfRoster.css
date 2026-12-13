@@ -1,0 +1,19 @@
+.pw-roster__pickers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-4);
+  margin-block-end: var(--pw-space-4);
+}
+
+.pw-roster__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-2);
+}
+
+.pw-roster__pager {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block-start: var(--pw-space-4);
+}
