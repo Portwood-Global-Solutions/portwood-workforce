@@ -53,7 +53,7 @@ public inherited sharing class PW_WaiverTemplatesPublish {
                 )
             );
         }
-        Database.upsert(moved, AccessLevel.USER_MODE);
+        Database.upsert(moved, true, AccessLevel.USER_MODE);
         Set<Id> picked = pickedRoles();
         Set<Id> current = rolesOf(requirements);
         if (picked == null) {

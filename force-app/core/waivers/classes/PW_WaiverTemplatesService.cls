@@ -52,7 +52,7 @@ public with sharing class PW_WaiverTemplatesService implements PW_IWaiverTemplat
             PW_Scope_Json__c = scopeOf(draft)
         );
         placeInSeries(saved, draft.templateId);
-        Database.upsert(saved, AccessLevel.USER_MODE);
+        Database.upsert(saved, true, AccessLevel.USER_MODE);
         PW_WaiverTemplateViewDto view = viewOf(saved, 0);
         view.roleIds = draft.roleIds ?? new List<Id>();
         return view;
@@ -116,7 +116,10 @@ public with sharing class PW_WaiverTemplatesService implements PW_IWaiverTemplat
         refuseIf(contactIds.size() > MAX_ITEMS, PW_Exception.validation(LABEL_TOO_MANY, 'More than 200 at once'));
         PW_Waiver_Template__c template = selector.selectForSending(templateId);
         refuseIf(template == null, PW_Exception.validation(LABEL_NOT_FOUND, 'No such waiver'));
-        refuseIf(template.PW_Status__c != STATUS_ACTIVE, PW_Exception.validation(LABEL_NOT_ACTIVE, 'The waiver is not live'));
+        refuseIf(
+            template.PW_Status__c != STATUS_ACTIVE,
+            PW_Exception.validation(LABEL_NOT_ACTIVE, 'The waiver is not live')
+        );
         if (contactIds.isEmpty()) {
             return new List<PW_RecordResultDto>();
         }

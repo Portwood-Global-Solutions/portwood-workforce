@@ -18,11 +18,11 @@ private class PW_WaiverTemplatesServiceTest {
         return new PW_WaiverTemplatesService();
     }
 
-    private static PW_Waiver_Template__c version(String series, Integer number, String status) {
+    private static PW_Waiver_Template__c version(String series, Integer versionNumber, String status) {
         return PW_TestDataFactoryCompliance.waiverTemplate()
             .put('Name', 'Warehouse Waiver')
             .put('PW_Series__c', series)
-            .put('PW_Version__c', number)
+            .put('PW_Version__c', versionNumber)
             .put('PW_Status__c', status)
             .put('PW_Body__c', TEXT)
             .put('PW_Validity_Months__c', 12)
