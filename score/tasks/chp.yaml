@@ -311,6 +311,7 @@ cards:
       - score/acceptance/chp.feature
     depends_on:
       - CHP-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/chp.feature
       scenarios:

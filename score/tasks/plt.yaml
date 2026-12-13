@@ -149,6 +149,57 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 300
+  - id: PLT-004
+    title: LWC test harness
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'Give every Lightning web component card one way to test: sfdx-lwc-jest with a root jest.config.js
+      that finds the tests under force-app/**/lwc/**/__tests__, @sa11y/jest with the WCAG 2.1 AA axe rules
+      registered for every test, and root package.json scripts and devDependencies (test:lwc, and test:lwc
+      in the static checks). Wire test:lwc into scripts/ci-local.sh (gate, --fast, and --full, skipped with a
+      note when no LWC exists yet) and into the GitHub static checks in .github/workflows/checks.yml. Add
+      one sample component test under tools/lwc-harness/ that proves the axe rules fail on a missing label.
+      The LWC cards (ASG-006, ASG-007, ASG-008, and the others in section lwc) depend on this card.'
+    score_slices:
+      - score/tasks/README.md
+    implements: []
+    consumes: []
+    files:
+      - jest.config.js
+      - package.json
+      - package-lock.json
+      - scripts/ci-local.sh
+      - .github/workflows/checks.yml
+      - tools/lwc-harness/
+    test_files:
+      - tools/lwc-harness/harness.test.ts
+      - tests/regression/api/plt/PLT-004.spec.ts
+    read_only:
+      - docs/build/org-checks.md
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - The LWC tests run with axe checks in one command
+        - The local gate and the GitHub static checks run the LWC tests
+    test_plan:
+      unit:
+        - npm run test:lwc runs every LWC Jest test under force-app with sfdx-lwc-jest and the sa11y axe rules
+        - the sample test fails when its component loses a label, and passes when the label is back
+      bulk:
+        - test:lwc runs 200 component tests in one run without a per-test org call
+      negative:
+        - an axe violation fails test:lwc with the rule name and the element
+        - with no LWC under force-app yet, test:lwc and the gate pass and say no LWC tests were found
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-004.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -167,6 +218,7 @@ cards:
     covers:
       - PLT-001
       - PLT-002
+      - PLT-004
     files: []
     test_files: []
     read_only:
@@ -174,6 +226,7 @@ cards:
     depends_on:
       - PLT-001
       - PLT-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -183,6 +236,7 @@ cards:
           regression script tests/regression/api/plt/PLT-001.spec.ts passes every scenario, with no fixme; a
           red team pass over its guest paths'
         - 'PLT-002: tests written apart from the code (sharing.test.ts, PW_StaffSharingTest.cls); regression script tests/regression/api/plt/PLT-002.spec.ts passes every scenario, with no fixme; a red team pass over who can read and change what'
+        - 'PLT-004: tests written apart from the code (tools/lwc-harness/harness.test.ts); regression scripts tests/regression/api/plt/PLT-004.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -191,4 +245,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 800
+      changed_lines: 1200

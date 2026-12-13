@@ -237,6 +237,7 @@ cards:
     depends_on:
       - ELG-001
       - ELG-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/elg.feature
       scenarios:
