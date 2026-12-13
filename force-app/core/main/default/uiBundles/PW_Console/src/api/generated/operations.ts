@@ -14,7 +14,7 @@ export type OperationMap = {
     input: { request: T.AssignRequest; };
     output: T.AssignmentResult[];
   };
-  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
+  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a call. */
   'Assignment.cancelAssignments': {
     input: { request: T.CancelRequest; };
     output: T.AssignmentResult[];
@@ -99,7 +99,7 @@ export type OperationMap = {
     input: { eventId: T.RecordId; ticketCode: string; };
     output: T.ScanResult;
   };
-  /** Staff register someone at the door. */
+  /** Staff register someone at the door. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'EventRegistration.registerWalkUp': {
     input: { request: T.RegistrationRequest; };
     output: T.RegistrationResult;
@@ -139,12 +139,12 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; };
     output: T.ServiceRequirementView[];
   };
-  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit. */
+  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. */
   'Hours.applyRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
   };
-  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. */
+  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Hours.addWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
@@ -214,7 +214,7 @@ export type OperationMap = {
     input: { mapping: T.MappingInput; };
     output: T.ImportPreview;
   };
-  /** Import the first 10 rows so the admin can check them. */
+  /** Import the first 10 rows so the admin can check them. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Import.runTrial': {
     input: { batchId: T.RecordId; };
     output: T.ImportRunResult;
@@ -289,7 +289,7 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: number;
   };
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Intake.submitPaperApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.ApplicationDetail;
@@ -379,7 +379,7 @@ export type OperationMap = {
     input: { query: T.ThreadQuery; };
     output: T.ThreadView[];
   };
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. */
   'Messaging.replyToVolunteer': {
     input: { reply: T.StaffReply; };
     output: T.MessageView;
@@ -584,10 +584,15 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.SettingsView;
   };
-  /** Change settings (deployed in the background, since they are custom metadata). */
+  /** Change settings (deployed in the background, since they are custom metadata). In a subscriber org, deploying from Apex needs Customize Application or the org setting Deploy Metadata from Non-Certified Package Versions via Apex; when the org refuses the deployment, the answer is PW_Error_Set_Save_Failed. getSettingsSaveStatus says when it is done. */
   'Setup.saveSettings': {
     input: { changes: T.SettingChange[]; };
     output: T.SettingsSaveResult;
+  };
+  /** Whether a settings save is still Saving, Saved, or Failed, from the deploymentId saveSettings answered. The deployment's callback writes one Portwood Error Log entry whose Context ID is the deployment Id: INFO when it saved, ERROR with the problem when it failed (messageKey PW_Error_Set_Save_Failed). No entry yet means Saving; the screen stops asking after two minutes and says the save is taking longer than usual. */
+  'Setup.getSettingsSaveStatus': {
+    input: { jobId: string; };
+    output: T.SettingsSaveStatus;
   };
   /** Switch parts of Portwood on or off; menus show only what is on. The last toggle for a feature key wins. */
   'Setup.setFeatures': {
@@ -629,7 +634,7 @@ export type OperationMap = {
     input: { size: T.SampleSize; };
     output: number;
   };
-  /** Write the website sign-up snippet the admin pastes into their own site. */
+  /** Write the website sign-up snippet the admin pastes into their own site: one frame of the portal site's open-shifts page. No script, so nothing needs serving and no code from the org runs on the admin's site. */
   'Setup.buildEmbedSnippet': {
     input: { kind: T.EmbedKind; };
     output: string;
@@ -669,7 +674,7 @@ export type OperationMap = {
     input: { query: T.CalendarQuery; };
     output: T.ShiftView[];
   };
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext for that shift. */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. */
   'ShiftGeneration.updateShifts': {
     input: { change: T.ShiftChange; };
     output: T.ShiftView[];
@@ -724,6 +729,11 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CourseView[];
   };
+  /** Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course page where staff enroll people, record in-person results, and give more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. */
+  'Training.listCourseRoster': {
+    input: { courseId: T.RecordId; };
+    output: T.CourseEnrollmentView[];
+  };
   /** Enroll volunteers in a course and email them the link. */
   'Training.enrollInCourse': {
     input: { courseId: T.RecordId; contactIds: T.RecordId[]; };
@@ -739,7 +749,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CredentialView[];
   };
-  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note. Eligibility sees the new status at once. */
+  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note, which needs a third query for the portal address it links to. Eligibility sees the new status at once. */
   'Training.decideCredentials': {
     input: { decision: T.CredentialDecision; };
     output: T.RecordResult[];
@@ -764,17 +774,17 @@ export type OperationMap = {
     input: { shiftId: T.RecordId; orderedAssignmentIds: T.RecordId[]; };
     output: T.WaitlistEntry[];
   };
-  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). */
+  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). The picked programIds and roleIds are saved as JSON in Picked Programs and Roles (PW_Scope_Json__c, A21). */
   'Waiver.saveTemplateDraft': {
     input: { draft: T.WaiverDraft; };
     output: T.WaiverTemplateView;
   };
-  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. */
+  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. The picks come from the draft's Picked Programs and Roles (PW_Scope_Json__c): every current role of a picked program, plus each picked role (A21). */
   'Waiver.activateTemplate': {
     input: { templateId: T.RecordId; };
     output: T.WaiverTemplateView;
   };
-  /** List waivers and their versions for the Waiver Editor. */
+  /** List waivers and their versions for the Waiver Editor, with the roles each one is required for. */
   'Waiver.listTemplates': {
     input: Record<string, never>;
     output: T.WaiverTemplateView[];

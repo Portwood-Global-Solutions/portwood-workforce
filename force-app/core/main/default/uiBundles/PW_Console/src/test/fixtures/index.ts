@@ -57,7 +57,6 @@ import type {
   RoleRecord,
   RoleRequirementRecord,
   RoleSkillRecord,
-  ScheduledJobMetadata,
   ScreeningPlanRecord,
   ScreeningStepRecord,
   ServiceRequirementRecord,
@@ -2995,73 +2994,6 @@ export const roleFixtures: readonly RoleRecord[] = [
   },
 ];
 
-/** Scheduled Job fixtures. */
-export const scheduledJobFixtures: readonly ScheduledJobMetadata[] = [
-  {
-    DeveloperName: "PW_Shift_Generator",
-    MasterLabel: "Make Repeating Shifts",
-    PW_Job_Class__c: "PW_ShiftGeneratorJob",
-    PW_Cron__c: "0 0 2 * * ?",
-    PW_Batch_Size__c: 50,
-    PW_Description__c: "Makes shifts from active shift patterns a set number of weeks ahead.",
-    PW_Active__c: true,
-  },
-  {
-    DeveloperName: "PW_Reminders",
-    MasterLabel: "Send Reminders",
-    PW_Job_Class__c: "PW_ReminderJob",
-    PW_Cron__c: "0 0 * * * ?",
-    PW_Batch_Size__c: 200,
-    PW_Description__c: "Sends shift and event reminders each hour.",
-    PW_Active__c: true,
-  },
-  {
-    DeveloperName: "PW_Expirations",
-    MasterLabel: "Expire Waivers and Credentials",
-    PW_Job_Class__c: "PW_ExpirationJob",
-    PW_Cron__c: "0 30 2 * * ?",
-    PW_Batch_Size__c: 200,
-    PW_Description__c: "Marks waivers and credentials Expired and sends renewal notices.",
-    PW_Active__c: true,
-  },
-  {
-    DeveloperName: "PW_Engagement_Scores",
-    MasterLabel: "Update Engagement Scores",
-    PW_Job_Class__c: "PW_EngagementJob",
-    PW_Cron__c: "0 0 3 * * ?",
-    PW_Batch_Size__c: 200,
-    PW_Description__c: "Updates hours totals, reliability, and lapse risk on each person.",
-    PW_Active__c: true,
-  },
-  {
-    DeveloperName: "PW_Metric_Snapshots",
-    MasterLabel: "Save Metric Snapshots",
-    PW_Job_Class__c: "PW_MetricSnapshotJob",
-    PW_Cron__c: "0 30 3 * * ?",
-    PW_Batch_Size__c: 200,
-    PW_Description__c: "Saves nightly numbers for trend charts.",
-    PW_Active__c: true,
-  },
-  {
-    DeveloperName: "PW_Retention",
-    MasterLabel: "Clean Up Old Records",
-    PW_Job_Class__c: "PW_RetentionJob",
-    PW_Cron__c: "0 0 4 * * ?",
-    PW_Batch_Size__c: 200,
-    PW_Description__c: "Removes old messages, error logs, sessions, and sign-in challenges.",
-    PW_Active__c: true,
-  },
-  {
-    DeveloperName: "PW_No_Shows",
-    MasterLabel: "Mark No-Shows",
-    PW_Job_Class__c: "PW_NoShowJob",
-    PW_Cron__c: "0 15 * * * ?",
-    PW_Batch_Size__c: 200,
-    PW_Description__c: "Marks people No Show when they never checked in.",
-    PW_Active__c: true,
-  },
-];
-
 /** Screening Plan fixtures. */
 export const screeningPlanFixtures: readonly ScreeningPlanRecord[] = [
   {
@@ -4163,6 +4095,7 @@ export const waiverTemplateFixtures: readonly WaiverTemplateRecord[] = [
     PW_Status__c: "Active",
     PW_Body__c: "Park in the north lot and use the side door. Ask for the shift lead at the front desk. Ask for the shift lead at the front desk.",
     PW_Body_Digest__c: "486c22839bede01a026e26d116d5e004d64d81c956439c0176d329869af5f616",
+    PW_Scope_Json__c: null,
     PW_Validity_Months__c: 36,
     PW_Requires_Guardian__c: true,
     PW_Language__c: "en_US",
@@ -4178,6 +4111,7 @@ export const waiverTemplateFixtures: readonly WaiverTemplateRecord[] = [
     PW_Status__c: "Active",
     PW_Body__c: "Thanks for helping our neighbors this week. The team packed more boxes than planned. Volunteers greet guests and hand out meal kits.",
     PW_Body_Digest__c: "a70d9c2fc58cb1ef47fa956dc0ec091ed52113e018aa099b821039c4be1cdbf6",
+    PW_Scope_Json__c: null,
     PW_Validity_Months__c: 36,
     PW_Requires_Guardian__c: true,
     PW_Language__c: "en_US",

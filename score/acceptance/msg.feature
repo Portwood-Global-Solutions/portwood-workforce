@@ -530,7 +530,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ben Ortiz" has a Message "Private note to Ben"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with bodyText "Hi" and inReplyToId the Id of "Private note to Ben"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Message is logged
 
   @card:MSG-002 @api @op:Messaging.replyAsVolunteer @guest @negative
@@ -1108,3 +1108,23 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then Ava's email starts with the English greeting with "Ava" and ends with the English footer and its unsubscribe link
     And Eva's email has the Spanish greeting and footer
     And no greeting or footer text is written in Apex; each comes from a custom label
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-011 Messaging service: one-click links in reminders (A21)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-011 @api @op:Messaging.sendReminders @system
+  Scenario: A shift reminder carries one-click Confirm and Cancel links
+    Given a Confirmed Assignment for "Ana Ruiz" on a Shift "Saturday Sort" whose reminder time has come
+    When the reminder job runs
+    Then Ana gets a PW_Shift_Reminder email with a confirmLink and a cancelLink
+    And her reminder's Message has a Link Digest and Link Expires On the shift's start
+    And the Message body shows "(hidden for security)" in place of both links
+
+  @card:MSG-011 @api @op:Messaging.applyOneClick @op:Assignment.cancelAssignments @public
+  Scenario: A one-click Cancel from a reminder hands the spot to the waitlist
+    Given Ana's reminder for the full Shift "Saturday Sort" and "Ben Cole" first on its waitlist
+    When someone opens the reminder's cancelLink
+    Then Ana's Assignment has Status "Cancelled" and she gets the usual cancel notice
+    And Ben's Assignment becomes "Confirmed" through Waitlist.promoteNext
+    And opening the same link again answers "PW_Error_Msg_Link_Used"

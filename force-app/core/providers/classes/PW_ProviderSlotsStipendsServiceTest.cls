@@ -172,7 +172,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
         bad[4].amount = null;
         bad[5].amount = -10;
         bad[6].claimDate = Date.today().addDays(5);
-        bad[7].receipt.fileBase64 = 'a'.repeat(4194305);
+        bad[7].receipt.fileBase64 = 'a'.repeat(2796205);
         bad[8].receipt.fileName = 'receipt.exe';
         PW_ExpenseClaimInputDto notMine = mileage(null);
         notMine.kind = 'Supplies';
@@ -189,7 +189,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
                 'A kiosk is not a volunteer'
             );
             Assert.areEqual('PW_Error_Not_Authorized', submitRefusal(null, mileage(10)), 'No identity');
-            Assert.areEqual('PW_Error_Not_Authorized', submitRefusal(ava, notMine), 'Someone else\'s assignment');
+            Assert.areEqual('PW_Error_Not_Found', submitRefusal(ava, notMine), 'Someone else\'s assignment');
             stubOut(false, null);
             Assert.areEqual('PW_Error_Feature_Off', submitRefusal(ava, mileage(10)), 'Stipends off');
         }
@@ -552,10 +552,10 @@ private class PW_ProviderSlotsStipendsServiceTest {
         Assert.isTrue(outcomes[1].success, 'A failure is stored');
         Assert.areEqual('PW_Error_Prv_Replayed_Result', outcomes[2].errorKey, 'Same key twice');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[3].errorKey, 'Wrong payout');
-        Assert.areEqual('PW_Error_Validation', outcomes[4].errorKey, 'Not a status');
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', outcomes[4].errorKey, 'Not a status');
         Assert.areEqual('PW_Error_Prv_Replayed_Result', outcomes[5].errorKey, 'Sent again is a replay');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[6].errorKey, 'No result');
-        Assert.areEqual('PW_Error_Validation', outcomes[7].errorKey, 'Back to Pending is not a next step');
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', outcomes[7].errorKey, 'Back to Pending is not a next step');
         Assert.areEqual(
             'Sent',
             [SELECT PW_Status__c FROM PW_Payout_Batch__c WITH SYSTEM_MODE].PW_Status__c,

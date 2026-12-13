@@ -30,14 +30,15 @@ public without sharing class PW_ProviderSlotsChecksSystem {
     };
     private static final String LABEL_REPLAYED = 'PW_Error_Prv_Replayed_Result';
     private static final String LABEL_UNKNOWN = 'PW_Error_Prv_Unknown_Request';
-    /** Why a result for a check that is not open is refused. */
+    private static final String LABEL_BAD_CHANGE = 'PW_Error_Prv_Bad_Status_Change';
+    /** Why a result for a check still waiting on consent is refused. */
     private static final Map<String, String> REFUSAL_BY_STATUS = new Map<String, String>{
-        'Consent Needed' => 'PW_Error_Prv_Consent_Missing',
-        'Clear' => LABEL_REPLAYED,
-        STATUS_REVIEW => LABEL_REPLAYED,
-        'Not Eligible' => LABEL_REPLAYED,
-        'Cancelled' => LABEL_REPLAYED,
-        'Expired' => LABEL_REPLAYED
+        'Consent Needed' => 'PW_Error_Prv_Consent_Missing'
+    };
+    /** For a check that is no longer open: the same status again is a replay, any other a bad change. */
+    private static final Map<Boolean, String> CLOSED_REFUSAL = new Map<Boolean, String>{
+        true => LABEL_REPLAYED,
+        false => LABEL_BAD_CHANGE
     };
     private static final Map<Boolean, String> ERROR_BY_SAVED = new Map<Boolean, String>{
         true => null,
@@ -217,11 +218,14 @@ public without sharing class PW_ProviderSlotsChecksSystem {
 
         // An allowed next step for the check's status, and a reference that fits the field.
         private String contentRefusal(PW_BackgroundCheckResultDto item, PW_Background_Check__c check) {
-            Set<String> allowed = NEXT_BY_STATUS.get(check.PW_Status__c) ?? new Set<String>();
-            if (allowed.contains(item.status) && (item.providerReference?.length() ?? 0) <= 255) {
-                return null;
+            Set<String> allowed = NEXT_BY_STATUS.get(check.PW_Status__c);
+            if (allowed == null) {
+                return CLOSED_REFUSAL.get(item.status == check.PW_Status__c);
             }
-            return PW_Exception.LABEL_VALIDATION;
+            if (!allowed.contains(item.status)) {
+                return LABEL_BAD_CHANGE;
+            }
+            return (item.providerReference?.length() ?? 0) <= 255 ? null : PW_Exception.LABEL_VALIDATION;
         }
 
         private PW_Background_Check__c applied(Id checkId, PW_BackgroundCheckResultDto item) {

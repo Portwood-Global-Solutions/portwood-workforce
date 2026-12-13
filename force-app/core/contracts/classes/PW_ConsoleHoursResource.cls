@@ -35,7 +35,7 @@ global with sharing class PW_ConsoleHoursResource {
     /**
      * The JSON body of Hours.applyRosterActions: staff check people in, out, or mark no-shows on a
      * roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable
-     * after the actions commit.
+     * after the actions commit, at most 50 shifts a call.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today.
@@ -54,9 +54,10 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.addWalkIn: staff add a walk-in to a shift; an existing Contact is
-     * matched by email or name and phone.
+     * matched by email or name and phone. With Make Households on, inserting a Contact adds the
+     * household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: staff. Budget: 5 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 9 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Hrs_Shift_Not_Today.
      */
     public class AddWalkInCall implements PW_ContractSupport.Call {

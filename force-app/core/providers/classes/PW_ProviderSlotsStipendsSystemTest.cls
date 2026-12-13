@@ -114,7 +114,7 @@ private class PW_ProviderSlotsStipendsSystemTest {
             }
         }
         Assert.areEqual(
-            new List<String>{ PW_Exception.LABEL_NOT_AUTHORIZED, PW_Exception.LABEL_NOT_AUTHORIZED },
+            new List<String>{ 'PW_Error_Not_Found', 'PW_Error_Not_Found' },
             refusals,
             'Someone else\'s assignment, and an Id that is not an assignment'
         );

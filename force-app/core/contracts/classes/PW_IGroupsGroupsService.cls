@@ -40,10 +40,11 @@ public interface PW_IGroupsGroupsService {
     PW_MyGroupDto getMyGroup(PW_Identity identity);
 
     /**
-     * A group leader or household manager adds members.
+     * A group leader or household manager adds members. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation.
+     * Callers: guestToken. Budget: 9 SOQL, 5 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param members Members. At most 20 items.
      * @return one entry per item: one member, with whether their waiver is current.

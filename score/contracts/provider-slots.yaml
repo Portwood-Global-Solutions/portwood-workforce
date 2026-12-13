@@ -263,7 +263,8 @@ operations:
     summary: >-
       Store background check results from a Flow or an adapter, through the invocable action only:
       status, dates, and the provider's reference. A Needs Review result tells the safety officers
-      (template PW_Check_Needs_Review).
+      (template PW_Check_Needs_Review). A result may repeat In Progress (a provider's progress update):
+      that is allowed and changes only the dates (A21).
     callers: [system]
     exposure: [invocable]
     invocable: PW_RecordBackgroundCheckResultAction
@@ -380,7 +381,7 @@ operations:
     inputs:
       claim: ExpenseClaimInput
     output: ExpenseClaimView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found]
     reads: [StipendRule, Assignment]
     writes: [ExpenseClaim, ContentVersion]
     budget: { soql: 3, dml: 3, cpuMs: 1500, heapKb: 6000 }

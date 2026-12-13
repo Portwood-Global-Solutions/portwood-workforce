@@ -40,6 +40,7 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
         true => null,
         false => PW_Exception.LABEL_VALIDATION
     };
+    private static final String LABEL_BAD_CHANGE = 'PW_Error_Prv_Bad_Status_Change';
 
     /**
      * What a claim is worth: miles times the mileage rate for a mileage claim when a rule pays by
@@ -71,7 +72,7 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
             ];
         }
         if (found.isEmpty()) {
-            throw PW_Exception.notAuthorized('The assignment is not the claimant\'s own');
+            throw PW_Exception.validation('PW_Error_Not_Found', 'No such assignment for the claimant');
         }
         return found[0];
     }
@@ -256,7 +257,8 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
 
         private void judge(PW_PayoutResultDto item) {
             PW_Payout__c payout = byKey.get(item?.requestKey);
-            String errorKey = unknown(item, payout) ?? replayed(item, payout) ?? invalid(item, payout);
+            String errorKey = unknown(item, payout) ?? replayed(item, payout) ?? badChange(item, payout) ??
+                invalid(item, payout);
             PW_RecordResultDto row = new PW_RecordResultDto();
             row.recordId = payout?.Id;
             row.success = errorKey == null;
@@ -281,17 +283,20 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
             return UNKNOWN_IF_FALSE.get(payout != null && (item.payoutId ?? payout.Id) == payout.Id);
         }
 
-        // A Payout that is no longer open, already in the status the result brings, or already
-        // answered in this call.
+        // A Payout already in the status the result brings, or already answered in this call.
         private String replayed(PW_PayoutResultDto item, PW_Payout__c payout) {
-            Boolean open = OPEN_STATUSES.contains(payout.PW_Status__c) && item.status != payout.PW_Status__c;
-            return REPLAYED_IF_FALSE.get(open && !used.contains(item.requestKey));
+            return REPLAYED_IF_FALSE.get(item.status != payout.PW_Status__c && !used.contains(item.requestKey));
         }
 
-        // An allowed next step for the Payout's status, and a reference that fits the field.
+        // An allowed next step for the Payout's status; a closed Payout takes none.
+        private String badChange(PW_PayoutResultDto item, PW_Payout__c payout) {
+            Set<String> allowed = NEXT_BY_STATUS.get(payout.PW_Status__c) ?? new Set<String>();
+            return allowed.contains(item.status) ? null : LABEL_BAD_CHANGE;
+        }
+
+        // A reference that fits the field.
         private String invalid(PW_PayoutResultDto item, PW_Payout__c payout) {
-            Boolean allowed = NEXT_BY_STATUS.get(payout.PW_Status__c).contains(item.status);
-            return INVALID_IF_FALSE.get(allowed && (item.providerReference?.length() ?? 0) <= 255);
+            return INVALID_IF_FALSE.get((item.providerReference?.length() ?? 0) <= 255);
         }
 
         private void addMessage(PW_Payout__c payout, String status) {

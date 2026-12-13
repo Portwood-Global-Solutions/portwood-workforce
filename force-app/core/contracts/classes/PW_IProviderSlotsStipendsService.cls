@@ -16,7 +16,7 @@ public interface PW_IProviderSlotsStipendsService {
      * program when one is given, otherwise the newest active Per Mile rule.
      *
      * Callers: guestToken. Budget: 3 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
-     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off.
+     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param claim Claim.
      * @return a claim and its status.
