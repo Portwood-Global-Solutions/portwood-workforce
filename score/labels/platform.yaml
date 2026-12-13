@@ -1,0 +1,40 @@
+# Strings the platform Apex reads with System.Label (force-app/core/main/default/classes).
+# The shared errors it also reads (PW_Error_Unexpected, PW_Error_Not_Authorized,
+# PW_Error_Validation, PW_Error_Rate_Limited) live in errors-common.yaml, so each key has
+# one home. Format: score/labels/README.md.
+
+platform.error.emailFormat:
+  customLabel: PW_Error_Email_Format
+  en: That email address doesn't look right. Check it and try again.
+  es: Ese correo electrónico no parece correcto. Revísalo e inténtalo de nuevo.
+  es_review: true
+  description: 'Sign-in: the email address typed is not a valid address.'
+
+platform.email.magicLinkSubject:
+  customLabel: PW_Email_Magic_Link_Subject
+  en: Your sign-in code
+  es: Tu código para iniciar sesión
+  es_review: true
+  description: Subject of the sign-in email (PW_MagicLinkEmailJob).
+
+# Apex fills the placeholders with String.format: {0} the code, {1} the sign-in link,
+# {2} how many minutes they work. Keep the blank lines; this is a plain-text email.
+# String.format drops a straight single quote, so write ’ if you need one.
+platform.email.magicLinkBody:
+  customLabel: PW_Email_Magic_Link_Body
+  en: |-
+    Your sign-in code is {0}.
+
+    Or open this link to sign in:
+    {1}
+
+    The code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email.
+  es: |-
+    Tu código para iniciar sesión es {0}.
+
+    O abre este enlace para iniciar sesión:
+    {1}
+
+    El código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo.
+  es_review: true
+  description: 'Body of the sign-in email: {0} code, {1} link, {2} minutes valid.'

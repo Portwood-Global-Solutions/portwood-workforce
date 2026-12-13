@@ -1,0 +1,24 @@
+# Error messages from score/contracts/portal-identity.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+portalIdentity.error.codeWrong:
+  customLabel: PW_Error_Idn_Code_Wrong
+  en: That code didn't work. Check the email and try again.
+  es: Ese código no funcionó. Revisa el correo e inténtalo de nuevo.
+  es_review: true
+  description: The sign-in code from the email was wrong.
+
+portalIdentity.error.linkExpired:
+  customLabel: PW_Error_Idn_Link_Expired
+  en: This sign-in link has expired or was used. Ask for a new one.
+  es: Este enlace para iniciar sesión ya venció o ya se usó. Pide uno nuevo.
+  es_review: true
+  description: The magic sign-in link is expired, used, or revoked.
+
+portalIdentity.error.emailTaken:
+  customLabel: PW_Error_Idn_Email_Taken
+  en: Another volunteer already uses that email. Ask a coordinator for help.
+  es: Otro voluntario ya usa ese correo. Pide ayuda a un coordinador.
+  es_review: true
+  description: A volunteer tried to change to an email someone else uses.

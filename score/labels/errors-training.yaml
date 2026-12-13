@@ -1,0 +1,31 @@
+# Error messages from score/contracts/training.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+training.error.quizClosed:
+  customLabel: PW_Error_Trn_Quiz_Closed
+  en: This quiz is not open for you right now.
+  es: Esta prueba no está abierta para ti ahora.
+  es_review: true
+  description: A volunteer opened a quiz that is closed or not assigned to them.
+
+training.error.answersMissing:
+  customLabel: PW_Error_Trn_Answers_Missing
+  en: Answer every question before you finish.
+  es: Responde todas las preguntas antes de terminar.
+  es_review: true
+  description: A quiz was sent with blank answers.
+
+training.error.fileTooBig:
+  customLabel: PW_Error_Trn_File_Too_Big
+  en: That file is too big. Pick one under 3 MB.
+  es: Ese archivo es muy grande. Elige uno de menos de 3 MB.
+  es_review: true
+  description: An uploaded training file is over 3 MB.
+
+training.error.noQuestions:
+  customLabel: PW_Error_Trn_No_Questions
+  en: A quiz needs at least one question.
+  es: Una prueba necesita al menos una pregunta.
+  es_review: true
+  description: Staff tried to publish a quiz with no questions.

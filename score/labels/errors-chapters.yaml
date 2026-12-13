@@ -1,0 +1,17 @@
+# Error messages from score/contracts/chapters.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+chapters.error.wrongObject:
+  customLabel: PW_Error_Chp_Wrong_Object
+  en: You can add only programs, events, and people to a chapter.
+  es: Solo puedes agregar programas, eventos y personas a un capítulo.
+  es_review: true
+  description: Someone tried to add another kind of record to a chapter.
+
+chapters.error.notCoordinatorUser:
+  customLabel: PW_Error_Chp_Not_Coordinator_User
+  en: A chapter lead must be someone who can log in to Salesforce.
+  es: El líder de un capítulo debe ser alguien que pueda entrar a Salesforce.
+  es_review: true
+  description: The chosen chapter coordinator is not an active Salesforce user.

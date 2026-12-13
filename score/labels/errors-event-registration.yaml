@@ -1,0 +1,45 @@
+# Error messages from score/contracts/event-registration.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+eventRegistration.error.soldOut:
+  customLabel: PW_Error_Evt_Sold_Out
+  en: This ticket is sold out. You can join the waitlist.
+  es: Este boleto está agotado. Puedes unirte a la lista de espera.
+  es_review: true
+  description: The ticket type has no seats left.
+
+eventRegistration.error.registrationClosed:
+  customLabel: PW_Error_Evt_Registration_Closed
+  en: Sign-ups for this event are closed.
+  es: Las inscripciones para este evento están cerradas.
+  es_review: true
+  description: The time to sign up for the event has ended.
+
+eventRegistration.error.tooYoung:
+  customLabel: PW_Error_Evt_Too_Young
+  en: Someone in your party is too young for this ticket.
+  es: Alguien de tu grupo es muy joven para este boleto.
+  es_review: true
+  description: A person in the party is under the ticket's minimum age.
+
+eventRegistration.error.notPublished:
+  customLabel: PW_Error_Evt_Not_Published
+  en: This event is not published yet.
+  es: Este evento todavía no está publicado.
+  es_review: true
+  description: Someone tried to sign up for an event that is not live.
+
+eventRegistration.error.sessionFull:
+  customLabel: PW_Error_Evt_Session_Full
+  en: One of the sessions you picked is full.
+  es: Una de las sesiones que elegiste está llena.
+  es_review: true
+  description: A session picked in the registration has no seats left.
+
+eventRegistration.error.noTickets:
+  customLabel: PW_Error_Evt_No_Tickets
+  en: Add at least one ticket type before you publish.
+  es: Agrega al menos un tipo de boleto antes de publicar.
+  es_review: true
+  description: Staff tried to publish an event with no ticket types.

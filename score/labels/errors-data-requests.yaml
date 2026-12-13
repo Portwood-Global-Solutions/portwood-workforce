@@ -1,0 +1,17 @@
+# Error messages from score/contracts/data-requests.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+dataRequests.error.alreadyRequested:
+  customLabel: PW_Error_Drq_Already_Requested
+  en: You already asked. We'll email you when it's done.
+  es: Ya lo pediste. Te enviaremos un correo cuando esté listo.
+  es_review: true
+  description: A volunteer asked again while a data request is still open.
+
+dataRequests.error.waiverHold:
+  customLabel: PW_Error_Drq_Waiver_Hold
+  en: We have to keep signed waivers for a set time. We kept them and removed the rest.
+  es: Tenemos que guardar las exenciones firmadas por un tiempo fijo. Las guardamos y borramos lo demás.
+  es_review: true
+  description: A delete request kept signed waivers because of the hold period.

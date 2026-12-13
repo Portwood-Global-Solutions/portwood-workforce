@@ -1,0 +1,45 @@
+# Error messages from score/contracts/waiver.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+waiver.error.textChanged:
+  customLabel: PW_Error_Wvr_Text_Changed
+  en: This waiver changed while you were reading it. Read the new version and sign again.
+  es: Esta exención cambió mientras la leías. Lee la nueva versión y fírmala otra vez.
+  es_review: true
+  description: The waiver text changed between opening and signing.
+
+waiver.error.consentMissing:
+  customLabel: PW_Error_Wvr_Consent_Missing
+  en: Check the box that says you agree to sign online.
+  es: Marca la casilla que dice que aceptas firmar en línea.
+  es_review: true
+  description: A waiver was signed without the box to agree to sign online.
+
+waiver.error.notScrolled:
+  customLabel: PW_Error_Wvr_Not_Scrolled
+  en: Read to the end of the waiver before you sign.
+  es: Lee la exención hasta el final antes de firmar.
+  es_review: true
+  description: A waiver was signed before the reader reached the end.
+
+waiver.error.guardianRequired:
+  customLabel: PW_Error_Wvr_Guardian_Required
+  en: A parent or guardian must sign for this person.
+  es: Su madre, padre o tutor debe firmar por esta persona.
+  es_review: true
+  description: A minor tried to sign a waiver that needs a guardian.
+
+waiver.error.notActive:
+  customLabel: PW_Error_Wvr_Not_Active
+  en: This waiver is not live yet. Publish it first.
+  es: Esta exención todavía no está publicada. Publícala primero.
+  es_review: true
+  description: Someone tried to use a waiver that is not published.
+
+waiver.error.emptyBody:
+  customLabel: PW_Error_Wvr_Empty_Body
+  en: Add the waiver text before you publish.
+  es: Agrega el texto de la exención antes de publicar.
+  es_review: true
+  description: Staff tried to publish a waiver with no text.

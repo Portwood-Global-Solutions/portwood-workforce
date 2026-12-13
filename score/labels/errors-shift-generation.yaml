@@ -1,0 +1,38 @@
+# Error messages from score/contracts/shift-generation.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+shiftGeneration.error.endsBeforeStart:
+  customLabel: PW_Error_Shf_Ends_Before_Start
+  en: This shift ends before it starts.
+  es: Este turno termina antes de empezar.
+  es_review: true
+  description: A shift's end time is before its start time.
+
+shiftGeneration.error.badRule:
+  customLabel: PW_Error_Shf_Bad_Rule
+  en: We couldn't read that repeat pattern. Pick the days again.
+  es: No pudimos leer ese patrón de repetición. Elige los días otra vez.
+  es_review: true
+  description: The repeat rule for a shift schedule is not valid.
+
+shiftGeneration.error.tooManyShifts:
+  customLabel: PW_Error_Shf_Too_Many_Shifts
+  en: That schedule makes too many shifts at once. Pick fewer weeks.
+  es: Ese horario crea demasiados turnos a la vez. Elige menos semanas.
+  es_review: true
+  description: A schedule would make more shifts than one run allows.
+
+shiftGeneration.error.capacityBelowFilled:
+  customLabel: PW_Error_Shf_Capacity_Below_Filled
+  en: More people are already signed up than that. Raise the number or move people first.
+  es: Ya hay más personas inscritas que eso. Sube el número o mueve a algunas personas primero.
+  es_review: true
+  description: The new shift size is below the number already signed up.
+
+shiftGeneration.error.noRoles:
+  customLabel: PW_Error_Shf_No_Roles
+  en: Add at least one role before you publish.
+  es: Agrega al menos un rol antes de publicar.
+  es_review: true
+  description: Staff tried to publish a schedule with no roles.

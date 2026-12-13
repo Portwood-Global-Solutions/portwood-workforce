@@ -1,0 +1,66 @@
+# Error messages from score/contracts/_common.yaml (any service may raise these).
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+shared.error.notAuthorized:
+  customLabel: PW_Error_Not_Authorized
+  en: You can't do that. Sign in again, or ask a coordinator for access.
+  es: No puedes hacer eso. Vuelve a iniciar sesión o pide acceso a un coordinador.
+  es_review: true
+  description: 'Shared: the user or portal session may not do this.'
+
+shared.error.notFound:
+  customLabel: PW_Error_Not_Found
+  en: We couldn't find that. It may have been removed.
+  es: No encontramos eso. Puede que lo hayan borrado.
+  es_review: true
+  description: 'Shared: the record does not exist, or the user cannot see it.'
+
+shared.error.validation:
+  customLabel: PW_Error_Validation
+  en: Something needs a fix. Check the answers marked in red.
+  es: Hay algo que corregir. Revisa las respuestas marcadas en rojo.
+  es_review: true
+  description: 'Shared: an answer failed a check; the fields say what to fix.'
+
+shared.error.tooMany:
+  customLabel: PW_Error_Too_Many
+  en: That is too many at once. Pick 200 or fewer and try again.
+  es: Son demasiados a la vez. Elige 200 o menos e inténtalo de nuevo.
+  es_review: true
+  description: 'Shared: a bulk call sent more than 200 records.'
+
+shared.error.rateLimited:
+  customLabel: PW_Error_Rate_Limited
+  en: Too many tries. Wait a few minutes, then try again.
+  es: Demasiados intentos. Espera unos minutos y vuelve a intentarlo.
+  es_review: true
+  description: 'Shared: too many tries from one email or address in a short time.'
+
+shared.error.featureOff:
+  customLabel: PW_Error_Feature_Off
+  en: This part of Portwood is turned off. An admin can turn it on in Portwood Settings.
+  es: Esta parte de Portwood está apagada. Un administrador puede encenderla en la Configuración de Portwood.
+  es_review: true
+  description: 'Shared: the feature is turned off in Portwood Settings.'
+
+shared.error.staleRecord:
+  customLabel: PW_Error_Stale_Record
+  en: Someone else changed this just now. Reload the page and try again.
+  es: Alguien más cambió esto hace un momento. Vuelve a cargar la página e inténtalo de nuevo.
+  es_review: true
+  description: 'Shared: the record changed after the user opened it.'
+
+shared.error.notImplemented:
+  customLabel: PW_Error_Not_Implemented
+  en: This part of Portwood is not built yet.
+  es: Esta parte de Portwood todavía no está lista.
+  es_review: true
+  description: 'Shared: the service stub answers this until the real service ships.'
+
+shared.error.unexpected:
+  customLabel: PW_Error_Unexpected
+  en: Something went wrong. Try again. If it keeps happening, tell your admin.
+  es: Algo salió mal. Inténtalo de nuevo. Si sigue pasando, avísale a tu administrador.
+  es_review: true
+  description: 'Shared: any error that is not a Portwood error. Details go to the error log.'

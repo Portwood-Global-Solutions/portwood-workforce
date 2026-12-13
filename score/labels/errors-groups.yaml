@@ -1,0 +1,31 @@
+# Error messages from score/contracts/groups.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+groups.error.notLeader:
+  customLabel: PW_Error_Grp_Not_Leader
+  en: Only the group's leader can do that.
+  es: Solo el líder del grupo puede hacer eso.
+  es_review: true
+  description: A group member who is not the leader tried a leader action.
+
+groups.error.minorNeedsGuardian:
+  customLabel: PW_Error_Grp_Minor_Needs_Guardian
+  en: A minor needs a parent or guardian in the group.
+  es: Un menor de edad necesita a su madre, padre o tutor en el grupo.
+  es_review: true
+  description: A minor was added to a group with no adult guardian.
+
+groups.error.tooYoung:
+  customLabel: PW_Error_Grp_Too_Young
+  en: Portwood can't hold accounts for children under 13. Add them as a minor in your family instead.
+  es: Portwood no puede tener cuentas para niños menores de 13 años. Agrégalos como menores en tu familia.
+  es_review: true
+  description: Someone tried to make an account for a child under 13.
+
+groups.error.noLetterYet:
+  customLabel: PW_Error_Grp_No_Letter_Yet
+  en: The letter is ready only after the hours are met and approved.
+  es: La carta estará lista cuando se cumplan y se aprueben las horas.
+  es_review: true
+  description: A group asked for its hours letter before the hours were met.
