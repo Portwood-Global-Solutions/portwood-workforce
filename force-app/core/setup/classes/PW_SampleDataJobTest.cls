@@ -1,0 +1,127 @@
+/**
+ * Tests for PW_SampleDataJob (card SET-008): each run inserts one step, parents before children,
+ * and queues the next until the plan is done; a failed step stops the chain and is logged.
+ */
+@IsTest(testFor='ApexClass:PW_SampleDataJob')
+private class PW_SampleDataJobTest {
+    private static User admin() {
+        return PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
+    }
+
+    // Three accounts, then contacts that point at them; lastName is the Contact LastName rule.
+    private static void usePlan(Integer contacts, String lastName) {
+        String accounts =
+            '{"apiName":"Account","count":3,"dependsOn":[],"name":{"type":"Standard"},"fields":[' +
+            '{"apiName":"Name","type":"Text","rule":{"kind":"pattern","pattern":"Sample Org {n}"}},' +
+            '{"apiName":"PW_Seed_Ref__c","type":"Text","rule":{"kind":"sampleKey"}}]}';
+        String people =
+            '{"apiName":"Contact","count":' +
+            contacts +
+            ',"dependsOn":["Account"],"name":{"type":"Standard"},"fields":[' +
+            '{"apiName":"LastName","type":"Text","rule":' +
+            lastName +
+            '},' +
+            '{"apiName":"AccountId","type":"Lookup","referenceTo":"Account","rule":{"kind":"parent","strategy":"spread"}},' +
+            '{"apiName":"PW_Seed_Ref__c","type":"Text","rule":{"kind":"sampleKey"}}]}';
+        String plan = '{"version":1,"words":{},"objects":[' + people + ',' + accounts + ']}';
+        PW_SampleDataPlanReader.cached = PW_SampleDataPlanReader.parse(plan);
+    }
+
+    private static List<Contact> sampleContacts() {
+        return [
+            SELECT Id, AccountId, PW_Seed_Ref__c
+            FROM Contact
+            WHERE PW_Seed_Ref__c LIKE 'sd-%'
+            WITH SYSTEM_MODE
+            ORDER BY PW_Seed_Ref__c
+        ];
+    }
+
+    private static Map<Id, Account> sampleAccounts() {
+        return new Map<Id, Account>([SELECT Id FROM Account WHERE PW_Seed_Ref__c LIKE 'sd-%' WITH SYSTEM_MODE]);
+    }
+
+    @IsTest
+    static void loadsThePlanInStepsParentsFirst() {
+        System.runAs(admin()) {
+            usePlan(205, '{"kind":"const","value":"Sample"}');
+            Test.startTest();
+            System.enqueueJob(new PW_SampleDataJob('42', null));
+            Test.stopTest();
+            PW_SampleDataJob next = PW_SampleDataJob.queuedInTest;
+            Integer accountsAfterFirstRun = sampleAccounts().size();
+            Integer contactsAfterFirstRun = sampleContacts().size();
+
+            Integer statementsBefore = Limits.getDmlStatements();
+            Integer cpuBefore = Limits.getCpuTime();
+            Boolean moreAfterSecond = next.runStep();
+            Integer statements = Limits.getDmlStatements() - statementsBefore;
+            Integer cpu = Limits.getCpuTime() - cpuBefore;
+            Integer contactsAfterSecondRun = sampleContacts().size();
+            Boolean moreAfterThird = next.runStep();
+
+            Map<Id, Account> accounts = sampleAccounts();
+            List<Contact> contacts = sampleContacts();
+            Assert.areEqual(3, accountsAfterFirstRun, 'the first run inserts the parents');
+            Assert.areEqual(0, contactsAfterFirstRun, 'children wait for a later run');
+            Assert.isNotNull(next, 'the first run queues the next');
+            Assert.isTrue(moreAfterSecond, 'a step of 200 leaves more to load');
+            Assert.areEqual(200, contactsAfterSecondRun, 'one step inserts at most 200 records');
+            Assert.isTrue(
+                statements >= 2 && statements < 150,
+                'a step of 200 inserts in statements of at most 150 rows: ' + statements
+            );
+            Assert.isTrue(cpu < PW_SampleDataJob.CPU_MARGIN_MS, 'a step stays within its CPU margin: ' + cpu);
+            Assert.isFalse(moreAfterThird, 'the last step ends the chain');
+            Assert.areEqual(205, contacts.size(), 'every planned record is loaded');
+            for (Contact person : contacts) {
+                Assert.isTrue(accounts.containsKey(person.AccountId), 'every parent rule points at a sample record');
+            }
+        }
+    }
+
+    @IsTest
+    static void followsTheCountsItIsGiven() {
+        System.runAs(admin()) {
+            usePlan(205, '{"kind":"const","value":"Sample"}');
+            PW_SampleDataJob job = new PW_SampleDataJob(
+                '42',
+                new Map<String, Integer>{ 'Account' => 0, 'Contact' => 2 }
+            );
+
+            Boolean more = job.runStep();
+            Boolean afterTheEnd = job.runStep();
+
+            List<Contact> contacts = sampleContacts();
+            Assert.isFalse(more, 'two contacts fit in one step');
+            Assert.isFalse(afterTheEnd, 'a finished job has nothing to load');
+            Assert.areEqual(2, contacts.size(), 'the given count is loaded');
+            Assert.isNull(contacts[0].AccountId, 'with no parents made, the parent rule leaves the lookup empty');
+            Assert.isTrue(sampleAccounts().isEmpty(), 'an object counted 0 is skipped');
+        }
+    }
+
+    @IsTest
+    static void aFailedStepStopsTheJobAndIsLogged() {
+        System.runAs(admin()) {
+            usePlan(5, '{"kind":"blank"}');
+            PW_SampleDataJob job = new PW_SampleDataJob('42', null);
+            Boolean moreAfterFirst = job.runStep();
+            Test.startTest();
+            System.enqueueJob(job);
+            Test.stopTest();
+
+            List<PW_Error_Log__c> logs = [SELECT PW_Source__c, PW_Message__c FROM PW_Error_Log__c WITH SYSTEM_MODE];
+            Assert.isTrue(moreAfterFirst, 'the parents load first');
+            Assert.areEqual(3, sampleAccounts().size(), 'the step before the failure stays');
+            Assert.isTrue(sampleContacts().isEmpty(), 'the failed step inserts nothing');
+            Assert.isNull(PW_SampleDataJob.queuedInTest, 'a failed step queues no further run');
+            Assert.areEqual(1, logs.size(), 'the failure is logged once');
+            Assert.areEqual('PW_SampleDataJob', logs[0].PW_Source__c, 'the log names the job');
+            Assert.isTrue(
+                logs[0].PW_Message__c.contains('step 2') && logs[0].PW_Message__c.contains('Contact'),
+                'the log names the step and the object: ' + logs[0].PW_Message__c
+            );
+        }
+    }
+}
