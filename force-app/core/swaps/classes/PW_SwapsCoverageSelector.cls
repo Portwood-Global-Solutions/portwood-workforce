@@ -30,7 +30,7 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
      * @param shiftId the shift
      * @return the shift, or null when it does not exist or cannot be seen
      */
-    public PW_Shift__c selectShift(Id shiftId) {
+    public virtual PW_Shift__c selectShift(Id shiftId) {
         List<PW_Shift__c> rows = Database.queryWithBinds(
             SHIFT,
             new Map<String, Object>{ 'shiftId' => shiftId },
@@ -44,7 +44,7 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
      * @param shiftId the shift
      * @return at most MAX_POOL Contact Ids
      */
-    public List<Id> selectPool(Id shiftId) {
+    public virtual List<Id> selectPool(Id shiftId) {
         Map<String, Object> binds = new Map<String, Object>{
             'active' => 'Active',
             'shiftId' => shiftId,

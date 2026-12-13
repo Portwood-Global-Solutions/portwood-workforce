@@ -17,6 +17,27 @@ public without sharing class PW_SwapsCoverageSystem extends PW_SwapsCoverageSele
         return AccessLevel.SYSTEM_MODE;
     }
 
+    // Apex applies the sharing of the class whose code runs, so each read is called from here to run
+    // without sharing; the selector's own code is inherited sharing.
+
+    /**
+     * A shift, in system mode and without sharing.
+     * @param shiftId the shift
+     * @return the shift, or null when it does not exist
+     */
+    public override PW_Shift__c selectShift(Id shiftId) {
+        return super.selectShift(shiftId);
+    }
+
+    /**
+     * Active volunteers not on the shift, in system mode and without sharing.
+     * @param shiftId the shift
+     * @return at most MAX_POOL Contact Ids
+     */
+    public override List<Id> selectPool(Id shiftId) {
+        return super.selectPool(shiftId);
+    }
+
     /**
      * Saves a lead's coverage request in system mode.
      * @param request the request, on a shift the lead leads
