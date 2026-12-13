@@ -87,7 +87,7 @@ public with sharing class PW_HoursRosterService implements PW_IHoursRosterServic
     }
 
     /**
-     * Staff close out a shift on or after its day: who came, who left early, and no-shows. Hours
+     * Staff close out a shift on its day: who came, who left early, and no-shows. Hours
      * are recorded, the shift is Completed, and the people who came get a thank-you email.
      * @param request the Close out wizard's answers
      * @return what closing out did
@@ -96,11 +96,8 @@ public with sharing class PW_HoursRosterService implements PW_IHoursRosterServic
         PW_HoursRosterChecks.checkCloseOut(request);
         PW_HoursRosterRules.requireRosterAccess();
         PW_Shift__c shift = findShift(selector.selectShiftWithRoster(request.shiftId), request.shiftId);
-        if (PW_HoursRosterRules.daysFromToday(shift) > 0) {
-            throw PW_Exception.validation(
-                PW_HoursRosterRules.LABEL_NOT_TODAY,
-                'A shift is closed out on or after its day'
-            );
+        if (PW_HoursRosterRules.daysFromToday(shift) != 0) {
+            throw PW_Exception.validation(PW_HoursRosterRules.LABEL_NOT_TODAY, 'A shift is closed out on its day');
         }
         return new PW_HoursRosterCloseOut(shift).run(request);
     }

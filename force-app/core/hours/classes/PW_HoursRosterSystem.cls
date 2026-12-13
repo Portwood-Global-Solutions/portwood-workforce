@@ -54,7 +54,7 @@ public without sharing class PW_HoursRosterSystem {
     }
 
     /**
-     * Hours.closeOutLedShift: the lead closes out a shift they lead, on or after its day.
+     * Hours.closeOutLedShift: the lead closes out a shift they lead, on its day.
      * @param identity the resolved portal identity, which needs the lead scope
      * @param request the Close out answers
      * @return what closing out did
@@ -63,8 +63,8 @@ public without sharing class PW_HoursRosterSystem {
         requireScope(identity, PW_Identity.SCOPE_LEAD);
         PW_HoursRosterChecks.checkCloseOut(request);
         PW_Shift__c shift = ledShift(identity, selector.selectShiftWithRoster(request.shiftId));
-        if (PW_HoursRosterRules.daysFromToday(shift) > 0) {
-            throw PW_Exception.validation(PW_HoursRosterRules.LABEL_NOT_TODAY, 'Close out on or after the day');
+        if (PW_HoursRosterRules.daysFromToday(shift) != 0) {
+            throw PW_Exception.validation(PW_HoursRosterRules.LABEL_NOT_TODAY, 'Close out on the day');
         }
         return new PW_HoursRosterCloseOut(shift).inMode(AccessLevel.SYSTEM_MODE).run(request);
     }
