@@ -349,7 +349,10 @@ cards:
     user_facing: true
     screens:
       - retention-reports
-    goal: Reliability, lapse risk, and lifecycle stage reports, and the Retention dashboard.
+    goal: Reliability, lapse risk, and lifecycle stage reports, and the Retention dashboard. Lifecycle and at-risk
+      reports use PW_Contacts_With_Retention (one row per person); reliability by program uses a second report
+      type, PW_Contacts_With_Retention_Shifts (Contact with Assignments, plus Shift, Role, and Program), so the
+      person-level reports never count anyone twice.
     score_slices:
       - score/model/people.yaml#Contact
       - score/model/scheduling.yaml#PW_Assignment__c
@@ -358,6 +361,7 @@ cards:
     consumes: []
     files:
       - force-app/core/main/default/reportTypes/PW_Contacts_With_Retention.reportType-meta.xml
+      - force-app/core/main/default/reportTypes/PW_Contacts_With_Retention_Shifts.reportType-meta.xml
       - force-app/core/main/default/reports/PW_Retention_Reports.reportFolder-meta.xml
       - force-app/core/main/default/reports/PW_Retention_Reports/
       - force-app/core/main/default/dashboards/PW_Retention_Dashboards.dashboardFolder-meta.xml

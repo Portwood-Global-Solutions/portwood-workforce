@@ -1,0 +1,60 @@
+service: People
+module: PPL
+folder: people
+summary: >-
+  Finds people for staff screens. Many staff wizards start by picking who: log hours for someone, add
+  people to a shift, send a message, record a training. They all search the same way, by part of a
+  name or an email, a page at a time, and see only the people their access lets them see (user mode,
+  so a Chapter Coordinator finds only their own chapter's people).
+access: [Admin, Coordinator, ShiftLead, ChapterCoordinator]
+
+parts:
+  Directory: Search people by name or email for the steps where staff pick who.
+
+objects:
+  Contact: Contact
+  Chapter: PW_Chapter__c
+
+types:
+  PeopleQuery:
+    description: Who to look for, and which page of the answer.
+    fields:
+      text: { type: String, maxLength: 80, description: 'Part of a name or an email, at least 2 letters' }
+      chapterId: { type: Id, optional: true, description: Blank searches every chapter the user can see }
+      pageSize: { type: Integer, optional: true, description: 1 to 50; blank means 25 }
+      pageNumber: { type: Integer, optional: true, description: 1 is the first page; blank means 1 }
+  PersonSummary:
+    description: One person in a search answer, with allow-listed fields only.
+    fields:
+      contactId: Id
+      name: String
+      email: String?
+      volunteerStatus: { type: String, optional: true, description: The person's Volunteer Status }
+      chapterName: String?
+  PeoplePage:
+    description: One page of people, sorted by last name and then first name.
+    fields:
+      people: List<PersonSummary>
+      pageNumber: Integer
+      hasMore: Boolean
+
+errors: {}
+
+operations:
+  listPeople:
+    part: Directory
+    summary: >-
+      Search people by part of a name or an email, a page at a time, sorted by last name and then
+      first name. Runs in user mode, so each person sees only the people they may see.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: PeopleQuery
+    output: PeoplePage
+    errors: [PW_Error_Validation]
+    reads: [Contact, Chapter]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 1000, rows: 51 }
+
+jobs: []

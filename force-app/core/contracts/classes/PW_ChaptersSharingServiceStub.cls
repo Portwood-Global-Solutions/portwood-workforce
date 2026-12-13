@@ -9,7 +9,9 @@
 public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChaptersSharingService {
     /**
      * Not built yet: keep each chapter's public group membership in step with its Chapter
-     * Coordinator.
+     * Coordinator and its Chapter Staff, and the all-staff group's membership in step with the
+     * org-wide staff permission set groups. The all-staff part runs while the chapters feature is
+     * off too.
      * @param chapterIds Chapter ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -20,11 +22,14 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
     /**
      * Not built yet: share each given record whose Chapter field names a chapter with that
      * chapter's public group (Read/Edit, reason PW_Chapter_Member__c; a Manual ContactShare for
-     * volunteers), and remove Portwood's shares that point at any other chapter. Takes Programs,
-     * Contacts, Time Entries, Applications, Placements, and Team Day Requests; answers the number
-     * of shares written or removed. Besides ContactShare it writes the share objects
-     * PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share, and
-     * PW_Team_Day_Request__Share (the contract rules do not take __Share names under objects).
+     * volunteers), and remove Portwood's shares that point at any other chapter. A record with no
+     * chapter, and every record while the chapters feature is off, is shared Read/Edit with the
+     * all-staff group instead (reason PW_All_Staff__c; never a Contact), and its all-staff share is
+     * removed once it has a chapter. Takes Programs, Contacts, Time Entries, Applications,
+     * Placements, and Team Day Requests; answers the number of shares written or removed. Besides
+     * ContactShare it writes the share objects PW_Program__Share, PW_Time_Entry__Share,
+     * PW_Application__Share, PW_Placement__Share, and PW_Team_Day_Request__Share (the contract
+     * rules do not take __Share names under objects).
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

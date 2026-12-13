@@ -1309,6 +1309,10 @@ export interface HoursApprovalItem {
   contactName: string;
   /** shift name */
   shiftName?: string | null;
+  /** The program of the shift */
+  programId?: RecordId | null;
+  /** program name */
+  programName?: string | null;
   /** work date */
   workDate: IsoDate;
   /** hours */
@@ -1813,6 +1817,16 @@ export interface LetterResult {
   letter: LetterFile;
 }
 
+/** One location, for the steps and boxes where staff pick a place. */
+export interface LocationSummary {
+  /** location id */
+  locationId: RecordId;
+  /** name */
+  name: string;
+  /** active */
+  active: boolean;
+}
+
 /** Staff log the same hours for one or more people (the Log hours wizard and the Log Hours quick action). People times entries is at most 200 Time Entries. */
 export interface LogHoursRequest {
   /** contact ids (at most 200 items) */
@@ -2205,12 +2219,48 @@ export interface PendingSend {
   sendsAt: IsoDateTime;
 }
 
+/** One page of people, sorted by last name and then first name. */
+export interface PeoplePage {
+  /** people (at most 200 items) */
+  people: PersonSummary[];
+  /** page number */
+  pageNumber: number;
+  /** has more */
+  hasMore: boolean;
+}
+
+/** Who to look for, and which page of the answer. */
+export interface PeopleQuery {
+  /** Part of a name or an email, at least 2 letters (at most 80 characters) */
+  text: string;
+  /** Blank searches every chapter the user can see */
+  chapterId?: RecordId | null;
+  /** 1 to 50; blank means 25 */
+  pageSize?: number | null;
+  /** 1 is the first page; blank means 1 */
+  pageNumber?: number | null;
+}
+
 /** Give a user a Portwood permission set group. */
 export interface PermissionAssignment {
   /** user id */
   userId: RecordId;
   /** group name */
   groupName: PortwoodGroup;
+}
+
+/** One person in a search answer, with allow-listed fields only. */
+export interface PersonSummary {
+  /** contact id */
+  contactId: RecordId;
+  /** name */
+  name: string;
+  /** email */
+  email?: string | null;
+  /** The person's Volunteer Status */
+  volunteerStatus?: string | null;
+  /** chapter name */
+  chapterName?: string | null;
 }
 
 /** A commitment, its schedule, and its term. */
@@ -3185,6 +3235,8 @@ export interface ShiftView {
   status: ShiftStatus;
   /** visibility */
   visibility: ShiftVisibility;
+  /** location id */
+  locationId?: RecordId | null;
   /** location name */
   locationName?: string | null;
   /** lead name */
@@ -3956,6 +4008,7 @@ export interface ContractTypes {
   LeaderboardEntry: LeaderboardEntry;
   LetterFile: LetterFile;
   LetterResult: LetterResult;
+  LocationSummary: LocationSummary;
   LogHoursRequest: LogHoursRequest;
   MappingInput: MappingInput;
   MatchCandidate: MatchCandidate;
@@ -3982,7 +4035,10 @@ export interface ContractTypes {
   PartnerReportRow: PartnerReportRow;
   PayoutBatchView: PayoutBatchView;
   PendingSend: PendingSend;
+  PeoplePage: PeoplePage;
+  PeopleQuery: PeopleQuery;
   PermissionAssignment: PermissionAssignment;
+  PersonSummary: PersonSummary;
   PlacementDraft: PlacementDraft;
   PlacementFilter: PlacementFilter;
   PlacementHoursInput: PlacementHoursInput;

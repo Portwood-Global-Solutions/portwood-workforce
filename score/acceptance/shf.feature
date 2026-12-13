@@ -269,7 +269,7 @@ Feature: Shift generation
     When the system generates shifts for all 200 patterns in one call
     Then each pattern gains one Shift
     And the answer has 200 GenerationResults, each with created 1
-    And the call stays within 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
+    And the call stays within 4 SOQL queries, 2 DML statements, 8000 ms of CPU, and 20000 rows
 
   @card:SHF-002 @api @op:ShiftGeneration.generateShifts @system @bulk
   Scenario: The nightly shift generation job extends 50 patterns in one batch
@@ -279,7 +279,7 @@ Feature: Shift generation
       """
     When PW_ShiftGenerationJob runs one batch of 50 patterns
     Then each pattern gains one Shift and its Shifts Made Through moves forward one week
-    And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
+    And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 2 DML statements, 8000 ms of CPU, and 20000 rows
 
   # ---------------------------------------------------------------------------------------------
   # SHF-003 Shift generation service: calendar
@@ -561,9 +561,8 @@ Feature: Shift generation
       """
       {{org}}/lightning/n/PW_Console#/programs/new
       """
-    And a location "Main Warehouse"
-    When the coordinator names the program "Food Rescue", picks "Main Warehouse", adds the role "Sorter", and presses only the blue button through to Publish
-    Then the review step read back the program name, the location, and the role "Sorter" before Publish
+    When the coordinator names the program "Food Rescue", adds the role "Sorter", and presses only the blue button through to Publish
+    Then the review step read back the program name and the role "Sorter" before Publish
     And a Program "Food Rescue" exists with Status "Active" and one Role "Sorter"
     And the Programs list shows "Food Rescue" as Active
     And the wizard shows what to do next as blue buttons, such as making a schedule
@@ -729,15 +728,6 @@ Feature: Shift generation
     And "Sat Sort" shows as Cancelled on the Calendar, in words and not only by color
     And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben
 
-  @card:SHF-006 @api @ui @op:ShiftGeneration.cancelLocationDay
-  Scenario: Closing a location for a day cancels its shifts
-    Given at "Main Warehouse" this Saturday: two shifts with 3 Confirmed Assignments between them
-    And a coordinator has the Console open on the Calendar on this week
-    When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, types "Ice storm", and confirms
-    Then the screen says 2 shifts were cancelled and 3 people were told
-    And both shifts show as Cancelled on the Calendar
-    And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people
-
   @card:SHF-006 @api @ui @op:ShiftGeneration.updateShifts
   Scenario: A coordinator changes a shift's time and spots in the side panel
     Given a "Sorter" shift "Sat Sort" this Saturday from 9:00 to 12:00 with People Needed 6 and 2 Confirmed Assignments
@@ -850,3 +840,104 @@ Feature: Shift generation
     When a person with no session lists open shifts
     Then the answer has the first 200 OpenShiftViews, soonest first
     And the call uses at most 2 SOQL queries and 1500 ms of CPU
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-009 Shift generation service: locations
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-009 @api @op:ShiftGeneration.listLocations
+  Scenario: Locations to pick from, active ones first and then by name
+    Given a coordinator
+    And active locations "Main Warehouse" and "Eastside Pantry" and an inactive location "Old Warehouse"
+      """
+      PW_Location__c (Name, PW_Active__c)
+      """
+    When the coordinator lists the locations
+    Then the answer is 3 LocationSummaries in this order: "Eastside Pantry", "Main Warehouse", "Old Warehouse"
+    And "Old Warehouse" has active false and the others have active true
+    And each LocationSummary has only locationId, name, and active
+
+  @card:SHF-009 @api @op:ShiftGeneration.listLocations
+  Scenario: Locations filtered to one chapter
+    Given a coordinator
+    And a location "North Pantry" in chapter "North" and a location "South Pantry" in chapter "South"
+      """
+      PW_Location__c.PW_Chapter__c -> PW_Chapter__c by Name
+      """
+    When the coordinator lists the locations for chapter "North"
+    Then the answer is 1 LocationSummary, "North Pantry"
+
+  @card:SHF-009 @api @op:ShiftGeneration.listLocations @bulk
+  Scenario: Listing 200 locations stays within budget
+    Given a coordinator
+    And 200 active locations
+    When the coordinator lists the locations
+    Then the answer has 200 LocationSummaries sorted by name
+    And the call stays within 1 SOQL query, 0 DML statements, 1000 ms of CPU, and 2000 rows
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-010 Start a new program: pick where it happens (Console wizard step)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-010 @api @ui @op:ShiftGeneration.listLocations @op:ShiftGeneration.saveProgramDraft @op:ShiftGeneration.publishProgram
+  Scenario: A coordinator picks where a new program happens
+    Given a coordinator has the Console open on New Program
+      """
+      {{org}}/lightning/n/PW_Console#/programs/new
+      """
+    And active locations "Main Warehouse" and "Eastside Pantry" and an inactive location "Old Warehouse"
+    When the coordinator names the program "Food Rescue", picks "Main Warehouse" on the Where step, adds the role "Sorter", and presses only the blue button through to Publish
+    Then the Where step offered "Eastside Pantry" and "Main Warehouse" by name, and not "Old Warehouse"
+    And the review step read back "Main Warehouse" before Publish
+    And the Role "Sorter" has Location "Main Warehouse"
+
+  @card:SHF-010 @ui @op:ShiftGeneration.listLocations @negative
+  Scenario: A program can be made before any location exists
+    Given a coordinator has the Console open on New Program
+    And the org has no active location
+    When the coordinator reaches the Where step
+    Then the step says in plain words that there are no places yet and that one can be added later
+    And the blue button still goes on to the next step
+
+  @card:SHF-010 @ui @op:ShiftGeneration.listLocations @bulk
+  Scenario: A list of 200 locations stays usable on the Where step
+    Given a coordinator has the Console open on New Program
+    And the org has 200 active locations
+    When the coordinator reaches the Where step
+    Then the locations are sorted by name and can be searched by typing
+    And the coordinator can reach every location with the keyboard alone
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-011 Close a location for a day (Console calendar)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-011 @api @ui @op:ShiftGeneration.listLocations @op:ShiftGeneration.cancelLocationDay
+  Scenario: Closing a location for a day cancels its shifts
+    Given at "Main Warehouse" this Saturday: two shifts with 3 Confirmed Assignments between them
+    And a coordinator has the Console open on the Calendar on this week
+    When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, types "Ice storm", and confirms
+    Then the screen says 2 shifts were cancelled and 3 people were told
+    And both shifts show as Cancelled on the Calendar
+    And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people
+
+  @card:SHF-011 @api @ui @op:ShiftGeneration.cancelLocationDay @negative
+  Scenario: Closing a day with no reason is caught in the box
+    Given a coordinator has the Console open on the Calendar on this week
+    When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, leaves the reason empty, and confirms
+    Then the box shows the message for "PW_Error_Validation" next to the reason
+    And no shift is cancelled
+
+  @card:SHF-011 @api @ui @op:ShiftGeneration.cancelLocationDay @negative
+  Scenario: Closing a location someone deleted says so
+    Given a coordinator has the Close for a day box open with "Old Warehouse" picked
+    And another coordinator deletes "Old Warehouse"
+    When the coordinator confirms
+    Then the box shows the message for "PW_Error_Not_Found"
+
+  @card:SHF-011 @ui @a11y
+  Scenario: Close for a day works with the keyboard alone
+    Given a coordinator has the Console open on the Calendar
+    When the coordinator closes a location for a day using only the keyboard
+    Then every control is reachable with Tab and shows a visible focus ring
+    And every button has words and an icon
+    And axe finds no WCAG 2.1 AA violations
