@@ -13,7 +13,7 @@ public interface PW_IEventRegistrationSetupService {
     /**
      * Save the New event wizard's answers with sessions and ticket types.
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 6 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Ends_Before_Start.
      * @param draft Draft.
      * @return an event for staff.
@@ -26,7 +26,7 @@ public interface PW_IEventRegistrationSetupService {
      * the event has a Campaign, its Campaign Member Statuses are set to the registration statuses
      * (Registered, Waitlisted, Attended as responded, No Show, Cancelled).
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 6 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Evt_No_Tickets, PW_Error_Prv_Slot_Not_Ready.
      * @param eventId Event id.
      * @return an event for staff.
@@ -34,9 +34,9 @@ public interface PW_IEventRegistrationSetupService {
     PW_EventViewDto publishEvent(Id eventId);
 
     /**
-     * Events for staff, with registration counts.
+     * Events for staff, with registration counts and each ticket type with the seats it has left.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Validation.
      * @param query Query.
      * @return one entry per item: an event for staff.
      */

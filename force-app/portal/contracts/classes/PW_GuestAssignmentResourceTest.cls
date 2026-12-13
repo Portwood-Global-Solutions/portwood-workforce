@@ -74,6 +74,18 @@ private class PW_GuestAssignmentResourceTest {
     }
 
     @IsTest
+    static void listMyLedShiftsFailsClosed() {
+        useStub();
+        System.runAs(runner()) {
+            for (String sessionKey : SESSION_KEYS) {
+                RestResponse response = post('listMyLedShifts', new Map<String, Object>{ 'session' => sessionKey });
+                Assert.areEqual(401, response.statusCode, 'listMyLedShifts must refuse a request without a valid session');
+                Assert.isNull(PW_ContractSupport.lastNotImplemented, 'A refused listMyLedShifts request must never reach the service');
+            }
+        }
+    }
+
+    @IsTest
     static void listLedRosterFailsClosed() {
         useStub();
         System.runAs(runner()) {

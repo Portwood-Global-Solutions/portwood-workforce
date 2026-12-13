@@ -101,7 +101,7 @@ Feature: Eligibility
     Given an Invite Only Shift "Board Retreat Setup" tomorrow
     And an Active volunteer "Ana Ruiz" with no Invite for it, signed in to the portal
     When Ana asks whether she can take "Board Retreat Setup"
-    Then the call is refused with "PW_Error_Not_Authorized", or the shift is answered as "PW_Error_Elg_Unknown_Shift"
+    Then the shift is answered as "PW_Error_Elg_Unknown_Shift" and Ana stays signed in
     And the answer reveals nothing about the shift
 
   @card:ELG-001 @api @op:Eligibility.checkEligibility @negative

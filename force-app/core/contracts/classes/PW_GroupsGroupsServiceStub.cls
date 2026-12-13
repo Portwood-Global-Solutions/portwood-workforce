@@ -36,7 +36,8 @@ public inherited sharing class PW_GroupsGroupsServiceStub implements PW_IGroupsG
     }
 
     /**
-     * Not built yet: a group leader or household manager adds members.
+     * Not built yet: a group leader or household manager adds members. With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param members Members. At most 20 items.
      * @return never returns; throws PW_Error_Not_Implemented

@@ -26,6 +26,18 @@ public inherited sharing class PW_TrainingCoursesServiceStub implements PW_ITrai
     }
 
     /**
+     * Not built yet: everyone enrolled in one course, with status, score, quiz attempts, and the
+     * day they passed, sorted by name, at most 2,000, for the course page where staff enroll
+     * people, record in-person results, and give more quiz tries. A course that does not exist (or
+     * was removed) answers PW_Error_Not_Found.
+     * @param courseId Course id.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_CourseEnrollmentViewDto> listCourseRoster(Id courseId) {
+        throw PW_ContractSupport.notImplemented('Training.listCourseRoster');
+    }
+
+    /**
      * Not built yet: enroll volunteers in a course and email them the link.
      * @param courseId Course id.
      * @param contactIds Contact ids. At most 200 items.

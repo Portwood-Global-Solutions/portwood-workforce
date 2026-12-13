@@ -9,7 +9,11 @@ summary: >-
   carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each
   slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps
   only its status, dates, and the provider's reference, never a report or its summary. Background
-  checks belong to safety officers and admins; coordinators do not see them.
+  checks belong to safety officers and admins; coordinators do not see them. Requests are published from
+  each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved
+  Contact. Results come in through the System classes: the Correlation ID must match an open request, only
+  allowed status changes are taken, and every invocable result action needs the custom permission
+  PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it).
 access: [Admin, Coordinator, SafetyOfficer, EventStaff]
 
 parts:
@@ -26,6 +30,7 @@ objects:
   Gift: PW_Gift__c
   Registration: PW_Registration__c
   StipendRule: PW_Stipend_Rule__c
+  Assignment: PW_Assignment__c
   ExpenseClaim: PW_Expense_Claim__c
   PayoutBatch: PW_Payout_Batch__c
   Payout: PW_Payout__c
@@ -156,13 +161,16 @@ types:
       claimDate: Date
       amount: Decimal?
       miles: Decimal?
-      description: { type: String, maxLength: 1000 }
+      description: { type: String, maxLength: 255 }
       receipt: FileInput?
+      assignmentId:
+        { type: Id, optional: true, description: The shift the claim is for; it must be the claimant's own Assignment }
   ExpenseClaimView:
     description: A claim and its status.
     fields:
       claimId: Id
-      contactName: String
+      contactName:
+        { type: String, optional: true, description: Blank in the claimant's own answer from submitMyExpenseClaim }
       kind: ClaimKind
       claimDate: Date
       amount: Decimal
@@ -192,6 +200,7 @@ errors:
   PW_Error_Prv_Consent_Missing: The volunteer must sign the consent form first.
   PW_Error_Prv_Waiting_Period: The waiting period isn't over yet.
   PW_Error_Prv_Needs_Note: This puts them over the yearly stipend limit. Add a note to approve it.
+  PW_Error_Prv_Bad_Status_Change: That status change isn't allowed for this record.
 
 operations:
   getSlotStatuses:
@@ -248,13 +257,14 @@ operations:
     reads: [Contact, BackgroundCheck, ProviderAdapter]
     writes: [BackgroundCheck, Message]
     publishes: [ProviderRequest]
-    budget: { soql: 4, dml: 2, cpuMs: 2000 }
+    budget: { soql: 4, dml: 3, cpuMs: 2000 }
   recordBackgroundCheckResults:
     part: Checks
     summary: >-
       Store background check results from a Flow or an adapter, through the invocable action only:
       status, dates, and the provider's reference. A Needs Review result tells the safety officers
-      (template PW_Check_Needs_Review).
+      (template PW_Check_Needs_Review). A result may repeat In Progress (a provider's progress update):
+      that is allowed and changes only the dates (A21).
     callers: [system]
     exposure: [invocable]
     invocable: PW_RecordBackgroundCheckResultAction
@@ -262,7 +272,14 @@ operations:
       results: List<BackgroundCheckResult>
     output: List<RecordResult>
     errors:
-      [PW_Error_Too_Many, PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Prv_Consent_Missing]
+      [
+        PW_Error_Too_Many,
+        PW_Error_Prv_Unknown_Request,
+        PW_Error_Prv_Replayed_Result,
+        PW_Error_Prv_Consent_Missing,
+        PW_Error_Not_Authorized,
+        PW_Error_Prv_Bad_Status_Change
+      ]
     reads: [BackgroundCheck]
     writes: [BackgroundCheck, Message]
     budget: { soql: 2, dml: 2, cpuMs: 1500 }
@@ -306,7 +323,7 @@ operations:
     reads: [Registration, ProviderAdapter]
     writes: [Payment]
     publishes: [ProviderRequest]
-    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+    budget: { soql: 3, dml: 2, cpuMs: 1500 }
   recordPaymentResults:
     part: Payments
     summary: >-
@@ -318,7 +335,14 @@ operations:
     inputs:
       results: List<PaymentResult>
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result]
+    errors:
+      [
+        PW_Error_Too_Many,
+        PW_Error_Prv_Unknown_Request,
+        PW_Error_Prv_Replayed_Result,
+        PW_Error_Not_Authorized,
+        PW_Error_Prv_Bad_Status_Change
+      ]
     reads: [Payment, Registration]
     writes: [Payment, Registration, Message]
     budget: { soql: 3, dml: 3, cpuMs: 1500 }
@@ -331,7 +355,7 @@ operations:
     inputs:
       gifts: List<GiftInput>
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Prv_Replayed_Result]
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Replayed_Result, PW_Error_Not_Authorized]
     reads: [Contact, Gift]
     writes: [Gift]
     budget: { soql: 2, dml: 1, cpuMs: 1000 }
@@ -348,16 +372,19 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 200 }
   submitMyExpenseClaim:
     part: Stipends
-    summary: The signed-in volunteer claims mileage or an expense with a receipt photo.
+    summary: >-
+      The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the
+      claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is
+      given, otherwise the newest active Per Mile rule.
     callers: [guestToken]
     exposure: [rest]
     inputs:
       claim: ExpenseClaimInput
     output: ExpenseClaimView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off]
-    reads: [StipendRule]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found]
+    reads: [StipendRule, Assignment]
     writes: [ExpenseClaim, ContentVersion]
-    budget: { soql: 2, dml: 3, cpuMs: 1500, heapKb: 6000 }
+    budget: { soql: 3, dml: 3, cpuMs: 1500, heapKb: 6000 }
   listExpenseClaims:
     part: Stipends
     summary: Claims waiting for approval.
@@ -403,7 +430,7 @@ operations:
     reads: [StipendRule, ExpenseClaim, Contact, Payout, Settings]
     writes: [PayoutBatch, Payout, ExpenseClaim]
     publishes: [ProviderRequest]
-    budget: { soql: 5, dml: 3, cpuMs: 6000 }
+    budget: { soql: 5, dml: 4, cpuMs: 6000 }
   exportPayoutCsv:
     part: Stipends
     summary: A CSV of a payout batch for the org's accounts payable tool.
@@ -425,7 +452,14 @@ operations:
     inputs:
       results: List<PayoutResult>
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result]
+    errors:
+      [
+        PW_Error_Too_Many,
+        PW_Error_Prv_Unknown_Request,
+        PW_Error_Prv_Replayed_Result,
+        PW_Error_Not_Authorized,
+        PW_Error_Prv_Bad_Status_Change
+      ]
     reads: [Payout, PayoutBatch]
     writes: [Payout, PayoutBatch, Message]
     budget: { soql: 2, dml: 3, cpuMs: 1500 }

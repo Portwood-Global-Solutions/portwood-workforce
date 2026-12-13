@@ -32,7 +32,7 @@ export const MAIN_SELECTORS = [
 /** Engines the main pass must actually run; a scan where one of them did not run fails. */
 export const REQUIRED_ENGINES = ['pmd', 'cpd', 'sfge', 'flow', 'eslint', 'retire-js', 'regex', 'uibundle'];
 
-/** Where scan.ts writes its reports by default (git ignores reports/). */
+/** Where scan.ts writes its reports by default (git ignores /reports/code-analyzer/). */
 export const REPORTS_DIR = 'reports/code-analyzer';
 
 /** The rule that keeps network access inside the Email Connectors package. */

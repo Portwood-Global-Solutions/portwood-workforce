@@ -42,7 +42,9 @@ public inherited sharing class PW_KioskCheckInServiceStub implements PW_IKioskCh
     /**
      * Not built yet: register a walk-up at the kiosk, only for a shift today at the kiosk's place
      * and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this
-     * itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn.
+     * itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make
+     * Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here
+     * (A21).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented

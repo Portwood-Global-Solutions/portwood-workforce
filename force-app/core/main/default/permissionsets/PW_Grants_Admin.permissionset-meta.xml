@@ -21,10 +21,6 @@
         <enabled>true</enabled>
         <name>PW_Provider_Adapter__mdt</name>
     </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
-        <name>PW_Scheduled_Job__mdt</name>
-    </customMetadataTypeAccesses>
     <customSettingAccesses>
         <enabled>true</enabled>
         <name>PW_Trigger_Setting__c</name>
@@ -33,6 +29,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Account.PW_Seed_Ref__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Contact.MobilePhone</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -280,6 +281,14 @@
     </fieldPermissions>
     <fieldPermissions>
         <field>PW_Login_Challenge__c.PW_Contact__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Login_Challenge__c.PW_Purpose__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Login_Challenge__c.PW_Stage__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
