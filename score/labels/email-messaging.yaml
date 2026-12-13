@@ -15,6 +15,13 @@ email.bulkMessage.body:
   es_review: true
   description: Body of a bulk message. It is the message the coordinator wrote.
 
+email.hiddenValue:
+  customLabel: PW_Email_Hidden_Value
+  en: (hidden for security)
+  es: (oculto por seguridad)
+  es_review: true
+  description: Stands in for a secret value, such as a sign-in link, in logged email copies.
+
 email.staffReply.subject:
   customLabel: PW_Email_Staff_Reply_Subject
   en: We wrote back to you

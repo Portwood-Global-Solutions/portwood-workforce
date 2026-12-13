@@ -210,6 +210,10 @@
         <name>PW_Email_Friend_Invite_Subject</name>
     </customLabels>
     <customLabels>
+        <label>(oculto por seguridad)</label>
+        <name>PW_Email_Hidden_Value</name>
+    </customLabels>
+    <customLabels>
         <label>Hay un incidente nuevo para revisar. Qué: {kind}. Gravedad: {level}. Dónde: {place}. Cuándo: {when}. Lo reportó: {who}. Ábrelo para leer más y darle seguimiento: {link}</label>
         <name>PW_Email_Incident_Alert_Body</name>
     </customLabels>

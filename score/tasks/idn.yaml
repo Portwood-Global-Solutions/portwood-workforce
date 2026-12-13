@@ -635,7 +635,14 @@ cards:
       (4) The IDN-005 page shows the messageKey and pendingEmail; a new guest page, confirm-email, reads the key
       from #link=, removes it from the address bar, posts it in the body, and shows the answer. Its links are
       built like PW_MagicLinkService.signInUrl, on the confirm-email path. (5) Red team scripts for session
-      theft and enumeration. Model, contract, templates, and labels are already in the score (A13)."
+      theft and enumeration. Model, contract, templates, and labels are already in the score (A13). (6) RT-18: the address-change templates are urgent and their links are secret
+      (score/templates/portal-identity.yaml), so pass them only in mergeValues and never log them; send
+      PW_Address_Change_Verify to the new address as an emailAddress send with TemplatedSend.language set to the
+      person's Preferred Language. (7) In score/screens/my-profile.yaml (IDN-005's, on its branch), a save no
+      longer clears the session: the session line becomes 'Signed-in calls carry the session in the POST body
+      only. A 401 clears it and the route guard shows Sign in. Saving a new email keeps the session: the change
+      waits for both addresses, and when it is verified every session of the Contact ends (RT-02), so the next
+      call answers 401.'"
     score_slices:
       - score/contracts/portal-identity.yaml#saveMyProfile
       - score/contracts/portal-identity.yaml#EmailChange
@@ -659,6 +666,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/confirm-email/
       - score/labels/my-profile.yaml
       - score/labels/confirm-email.yaml
+      - score/screens/my-profile.yaml
     test_files:
       - force-app/core/identity/classes/PW_PortalIdentityProfileServiceTest.cls
       - force-app/core/identity/classes/PW_PortalIdentityEmailChangeServiceTest.cls
