@@ -302,9 +302,9 @@ public with sharing class PW_SampleDataRules {
      * @param fallback the value when the rule has none
      * @return the number
      */
-    public static Double num(Map<String, Object> rule, String key, Double fallback) {
+    public static Double num(Map<String, Object> rule, String key, Decimal fallback) {
         Object value = rule.get(key);
-        return value == null ? fallback : decimalOf(value).doubleValue();
+        return (value == null ? fallback : decimalOf(value)).doubleValue();
     }
 
     /**

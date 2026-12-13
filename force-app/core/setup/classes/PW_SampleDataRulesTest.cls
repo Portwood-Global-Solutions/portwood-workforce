@@ -96,7 +96,8 @@ public class PW_SampleDataRulesTest {
             PW_SampleDataRandom random = new PW_SampleDataRandom('demo|Contact.Email|7');
             Double first = random.next();
             Integer whole = random.between(0, 99);
-            Boolean coin = random.chance(0.5);
+            Double half = 0.5;
+            Boolean coin = random.chance(half);
             Object picked = random.pick(new List<Object>{ 'a', 'b', 'c', 'd' });
             Object weighted = random.weighted(new List<Object>{ 'x', 'y', 'z' }, new List<Object>{ 1, 2, 3 });
 
@@ -179,7 +180,7 @@ public class PW_SampleDataRulesTest {
             Datetime noon = Datetime.newInstance(TODAY, Time.newInstance(12, 0, 0, 0));
             PW_SampleDataRules.Draft contact = draft(
                 rules,
-                new Contact(Birthdate = TODAY, LastCURequestDate = noon),
+                new Contact(Birthdate = TODAY, PW_Last_Nudged_On__c = noon),
                 0
             );
             PW_SampleDataRules.Draft availability = draft(
@@ -208,7 +209,7 @@ public class PW_SampleDataRulesTest {
             );
             Assert.areEqual(
                 noon.addHours(3),
-                value(rules, contact, '{"kind":"offset","from":"LastCURequestDate","hours":[3,3]}'),
+                value(rules, contact, '{"kind":"offset","from":"PW_Last_Nudged_On__c","hours":[3,3]}'),
                 'a date-time offset adds hours'
             );
             Assert.areEqual(
@@ -325,7 +326,7 @@ public class PW_SampleDataRulesTest {
             String fields =
                 '[{"apiName":"AccountId","type":"Lookup","referenceTo":"Account","rule":{"kind":"parent"}},' +
                 '{"apiName":"ReportsToId","type":"Lookup","referenceTo":"Contact","rule":{"kind":"parent"}}]';
-            PW_SampleDataPlanReader.PlanObject join = planObject(
+            PW_SampleDataPlanReader.PlanObject pairs = planObject(
                 '{"apiName":"Contact","count":3,"unique":["AccountId","ReportsToId"],"dependsOn":[],"name":{"type":"Standard"},"fields":' +
                     fields +
                     '}'
@@ -334,9 +335,9 @@ public class PW_SampleDataRulesTest {
             rules.state.ids.put('Account', new List<Id>{ accounts[0].Id, accounts[1].Id });
             rules.state.ids.put('Contact', new List<Id>{ contacts[0].Id });
 
-            SObject first = rules.make(join, 0);
-            SObject second = rules.make(join, 1);
-            SObject third = rules.make(join, 2);
+            SObject first = rules.make(pairs, 0);
+            SObject second = rules.make(pairs, 1);
+            SObject third = rules.make(pairs, 2);
 
             Assert.areNotEqual(
                 first.get('AccountId'),
