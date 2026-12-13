@@ -18,15 +18,15 @@ public without sharing class PW_MessagingBroadcastsSystem {
      * @throws PW_Exception PW_Error_Not_Authorized when the user may not create it so
      */
     public static void insertBulkSend(PW_Broadcast__c bulkSend, String audienceJson, Integer recipients) {
+        if (!PW_Broadcast__c.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).isCreateable()) {
+            throw PW_Exception.notAuthorized('The user may not create Bulk Sends');
+        }
         SObjectAccessDecision allowed = Security.stripInaccessible(
             AccessType.CREATABLE,
             new List<PW_Broadcast__c>{ bulkSend }
         );
-        if (
-            !PW_Broadcast__c.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).isCreateable() ||
-            !allowed.getRemovedFields().isEmpty()
-        ) {
-            throw PW_Exception.notAuthorized('The user may not create this Bulk Send');
+        if (!allowed.getRemovedFields().isEmpty()) {
+            throw PW_Exception.notAuthorized('The user may not set every field of this Bulk Send');
         }
         bulkSend.PW_Audience_Json__c = audienceJson;
         bulkSend.PW_Recipient_Count__c = recipients;

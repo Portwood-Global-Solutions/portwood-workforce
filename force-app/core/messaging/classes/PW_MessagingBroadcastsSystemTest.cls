@@ -48,4 +48,19 @@ private class PW_MessagingBroadcastsSystemTest {
             'Nothing saved'
         );
     }
+
+    @IsTest
+    static void aFieldTheCoordinatorCannotSetIsRefused() {
+        User coordinator = PW_TestDataFactory.createUser('Standard User', new List<String>{ 'PW_Coordinator' });
+        PW_Broadcast__c bulkSend = draftSend();
+        bulkSend.PW_Recipient_Count__c = 999;
+        System.runAs(coordinator) {
+            try {
+                PW_MessagingBroadcastsSystem.insertBulkSend(bulkSend, '{}', 1);
+                Assert.fail('Recipients is Portwood\'s to set');
+            } catch (PW_Exception error) {
+                Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, error.getLabelKey(), 'Not authorized');
+            }
+        }
+    }
 }

@@ -207,7 +207,10 @@ private class PW_MessagingInboxServiceTest {
                 Limits.getDmlStatements() <= 2,
                 'replyToVolunteer logs the reply, and marks unread messages read in a second save'
             );
-            Assert.isTrue(Limits.getQueries() <= 3, 'replyToVolunteer uses at most 3 queries');
+            Assert.isTrue(
+                Limits.getQueries() <= 4,
+                'replyToVolunteer uses at most 4 queries, one of them the send path reading the Contact'
+            );
             Test.stopTest();
         }
         Assert.areEqual('Outbound', view.direction, 'The reply goes out');
