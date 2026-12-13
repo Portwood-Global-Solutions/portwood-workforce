@@ -1,0 +1,698 @@
+# Strings of the incidents screen and the report wizard (card INC-003, screen incidents).
+# Format: score/labels/README.md.
+
+incidents.menu.list:
+  en: 'Incidents'
+  es: 'Incidentes'
+  es_review: true
+  description: 'Menu item that opens the incidents list.'
+
+incidents.menu.report:
+  en: 'Report an incident'
+  es: 'Reportar un incidente'
+  es_review: true
+  description: 'Menu item that opens the report wizard.'
+
+incidents.list.title:
+  en: 'Incidents'
+  es: 'Incidentes'
+  es_review: true
+  description: 'Heading of the incidents list.'
+
+incidents.list.intro:
+  en: 'Injuries, near misses, and other problems. The most serious come first.'
+  es: 'Lesiones, casi accidentes y otros problemas. Los más graves van primero.'
+  es_review: true
+  description: 'Line under the incidents heading.'
+
+incidents.list.report:
+  en: 'Report an incident'
+  es: 'Reportar un incidente'
+  es_review: true
+  description: 'Blue button that starts the report wizard.'
+
+incidents.list.filterStatus:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Label of the status filter.'
+
+incidents.list.allStatuses:
+  en: 'Any status'
+  es: 'Cualquier estado'
+  es_review: true
+  description: 'Status filter choice that shows every status.'
+
+incidents.list.filterSeverity:
+  en: 'How serious'
+  es: 'Qué tan grave'
+  es_review: true
+  description: 'Label of the severity filter.'
+
+incidents.list.allSeverities:
+  en: 'Any level'
+  es: 'Cualquier nivel'
+  es_review: true
+  description: 'Severity filter choice that shows every level.'
+
+incidents.list.find:
+  en: 'Show'
+  es: 'Mostrar'
+  es_review: true
+  description: 'Button that applies the filters.'
+
+incidents.list.caption:
+  en: 'Incidents, most serious first'
+  es: 'Incidentes, primero los más graves'
+  es_review: true
+  description: 'Caption of the incidents table.'
+
+incidents.list.empty:
+  en: 'No incidents. Report one if something happens.'
+  es: 'No hay incidentes. Reporta uno si pasa algo.'
+  es_review: true
+  description: 'Shown when the list is empty.'
+
+incidents.list.name:
+  en: 'Number'
+  es: 'Número'
+  es_review: true
+  description: 'Header of the incident number column.'
+
+incidents.list.severity:
+  en: 'How serious'
+  es: 'Qué tan grave'
+  es_review: true
+  description: 'Header of the severity column.'
+
+incidents.list.kind:
+  en: 'Type'
+  es: 'Tipo'
+  es_review: true
+  description: 'Header of the incident type column.'
+
+incidents.list.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Header of the status column.'
+
+incidents.list.when:
+  en: 'When'
+  es: 'Cuándo'
+  es_review: true
+  description: 'Header of the column with when it happened.'
+
+incidents.list.where:
+  en: 'Where'
+  es: 'Dónde'
+  es_review: true
+  description: 'Header of the column with the shift or event.'
+
+incidents.list.openHeader:
+  en: 'Details'
+  es: 'Detalles'
+  es_review: true
+  description: 'Header of the column with the open buttons.'
+
+incidents.list.open:
+  en: 'Open {name}'
+  es: 'Abrir {name}'
+  es_review: true
+  description: 'Button that opens one incident. {name} is its number.'
+
+incidents.list.pages:
+  en: 'Pages of incidents'
+  es: 'Páginas de incidentes'
+  es_review: true
+  description: 'Name of the page buttons.'
+
+incidents.list.previous:
+  en: 'Back a page'
+  es: 'Página anterior'
+  es_review: true
+  description: 'Button that shows the page before.'
+
+incidents.list.next:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  description: 'Button that shows the next page.'
+
+incidents.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page is showing.'
+
+incidents.detail.title:
+  en: 'Incident {name}'
+  es: 'Incidente {name}'
+  es_review: true
+  description: 'Heading of one incident. {name} is its number.'
+
+incidents.detail.kind:
+  en: 'Type'
+  es: 'Tipo'
+  es_review: true
+  description: 'Label of the incident type.'
+
+incidents.detail.when:
+  en: 'When'
+  es: 'Cuándo'
+  es_review: true
+  description: 'Label of when it happened.'
+
+incidents.detail.where:
+  en: 'Where'
+  es: 'Dónde'
+  es_review: true
+  description: 'Label of the shift or event.'
+
+incidents.detail.nowhere:
+  en: 'Not on a shift or event'
+  es: 'No fue en un turno ni evento'
+  es_review: true
+  description: 'Shown when the incident has no shift or event.'
+
+incidents.detail.reportedBy:
+  en: 'Reported by'
+  es: 'Reportado por'
+  es_review: true
+  description: 'Label of who reported it.'
+
+incidents.detail.due:
+  en: 'Follow up by'
+  es: 'Seguimiento antes de'
+  es_review: true
+  description: 'Label of the follow-up date.'
+
+incidents.detail.private:
+  en: 'Private details'
+  es: 'Detalles privados'
+  es_review: true
+  description: 'Heading of the part only the safety officer sees.'
+
+incidents.detail.whatHappened:
+  en: 'What happened'
+  es: 'Qué pasó'
+  es_review: true
+  description: 'Label of the description.'
+
+incidents.detail.whatWasDone:
+  en: 'What was done'
+  es: 'Qué se hizo'
+  es_review: true
+  description: 'Label of the first aid and calls made.'
+
+incidents.detail.nothing:
+  en: 'Nothing written yet'
+  es: 'Aún no hay nada escrito'
+  es_review: true
+  description: 'Shown when What was done is empty.'
+
+incidents.detail.medical:
+  en: 'Needed medical care'
+  es: 'Necesitó atención médica'
+  es_review: true
+  description: 'Label of the medical care answer.'
+
+incidents.detail.yes:
+  en: 'Yes'
+  es: 'Sí'
+  es_review: true
+  description: 'Yes answer.'
+
+incidents.detail.no:
+  en: 'No'
+  es: 'No'
+  es_review: true
+  description: 'No answer.'
+
+incidents.detail.outcome:
+  en: 'Outcome'
+  es: 'Resultado'
+  es_review: true
+  description: 'Label of the outcome.'
+
+incidents.detail.notes:
+  en: 'Follow-up notes, newest first'
+  es: 'Notas de seguimiento, primero las más nuevas'
+  es_review: true
+  description: 'Heading of the follow-up notes.'
+
+incidents.detail.noNotes:
+  en: 'No notes yet.'
+  es: 'Aún no hay notas.'
+  es_review: true
+  description: 'Shown when there are no follow-up notes.'
+
+incidents.detail.privateHidden:
+  en: 'Only the safety officer sees what happened and the follow-up.'
+  es: 'Solo el encargado de seguridad ve qué pasó y el seguimiento.'
+  es_review: true
+  description: 'Shown instead of the private details.'
+
+incidents.detail.close:
+  en: 'Close'
+  es: 'Cerrar'
+  es_review: true
+  description: 'Button that closes the incident.'
+
+incidents.followUp.title:
+  en: 'Follow up'
+  es: 'Seguimiento'
+  es_review: true
+  description: 'Heading of the follow-up form.'
+
+incidents.followUp.note:
+  en: 'Add a note'
+  es: 'Agrega una nota'
+  es_review: true
+  description: 'Label of the follow-up note box.'
+
+incidents.followUp.noteHint:
+  en: "It goes above the earlier notes with today's date and your name."
+  es: 'Se pone arriba de las notas anteriores con la fecha de hoy y tu nombre.'
+  es_review: true
+  description: 'Hint under the note box.'
+
+incidents.followUp.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Label of the status choice.'
+
+incidents.followUp.outcome:
+  en: 'Outcome'
+  es: 'Resultado'
+  es_review: true
+  description: 'Label of the outcome choice.'
+
+incidents.followUp.outcomeHint:
+  en: 'Pick one before you close the incident.'
+  es: 'Elige uno antes de cerrar el incidente.'
+  es_review: true
+  description: 'Hint under the outcome choice.'
+
+incidents.followUp.noOutcome:
+  en: 'Not yet'
+  es: 'Todavía no'
+  es_review: true
+  description: 'Outcome choice for no outcome yet.'
+
+incidents.followUp.outcomeRequired:
+  en: 'Pick an outcome to close the incident.'
+  es: 'Elige un resultado para cerrar el incidente.'
+  es_review: true
+  description: 'Error when closing without an outcome.'
+
+incidents.followUp.due:
+  en: 'Follow up by'
+  es: 'Seguimiento antes de'
+  es_review: true
+  description: 'Label of the follow-up date.'
+
+incidents.followUp.medical:
+  en: 'Needed medical care'
+  es: 'Necesitó atención médica'
+  es_review: true
+  description: 'Label of the medical care box.'
+
+incidents.followUp.save:
+  en: 'Save'
+  es: 'Guardar'
+  es_review: true
+  description: 'Blue button that saves the follow-up.'
+
+incidents.followUp.saving:
+  en: 'Saving'
+  es: 'Guardando'
+  es_review: true
+  description: 'Shown on the button while it saves.'
+
+incidents.followUp.saved:
+  en: 'Incident {name} is saved.'
+  es: 'El incidente {name} está guardado.'
+  es_review: true
+  description: 'Shown after the follow-up is saved.'
+
+incidents.kind.injury:
+  en: 'Injury'
+  es: 'Lesión'
+  es_review: true
+  description: 'Incident type.'
+
+incidents.kind.nearMiss:
+  en: 'Near miss'
+  es: 'Casi accidente'
+  es_review: true
+  description: 'Incident type.'
+
+incidents.kind.propertyDamage:
+  en: 'Damage to things'
+  es: 'Daño a cosas'
+  es_review: true
+  description: 'Incident type: property damage.'
+
+incidents.kind.behavior:
+  en: 'Behavior'
+  es: 'Conducta'
+  es_review: true
+  description: 'Incident type.'
+
+incidents.kind.illness:
+  en: 'Illness'
+  es: 'Enfermedad'
+  es_review: true
+  description: 'Incident type.'
+
+incidents.kind.other:
+  en: 'Other'
+  es: 'Otro'
+  es_review: true
+  description: 'Incident type.'
+
+incidents.severity.critical:
+  en: 'Critical'
+  es: 'Crítico'
+  es_review: true
+  description: 'Severity level.'
+
+incidents.severity.high:
+  en: 'High'
+  es: 'Alto'
+  es_review: true
+  description: 'Severity level.'
+
+incidents.severity.medium:
+  en: 'Medium'
+  es: 'Medio'
+  es_review: true
+  description: 'Severity level.'
+
+incidents.severity.low:
+  en: 'Low'
+  es: 'Bajo'
+  es_review: true
+  description: 'Severity level.'
+
+incidents.status.open:
+  en: 'Open'
+  es: 'Abierto'
+  es_review: true
+  description: 'Incident status.'
+
+incidents.status.investigating:
+  en: 'Looking into it'
+  es: 'En revisión'
+  es_review: true
+  description: 'Incident status: investigating.'
+
+incidents.status.closed:
+  en: 'Closed'
+  es: 'Cerrado'
+  es_review: true
+  description: 'Incident status.'
+
+incidents.outcome.resolved:
+  en: 'Resolved'
+  es: 'Resuelto'
+  es_review: true
+  description: 'Incident outcome.'
+
+incidents.outcome.hazardFixed:
+  en: 'Hazard fixed'
+  es: 'Peligro arreglado'
+  es_review: true
+  description: 'Incident outcome.'
+
+incidents.outcome.coachingGiven:
+  en: 'Coaching given'
+  es: 'Se dio orientación'
+  es_review: true
+  description: 'Incident outcome.'
+
+incidents.outcome.reportedToAuthorities:
+  en: 'Told the authorities'
+  es: 'Se avisó a las autoridades'
+  es_review: true
+  description: 'Incident outcome: reported to authorities.'
+
+incidents.outcome.noActionNeeded:
+  en: 'Nothing more to do'
+  es: 'No hace falta hacer nada más'
+  es_review: true
+  description: 'Incident outcome: no action needed.'
+
+incidents.hurt.yes:
+  en: 'Yes'
+  es: 'Sí'
+  es_review: true
+  description: 'Answer to Was anyone hurt.'
+
+incidents.hurt.no:
+  en: 'No'
+  es: 'No'
+  es_review: true
+  description: 'Answer to Was anyone hurt.'
+
+incidents.hurt.unsure:
+  en: 'Not sure'
+  es: 'No estoy seguro'
+  es_review: true
+  description: 'Answer to Was anyone hurt.'
+
+incidents.report.title:
+  en: 'Report an incident'
+  es: 'Reportar un incidente'
+  es_review: true
+  description: 'Title of the report wizard.'
+
+incidents.report.stopped:
+  en: 'Your report is saved as a draft. Finish it from Home.'
+  es: 'Tu reporte se guardó como borrador. Termínalo desde Inicio.'
+  es_review: true
+  description: 'Shown after Stop saves a draft.'
+
+incidents.report.saved:
+  en: 'Incident {name} is reported. The safety contacts are told.'
+  es: 'El incidente {name} está reportado. Ya se avisó a los contactos de seguridad.'
+  es_review: true
+  description: 'Shown after the report is saved.'
+
+incidents.report.next.list:
+  en: 'See incidents'
+  es: 'Ver incidentes'
+  es_review: true
+  description: 'Button after the report that opens the list.'
+
+incidents.report.kind.name:
+  en: 'Type'
+  es: 'Tipo'
+  es_review: true
+  description: 'Step name in the progress list.'
+
+incidents.report.kind.question:
+  en: 'What kind of incident was it?'
+  es: '¿Qué tipo de incidente fue?'
+  es_review: true
+  description: 'The type step question.'
+
+incidents.report.kind.hint:
+  en: 'Pick the closest one.'
+  es: 'Elige el más parecido.'
+  es_review: true
+  description: 'The type step hint.'
+
+incidents.report.kind.field:
+  en: 'Type'
+  es: 'Tipo'
+  es_review: true
+  description: 'Label of the type choice.'
+
+incidents.report.severity.name:
+  en: 'How serious'
+  es: 'Qué tan grave'
+  es_review: true
+  description: 'Step name in the progress list.'
+
+incidents.report.severity.question:
+  en: 'How serious is it?'
+  es: '¿Qué tan grave es?'
+  es_review: true
+  description: 'The severity step question.'
+
+incidents.report.severity.hint:
+  en: 'High and critical ones need help today.'
+  es: 'Los altos y críticos necesitan ayuda hoy.'
+  es_review: true
+  description: 'The severity step hint.'
+
+incidents.report.severity.field:
+  en: 'How serious'
+  es: 'Qué tan grave'
+  es_review: true
+  description: 'Label of the severity choice.'
+
+incidents.report.hurt.name:
+  en: 'Anyone hurt'
+  es: 'Alguien herido'
+  es_review: true
+  description: 'Step name in the progress list.'
+
+incidents.report.hurt.question:
+  en: 'Was anyone hurt?'
+  es: '¿Alguien salió herido?'
+  es_review: true
+  description: 'The hurt step question.'
+
+incidents.report.hurt.hint:
+  en: 'Say Not sure if you do not know yet.'
+  es: 'Di No estoy seguro si aún no sabes.'
+  es_review: true
+  description: 'The hurt step hint.'
+
+incidents.report.hurt.field:
+  en: 'Was anyone hurt'
+  es: 'Alguien salió herido'
+  es_review: true
+  description: 'Label of the hurt choice.'
+
+incidents.report.when.name:
+  en: 'When'
+  es: 'Cuándo'
+  es_review: true
+  description: 'Step name in the progress list.'
+
+incidents.report.when.question:
+  en: 'When did it happen?'
+  es: '¿Cuándo pasó?'
+  es_review: true
+  description: 'The when step question.'
+
+incidents.report.when.hint:
+  en: 'We filled in now. Change it if it was earlier.'
+  es: 'Pusimos la hora de ahora. Cámbiala si fue antes.'
+  es_review: true
+  description: 'The when step hint.'
+
+incidents.report.when.day:
+  en: 'Day'
+  es: 'Día'
+  es_review: true
+  description: 'Label of the day field.'
+
+incidents.report.when.time:
+  en: 'Time'
+  es: 'Hora'
+  es_review: true
+  description: 'Label of the time field.'
+
+incidents.report.when.future:
+  en: 'Pick a time that has passed.'
+  es: 'Elige una hora que ya pasó.'
+  es_review: true
+  description: 'Error when the time is in the future.'
+
+incidents.report.where.name:
+  en: 'Where'
+  es: 'Dónde'
+  es_review: true
+  description: 'Step name in the progress list.'
+
+incidents.report.where.question:
+  en: 'Which shift was it on?'
+  es: '¿En qué turno pasó?'
+  es_review: true
+  description: 'The where step question.'
+
+incidents.report.where.hint:
+  en: 'We picked the shift going on then, if there was one.'
+  es: 'Elegimos el turno que había en ese momento, si había uno.'
+  es_review: true
+  description: 'The where step hint.'
+
+incidents.report.where.field:
+  en: 'Shift'
+  es: 'Turno'
+  es_review: true
+  description: 'Label of the shift choice.'
+
+incidents.report.where.none:
+  en: 'Not on a shift'
+  es: 'No fue en un turno'
+  es_review: true
+  description: 'Shift choice for no shift.'
+
+incidents.report.what.name:
+  en: 'What happened'
+  es: 'Qué pasó'
+  es_review: true
+  description: 'Step name in the progress list.'
+
+incidents.report.what.question:
+  en: 'What happened?'
+  es: '¿Qué pasó?'
+  es_review: true
+  description: 'The what step question.'
+
+incidents.report.what.hint:
+  en: 'Say what you saw. Only the safety officer reads this.'
+  es: 'Di lo que viste. Solo el encargado de seguridad lo lee.'
+  es_review: true
+  description: 'The what step hint.'
+
+incidents.report.what.field:
+  en: 'What happened'
+  es: 'Qué pasó'
+  es_review: true
+  description: 'Label of the description box.'
+
+incidents.report.done.name:
+  en: 'What was done'
+  es: 'Qué se hizo'
+  es_review: true
+  description: 'Step name in the progress list.'
+
+incidents.report.done.question:
+  en: 'What was done to help?'
+  es: '¿Qué se hizo para ayudar?'
+  es_review: true
+  description: 'The what-was-done step question.'
+
+incidents.report.done.hint:
+  en: 'First aid, and who you called. You can leave this empty.'
+  es: 'Primeros auxilios y a quién llamaste. Puedes dejarlo vacío.'
+  es_review: true
+  description: 'The what-was-done step hint.'
+
+incidents.report.done.field:
+  en: 'What was done'
+  es: 'Qué se hizo'
+  es_review: true
+  description: 'Label of the what-was-done box.'
+
+incidents.report.review.what:
+  en: 'A {severity} {kind} incident.'
+  es: 'Un incidente de {kind}, nivel {severity}.'
+  es_review: true
+  description: 'Review sentence with the type and level.'
+
+incidents.report.review.hurt:
+  en: 'Anyone hurt: {answer}.'
+  es: 'Alguien herido: {answer}.'
+  es_review: true
+  description: 'Review sentence with the hurt answer.'
+
+incidents.report.review.when:
+  en: 'It happened on {date} at {time}.'
+  es: 'Pasó el {date} a las {time}.'
+  es_review: true
+  description: 'Review sentence with when it happened.'
+
+incidents.report.review.told:
+  en: 'The safety contacts are told when you report it.'
+  es: 'Se avisa a los contactos de seguridad cuando lo reportas.'
+  es_review: true
+  description: 'Review sentence about who is told.'

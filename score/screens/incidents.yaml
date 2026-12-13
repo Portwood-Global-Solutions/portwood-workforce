@@ -1,0 +1,58 @@
+# Screen: incidents (card INC-003).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/incidents/
+key: incidents
+card: INC-003
+labels: score/labels/incidents.yaml
+article: report-and-follow-up-an-incident
+routes:
+  - path: /incidents
+    title: incidents.list.title
+    kind: list
+    menu: { section: people, label: incidents.menu.list, icon: warning }
+    calls: [Incidents.listIncidents, Incidents.updateIncident]
+    shows: >-
+      Every incident the person may see, most serious first (Critical, High, Medium, Low) and then
+      newest, 25 a page, with a status filter and a severity filter. Opening one shows its type,
+      level, status, when, where, and who reported it. The safety officer also sees what happened,
+      what was done, medical care, the outcome, and the follow-up notes newest first, and records
+      follow-up: a note, a status, an outcome (needed to close), a follow-up date, and medical care.
+      Everyone else sees a line saying only the safety officer sees the private details.
+    errors:
+      PW_Error_Validation: list
+      PW_Error_Not_Found: detail
+      PW_Error_Not_Authorized: detail
+      PW_Error_Inc_Needs_Outcome: detail
+    notes: >-
+      The screen shows the private details and the follow-up form only when listIncidents fills
+      What Happened, which it does only for the safety officer and admins. The blue Report an
+      incident button opens the wizard.
+    whats_next: [/incidents/new]
+  - path: /incidents/new
+    title: incidents.report.title
+    kind: wizard
+    menu: { section: people, label: incidents.menu.report, icon: add }
+    wizard: incidents.report
+    calls: [Incidents.reportIncident, ShiftGeneration.listCalendar]
+    steps:
+      - { id: kind, field: kind, required: true }
+      - { id: severity, field: severity, required: true }
+      - { id: hurt, field: anyoneHurt, required: true }
+      - { id: when, fields: [day, time], required: true, default: now, checks: [not in the future] }
+      - { id: where, field: shiftId, required: true, default: the shift going on then, else Not on a shift }
+      - { id: what, field: description, required: true, checks: [at most 32768 letters] }
+      - { id: done, field: whatWasDone, checks: [at most 32768 letters] }
+      - { id: review, publish: [reportIncident] }
+    stop: Saves the wizard draft only; nothing is reported until Publish.
+    shows: >-
+      One question a step: what kind, how serious, anyone hurt, when (now filled in), which shift
+      (the one going on then is picked; Not on a shift is a choice), what happened, and what was
+      done (may be empty). Review reads it back and says the safety contacts are told.
+    errors:
+      PW_Error_Validation: what
+      PW_Error_Not_Found: where
+      PW_Error_Not_Authorized: what
+    notes: >-
+      The shift list comes from ShiftGeneration.listCalendar for the answered day; when it cannot
+      load, the report still goes in with no shift. A refused report opens again on the step named
+      above with every answer kept and the error in plain words.
+    whats_next: [/incidents]
