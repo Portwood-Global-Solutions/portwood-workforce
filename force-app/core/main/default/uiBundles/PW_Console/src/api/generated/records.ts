@@ -138,6 +138,8 @@ export interface ContactRecord {
   Email: string | null;
   /** Phone. Best phone number. */
   Phone: string | null;
+  /** Mobile. Mobile phone number. Coordinators read it to match a walk-in to the right person. */
+  MobilePhone: string | null;
   /** Birthdate. Date of birth. Used for minimum ages and the minor check. */
   Birthdate: string | null;
   /** Mailing City. City for mail and distance matching. */
@@ -3660,6 +3662,8 @@ export interface WaiverTemplateRecord {
   PW_Body__c: string | null;
   /** Text Hash. SHA-256 fingerprint of the waiver text, set when the version is activated. */
   PW_Body_Digest__c: string | null;
+  /** Picked Programs and Roles. The programs and roles picked in the waiver wizard, saved by the wizard. Activating the waiver turns them into requirements. */
+  PW_Scope_Json__c: string | null;
   /** Valid For (Months). How long a signature lasts before the person must sign again. Leave blank for no end date. */
   PW_Validity_Months__c: number | null;
   /** Guardian Signs for Minors. When checked, a parent or guardian must sign for anyone under 18. */

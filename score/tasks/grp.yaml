@@ -90,12 +90,10 @@ cards:
           answers 401 before any query'
         - 'addMyGroupMembers: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "addMyGroupMembers: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "addMyGroupMembers: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'removeMyGroupMember: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "removeMyGroupMember: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "removeMyGroupMember: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/grp/GRP-001.spec.ts
@@ -295,8 +293,7 @@ cards:
           the self scope answers 401 before any query'
         - 'requestVerificationLetter: no session, a blank, expired, revoked, or forged session, or one without
           the self scope answers 401 before any query'
-        - "requestVerificationLetter: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "requestVerificationLetter: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/grp/GRP-003.spec.ts

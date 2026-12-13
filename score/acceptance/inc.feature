@@ -138,7 +138,7 @@ Feature: Safety incidents and volunteer surveys
     And a volunteer "Pat Stranger" with no Assignment on Shift "Saturday Sort"
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
     When "Leo Lead" posts to portwood/v1/incidents/reportLedIncident with a complete draft for Shift "Saturday Sort" whose involvedContactId is "Pat Stranger"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Incident is saved
 
   @card:INC-001 @api @op:Incidents.reportLedIncident @lead @negative @security
@@ -422,7 +422,7 @@ Feature: Safety incidents and volunteer surveys
     And a Shift "Other Team Pack" that ended yesterday with no Assignment for "Ava Reed"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/incidents/submitSurvey with rating 5 for Shift "Other Team Pack"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Survey Response is saved
 
   @card:INC-002 @api @op:Incidents.listMySurveys @op:Incidents.submitSurvey @guest @negative @security

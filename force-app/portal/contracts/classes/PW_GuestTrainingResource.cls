@@ -55,7 +55,7 @@ global without sharing class PW_GuestTrainingResource {
      * without answers.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Trn_Quiz_Closed.
+     * PW_Error_Trn_Quiz_Closed, PW_Error_Not_Found.
      */
     public class GetQuizCall implements PW_ContractSupport.Call {
         public String session;
@@ -76,7 +76,7 @@ global without sharing class PW_GuestTrainingResource {
      * (PW_Error_Trn_Quiz_Closed).
      *
      * Callers: guestToken. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing.
+     * PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing, PW_Error_Not_Found.
      */
     public class SubmitQuizCall implements PW_ContractSupport.Call {
         public String session;
@@ -96,7 +96,7 @@ global without sharing class PW_GuestTrainingResource {
      * certificate for staff to verify. It takes no record Id: the Credential is always made for the
      * signed-in Contact, Pending.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 8000 KB heap. Errors:
+     * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Trn_File_Too_Big.
      */
     public class UploadCredentialCall implements PW_ContractSupport.Call {

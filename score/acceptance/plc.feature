@@ -268,7 +268,7 @@ Feature: Ongoing placements
     And a volunteer "Ben Ortiz" with an Active Placement "P-2" in Role "Mentor"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/placements/logMyPlacementHours with 2 hours on yesterday for "P-2"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Time Entry is saved
 
   @card:PLC-001 @api @op:Placements.listMyCommitments @op:Placements.logMyPlacementHours @guest @negative @security

@@ -148,7 +148,7 @@ global without sharing class PW_GuestKioskResource {
      * the kiosk's event only. Checks in the Registration and its Attendee, as the staff scan does.
      *
      * Callers: kioskToken. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation.
+     * PW_Error_Validation, PW_Error_Ksk_Not_Here.
      */
     public class KioskScanTicketCall implements PW_ContractSupport.Call {
         public String session;
