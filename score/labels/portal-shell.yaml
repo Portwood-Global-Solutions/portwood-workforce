@@ -1,0 +1,53 @@
+# Strings of the portal shell (POR-001): the header, the menu, the home page, and sign-out.
+# Pages bring their own strings in score/labels/<page-key>.yaml.
+
+portal.shell.home.title:
+  en: Find a way to help
+  es: Encuentra una forma de ayudar
+  es_review: true
+  note: Heading of the portal home page.
+portal.shell.home.intro:
+  en: Pick a page from the menu to get started.
+  es: Elige una página del menú para empezar.
+  es_review: true
+  note: The line under the home page heading.
+portal.shell.home.link:
+  en: '{org} home'
+  es: 'Inicio de {org}'
+  es_review: true
+  note: Read aloud for the logo and name link at the top of every page. {org} is the group's name.
+portal.shell.menu.label:
+  en: Portal menu
+  es: Menú del portal
+  es_review: true
+  note: Name of the menu for screen readers.
+portal.shell.menu.toggle:
+  en: Menu
+  es: Menú
+  es_review: true
+  note: The button that opens and closes the menu on a small screen.
+portal.shell.menu.home:
+  en: Home
+  es: Inicio
+  es_review: true
+  note: The first menu entry.
+portal.shell.signIn:
+  en: Sign in
+  es: Iniciar sesión
+  es_review: true
+  note: Menu entry for people who are not signed in.
+portal.shell.signOut:
+  en: Sign out
+  es: Cerrar sesión
+  es_review: true
+  note: Button in the menu for people who are signed in.
+portal.shell.hello:
+  en: Hi, {name}
+  es: Hola, {name}
+  es_review: true
+  note: Greeting in the header. {name} is the volunteer's first name.
+portal.shell.loading:
+  en: Getting your page ready…
+  es: Preparando tu página…
+  es_review: true
+  note: Shown while the portal checks who is signed in.
