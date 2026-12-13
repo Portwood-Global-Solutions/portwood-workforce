@@ -218,7 +218,7 @@ cards:
       the resolved identity's Contact or what it may act for; the generated PW_GuestGroupsResource already
       resolves the session. Pace (On Track or Behind) follows the rule in the contract summary. Letters come
       from the PW_DocumentProvider class named in the setting documentProvider; the letter goes back in the
-      answer as base64, and portal answers never carry a file link."
+      answer as base64, and portal answers never carry a file link. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Verification_Letter."
     score_slices:
       - score/contracts/groups.yaml#Requirements
       - score/model/people.yaml#Contact

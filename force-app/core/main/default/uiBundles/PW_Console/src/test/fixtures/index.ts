@@ -3157,7 +3157,7 @@ export const settingsFixtures: readonly SettingsMetadata[] = [
     PW_Safety_Email__c: null,
     PW_Logo_File__c: null,
     PW_Portal_Profile__c: null,
-    PW_Document_Provider__c: null,
+    PW_Document_Provider__c: "PW_PdfDocumentProvider",
     PW_Shift_Limit__c: 500,
     PW_Welcome_Link_Days__c: 7,
     PW_Stipend_Year_Limit__c: null,

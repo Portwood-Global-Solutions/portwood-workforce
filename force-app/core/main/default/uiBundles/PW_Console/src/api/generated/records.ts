@@ -2878,7 +2878,7 @@ export interface SettingsMetadata {
   PW_Logo_File__c: string | null;
   /** Portal User Profile. In large org mode, the profile new portal logins get. Blank means the site's default. */
   PW_Portal_Profile__c: string | null;
-  /** Document Provider. The Apex class that makes documents, such as group agreements. Blank means documents are off. */
+  /** Document Provider. The Apex class that makes PDFs (it implements PW_DocumentProvider). Portwood's own is PW_PdfDocumentProvider. Blank means documents are off. */
   PW_Document_Provider__c: string | null;
   /** Most Shifts per Pattern Run. A shift pattern makes at most this many shifts at once. */
   PW_Shift_Limit__c: number | null;
