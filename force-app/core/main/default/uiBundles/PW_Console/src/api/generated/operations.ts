@@ -274,7 +274,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.HomeTodo[];
   };
-  /** Tiles and trends for the Insights page, read from snapshots for past days. */
+  /** Tiles and trends for the Insights page, read from snapshots for past days. A22: report links carry reportId, found by developer name with one query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a describe check, no query). */
   'Insights.getInsights': {
     input: { query: T.InsightsQuery; };
     output: T.InsightsResult;
@@ -289,7 +289,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.QuestionItem[];
   };
-  /** Answer one question for a range and programs. */
+  /** Answer one question for a range and programs. A22: report links carry reportId, found by developer name with one query on Report. */
   'Insights.answerQuestion': {
     input: { questionKey: T.QuestionKey; query: T.InsightsQuery; };
     output: T.AnswerResult;
@@ -299,7 +299,7 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: number;
   };
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   'Intake.submitPaperApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.ApplicationDetail;

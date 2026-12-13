@@ -365,7 +365,7 @@ export class InsightsClient {
     return this.transport.invoke('Insights.getHomeTodos', {});
   }
 
-  /** Tiles and trends for the Insights page, read from snapshots for past days. */
+  /** Tiles and trends for the Insights page, read from snapshots for past days. A22: report links carry reportId, found by developer name with one query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a describe check, no query). */
   getInsights(input: InputOf<'Insights.getInsights'>): Promise<OutputOf<'Insights.getInsights'>> {
     return this.transport.invoke('Insights.getInsights', input);
   }
@@ -380,7 +380,7 @@ export class InsightsClient {
     return this.transport.invoke('Insights.listQuestions', {});
   }
 
-  /** Answer one question for a range and programs. */
+  /** Answer one question for a range and programs. A22: report links carry reportId, found by developer name with one query on Report. */
   answerQuestion(input: InputOf<'Insights.answerQuestion'>): Promise<OutputOf<'Insights.answerQuestion'>> {
     return this.transport.invoke('Insights.answerQuestion', input);
   }
@@ -399,7 +399,7 @@ export class IntakeClient {
     this.transport = transport;
   }
 
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   submitPaperApplication(input: InputOf<'Intake.submitPaperApplication'>): Promise<OutputOf<'Intake.submitPaperApplication'>> {
     return this.transport.invoke('Intake.submitPaperApplication', input);
   }

@@ -305,7 +305,7 @@ export class IntakeClient {
     return this.transport.invoke('Intake.getPublicForm', input);
   }
 
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   submitApplication(input: InputOf<'Intake.submitApplication'>): Promise<OutputOf<'Intake.submitApplication'>> {
     return this.transport.invoke('Intake.submitApplication', input);
   }

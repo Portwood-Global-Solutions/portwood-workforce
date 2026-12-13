@@ -1412,6 +1412,16 @@
           }
         },
         {
+          "apiName": "PW_Matched_Existing__c",
+          "type": "Checkbox",
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Program__c",
           "type": "Lookup",
           "required": false,

@@ -305,6 +305,8 @@ export interface ApplicationRecord {
   PW_Submitted_On__c: string | null;
   /** Source. Where the application came in. Console means staff typed in a paper application. */
   PW_Source__c: ApplicationSource | null;
+  /** Matched an Existing Person. Checked when the email matched a Contact already in the org, so no new Contact was made. */
+  PW_Matched_Existing__c: boolean;
   /** Program. The program applied for, copied from the form. */
   PW_Program__c: SalesforceId | null;
   /** Chapter. The chapter that reviews this application. Chapter coordinators see only their chapter. */

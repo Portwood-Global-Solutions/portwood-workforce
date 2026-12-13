@@ -306,7 +306,7 @@ export interface AnonymizeResult {
 export interface AnswerInput {
   /** question id */
   questionId: RecordId;
-  /** value (at most 32768 characters) */
+  /** A22: a Multi-Select (Pick some) answer is the picked choices joined by ; with no spaces, in the order shown, as Salesforce stores a multi-select (at most 32768 characters) */
   value?: string | null;
   /** file */
   file?: FileInput | null;
@@ -324,6 +324,8 @@ export interface AnswerResult {
   points: TrendPoint[];
   /** A report in score/reports/insights.yaml. */
   reportDeveloperName?: string | null;
+  /** A22: that report in this org, looked up by developer name in one query; blank when the org does not have it */
+  reportId?: RecordId | null;
   /** suppressed */
   suppressed: boolean;
 }
@@ -332,7 +334,7 @@ export interface AnswerResult {
 export interface AnswerView {
   /** question label */
   questionLabel: string;
-  /** value */
+  /** A Multi-Select answer is its choices joined by ; */
   value?: string | null;
   /** file */
   file?: FileLink | null;
@@ -384,6 +386,8 @@ export interface ApplicationSummary {
   submittedOn: IsoDateTime;
   /** possible duplicates */
   possibleDuplicates: number;
+  /** A22: Matched an Existing Person; true when the email matched a Contact already in the org */
+  matchedExisting: boolean;
   /** reviewer name */
   reviewerName?: string | null;
 }
@@ -1690,6 +1694,8 @@ export interface InsightsResult {
   snapshotDate?: IsoDate | null;
   /** suppressed count */
   suppressedCount: number;
+  /** A22: true when the user may call rebuildSnapshots (edit on Metric Snapshot), so the page shows that button only then */
+  canRebuildSnapshots: boolean;
 }
 
 /** What the Form Builder saves. */
@@ -2000,6 +2006,8 @@ export interface MetricTile {
   suppressed: boolean;
   /** A report in score/reports/insights.yaml. */
   reportDeveloperName?: string | null;
+  /** A22: that report in this org, looked up by developer name in one query; blank when the org does not have it */
+  reportId?: RecordId | null;
 }
 
 /** An hours or service-count threshold. */
