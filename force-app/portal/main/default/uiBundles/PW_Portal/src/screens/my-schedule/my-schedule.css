@@ -1,7 +1,6 @@
 .pw-schedule {
   display: grid;
   gap: var(--pw-space-4);
-  max-width: 64rem;
 }
 
 .pw-schedule__section {
