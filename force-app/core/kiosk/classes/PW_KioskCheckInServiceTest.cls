@@ -198,8 +198,8 @@ private class PW_KioskCheckInServiceTest {
             Map<Id, String> expected = new Map<Id, String>{
                 world.averyBooking.Id => 'PW_Error_Ksk_Not_Here',
                 cancelled.Id => 'PW_Error_Ksk_Not_Here',
-                world.ava.Id => 'NotAuthorized',
-                world.today.Id => 'NotAuthorized'
+                world.ava.Id => 'PW_Error_Not_Authorized',
+                world.today.Id => 'PW_Error_Not_Authorized'
             };
             for (Id target : expected.keySet()) {
                 try {

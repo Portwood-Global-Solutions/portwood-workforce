@@ -61,7 +61,8 @@ private class PW_KioskCheckInSystemTest {
                 PW_Portal_Session__c.PW_Session_Digest__c => PW_Digest.sha256Hex(key),
                 PW_Portal_Session__c.PW_Expires_At__c => Datetime.now().addDays(1),
                 PW_Portal_Session__c.PW_Mode__c => PW_Identity.MODE_KIOSK,
-                PW_Portal_Session__c.PW_Kiosk_Device__c => device.Id
+                PW_Portal_Session__c.PW_Kiosk_Device__c => device.Id,
+                PW_Portal_Session__c.PW_Contact__c => null
             };
             row.putAll(fields);
             PW_TestDataFactory.createPortalSessions(new List<Map<Schema.SObjectField, Object>>{ row });
