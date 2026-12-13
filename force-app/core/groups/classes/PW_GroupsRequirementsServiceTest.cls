@@ -395,13 +395,10 @@ private class PW_GroupsRequirementsServiceTest {
                 'A class that cannot make letters is no provider'
             );
         }
+        List<Id> asked = new List<Id>{ partial.Id, met.Id, samsMet.Id };
         Assert.areEqual(
             0,
-            [
-                SELECT COUNT()
-                FROM ContentDocumentLink
-                WHERE LinkedEntityId IN :new Set<Id>{ partial.Id, met.Id, samsMet.Id }
-            ],
+            [SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId IN :asked],
             'No file should be made'
         );
     }
@@ -424,7 +421,12 @@ private class PW_GroupsRequirementsServiceTest {
             Id fileId =
                 ContentVersion.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix() + '000000000009';
             PW_FileLinkDto link = PW_GroupsRequirementsViews.fileLink(
-                new ContentVersion(Id = fileId, Title = 'Letter', FileExtension = 'pdf')
+                (ContentVersion) JSON.deserialize(
+                    JSON.serialize(
+                        new Map<String, Object>{ 'Id' => fileId, 'Title' => 'Letter', 'FileExtension' => 'pdf' }
+                    ),
+                    ContentVersion.class
+                )
             );
             Assert.areEqual('Letter.pdf', link.fileName, 'The file name has its extension');
             Assert.isTrue(link.downloadUrl.endsWith(fileId), 'The link downloads the file');
