@@ -51,7 +51,8 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: staff close out a shift - who came, who left early, no-shows - and queue
-     * PW_Thank_You emails to the people who came.
+     * PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's
+     * Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

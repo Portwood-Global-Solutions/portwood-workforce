@@ -226,6 +226,22 @@ operations:
     reads: [Assignment, Shift, Role, Location]
     writes: []
     budget: { soql: 2, dml: 0, cpuMs: 500 }
+  listMyLedShifts:
+    part: Portal
+    summary: >-
+      The shifts the signed-in lead leads (Lead Volunteer is the session's Contact) from fromDate to
+      toDate, soonest first, at most 50, for the lead tools' list of shifts. A range over 31 days, or one
+      that ends before it starts, is refused with PW_Error_Validation.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      fromDate: { type: Date, description: The first day (from is an Apex reserved word) }
+      toDate: { type: Date, description: The last day, at most 31 days after fromDate }
+    output: List<ShiftView>
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Shift, Role, Location]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
   listLedRoster:
     part: Portal
     summary: The roster of a shift the signed-in lead leads today, first-timers flagged.

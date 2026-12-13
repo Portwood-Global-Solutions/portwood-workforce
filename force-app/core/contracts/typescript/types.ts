@@ -3424,6 +3424,18 @@ export interface StaffReply {
   bodyText: string;
 }
 
+/** One active staff user the admin can give Portwood groups to, with the groups they have. */
+export interface StaffUserView {
+  /** user id */
+  userId: RecordId;
+  /** name */
+  name: string;
+  /** email */
+  email: string;
+  /** groups (at most 200 items) */
+  groups: PortwoodGroup[];
+}
+
 /** Move volunteers on a step to a new status. */
 export interface StepDecision {
   /** volunteer screening ids (at most 200 items) */
@@ -4153,6 +4165,7 @@ export interface ContractTypes {
   StaffNoteInput: StaffNoteInput;
   StaffNoteView: StaffNoteView;
   StaffReply: StaffReply;
+  StaffUserView: StaffUserView;
   StepDecision: StepDecision;
   SubmitResult: SubmitResult;
   SurveyComment: SurveyComment;
