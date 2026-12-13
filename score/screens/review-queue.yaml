@@ -1,0 +1,49 @@
+# The application review queue in the Portwood Console. Owner: INT-004.
+# Built in force-app/core/main/default/uiBundles/PW_Console/src/screens/review-queue/.
+key: review-queue
+card: INT-004
+app: console
+route: applications
+deep_link: '{{org}}/app/c__PW_Console#/applications'
+title: review.queue.title
+help: review-new-applications
+menu: { section: people, label: review.queue.title, icon: inbox, order: 10 }
+kind: queue # a list with bulk decisions; each decision and each paper application is a wizard
+loads:
+  - Intake.listReviewQueue # Submitted and In Review, on open; Try again after a failure
+  - Intake.getApplicationDetail # at applications/:applicationId
+  - Intake.listForms # the active forms, for the paper application wizard
+actions:
+  - Intake.decideApplications # the decision wizard at applications/decide?ids=…&outcome=…
+  - Intake.submitPaperApplication # the paper application wizard at applications/paper
+regions:
+  list:
+    columns: [pick, person, form, submitted, duplicates, status]
+    page_size: 25
+    rules:
+      - Oldest first (Submitted On), then by name; Back and More page through them.
+      - Pick every application on this page picks only the page on show.
+      - Approve (blue), Waitlist, and Decline with nothing picked ask to pick one first.
+      - Each name opens the application with its answers and the people who may be the same.
+wizards:
+  intake-decide:
+    route: applications/decide
+    steps: [outcome, note]
+    rules:
+      - The button pressed fills in the decision; the picked applications ride along in the draft.
+      - Decline needs a note (PW_Error_Int_Needs_Reason words, on the step).
+      - The done view says how many changed, or the plain reason the first one did not.
+  intake-paper-application:
+    route: applications/paper
+    steps: [form, person, contact, 'answer-<question>...']
+    rules:
+      - One step per question of the picked form; the email question is answered on the email step.
+      - Pick some answers are typed one per line and sent joined with semicolons.
+      - The done view says whether the application matched someone already in Salesforce.
+errors:
+  - PW_Error_Validation
+  - PW_Error_Not_Found
+  - PW_Error_Too_Many
+  - PW_Error_Int_Already_Decided
+  - PW_Error_Int_Required_Answer
+  - PW_Error_Int_Needs_Reason

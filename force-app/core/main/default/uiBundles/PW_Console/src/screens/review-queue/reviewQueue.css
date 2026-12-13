@@ -1,0 +1,20 @@
+/* Review queue: the action bar and page controls, and the answers list. */
+.pw-review__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+  margin: var(--pw-space-4) 0;
+}
+
+.pw-review__bar p {
+  margin: 0;
+}
+
+.pw-review__answers dt {
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-review__answers dd {
+  margin: 0 0 var(--pw-space-4);
+}

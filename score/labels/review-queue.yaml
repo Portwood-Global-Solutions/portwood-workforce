@@ -1,0 +1,396 @@
+# Strings for the application review queue (score/screens/review-queue.yaml). Owner: INT-004.
+
+review.queue.title:
+  en: Applications
+  es: Solicitudes
+  es_review: true
+  description: Page heading and menu item of the review queue.
+review.queue.intro:
+  en: Read who wants to help, then say yes or no.
+  es: Lee quién quiere ayudar y luego di sí o no.
+  es_review: true
+  description: One line under the page heading.
+review.queue.caption:
+  en: Applications waiting for you
+  es: Solicitudes que te esperan
+  es_review: true
+  description: Caption of the queue table.
+review.queue.pick:
+  en: Pick
+  es: Elegir
+  es_review: true
+  description: 'Column heading: the pick box.'
+review.queue.pickOne:
+  en: 'Pick {name}'
+  es: 'Elegir a {name}'
+  es_review: true
+  description: "Hidden label of a row's pick box. {name} is the person."
+review.queue.pickPage:
+  en: Pick every application on this page
+  es: Elegir todas las solicitudes de esta página
+  es_review: true
+  description: Label of the pick-all box.
+review.queue.person:
+  en: Person
+  es: Persona
+  es_review: true
+  description: 'Column heading: who applied.'
+review.queue.form:
+  en: Form
+  es: Formulario
+  es_review: true
+  description: 'Column heading: which form.'
+review.queue.submitted:
+  en: Sent on
+  es: Enviada el
+  es_review: true
+  description: 'Column heading: when it was sent.'
+review.queue.duplicates:
+  en: Maybe already here
+  es: Tal vez ya está
+  es_review: true
+  description: 'Column heading: how many people in Salesforce may be the same person.'
+review.queue.status:
+  en: Status
+  es: Estado
+  es_review: true
+  description: 'Column heading: the status.'
+review.queue.empty:
+  en: 'No applications are waiting. Nice work!'
+  es: 'No hay solicitudes esperando. ¡Buen trabajo!'
+  es_review: true
+  description: Shown when the queue is empty.
+review.queue.picked:
+  en: '{count} picked'
+  es: '{count} elegidas'
+  es_review: true
+  description: How many applications are picked.
+review.queue.pickFirst:
+  en: Pick at least one application first.
+  es: Elige al menos una solicitud primero.
+  es_review: true
+  description: Shown when a decision button is pressed with nothing picked.
+review.queue.paper:
+  en: Enter a paper application
+  es: Ingresar una solicitud en papel
+  es_review: true
+  description: Button that starts the paper application wizard.
+review.queue.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: Which page is on show.
+review.queue.previous:
+  en: Back
+  es: Atrás
+  es_review: true
+  description: Shows the previous page.
+review.queue.next:
+  en: More
+  es: Más
+  es_review: true
+  description: Shows the next page.
+review.status.submitted:
+  en: Sent
+  es: Enviada
+  es_review: true
+  description: Status Submitted.
+review.status.inReview:
+  en: Being read
+  es: En revisión
+  es_review: true
+  description: Status In Review.
+review.status.approved:
+  en: Approved
+  es: Aprobada
+  es_review: true
+  description: Status Approved.
+review.status.waitlisted:
+  en: On the waitlist
+  es: En lista de espera
+  es_review: true
+  description: Status Waitlisted.
+review.status.declined:
+  en: Declined
+  es: Rechazada
+  es_review: true
+  description: Status Declined.
+review.action.approve:
+  en: Approve
+  es: Aprobar
+  es_review: true
+  description: 'Button: approve the picked applications.'
+review.action.waitlist:
+  en: Waitlist
+  es: Lista de espera
+  es_review: true
+  description: 'Button: put the picked applications on the waitlist.'
+review.action.decline:
+  en: Decline
+  es: Rechazar
+  es_review: true
+  description: 'Button: decline the picked applications.'
+review.detail.title:
+  en: 'Application from {name}'
+  es: 'Solicitud de {name}'
+  es_review: true
+  description: Page heading of one application.
+review.detail.answers:
+  en: Their answers
+  es: Sus respuestas
+  es_review: true
+  description: Title of the answers card.
+review.detail.noAnswer:
+  en: No answer
+  es: Sin respuesta
+  es_review: true
+  description: Shown for a question left blank.
+review.detail.openFile:
+  en: 'Open {name}'
+  es: 'Abrir {name}'
+  es_review: true
+  description: Link to an uploaded file.
+review.detail.duplicates:
+  en: People who may be the same
+  es: Personas que pueden ser la misma
+  es_review: true
+  description: Title of the possible duplicates card.
+review.detail.noDuplicates:
+  en: No one else looks like this person.
+  es: Nadie más se parece a esta persona.
+  es_review: true
+  description: Shown when there are no possible duplicates.
+review.detail.dupName:
+  en: Name
+  es: Nombre
+  es_review: true
+  description: Column heading.
+review.detail.dupEmail:
+  en: Email
+  es: Correo
+  es_review: true
+  description: Column heading.
+review.detail.dupReason:
+  en: Why it may match
+  es: Por qué puede coincidir
+  es_review: true
+  description: Column heading.
+review.detail.back:
+  en: Back to applications
+  es: Volver a solicitudes
+  es_review: true
+  description: Link back to the queue.
+review.decide.title:
+  en: Decide on applications
+  es: Decidir sobre solicitudes
+  es_review: true
+  description: Title of the decision wizard.
+review.decide.outcome.name:
+  en: Decision
+  es: Decisión
+  es_review: true
+  description: Step name.
+review.decide.outcome.question:
+  en: What is your decision?
+  es: '¿Cuál es tu decisión?'
+  es_review: true
+  description: Step question.
+review.decide.outcome.hint:
+  en: Approved people get a welcome email and start screening.
+  es: Las personas aprobadas reciben un correo de bienvenida y empiezan la evaluación.
+  es_review: true
+  description: Step hint.
+review.decide.approveHint:
+  en: Welcome them and start screening.
+  es: Darles la bienvenida y empezar la evaluación.
+  es_review: true
+  description: Hint on the Approve choice.
+review.decide.waitlistHint:
+  en: Keep them for later.
+  es: Guardarlas para después.
+  es_review: true
+  description: Hint on the Waitlist choice.
+review.decide.declineHint:
+  en: Tell them kindly that it is a no.
+  es: Decirles con amabilidad que no.
+  es_review: true
+  description: Hint on the Decline choice.
+review.decide.note.name:
+  en: Note
+  es: Nota
+  es_review: true
+  description: Step name.
+review.decide.note.question:
+  en: Why did you decide this?
+  es: '¿Por qué decidiste esto?'
+  es_review: true
+  description: Step question.
+review.decide.note.hint:
+  en: Needed to decline. They do not see this note.
+  es: Se necesita para rechazar. Ellos no ven esta nota.
+  es_review: true
+  description: Step hint.
+review.decide.note.field:
+  en: Note
+  es: Nota
+  es_review: true
+  description: Field label.
+review.decide.next.queue:
+  en: Back to applications
+  es: Volver a solicitudes
+  es_review: true
+  description: Button after a decision.
+review.paper.title:
+  en: Enter a paper application
+  es: Ingresar una solicitud en papel
+  es_review: true
+  description: Title of the paper application wizard.
+review.paper.form.name:
+  en: Form
+  es: Formulario
+  es_review: true
+  description: Step name.
+review.paper.form.question:
+  en: Which form did they fill in?
+  es: '¿Qué formulario llenaron?'
+  es_review: true
+  description: Step question.
+review.paper.form.hint:
+  en: Pick the form that matches the paper.
+  es: Elige el formulario que coincide con el papel.
+  es_review: true
+  description: Step hint.
+review.paper.form.field:
+  en: Form
+  es: Formulario
+  es_review: true
+  description: Field label.
+review.paper.person.name:
+  en: Name
+  es: Nombre
+  es_review: true
+  description: Step name.
+review.paper.person.question:
+  en: What is their name?
+  es: '¿Cómo se llaman?'
+  es_review: true
+  description: Step question.
+review.paper.person.hint:
+  en: Type it the way they wrote it.
+  es: Escríbelo como lo escribieron.
+  es_review: true
+  description: Step hint.
+review.paper.person.first:
+  en: First name
+  es: Nombre
+  es_review: true
+  description: Field label.
+review.paper.person.last:
+  en: Last name
+  es: Apellido
+  es_review: true
+  description: Field label.
+review.paper.contact.name:
+  en: Email
+  es: Correo
+  es_review: true
+  description: Step name.
+review.paper.contact.question:
+  en: How can we reach them?
+  es: '¿Cómo podemos comunicarnos con ellos?'
+  es_review: true
+  description: Step question.
+review.paper.contact.hint:
+  en: We use the email to find them if they are already here.
+  es: Usamos el correo para encontrarlos si ya están aquí.
+  es_review: true
+  description: Step hint.
+review.paper.contact.email:
+  en: Email
+  es: Correo electrónico
+  es_review: true
+  description: Field label.
+review.paper.contact.phone:
+  en: Phone
+  es: Teléfono
+  es_review: true
+  description: Field label.
+review.paper.contact.badEmail:
+  en: 'Type an email like name@example.org.'
+  es: 'Escribe un correo como nombre@ejemplo.org.'
+  es_review: true
+  description: Error for an email that does not look right.
+review.paper.answer.name:
+  en: Answer
+  es: Respuesta
+  es_review: true
+  description: Step name for each form question.
+review.paper.answer.question:
+  en: What did they answer?
+  es: '¿Qué respondieron?'
+  es_review: true
+  description: "Step question for each form question; the field label is the form's question."
+review.paper.answer.hint:
+  en: Copy what they wrote on the paper.
+  es: Copia lo que escribieron en el papel.
+  es_review: true
+  description: Step hint.
+review.paper.answer.many:
+  en: Put each choice on its own line.
+  es: Pon cada opción en su propia línea.
+  es_review: true
+  description: Hint for a question with more than one choice.
+review.paper.review.person:
+  en: '{name} ({email}) applied with {form}.'
+  es: '{name} ({email}) se inscribió con {form}.'
+  es_review: true
+  description: Review sentence.
+review.paper.review.answer:
+  en: '{question}: {answer}'
+  es: '{question}: {answer}'
+  es_review: true
+  description: Review sentence for one answer.
+review.paper.done.matched:
+  en: 'Saved. It matched {name}, who is already in Salesforce.'
+  es: 'Guardada. Coincidió con {name}, que ya está en Salesforce.'
+  es_review: true
+  description: Shown when the paper application matched an existing person.
+review.paper.done.new:
+  en: 'Saved. {name} is new, so we added them.'
+  es: 'Guardada. {name} es nuevo, así que lo agregamos.'
+  es_review: true
+  description: Shown when the paper application made a new person.
+review.decide.review.approved:
+  plural:
+    one: { en: We will approve 1 application., es: Aprobaremos 1 solicitud. }
+    other: { en: 'We will approve {count} applications.', es: 'Aprobaremos {count} solicitudes.' }
+  es_review: true
+  description: Review sentence.
+review.decide.review.waitlisted:
+  plural:
+    one: { en: We will put 1 application on the waitlist., es: Pondremos 1 solicitud en lista de espera. }
+    other:
+      {
+        en: 'We will put {count} applications on the waitlist.',
+        es: 'Pondremos {count} solicitudes en lista de espera.'
+      }
+  es_review: true
+  description: Review sentence.
+review.decide.review.declined:
+  plural:
+    one: { en: We will decline 1 application., es: Rechazaremos 1 solicitud. }
+    other: { en: 'We will decline {count} applications.', es: 'Rechazaremos {count} solicitudes.' }
+  es_review: true
+  description: Review sentence.
+review.decide.done.changed:
+  plural:
+    one: { en: 1 application is done., es: 1 solicitud está lista. }
+    other: { en: '{count} applications are done.', es: '{count} solicitudes están listas.' }
+  es_review: true
+  description: Shown after a decision.
+review.decide.done.notChanged:
+  plural:
+    one: { en: 1 application did not change., es: 1 solicitud no cambió. }
+    other: { en: '{count} applications did not change.', es: '{count} solicitudes no cambiaron.' }
+  es_review: true
+  description: Shown after a decision when some could not change.
