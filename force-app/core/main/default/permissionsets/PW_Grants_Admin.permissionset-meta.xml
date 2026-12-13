@@ -288,6 +288,14 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Login_Challenge__c.PW_Purpose__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Login_Challenge__c.PW_Stage__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>PW_Message__c.PW_Seed_Ref__c</field>
         <readable>true</readable>

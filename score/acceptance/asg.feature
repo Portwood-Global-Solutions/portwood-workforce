@@ -223,7 +223,7 @@ Feature: Assignment
     Then the call is refused with "PW_Error_Asg_Not_Eligible", or Mia's result has a blocking reason with code "BelowMinimumAge"
     And Mia has no Assignment on the shift
 
-  @card:ASG-002 @api @op:Assignment.cancelMyAssignment @guest
+  @card:ASG-013 @api @op:Assignment.cancelMyAssignment @guest
   Scenario: The signed-in person cancels one of their own shifts
     Given a volunteer "Ana Ruiz" signed in to the portal
     And a Confirmed Assignment for Ana on a Shift "Saturday Food Sort" in 5 days
@@ -235,7 +235,7 @@ Feature: Assignment
     And Waitlist.promoteNext is queued for "Saturday Food Sort"
     And the call stays within 5 SOQL queries and 1 DML statement
 
-  @card:ASG-002 @api @op:Assignment.cancelMyAssignment @guest @negative
+  @card:ASG-013 @api @op:Assignment.cancelMyAssignment @guest @negative
   Scenario: Cancel my assignment is refused: This shift starts too soon to cancel here. Call your coordinator
     Given a volunteer "Ana Ruiz" signed in to the portal
     And Portwood Settings has Cancel Cutoff (Hours Before) 2, the default
@@ -244,7 +244,7 @@ Feature: Assignment
     Then the call is refused with "PW_Error_Asg_Too_Late_To_Cancel" and status 400
     And Ana's Assignment still has Status "Confirmed"
 
-  @card:ASG-002 @api @op:Assignment.cancelMyAssignment @guest @negative @security
+  @card:ASG-013 @api @op:Assignment.cancelMyAssignment @guest @negative @security
   Scenario: A volunteer cannot cancel another person's assignment
     Given volunteers "Ana Ruiz" and "Ben Cole"
     And a Confirmed Assignment for Ben on a Shift "Saturday Food Sort" in 5 days
@@ -254,7 +254,7 @@ Feature: Assignment
     And Ben's Assignment still has Status "Confirmed"
     And no PW_Assignment_Changed__e event is published
 
-  @card:ASG-002 @api @op:Assignment.listMySchedule @guest
+  @card:ASG-013 @api @op:Assignment.listMySchedule @guest
   Scenario: The signed-in person's shifts in a date range (My Schedule, My Dashboard)
     Given a volunteer "Ana Ruiz" signed in to the portal
     And Ana has a Confirmed Assignment in 3 days, a Waitlisted Assignment in 10 days, and a Confirmed Assignment in 60 days
@@ -264,13 +264,13 @@ Feature: Assignment
     And no line belongs to Ben
     And the call stays within 2 SOQL queries and 0 DML statements
 
-  @card:ASG-002 @api @op:Assignment.listMySchedule @guest @negative
+  @card:ASG-013 @api @op:Assignment.listMySchedule @guest @negative
   Scenario: My schedule is refused when the end date is before the start date
     Given a volunteer "Ana Ruiz" signed in to the portal
     When Ana lists her schedule from 30 days from today to today
     Then the call is refused with "PW_Error_Validation" and status 400
 
-  @card:ASG-002 @api @op:Assignment.listLedRoster @lead
+  @card:ASG-013 @api @op:Assignment.listLedRoster @lead
   Scenario: The roster of a shift the signed-in lead leads today, first-timers flagged
     Given a Shift "Saturday Food Sort" today whose Lead Volunteer is "Lee Grant"
     And Confirmed Assignments on the shift for "Ana Ruiz", who has 4 Shifts Completed, and "Ben Cole", who has none
@@ -280,7 +280,7 @@ Feature: Assignment
     And Ben's line has firstShift true and Ana's has firstShift false
     And the call stays within 4 SOQL queries and 0 DML statements
 
-  @card:ASG-002 @api @op:Assignment.listLedRoster @lead @negative @security
+  @card:ASG-013 @api @op:Assignment.listLedRoster @lead @negative @security
   Scenario: A lead cannot open the roster of a shift they do not lead
     Given a Shift "Sunday Pantry" today whose Lead Volunteer is "Kim Ono"
     And a shift lead "Lee Grant" signed in with lead tools
@@ -313,8 +313,24 @@ Feature: Assignment
     Then the call is refused with "PW_Error_Not_Found" and status 400
     And no Assignment is created
 
-  @card:ASG-002 @api @op:Assignment.claimShift @op:Assignment.claimShiftForMembers @op:Assignment.cancelMyAssignment @op:Assignment.listMySchedule @op:Assignment.listLedRoster @guest @lead @negative @security
+  @card:ASG-002 @api @op:Assignment.claimShift @op:Assignment.claimShiftForMembers @guest @negative @security
   Scenario: Assignment portal refuses a missing, expired, or forged session
+    Given an open Shift "Saturday Food Sort" today
+    And these sessions:
+      | session                                  |
+      | no session                               |
+      | a blank session                          |
+      | an expired session                       |
+      | a revoked session                        |
+      | a forged session                         |
+      | a Kiosk session without the self scope   |
+    When claimShift and claimShiftForMembers are called with each session in the table
+    Then every call answers status 401 with "PW_Error_Not_Authorized"
+    And no query runs before the session check
+    And no Assignment changes and no PW_Assignment_Changed__e event is published
+
+  @card:ASG-013 @api @op:Assignment.cancelMyAssignment @op:Assignment.listMySchedule @op:Assignment.listLedRoster @guest @lead @negative @security
+  Scenario: My schedule, cancel, and the lead roster refuse a missing, expired, or forged session
     Given an open Shift "Saturday Food Sort" today whose Lead Volunteer is "Lee Grant"
     And a Confirmed Assignment on it for "Ana Ruiz"
     And these sessions:
@@ -325,7 +341,7 @@ Feature: Assignment
       | a revoked session                        |
       | a forged session                         |
       | a Kiosk session without the self scope   |
-    When each portal Assignment operation is called with each session in the table
+    When cancelMyAssignment, listMySchedule, and listLedRoster are called with each session in the table
     Then every call answers status 401 with "PW_Error_Not_Authorized"
     And no query runs before the session check
     And no Assignment changes and no PW_Assignment_Changed__e event is published
@@ -741,3 +757,27 @@ Feature: Assignment
     When a person opens Sign Up My Group
     Then the page sends them to Sign in
     And no signed-in operation is called
+
+  # ---------------------------------------------------------------------------------------------
+  # ASG-012 Assignment service: keep the staff rating note
+  # ---------------------------------------------------------------------------------------------
+
+  @card:ASG-012 @api @op:Assignment.rateAssignments
+  Scenario: A staff rating keeps its note
+    Given a Completed Assignment for "Ana Ruiz" on a shift that ended yesterday
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator rates Ana 5 with note "Great with new people"
+    Then Ana's Assignment has Staff Rating 5 and Rating Note "Great with new people"
+      """
+      Rating Note = PW_Assignment__c.PW_Rating_Note__c
+      """
+    And a portal user cannot read the Rating Note
+
+  @card:ASG-012 @api @op:Assignment.rateAssignments @negative
+  Scenario: A rating note longer than 1,000 characters is refused for that line only
+    Given Completed Assignments for "Ana Ruiz" and "Ben Cole" on a shift that ended yesterday
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator rates Ana 4 with a note of 1,001 characters and Ben 4 with note "Steady"
+    Then Ana's RecordResult has success false and errorKey "PW_Error_Validation"
+    And Ben's Assignment has Staff Rating 4 and Rating Note "Steady"
+

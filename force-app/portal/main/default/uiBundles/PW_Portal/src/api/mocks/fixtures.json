@@ -208,6 +208,9 @@
         }
       ]
     },
+    "EmailChangeAck": {
+      "messageKey": "sample.key"
+    },
     "EmergencyContact": {
       "contactId": "003PW0003125692781",
       "name": "Sample name",
@@ -234,7 +237,8 @@
       "receipt": {
         "fileName": "Sample file name",
         "fileBase64": "U2FtcGxl"
-      }
+      },
+      "assignmentId": "a0PPW0003518557015"
     },
     "ExpenseClaimView": {
       "claimId": "a0PPW0004114996879",
@@ -525,7 +529,9 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "en_US",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
     },
     "MyScreeningStep": {
       "stepName": "Sample step name",
@@ -829,7 +835,8 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "RequirementStatus": {
       "requirementId": "a0PPW0002808290858",
@@ -1053,7 +1060,7 @@
       "lead": true,
       "groupLeader": true,
       "householdManager": true,
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "minor": true
     }
   },
@@ -1286,14 +1293,16 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "EventRegistration.cancelMyRegistration": {
       "registrationId": "a0PPW0001141887149",
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "EventRegistration.listMyTickets": [
       {
@@ -1921,7 +1930,7 @@
       "lead": true,
       "groupLeader": true,
       "householdManager": true,
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "minor": true
     },
     "PortalIdentity.listMySessions": [
@@ -1951,7 +1960,9 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "en_US",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
     },
     "PortalIdentity.saveMyProfile": {
       "firstName": "Sample first name",
@@ -1962,7 +1973,12 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "en_US",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
+    },
+    "PortalIdentity.confirmEmailChange": {
+      "messageKey": "sample.key"
     },
     "PortalIdentity.referFriend": {
       "accepted": true,

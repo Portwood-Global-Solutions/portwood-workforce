@@ -5,9 +5,10 @@
  * Hands out the parts of the PortalIdentity service. The portal's sign-in endpoints and the
  * volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform
  * track: request a link and code (same answer for every email), exchange either for a session, sign
- * out, see and revoke devices, who am I, profile, refer a friend, and portal users for large org
- * mode. Operations that take no record Id act only on the signed-in person; a body that names any
- * other field, such as a contactId, answers PW_Error_Validation.
+ * out, see and revoke devices, who am I, profile, refer a friend, an email change approved from the
+ * current address and verified at the new one, and portal users for large org mode. Operations that
+ * take no record Id act only on the signed-in person; a body that names any other field, such as a
+ * contactId, answers PW_Error_Validation.
  *
  * Each part is built by one task card as a class in force-app/core/identity/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -38,5 +39,14 @@ public inherited sharing class PW_PortalIdentityServices {
      */
     public static PW_IPortalIdentityLoginService login() {
         return (PW_IPortalIdentityLoginService) PW_ServiceRegistry.resolve('PW_PortalIdentityLoginService', PW_PortalIdentityLoginServiceStub.class);
+    }
+
+    /**
+     * The EmailChange part: confirm a portal email change from the emailed links (approve at the
+     * current address, then verify the new one).
+     * @return PW_PortalIdentityEmailChangeService once it is built, else its generated stub
+     */
+    public static PW_IPortalIdentityEmailChangeService emailChange() {
+        return (PW_IPortalIdentityEmailChangeService) PW_ServiceRegistry.resolve('PW_PortalIdentityEmailChangeService', PW_PortalIdentityEmailChangeServiceStub.class);
     }
 }

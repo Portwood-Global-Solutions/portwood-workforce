@@ -126,7 +126,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.publishEvent', input);
   }
 
-  /** Events for staff, with registration counts. */
+  /** Events for staff, with registration counts and each ticket type with the seats it has left. */
   listEvents(input: InputOf<'EventRegistration.listEvents'>): Promise<OutputOf<'EventRegistration.listEvents'>> {
     return this.transport.invoke('EventRegistration.listEvents', input);
   }
@@ -550,7 +550,7 @@ export class PlacementsClient {
   }
 }
 
-/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
+/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, an email change approved from the current address and verified at the new one, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
 export class PortalIdentityClient {
   private readonly transport: PwTransport;
 
@@ -569,7 +569,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. Requests are published from each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 

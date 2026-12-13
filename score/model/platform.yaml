@@ -209,7 +209,9 @@ objects:
   PW_Login_Challenge__c:
     label: Login Challenge
     plural: Login Challenges
-    description: One magic-link or code sign-in attempt. Only digests are stored; each challenge works once and expires.
+    description: >-
+      One magic-link or code sign-in attempt, or one portal email change. Only digests are stored; each key works
+      once and expires.
     name: { type: AutoNumber, label: Challenge Number, format: 'LC-{0000000}' }
     sharing: Private
     access:
@@ -238,7 +240,7 @@ objects:
         type: Text(64)
         label: Code Digest
         apexOnly: true
-        help: Keyed SHA-256 fingerprint (HMAC) of the six-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed.
+        help: Keyed SHA-256 fingerprint (HMAC) of the eight-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed.
         sample: { kind: digest }
       PW_Link_Digest__c:
         type: Text(64)
@@ -266,6 +268,26 @@ objects:
         label: Used
         help: Checked once the link or code was used.
         sample: { kind: bool, p: 0.7 }
+      PW_Purpose__c:
+        type: Picklist
+        label: Purpose
+        values: [Sign In, Email Change]
+        default: Sign In
+        help: Sign In for a magic link or code; Email Change for a portal email change. A key works only for its purpose.
+        sample: { kind: list, values: [Sign In] }
+      PW_Stage__c:
+        type: Picklist
+        label: Stage
+        values: [Awaiting Current, Awaiting New, Done]
+        help: For an email change, which address must answer next. Blank for a sign-in.
+        sample: { kind: blank }
+      # The address a volunteer typed is personal data: Apex-only, like the digests, and cleared once the change ends.
+      PW_New_Email__c:
+        type: Email
+        label: New Email
+        apexOnly: true
+        help: The address a pending email change moves to. Cleared when the change is done or cancelled.
+        sample: { kind: blank }
 
   PW_Rate_Limit_Bucket__c:
     label: Rate Limit Bucket

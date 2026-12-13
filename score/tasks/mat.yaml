@@ -415,6 +415,7 @@ cards:
       - score/acceptance/mat.feature
     depends_on:
       - MAT-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/mat.feature
       scenarios:

@@ -1672,7 +1672,24 @@ export interface LocationRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Login Challenge (PW_Login_Challenge__c). One magic-link or code sign-in attempt. Only digests are stored; each challenge works once and expires. */
+/** Purpose values on Login Challenge (PW_Login_Challenge__c.PW_Purpose__c). */
+export const LOGIN_CHALLENGE_PURPOSE_VALUES = [
+  "Sign In",
+  "Email Change",
+] as const;
+/** One Purpose value on Login Challenge. */
+export type LoginChallengePurpose = (typeof LOGIN_CHALLENGE_PURPOSE_VALUES)[number];
+
+/** Stage values on Login Challenge (PW_Login_Challenge__c.PW_Stage__c). */
+export const LOGIN_CHALLENGE_STAGE_VALUES = [
+  "Awaiting Current",
+  "Awaiting New",
+  "Done",
+] as const;
+/** One Stage value on Login Challenge. */
+export type LoginChallengeStage = (typeof LOGIN_CHALLENGE_STAGE_VALUES)[number];
+
+/** Login Challenge (PW_Login_Challenge__c). One magic-link or code sign-in attempt, or one portal email change. Only digests are stored; each key works once and expires. */
 export interface LoginChallengeRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1684,7 +1701,7 @@ export interface LoginChallengeRecord {
   PW_Contact__c: SalesforceId | null;
   /** Email Digest. SHA-256 fingerprint of the email typed, lower-cased. */
   PW_Email_Digest__c: string | null;
-  /** Code Digest. Keyed SHA-256 fingerprint (HMAC) of the six-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed. */
+  /** Code Digest. Keyed SHA-256 fingerprint (HMAC) of the eight-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed. */
   PW_Otp_Digest__c: string | null;
   /** Link Digest. SHA-256 fingerprint of the magic link value. */
   PW_Link_Digest__c: string | null;
@@ -1694,6 +1711,12 @@ export interface LoginChallengeRecord {
   PW_Attempts__c: number | null;
   /** Used. Checked once the link or code was used. */
   PW_Consumed__c: boolean;
+  /** Purpose. Sign In for a magic link or code; Email Change for a portal email change. A key works only for its purpose. */
+  PW_Purpose__c: LoginChallengePurpose | null;
+  /** Stage. For an email change, which address must answer next. Blank for a sign-in. */
+  PW_Stage__c: LoginChallengeStage | null;
+  /** New Email. The address a pending email change moves to. Cleared when the change is done or cancelled. */
+  PW_New_Email__c: string | null;
 }
 
 /** Direction values on Message (PW_Message__c.PW_Direction__c). */
@@ -2400,6 +2423,7 @@ export const REGISTRATION_PAYMENT_STATUS_VALUES = [
   "Paid",
   "Refunded",
   "Failed",
+  "Expired",
 ] as const;
 /** One Payment Status value on Registration. */
 export type RegistrationPaymentStatus = (typeof REGISTRATION_PAYMENT_STATUS_VALUES)[number];
@@ -2430,10 +2454,12 @@ export interface RegistrationRecord {
   PW_Waitlist_Position__c: number | null;
   /** Amount Due. What the booking costs. 0 for free events. */
   PW_Amount_Due__c: number | null;
-  /** Payment Status. Set by the payment provider slot. Portwood never handles card numbers. */
+  /** Payment Status. Set by the payment provider slot. Portwood never handles card numbers. Expired means a held seat was not paid in time. */
   PW_Payment_Status__c: RegistrationPaymentStatus | null;
   /** Payment Reference. The payment provider's reference for this booking. */
   PW_Payment_Ref__c: string | null;
+  /** Hold Expires. For a paid seat given from the waitlist, when the hold ends if it is not paid. Blank otherwise. */
+  PW_Hold_Expires__c: string | null;
   /** Reminders Sent. How many event reminders went out (0, 1, or 2), so each is sent only once. */
   PW_Reminders_Sent__c: number | null;
   /** Survey Sent On. When the after-event survey email went out, so it is sent only once. */
@@ -2767,6 +2793,8 @@ export interface SettingsMetadata {
   PW_Link_Minutes__c: number | null;
   /** Max Code Tries. Wrong codes allowed before a sign-in locks. */
   PW_Max_Wrong_Tries__c: number | null;
+  /** Paid Seat Hold Hours. Hours a paid seat given from an event waitlist is held for payment before it goes to the next person. */
+  PW_Paid_Hold_Hours__c: number | null;
   /** Sign-In Requests per Hour. Sign-in emails allowed per email address or IP address each hour. */
   PW_Requests_Per_Hour__c: number | null;
   /** Sign-In Emails per Day. The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person's first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day. */

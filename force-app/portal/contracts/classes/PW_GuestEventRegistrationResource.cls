@@ -76,7 +76,8 @@ global without sharing class PW_GuestEventRegistrationResource {
      * email and per internet address (setting formsPerHour).
      *
      * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
-     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Validation.
+     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Sold_Out,
+     * PW_Error_Validation.
      */
     public class RegisterPublicCall implements PW_ContractSupport.Call {
         public PW_RegistrationRequestDto request;
