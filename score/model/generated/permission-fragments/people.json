@@ -27,6 +27,11 @@
           "editable": true
         },
         {
+          "field": "Contact.MobilePhone",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Anonymized_On__c",
           "readable": true,
           "editable": false
@@ -407,6 +412,11 @@
           "field": "Contact.MailingAddress",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "Contact.MobilePhone",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "Contact.PW_Anonymized_On__c",
@@ -1390,6 +1400,11 @@
           "field": "Contact.MailingAddress",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "Contact.MobilePhone",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "Contact.PW_Anonymized_On__c",

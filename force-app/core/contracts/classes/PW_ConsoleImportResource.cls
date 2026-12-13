@@ -143,10 +143,11 @@ global with sharing class PW_ConsoleImportResource {
 
     /**
      * The JSON body of Import.stageV4sMigration: stage a migration of V4S jobs, shifts, and hours
-     * to Portwood objects.
+     * to Portwood objects. More than 3,000 records of one kind (jobs, shifts, or hours) is refused
+     * with PW_Error_Too_Many before anything is staged.
      *
      * Callers: staff. Budget: 6 SOQL, 2 DML, 9000 ms CPU, 10000 KB heap. Errors:
-     * PW_Error_Mig_No_V4s.
+     * PW_Error_Mig_No_V4s, PW_Error_Too_Many.
      */
     public class StageV4sMigrationCall implements PW_ContractSupport.Call {
         /**

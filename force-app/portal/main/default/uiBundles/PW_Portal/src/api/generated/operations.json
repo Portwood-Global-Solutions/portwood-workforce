@@ -49,6 +49,15 @@
     "inputs": ["range"],
     "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
   },
+  "Assignment.listMyLedShifts": {
+    "service": "Assignment",
+    "operation": "listMyLedShifts",
+    "path": "/portwood/v1/assignment/listMyLedShifts",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["fromDate", "toDate"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
   "Assignment.listLedRoster": {
     "service": "Assignment",
     "operation": "listLedRoster",

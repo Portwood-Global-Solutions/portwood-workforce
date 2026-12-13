@@ -164,6 +164,15 @@
           }
         },
         {
+          "apiName": "MobilePhone",
+          "type": "Phone",
+          "required": false,
+          "rule": {
+            "kind": "phone",
+            "blank": 0.5
+          }
+        },
+        {
           "apiName": "Birthdate",
           "type": "Date",
           "required": false,

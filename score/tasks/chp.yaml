@@ -601,6 +601,75 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 300
+  - id: CHP-009
+    title: 'Chapters service: share Impact Metrics with staff'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A20: Impact Metrics are Public Read Only, and an Impact Entry is master-detail to its metric, so a
+      coordinator could not log entries on a metric another coordinator made. Under sharing option A, share each
+      Impact Metric Read/Edit like a Program: with its Program's chapter group (reason PW_Chapter_Member__c), or
+      with PW_All_Staff (reason PW_All_Staff__c) when it has no Program, the Program has no chapter, or Chapters
+      is off. Extend shareChapterRecords and the nightly PW_ChapterSharingJob to take Impact Metrics (both
+      sharing reasons are in score/model/operations.yaml), and call Chapters.queueSharing from IMP-001's
+      saveMetric after it inserts a metric or changes its Program, so the share lands in seconds. A follow-up of
+      CHP-008, in its sharing files, and of IMP-001, in PW_ImpactOutcomesService only."
+    score_slices:
+      - score/contracts/chapters.yaml#shareChapterRecords
+      - score/model/operations.yaml#PW_Impact_Metric__c
+    implements: []
+    consumes:
+      - Chapters.queueSharing
+    follows:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - IMP-001
+    files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
+      - force-app/core/impact/classes/PW_ImpactOutcomesService.cls
+    test_files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
+      - force-app/core/impact/classes/PW_ImpactOutcomesServiceTest.cls
+      - tests/regression/api/chp/CHP-009.spec.ts
+    read_only:
+      - score/contracts/chapters.yaml
+      - score/contracts/impact.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/chp.feature
+    depends_on:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - IMP-001
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/chp.feature
+      scenarios:
+        - Any coordinator can log entries on a metric another coordinator made
+    test_plan:
+      unit:
+        - shareChapterRecords shares an Impact Metric with its Program's chapter group, or with PW_All_Staff when
+          it has no chapter, and moves the share when the Program changes
+        - saveMetric calls Chapters.queueSharing once for the metrics it made or moved
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 Impact Metrics are shared in one shareChapterRecords call within its budget
+      negative:
+        - a metric whose Program moves to another chapter loses the old chapter's share
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/chp/CHP-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
   - id: CHP-006
     title: 'Catch up the CHP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -620,6 +689,7 @@ cards:
       - CHP-005
       - CHP-007
       - CHP-008
+      - CHP-009
     files: []
     test_files: []
     read_only:
@@ -632,6 +702,7 @@ cards:
       - CHP-005
       - CHP-007
       - CHP-008
+      - CHP-009
     acceptance:
       feature: score/acceptance/chp.feature
       scenarios: []
@@ -644,6 +715,7 @@ cards:
         - 'CHP-005: tests written apart from the code (PW_ChaptersSharingServiceTest.cls, PW_ChaptersSharingSelectorTest.cls, PW_ChaptersSharingSystemTest.cls, PW_ChapterSharingJobTest.cls); regression scripts tests/regression/api/chp/CHP-005.spec.ts pass every scenario, with no fixme'
         - 'CHP-007: tests written apart from the code (PW_ChapterStaffSyncJobTest.cls, PW_ChapterStaffTriggerHandlerTest.cls, PW_ChaptersSharingServiceTest.cls); regression scripts tests/regression/api/chp/CHP-007.spec.ts pass every scenario, with no fixme; a red team pass over who can read and change what'
         - 'CHP-008: tests written apart from the code (PW_ChaptersSharingServiceTest.cls, PW_ChapterSharingQueueTest.cls); regression scripts tests/regression/api/chp/CHP-008.spec.ts pass every scenario, with no fixme, in a scratch org with Controlled by Parent and one with Private Contact sharing'
+        - 'CHP-009: tests written apart from the code (PW_ChaptersSharingServiceTest.cls, PW_ImpactOutcomesServiceTest.cls); regression scripts tests/regression/api/chp/CHP-009.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -652,4 +724,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 3200

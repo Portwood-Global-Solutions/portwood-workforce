@@ -270,6 +270,22 @@ Feature: Assignment
     When Ana lists her schedule from 30 days from today to today
     Then the call is refused with "PW_Error_Validation" and status 400
 
+  @card:ASG-014 @api @op:Assignment.listMyLedShifts @lead
+  Scenario: The shifts a lead leads, soonest first
+    Given Shifts "Saturday Food Sort" in 3 days and "Tuesday Pantry" tomorrow whose Lead Volunteer is "Lee Grant"
+    And a Shift "Sunday Pantry" tomorrow whose Lead Volunteer is "Kim Ono"
+    And Lee is signed in with lead tools
+    When Lee lists the shifts they lead from today to 7 days from today
+    Then the answer has 2 ShiftViews: "Tuesday Pantry" and then "Saturday Food Sort"
+    And it never includes "Sunday Pantry"
+    And the call stays within 2 SOQL queries and 0 DML statements
+
+  @card:ASG-014 @api @op:Assignment.listMyLedShifts @lead @negative
+  Scenario: Shifts I lead is refused for a range over 31 days
+    Given a shift lead "Lee Grant" signed in with lead tools
+    When Lee lists the shifts they lead from today to 32 days from today
+    Then the call is refused with "PW_Error_Validation" and status 400
+
   @card:ASG-013 @api @op:Assignment.listLedRoster @lead
   Scenario: The roster of a shift the signed-in lead leads today, first-timers flagged
     Given a Shift "Saturday Food Sort" today whose Lead Volunteer is "Lee Grant"

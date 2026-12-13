@@ -127,6 +127,17 @@ private class PW_ConsoleSetupResourceTest {
     }
 
     @IsTest
+    static void listStaffUsersAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listStaffUsers', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listStaffUsers should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_StaffUserViewDto>{ new PW_StaffUserViewDto() }), response.responseBody.toString(), 'listStaffUsers should answer with the JSON of its result');
+            Assert.areEqual('listStaffUsers', RECORDER.operation, 'The resource should hand listStaffUsers to its part');
+        }
+    }
+
+    @IsTest
     static void assignPermissionsAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -252,6 +263,15 @@ private class PW_ConsoleSetupResourceTest {
          */
         public PW_SetupCheckResultDto verifySetupStep(String stepKey) {
             return (PW_SetupCheckResultDto) RECORDER.answer('verifySetupStep', new List<Object>{ stepKey }, new PW_SetupCheckResultDto());
+        }
+
+        /**
+         * Records Setup.listStaffUsers and answers with a sample.
+         * @return one entry per item: one active staff user the admin can give Portwood groups to,
+         *     with the groups they have.
+         */
+        public List<PW_StaffUserViewDto> listStaffUsers() {
+            return (List<PW_StaffUserViewDto>) RECORDER.answer('listStaffUsers', new List<Object>(), new List<PW_StaffUserViewDto>{ new PW_StaffUserViewDto() });
         }
 
         /**

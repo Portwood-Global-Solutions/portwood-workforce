@@ -9,9 +9,12 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_ImportSheetsService, implementing PW_IImportSheetsService from score/contracts/import.yaml:
+    goal: "Build PW_ImportSheetsService, implementing PW_IImportSheetsService from score/contracts/import.yaml:
       the spreadsheet importer, to stage, match, try, run, and undo. Queries go in PW_ImportSheetsSelector
-      with bind variables and WITH USER_MODE. Also build the on demand job PW_ImportJob.'
+      with bind variables and WITH USER_MODE. Also build the on demand job PW_ImportJob. The work is split for Code Analyzer's complexity limit into
+      PW_ImportSheetsCsv, PW_ImportSheetsMapping, PW_ImportSheetsValues, PW_ImportSheetsRun, and
+      PW_ImportSheetsResults, with PW_ImportSheetsTestData for tests; PW_ImportJob.MappingStore is the one
+      system-mode read and write, of PW_Mapping_Json__c only, with a comment saying why."
     score_slices:
       - score/contracts/import.yaml#Sheets
       - score/model/people.yaml#Contact
@@ -35,10 +38,19 @@ cards:
       - force-app/core/import/classes/PW_ImportSheetsService.cls
       - force-app/core/import/classes/PW_ImportSheetsSelector.cls
       - force-app/core/import/classes/PW_ImportJob.cls
+      - force-app/core/import/classes/PW_ImportSheetsCsv.cls
+      - force-app/core/import/classes/PW_ImportSheetsMapping.cls
+      - force-app/core/import/classes/PW_ImportSheetsValues.cls
+      - force-app/core/import/classes/PW_ImportSheetsRun.cls
+      - force-app/core/import/classes/PW_ImportSheetsResults.cls
+      - force-app/core/import/classes/PW_ImportSheetsTestData.cls
     test_files:
       - force-app/core/import/classes/PW_ImportSheetsServiceTest.cls
       - force-app/core/import/classes/PW_ImportSheetsSelectorTest.cls
       - force-app/core/import/classes/PW_ImportJobTest.cls
+      - force-app/core/import/classes/PW_ImportSheetsCsvTest.cls
+      - force-app/core/import/classes/PW_ImportSheetsMappingTest.cls
+      - force-app/core/import/classes/PW_ImportSheetsRunTest.cls
       - tests/regression/api/mig/MIG-001.spec.ts
     read_only:
       - score/contracts/import.yaml
@@ -138,6 +150,7 @@ cards:
         - Check whether Volunteers for Salesforce is installed and count its records, with describe checks only
         - Stage a migration of V4S jobs, shifts, and hours to Portwood objects
         - "Stage v4s migration is refused: Volunteers for Salesforce isn't installed in this org"
+        - Stage V4S migration is refused for more than 3,000 records of one kind
     test_plan:
       unit:
         - 'detectV4s: Check whether Volunteers for Salesforce is installed and count its records, with
@@ -149,6 +162,7 @@ cards:
       bulk:
         - detectV4s with 200 related records in the org stays within its budget
       negative:
+        - stageV4sMigration refuses more than 3,000 records of one kind with PW_Error_Too_Many and stages nothing
         - stageV4sMigration refuses with PW_Error_Mig_No_V4s ("Volunteers for Salesforce isn't installed in
           this org.")
         - 'detectV4s runs in user mode: a user with none of the Admin permission sets sees no records and
