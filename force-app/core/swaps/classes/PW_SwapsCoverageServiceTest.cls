@@ -215,7 +215,7 @@ private class PW_SwapsCoverageServiceTest {
             PW_CoverageRequestInputDto longReason = ask(shift.Id, 1);
             longReason.reason = 'x'.repeat(1001);
             Assert.areEqual('PW_Error_Validation', refusal(leadIdentity(), longReason), 'Reason too long');
-            Database.delete(shift.Id, AccessLevel.SYSTEM_MODE);
+            Database.delete(shift.Id, true, AccessLevel.SYSTEM_MODE);
             PW_CoverageRequestInputDto gone = ask(shift.Id, 1);
             gone.reason = 'staff';
             Assert.areEqual('PW_Error_Not_Found', refusal(null, gone), 'A deleted shift is not found');

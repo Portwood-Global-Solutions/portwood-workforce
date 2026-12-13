@@ -5,15 +5,15 @@
 public inherited sharing virtual class PW_SwapsCoverageSelector {
     /** The most people one wave looks at: Matching.scoreForShift takes 200 at a time. */
     public static final Integer MAX_POOL = 200;
-    private static final String SHIFT =
+    private static final String SHIFT_SOQL =
         'SELECT Id, Name, PW_Start__c, PW_Open_Spots__c, PW_Lead_Contact__c, PW_Location__r.Name, ' +
         'PW_Role__r.PW_Location__r.Name FROM PW_Shift__c WHERE Id = :shiftId LIMIT 1';
-    private static final String POOL =
+    private static final String POOL_SOQL =
         'SELECT Id FROM Contact WHERE PW_Volunteer_Status__c = :active AND Id NOT IN ' +
         '(SELECT PW_Contact__c FROM PW_Assignment__c WHERE PW_Shift__c = :shiftId AND PW_Contact__c != NULL ' +
         'AND PW_Status__c != :cancelled) ORDER BY PW_Last_Shift_Date__c DESC NULLS LAST, Id LIMIT ' +
         MAX_POOL;
-    private static final String COVERAGE =
+    private static final String COVERAGE_SOQL =
         'SELECT Id, PW_Shift__c, PW_Shift__r.Name, PW_Shift__r.PW_Start__c, PW_Shift__r.PW_Open_Spots__c, ' +
         'PW_Spots_Needed__c, PW_Waves_Sent__c, PW_Status__c FROM PW_Coverage_Request__c WHERE PW_Status__c IN :statuses ';
 
@@ -51,7 +51,7 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
             'cancelled' => 'Cancelled'
         };
         return new List<Id>(
-            new Map<Id, Contact>((List<Contact>) Database.queryWithBinds(POOL, binds, mode())).keySet()
+            new Map<Id, Contact>((List<Contact>) Database.queryWithBinds(POOL_SOQL, binds, mode())).keySet()
         );
     }
 
@@ -67,7 +67,7 @@ public inherited sharing virtual class PW_SwapsCoverageSelector {
         Datetime startsFrom,
         Datetime startsBefore
     ) {
-        String soql = COVERAGE;
+        String soql = COVERAGE_SOQL;
         Map<String, Object> binds = new Map<String, Object>{ 'statuses' => statuses };
         if (startsFrom != null) {
             soql += 'AND PW_Shift__r.PW_Start__c >= :startsFrom AND PW_Shift__r.PW_Start__c < :startsBefore ';
