@@ -437,3 +437,49 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SET-006
+    title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the SET cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/set.yaml
+      - score/acceptance/set.feature
+    implements: []
+    consumes: []
+    covers:
+      - SET-001
+      - SET-002
+      - SET-003
+      - SET-004
+      - SET-005
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - SET-002
+      - SET-003
+      - SET-004
+      - SET-005
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'SET-001: tests written apart from the code (PW_SetupWizardServiceTest.cls, PW_SetupWizardSelectorTest.cls); regression scripts tests/regression/api/set/SET-001.spec.ts pass every scenario, with no fixme'
+        - 'SET-002: tests written apart from the code (PW_SetupSettingsServiceTest.cls, PW_SetupSettingsSelectorTest.cls, PW_SetupSettingsSystemTest.cls); regression scripts tests/regression/api/set/SET-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'SET-003: tests written apart from the code (PW_SetupDraftsServiceTest.cls, PW_SetupDraftsSelectorTest.cls); regression scripts tests/regression/api/set/SET-003.spec.ts pass every scenario, with no fixme'
+        - 'SET-004: tests written apart from the code (SetupWizardScreen.test.tsx); regression scripts tests/regression/ui/set/SET-004.spec.ts and tests/regression/api/set/SET-004.spec.ts pass every scenario, with no fixme; the article set-up-portwood with a screenshot of every step'
+        - 'SET-005: tests written apart from the code (SettingsScreen.test.tsx); regression scripts tests/regression/ui/set/SET-005.spec.ts and tests/regression/api/set/SET-005.spec.ts pass every scenario, with no fixme; the article change-portwood-settings with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2000
