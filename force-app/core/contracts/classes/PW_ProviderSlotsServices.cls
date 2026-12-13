@@ -10,7 +10,12 @@
  * Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot
  * ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps
  * only its status, dates, and the provider's reference, never a report or its summary. Background
- * checks belong to safety officers and admins; coordinators do not see them.
+ * checks belong to safety officers and admins; coordinators do not see them. Requests are published
+ * from each part's System class, so a guest checkout publishes too, and carry only data scoped to
+ * the resolved Contact. Results come in through the System classes: the Correlation ID must match
+ * an open request, only allowed status changes are taken, and every invocable result action needs
+ * the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who
+ * holds it).
  *
  * Each part is built by one task card as a class in force-app/core/providers/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -40,6 +45,15 @@ public inherited sharing class PW_ProviderSlotsServices {
      */
     public static PW_IProviderSlotsPaymentsService payments() {
         return (PW_IProviderSlotsPaymentsService) PW_ServiceRegistry.resolve('PW_ProviderSlotsPaymentsService', PW_ProviderSlotsPaymentsServiceStub.class);
+    }
+
+    /**
+     * The Checkout part: send saved checkout requests to the payment app, as the Automated Process
+     * user (A22).
+     * @return PW_ProviderSlotsCheckoutService once it is built, else its generated stub
+     */
+    public static PW_IProviderSlotsCheckoutService checkout() {
+        return (PW_IProviderSlotsCheckoutService) PW_ServiceRegistry.resolve('PW_ProviderSlotsCheckoutService', PW_ProviderSlotsCheckoutServiceStub.class);
     }
 
     /**

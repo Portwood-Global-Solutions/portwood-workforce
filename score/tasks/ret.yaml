@@ -297,6 +297,7 @@ cards:
       - score/acceptance/ret.feature
     depends_on:
       - RET-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/ret.feature
       scenarios:
@@ -368,6 +369,7 @@ cards:
       - force-app/core/main/default/dashboards/PW_Retention_Dashboards/
       - docs/how-to/report-on-who-is-coming-back.md
       - docs/how-to/images/report-on-who-is-coming-back/
+      - score/reports/retention.yaml
     test_files:
       - tests/regression/ui/ret/RET-005.spec.ts
       - tests/regression/api/ret/RET-005.spec.ts

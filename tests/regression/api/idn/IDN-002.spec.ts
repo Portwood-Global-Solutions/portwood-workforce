@@ -9,10 +9,10 @@ import { test } from '../../lib/fixtures.ts';
 test.describe('IDN-002 Portal identity service: profile', () => {
     test.fixme("The signed-in volunteer's contact details @card:IDN-002", { tag: '@api' }, async () => {
         // Tags: @card:IDN-002 @api @op:PortalIdentity.getMyProfile @guest
-        // Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org", Phone "555-0100", Mailing City "Springfield", Emergency Contact Name "Rosa Ruiz", Birthdate 1990-04-02, and Preferred Language "en"
+        // Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org", Phone "555-0100", Mailing City "Springfield", Emergency Contact Name "Rosa Ruiz", Birthdate 1990-04-02, and Preferred Language "en_US"
         // And Ana is signed in to the portal
         // When Ana opens her profile
-        // Then the answer has firstName "Ana", lastName "Ruiz", email "ana.ruiz@example.org", phone "555-0100", mailingCity "Springfield", emergencyContactName "Rosa Ruiz", and preferredLanguage "en"
+        // Then the answer has firstName "Ana", lastName "Ruiz", email "ana.ruiz@example.org", phone "555-0100", mailingCity "Springfield", emergencyContactName "Rosa Ruiz", and preferredLanguage "en_US"
         // And the answer has no birthdate, Contact Id, or any field outside MyProfile
         // And the call stays within 1 SOQL query and 0 DML statements
     });
@@ -78,7 +78,7 @@ test.describe('IDN-002 Portal identity service: profile', () => {
         //   Message = PW_Message__c: PW_Email_Address__c = dev.shah@example.org,
         //     PW_Status__c = Queued, PW_Channel__c = Email
         //   """
-        // And the call stays within 2 SOQL queries and 2 DML statements
+        // And the call stays within 4 SOQL queries and 2 DML statements
     });
 
     test.fixme(

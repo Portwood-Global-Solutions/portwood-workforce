@@ -80,3 +80,88 @@ Feature: Platform: identity and sharing
     When "Nia" lists programs and tries to change "South Pantry" and one of its shifts
     Then "Nia" sees "North Pantry" and not "South Pantry"
     And neither change is saved
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-004 LWC test harness
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-004 @api
+  Scenario: The LWC tests run with axe checks in one command
+    Given the sample component under tools/lwc-harness with a labelled input
+    When npm run test:lwc runs
+    Then its Jest test passes under sfdx-lwc-jest with the sa11y WCAG 2.1 AA rules
+    And when the label is removed the same run fails and names the axe rule and the element
+
+  @card:PLT-004 @api
+  Scenario: The local gate and the GitHub static checks run the LWC tests
+    When npm run ci:local runs with --fast and with --full, and the GitHub static checks run
+    Then each runs npm run test:lwc and fails when it fails
+    And with no LWC under force-app yet, each passes and says no LWC tests were found
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-005 Scratch orgs can make portal users (A13)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-005 @api @op:PortalIdentity.createPortalUsers
+  Scenario: A fresh scratch org can make a portal user
+    Given a scratch org made from config/project-scratch-def.json with Sign-In Mode Large
+    And an approved volunteer "Ana Ruiz" with an email
+    When an admin calls createPortalUsers for Ana
+    Then Ana has an active Experience Cloud user with the standard external profile
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-006 Bundled QR codes for tickets (A12)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-006 @api
+  Scenario: A ticket code becomes a QR code with nothing fetched from another site
+    Given the built Console and portal bundles
+    When a page draws the QR code for ticket code "K7Q2M9XP"
+    Then the QR code reads back as "K7Q2M9XP"
+    And neither bundle requests the QR library, or anything else for it, from another origin
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-007 Every shift gets a check-in code
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-007 @api
+  Scenario: Every new shift gets a check-in code
+    Given a Program "Food Bank" with a Role "Sorter" and a published weekly schedule
+    When the nightly PW_ShiftGenerationJob makes 12 shifts, and a coordinator adds one shift with Check-In Code "SORT-7Q2X"
+      """
+      Shift = PW_Shift__c (PW_Check_In_Ref__c)
+      """
+    Then each of the 12 generated shifts has an 8-character Check-In Code, all different, with no 0, O, 1, I, or L
+    And the coordinator's shift keeps "SORT-7Q2X"
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-008 Hours, event, engagement, and retention report folders are for staff only
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-008 @api
+  Scenario: Only staff can open the hours, event, engagement, and retention reports
+    Given a coordinator "Kim Diaz" in PW_All_Staff and a user "Una Unlisted" with no Portwood permission set group
+    When each looks for the Hours, Event, Engagement, and Retention report and dashboard folders
+    Then "Kim Diaz" can open all eight folders and run the reports, but not change the folders
+    And "Una Unlisted" sees none of them
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-009 A built-in PDF document provider (A22)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-009 @api @op:Recognition.issueCertificates
+  Scenario: Out of the box, a milestone certificate is a PDF
+    Given the default Portwood Settings, whose Document Provider is PW_PdfDocumentProvider
+    And "Ana Ruiz" earned the milestone "100 Hours"
+    When a coordinator issues Ana's certificate
+    Then a PDF file is saved for Ana's milestone and its link comes back
+      """
+      PW_Settings__mdt.Default.PW_Document_Provider__c = PW_PdfDocumentProvider
+      """
+
+  @card:PLT-009 @api @op:Recognition.issueCertificates @negative
+  Scenario: With Document Provider blank, certificates are refused
+    Given Portwood Settings has Document Provider blank
+    When a coordinator issues Ana's certificate
+    Then the call is refused with "PW_Error_Rec_No_Document_Provider"
+    And no file is saved

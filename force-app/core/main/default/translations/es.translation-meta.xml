@@ -162,12 +162,28 @@
         <name>PW_Email_Data_Request_Received_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Te recordamos {event} el {when} en {place}. Tu boleto y los detalles están aquí: {link}</label>
+        <label>Te guardamos un lugar en {eventName} el {eventStart}, pero no se pagó a tiempo, así que pasó a la siguiente persona. Todavía puedes reservar si hay lugares.</label>
+        <name>PW_Email_Event_Hold_Expired_Body</name>
+    </customLabels>
+    <customLabels>
+        <label>Se liberó el lugar que te guardamos para {eventName}</label>
+        <name>PW_Email_Event_Hold_Expired_Subject</name>
+    </customLabels>
+    <customLabels>
+        <label>Te recordamos {event} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Tu boleto: {link}</label>
         <name>PW_Email_Event_Reminder_Body</name>
     </customLabels>
     <customLabels>
         <label>Nos vemos pronto: {event}, {when}</label>
         <name>PW_Email_Event_Reminder_Subject</name>
+    </customLabels>
+    <customLabels>
+        <label>Se abrió un lugar para {eventName} el {eventStart}, y te lo guardamos hasta {holdUntil}. Busca otro correo con el enlace para pagar. Cuando pagues, recibirás tu boleto por correo. Si no pagas antes, el lugar pasa a la siguiente persona.</label>
+        <name>PW_Email_Event_Seat_Held_Body</name>
+    </customLabels>
+    <customLabels>
+        <label>Se abrió un lugar para {eventName}</label>
+        <name>PW_Email_Event_Seat_Held_Subject</name>
     </customLabels>
     <customLabels>
         <label>Vas a {eventName} el {eventStart} en {locationName}. Tu grupo es de {partySize}. Tu número de boleto es {ticketNumber}. Muéstralo en la entrada. También puedes mostrar el código QR en Mis boletos: {ticketsLink}</label>
@@ -192,6 +208,10 @@
     <customLabels>
         <label>{senderName} cree que te gustaría ser voluntario</label>
         <name>PW_Email_Friend_Invite_Subject</name>
+    </customLabels>
+    <customLabels>
+        <label>(oculto por seguridad)</label>
+        <name>PW_Email_Hidden_Value</name>
     </customLabels>
     <customLabels>
         <label>Hay un incidente nuevo para revisar. Qué: {kind}. Gravedad: {level}. Dónde: {place}. Cuándo: {when}. Lo reportó: {who}. Ábrelo para leer más y darle seguimiento: {link}</label>
@@ -386,7 +406,7 @@
         <name>PW_Email_Shift_Confirmation_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {link}</label>
+        <label>Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {inviteLink}</label>
         <name>PW_Email_Shift_Invite_Body</name>
     </customLabels>
     <customLabels>
@@ -402,7 +422,7 @@
         <name>PW_Email_Shift_Invite_Taken_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Te recordamos {shift} el {when} en {place}. ¿No puedes venir? Avísanos aquí: {link}</label>
+        <label>Te recordamos {shift} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Detalles: {link}</label>
         <name>PW_Email_Shift_Reminder_Body</name>
     </customLabels>
     <customLabels>
@@ -646,7 +666,7 @@
         <name>PW_Error_Hrs_Reason_Needed</name>
     </customLabels>
     <customLabels>
-        <label>Solo puedes registrar la entrada el día del turno.</label>
+        <label>Este turno no es hoy.</label>
         <name>PW_Error_Hrs_Shift_Not_Today</name>
     </customLabels>
     <customLabels>
@@ -890,6 +910,10 @@
         <name>PW_Error_Set_Not_Admin</name>
     </customLabels>
     <customLabels>
+        <label>No se guardó la configuración. Pide a tu administrador de Salesforce que revise la configuración de Apex y vuelve a intentarlo.</label>
+        <name>PW_Error_Set_Save_Failed</name>
+    </customLabels>
+    <customLabels>
         <label>El sitio del portal todavía no existe. Sigue los pasos para activar Digital Experiences.</label>
         <name>PW_Error_Set_Site_Missing</name>
     </customLabels>
@@ -946,7 +970,7 @@
         <name>PW_Error_Trn_Answers_Missing</name>
     </customLabels>
     <customLabels>
-        <label>Ese archivo es muy grande. Elige uno de menos de 3 MB.</label>
+        <label>Ese archivo es muy grande. Elige uno de menos de 2 MB.</label>
         <name>PW_Error_Trn_File_Too_Big</name>
     </customLabels>
     <customLabels>
@@ -1020,5 +1044,13 @@
     <customLabels>
         <label>Este boleto es para otro evento.</label>
         <name>PW_Evt_Scan_Wrong_Event</name>
+    </customLabels>
+    <customLabels>
+        <label>Hogar {0}</label>
+        <name>PW_Household_Name</name>
+    </customLabels>
+    <customLabels>
+        <label>Más horas de las que dura el turno.</label>
+        <name>PW_Hrs_Flag_Longer_Than_Shift</name>
     </customLabels>
 </Translations>

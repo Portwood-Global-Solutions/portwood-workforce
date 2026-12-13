@@ -44,7 +44,7 @@ public interface PW_IProviderSlotsSlotsService {
      * providerReference is refused.
      *
      * Callers: system. Budget: 2 SOQL, 1 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Prv_Replayed_Result.
+     * PW_Error_Prv_Replayed_Result, PW_Error_Not_Authorized.
      * @param gifts Gifts. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

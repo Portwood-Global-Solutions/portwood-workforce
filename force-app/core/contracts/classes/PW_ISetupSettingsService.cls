@@ -19,14 +19,31 @@ public interface PW_ISetupSettingsService {
     PW_SettingsViewDto getSettings();
 
     /**
-     * Change settings (deployed in the background, since they are custom metadata).
+     * Change settings (deployed in the background, since they are custom metadata). In a subscriber
+     * org, deploying from Apex needs Customize Application or the org setting Deploy Metadata from
+     * Non-Certified Package Versions via Apex; when the org refuses the deployment, the answer is
+     * PW_Error_Set_Save_Failed. getSettingsSaveStatus says when it is done.
      *
      * Callers: staff. Budget: 1 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Set_Not_Admin,
-     * PW_Error_Set_Unknown_Setting, PW_Error_Set_Bad_Value.
+     * PW_Error_Set_Unknown_Setting, PW_Error_Set_Bad_Value, PW_Error_Set_Save_Failed.
      * @param changes Changes. At most 50 items.
      * @return settings are custom metadata, so saving is a short background deployment.
      */
     PW_SettingsSaveResultDto saveSettings(List<PW_SettingChangeDto> changes);
+
+    /**
+     * Whether a settings save is still Saving, Saved, or Failed, from the deploymentId saveSettings
+     * answered. The deployment's callback writes one Portwood Error Log entry whose Context ID is
+     * the deployment Id: INFO when it saved, ERROR with the problem when it failed (messageKey
+     * PW_Error_Set_Save_Failed). No entry yet means Saving; the screen stops asking after two
+     * minutes and says the save is taking longer than usual.
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Set_Not_Admin,
+     * PW_Error_Validation.
+     * @param jobId The deploymentId saveSettings answered. At most 18 characters.
+     * @return how a settings save (one background deployment) is going.
+     */
+    PW_SettingsSaveStatusDto getSettingsSaveStatus(String jobId);
 
     /**
      * Switch parts of Portwood on or off; menus show only what is on. The last toggle for a feature
@@ -40,10 +57,12 @@ public interface PW_ISetupSettingsService {
     PW_SettingsSaveResultDto setFeatures(List<PW_FeatureToggleDto> toggles);
 
     /**
-     * Write the website sign-up snippet the admin pastes into their own site.
+     * Write the website sign-up snippet the admin pastes into their own site: one frame of the
+     * portal site's open-shifts page. No script, so nothing needs serving and no code from the org
+     * runs on the admin's site.
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Set_Site_Missing.
-     * @param kind Kind. One of: Frame, Script.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Set_Site_Missing.
+     * @param kind Kind. One of: Frame.
      * @return the string result
      */
     String buildEmbedSnippet(String kind);

@@ -68,11 +68,13 @@ operations:
   promoteNext:
     summary: >-
       Fill open spots on these shifts from their waitlists, skipping anyone no longer eligible. Does
-      nothing while Fill From Waitlist Automatically is off.
+      nothing while Fill From Waitlist Automatically is off. At most 50 shifts a call, the most
+      Eligibility.checkEligibility takes at once, so one eligibility call covers them; a caller with more
+      splits them into calls of 50, one Queueable each (A21). An Open-Ended shift takes everyone eligible on its waitlist (A23). A23: it reads and writes in system mode (PW_WaitlistSystem) for every caller, because portal paths (a lead's roster actions, a volunteer's cancel) queue it as the site guest; callers check who may act before they queue it.
     callers: [system]
     exposure: [internal]
     inputs:
-      shiftIds: List<Id>
+      shiftIds: { type: List<Id>, maxItems: 50 }
     output: List<PromotionResult>
     errors: [PW_Error_Too_Many]
     reads: [Shift, Assignment, Contact, Settings]

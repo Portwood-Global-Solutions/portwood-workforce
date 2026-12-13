@@ -83,6 +83,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Broadcast__c.PW_Kind__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Broadcast__c.PW_Recipient_Count__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -213,6 +217,10 @@
     </fieldPermissions>
     <fieldPermissions>
         <field>PW_Shift_Pattern__c.PW_Location__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Shift_Pattern__c.PW_Open_Ended__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -32,7 +32,7 @@ global with sharing class PW_ConsoleKioskResource {
      * The JSON body of Kiosk.registerDevice: register a kiosk and make its link and one-time unlock
      * code.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
     public class RegisterDeviceCall implements PW_ContractSupport.Call {
         public PW_KioskDeviceDraftDto draft;
@@ -62,7 +62,10 @@ global with sharing class PW_ConsoleKioskResource {
     }
 
     /**
-     * The JSON body of Kiosk.retireDevice: turn a kiosk off and revoke its sessions.
+     * The JSON body of Kiosk.retireDevice: turn a kiosk off and revoke its sessions. A23: Kiosk
+     * Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe
+     * check), reads the device in user mode (coordinators have View All; Chapter Coordinators and
+     * event staff find only their own), then saves through PW_KioskDevicesSystem.
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
      */
