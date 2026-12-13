@@ -117,9 +117,11 @@ private class PW_ImpactReportServiceTest {
         System.runAs(staff) {
             Test.startTest();
             Integer queriesBefore = Limits.getQueries();
+            Integer dmlBefore = Limits.getDmlStatements();
             PW_ImpactReportDto report = PW_ImpactServices.report()
                 .getImpactReport(lastMonth(new List<Id>{ pantry.Id, tutoring.Id }));
             Integer queries = Limits.getQueries() - queriesBefore;
+            Integer dml = Limits.getDmlStatements() - dmlBefore;
             Test.stopTest();
 
             Assert.areEqual(132, report.hours, 'Only approved hours count');
@@ -133,7 +135,7 @@ private class PW_ImpactReportServiceTest {
             Assert.isNull(rowFor(report, 'Students Tutored').value, 'A hidden row shows no value');
             Assert.areEqual(1, report.suppressedGroups, 'One group is hidden');
             Assert.isTrue(queries <= 6, 'getImpactReport should stay within 6 SOQL queries, used ' + queries);
-            Assert.areEqual(0, Limits.getDmlStatements(), 'getImpactReport changes nothing');
+            Assert.areEqual(0, dml, 'getImpactReport changes nothing');
         }
     }
 

@@ -44,7 +44,7 @@ public with sharing class PW_ImpactReportService implements PW_IImpactReportServ
                         PW_ImpactReportDocument.csvCell(entry.PW_Contact__r?.Name),
                         String.valueOf(entry.PW_Date__c),
                         PW_ImpactReportDocument.csvCell(entry.PW_Program__r?.Name),
-                        String.valueOf(hours),
+                        hours.stripTrailingZeros().toPlainString(),
                         String.valueOf(PW_ImpactReportDocument.money(hours * rate))
                     },
                     ','
