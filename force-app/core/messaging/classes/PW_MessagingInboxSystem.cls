@@ -8,6 +8,10 @@
  * resolved the session. Every query filters by the resolved identity's Contact, so a volunteer
  * never reads or answers a Message that is not theirs, and nothing here returns records to a
  * client: the service turns them into MessageView DTOs.
+ *
+ * Staff side: Messages are never shared (A23), so a coordinator who answers a volunteer cannot
+ * save the volunteer's Message as Read in user mode unless they own it. The service reads the
+ * thread in user mode first, and only those Messages are marked Read here.
  */
 public without sharing class PW_MessagingInboxSystem {
     /** The Message fields the inbox reads, for staff and volunteers alike. */
@@ -105,13 +109,15 @@ public without sharing class PW_MessagingInboxSystem {
      * @param inReplyToId the message they answer, or null
      * @return the saved message and the volunteer's name
      * @throws PW_Exception.RateLimitedException when the volunteer or network wrote too often
-     * @throws PW_Exception.NotAuthorizedException when the message answered is not theirs
+     * @throws PW_Exception PW_Error_Not_Found when the message answered is not theirs
      */
     public static Saved saveInbound(Id contactId, String bodyText, Id inReplyToId) {
         countMessage(contactId);
         PW_Message__c original = inReplyToId == null ? null : messageOfContact(inReplyToId, contactId);
         if (inReplyToId != null && original == null) {
-            throw PW_Exception.notAuthorized('The message answered is not the volunteer\'s');
+            // A21: someone else's message is not found, the same as one that does not exist.
+            throw new PW_Exception('The message answered is not the volunteer\'s')
+                .withLabelKey(PW_RestSupport.LABEL_NOT_FOUND);
         }
         PW_Message__c message = new PW_Message__c(
             PW_Contact__c = contactId,
@@ -125,6 +131,23 @@ public without sharing class PW_MessagingInboxSystem {
         );
         Database.insert(message, AccessLevel.SYSTEM_MODE);
         return new Saved(message, original == null ? contactName(contactId) : original.PW_Contact__r.Name);
+    }
+
+    /**
+     * Marks the volunteer's unread Inbound Messages Read once staff answered them.
+     * @param seenInUserMode the thread's Messages, read in user mode by the staff member
+     */
+    public static void markInboundRead(List<PW_Message__c> seenInUserMode) {
+        Datetime readAt = Datetime.now();
+        List<PW_Message__c> unread = new List<PW_Message__c>();
+        for (PW_Message__c message : seenInUserMode) {
+            if (message.PW_Direction__c == 'Inbound' && message.PW_Status__c != 'Read') {
+                unread.add(new PW_Message__c(Id = message.Id, PW_Status__c = 'Read', PW_Read_At__c = readAt));
+            }
+        }
+        if (!unread.isEmpty()) {
+            Database.update(unread, AccessLevel.SYSTEM_MODE);
+        }
     }
 
     /**

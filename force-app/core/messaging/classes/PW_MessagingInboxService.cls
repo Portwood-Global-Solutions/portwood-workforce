@@ -75,7 +75,9 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
         if (!sent.success) {
             throw PW_Exception.validation(sent.errorKey, 'The reply was not sent');
         }
-        markRead(earlier);
+        // Answering marks what the volunteer wrote as read, in a second save only when something
+        // is unread; Messages are never shared, so the save runs in system mode on what was read here.
+        PW_MessagingInboxSystem.markInboundRead(earlier);
         PW_Message__c message = new PW_Message__c(
             Id = sent.recordId,
             PW_Contact__c = person.Id,
@@ -85,21 +87,6 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
             PW_Template_Name__c = STAFF_REPLY_TEMPLATE
         );
         return toView(message, person.Name);
-    }
-
-    // Answering marks what the volunteer wrote as read, in a second save only when something is
-    // unread.
-    private static void markRead(List<PW_Message__c> earlier) {
-        Datetime readAt = Datetime.now();
-        List<PW_Message__c> seen = new List<PW_Message__c>();
-        for (PW_Message__c message : earlier) {
-            if (message.PW_Direction__c == INBOUND && message.PW_Status__c != READ) {
-                seen.add(new PW_Message__c(Id = message.Id, PW_Status__c = READ, PW_Read_At__c = readAt));
-            }
-        }
-        if (!seen.isEmpty()) {
-            Database.update(seen, AccessLevel.USER_MODE);
-        }
     }
 
     /**

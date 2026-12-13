@@ -237,6 +237,30 @@ private class PW_MessagingInboxServiceTest {
     }
 
     @IsTest
+    static void answeringMarksReadAMessageTheCoordinatorDoesNotOwn() {
+        User casey = coordinator();
+        Contact ava;
+        System.runAs(casey) {
+            ava = volunteer('Reed');
+        }
+        // The portal saves what volunteers write, so the coordinator never owns it, and Messages
+        // are never shared (A23).
+        PW_Message__c question = message(ava.Id, 'Received', Datetime.now().addHours(-1));
+        PW_StaffReplyDto reply = new PW_StaffReplyDto();
+        reply.contactId = ava.Id;
+        reply.inReplyToId = question.Id;
+        reply.bodyText = 'Yes.';
+        System.runAs(casey) {
+            new PW_MessagingInboxService().replyToVolunteer(reply);
+        }
+        Assert.areEqual(
+            'Read',
+            [SELECT PW_Status__c FROM PW_Message__c WHERE Id = :question.Id WITH SYSTEM_MODE].PW_Status__c,
+            'The question is marked Read'
+        );
+    }
+
+    @IsTest
     static void replyToVolunteerWithoutAnEarlierMessageStartsAThread() {
         User casey = coordinator();
         Contact ava;
