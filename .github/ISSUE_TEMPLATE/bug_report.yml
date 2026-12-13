@@ -2,60 +2,60 @@ name: Report a problem
 description: Something in Portwood Workforce did not work the way it should.
 labels: ['bug', 'needs-triage']
 body:
-    - type: markdown
-      attributes:
-          value: |
-              This issue is public. Use made-up names and leave out real volunteer data, email addresses, org links, and record Ids.
-              Found a security problem? Do not file it here. Follow [SECURITY.md](../blob/main/SECURITY.md).
-    - type: textarea
-      id: happened
-      attributes:
-          label: What happened?
-          description: Tell us what you were trying to do and what you saw.
-          placeholder: I clicked Publish on a new shift schedule. The Saturday shifts did not show on the calendar.
-      validations:
-          required: true
-    - type: textarea
-      id: expected
-      attributes:
-          label: What did you expect?
-      validations:
-          required: true
-    - type: textarea
-      id: steps
-      attributes:
-          label: Steps to see it
-          description: Number each step. Link the how-to article if you were following one.
-          placeholder: |
-              1. Open the Portwood Console.
-              2. Click New Shift Schedule.
-              3. ...
-      validations:
-          required: true
-    - type: dropdown
-      id: where
-      attributes:
-          label: Where did it happen?
-          options:
-              - Portwood Console (staff app)
-              - Volunteer portal
-              - A record page or quick action in Salesforce
-              - Setup or installation
-              - Deploying from source
-              - Somewhere else
-      validations:
-          required: true
-    - type: input
-      id: version
-      attributes:
-          label: Version or commit
-          description: The package version from Setup > Installed Packages, or the commit if you deployed from source.
-      validations:
-          required: false
-    - type: textarea
-      id: extra
-      attributes:
-          label: Anything else
-          description: Error messages, screenshots with private data covered, browser, and whether NPSP or Nonprofit Cloud is installed.
-      validations:
-          required: false
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use made-up names and leave out real volunteer data, email addresses, org links, and record Ids.
+        Found a security problem? Do not file it here. Follow [SECURITY.md](../blob/main/SECURITY.md).
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened?
+      description: Tell us what you were trying to do and what you saw.
+      placeholder: I clicked Publish on a new shift schedule. The Saturday shifts did not show on the calendar.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      description: Number each step. Link the how-to article if you were following one.
+      placeholder: |
+        1. Open the Portwood Console.
+        2. Click New Shift Schedule.
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Portwood Console (staff app)
+        - Volunteer portal
+        - A record page or quick action in Salesforce
+        - Setup or installation
+        - Deploying from source
+        - Somewhere else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: The package version from Setup > Installed Packages, or the commit if you deployed from source.
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Error messages, screenshots with private data covered, browser, and whether NPSP or Nonprofit Cloud is installed.
+    validations:
+      required: false

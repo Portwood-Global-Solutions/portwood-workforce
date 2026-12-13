@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>
+        TEMPORARY platform stub, replaced by the generated object from the score. Portwood Settings.
+    </description>
+    <label>Portwood Settings</label>
+    <pluralLabel>Portwood Settings</pluralLabel>
+    <visibility>Public</visibility>
+</CustomObject>

@@ -1,0 +1,38 @@
+{
+    "printWidth": 120,
+    "tabWidth": 4,
+    "useTabs": false,
+    "singleQuote": true,
+    "trailingComma": "none",
+    "endOfLine": "lf",
+    "plugins": ["prettier-plugin-apex", "@prettier/plugin-xml"],
+    "overrides": [
+        {
+            "files": ["*.cls", "*.trigger", "*.apex"],
+            "options": {
+                "parser": "apex",
+                "apexInsertFinalNewline": true
+            }
+        },
+        {
+            "files": ["*.xml"],
+            "options": {
+                "parser": "xml",
+                "xmlWhitespaceSensitivity": "ignore",
+                "xmlSelfClosingSpace": false
+            }
+        },
+        {
+            "files": ["*.yml", "*.yaml"],
+            "options": {
+                "tabWidth": 2
+            }
+        },
+        {
+            "files": ["*.json"],
+            "options": {
+                "tabWidth": 2
+            }
+        }
+    ]
+}

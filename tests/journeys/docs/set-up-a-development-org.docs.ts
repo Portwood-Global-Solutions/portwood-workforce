@@ -3,16 +3,21 @@
 // Steps 1 to 5 happen at a command line, so they are drawn as terminal windows.
 // Steps 6 to 9 are real screens from the scratch org.
 
-import { test } from '../lib/fixtures';
-import { captureStep, captureTerminal } from '../lib/capture';
+import { test } from '../lib/fixtures.ts';
+import { captureStep, captureTerminal } from '../lib/capture.ts';
 
 const SLUG = 'set-up-a-development-org';
 const GREETING = { pattern: 'Good (?:morning|afternoon|evening)', replacement: 'Good morning' };
 
 test(`set up a development org @article:${SLUG}`, async ({ page, org }) => {
     await captureTerminal(page, SLUG, 1, {
-        command: 'git clone https://github.com/Portwood-Global-Solutions/portwood-workforce.git && cd portwood-workforce',
-        output: ["Cloning into 'portwood-workforce'...", 'Receiving objects: 100%, done.', 'Resolving deltas: 100%, done.']
+        command:
+            'git clone https://github.com/Portwood-Global-Solutions/portwood-workforce.git && cd portwood-workforce',
+        output: [
+            "Cloning into 'portwood-workforce'...",
+            'Receiving objects: 100%, done.',
+            'Resolving deltas: 100%, done.'
+        ]
     });
 
     await captureTerminal(page, SLUG, 2, {

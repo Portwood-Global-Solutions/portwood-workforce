@@ -63,7 +63,8 @@ const INDEX_RESOURCE = 'PW_Help';
 const REPO_URL = 'https://github.com/Portwood-Global-Solutions/portwood-workforce';
 const MAX_RESOURCE_BYTES = 5 * 1024 * 1024;
 const MAX_NAME = 80;
-const README_START = '<!-- GENERATED:index start. Built by tools/generators/help/index.ts; do not edit between these lines. -->';
+const README_START =
+    '<!-- GENERATED:index start. Built by tools/generators/help/index.ts; do not edit between these lines. -->';
 const README_END = '<!-- GENERATED:index end -->';
 
 export function resourceName(slug: string): string {
@@ -99,7 +100,9 @@ function helpHref(href: string, slugs: Set<string>): HelpLink {
     if (href.startsWith('images/')) {
         return { href, target: null };
     }
-    throw new Error(`Link "${href}" cannot be used in in-app help. Use {{org}}/, {{repo}}, https://, or another article's .md file.`);
+    throw new Error(
+        `Link "${href}" cannot be used in in-app help. Use {{org}}/, {{repo}}, https://, or another article's .md file.`
+    );
 }
 
 function inline(markdown: string, slugs: Set<string>): string {
@@ -129,7 +132,12 @@ function inline(markdown: string, slugs: Set<string>): string {
             if (link[1] === '!') {
                 parts.push(`<img src="${escapeHtml(href)}" alt="${escapeHtml(link[2])}" loading="lazy">`);
             } else {
-                const attrs = target === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : target ? ` target="${target}"` : '';
+                const attrs =
+                    target === '_blank'
+                        ? ' target="_blank" rel="noopener noreferrer"'
+                        : target
+                          ? ` target="${target}"`
+                          : '';
                 parts.push(`<a href="${escapeHtml(href)}"${attrs}>${escapeHtml(link[2])}</a>`);
             }
         }
@@ -195,7 +203,10 @@ export function renderBody(body: string, slugs: Set<string>): string {
         if (heading) {
             flushAll();
             const level = heading[1].length;
-            const id = heading[2].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+            const id = heading[2]
+                .toLowerCase()
+                .replace(/[^a-z0-9]+/g, '-')
+                .replace(/^-|-$/g, '');
             html.push(`<h${level} id="${id}">${inline(heading[2], slugs)}</h${level}>`);
             continue;
         }
@@ -296,11 +307,15 @@ export function build(root: string = ROOT): Map<string, Buffer> {
     for (const article of articles) {
         const fm = article.frontMatter ?? {};
         if (!fm.title) {
-            throw new Error(`${ARTICLE_DIR}/${article.slug}.md has no front matter title. Run npm run docs:lint first.`);
+            throw new Error(
+                `${ARTICLE_DIR}/${article.slug}.md has no front matter title. Run npm run docs:lint first.`
+            );
         }
         const name = resourceName(article.slug);
         if (name.length > MAX_NAME) {
-            throw new Error(`Slug "${article.slug}" is too long for a static resource name. Keep it under ${MAX_NAME - 8} letters.`);
+            throw new Error(
+                `Slug "${article.slug}" is too long for a static resource name. Keep it under ${MAX_NAME - 8} letters.`
+            );
         }
         const base = `${RESOURCE_DIR}/${name}`;
         const source = `${ARTICLE_DIR}/${article.slug}.md`;
@@ -315,11 +330,17 @@ export function build(root: string = ROOT): Map<string, Buffer> {
 
         const steps: HelpStep[] = [];
         for (const step of article.steps) {
-            const entry: HelpStep = { number: step.number, title: step.title, instruction: plainText(step.instruction) };
+            const entry: HelpStep = {
+                number: step.number,
+                title: step.title,
+                instruction: plainText(step.instruction)
+            };
             if (step.image) {
                 const from = join(root, ARTICLE_DIR, step.image.src);
                 if (!existsSync(from)) {
-                    throw new Error(`${source} step ${step.number}: missing ${ARTICLE_DIR}/${step.image.src}. Run npm run docs:screenshots.`);
+                    throw new Error(
+                        `${source} step ${step.number}: missing ${ARTICLE_DIR}/${step.image.src}. Run npm run docs:screenshots.`
+                    );
                 }
                 const data = readFileSync(from);
                 files.set(`${base}/${step.image.src}`, data);
@@ -338,7 +359,9 @@ export function build(root: string = ROOT): Map<string, Buffer> {
             steps.push(entry);
         }
         if (bytes > MAX_RESOURCE_BYTES) {
-            throw new Error(`${source} makes a ${(bytes / 1048576).toFixed(1)} MB help resource; the Salesforce limit is 5 MB. Split the article or crop the screenshots.`);
+            throw new Error(
+                `${source} makes a ${(bytes / 1048576).toFixed(1)} MB help resource; the Salesforce limit is 5 MB. Split the article or crop the screenshots.`
+            );
         }
         files.set(`${base}.resource-meta.xml`, Buffer.from(metaXml(`Portwood in-app help: ${fm.title}`, source)));
 
@@ -355,17 +378,33 @@ export function build(root: string = ROOT): Map<string, Buffer> {
         };
     }
 
-    index.screens = Object.fromEntries(Object.keys(index.screens).sort().map((k) => [k, index.screens[k]]));
+    index.screens = Object.fromEntries(
+        Object.keys(index.screens)
+            .sort()
+            .map((k) => [k, index.screens[k]])
+    );
     files.set(`${RESOURCE_DIR}/${INDEX_RESOURCE}/index.json`, Buffer.from(`${JSON.stringify(index, null, 2)}\n`));
 
     const list = articles
-        .map((a) => `<li><a href="../${resourceName(a.slug)}/article.html">${escapeHtml(a.frontMatter?.title)}</a> <span class="meta">${escapeHtml(a.frontMatter?.audience)}, ${escapeHtml(a.frontMatter?.module)}</span></li>`)
+        .map(
+            (a) =>
+                `<li><a href="../${resourceName(a.slug)}/article.html">${escapeHtml(a.frontMatter?.title)}</a> <span class="meta">${escapeHtml(a.frontMatter?.audience)}, ${escapeHtml(a.frontMatter?.module)}</span></li>`
+        )
         .join('\n');
     files.set(
         `${RESOURCE_DIR}/${INDEX_RESOURCE}/index.html`,
-        Buffer.from(page('Portwood help', `${ARTICLE_DIR}/*.md`, `<h1>Portwood help</h1>\n<ul class="articles">\n${list}\n</ul>`))
+        Buffer.from(
+            page(
+                'Portwood help',
+                `${ARTICLE_DIR}/*.md`,
+                `<h1>Portwood help</h1>\n<ul class="articles">\n${list}\n</ul>`
+            )
+        )
     );
-    files.set(`${RESOURCE_DIR}/${INDEX_RESOURCE}.resource-meta.xml`, Buffer.from(metaXml('Portwood in-app help: article index for the help panel', `${ARTICLE_DIR}/*.md`)));
+    files.set(
+        `${RESOURCE_DIR}/${INDEX_RESOURCE}.resource-meta.xml`,
+        Buffer.from(metaXml('Portwood in-app help: article index for the help panel', `${ARTICLE_DIR}/*.md`))
+    );
 
     const readmePath = `${ARTICLE_DIR}/README.md`;
     const readme = readFileSync(join(root, readmePath), 'utf8');
@@ -374,7 +413,10 @@ export function build(root: string = ROOT): Map<string, Buffer> {
     if (startAt < 0 || endAt < startAt) {
         throw new Error(`${readmePath} must keep the GENERATED:index start and end lines.`);
     }
-    const rows = articles.map((a) => `| [${a.frontMatter?.title ?? a.slug}](${a.slug}.md) | ${a.frontMatter?.audience ?? ''} | ${a.frontMatter?.module ?? ''} | ${a.steps.length} |`);
+    const rows = articles.map(
+        (a) =>
+            `| [${a.frontMatter?.title ?? a.slug}](${a.slug}.md) | ${a.frontMatter?.audience ?? ''} | ${a.frontMatter?.module ?? ''} | ${a.steps.length} |`
+    );
     const table = ['| Article | For | Module | Steps |', '| --- | --- | --- | --- |', ...rows].join('\n');
     const nextReadme = `${readme.slice(0, startAt)}${README_START}\n\n${table}\n\n${readme.slice(endAt)}`;
     files.set(readmePath, Buffer.from(nextReadme));
@@ -449,7 +491,11 @@ function main(): void {
     if (existsSync(dir)) {
         for (const name of readdirSync(dir)) {
             const full = join(dir, name);
-            if (name.startsWith(`${INDEX_RESOURCE}_`) && statSync(full).isDirectory() && existingOutputs(ROOT).every((p) => !p.startsWith(relative(ROOT, full) + '/'))) {
+            if (
+                name.startsWith(`${INDEX_RESOURCE}_`) &&
+                statSync(full).isDirectory() &&
+                existingOutputs(ROOT).every((p) => !p.startsWith(relative(ROOT, full) + '/'))
+            ) {
                 rmSync(full, { recursive: true });
             }
         }

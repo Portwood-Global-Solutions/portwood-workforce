@@ -68,7 +68,14 @@ if (args.article) {
     }
 }
 
-const playwrightArgs = ['playwright', 'test', '--config', join('tests', 'journeys', 'playwright.config.ts'), '--project', 'docs'];
+const playwrightArgs = [
+    'playwright',
+    'test',
+    '--config',
+    join('tests', 'journeys', 'playwright.config.ts'),
+    '--project',
+    'docs'
+];
 if (args.article) {
     playwrightArgs.push('--grep', `@article:${args.article}(\\s|$)`);
 }
@@ -79,6 +86,8 @@ const result = spawnSync('npx', playwrightArgs, {
     env: { ...process.env, PW_ORG_ALIAS: args.org }
 });
 if (result.status === 0) {
-    process.stdout.write('\nScreenshots saved under docs/how-to/images/. Next: npm run docs:lint, then npm run generate.\n');
+    process.stdout.write(
+        '\nScreenshots saved under docs/how-to/images/. Next: npm run docs:lint, then npm run generate.\n'
+    );
 }
 process.exit(result.status ?? 1);

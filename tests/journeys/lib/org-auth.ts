@@ -7,7 +7,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { Page } from '@playwright/test';
-import { waitForLightning } from './capture';
+import { waitForLightning } from './capture.ts';
 
 const run = promisify(execFile);
 const ALIAS = /^[A-Za-z0-9._@-]+$/;
@@ -36,10 +36,18 @@ async function loginUrl(alias: string): Promise<string> {
         ({ stdout } = await run('sf', ['org', 'open', '--url-only', '--json', '--target-org', alias], {
             maxBuffer: 1024 * 1024,
             // Playwright sets FORCE_COLOR for its workers; color codes would break the JSON.
-            env: { ...process.env, FORCE_COLOR: '0', NO_COLOR: '1', SF_JSON_TO_STDOUT: 'true', SF_DISABLE_TELEMETRY: 'true' }
+            env: {
+                ...process.env,
+                FORCE_COLOR: '0',
+                NO_COLOR: '1',
+                SF_JSON_TO_STDOUT: 'true',
+                SF_DISABLE_TELEMETRY: 'true'
+            }
         }));
     } catch {
-        throw new Error(`The Salesforce CLI could not open org "${alias}". Check it with: sf org display --target-org ${alias}`);
+        throw new Error(
+            `The Salesforce CLI could not open org "${alias}". Check it with: sf org display --target-org ${alias}`
+        );
     }
     // The CLI can print notices before the JSON, so start at the line that opens it.
     // Remove any color codes (ESC [ ... letter) that slip through.

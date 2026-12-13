@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>
+        TEMPORARY platform stub, replaced by the generated object from the score. One sign-in request: a one-time link
+        and a 6-digit code, stored only as digests.
+    </description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <enableReports>true</enableReports>
+    <enableSearch>false</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <label>Portwood Login Challenge</label>
+    <nameField>
+        <displayFormat>{000000}</displayFormat>
+        <label>Challenge Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Portwood Login Challenges</pluralLabel>
+    <sharingModel>Private</sharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

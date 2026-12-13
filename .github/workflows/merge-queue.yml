@@ -1,0 +1,17 @@
+# Merge queue: re-validates the combined changes in a fresh scratch org and runs the full
+# regression suite. A red check removes the change from the queue.
+name: Portwood Workforce merge queue
+
+on:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    with:
+      mode: queue
+      base: ${{ github.event.merge_group.base_sha }}
+    secrets: inherit

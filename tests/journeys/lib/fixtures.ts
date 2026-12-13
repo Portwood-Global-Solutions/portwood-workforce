@@ -10,7 +10,7 @@
 // articles run without an org.
 
 import { test as base, expect } from '@playwright/test';
-import { loginToOrg, type OrgSession } from './org-auth';
+import { loginToOrg, type OrgSession } from './org-auth.ts';
 
 export const test = base.extend<{ org: OrgSession }>({
     org: async ({ page }, provide) => {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PW_Contact__c</fullName>
+    <description>The volunteer the challenge signs in; blank when the email matched no one.</description>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <referenceTo>Contact</referenceTo>
+    <relationshipLabel>Login Challenges</relationshipLabel>
+    <relationshipName>PW_Login_Challenges</relationshipName>
+    <required>false</required>
+    <label>Contact</label>
+    <type>Lookup</type>
+</CustomField>

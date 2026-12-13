@@ -1,0 +1,279 @@
+# The checks every change must pass. Called by ci.yml (pull requests) and merge-queue.yml
+# (the merge queue), with the same job ids, so the required status checks have the same names
+# in both places. Run the same checks on your machine with scripts/ci-local.sh.
+name: Portwood Workforce checks
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: 'pr runs the touched cards and skips the org job when the CI credentials are missing (pull requests from forks). queue runs everything and always needs the org.'
+        type: string
+        required: true
+      base:
+        description: The commit the change is compared with (the target branch).
+        type: string
+        required: true
+    secrets:
+      SF_DEVHUB_JWT_KEY:
+        required: false
+      SF_DEVHUB_USERNAME:
+        required: false
+      SF_DEVHUB_CLIENT_ID:
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  # Node 22.18 or later runs the TypeScript tools with plain node.
+  NODE_VERSION: '22.x'
+  SF_DISABLE_AUTOUPDATE: 'true'
+  SF_DISABLE_TELEMETRY: 'true'
+  FORCE_COLOR: '0'
+
+jobs:
+  static:
+    name: Format, lint, generators, docs, Code Analyzer
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      cards: ${{ steps.cards.outputs.cards }}
+      card-count: ${{ steps.cards.outputs.count }}
+      guest: ${{ steps.guest.outputs.guest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Check the Node version
+        run: node -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 18)) { console.error('Node 22.18 or later is required, found ' + process.version); process.exit(1); }"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create the package folders
+        # sfdx-project.json lists four package folders; git keeps no empty folders.
+        run: mkdir -p force-app/core/main/default force-app/portal/main/default force-app/docgen-bridge/main/default force-app/email-connectors/main/default
+
+      - name: Prettier
+        run: npm run format:check
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Generators report no drift (--check)
+        run: npm run generate:check
+
+      - name: Help generator --check
+        run: node tools/generators/help/index.ts --check
+
+      - name: A fresh generator run changes nothing
+        run: |
+          npm run generate
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Generated files are out of date. Run npm run generate and commit the result."
+            git status --porcelain
+            git --no-pager diff --stat
+            exit 1
+          fi
+
+      - name: Docs lint
+        run: npm run docs:lint
+
+      - name: Vitest for the UI bundles
+        env:
+          CI: 'true'
+        run: |
+          found=0
+          for manifest in $(git ls-files 'force-app/*/main/default/uiBundles/*/package.json'); do
+            bundle="$(dirname "$manifest")"
+            if node -e "process.exit(require('./$manifest').scripts?.test ? 0 : 1)"; then
+              found=1
+              echo "::group::Vitest: $bundle"
+              (cd "$bundle" && npm ci && npm test)
+              echo "::endgroup::"
+            fi
+          done
+          if [ "$found" = 0 ]; then echo "No UI bundles with tests yet."; fi
+
+      - name: Set up Java for Code Analyzer (PMD, CPD, Graph Engine)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Python for Code Analyzer (Flow Scanner)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the Salesforce CLI and Code Analyzer
+        run: |
+          npm install --global @salesforce/cli@2
+          sf plugins install @salesforce/plugin-code-analyzer@5
+          sf --version
+          sf plugins
+
+      - name: Code Analyzer custom rules still work
+        run: npm run scan:test-rules
+
+      - name: Code Analyzer reports zero
+        # scan.ts also fails when Code Analyzer says "Parsing error": it skips a file it cannot
+        # parse and still counts zero, so a skipped file must never pass.
+        run: npm run scan
+
+      - name: Upload Code Analyzer reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-analyzer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: code-analyzer-*.*
+          if-no-files-found: ignore
+
+      - name: Find the task cards this change touches
+        id: cards
+        run: node scripts/ci/changed-cards.ts --base "${{ inputs.base }}" --github-output
+
+      - name: Does this change touch guest-facing code?
+        id: guest
+        run: |
+          if [ "${{ inputs.mode }}" = "queue" ]; then
+            echo "guest=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed="$(git diff --name-only "${{ inputs.base }}...HEAD")"
+          if echo "$changed" | grep -Eq '^force-app/portal/|/classes/PW_(Guest|Identity|MagicLink|LoginChallenge|RateLimit|Digest|PortalSession)|/(sites|experiences|networks|profiles)/|^tests/guest-security/'; then
+            echo "guest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "guest=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  org:
+    name: Scratch org deploy, Apex tests, guest security, regression
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Check for the CI credentials
+        id: credentials
+        env:
+          JWT_KEY: ${{ secrets.SF_DEVHUB_JWT_KEY }}
+          USERNAME: ${{ secrets.SF_DEVHUB_USERNAME }}
+          CLIENT_ID: ${{ secrets.SF_DEVHUB_CLIENT_ID }}
+        run: |
+          if [ -n "$JWT_KEY" ] && [ -n "$USERNAME" ] && [ -n "$CLIENT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ inputs.mode }}" = "queue" ]; then
+            echo "::error::The Dev Hub CI credentials are missing. The merge queue needs them. See docs/build/ci-integration-user.md."
+            exit 1
+          else
+            echo "::notice::No Dev Hub CI credentials (a pull request from a fork, or not set up yet). The org checks run in the merge queue. See docs/build/ci-integration-user.md."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        if: steps.credentials.outputs.ready == 'true'
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Install dependencies and the Salesforce CLI
+        if: steps.credentials.outputs.ready == 'true'
+        run: |
+          npm ci
+          npm install --global @salesforce/cli@2
+          mkdir -p force-app/core/main/default force-app/portal/main/default force-app/docgen-bridge/main/default force-app/email-connectors/main/default
+
+      - name: Sign in to the Dev Hub (JWT)
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          JWT_KEY: ${{ secrets.SF_DEVHUB_JWT_KEY }}
+          USERNAME: ${{ secrets.SF_DEVHUB_USERNAME }}
+          CLIENT_ID: ${{ secrets.SF_DEVHUB_CLIENT_ID }}
+        run: |
+          umask 077
+          key_file="$RUNNER_TEMP/devhub.key"
+          printf '%s\n' "$JWT_KEY" > "$key_file"
+          sf org login jwt --client-id "$CLIENT_ID" --jwt-key-file "$key_file" --username "$USERNAME" --alias pw-devhub --set-default-dev-hub > /dev/null
+          rm -f "$key_file"
+          echo "Signed in to the Dev Hub."
+
+      - name: Lease a fresh scratch org
+        id: lease
+        if: steps.credentials.outputs.ready == 'true'
+        run: npm run --silent pool:lease -- --name "ci-${{ github.run_id }}-${{ github.run_attempt }}" --dev-hub pw-devhub --duration-days 1 --github-output
+
+      - name: Deploy every package
+        if: steps.lease.outputs.alias != ''
+        run: sf project deploy start --target-org "${{ steps.lease.outputs.alias }}" --wait 60
+
+      - name: Apex tests, 90% coverage on changed classes
+        if: steps.lease.outputs.alias != ''
+        run: npm run --silent test:apex -- --org "${{ steps.lease.outputs.alias }}" --base "${{ inputs.base }}"
+
+      - name: Install Chromium for Playwright
+        if: steps.lease.outputs.alias != ''
+        run: npx playwright install --with-deps chromium
+
+      - name: Guest security suite
+        if: steps.lease.outputs.alias != '' && needs.static.outputs.guest == 'true'
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.['test:guest-security'] ? 0 : 1)"; then
+            npm run test:guest-security -- --org "${{ steps.lease.outputs.alias }}"
+          else
+            echo "::warning::This change touches guest-facing code, but the guest security suite is not built yet (npm run test:guest-security)."
+          fi
+
+      - name: Regression scripts for the touched cards
+        if: steps.lease.outputs.alias != '' && inputs.mode == 'pr'
+        env:
+          CARDS: ${{ needs.static.outputs.cards }}
+        run: |
+          cards="$(node -e "console.log(JSON.parse(process.env.CARDS || '[]').join(' '))")"
+          if [ -z "$cards" ]; then
+            echo "No task cards touched; no regression scripts to run."
+            exit 0
+          fi
+          status=0
+          for card in $cards; do
+            echo "::group::Regression $card"
+            npm run regression -- --card "$card" --org "${{ steps.lease.outputs.alias }}" || status=1
+            echo "::endgroup::"
+          done
+          exit $status
+
+      - name: Full regression suite
+        if: steps.lease.outputs.alias != '' && inputs.mode == 'queue'
+        run: npm run regression -- --org "${{ steps.lease.outputs.alias }}"
+
+      - name: Upload Playwright results
+        if: always() && steps.lease.outputs.alias != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+
+      - name: Delete the scratch org
+        if: always() && steps.lease.outputs.alias != ''
+        run: npm run --silent pool:release -- --name "ci-${{ github.run_id }}-${{ github.run_attempt }}" --dev-hub pw-devhub
+
+      - name: Sign out
+        if: always() && steps.credentials.outputs.ready == 'true'
+        run: sf org logout --all --no-prompt > /dev/null 2>&1 || true

@@ -1,0 +1,77 @@
+# Code Analyzer configuration for Portwood Workforce.
+#
+# Every engine is on, every rule keeps its default severity, and no rule is disabled.
+# CLAUDE.md standing rule 9: fix the code, never suppress. A change to this file needs a
+# maintainer's approval.
+#
+# Run it with `npm run scan` (tools/code-analyzer/scan.ts), which picks the rules and runs
+# the callout rule everywhere except force-app/email-connectors. Prove the custom rules
+# still work with `npm run scan:test-rules`.
+
+ignores:
+  files:
+    - '**/node_modules/**'
+    - '.worktrees/**'
+    - '.sf/**'
+    - '.sfdx/**'
+    - 'coverage/**'
+    - 'dist/**'
+    - '**/uiBundles/*/dist/**'
+    - 'playwright-report/**'
+    - 'test-results/**'
+    # Deliberately bad samples for the custom rule self-test (npm run scan:test-rules).
+    - 'tools/code-analyzer/fixtures/**'
+
+# Inline code-analyzer-suppress markers are not honored, so a marker can never hide a finding
+# (including the PW_NoSuppressionMarkers finding on the marker itself). This turns off a way to
+# suppress, not a rule.
+suppressions:
+  disable_suppressions: true
+
+rules:
+  # Custom rules join the Recommended set so every normal scan runs them.
+  pmd:
+    PW_TestRecordsComeFromTheFactory:
+      tags: ['Recommended', 'Custom', 'Apex', 'BestPractices']
+
+engines:
+  pmd:
+    custom_rulesets:
+      - tools/code-analyzer/rules/pw-apex-rules.xml
+
+  regex:
+    custom_rules:
+      PW_NoSuppressionMarkers:
+        regex: /NOPMD|code-analyzer-suppress|eslint-disable|@SuppressWarnings/gi
+        file_extensions:
+          [
+            '.cls',
+            '.trigger',
+            '.apex',
+            '.js',
+            '.cjs',
+            '.mjs',
+            '.jsx',
+            '.ts',
+            '.tsx',
+            '.html',
+            '.page',
+            '.component',
+            '.cmp',
+            '.css'
+          ]
+        description: 'Flags comments and annotations that silence Code Analyzer, PMD, or ESLint. CLAUDE.md standing rule 9.'
+        violation_message: 'Fix the code instead of suppressing the finding. Suppression markers are not allowed (CLAUDE.md standing rule 9).'
+        severity: 'High'
+        tags: ['Recommended', 'Security', 'Custom']
+
+      # Runs on every path except force-app/email-connectors: scan.ts runs it separately
+      # with that folder left out, because regex rules cannot be limited to a folder.
+      # Its tag keeps it out of the main pass, so it never fires on the Email Connectors package.
+      PW_NoCalloutsOutsideEmailConnectors:
+        regex: /\b(?:HttpRequest|HttpResponse|HttpCalloutMock|WebServiceCallout|NamedCredential|ExternalCredential|RemoteSiteSetting|CspTrustedSite)\b|\bnew\s+Http\s*\(|\bHttp\s*\.\s*send\b|callout:/gi
+        file_extensions: ['.cls', '.trigger', '.apex', '.js', '.cjs', '.mjs', '.jsx', '.ts', '.tsx', '.html', '.xml']
+        description: 'Flags HTTP callouts, Named and External Credentials, remote sites, and CSP trusted sites outside force-app/email-connectors. CLAUDE.md standing rule 2.'
+        violation_message: 'No external connections or callouts outside the Email Connectors package (CLAUDE.md standing rule 2).'
+        severity: 'High'
+        tags: ['PortwoodCallouts', 'Custom']
