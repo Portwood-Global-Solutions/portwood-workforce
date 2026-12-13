@@ -1,7 +1,7 @@
 /**
  * Tests for PW_AssignmentPortalService (cards ASG-002 and ASG-014): a signed-in person claims a
  * shift for themselves or for the members of their group or household, and a lead lists the shifts
- * they lead. Eligibility and Messaging are swapped
+ * they lead. An Open-Ended shift is never full (A23). Eligibility and Messaging are swapped
  * for a double. The guest cases run as a user with no object access, as the site guest user has.
  */
 @IsTest(testFor='ApexClass:PW_AssignmentPortalService, ApexClass:PW_AssignmentPortalSystem')
@@ -159,6 +159,24 @@ private class PW_AssignmentPortalServiceTest {
             );
             Assert.areEqual(1, bookings(full.Id).size(), 'only Dee');
         }
+    }
+
+    @IsTest
+    static void anOpenEndedShiftIsNeverFull() {
+        PW_Shift__c dropIn = PW_AssignmentPortalTestKit.openShift(1, 1);
+        update new PW_Shift__c(Id = dropIn.Id, PW_Open_Ended__c = true);
+        PW_AssignmentPortalTestKit.bookOn(dropIn.Id, PW_AssignmentPortalTestKit.person('Dee').Id);
+        Contact ana = PW_AssignmentPortalTestKit.person('Ana');
+        PW_AssignmentResultDto answer;
+
+        System.runAs(PW_AssignmentPortalTestKit.guestLike()) {
+            answer = PW_AssignmentPortalTestKit.service()
+                .claimShift(PW_AssignmentPortalTestKit.signedIn(ana.Id), dropIn.Id);
+        }
+
+        Assert.areEqual('Confirmed', answer.status, 'a drop-in shift takes everyone eligible past People Needed (A23)');
+        Assert.isNull(answer.waitlistPosition, 'never a line');
+        Assert.areEqual(2, bookings(dropIn.Id).size(), 'Dee and Ana are both on it');
     }
 
     @IsTest
