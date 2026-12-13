@@ -13,9 +13,9 @@ import { test as base, expect } from '@playwright/test';
 import { loginToOrg, type OrgSession } from './org-auth';
 
 export const test = base.extend<{ org: OrgSession }>({
-    org: async ({ page }, use) => {
+    org: async ({ page }, provide) => {
         const session = await loginToOrg(page);
-        await use(session);
+        await provide(session);
     }
 });
 
