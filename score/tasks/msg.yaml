@@ -633,3 +633,55 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: MSG-008
+    title: 'Catch up the MSG cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the MSG cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/msg.yaml
+      - score/acceptance/msg.feature
+    implements: []
+    consumes: []
+    covers:
+      - MSG-001
+      - MSG-002
+      - MSG-003
+      - MSG-004
+      - MSG-005
+      - MSG-006
+      - MSG-007
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/msg.feature
+    depends_on:
+      - MSG-001
+      - MSG-002
+      - MSG-003
+      - MSG-004
+      - MSG-005
+      - MSG-006
+      - MSG-007
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'MSG-001: tests written apart from the code (PW_MessagingSendsServiceTest.cls, PW_MessagingSendsSelectorTest.cls, PW_MessagingSendsSystemTest.cls, PW_HeldSendJobTest.cls); regression scripts tests/regression/api/msg/MSG-001.spec.ts pass every scenario, with no fixme'
+        - 'MSG-002: tests written apart from the code (PW_MessagingInboxServiceTest.cls, PW_MessagingInboxSelectorTest.cls, PW_MessagingInboxSystemTest.cls); regression scripts tests/regression/api/msg/MSG-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'MSG-003: tests written apart from the code (PW_MessagingPreferencesServiceTest.cls, PW_MessagingPreferencesSelectorTest.cls, PW_MessagingPreferencesSystemTest.cls, PW_GuestCalendarFeedResourceTest.cls); regression scripts tests/regression/api/msg/MSG-003.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'MSG-004: tests written apart from the code (SendMessageScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-004.spec.ts and tests/regression/api/msg/MSG-004.spec.ts pass every scenario, with no fixme; the article send-a-message-to-volunteers with a screenshot of every step'
+        - 'MSG-005: tests written apart from the code (InboxScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-005.spec.ts and tests/regression/api/msg/MSG-005.spec.ts pass every scenario, with no fixme; the article answer-volunteer-replies with a screenshot of every step'
+        - 'MSG-006: tests written apart from the code (MyMessagesScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-006.spec.ts and tests/regression/api/msg/MSG-006.spec.ts pass every scenario, with no fixme; the article read-messages-and-choose-how-we-reach-you with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'MSG-007: tests written apart from the code (PW_MessagingBroadcastsServiceTest.cls, PW_MessagingBroadcastsSelectorTest.cls, PW_ReminderJobTest.cls); regression scripts tests/regression/api/msg/MSG-007.spec.ts pass every scenario, with no fixme'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2800

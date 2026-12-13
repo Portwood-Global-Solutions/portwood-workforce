@@ -7,14 +7,15 @@ import { GENERATOR } from './text.ts';
 
 export const BOARD_FILE = 'docs/build/task-board.md';
 
-const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data'];
+const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data', 'catchup'];
 const SECTION_TITLES: Record<string, string> = {
     service: 'Service',
     screen: 'Screen',
     portal: 'Portal',
     lwc: 'LWC',
     report: 'Report',
-    data: 'Data'
+    data: 'Data',
+    catchup: 'Catch-up'
 };
 
 function row(cells: (string | number)[]): string {
