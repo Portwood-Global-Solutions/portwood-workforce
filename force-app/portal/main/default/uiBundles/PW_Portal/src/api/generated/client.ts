@@ -364,7 +364,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.getKioskOfflineRoster', {});
   }
 
-  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. */
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), and a row that would take the person past dailyHoursLimit on that day fails with PW_Error_Hrs_Hours_Too_High. */
   syncOfflineActions(input: InputOf<'Kiosk.syncOfflineActions'>): Promise<OutputOf<'Kiosk.syncOfflineActions'>> {
     return this.transport.invoke('Kiosk.syncOfflineActions', input);
   }

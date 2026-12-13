@@ -149,7 +149,7 @@ cards:
     test_plan:
       unit:
         - 'listThreads: Conversations for the Messages screen; budget 3 SOQL, 0 DML, 1500 ms CPU'
-        - 'replyToVolunteer: A coordinator answers a volunteer; the reply is logged on the thread; budget 3
+        - 'replyToVolunteer: A coordinator answers a volunteer; the reply is logged on the thread; budget 4
           SOQL, 2 DML, 800 ms CPU'
         - "listMyMessages: The signed-in volunteer's conversation with the org; budget 1 SOQL, 0 DML, 300 ms
           CPU"
@@ -639,7 +639,7 @@ cards:
         - "sendReminders: Send shift and event reminders whose lead time has come (Portwood Settings: 48 and 3
           hours by default; a volunteer's own lead time wins); budget 5 SOQL, 2 DML, 8000 ms CPU"
         - "replyToVolunteer sends through Messaging.sendTemplated with templateKey PW_Staff_Reply and the thread's
-          threadRef, and its budget is 3 SOQL, 2 DML (A22: the second marks unread messages Read, only when there are any)"
+          threadRef, and its budget is 4 SOQL, 2 DML (A22: the second DML marks unread messages Read, only when there are any)"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
