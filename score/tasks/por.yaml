@@ -4,6 +4,8 @@
 module: POR
 cards:
   - id: POR-001
+    slice: first
+    priority: 3
     title: Get around the volunteer portal
     section: portal
     effort: high

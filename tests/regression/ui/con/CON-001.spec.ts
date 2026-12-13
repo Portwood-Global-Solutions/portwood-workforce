@@ -18,13 +18,12 @@ test.describe('CON-001 Find your way around the Console', () => {
     });
 
     test.fixme('Every screen gets the same client from the provider @card:CON-001', { tag: '@ui' }, async () => {
-        // Tags: @card:CON-001 @ui @op:Insights.getHomeTodos
+        // Tags: @card:CON-001 @ui
         // Given two screen folders that each ask the provider for the Console client
-        // And the Console runs on the generated mock transport
         // When a coordinator opens the first screen and then the second
         // Then both screens receive the same client instance
-        // And a call made through it, such as Insights.getHomeTodos, is answered by the mock transport
-        // And no screen builds its own client or writes a raw query
+        // And a call made through it is answered by the transport the provider was given: the generated mock transport in Vitest, the Apex REST transport in the org
+        // And no screen builds its own client, picks its own transport, or writes a raw query
     });
 
     test.fixme('An unknown route shows the not-found page @card:CON-001', { tag: '@ui' }, async () => {
@@ -36,22 +35,25 @@ test.describe('CON-001 Find your way around the Console', () => {
         // And the menu still works
     });
 
-    test.fixme('Home shows what needs doing today @card:CON-001', { tag: '@ui' }, async () => {
-        // Tags: @card:CON-001 @api @ui @op:Insights.getHomeTodos
-        // Given 3 Submitted Applications, 4 Pending Time Entries, and a Shift tomorrow with 2 Open Spots
-        // And a coordinator with the PW_Coordinator permission set group
-        // When the coordinator opens Home in the Console
-        // Then Home lists a to-do for each kind with its count, in priority order
-        // And each to-do's blue button goes to the route the answer gives
-        // And the call stays within 9 SOQL queries and 0 DML statements
+    test.fixme("The Console in the org calls Portwood's live services @card:CON-001", { tag: '@ui' }, async () => {
+        // Tags: @card:CON-001 @api @ui
+        // Given a scratch org with Portwood deployed and a coordinator with the PW_Coordinator permission set group
+        // When the coordinator opens "{{org}}/app/c__PW_Console#/"
+        // Then the provider hands screens the client on the Apex REST transport, not the mock transport
+        // And each call is a POST to "/services/apexrest/portwood/v1/console/<module>/<operation>" with the session's X-CSRF-Token header
+        // And a POST to "/services/apexrest/portwood/v1/console/setup/noSuchOperation" answers 404 with label key "PW_Error_Not_Found", a plain message, and no technical detail
+        // And no screen shows mock or sample answers
     });
 
-    test.fixme('A Home list of 200 to-dos stays usable @card:CON-001', { tag: '@ui' }, async () => {
-        // Tags: @card:CON-001 @ui @op:Insights.getHomeTodos @bulk
-        // Given the mock transport answers getHomeTodos with 200 to-dos
-        // When a coordinator opens Home
-        // Then the list is paged and sorted by priority
-        // And every to-do can be reached by keyboard
+    test.fixme('Home shows the tasks and the unfinished drafts @card:CON-001', { tag: '@ui' }, async () => {
+        // Tags: @card:CON-001 @ui
+        // Given a coordinator with the PW_Coordinator permission set group
+        // And screen folders that put "Start a new program" and "Create an event" in the menu
+        // When the coordinator opens Home at "{{org}}/app/c__PW_Console#/"
+        // Then Home shows a blue button for each task in the menu, with words and an icon
+        // And Home lists the coordinator's unfinished drafts, or says there are none
+        // And neither Home nor the menu shows the Movement 0 demo wizard
+        // And "{{org}}/app/c__PW_Console#/demo/new-shift-schedule" still opens the demo for the CON-000 script
     });
 
     test.fixme('The Console shell works by keyboard alone @card:CON-001', { tag: '@ui' }, async () => {

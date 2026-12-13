@@ -89,6 +89,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SET-002
+    slice: first
+    priority: 1
     title: 'Setup service: settings'
     section: service
     effort: high
@@ -168,6 +170,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SET-003
+    slice: first
+    priority: 1
     title: 'Setup service: drafts'
     section: service
     effort: high

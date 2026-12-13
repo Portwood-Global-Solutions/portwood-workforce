@@ -1,7 +1,8 @@
-// Emits docs/build/task-board.md from the task cards: counts per module and the dependency waves.
+// Emits docs/build/task-board.md from the task cards: counts per module, the delivery slices, and the
+// dependency waves.
 
 import type { ContractSet } from './model.ts';
-import { type CardSet, waves } from './tasks.ts';
+import { type Card, type CardSet, SLICE_PLANS, implementers, mergesAfter, waves } from './tasks.ts';
 import { GENERATOR } from './text.ts';
 
 export const BOARD_FILE = 'docs/build/task-board.md';
@@ -18,6 +19,46 @@ const SECTION_TITLES: Record<string, string> = {
 
 function row(cells: (string | number)[]): string {
     return `| ${cells.join(' | ')} |`;
+}
+
+/** One table per delivery slice, in merge order: what each card starts after and merges after. */
+function sliceLines(cards: CardSet): string[] {
+    const lines: string[] = [];
+    const builtBy = implementers(cards);
+    const byOrder = (a: Card, b: Card): number =>
+        (a.priority ?? 0) - (b.priority ?? 0) || a.id.localeCompare(b.id, 'en', { numeric: true });
+    for (const [slice, plan] of Object.entries(SLICE_PLANS)) {
+        const mine = cards.cards.filter((card) => card.slice === slice).sort(byOrder);
+        if (mine.length === 0) {
+            continue;
+        }
+        const rounds = Math.max(...mine.map((card) => card.priority ?? 0));
+        lines.push(
+            `## Slice: ${slice}`,
+            '',
+            `${mine.length} cards that run ahead of their waves, merged in ${rounds} rounds (priority). A card ` +
+                'starts after the cards it depends on and merges after them and after the cards that build ' +
+                `the operations it calls. The plan is in ${plan}.`,
+            '',
+            row(['Priority', 'Card', 'Title', 'Section', 'Starts after', 'Merges after']),
+            row(['---:', '---', '---', '---', '---', '---'])
+        );
+        for (const card of mine) {
+            const merges = mergesAfter(card, builtBy);
+            lines.push(
+                row([
+                    card.priority ?? '-',
+                    card.id,
+                    card.title.replace(/\|/g, '/'),
+                    card.section,
+                    card.depends_on.length > 0 ? card.depends_on.join(', ') : '-',
+                    merges.length > 0 ? merges.join(', ') : '-'
+                ])
+            );
+        }
+        lines.push('');
+    }
+    return lines;
 }
 
 export function emitBoard(all: CardSet, contracts: ContractSet): string {
@@ -66,6 +107,7 @@ export function emitBoard(all: CardSet, contracts: ContractSet): string {
             ...SECTIONS.map((section) => `**${cards.cards.filter((card) => card.section === section).length}**`)
         ]),
         '',
+        ...sliceLines(cards),
         '## Dependency waves',
         '',
         row(['Wave', 'Cards', 'Card IDs']),

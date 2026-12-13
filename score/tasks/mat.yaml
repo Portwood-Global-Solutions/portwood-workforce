@@ -5,6 +5,8 @@ module: MAT
 service: Matching
 cards:
   - id: MAT-001
+    slice: first
+    priority: 2
     title: 'Matching service: ranking'
     section: service
     effort: high

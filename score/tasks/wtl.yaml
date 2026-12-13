@@ -5,6 +5,8 @@ module: WTL
 service: Waitlist
 cards:
   - id: WTL-001
+    slice: first
+    priority: 2
     title: Waitlist service
     section: service
     effort: high

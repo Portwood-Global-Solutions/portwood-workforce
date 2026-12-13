@@ -48,14 +48,13 @@ Feature: Console shell
     And opening "{{org}}/lightning/n/PW_Console#/sample" shows the screen
     And clicking the menu entry goes to "#/sample"
 
-  @card:CON-001 @ui @op:Insights.getHomeTodos
+  @card:CON-001 @ui
   Scenario: Every screen gets the same client from the provider
     Given two screen folders that each ask the provider for the Console client
-    And the Console runs on the generated mock transport
     When a coordinator opens the first screen and then the second
     Then both screens receive the same client instance
-    And a call made through it, such as Insights.getHomeTodos, is answered by the mock transport
-    And no screen builds its own client or writes a raw query
+    And a call made through it is answered by the transport the provider was given: the generated mock transport in Vitest, the Apex REST transport in the org
+    And no screen builds its own client, picks its own transport, or writes a raw query
 
   @card:CON-001 @ui
   Scenario: An unknown route shows the not-found page
@@ -65,29 +64,24 @@ Feature: Console shell
     And it offers a link back to Home
     And the menu still works
 
-  @card:CON-001 @api @ui @op:Insights.getHomeTodos
-  Scenario: Home shows what needs doing today
-    Given 3 Submitted Applications, 4 Pending Time Entries, and a Shift tomorrow with 2 Open Spots
-    And a coordinator with the PW_Coordinator permission set group
-    When the coordinator opens Home in the Console
-    Then Home lists a to-do for each kind with its count, in priority order
-    And each to-do's blue button goes to the route the answer gives
-    And the call stays within 9 SOQL queries and 0 DML statements
+  @card:CON-001 @api @ui
+  Scenario: The Console in the org calls Portwood's live services
+    Given a scratch org with Portwood deployed and a coordinator with the PW_Coordinator permission set group
+    When the coordinator opens "{{org}}/app/c__PW_Console#/"
+    Then the provider hands screens the client on the Apex REST transport, not the mock transport
+    And each call is a POST to "/services/apexrest/portwood/v1/console/<module>/<operation>" with the session's X-CSRF-Token header
+    And a POST to "/services/apexrest/portwood/v1/console/setup/noSuchOperation" answers 404 with label key "PW_Error_Not_Found", a plain message, and no technical detail
+    And no screen shows mock or sample answers
 
-  @card:CON-001 @api @op:Insights.getHomeTodos @negative @security
-  Scenario: Home to-dos show nothing to a user without a Portwood permission set
-    Given 3 Submitted Applications and 4 Pending Time Entries
-    And a user with no Portwood permission set
-    When that user asks for the Home to-dos
-    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
-    And no to-do count is sent
-
-  @card:CON-001 @ui @op:Insights.getHomeTodos @bulk
-  Scenario: A Home list of 200 to-dos stays usable
-    Given the mock transport answers getHomeTodos with 200 to-dos
-    When a coordinator opens Home
-    Then the list is paged and sorted by priority
-    And every to-do can be reached by keyboard
+  @card:CON-001 @ui
+  Scenario: Home shows the tasks and the unfinished drafts
+    Given a coordinator with the PW_Coordinator permission set group
+    And screen folders that put "Start a new program" and "Create an event" in the menu
+    When the coordinator opens Home at "{{org}}/app/c__PW_Console#/"
+    Then Home shows a blue button for each task in the menu, with words and an icon
+    And Home lists the coordinator's unfinished drafts, or says there are none
+    And neither Home nor the menu shows the Movement 0 demo wizard
+    And "{{org}}/app/c__PW_Console#/demo/new-shift-schedule" still opens the demo for the CON-000 script
 
   @card:CON-001 @ui @a11y
   Scenario: The Console shell works by keyboard alone
@@ -96,3 +90,31 @@ Feature: Console shell
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
     And every menu item has words and an icon, not an icon alone
+
+  # ---------------------------------------------------------------------------
+  # CON-002 Pick up a wizard where you stopped (live wizard adapters)
+  # ---------------------------------------------------------------------------
+
+  @card:CON-002 @ui @op:Setup.saveWizardDraft @op:Setup.listWizardDrafts
+  Scenario: Stop saves a wizard draft in the org
+    Given a coordinator with the PW_Coordinator permission set group
+    And the coordinator has answered the first two steps of a Console wizard (the script uses the demo "New shift schedule" wizard, which is always deployed)
+    When the coordinator presses the red Stop button on step 3
+    Then a Wizard Draft record holds the wizard, the step, and the answers
+    And Home lists the draft with its title and "step 3"
+    And opening the draft from another browser lands on step 3 with the answers kept
+
+  @card:CON-002 @ui @op:Setup.discardWizardDraft
+  Scenario: A draft leaves Home once its wizard is published
+    Given a coordinator with a saved draft listed on Home
+    When the coordinator opens the draft and presses the blue button through to Publish
+    Then the wizard throws the draft away through Setup.discardWizardDraft
+    And the Wizard Draft record is gone
+    And Home no longer lists the draft
+
+  @card:CON-002 @api @op:Setup.saveWizardDraft @op:Setup.listWizardDrafts
+  Scenario: A draft saved through the Console resource comes back on the list
+    Given a coordinator with the PW_Coordinator permission set group
+    When the coordinator posts a draft with title "Food Sort program", step "roles", and answers to "/services/apexrest/portwood/v1/console/setup/saveWizardDraft"
+    Then a POST to "/services/apexrest/portwood/v1/console/setup/listWizardDrafts" returns the draft with the same title, step, and answers
+    And the draft's owner is the coordinator

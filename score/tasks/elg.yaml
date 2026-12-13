@@ -5,6 +5,8 @@ module: ELG
 service: Eligibility
 cards:
   - id: ELG-001
+    slice: first
+    priority: 1
     title: 'Eligibility service: checks'
     section: service
     effort: high

@@ -27,12 +27,4 @@ test.describe('EVT-004 Create an event', () => {
         // And the step shows the message for "PW_Error_Prv_Slot_Not_Ready" with a link to the Plug in a provider steps
         // And a free ticket type can still be published once the paid one is removed
     });
-
-    test.fixme('The event shows on the portal after publishing @card:EVT-004', { tag: '@api' }, async () => {
-        // Tags: @card:EVT-004 @api @ui @op:EventRegistration.publishEvent @public
-        // Given a coordinator has just published the Event "Book Swap" 14 days from today with Show on Portal checked and Who Can See It "Public"
-        // When a guest with no session opens the portal Events page, which calls EventRegistration.listPublicEvents (built by EVT-003, shown by EVT-006)
-        // Then "Book Swap" is listed with its date, place, and spots left
-        // And opening it shows the "General" ticket type
-    });
 });

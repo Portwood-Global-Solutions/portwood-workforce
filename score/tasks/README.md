@@ -2,7 +2,7 @@
 
 Each card is one small, testable slice of Portwood Workforce: one service part, one Console screen, one portal page, one record-page component or flow, or one set of reports. A builder agent gets one card, changes only the files the card lists, and is done when the card's tests, regression scripts, and how-to article pass.
 
-One file per module holds that module's cards. `docs/build/task-board.md` is generated from them: cards per module and the dependency waves.
+One file per module holds that module's cards. `docs/build/task-board.md` is generated from them: cards per module, the delivery slices, and the dependency waves.
 
 ```bash
 node tools/generators/contracts/validate.ts       # check the contracts and every card
@@ -18,6 +18,8 @@ service: Hours                 # the contract the module builds, when there is o
 cards:
   - id: HRS-005                # module prefix, dash, three digits
     status: todo               # todo (the default), doing, or done; a done card's regression specs hold no fixme
+    slice: first               # optional: a delivery slice that runs ahead of its wave (see Delivery slices)
+    priority: 2                # with slice: the card's merge round in the slice, 1 first
     title: Approve hours       # for user-facing cards, the article title: a task that starts with a verb
     section: screen            # service | screen | portal | lwc | report | data
     effort: high               # the agent effort (CLAUDE.md, "Models and effort")
@@ -88,6 +90,18 @@ Screen and portal cards each own their own strings file, `score/labels/<screen k
 
 `CON-001` and `POR-001` build the Console and portal shells: each screen folder brings its own `route.tsx`, and the shell finds it, so no two screen cards touch the same route table or menu file.
 
+## Delivery slices
+
+Waves say when a card may start. A delivery slice says which cards go first, so that one flow works
+end to end in the preview org before the rest of the board. A slice card carries `slice` (a name from
+`SLICE_PLANS` in `tools/generators/contracts/lib/tasks.ts`, which also names the build doc that plans
+it) and `priority`, its merge round. Only `first` exists today: `docs/build/m1-first-slice.md`.
+
+A slice card **starts** after its `depends_on` cards merge, like any card. It **merges** only after
+those cards and the cards that implement each operation it `consumes` (the board's "Merges after"
+column), so an org deployed from main never answers a screen with "not built yet". Builders still work
+on the generated mocks and stubs until then.
+
 ## Movement 0 example cards
 
 `CON-000` (`con.yaml`) and `PLAT-000` (`platform.yaml`) register features that already work so the
@@ -107,6 +121,7 @@ its card file's name (`platform.yaml` uses `tests/regression/api/platform/` and
 - **Contracts**: every `implements` and `consumes` key is a real operation; every operation in `score/contracts` is implemented by exactly one card; only service and data cards implement; Console screens and LWCs consume staff operations; portal pages consume portal and public operations.
 - **One owner per file**: no path in `files` or `test_files` is owned by two cards (a folder owns everything under it; a `.cls` also owns its `-meta.xml`). No card owns generator output (`force-app/*/contracts/`, `src/api/generated/`, `src/api/mocks/`, the task board, the contracts, or these cards). Every path is repo-relative.
 - **Dependencies**: every `depends_on` names a card, and the graph has no cycle. Screens and portal pages wait only for their shell; they build on mocks. Service cards and LWCs wait for the service parts they call.
+- **Slices**: `slice` is a known slice name and needs a whole-number `priority` from 1; `priority` needs `slice`. Every card a slice card merges after is `done`, or is in the same slice with a lower priority.
 - **Acceptance**: the feature is `score/acceptance/<module>.feature`, with at least one scenario; scenario names are unique within a feature.
 - **Test plan**: unit and negative cases on every card; 200-record bulk cases on service and data cards; guest cases wherever portal or public operations are involved.
 - **Regression scripts** (standing rule 13): every card names `regression.api` at `tests/regression/api/<module>/<ID>.spec.ts`; screen, portal, LWC, and report cards also name `regression.ui` at `tests/regression/ui/<module>/<ID>.spec.ts`. Both are in `test_files`, are written before the code, and carry the tag `@card:<ID>`. The UI script also takes the article's screenshots.

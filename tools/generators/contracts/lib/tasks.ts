@@ -63,7 +63,19 @@ export interface Card {
     test_plan: TestPlan;
     article?: ArticleOutline;
     budget: { ci_attempts: number; changed_lines: number };
+    /**
+     * The delivery slice the card belongs to (`slice: first`), when the conductor runs a set of cards
+     * ahead of the rest of its wave. See SLICE_PLANS.
+     */
+    slice?: string;
+    /** The card's merge round inside its slice: 1 merges first. Required when `slice` is set. */
+    priority?: number;
 }
+
+/** Each delivery slice and the build doc that plans it. */
+export const SLICE_PLANS: Record<string, string> = {
+    first: 'docs/build/m1-first-slice.md'
+};
 
 export interface CardSet {
     cards: Card[];
@@ -157,6 +169,12 @@ function parseCard(raw: Raw, file: string, module: string): Card {
     if (article) {
         card.article = article;
     }
+    if (raw.slice !== undefined) {
+        card.slice = str(raw.slice);
+    }
+    if (raw.priority !== undefined) {
+        card.priority = Number(raw.priority);
+    }
     return card;
 }
 
@@ -230,4 +248,32 @@ export function waves(set: CardSet): Map<string, number> {
         visit(card.id);
     }
     return result;
+}
+
+/** The card that builds each operation, keyed `Service.operation`. */
+export function implementers(set: CardSet): Map<string, string> {
+    const result = new Map<string, string>();
+    for (const card of set.cards) {
+        for (const key of card.implements) {
+            result.set(key, card.id);
+        }
+    }
+    return result;
+}
+
+/**
+ * The cards that must merge before this card merges: the cards it depends on (it starts after
+ * them) and the cards that build the operations it calls. A screen is built on the generated mocks,
+ * but it merges only once its services are on main, so an org deployed from main never shows a
+ * "not built yet" answer.
+ */
+export function mergesAfter(card: Card, builtBy: Map<string, string>): string[] {
+    const waits = new Set(card.depends_on);
+    for (const key of card.consumes) {
+        const builder = builtBy.get(key);
+        if (builder && builder !== card.id) {
+            waits.add(builder);
+        }
+    }
+    return [...waits].sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
 }

@@ -1,13 +1,13 @@
 // The rules every Movement 1 task card must meet, checked against the contracts: ids, references,
 // one owner per file, a dependency graph without cycles, test plans with regression scripts, article
-// outlines for user-facing cards, and the size budget.
+// outlines for user-facing cards, the size budget, and the merge order of a delivery slice.
 
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { CORE_DIR, PORTAL_DIR } from './apex.ts';
 import { BOARD_FILE } from './board.ts';
 import { type ContractSet, type Operation, type Problem, hasAuraCaller } from './model.ts';
-import { type Card, type CardSet, TASK_DIR, waves } from './tasks.ts';
+import { type Card, type CardSet, SLICE_PLANS, TASK_DIR, implementers, mergesAfter, waves } from './tasks.ts';
 import { BUNDLES, SHARED_DIR } from './typescript.ts';
 
 export const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data'];
@@ -208,6 +208,47 @@ function checkArticle(
     }
 }
 
+/**
+ * A slice runs ahead of its wave, so its merge order must hold on its own: every card a slice card
+ * waits for (mergesAfter) is done, or is in the same slice with a lower priority.
+ */
+function checkSlices(cards: CardSet): Problem[] {
+    const problems: Problem[] = [];
+    const builtBy = implementers(cards);
+    for (const card of cards.cards) {
+        const add = (message: string): void => {
+            problems.push({ file: card.file, message: `${card.id}: ${message}` });
+        };
+        if (card.slice === undefined) {
+            if (card.priority !== undefined) {
+                add('priority orders the cards of a slice; set slice too');
+            }
+            continue;
+        }
+        if (!Object.hasOwn(SLICE_PLANS, card.slice)) {
+            add(`slice must be one of ${Object.keys(SLICE_PLANS).join(', ')}`);
+            continue;
+        }
+        const priority = card.priority;
+        if (priority === undefined || !Number.isInteger(priority) || priority < 1) {
+            add('priority must be a whole number from 1 (its merge round in the slice)');
+            continue;
+        }
+        for (const id of mergesAfter(card, builtBy)) {
+            const other = cards.byId.get(id);
+            if (!other || other.status === 'done') {
+                continue;
+            }
+            if (other.slice !== card.slice) {
+                add(`it merges after ${id}, so ${id} must be done or in slice ${card.slice}`);
+            } else if (other.priority === undefined || other.priority >= priority) {
+                add(`it merges after ${id}, so ${id} needs a priority below ${priority}`);
+            }
+        }
+    }
+    return problems;
+}
+
 /** Every rule for every card. Empty when the cards are ready for Movement 1. */
 export function checkCards(cards: CardSet, contracts: ContractSet, root: string): Problem[] {
     const problems: Problem[] = [...cards.problems];
@@ -375,6 +416,7 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
             problems.push({ file: TASK_DIR, message: `${op.key} is not implemented by any card` });
         }
     }
+    problems.push(...checkSlices(cards));
     const wave = waves(cards);
     for (const card of cards.cards) {
         if (!Number.isFinite(wave.get(card.id))) {

@@ -28,12 +28,13 @@ test.describe('EVT-004 Create an event', () => {
         // And a free ticket type can still be published once the paid one is removed
     });
 
-    test.fixme('The event shows on the portal after publishing @card:EVT-004', { tag: '@ui' }, async () => {
-        // Tags: @card:EVT-004 @api @ui @op:EventRegistration.publishEvent @public
-        // Given a coordinator has just published the Event "Book Swap" 14 days from today with Show on Portal checked and Who Can See It "Public"
-        // When a guest with no session opens the portal Events page, which calls EventRegistration.listPublicEvents (built by EVT-003, shown by EVT-006)
-        // Then "Book Swap" is listed with its date, place, and spots left
-        // And opening it shows the "General" ticket type
+    test.fixme('The New event wizard offers the active programs @card:EVT-004', { tag: '@ui' }, async () => {
+        // Tags: @card:EVT-004 @ui @op:ShiftGeneration.listPrograms
+        // Given a Program "Community Meals" with Status "Active" and a Program "Food Rescue" with Status "Draft"
+        // And a coordinator in the New Event wizard
+        // When the coordinator reaches the step that asks which program the event belongs to
+        // Then the choices come from ShiftGeneration.listPrograms and show "Community Meals"
+        // And "Food Rescue" is not offered until it is published
     });
 
     test.fixme(

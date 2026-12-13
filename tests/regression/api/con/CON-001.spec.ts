@@ -7,26 +7,13 @@
 import { test } from '../../lib/fixtures.ts';
 
 test.describe('CON-001 Find your way around the Console', () => {
-    test.fixme('Home shows what needs doing today @card:CON-001', { tag: '@api' }, async () => {
-        // Tags: @card:CON-001 @api @ui @op:Insights.getHomeTodos
-        // Given 3 Submitted Applications, 4 Pending Time Entries, and a Shift tomorrow with 2 Open Spots
-        // And a coordinator with the PW_Coordinator permission set group
-        // When the coordinator opens Home in the Console
-        // Then Home lists a to-do for each kind with its count, in priority order
-        // And each to-do's blue button goes to the route the answer gives
-        // And the call stays within 9 SOQL queries and 0 DML statements
+    test.fixme("The Console in the org calls Portwood's live services @card:CON-001", { tag: '@api' }, async () => {
+        // Tags: @card:CON-001 @api @ui
+        // Given a scratch org with Portwood deployed and a coordinator with the PW_Coordinator permission set group
+        // When the coordinator opens "{{org}}/app/c__PW_Console#/"
+        // Then the provider hands screens the client on the Apex REST transport, not the mock transport
+        // And each call is a POST to "/services/apexrest/portwood/v1/console/<module>/<operation>" with the session's X-CSRF-Token header
+        // And a POST to "/services/apexrest/portwood/v1/console/setup/noSuchOperation" answers 404 with label key "PW_Error_Not_Found", a plain message, and no technical detail
+        // And no screen shows mock or sample answers
     });
-
-    test.fixme(
-        'Home to-dos show nothing to a user without a Portwood permission set @card:CON-001',
-        { tag: '@api' },
-        async () => {
-            // Tags: @card:CON-001 @api @op:Insights.getHomeTodos @negative @security
-            // Given 3 Submitted Applications and 4 Pending Time Entries
-            // And a user with no Portwood permission set
-            // When that user asks for the Home to-dos
-            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
-            // And no to-do count is sent
-        }
-    );
 });

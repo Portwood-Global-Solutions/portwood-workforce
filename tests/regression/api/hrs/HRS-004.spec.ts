@@ -8,11 +8,11 @@ import { test } from '../../lib/fixtures.ts';
 
 test.describe('HRS-004 Check people in on the day', () => {
     test.fixme('Staff check in three people and close out the shift @card:HRS-004', { tag: '@api' }, async () => {
-        // Tags: @card:HRS-004 @api @ui @op:Assignment.listShiftRoster @op:Hours.applyRosterActions @op:Hours.closeOutShift
+        // Tags: @card:HRS-004 @api @ui @op:ShiftGeneration.listCalendar @op:Assignment.listShiftRoster @op:Hours.applyRosterActions @op:Hours.closeOutShift
         // Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
         // And Confirmed Assignments on the shift for "Ana Ruiz", "Ben Cole", and "Dee Shah"
         // And a coordinator with the PW_Coordinator permission set group opens Today in the Console
-        // When the coordinator picks the shift, clicks Check in next to each of the three people, and later clicks Close out shift and finishes the wizard
+        // When the coordinator picks the shift from today's list, clicks Check in next to each of the three people, and later clicks Close out shift and finishes the wizard
         // Then the roster shows all three as checked in, then completed
         // And each of the three Assignments has Status "Completed" and Hours 3.00
         // And the Shift has Status "Completed"

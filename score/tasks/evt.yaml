@@ -5,6 +5,8 @@ module: EVT
 service: EventRegistration
 cards:
   - id: EVT-001
+    slice: first
+    priority: 2
     title: 'Event registration service: setup'
     section: service
     effort: high
@@ -284,6 +286,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: EVT-004
+    slice: first
+    priority: 3
     title: Create an event
     section: screen
     effort: high
@@ -296,6 +300,7 @@ cards:
       - score/contracts/event-registration.yaml#saveEventDraft
       - score/contracts/event-registration.yaml#publishEvent
       - score/contracts/event-registration.yaml#listEvents
+      - score/contracts/shift-generation.yaml#listPrograms
       - score/labels/event-wizard.yaml
     implements: []
     consumes:
@@ -303,6 +308,7 @@ cards:
       - EventRegistration.publishEvent
       - EventRegistration.listEvents
       - ProviderSlots.getSlotStatuses
+      - ShiftGeneration.listPrograms
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/event-wizard/
       - score/screens/event-wizard.yaml
@@ -328,13 +334,14 @@ cards:
       scenarios:
         - A coordinator publishes a free event with one session
         - A paid ticket needs the payment slot set up
-        - The event shows on the portal after publishing
+        - The New event wizard offers the active programs
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
         - calls EventRegistration.saveEventDraft through the generated client and shows its answer
         - calls EventRegistration.publishEvent through the generated client and shows its answer
         - calls EventRegistration.listEvents through the generated client and shows its answer
+        - calls ShiftGeneration.listPrograms through the generated client to offer the event's program
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from listEvents stays usable: paged, sorted, and reachable by keyboard'
@@ -509,6 +516,7 @@ cards:
         - A guest registers for a free event
         - A signed-in volunteer registers in one click
         - A full event offers the waitlist
+        - The event shows on the portal after publishing
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
