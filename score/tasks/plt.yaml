@@ -80,7 +80,9 @@ cards:
       the Chapter Staff object PW_Chapter_Staff__c (label "Chapter Staff"): master-detail to Chapter, a required
       User lookup PW_User__c, one record per chapter and user, Read for coordinators and Chapter Coordinators,
       edit for admins and coordinators; (2) add the Apex sharing reason PW_All_Staff__c ("All Staff") to
-      Program, Time Entry, Application, Placement, and Team Day Request; (3) add the packaged public group
+      Program, Time Entry, Application, Placement, and Team Day Request, and both PW_Chapter_Member__c and
+      PW_All_Staff__c to Background Check and Expense Claim (A14, in score/model/provider-slots.yaml after
+      PRV-002 merges); (3) add the packaged public group
       PW_All_Staff (no members in the package); (4) teach the model generator a master-detail option (sharing:
       read) that writes writeRequiresMasterRead, and set it on Role Requirement''s Requirement field; (5) update
       the sharing notes in score/model/README.md. Org-wide defaults, View All, and Chapter Coordinator access stay
@@ -95,6 +97,8 @@ cards:
       - score/contracts/chapters.yaml#Sharing
     implements: []
     consumes: []
+    follows:
+      - PRV-002
     files:
       - tools/generators/model/metadata.ts
       - tools/generators/model/model.ts
@@ -105,6 +109,7 @@ cards:
       - score/model/intake.yaml
       - score/model/partners.yaml
       - force-app/core/main/default/groups/PW_All_Staff.group-meta.xml
+      - score/model/provider-slots.yaml
     test_files:
       - tools/generators/model/sharing.test.ts
       - force-app/core/main/default/classes/PW_StaffSharingTest.cls
@@ -113,7 +118,8 @@ cards:
       - score/model/permission-sets.yaml
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/plt.feature
-    depends_on: []
+    depends_on:
+      - PRV-002
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios:

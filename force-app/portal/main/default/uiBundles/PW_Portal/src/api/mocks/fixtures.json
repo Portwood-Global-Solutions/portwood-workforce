@@ -237,7 +237,8 @@
       "receipt": {
         "fileName": "Sample file name",
         "fileBase64": "U2FtcGxl"
-      }
+      },
+      "assignmentId": "a0PPW0003518557015"
     },
     "ExpenseClaimView": {
       "claimId": "a0PPW0004114996879",

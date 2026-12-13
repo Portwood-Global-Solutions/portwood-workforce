@@ -1151,18 +1151,20 @@ export interface ExpenseClaimInput {
   amount?: number | null;
   /** miles */
   miles?: number | null;
-  /** description (at most 1000 characters) */
+  /** description (at most 255 characters) */
   description: string;
   /** receipt */
   receipt?: FileInput | null;
+  /** The shift the claim is for; it must be the claimant's own Assignment */
+  assignmentId?: RecordId | null;
 }
 
 /** A claim and its status. */
 export interface ExpenseClaimView {
   /** claim id */
   claimId: RecordId;
-  /** contact name */
-  contactName: string;
+  /** Blank in the claimant's own answer from submitMyExpenseClaim */
+  contactName?: string | null;
   /** kind */
   kind: ClaimKind;
   /** claim date */

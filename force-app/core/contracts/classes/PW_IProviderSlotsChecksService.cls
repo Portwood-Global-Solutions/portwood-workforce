@@ -15,7 +15,7 @@ public interface PW_IProviderSlotsChecksService {
      * PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety
      * officers and admins; Screening calls it as the system for onboarding steps.
      *
-     * Callers: staff, system. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff, system. Budget: 4 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized.
      * @param request Request.
      * @return one entry per item: a published request and its Correlation ID, which the result must
@@ -29,7 +29,8 @@ public interface PW_IProviderSlotsChecksService {
      * (template PW_Check_Needs_Review).
      *
      * Callers: system. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Prv_Consent_Missing.
+     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Prv_Consent_Missing,
+     * PW_Error_Not_Authorized, PW_Error_Prv_Bad_Status_Change.
      * @param results Results. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.
