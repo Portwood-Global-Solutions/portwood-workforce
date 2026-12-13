@@ -98,7 +98,8 @@ public inherited sharing class PW_MessagingSendsComposer {
             send.mergeValues,
             label(HIDDEN_VALUE_LABEL, person.language)
         );
-        item.sendNow = stored != null || !quiet.holds(send.templateKey, person.toContact);
+        Boolean keptApart = PW_MessagingHiddenLinks.keepsApart(send.templateKey, stored);
+        item.sendNow = keptApart || !quiet.holds(send.templateKey, person.toContact);
         item.message = new PW_Message__c(
             PW_Contact__c = person.toContact?.Id,
             PW_User__c = person.userId,
@@ -112,10 +113,11 @@ public inherited sharing class PW_MessagingSendsComposer {
             PW_Subject__c = text(labelName(send, 'Subject'), person.language, stored ?? send.mergeValues)
                 .replaceAll('[\\r\\n]+', ' ')
                 .abbreviate(SUBJECT_MAX_LENGTH),
-            PW_Body__c = text(labelName(send, 'Body'), person.language, stored ?? send.mergeValues)
+            PW_Body__c = (PW_MessagingHiddenLinks.storedBody(send.templateKey, send.mergeValues) ??
+                    text(labelName(send, 'Body'), person.language, stored ?? send.mergeValues))
                 .abbreviate(BODY_MAX_LENGTH)
         );
-        if (stored != null) {
+        if (keptApart) {
             item.hiddenBody = text(labelName(send, 'Body'), person.language, send.mergeValues)
                 .abbreviate(BODY_MAX_LENGTH);
         }

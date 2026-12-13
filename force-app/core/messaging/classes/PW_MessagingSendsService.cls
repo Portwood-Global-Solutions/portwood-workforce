@@ -153,7 +153,6 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
                     hiddenBodies.put(saved[i].getId(), prepared[i].hiddenBody);
                 }
             }
-            hiddenBodies.remove(null);
             return sendNow;
         }
     }

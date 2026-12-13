@@ -4,8 +4,15 @@
  * rendered only into the email that goes out; a stored Message shows the `PW_Email_Hidden_Value`
  * label instead. The names are the ones score/templates marks `secret: true` (SECRET_MERGE_NAMES
  * in the contracts generator); the template check keeps the two lists the same.
+ *
+ * A conversation template (the staff reply) is kept apart the same way: its record stores only
+ * the words written, so the inbox reads as a conversation, and the full email travels in the job.
  */
 public inherited sharing class PW_MessagingHiddenLinks {
+    // Conversation templates store only the words written, so the inbox shows the conversation.
+    private static final Set<String> CONVERSATION_TEMPLATES = new Set<String>{ 'PW_Staff_Reply' };
+    private static final String WORDS = 'message';
+
     private static final Set<String> NAMES = new Set<String>{
         'loginLink',
         'loginDigits',
@@ -43,5 +50,30 @@ public inherited sharing class PW_MessagingHiddenLinks {
             }
         }
         return anyHidden ? stored : null;
+    }
+
+    /**
+     * Whether the email's full body travels only in the queued job: it has a hidden value, or it is
+     * a conversation template. Such an email never waits; it goes out at once or fails.
+     * @param templateKey the template
+     * @param stored the values to store, or null when none is hidden
+     * @return true when the full body is kept apart from the record
+     */
+    public static Boolean keepsApart(String templateKey, Map<String, String> stored) {
+        return stored != null || CONVERSATION_TEMPLATES.contains(templateKey);
+    }
+
+    /**
+     * What a conversation template stores as its body: only the words written (the `message`
+     * merge value).
+     * @param templateKey the template
+     * @param mergeValues the values
+     * @return the words for a conversation template; null for any other
+     */
+    public static String storedBody(String templateKey, Map<String, String> mergeValues) {
+        if (!CONVERSATION_TEMPLATES.contains(templateKey)) {
+            return null;
+        }
+        return mergeValues?.get(WORDS) ?? '';
     }
 }
