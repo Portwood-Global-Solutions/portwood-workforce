@@ -204,6 +204,7 @@ describe('the Sign in page', () => {
     const user = await askForLink();
     const box = await screen.findByLabelText(t('signIn.code.label'));
     expect(box).toHaveAttribute('autocomplete', 'one-time-code');
+    expect(box).toHaveAttribute('inputmode', 'numeric');
     await user.click(box);
     await user.paste(' 1234-5678 ');
     await user.click(screen.getByRole('button', { name: t('signIn.submit') }));

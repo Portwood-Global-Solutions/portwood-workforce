@@ -26,6 +26,26 @@ function Controlled<T>({
 }
 
 describe('fields', () => {
+  it('passes the keyboard hint to the text box only when it is given', () => {
+    renderWithProviders(
+      <form>
+        <TextField
+          name="code"
+          label="Code"
+          inputMode="numeric"
+          value=""
+          onChange={vi.fn()}
+        />
+        <TextField name="town" label="Town" value="" onChange={vi.fn()} />
+      </form>
+    );
+    expect(screen.getByLabelText(/Code/)).toHaveAttribute(
+      'inputmode',
+      'numeric'
+    );
+    expect(screen.getByLabelText(/Town/)).not.toHaveAttribute('inputmode');
+  });
+
   it('label every control, link hints and errors, and mark optional ones', async () => {
     renderWithProviders(
       <form>

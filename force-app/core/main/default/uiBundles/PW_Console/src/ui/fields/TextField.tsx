@@ -1,4 +1,4 @@
-import type { HTMLInputAutoCompleteAttribute } from 'react';
+import type { HTMLAttributes, HTMLInputAutoCompleteAttribute } from 'react';
 import { Field, useFieldIds, type FieldBaseProps } from './Field';
 
 export interface TextFieldProps extends FieldBaseProps {
@@ -7,6 +7,8 @@ export interface TextFieldProps extends FieldBaseProps {
   maxLength?: number;
   autoComplete?: HTMLInputAutoCompleteAttribute;
   type?: 'text' | 'email' | 'tel' | 'url';
+  /** Which on-screen keyboard to show, for example `numeric` for a code. */
+  inputMode?: HTMLAttributes<HTMLInputElement>['inputMode'];
 }
 
 export function TextField({
@@ -15,6 +17,7 @@ export function TextField({
   maxLength,
   autoComplete,
   type = 'text',
+  inputMode,
   ...field
 }: TextFieldProps) {
   const ids = useFieldIds(field);
@@ -28,6 +31,7 @@ export function TextField({
         value={value}
         maxLength={maxLength}
         autoComplete={autoComplete}
+        inputMode={inputMode}
         required={field.required}
         aria-invalid={ids.invalid || undefined}
         aria-describedby={ids.describedBy}

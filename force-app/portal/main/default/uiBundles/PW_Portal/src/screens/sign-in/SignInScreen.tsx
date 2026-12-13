@@ -212,6 +212,7 @@ export function SignInScreen({
             <TextField
               name="code"
               autoComplete="one-time-code"
+              inputMode="numeric"
               label={t('signIn.code.label')}
               hint={t('signIn.code.hint', { count: codeLength })}
               error={fieldError}
