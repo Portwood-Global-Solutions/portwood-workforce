@@ -2611,24 +2611,6 @@ export interface RoleRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Scheduled Job (PW_Scheduled_Job__mdt). The job catalog. The Setup Assistant schedules every active job here; each class is a PW_*Job. */
-export interface ScheduledJobMetadata {
-  /** Record name. */
-  DeveloperName: string;
-  /** Record label. */
-  MasterLabel: string;
-  /** Job Class. The PW_*Job Apex class to schedule. */
-  PW_Job_Class__c: string;
-  /** Schedule. When it runs, as a Salesforce cron expression such as 0 0 2 * * ?. */
-  PW_Cron__c: string;
-  /** Batch Size. Records per batch, for batch jobs. */
-  PW_Batch_Size__c: number | null;
-  /** Description. What the job does, in plain words. */
-  PW_Description__c: string | null;
-  /** Active. Clear this to stop scheduling the job. */
-  PW_Active__c: boolean;
-}
-
 /** Screening Plan (PW_Screening_Plan__c). The ordered steps a program or role needs before someone is cleared, like a hiring pipeline. */
 export interface ScreeningPlanRecord {
   /** Record Id. */
@@ -3765,7 +3747,6 @@ export const OBJECT_API_NAMES = {
   roleRequirement: "PW_Role_Requirement__c",
   roleSkill: "PW_Role_Skill__c",
   role: "PW_Role__c",
-  scheduledJob: "PW_Scheduled_Job__mdt",
   screeningPlan: "PW_Screening_Plan__c",
   screeningStep: "PW_Screening_Step__c",
   serviceRequirement: "PW_Service_Requirement__c",

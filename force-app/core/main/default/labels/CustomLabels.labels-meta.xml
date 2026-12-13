@@ -2089,4 +2089,12 @@
         <shortDescription>The scanned ticket belongs to another event.</shortDescription>
         <value>This ticket is for a different event.</value>
     </labels>
+    <labels>
+        <fullName>PW_Hrs_Flag_Longer_Than_Shift</fullName>
+        <categories>errors-hours</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Why an hours line is flagged for approval (HRS-003 flagReason).</shortDescription>
+        <value>More hours than the shift is long.</value>
+    </labels>
 </CustomLabels>

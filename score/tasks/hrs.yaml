@@ -87,8 +87,8 @@ cards:
         - 'applyLedRosterActions: A shift lead checks people in, out, or marks no-shows on a shift they lead;
           budget 5 SOQL, 2 DML, 2000 ms CPU'
         - 'addWalkIn: Staff add a walk-in to a shift; an existing Contact is matched by email or name and
-          phone; budget 5 SOQL, 2 DML, 1000 ms CPU'
-        - 'addLedWalkIn: A shift lead adds a walk-in to a shift they lead; budget 6 SOQL, 2 DML, 1000 ms CPU'
+          phone; budget 9 SOQL, 4 DML, 1000 ms CPU'
+        - 'addLedWalkIn: A shift lead adds a walk-in to a shift they lead; budget 10 SOQL, 4 DML, 1000 ms CPU'
         - 'closeOutShift: Staff close out a shift - who came, who left early, no-shows - and queue thank-you
           emails; budget 5 SOQL, 3 DML, 3000 ms CPU'
         - 'closeOutLedShift: A shift lead closes out a shift they lead; budget 6 SOQL, 3 DML, 3000 ms CPU'
@@ -175,6 +175,11 @@ cards:
       - force-app/core/hours/classes/PW_HoursEntrySelector.cls
       - force-app/core/hours/classes/PW_HoursEntrySystem.cls
       - force-app/core/hours/classes/PW_HoursRollupJob.cls
+      - force-app/core/hours/classes/PW_HoursEntryStaff.cls
+      - force-app/core/hours/classes/PW_HoursEntryPortal.cls
+      - force-app/core/hours/classes/PW_HoursEntryLines.cls
+      - force-app/core/hours/classes/PW_HoursEntryTotals.cls
+      - force-app/core/hours/classes/PW_HoursEntryViews.cls
     test_files:
       - force-app/core/hours/classes/PW_HoursEntryServiceTest.cls
       - force-app/core/hours/classes/PW_HoursEntrySelectorTest.cls
@@ -258,7 +263,7 @@ cards:
       PW_ApproveHoursAction. Who approves: the program's Who Approves Hours wins, and Org Default means the
       setting hoursApprovalMode. A rejection needs a note, saved to Why Not Approved (PW_Rejection_Reason__c on
       Time Entry, PW_Hours_Rejection_Reason__c on Assignment). After a decision, calls Hours.recalculateTotals
-      and Recognition.evaluateAwards through the generated PW_*Services accessors."
+      and Recognition.evaluateAwards through the generated PW_*Services accessors. A21: a line longer than its shift is flagged with flagReason PW_Hrs_Flag_Longer_Than_Shift (score/labels/errors-hours.yaml)."
     score_slices:
       - score/contracts/hours.yaml#Approval
       - score/model/people.yaml#Contact
@@ -280,6 +285,8 @@ cards:
       - force-app/core/hours/classes/PW_HoursApprovalSelector.cls
       - force-app/core/hours/classes/PW_HoursApprovalSystem.cls
       - force-app/core/hours/classes/PW_ApproveHoursAction.cls
+      - force-app/core/hours/classes/PW_HoursApprovalDecisions.cls
+      - force-app/core/hours/classes/PW_HoursApprovalItems.cls
     test_files:
       - force-app/core/hours/classes/PW_HoursApprovalServiceTest.cls
       - force-app/core/hours/classes/PW_HoursApprovalSelectorTest.cls

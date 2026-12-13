@@ -3,9 +3,9 @@
  * contract and run the generator.
  *
  * Portal endpoints for the Kiosk service: POST /services/apexrest/portwood/v1/kiosk/<operation>
- * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls.
- * PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a labeled error
- * with its HTTP status.
+ * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls;
+ * a public call accepts "session" and ignores it. PW_RestSupport reads the body, runs the
+ * operation, and writes the JSON answer or a labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -49,6 +49,7 @@ global without sharing class PW_GuestKioskResource {
      * PW_Error_Ksk_Retired, PW_Error_Rate_Limited.
      */
     public class UnlockKioskCall implements PW_ContractSupport.Call {
+        public String session;
         public PW_KioskUnlockRequestDto request;
 
         /**
@@ -125,9 +126,10 @@ global without sharing class PW_GuestKioskResource {
      * The JSON body of Kiosk.kioskWalkIn: register a walk-up at the kiosk, only for a shift today
      * at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver
      * next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff
-     * Hours.addWalkIn.
+     * Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4
+     * SOQL and 2 DML, counted here (A21).
      *
-     * Callers: kioskToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 10 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited.
      */
     public class KioskWalkInCall implements PW_ContractSupport.Call {
