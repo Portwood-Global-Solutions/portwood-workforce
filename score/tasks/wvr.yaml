@@ -109,7 +109,9 @@ cards:
       - Waiver.listMySignedWaivers
       - Waiver.recordExternalAcceptances
       - Waiver.expireAcceptances
-    consumes: []
+      - Waiver.listWaiverRoster
+    consumes:
+      - Messaging.sendTemplated
     files:
       - force-app/core/waivers/classes/PW_WaiverSigningService.cls
       - force-app/core/waivers/classes/PW_WaiverSigningSelector.cls
@@ -133,7 +135,8 @@ cards:
       - force-app/core/main/default/classes/PW_IdentityResolver.cls
       - force-app/core/main/default/classes/PW_JobCatalog.cls
       - score/acceptance/wvr.feature
-    depends_on: []
+    depends_on:
+      - MSG-001
     acceptance:
       feature: score/acceptance/wvr.feature
       scenarios:
@@ -147,6 +150,8 @@ cards:
         - 'Sign waiver is refused: This waiver changed while you were reading it. Read the new version and
           sign again'
         - 'Sign waiver is refused: Check the box that says you agree to sign online'
+        - Who must sign which waiver, for one shift
+        - A waiver roster range longer than 92 days is refused
         - Waiver signing refuses a missing, expired, or forged session
     test_plan:
       unit:
@@ -162,6 +167,12 @@ cards:
           budget 3 SOQL, 1 DML, 1500 ms CPU'
         - 'expireAcceptances: Nightly, mark acceptances past their validity as expired and email re-sign links
           30 days ahead; budget 3 SOQL, 2 DML, 8000 ms CPU'
+        - 'listWaiverRoster: Who must sign which waiver, from role Requirements and Confirmed Assignments;
+          budget 6 SOQL, 0 DML, 2000 ms CPU'
+        - 'expireAcceptances answers the number of acceptances it marked Expired and reminds people Expiry
+          Reminder (Days Before) (PW_Expiry_Reminder_Days__c) ahead with PW_Waiver_Expiring'
+        - "recordExternalAcceptances saves each row's channel and provider; a bad row fails alone with its
+          RecordResult and the other rows save"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -180,6 +191,8 @@ cards:
           person.")
         - recordExternalAcceptances refuses with PW_Error_Validation ("Something needs a fix. Check the
           answers marked in red.")
+        - listWaiverRoster refuses a range over 92 days, or one that ends before it starts, with
+          PW_Error_Validation
         - 'listSignedWaivers runs in user mode: a user with none of the Coordinator, SafetyOfficer permission
           sets sees no records and changes none'
       guest:
@@ -190,6 +203,8 @@ cards:
         - 'signWaiver: no session, a blank, expired, revoked, or forged session, or one without the self or
           kiosk scope answers 401 before any query'
         - "signWaiver: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "signWaiver from a kiosk: a forContactId with no Assignment today at the kiosk's location and no
+          walk-in check-in there today answers PW_Error_Not_Authorized"
         - 'listMySignedWaivers: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
       blue_button: []
@@ -216,6 +231,7 @@ cards:
       - Waiver.saveTemplateDraft
       - Waiver.activateTemplate
       - Waiver.listTemplates
+      - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/waiver-templates/
       - score/screens/waiver-templates.yaml
@@ -302,6 +318,7 @@ cards:
     implements: []
     consumes:
       - Waiver.listSignedWaivers
+      - Waiver.listWaiverRoster
       - Waiver.sendWaiverRequests
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/signed-waivers/
@@ -506,7 +523,8 @@ cards:
         - each report and report type deploys and runs in a scratch org seeded by PW_TestDataFactory and the
           sample data
         - each dashboard component shows the numbers its source report shows
-        - report and dashboard names, descriptions, and folder names use the PW_ prefix and plain words
+        - report and dashboard names, descriptions, and folder names use the PW_ prefix and plain words and
+          match score/reports/waiver.yaml
       bulk:
         - with 2,000 source records each report runs inside the standard report limits
       negative:

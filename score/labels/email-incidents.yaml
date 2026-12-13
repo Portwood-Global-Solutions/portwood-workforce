@@ -1,0 +1,50 @@
+# Subjects and bodies of the emails in score/templates/incidents.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.incidentAlert.subject:
+  customLabel: PW_Email_Incident_Alert_Subject
+  en: 'New incident: {kind} ({level})'
+  es: 'Incidente nuevo: {kind} ({level})'
+  es_review: true
+  description: Subject of the email that tells safety contacts about an incident.
+
+email.incidentAlert.body:
+  customLabel: PW_Email_Incident_Alert_Body
+  en: |-
+    There is a new incident to look at.
+
+    What: {kind}. How bad: {level}.
+    Where: {place}. When: {when}.
+    Told by: {who}.
+
+    Open it to read more and to follow up: {link}
+  es: |-
+    Hay un incidente nuevo para revisar.
+
+    Qué: {kind}. Gravedad: {level}.
+    Dónde: {place}. Cuándo: {when}.
+    Lo reportó: {who}.
+
+    Ábrelo para leer más y darle seguimiento: {link}
+  es_review: true
+  description: Body of the email that tells safety contacts about an incident.
+
+email.surveyInvite.subject:
+  customLabel: PW_Email_Survey_Invite_Subject
+  en: How did {what} go?
+  es: ¿Cómo te fue en {what}?
+  es_review: true
+  description: Subject of the short survey email sent after a shift or event.
+
+email.surveyInvite.body:
+  customLabel: PW_Email_Survey_Invite_Body
+  en: |-
+    Thank you for coming to {what} on {day}.
+
+    Tell us how it went. It takes one minute: {link}
+  es: |-
+    Gracias por venir a {what} el {day}.
+
+    Cuéntanos cómo te fue. Toma un minuto: {link}
+  es_review: true
+  description: Body of the short survey email sent after a shift or event.

@@ -24,6 +24,9 @@ objects:
   Payment: PW_Payment__c
   Campaign: Campaign
   CampaignMember: CampaignMember
+  CampaignMemberStatus: CampaignMemberStatus
+  ProviderAdapter: PW_Provider_Adapter__mdt
+  Settings: PW_Settings__mdt
   Message: PW_Message__c
   RateLimitBucket: PW_Rate_Limit_Bucket__c
   ProviderRequest: PW_Provider_Request__e
@@ -33,6 +36,11 @@ enums:
   EventStatus: [Draft, Published, Cancelled, Completed]
   RegistrationStatus: [Registered, Waitlisted, Cancelled, Attended, No Show]
   ScanOutcome: [Admitted, AlreadyAdmitted, WrongEvent, Cancelled, NotFound]
+
+picklists:
+  EventType: PW_Event__c.PW_Event_Type__c
+  EventStatus: PW_Event__c.PW_Status__c
+  RegistrationStatus: PW_Registration__c.PW_Status__c
 
 types:
   SessionDraft:
@@ -158,6 +166,12 @@ types:
         }
       firstName: { type: String, optional: true, maxLength: 40 }
       lastName: { type: String, optional: true, maxLength: 80 }
+      joinWaitlist:
+        {
+          type: Boolean,
+          description: When the ticket or event is full,
+          true joins the waitlist (if the event has one) and false answers PW_Error_Evt_Sold_Out
+        }
   RegistrationResult:
     description: The booking, or the waitlist place, and whether payment is still needed.
     fields:
@@ -184,7 +198,11 @@ types:
       registrationId: Id?
       partyName: String?
       partySize: Integer?
-      messageKey: String
+      messageKey:
+        {
+          type: String,
+          description: 'The label key for the outcome, in score/labels/errors-event-registration.yaml: events.scan.admitted, events.scan.alreadyAdmitted, events.scan.wrongEvent, events.scan.cancelled, or events.scan.notFound'
+        }
 
 errors:
   PW_Error_Evt_Sold_Out: This ticket is sold out. You can join the waitlist.
@@ -209,16 +227,20 @@ operations:
     budget: { soql: 5, dml: 3, cpuMs: 1500 }
   publishEvent:
     part: Setup
-    summary: Publish an event and its public page.
+    summary: >-
+      Publish an event and its public page. A ticket type with a price needs the payments slot ready
+      (ProviderSlots.getSlotStatuses), or the call answers PW_Error_Prv_Slot_Not_Ready. When the event has a
+      Campaign, its Campaign Member Statuses are set to the registration statuses (Registered, Waitlisted,
+      Attended as responded, No Show, Cancelled).
     callers: [staff]
     exposure: [aura]
     inputs:
       eventId: Id
     output: EventView
-    errors: [PW_Error_Not_Found, PW_Error_Evt_No_Tickets]
-    reads: [Event, TicketType]
-    writes: [Event, Campaign]
-    budget: { soql: 3, dml: 2, cpuMs: 800 }
+    errors: [PW_Error_Not_Found, PW_Error_Evt_No_Tickets, PW_Error_Prv_Slot_Not_Ready]
+    reads: [Event, TicketType, ProviderAdapter, CampaignMemberStatus]
+    writes: [Event, Campaign, CampaignMemberStatus]
+    budget: { soql: 5, dml: 3, cpuMs: 1000 }
   listEvents:
     part: Setup
     summary: Events for staff, with registration counts.
@@ -234,7 +256,9 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 1000 }
   scanTicket:
     part: Door
-    summary: Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app).
+    summary: >-
+      Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). Admitting marks the
+      Registration Attended and stamps each Attendee's check-in time.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -283,20 +307,26 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 500 }
   registerPublic:
     part: Online
-    summary: Book an event with only an email address; the ticket arrives by email, and the answer is the same for known and unknown emails.
+    summary: >-
+      Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or
+      PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and
+      unknown emails. Limited per email and per internet address (setting formsPerHour).
     callers: [public]
     exposure: [rest]
     inputs:
       request: RegistrationRequest
     output: SubmitResult
     errors: [PW_Error_Rate_Limited, PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Validation]
-    reads: [Event, TicketType, EventSession, Contact, RateLimitBucket]
+    reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
     writes: [Contact, Registration, Attendee, Message, RateLimitBucket]
     publishes: [ProviderRequest]
     budget: { soql: 8, dml: 5, cpuMs: 2000 }
   registerMe:
     part: Online
-    summary: The signed-in volunteer books an event for themselves and their party.
+    summary: >-
+      The signed-in volunteer books an event for themselves and their party and gets PW_Event_Ticket. When
+      it is full, joinWaitlist decides: join the waitlist (PW_Event_Waitlist_Joined) or answer
+      PW_Error_Evt_Sold_Out. Limited per person (setting registrationsPerHour, default 10).
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -305,18 +335,22 @@ operations:
     errors:
       [
         PW_Error_Not_Authorized,
+        PW_Error_Validation,
+        PW_Error_Rate_Limited,
         PW_Error_Evt_Sold_Out,
         PW_Error_Evt_Registration_Closed,
         PW_Error_Evt_Too_Young,
         PW_Error_Evt_Session_Full
       ]
-    reads: [Event, TicketType, EventSession, Contact]
-    writes: [Registration, Attendee, Payment, Message]
+    reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
+    writes: [Registration, Attendee, Payment, Message, RateLimitBucket]
     publishes: [ProviderRequest]
-    budget: { soql: 8, dml: 4, cpuMs: 2000 }
+    budget: { soql: 9, dml: 5, cpuMs: 2000 }
   cancelMyRegistration:
     part: Online
-    summary: The signed-in volunteer cancels a booking; the event's waitlist moves up.
+    summary: >-
+      The signed-in volunteer cancels a booking and gets PW_Registration_Cancelled; the event's waitlist
+      moves up, and each person promoted gets PW_Event_Ticket.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -339,7 +373,7 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 500 }
   promoteEventWaitlists:
     part: Online
-    summary: Fill freed spots on events from their waitlists.
+    summary: Fill freed spots on events from their waitlists; each person promoted gets PW_Event_Ticket.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -351,7 +385,10 @@ operations:
     budget: { soql: 5, dml: 2, cpuMs: 3000 }
   syncCampaignMembers:
     part: Setup
-    summary: Mirror registrations to Campaign Members when the event has a Campaign.
+    summary: >-
+      Mirror registrations to Campaign Members when the event has a Campaign: one member per registrant,
+      Status the Registration Status (Registered, Waitlisted, Attended, No Show, Cancelled), so running it
+      again changes nothing.
     callers: [system]
     exposure: [internal]
     inputs:

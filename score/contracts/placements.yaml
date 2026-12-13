@@ -15,7 +15,12 @@ objects:
   Message: PW_Message__c
 
 enums:
-  PlacementStatus: [Proposed, Active, Paused, Ended]
+  PlacementStatus: [Proposed, Active, Paused, Completed, Ended]
+  PlacementEndReason: [Term Complete, Moved Away, Schedule Changed, Personal Reasons, Not a Good Fit, Other]
+
+picklists:
+  PlacementStatus: PW_Placement__c.PW_Status__c
+  PlacementEndReason: PW_Placement__c.PW_End_Reason__c
 
 types:
   PlacementDraft:
@@ -28,7 +33,7 @@ types:
       scheduleText: { type: String, maxLength: 255, description: 'Plain words, for example Tuesdays 4 to 6 pm' }
       startDate: Date
       endDate: Date?
-      expectedHoursPerMonth: Decimal?
+      hoursPerWeek: { type: Decimal, optional: true, min: 0, max: 168 }
   PlacementView:
     description: A placement at a glance.
     fields:
@@ -41,6 +46,7 @@ types:
       startDate: Date
       endDate: Date?
       status: PlacementStatus
+      endReason: PlacementEndReason?
       hoursThisTerm: Decimal
   PlacementFilter:
     description: Which placements a list shows.
@@ -58,7 +64,7 @@ types:
 
 errors:
   PW_Error_Plc_Ended: This commitment has ended. Ask your coordinator to renew it.
-  PW_Error_Plc_Overlap: This volunteer already has this commitment for those dates.
+  PW_Error_Plc_Overlap: This person already has this commitment on those dates.
 
 operations:
   savePlacement:
@@ -85,17 +91,21 @@ operations:
     writes: []
     budget: { soql: 3, dml: 0, cpuMs: 1000 }
   endPlacement:
-    summary: End a placement on a date.
+    summary: >-
+      End a placement on a date, with a reason. Term Complete marks it Completed; any other reason marks
+      it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once; Thanked On
+      records it. An end date before the start date, or a placement already Completed or Ended, is refused.
     callers: [staff]
     exposure: [aura]
     inputs:
       placementId: Id
       endDate: Date
+      reason: PlacementEndReason
     output: PlacementView
-    errors: [PW_Error_Not_Found, PW_Error_Validation]
-    reads: [Placement]
-    writes: [Placement]
-    budget: { soql: 2, dml: 1, cpuMs: 300 }
+    errors: [PW_Error_Not_Found, PW_Error_Validation, PW_Error_Plc_Ended]
+    reads: [Placement, Contact]
+    writes: [Placement, Message]
+    budget: { soql: 3, dml: 2, cpuMs: 1000 }
   listMyCommitments:
     summary: The signed-in volunteer's placements (My Commitments).
     callers: [guestToken]
@@ -118,7 +128,9 @@ operations:
     writes: [TimeEntry]
     budget: { soql: 2, dml: 1, cpuMs: 300 }
   remindEndingPlacements:
-    summary: Weekly, tell coordinators about placements ending in the next 30 days.
+    summary: >-
+      Weekly, email each Active placement's staff supervisor (or its owner when it has none) about it
+      when it ends in the next 30 days (template PW_Placement_Ending), one email per placement.
     callers: [system]
     exposure: [internal]
     inputs:

@@ -99,7 +99,8 @@ cards:
     goal: 'Build PW_ProviderSlotsChecksService, implementing PW_IProviderSlotsChecksService from
       score/contracts/provider-slots.yaml: request background checks, take results, and review them. Queries
       go in PW_ProviderSlotsChecksSelector with bind variables and WITH USER_MODE. Also build the Flow action
-      PW_RecordBackgroundCheckResultAction, the REST resource PW_ProviderResultResource.'
+      PW_RecordBackgroundCheckResultAction. Results come in only through invocable actions: there is no
+      REST resource and no shared secret. Keep status, dates, Provider Reference, and Request ID only.'
     score_slices:
       - score/contracts/provider-slots.yaml#Checks
       - score/model/people.yaml#Contact
@@ -117,12 +118,10 @@ cards:
       - force-app/core/providers/classes/PW_ProviderSlotsChecksService.cls
       - force-app/core/providers/classes/PW_ProviderSlotsChecksSelector.cls
       - force-app/core/providers/classes/PW_RecordBackgroundCheckResultAction.cls
-      - force-app/core/providers/classes/PW_ProviderResultResource.cls
     test_files:
       - force-app/core/providers/classes/PW_ProviderSlotsChecksServiceTest.cls
       - force-app/core/providers/classes/PW_ProviderSlotsChecksSelectorTest.cls
       - force-app/core/providers/classes/PW_RecordBackgroundCheckResultActionTest.cls
-      - force-app/core/providers/classes/PW_ProviderResultResourceTest.cls
       - tests/regression/api/prv/PRV-002.spec.ts
     read_only:
       - score/contracts/provider-slots.yaml
@@ -136,7 +135,8 @@ cards:
       feature: score/acceptance/prv.feature
       scenarios:
         - Start checks; volunteers without consent get the consent form first
-        - Store background check results from Flow, an adapter, or the signed endpoint
+        - Store background check results from Flow or an adapter
+        - There is no web endpoint for provider results
         - Checks for the Safety Officer, the ones needing review first
         - The Safety Officer clears a check or starts the adverse-action steps with their waiting period
         - "Record background check results is refused: That result doesn't match any request Portwood sent"
@@ -145,8 +145,10 @@ cards:
       unit:
         - 'requestBackgroundChecks: Start checks; volunteers without consent get the consent form first;
           budget 4 SOQL, 2 DML, 2000 ms CPU'
-        - 'recordBackgroundCheckResults: Store background check results from Flow, an adapter, or the signed
-          endpoint; budget 2 SOQL, 2 DML, 1500 ms CPU'
+        - 'recordBackgroundCheckResults: Store background check results from Flow or an adapter; budget 2 SOQL,
+          2 DML, 1500 ms CPU'
+        - 'reviewBackgroundCheck: Pre-Adverse Notice sets Notice Sent On and nextStepDue is that date plus Days
+          to Wait After Notice from Portwood Settings'
         - 'listBackgroundChecks: Checks for the Safety Officer, the ones needing review first; budget 1 SOQL,
           0 DML, 500 ms CPU'
         - 'reviewBackgroundCheck: The Safety Officer clears a check or starts the adverse-action steps with
@@ -170,8 +172,9 @@ cards:
         - reviewBackgroundCheck refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
           removed.")
         - reviewBackgroundCheck refuses with PW_Error_Prv_Waiting_Period ("The waiting period isn't over yet.")
-        - 'requestBackgroundChecks runs in user mode: a user with none of the Coordinator, SafetyOfficer,
-          EventStaff permission sets sees no records and changes none'
+        - reviewBackgroundCheck refuses Pre-Adverse Notice or Adverse Action with no note with PW_Error_Validation
+        - 'requestBackgroundChecks runs in user mode: a user without the Safety Officer or Admin permission set
+          (a coordinator included) sees no checks and changes none'
       guest: []
       blue_button: []
       regression:
@@ -302,6 +305,7 @@ cards:
         - The signed-in volunteer claims mileage or an expense with a receipt photo
         - Claims waiting for approval
         - Approve or reject claims
+        - Approving a claim over the yearly limit needs a note
         - Gather approved stipends and claims for a period into payouts, checking year-to-date thresholds
         - A CSV of a payout batch for the org's accounts payable tool
         - Store payout results from the org's payment tool
@@ -312,6 +316,10 @@ cards:
           budget 2 SOQL, 3 DML, 1500 ms CPU'
         - 'listExpenseClaims: Claims waiting for approval; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'decideExpenseClaims: Approve or reject claims; budget 2 SOQL, 2 DML, 1000 ms CPU'
+        - 'decideExpenseClaims: approving past the Yearly Stipend Limit with no note fails that row with
+          PW_Error_Prv_Needs_Note; with a note it is saved as Decision Note'
+        - 'buildPayoutBatch: a payout that takes the person past the Yearly Stipend Limit has Over Yearly Limit
+          checked and counts in overYearLimit'
         - 'buildPayoutBatch: Gather approved stipends and claims for a period into payouts, checking
           year-to-date thresholds; budget 5 SOQL, 3 DML, 6000 ms CPU'
         - "exportPayoutCsv: A CSV of a payout batch for the org's accounts payable tool; budget 2 SOQL, 1 DML,
@@ -442,8 +450,8 @@ cards:
     user_facing: true
     screens:
       - background-checks
-    goal: Request background checks for people with consent, see results as they come back, and review a result
-      that needs a decision.
+    goal: For safety officers and admins (coordinators do not see background checks), request background
+      checks for people with consent, see results as they come back, and review a result that needs a decision.
     score_slices:
       - score/contracts/provider-slots.yaml#requestBackgroundChecks
       - score/contracts/provider-slots.yaml#listBackgroundChecks
@@ -477,7 +485,7 @@ cards:
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:
-        - A coordinator requests checks for two people with consent
+        - A safety officer requests checks for two people with consent
         - A person without consent is refused
         - A result to review is cleared or not cleared
     test_plan:
@@ -506,7 +514,7 @@ cards:
     article:
       slug: run-background-checks
       title: Run background checks
-      audience: coordinator
+      audience: admin
       module: provider-slots
       prerequisites:
         - connect-a-background-check-or-payment-provider
@@ -751,7 +759,7 @@ cards:
     article:
       slug: review-a-background-check-result
       title: Review a background check result
-      audience: coordinator
+      audience: admin
       module: provider-slots
       prerequisites: []
       next: index

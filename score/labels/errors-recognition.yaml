@@ -4,10 +4,10 @@
 
 recognition.error.noThreshold:
   customLabel: PW_Error_Rec_No_Threshold
-  en: Set a number of hours or a number of shifts.
-  es: Pon un número de horas o un número de turnos.
+  en: Set a number of hours, shifts, or years.
+  es: Pon un número de horas, turnos o años.
   es_review: true
-  description: A recognition milestone has no hours goal and no shifts goal.
+  description: A milestone has no hours, shifts, or years goal, or has more than one.
 
 recognition.error.noDocumentProvider:
   customLabel: PW_Error_Rec_No_Document_Provider

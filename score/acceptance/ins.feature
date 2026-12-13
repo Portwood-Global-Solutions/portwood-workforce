@@ -12,7 +12,7 @@ Feature: Console home, insights, and metric snapshots
   # INS-001: Home part (PW_InsightsHomeService)
   # ---------------------------------------------------------------------------
 
-  @card:INS-001 @api @op:Hours.listHoursForApproval @op:Insights.getHomeTodos @op:Intake.listReviewQueue
+  @card:INS-001 @api @op:Hours.listHoursForApproval @op:Insights.getHomeTodos @op:Intake.listReviewQueue @op:Swaps.listSwapsForApproval
   Scenario: What needs doing today, each with the wizard that does it
     Given the default Portwood Settings
     And the Portwood Settings Small Group Size is 10
@@ -29,11 +29,14 @@ Feature: Console home, insights, and metric snapshots
       | kind                 | count |
       | ApplicationsToReview | 3     |
       | HoursToApprove       | 4     |
+      | SwapsToApprove       | 2     |
       | ShiftsShort          | 1     |
       | IncidentsOpen        | 1     |
     And every HomeTodo has a labelKey and a route that starts with "#/"
     And the HoursToApprove count equals the number of rows Hours.listHoursForApproval returns for "Casey Coordinator"
     And the ApplicationsToReview count equals the number of rows Intake.listReviewQueue returns for "Casey Coordinator"
+    And the SwapsToApprove count equals the number of rows Swaps.listSwapsForApproval returns for "Casey Coordinator"
+    And no ChecksToReview line is returned, because "Casey Coordinator" cannot read Background Checks
 
   @card:INS-001 @api @op:Insights.getHomeTodos
   Scenario: Home to-dos leave out kinds with nothing to do
@@ -354,9 +357,21 @@ Feature: Console home, insights, and metric snapshots
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    When "Casey Coordinator" calls Insights.rebuildSnapshots with a range from 6 years ago to today
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    When "Andy Admin" calls Insights.rebuildSnapshots with a range from 6 years ago to today
     Then the call is refused with "PW_Error_Ins_Range_Too_Long"
     And no Metric Snapshot changes
+
+  @card:INS-003 @api @op:Insights.rebuildSnapshots @negative @security
+  Scenario: Only an admin can rebuild snapshots
+    Given the default Portwood Settings
+    And the Portwood Settings Small Group Size is 10
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    When "Casey Coordinator" calls Insights.rebuildSnapshots for last week
+    Then the call is refused with "PW_Error_Not_Authorized"
+    And no snapshot job is queued
 
   @card:INS-003 @api @op:Insights.rebuildSnapshots @negative @security
   Scenario: Rebuild snapshots runs in user mode
@@ -492,16 +507,18 @@ Feature: Console home, insights, and metric snapshots
     And the CSV has no names
 
   @card:INS-005 @api @ui @op:Insights.rebuildSnapshots
-  Scenario: A coordinator rebuilds past days from the Insights page
+  Scenario: An admin rebuilds past days from the Insights page
     Given the default Portwood Settings
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And "Casey Coordinator" is signed in to the Console
-    When "Casey Coordinator" opens the Console at "#/insights", starts Rebuild past days, picks last week, and clicks the blue button on the review step
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And "Andy Admin" is signed in to the Console
+    When "Andy Admin" opens the Console at "#/insights", starts Rebuild past days, picks last week, and clicks the blue button on the review step
     Then the page says 7 days will be rebuilt
     And Insights.rebuildSnapshots was called with last week's range
+    And when "Casey Coordinator" opens "#/insights", Rebuild past days is not shown
 
   @card:INS-005 @ui @op:Insights.answerQuestion @op:Insights.getInsights @op:Insights.rebuildSnapshots @negative
   Scenario: The Insights page shows refusals in plain words

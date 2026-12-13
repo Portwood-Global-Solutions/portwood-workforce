@@ -106,6 +106,13 @@ objects:
         default: true
         help: Clear this to stop making new shifts. Shifts already made stay.
         sample: { kind: bool, p: 0.9 }
+      PW_Visibility__c:
+        type: Picklist
+        label: Who Can See It
+        values: [Same as Role, Public, Volunteers Only, Invite Only]
+        default: Same as Role
+        help: Who can see the shifts this pattern makes. Each new shift gets this value.
+        sample: { kind: pick, weights: [90, 5, 3, 2] }
 
   PW_Shift__c:
     label: Shift
@@ -375,6 +382,12 @@ objects:
         staffOnly: true
         help: When the hours were approved.
         sample: { kind: blank }
+      PW_Hours_Rejection_Reason__c:
+        type: Text(255)
+        label: Why Hours Not Approved
+        staffOnlyEdit: true
+        help: Why staff or the shift lead did not approve the hours for this shift. The person sees it with their hours.
+        sample: { kind: blank }
       PW_First_Shift__c:
         type: Checkbox
         label: First Shift
@@ -397,6 +410,25 @@ objects:
         label: Cancel Reason
         help: Why the booking was cancelled.
         sample: { kind: blank }
+      PW_Reminders_Sent__c:
+        type: Number(1,0)
+        label: Reminders Sent
+        systemManaged: true
+        default: 0
+        help: How many shift reminders went out (0, 1, or 2), so each is sent only once.
+        sample: { kind: const, value: 0 }
+      PW_Survey_Sent_On__c:
+        type: DateTime
+        label: Survey Sent On
+        systemManaged: true
+        help: When the after-shift survey email went out, so it is sent only once.
+        sample: { kind: blank }
+      PW_Offline_Refs__c:
+        type: Text(255)
+        label: Offline Actions Applied
+        systemManaged: true
+        help: The keys of check-ins and check-outs made offline that were already applied, so a replay never applies twice.
+        sample: { kind: blank }
 
   PW_Time_Entry__c:
     label: Time Entry
@@ -404,6 +436,7 @@ objects:
     description: Hours not tied to a shift, such as remote work or a placement. Approved entries count toward a person's totals.
     name: { type: AutoNumber, label: Time Entry Number, format: 'TE-{000000}' }
     sharing: Private
+    sharingReasons: { PW_Chapter_Member: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -496,12 +529,18 @@ objects:
         staffOnly: true
         help: When the entry was approved.
         sample: { kind: blank }
+      PW_Rejection_Reason__c:
+        type: Text(255)
+        label: Why Not Approved
+        staffOnlyEdit: true
+        help: Why staff or the shift lead did not approve these hours. The person sees it beside the entry.
+        sample: { kind: blank }
       PW_Chapter__c:
         type: Lookup(PW_Chapter__c)
         label: Chapter
         relationshipName: PW_Time_Entries
         relationshipLabel: Time Entries
-        help: The chapter of the program, copied here so chapter sharing rules can use it.
+        help: The chapter of the program, copied here so chapter sharing gives it to the chapter's coordinator.
         sample: { kind: parent, blank: 0.3 }
 
   PW_Shift_Swap__c:
@@ -638,6 +677,7 @@ objects:
     description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
     name: { type: AutoNumber, label: Placement Number, format: 'PLC-{000000}' }
     sharing: Private
+    sharingReasons: { PW_Chapter_Member: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -682,6 +722,19 @@ objects:
         label: End Date
         help: The planned last day. Leave blank if open-ended.
         sample: { kind: date, days: [60, 365], blank: 0.4 }
+      PW_End_Reason__c:
+        type: Picklist
+        label: End Reason
+        values: [Term Complete, Moved Away, Schedule Changed, Personal Reasons, Not a Good Fit, Other]
+        history: true
+        help: Why the placement ended. Term Complete marks it Completed; any other reason marks it Ended.
+        sample: { kind: blank }
+      PW_Thanked_On__c:
+        type: DateTime
+        label: Thanked On
+        systemManaged: true
+        help: When Portwood sent the thank-you email for this placement, so it is sent only once.
+        sample: { kind: blank }
       PW_Schedule__c:
         type: Text(255)
         label: Schedule

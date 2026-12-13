@@ -29,6 +29,7 @@ cards:
       - score/model/screening.yaml#PW_Volunteer_Screening__c
     implements:
       - Screening.savePlan
+      - Screening.listPlans
       - Screening.getBoard
       - Screening.enrollVolunteers
       - Screening.decideSteps
@@ -36,7 +37,7 @@ cards:
       - Screening.getClearance
       - Screening.listMyScreeningSteps
     consumes:
-      - ProviderSlots.requestBackgroundChecks
+      - Messaging.sendTemplated
     files:
       - force-app/core/screening/classes/PW_ScreeningPipelineService.cls
       - force-app/core/screening/classes/PW_ScreeningPipelineSelector.cls
@@ -56,11 +57,13 @@ cards:
       - force-app/core/main/default/classes/PW_IdentityResolver.cls
       - score/acceptance/scr.feature
     depends_on:
-      - PRV-002
+      - MSG-001
     acceptance:
       feature: score/acceptance/scr.feature
       scenarios:
         - Save a screening plan and its ordered steps
+        - Screening plans with their program or role
+        - A background check step is decided only by a safety officer
         - The Screening Board for one plan, volunteers grouped by step
         - Put volunteers on a plan (by hand, or on application approval)
         - Pass, fail, or waive volunteers on a step
@@ -73,6 +76,12 @@ cards:
     test_plan:
       unit:
         - 'savePlan: Save a screening plan and its ordered steps; budget 3 SOQL, 3 DML, 800 ms CPU'
+        - 'listPlans: Screening plans with their program or role and how many people are in progress; budget
+          3 SOQL, 0 DML, 800 ms CPU'
+        - 'enrollVolunteers never calls ProviderSlots.requestBackgroundChecks and makes no Background Check;
+          getClearance never queries PW_Background_Check__c'
+        - 'scheduleInterview saves Interview At, Interview Length (Minutes), and Interview Place on the
+          Screening Progress'
         - 'getBoard: The Screening Board for one plan, volunteers grouped by step; budget 3 SOQL, 0 DML, 1500
           ms CPU'
         - 'enrollVolunteers: Put volunteers on a plan (by hand, or on application approval); budget 3 SOQL, 1
@@ -96,11 +105,17 @@ cards:
         - enrollVolunteers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
         - enrollVolunteers refuses with PW_Error_Scr_Already_Enrolled ("This person is already on this plan.")
+        - decideSteps refuses with PW_Error_Scr_Check_Step_Locked ("Only a safety officer can decide a
+          background check step.") for a coordinator on a Background Check step
+        - decideSteps refuses a Failed status without a note with PW_Error_Validation
+        - savePlan refuses a plan with both a programId and a roleId with PW_Error_Validation
         - 'savePlan runs in user mode: a user with none of the Coordinator, SafetyOfficer, ChapterCoordinator
           permission sets sees no records and changes none'
       guest:
         - 'listMyScreeningSteps: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
+        - 'listMyScreeningSteps takes no record Id: with Ana signed in it answers only her own steps, never
+          another person on the same plan, and never Staff Notes or the reviewer'
       blue_button: []
       regression:
         api: tests/regression/api/scr/SCR-001.spec.ts
@@ -206,7 +221,9 @@ cards:
     implements: []
     consumes:
       - Screening.savePlan
+      - Screening.listPlans
       - Screening.getBoard
+      - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/screening-plan/
       - score/screens/screening-plan.yaml
@@ -296,6 +313,7 @@ cards:
       - score/labels/screening-board.yaml
     implements: []
     consumes:
+      - Screening.listPlans
       - Screening.getBoard
       - Screening.enrollVolunteers
       - Screening.decideSteps

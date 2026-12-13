@@ -93,13 +93,16 @@ cards:
           instead.")
         - reorderWaitlist refuses with PW_Error_Wtl_Order_Mismatch ("The waitlist changed while you were
           sorting it. Reload and try again.")
+        - promoteNext does nothing while Fill From Waitlist Automatically (PW_Waitlist_Auto_Promote__c) is off
+        - a skipped person keeps their place and gets PW_Waitlist_Skipped only once per shift, however many
+          passes skip them
         - 'listWaitlist runs in user mode: a user with none of the Coordinator, ShiftLead, ChapterCoordinator
           permission sets sees no records and changes none'
       guest:
         - 'getMyWaitlistPlace: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "getMyWaitlistPlace: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - 'getMyWaitlistPlace: a shift Id where only other people are waitlisted answers
+          PW_Error_Wtl_Not_Waitlisted and never reveals their positions or names'
       blue_button: []
       regression:
         api: tests/regression/api/wtl/WTL-001.spec.ts

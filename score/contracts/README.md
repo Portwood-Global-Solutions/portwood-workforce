@@ -103,6 +103,8 @@ Objects are named once, in the `objects:` map at the top of the file. If the dat
 - Field names never contain Token, Signature, Hash, PIN, Secret, or Password (the validator's guard for Code Analyzer's sensitive-data rule). Use `inkImage`, `textDigest`, `unlockCode`. The inputs `session`, `sessionKey`, and `identity` are taken by the generated portal entry points.
 - A type has at most 15 fields and a service at most 19 operations per controller, so Code Analyzer's `TooManyFields` and `ExcessivePublicCount` stay at zero. Split a type before it grows past that.
 - Type names are unique across every contract; any contract may use another contract's types.
+- An enum that holds a model picklist's values is linked to it under `picklists:` (`IncidentKind: PW_Incident__c.PW_Incident_Type__c`), and lists exactly the picklist's values in the same order; `{ field: PW_X__c.PW_Y__c, subset: true }` allows only some of them (an input that accepts a few). The model's values win; change the picklist in `score/model` when a contract's word is clearly better for people. The validator refuses an enum that looks like a picklist (half or more of its values match one) but is not linked; write `EnumName: none` under `picklists:` when the likeness is a coincidence.
+- Email templates are named by key (`templateKey: PW_Shift_Confirmation`) from `score/templates`; reports and dashboards by developer name from `score/reports`; settings and feature switches by the setting and feature keys in `score/model/README.md`.
 
 ### Words
 
@@ -143,6 +145,8 @@ The portal reaches Apex only through REST: Aura calls from a React Experience si
 ### Errors
 
 Every operation lists the label keys it may raise. Common keys live in `_common.yaml`; a service's own keys use `PW_Error_<Module>_<Reason_Words>` (words joined by underscores, as in `PW_Error_Asg_Shift_Full`, matching the keys `PW_Exception` already uses). The English text here is the default the labels track copies into `score/labels`; services throw `PW_Exception` with the key. The staff controllers turn it into an `AuraHandledException` with the plain-language message; the portal resources answer with the key, the message, and an HTTP status. Anything that is not a `PW_Exception` is logged to `PW_ErrorLog` and becomes `PW_Error_Unexpected`.
+
+A staff caller with none of the Portwood permission set groups the contract's `access:` names gets `PW_Error_Not_Authorized` from the controller before the service runs, so operations do not list it for that reason. Operations list it when the service itself refuses a record or a caller (a token outside its scope, a record in another chapter).
 
 ### Budget
 

@@ -1,0 +1,42 @@
+# Subjects and bodies of the emails in score/templates/groups.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.teamDayReceived.subject:
+  customLabel: PW_Email_Team_Day_Received_Subject
+  en: 'We got your team day request'
+  es: 'Recibimos tu solicitud de día de equipo'
+  es_review: true
+  description: 'Subject of the email that confirms a team day request'
+
+email.teamDayReceived.body:
+  customLabel: PW_Email_Team_Day_Received_Body
+  en: |-
+    Thanks for asking about a team day for {companyName}. You want to bring {headcount} people. Any day from {earliestDate} to {latestDate} works for you.
+
+    We will write to you soon to pick a day.
+  es: |-
+    Gracias por pedir un día de equipo para {companyName}. Quieres traer a {headcount} personas. Te sirve cualquier día del {earliestDate} al {latestDate}.
+
+    Te escribiremos pronto para elegir un día.
+  es_review: true
+  description: 'Body of the email that confirms a team day request'
+
+email.teamDayNew.subject:
+  customLabel: PW_Email_Team_Day_New_Subject
+  en: 'New team day request: {companyName}'
+  es: 'Nueva solicitud de día de equipo: {companyName}'
+  es_review: true
+  description: 'Subject of the staff alert about a new team day request'
+
+email.teamDayNew.body:
+  customLabel: PW_Email_Team_Day_New_Body
+  en: |-
+    {companyName} wants a team day for {headcount} people. Any day from {earliestDate} to {latestDate} works for them.
+
+    See it in Team days: {teamDaysLink}
+  es: |-
+    {companyName} quiere un día de equipo para {headcount} personas. Le sirve cualquier día del {earliestDate} al {latestDate}.
+
+    Míralo en Días de equipo: {teamDaysLink}
+  es_review: true
+  description: 'Body of the staff alert about a new team day request'

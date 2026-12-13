@@ -31,7 +31,9 @@ cards:
       - Training.listMyCourses
       - Training.getQuiz
       - Training.submitQuiz
-    consumes: []
+      - Training.grantQuizTries
+    consumes:
+      - Messaging.sendTemplated
     files:
       - force-app/core/training/classes/PW_TrainingCoursesService.cls
       - force-app/core/training/classes/PW_TrainingCoursesSelector.cls
@@ -50,7 +52,8 @@ cards:
       - force-app/core/main/default/classes/PW_Identity.cls
       - force-app/core/main/default/classes/PW_IdentityResolver.cls
       - score/acceptance/trn.feature
-    depends_on: []
+    depends_on:
+      - MSG-001
     acceptance:
       feature: score/acceptance/trn.feature
       scenarios:
@@ -63,6 +66,9 @@ cards:
         - Score the signed-in volunteer's quiz; a pass creates a credential with its expiry
         - 'Save course is refused: A quiz needs at least one question'
         - 'Get quiz is refused: This quiz is not open for you right now'
+        - Save course is refused when quiz questions have no passing score
+        - The quiz closes after the last allowed try
+        - A coordinator gives more quiz tries
         - Training courses refuses a missing, expired, or forged session
     test_plan:
       unit:
@@ -77,15 +83,22 @@ cards:
           0 DML, 300 ms CPU"
         - "submitQuiz: Score the signed-in volunteer's quiz; a pass creates a credential with its expiry;
           budget 3 SOQL, 2 DML, 800 ms CPU"
+        - 'grantQuizTries: Give people whose quiz closed more tries; budget 1 SOQL, 1 DML, 800 ms CPU'
+        - 'saveCourse saves the course Active (Save is Publish); submitQuiz counts tries against Quiz Tries
+          (PW_Quiz_Attempts__c) and closes the quiz after the last one'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
         - enrollInCourse with 200 items in one call stays within its budget
         - recordCourseResults with 200 items in one call stays within its budget
+        - grantQuizTries with 200 items in one call stays within its budget
       negative:
         - saveCourse refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
           red.")
         - saveCourse refuses with PW_Error_Trn_No_Questions ("A quiz needs at least one question.")
+        - saveCourse refuses with PW_Error_Trn_No_Min_Score ("Set a passing score for the quiz.")
+        - submitQuiz refuses with PW_Error_Trn_Quiz_Closed once Attempts reach Quiz Tries
+        - grantQuizTries refuses with PW_Error_Too_Many over 200 enrollments
         - enrollInCourse refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
           again.")
         - enrollInCourse refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
@@ -171,6 +184,10 @@ cards:
       unit:
         - 'listCredentialsToVerify: Uploaded credentials waiting for staff; budget 2 SOQL, 0 DML, 800 ms CPU'
         - 'decideCredentials: Verify or fail uploaded credentials; budget 2 SOQL, 2 DML, 1000 ms CPU'
+        - 'decideCredentials sets Expires On from expiresOn when given, queues PW_Proof_Approved or
+          PW_Proof_Declined (with the note), and Eligibility sees the new status at once'
+        - 'expireCredentials reminds people Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c) ahead
+          with PW_Proof_Expiring and answers the number expired'
         - 'uploadCredential: The signed-in volunteer uploads an outside certificate for staff to verify;
           budget 2 SOQL, 3 DML, 1500 ms CPU'
         - "listMyCredentials: The signed-in volunteer's credentials and their status; budget 2 SOQL, 0 DML,
@@ -188,13 +205,16 @@ cards:
           in red.")
         - uploadCredential refuses with PW_Error_Trn_File_Too_Big ("That file is too big. Pick one under 3
           MB.")
+        - uploadCredential refuses a credentialType outside Certification, License, Other with
+          PW_Error_Validation
+        - decideCredentials refuses status Failed without a note with PW_Error_Validation
         - 'listCredentialsToVerify runs in user mode: a user with none of the Coordinator, SafetyOfficer,
           ChapterCoordinator permission sets sees no records and changes none'
       guest:
         - 'uploadCredential: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "uploadCredential: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - 'uploadCredential takes no record Id: the Credential is always made for the signed-in Contact, and a
+          body that adds a contactId is refused as an unknown field (400) with no Credential made for anyone'
         - 'listMyCredentials: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
       blue_button: []
@@ -224,6 +244,8 @@ cards:
       - Training.listCourses
       - Training.enrollInCourse
       - Training.recordCourseResults
+      - Training.grantQuizTries
+      - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/course-builder/
       - score/screens/course-builder.yaml
@@ -250,6 +272,7 @@ cards:
         - A coordinator publishes a course with a three-question quiz
         - A course needs a passing score before it is published
         - A coordinator records in-person results for a class
+        - A coordinator gives a volunteer more quiz tries from the course
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
@@ -314,6 +337,7 @@ cards:
     consumes:
       - Training.listCredentialsToVerify
       - Training.decideCredentials
+      - Eligibility.checkEligibility
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/credential-review/
       - score/screens/credential-review.yaml

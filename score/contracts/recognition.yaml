@@ -4,7 +4,9 @@ folder: recognition
 summary: >-
   Hour and service-count milestones, badges (first shift, ten events, 1, 5, and 10 year
   anniversaries), certificates through PW_DocumentProvider, the volunteer's recognition page, and an
-  opt-in leaderboard.
+  opt-in leaderboard. A newly reached milestone sends PW_Milestone_Reached; a certificate goes out as
+  PW_Milestone_Award_Pdf. Certificates need Document Provider (PW_Document_Provider__c) in Portwood
+  Settings; the leaderboard needs Leaderboard On (feature key leaderboard).
 access: [Admin, Coordinator, ChapterCoordinator]
 
 parts:
@@ -19,6 +21,7 @@ objects:
   VolunteerBadge: PW_Volunteer_Badge__c
   ContentVersion: ContentVersion
   Message: PW_Message__c
+  Settings: PW_Settings__mdt
 
 enums:
   LeaderboardChoice: [Shown, Hidden]
@@ -32,6 +35,12 @@ types:
       name: { type: String, maxLength: 80 }
       thresholdHours: Decimal?
       thresholdShifts: Integer?
+      thresholdYears:
+        {
+          type: Integer,
+          optional: true,
+          description: Years since Volunteer Since. Exactly one threshold is set; it decides the Type
+        }
       emailCertificate: Boolean
   MilestoneView:
     description: A milestone, and when the volunteer reached it.
@@ -40,6 +49,7 @@ types:
       name: String
       thresholdHours: Decimal?
       thresholdShifts: Integer?
+      thresholdYears: Integer?
       reachedOn: Date?
   BadgeView:
     description: A badge, and when the volunteer earned it.
@@ -71,6 +81,20 @@ types:
       contactId: Id
       milestoneIds: List<Id>
       badgeIds: List<Id>
+  ReachedMilestoneQuery:
+    description: Which reached milestones the Certificates step lists.
+    fields:
+      year: { type: Integer, description: 'The calendar year the milestone was reached, such as 2027' }
+      withoutCertificateOnly: Boolean
+  ReachedMilestone:
+    description: One milestone one volunteer reached, with its certificate when there is one.
+    fields:
+      volunteerMilestoneId: Id
+      contactId: Id
+      contactName: String
+      milestoneName: String
+      reachedOn: Date
+      certificate: FileLink?
   RecentAward:
     description: A recent milestone or badge, for staff to celebrate.
     fields:
@@ -81,7 +105,7 @@ types:
       certificate: FileLink?
 
 errors:
-  PW_Error_Rec_No_Threshold: Set a number of hours or a number of shifts.
+  PW_Error_Rec_No_Threshold: Set a number of hours, shifts, or years.
   PW_Error_Rec_No_Document_Provider: Certificates need a document provider. Check Portwood Settings.
 
 operations:
@@ -134,9 +158,22 @@ operations:
     reads: [Contact, Milestone, VolunteerMilestone, Badge, VolunteerBadge]
     writes: []
     budget: { soql: 4, dml: 0, cpuMs: 300 }
+  listReachedMilestones:
+    part: Views
+    summary: Milestones volunteers reached in one calendar year, newest first, for the Certificates step.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: ReachedMilestoneQuery
+    output: List<ReachedMilestone>
+    errors: [PW_Error_Validation]
+    reads: [VolunteerMilestone, Milestone, Contact, ContentVersion]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 800, rows: 2000 }
   listRecentAwards:
     part: Views
-    summary: Milestones and badges given in the last few days.
+    summary: Milestones and badges given in the last few days (days is 1 to 90; anything else is PW_Error_Validation).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -169,7 +206,7 @@ operations:
       volunteerMilestoneIds: List<Id>
     output: List<FileLink>
     errors: [PW_Error_Too_Many, PW_Error_Rec_No_Document_Provider]
-    reads: [VolunteerMilestone, Contact, Milestone]
+    reads: [VolunteerMilestone, Contact, Milestone, Settings]
     writes: [ContentVersion, Message]
     budget: { soql: 3, dml: 3, cpuMs: 8000, heapKb: 8000 }
   getMyRecognition:
@@ -185,19 +222,23 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 300 }
   getLeaderboard:
     part: Views
-    summary: The opt-in leaderboard; volunteers who chose Hidden never appear.
+    summary: >-
+      The opt-in leaderboard; volunteers who chose Hidden never appear. It takes no record Id: it is
+      worked out for the signed-in person (isMe) from Contacts with Show on Leaderboard checked.
     callers: [guestToken]
     exposure: [rest]
     inputs:
       scope: LeaderboardScope
     output: List<LeaderboardEntry>
     errors: [PW_Error_Not_Authorized, PW_Error_Feature_Off]
-    reads: [Contact, VolunteerBadge]
+    reads: [Contact, VolunteerBadge, Settings]
     writes: []
     budget: { soql: 2, dml: 0, cpuMs: 800 }
   setLeaderboardChoice:
     part: Views
-    summary: The signed-in volunteer chooses to be shown on or hidden from the leaderboard.
+    summary: >-
+      The signed-in volunteer chooses to be shown on or hidden from the leaderboard (Show on
+      Leaderboard on their own Contact; never anyone else's).
     callers: [guestToken]
     exposure: [rest]
     inputs:

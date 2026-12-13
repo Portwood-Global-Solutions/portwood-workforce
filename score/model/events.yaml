@@ -389,6 +389,19 @@ objects:
         staffOnly: true
         help: The payment provider's reference for this booking.
         sample: { kind: blank }
+      PW_Reminders_Sent__c:
+        type: Number(1,0)
+        label: Reminders Sent
+        systemManaged: true
+        default: 0
+        help: How many event reminders went out (0, 1, or 2), so each is sent only once.
+        sample: { kind: const, value: 0 }
+      PW_Survey_Sent_On__c:
+        type: DateTime
+        label: Survey Sent On
+        systemManaged: true
+        help: When the after-event survey email went out, so it is sent only once.
+        sample: { kind: blank }
 
   PW_Attendee__c:
     label: Attendee

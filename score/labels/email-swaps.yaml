@@ -1,0 +1,106 @@
+# Subjects and bodies of the emails in score/templates/swaps.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.swapClaimed.subject:
+  customLabel: PW_Email_Swap_Claimed_Subject
+  en: 'Someone wants your shift: {shiftName}'
+  es: 'Alguien quiere tu turno: {shiftName}'
+  es_review: true
+  description: Subject of the email sent when someone claimed an offered shift.
+
+email.swapClaimed.body:
+  customLabel: PW_Email_Swap_Claimed_Body
+  en: |-
+    {claimerName} wants to take your shift {shiftName} on {shiftStart}.
+
+    A coordinator will check the swap. Until then, the shift is still yours.
+  es: |-
+    {claimerName} quiere tomar tu turno {shiftName} el {shiftStart}.
+
+    Un coordinador revisará el cambio. Hasta entonces, el turno sigue siendo tuyo.
+  es_review: true
+  description: Body of the email sent when someone claimed an offered shift.
+
+email.swapApproved.subject:
+  customLabel: PW_Email_Swap_Approved_Subject
+  en: 'Swap done: {shiftName}'
+  es: 'Cambio hecho: {shiftName}'
+  es_review: true
+  description: Subject of the email sent when a shift swap was approved.
+
+email.swapApproved.body:
+  customLabel: PW_Email_Swap_Approved_Body
+  en: |-
+    The swap for {shiftName} on {shiftStart} is done. {note}
+
+    Check My Shifts to see who is on it now.
+  es: |-
+    El cambio de {shiftName} el {shiftStart} está hecho. {note}
+
+    Mira Mis turnos para ver quién lo tiene ahora.
+  es_review: true
+  description: Body of the email sent when a shift swap was approved.
+
+email.swapDeclined.subject:
+  customLabel: PW_Email_Swap_Declined_Subject
+  en: 'Swap not approved: {shiftName}'
+  es: 'Cambio no aprobado: {shiftName}'
+  es_review: true
+  description: Subject of the email sent when a shift swap was not approved.
+
+email.swapDeclined.body:
+  customLabel: PW_Email_Swap_Declined_Body
+  en: |-
+    The swap for {shiftName} on {shiftStart} was not approved. {note}
+
+    The shift stays with the person who offered it.
+  es: |-
+    El cambio de {shiftName} el {shiftStart} no fue aprobado. {note}
+
+    El turno sigue con la persona que lo ofreció.
+  es_review: true
+  description: Body of the email sent when a shift swap was not approved.
+
+email.coverNeeded.subject:
+  customLabel: PW_Email_Cover_Needed_Subject
+  en: 'Can you help? {shiftName} needs someone'
+  es: '¿Puedes ayudar? {shiftName} necesita a alguien'
+  es_review: true
+  description: Subject of the email sent when a shift needs someone to cover it.
+
+email.coverNeeded.body:
+  customLabel: PW_Email_Cover_Needed_Body
+  en: |-
+    {shiftName} on {shiftStart} at {locationName} needs one more person.
+
+    If you can come, take the spot here: {claimLink}
+
+    The first person to say yes gets it.
+  es: |-
+    {shiftName} el {shiftStart} en {locationName} necesita una persona más.
+
+    Si puedes venir, toma el lugar aquí: {claimLink}
+
+    La primera persona que diga que sí se lo queda.
+  es_review: true
+  description: Body of the email sent when a shift needs someone to cover it.
+
+email.openShiftOffer.subject:
+  customLabel: PW_Email_Open_Shift_Offer_Subject
+  en: 'A shift that fits you: {shiftName}'
+  es: 'Un turno para ti: {shiftName}'
+  es_review: true
+  description: Subject of the email sent when an open shift soon fits this person.
+
+email.openShiftOffer.body:
+  customLabel: PW_Email_Open_Shift_Offer_Body
+  en: |-
+    {shiftName} on {shiftStart} at {locationName} still has room, and it fits you.
+
+    Book it here: {bookLink}
+  es: |-
+    {shiftName} el {shiftStart} en {locationName} todavía tiene lugar, y es bueno para ti.
+
+    Reserva aquí: {bookLink}
+  es_review: true
+  description: Body of the email sent when an open shift soon fits this person.

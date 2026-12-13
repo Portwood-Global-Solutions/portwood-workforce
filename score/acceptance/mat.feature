@@ -364,7 +364,7 @@ Feature: Matching people to shifts, and skills and availability
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/matching/recommendShifts with:
       """json
-      { "limitCount": 5 }
+      { "limitCount": 5, "chapters": "All" }
       """
     Then the answer is HTTP 200 with RecommendedShifts whose first shiftId is Shift "Saturday Delivery"
     And each RecommendedShift has a reasonKey and openSpots greater than 0
@@ -401,6 +401,17 @@ Feature: Matching people to shifts, and skills and availability
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/matching/recommendShifts with limitCount 50
     Then "Private Delivery" is not in the answer
+
+  @card:MAT-001 @api @op:Matching.recommendShifts @guest
+  Scenario: Recommended shifts can keep to the chapters a volunteer follows
+    Given the default Portwood Settings with Chapters On checked
+    And a Chapter "North" with a Program "Food Bank" and a Chapter "South" with a Program "Tutoring"
+    And open Shifts next week in Program "Food Bank" and in Program "Tutoring"
+    And a volunteer "Ava Reed" who follows Chapter "North"
+    And "Ava Reed" has a portal session
+    When "Ava Reed" posts to portwood/v1/matching/recommendShifts with limitCount 10 and chapters "Followed"
+    Then every RecommendedShift is in Program "Food Bank"
+    And with chapters "All" the answer also holds shifts in Program "Tutoring"
 
   @card:MAT-001 @api @op:Matching.recommendShifts @guest @negative @security
   Scenario: Matching ranking refuses a missing, expired, or forged session

@@ -43,3 +43,40 @@ eventRegistration.error.noTickets:
   es: Agrega al menos un tipo de boleto antes de publicar.
   es_review: true
   description: Staff tried to publish an event with no ticket types.
+
+# Door scan outcomes (ScanResult.messageKey). Apex answers with the key; screens show the words.
+
+events.scan.admitted:
+  customLabel: PW_Evt_Scan_Admitted
+  en: Welcome! This ticket is good. Let them in.
+  es: ¡Bienvenidos! Este boleto es válido. Pueden pasar.
+  es_review: true
+  description: The scanned ticket is valid and the party was checked in.
+
+events.scan.alreadyAdmitted:
+  customLabel: PW_Evt_Scan_Already_Admitted
+  en: This ticket was already scanned. Check the name before you let them in.
+  es: Este boleto ya se escaneó. Revisa el nombre antes de dejarlos pasar.
+  es_review: true
+  description: The scanned ticket was used before.
+
+events.scan.wrongEvent:
+  customLabel: PW_Evt_Scan_Wrong_Event
+  en: This ticket is for a different event.
+  es: Este boleto es para otro evento.
+  es_review: true
+  description: The scanned ticket belongs to another event.
+
+events.scan.cancelled:
+  customLabel: PW_Evt_Scan_Cancelled
+  en: This ticket was cancelled. Ask them to sign up again at the desk.
+  es: Este boleto fue cancelado. Pídeles que se inscriban otra vez en la mesa.
+  es_review: true
+  description: The scanned ticket belongs to a cancelled registration.
+
+events.scan.notFound:
+  customLabel: PW_Evt_Scan_Not_Found
+  en: We can't find this ticket. Look the person up by name instead.
+  es: No encontramos este boleto. Busca a la persona por su nombre.
+  es_review: true
+  description: The scanned code matches no ticket.

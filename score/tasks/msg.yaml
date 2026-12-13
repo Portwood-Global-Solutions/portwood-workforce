@@ -63,7 +63,7 @@ cards:
         - Held bulk sends that can still be stopped
         - Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit
         - Send bulk batches whose five-minute hold has passed
-        - Send shift and event reminders whose lead time (24 hours and 2 hours by default) has come
+        - Send shift and event reminders whose lead time has come
         - 'Send message is refused: Nobody in that group can get email right now'
         - 'Send message is refused: Add a subject and a message'
     test_plan:
@@ -77,10 +77,12 @@ cards:
         - 'listPendingSends: Held bulk sends that can still be stopped; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'sendTemplated: Send templated emails for other services, honoring opt-in, quiet hours, language,
           and the daily limit; budget 4 SOQL, 1 DML, 5000 ms CPU'
+        - 'sendTemplated: a send to a Contact, a staff User, or an email address works; a send naming none or
+          more than one fails its row with PW_Error_Validation'
         - 'releaseHeldSends: Send bulk batches whose five-minute hold has passed; budget 3 SOQL, 2 DML, 8000
           ms CPU'
-        - 'sendReminders: Send shift and event reminders whose lead time (24 hours and 2 hours by default) has
-          come; budget 5 SOQL, 2 DML, 8000 ms CPU'
+        - "sendReminders: Send shift and event reminders whose lead time has come (Portwood Settings: 48 and 3
+          hours by default; a volunteer's own lead time wins); budget 5 SOQL, 2 DML, 8000 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -477,8 +479,8 @@ cards:
     user_facing: true
     screens:
       - my-messages
-    goal: 'My messages: read and reply, set email and text preferences, and the one-click links from emails
-      (confirm, cancel, stop).'
+    goal: 'My messages: read and reply, set email preferences (email only; there is no text messaging), and the
+      one-click links from emails (confirm, cancel, unsubscribe).'
     score_slices:
       - score/contracts/messaging.yaml#listMyMessages
       - score/contracts/messaging.yaml#replyAsVolunteer
@@ -517,8 +519,8 @@ cards:
       feature: score/acceptance/msg.feature
       scenarios:
         - A volunteer replies to a coordinator
-        - A volunteer turns off texts
-        - A one-click Stop link works once
+        - A volunteer chooses to read news in the portal only
+        - A one-click Unsubscribe link works once
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport

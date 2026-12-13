@@ -27,6 +27,9 @@ cards:
       - Hours.listHoursForApproval
       - Intake.listReviewQueue
       - Swaps.listSwapsForApproval
+      - Messaging.listPendingSends
+      - Setup.listWizardDrafts
+      - ProviderSlots.listBackgroundChecks
     files:
       - force-app/core/insights/classes/PW_InsightsHomeService.cls
       - force-app/core/insights/classes/PW_InsightsHomeSelector.cls
@@ -154,8 +157,8 @@ cards:
       guest:
         - 'getLedTeamSummary: no session, a blank, expired, revoked, or forged session, or one without the
           lead scope answers 401 before any query'
-        - "getLedTeamSummary: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - 'getLedTeamSummary: counts only shifts the signed-in lead leads; shifts led by others in the same range
+          are never counted'
       blue_button: []
       regression:
         api: tests/regression/api/ins/INS-002.spec.ts
@@ -210,18 +213,20 @@ cards:
       scenarios:
         - Nightly, write Metric Snapshot rows (date, metric, program, chapter, value) for one day
         - Rebuild snapshots for a past range, after an import or a merge
+        - Only an admin can rebuild snapshots
     test_plan:
       unit:
         - 'takeSnapshots: Nightly, write Metric Snapshot rows (date, metric, program, chapter, value) for one
           day; budget 12 SOQL, 2 DML, 9000 ms CPU'
-        - 'rebuildSnapshots: Rebuild snapshots for a past range, after an import or a merge; budget 2 SOQL, 1
-          DML, 1000 ms CPU'
+        - 'rebuildSnapshots: Rebuild snapshots for a past range, after an import or a merge; budget 2 SOQL, 0
+          DML, 1000 ms CPU; returns the number of days queued'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
         - PW_MetricSnapshotJob over 200 records in one batch stays within the budget of takeSnapshots
       negative:
         - rebuildSnapshots refuses with PW_Error_Ins_Range_Too_Long ("Pick a range of five years or less.")
+        - rebuildSnapshots refuses a coordinator (read-only on Metric Snapshot) with PW_Error_Not_Authorized
         - 'rebuildSnapshots runs in user mode: a user with none of the Coordinator, ChapterCoordinator,
           EventStaff, SafetyOfficer permission sets sees no records and changes none'
       guest: []
@@ -310,8 +315,8 @@ cards:
     user_facing: true
     screens:
       - insights
-    goal: 'The Insights page: trends from metric snapshots, ready-made questions with answers, a CSV, and a
-      rebuild of past days.'
+    goal: 'The Insights page: trends from metric snapshots, ready-made questions with answers, and a CSV; admins
+      also get Rebuild past days (others do not see it).'
     score_slices:
       - score/contracts/insights.yaml#getInsights
       - score/contracts/insights.yaml#exportInsightsCsv

@@ -31,7 +31,7 @@ Feature: Ongoing placements
           "scheduleText": "Tuesdays 4 to 6 pm",
           "startDate": "{today}",
           "endDate": "{6 months from today}",
-          "expectedHoursPerMonth": 8
+          "hoursPerWeek": 2
         }
       }
       """
@@ -44,6 +44,7 @@ Feature: Ongoing placements
       | Schedule (PW_Schedule__c)              | Tuesdays 4 to 6 pm  |
       | Start Date (PW_Start_Date__c)          | today               |
       | End Date (PW_End_Date__c)              | 6 months from today |
+      | Hours per Week (PW_Hours_Per_Week__c)  | 2                   |
 
   @card:PLC-001 @api @op:Placements.savePlacement
   Scenario: Save placement updates an existing placement when its Id is given
@@ -72,13 +73,13 @@ Feature: Ongoing placements
       | endDate is before startDate               |
       | scheduleText is blank                     |
       | scheduleText is 256 characters long       |
-      | expectedHoursPerMonth is -4               |
+      | hoursPerWeek is -4                        |
     When "Casey Coordinator" calls Placements.savePlacement with a draft for "Ava Reed" in Role "Mentor" where the case's problem
     Then the call is refused with "PW_Error_Validation"
     And no Placement is saved
 
   @card:PLC-001 @api @op:Placements.savePlacement @negative
-  Scenario: Save placement is refused: This volunteer already has this commitment for those dates
+  Scenario: Save placement is refused: This person already has this commitment on those dates
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
@@ -159,10 +160,10 @@ Feature: Ongoing placements
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active" and no End Date
     When "Casey Coordinator" calls Placements.endPlacement with:
       """json
-      { "placementId": "{Placement P-1}", "endDate": "{today}" }
+      { "placementId": "{Placement P-1}", "endDate": "{today}", "reason": "Moved Away" }
       """
-    Then the call succeeds and returns a PlacementView with status "Ended" and endDate today
-    And Placement "P-1" has Status "Ended" and End Date today
+    Then the call succeeds and returns a PlacementView with status "Ended", endReason "Moved Away", and endDate today
+    And Placement "P-1" has Status "Ended", End Reason (PW_End_Reason__c) "Moved Away", and End Date today
 
   @card:PLC-001 @api @op:Placements.endPlacement @negative
   Scenario: End placement is refused for an Id that is not a placement
@@ -311,7 +312,7 @@ Feature: Ongoing placements
     And a Placement for "Cy Lane" in Role "Mentor" with Status "Ended" and End Date 10 days from today
     When the system calls Placements.remindEndingPlacements with asOf today
     Then the call returns 1
-    And a Message is logged with Related Record ID set to "Ava Reed"'s Placement
+    And a Message with template PW_Placement_Ending is logged for staff recipient "Morgan Supervisor" with Related Record ID set to "Ava Reed"'s Placement
     And no Message is logged for the Placements of "Ben Ortiz" or "Cy Lane"
 
   @card:PLC-001 @api @op:Placements.remindEndingPlacements @system @bulk
@@ -384,7 +385,7 @@ Feature: Ongoing placements
     And these cases, each tried on its own:
       | operation      | labelKey             | action                                  | message                                                       |
       | savePlacement  | PW_Error_Validation  | finishes the new placement wizard       | Something needs a fix. Check the answers marked in red.       |
-      | savePlacement  | PW_Error_Plc_Overlap | finishes the new placement wizard       | This volunteer already has this commitment for those dates.   |
+      | savePlacement  | PW_Error_Plc_Overlap | finishes the new placement wizard       | This person already has this commitment on those dates.   |
       | endPlacement   | PW_Error_Not_Found   | ends a placement with a reason          | We couldn't find that. It may have been removed.              |
     And Placements.the case's operation is set to fail with the case's labelKey
     When "Casey Coordinator" the case's action on "#/placements"
@@ -543,9 +544,9 @@ Feature: Ongoing placements
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And "Casey Coordinator" is signed in to Salesforce
-    When "Casey Coordinator" opens Placement "P-1" from the Placements list view, clicks the End Placement action, picks today, types the reason "Moved away", and clicks the blue button
+    When "Casey Coordinator" opens Placement "P-1" from the Placements list view, clicks the End Placement action, picks today, picks the reason "Moved Away", and clicks the blue button
     Then the action closes and the record shows Status "Ended" and End Date today
-    And the reason "Moved away" is kept on Placement "P-1"
+    And Placement "P-1" has End Reason "Moved Away"
 
   @card:PLC-004 @api @ui @op:Placements.endPlacement
   Scenario: An ended placement cannot end again
@@ -571,8 +572,10 @@ Feature: Ongoing placements
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And "Casey Coordinator" is signed in to Salesforce
-    When "Casey Coordinator" ends Placement "P-1" with the End Placement action and the reason "Term complete"
-    Then a thank-you Message is logged for "Ava Reed" with Related Record ID set to Placement "P-1"
+    When "Casey Coordinator" ends Placement "P-1" with the End Placement action and the reason "Term Complete"
+    Then a thank-you Message with template PW_Placement_Thank_You is logged for "Ava Reed" with Related Record ID set to Placement "P-1"
+    And Placement "P-1" has Status "Completed" and Thanked On (PW_Thanked_On__c) set
+    And ending it again sends no second thank-you
 
   @card:PLC-004 @ui @op:Placements.endPlacement @negative
   Scenario: The end placement action shows refusals in plain words

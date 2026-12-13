@@ -12,6 +12,6 @@ placements.error.ended:
 placements.error.overlap:
   customLabel: PW_Error_Plc_Overlap
   en: This person already has this commitment on those dates.
-  es: Esta persona ya tiene este compromiso en esas fechas.
+  es: Esta persona voluntaria ya tiene este compromiso en esas fechas.
   es_review: true
   description: A placement overlaps another for the same person and role.

@@ -59,8 +59,10 @@ cards:
         - Incidents for staff and the safety officer
         - Record follow-up and move an incident toward closed
         - Tell the safety contacts about new or escalated incidents, by email and in-app notification
-        - 'Notify safety contacts is refused: No safety contact is set. An admin can add one in Portwood
-          Settings'
+        - Notify safety contacts is refused when nobody gets incident alerts
+        - Only a safety officer follows up an incident
+        - Update incident is refused when closing without an outcome
+        - Follow-up notes are added above the earlier ones
         - Incidents safety refuses a missing, expired, or forged session
     test_plan:
       unit:
@@ -83,15 +85,20 @@ cards:
         - reportLedIncident refuses with PW_Error_Hrs_Not_Your_Shift ("You can only do this for shifts you
           lead.")
         - updateIncident refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
-        - notifySafetyContacts refuses with PW_Error_Inc_No_Safety_Contact ("No safety contact is set. An
-          admin can add one in Portwood Settings.")
+        - notifySafetyContacts refuses with PW_Error_Inc_No_Safety_Contact ("No one gets safety alerts yet. Ask an
+          admin to add a safety contact.")
+        - updateIncident refuses a caller who is not a safety officer or admin with PW_Error_Not_Authorized
+        - updateIncident refuses closing without an outcome with PW_Error_Inc_Needs_Outcome ("Pick what came
+          of it before you close this incident.")
+        - reportIncident saves What Happened, What Was Done, and Needed Medical Care, and a coordinator
+          reading the incident back gets none of them
         - 'reportIncident runs in user mode: a user with none of the Coordinator, SafetyOfficer, ShiftLead,
           EventStaff, ChapterCoordinator permission sets sees no records and changes none'
       guest:
         - 'reportLedIncident: no session, a blank, expired, revoked, or forged session, or one without the
           lead scope answers 401 before any query'
-        - "reportLedIncident: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - 'reportLedIncident: a shiftId the lead does not lead, or an involvedContactId outside that shift,
+          answers PW_Error_Not_Authorized'
       blue_button: []
       regression:
         api: tests/regression/api/inc/INC-001.spec.ts
@@ -199,8 +206,9 @@ cards:
     user_facing: true
     screens:
       - incidents
-    goal: 'Incident reports: report one, see the list by severity, add follow-up, and close it; the safety contact
-      is told about serious ones.'
+    goal: 'Incident reports: any staff member reports one and sees the list by severity; the safety officer adds
+      follow-up notes, picks an outcome, and closes it, and alone sees the private details; the safety contacts
+      are told about every report.'
     score_slices:
       - score/contracts/incidents.yaml#reportIncident
       - score/contracts/incidents.yaml#listIncidents
@@ -440,7 +448,8 @@ cards:
     user_facing: true
     screens:
       - incident-card
-    goal: An Incident record component to add follow-up notes and close the incident.
+    goal: An Incident record component for the safety officer to add follow-up notes, pick an outcome, and close
+      the incident. Others see only Type, Severity, and Status.
     score_slices:
       - score/contracts/incidents.yaml#updateIncident
       - score/labels/incident-card.yaml
@@ -478,6 +487,8 @@ cards:
       negative:
         - shows the PW_Error_Not_Found message when the Apex call fails with it
         - shows the PW_Error_Validation message when the Apex call fails with it
+        - shows the PW_Error_Inc_Needs_Outcome message next to Outcome when closing without one
+        - hides the follow-up form and private details for a user who is not a safety officer
         - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
       guest: []
       blue_button: []

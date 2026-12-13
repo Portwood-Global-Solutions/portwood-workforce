@@ -30,7 +30,7 @@ Feature: Check-in kiosks and offline check-in
         "draft": {
           "name": "Front Desk Tablet",
           "locationId": "{Location North Warehouse}",
-          "modes": ["Check-in", "Waivers", "Walk-ins"]
+          "modes": ["Check-In", "Waivers", "Walk-Ins"]
         }
       }
       """
@@ -40,6 +40,7 @@ Feature: Check-in kiosks and offline check-in
       | field                                    | value                             |
       | Kiosk Device Name                        | Front Desk Tablet                 |
       | Location (PW_Location__c)                | North Warehouse                   |
+      | Modes (PW_Kiosk_Mode__c)                 | Check-In;Waivers;Walk-Ins         |
       | Active (PW_Active__c)                    | true                              |
       | Paired By (PW_Paired_By__c)              | Casey Coordinator                 |
       | Device Token Digest (PW_Device_Digest__c) | the SHA-256 digest of the device key |
@@ -190,6 +191,7 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a registered Kiosk Device "Front Desk Tablet" that was already unlocked once with its unlock code
+    And Kiosk Device "Front Desk Tablet" has Unlocked On set
     When a second tablet posts to portwood/v1/kiosk/unlockKiosk with the same device key and unlock code
     Then the answer is HTTP 400 with label key "PW_Error_Ksk_Locked"
 
@@ -220,7 +222,8 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a registered Kiosk Device "Front Desk Tablet" with its device key and unlock code
-    And the tablet already sent wrong unlock codes from the same IP up to the rate limit
+    And the Portwood Settings Kiosk Unlock Tries per Hour is 5
+    And the tablet already sent 5 wrong unlock codes for that device key from the same IP this hour
     When the tablet posts to portwood/v1/kiosk/unlockKiosk with the right device key and the right unlock code
     Then the answer is HTTP 429 with label key "PW_Error_Rate_Limited"
     And no Portal Session is saved
@@ -403,7 +406,7 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a Waiver Template "Warehouse Waiver" required for Role "Sorter"
-    And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with mode "Walk-ins" is unlocked with a kiosk session
+    And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Modes "Walk-Ins" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskWalkIn with:
       """json
       {
@@ -472,13 +475,14 @@ Feature: Check-in kiosks and offline check-in
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And an Event "Spring Gala" at Location "North Warehouse" that starts in 1 hour with Status "Published"
     And a Registration for "Ava Reed" on Event "Spring Gala" with Status "Registered", Party Size 3, and QR Code "GALA-0001"
-    And a Kiosk Device "Gala Door" for Event "Spring Gala" with mode "Tickets" is unlocked with a kiosk session
+    And a Kiosk Device "Gala Door" for Event "Spring Gala" with Modes "Tickets" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskScanTicket with:
       """json
       { "ticketCode": "GALA-0001" }
       """
     Then the answer is HTTP 200 with a ScanResult whose outcome is "Admitted" and partySize is 3
     And the Registration has Status "Attended"
+    And its Attendees (PW_Attendee__c) are checked in, as the staff ticket scan does
 
   @card:KSK-002 @api @op:Kiosk.kioskScanTicket @kiosk
   Scenario: A kiosk ticket scan reports what it found
@@ -491,7 +495,7 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And an Event "Spring Gala" with Status "Published" and an Event "Fall Fair" with Status "Published"
-    And a Kiosk Device "Gala Door" for Event "Spring Gala" with mode "Tickets" is unlocked with a kiosk session
+    And a Kiosk Device "Gala Door" for Event "Spring Gala" with Modes "Tickets" is unlocked with a kiosk session
     And these cases, each tried on its own:
       | ticket                                                                 | outcome         |
       | a Registration on "Spring Gala" with Status "Attended"                  | AlreadyAdmitted |
@@ -512,7 +516,7 @@ Feature: Check-in kiosks and offline check-in
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a Kiosk Device "Gala Door" with mode "Tickets" is unlocked with a kiosk session
+    And a Kiosk Device "Gala Door" with Modes "Tickets" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskScanTicket with ticketCode ""
     Then the answer is HTTP 400 with label key "PW_Error_Validation"
 
@@ -643,9 +647,27 @@ Feature: Check-in kiosks and offline check-in
       """json
       { "shiftId": "{Shift Today Sort}" }
       """
-    Then the answer is HTTP 200 with an OfflineRoster whose shiftName is "Today Sort" and cachedAt is now
+    Then the answer is HTTP 200 with an OfflineRoster whose shiftName is "Today Sort", cachedAt is now, and expiresAt is the end of today in "America/Chicago"
     And its people list "Ava Reed" with status "Confirmed"
-    And its emergencyContacts give "Al Reed" and "555-0110" for "Ava Reed"
+    And its emergencyContacts hold one EmergencyContact for "Ava Reed" with name "Al Reed" and phone "555-0110"
+
+  @card:KSK-003 @api @op:Kiosk.getKioskOfflineRoster @kiosk
+  Scenario: Today's rosters at the kiosk's place, for the kiosk to cache
+    Given the default Portwood Settings with Kiosk On checked
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Location "North Warehouse" with Time Zone "America/Chicago"
+    And a Location "South Pantry" with Time Zone "America/Chicago"
+    And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
+    And a Shift "South Sort" today at Location "South Pantry"
+    And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
+    And "Ava Reed" has Emergency Contact Name "Al Reed" and Emergency Contact Phone "555-0110"
+    And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Modes "Check-In"
+    And "Front Desk Tablet" has an unlocked kiosk session
+    When the kiosk posts to portwood/v1/kiosk/getKioskOfflineRoster with no inputs
+    Then the answer is HTTP 200 with one OfflineRoster, for "Today Sort", that lists "Ava Reed"
+    And no OfflineRoster is for "South Sort"
+    And every OfflineRoster has an empty emergencyContacts list and expiresAt at the end of today in "America/Chicago"
 
   @card:KSK-003 @api @op:Kiosk.getOfflineRoster @lead @negative
   Scenario: Get offline roster is refused for a shift the lead does not lead
@@ -692,6 +714,7 @@ Feature: Check-in kiosks and offline check-in
     And "Ava Reed"'s Assignment has Check-In Time 3 hours ago, Check-Out Time 1 hour ago, Hours 2.00, and Status "Completed"
     And "Ben Ortiz"'s Assignment has Check-In Time 2 hours ago and Status "Checked In"
     And "Assignment Changed" events (PW_Assignment_Changed__e) are published in the order the actions happened
+    And "Ava Reed"'s Assignment has Offline Actions Applied holding "dev1-0001" and "dev1-0003"
 
   @card:KSK-003 @api @op:Kiosk.syncOfflineActions @kiosk
   Scenario: A kiosk replays its offline check-ins
@@ -925,7 +948,7 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a Waiver Template "Warehouse Waiver" required for Role "Sorter"
-    And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with mode "Walk-ins" is unlocked on the tablet at "#/kiosk"
+    And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Modes "Walk-Ins" is unlocked on the tablet at "#/kiosk"
     When a walk-up taps I'm new, enters "Wes Walker" for "Today Sort", signs "Warehouse Waiver" on the next step, and taps the blue button
     Then the kiosk says "Wes W." is added
     And a Contact "Wes Walker" with an Assignment on Shift "Today Sort" is saved
@@ -1042,7 +1065,7 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a volunteer "Leo Lead" with Lead Volunteer checked who leads Shift "Today Sort"
-    And "Leo Lead" is signed in to the portal lead tools and opened "#/kiosk/offline" for "Today Sort" while online
+    And "Leo Lead" is signed in to the portal lead tools and opened "#/lead/offline" for "Today Sort" while online
     When the device goes offline, "Leo Lead" checks in "Ava Reed", and the device comes back online
     Then the page showed "Ava Reed" as checked in while offline, marked as waiting to send
     And after reconnecting "Ava Reed"'s Assignment has Status "Checked In" with the Check-In Time from when the offline check-in was made
@@ -1058,7 +1081,7 @@ Feature: Check-in kiosks and offline check-in
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And "Leo Lead" checked in "Ava Reed" offline at "#/kiosk/offline"
+    And "Leo Lead" checked in "Ava Reed" offline at "#/lead/offline"
     When the device reconnects and the same offline check-in is sent twice
     Then "Ava Reed"'s Assignment has one Check-In Time
     And exactly one "Assignment Changed" event was published for that check-in
@@ -1073,8 +1096,8 @@ Feature: Check-in kiosks and offline check-in
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And "Leo Lead" cached the roster for "Today Sort" at "#/kiosk/offline" today
-    When "Leo Lead" opens "#/kiosk/offline" after midnight in Location "North Warehouse"'s time zone with the device offline
+    And "Leo Lead" cached the roster for "Today Sort" at "#/lead/offline" today
+    When "Leo Lead" opens "#/lead/offline" after midnight in Location "North Warehouse"'s time zone with the device offline
     Then the page says the saved roster is out of date and shows no names or emergency contacts
     And the cached roster is removed from the device
 
@@ -1094,7 +1117,7 @@ Feature: Check-in kiosks and offline check-in
       | getOfflineRoster   | PW_Error_Hrs_Not_Your_Shift | You can only do this for shifts you lead.                           |
       | syncOfflineActions | PW_Error_Too_Many           | That is too many at once. Pick 200 or fewer and try again.          |
     And Kiosk.the case's operation is set to fail with the case's labelKey
-    When "Leo Lead" uses the step at "#/kiosk/offline" that calls the case's operation
+    When "Leo Lead" uses the step at "#/lead/offline" that calls the case's operation
     Then the step shows the case's message
 
   @card:KSK-006 @ui @op:Kiosk.getOfflineRoster @op:Kiosk.syncOfflineActions @lead
@@ -1108,7 +1131,7 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And nobody is signed in to the portal
-    When the visitor opens the portal at "#/kiosk/offline"
+    When the visitor opens the portal at "#/lead/offline"
     Then the page shows Sign in
     And no signed-in operation was called
 
@@ -1124,7 +1147,7 @@ Feature: Check-in kiosks and offline check-in
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And "Leo Lead" is signed in to the portal lead tools
     And his Portal Session is revoked
-    When "Leo Lead" opens the portal at "#/kiosk/offline"
+    When "Leo Lead" opens the portal at "#/lead/offline"
     Then the stored session is cleared and the page shows Sign in
     And the session key appeared only in POST bodies, never in a URL or a log line
 
@@ -1139,7 +1162,7 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And "Leo Lead" is signed in to the portal lead tools
-    When "Leo Lead" opens "#/kiosk/offline" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
+    When "Leo Lead" opens "#/lead/offline" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
     Then every control is reachable with visible focus and nothing is cut off
     And axe finds no WCAG 2.1 AA violations
 
@@ -1154,5 +1177,5 @@ Feature: Check-in kiosks and offline check-in
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And Kiosk.syncOfflineActions returns 200 RosterActionResults
-    When "Leo Lead" reconnects at "#/kiosk/offline"
+    When "Leo Lead" reconnects at "#/lead/offline"
     Then the results list is paged and every row is reachable by keyboard

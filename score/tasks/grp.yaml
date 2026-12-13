@@ -112,8 +112,11 @@ cards:
       PW_GroupsTeamDaysSelector with bind variables and WITH USER_MODE. Portal and public operations read and
       write through PW_GroupsTeamDaysSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestGroupsResource already resolves the
-      session. Calls ShiftGeneration.createShift, Assignment.assignPeople through the generated PW_*Services
-      accessors."
+      session. Calls ShiftGeneration.createShift, Assignment.assignPeople, Messaging.sendTemplated through the
+      generated PW_*Services accessors. The team day form is limited by the settings teamDayRequestsPerDay
+      (per email) and formsPerHour (per address) through PW_RateLimiter, makes no Contact, and sends
+      PW_Team_Day_Received and PW_Team_Day_New (score/templates/groups.yaml). Each listed request carries
+      the closed dates inside its dates."
     score_slices:
       - score/contracts/groups.yaml#TeamDays
       - score/model/partners.yaml#Account
@@ -125,6 +128,8 @@ cards:
       - score/model/partners.yaml#PW_Team_Day_Request__c
       - score/model/scheduling.yaml#PW_Time_Entry__c
       - score/model/people.yaml#PW_Volunteer_Group__c
+      - score/model/programs.yaml#PW_Closed_Date__c
+      - score/model/settings.yaml#PW_Settings__mdt
     implements:
       - Groups.requestTeamDay
       - Groups.listTeamDayRequests
@@ -133,6 +138,7 @@ cards:
     consumes:
       - ShiftGeneration.createShift
       - Assignment.assignPeople
+      - Messaging.sendTemplated
     files:
       - force-app/core/groups/classes/PW_GroupsTeamDaysService.cls
       - force-app/core/groups/classes/PW_GroupsTeamDaysSelector.cls
@@ -159,14 +165,16 @@ cards:
         - A company asks for a team day from the public form
         - Team day requests for staff
         - Turn a team day request into an event with a reserved block of spots
+        - Convert team day is refused when the role is not in the program
         - Hours by company and the matching amount each owes
     test_plan:
       unit:
-        - 'requestTeamDay: A company asks for a team day from the public form; budget 2 SOQL, 3 DML, 500 ms
+        - 'requestTeamDay: A company asks for a team day from the public form; budget 4 SOQL, 3 DML, 500 ms
           CPU'
-        - 'listTeamDayRequests: Team day requests for staff; budget 1 SOQL, 0 DML, 300 ms CPU'
-        - 'convertTeamDay: Turn a team day request into an event with a reserved block of spots; budget 3
-          SOQL, 4 DML, 1000 ms CPU'
+        - 'listTeamDayRequests: Team day requests for staff, with closed dates flagged; budget 2 SOQL, 0 DML,
+          500 ms CPU'
+        - 'convertTeamDay: Turn a team day request into an event with a reserved block of spots and one shift;
+          budget 8 SOQL, 6 DML, 1500 ms CPU'
         - 'getPartnerReport: Hours by company and the matching amount each owes; budget 3 SOQL, 0 DML, 3000 ms
           CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -179,11 +187,17 @@ cards:
         - requestTeamDay refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
           again.")
         - convertTeamDay refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - convertTeamDay refuses with PW_Error_Validation when the role is not in the program, and with
+          PW_Error_Shf_Ends_Before_Start when the end is before the start
+        - requestTeamDay refuses with PW_Error_Validation when latestDate is before earliestDate or more than
+          365 days out
         - 'listTeamDayRequests runs in user mode: a user with none of the Coordinator, ChapterCoordinator
           permission sets sees no records and changes none'
       guest:
         - 'requestTeamDay: works with no session and returns only allow-listed fields of published records'
-        - 'requestTeamDay: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'requestTeamDay: past teamDayRequestsPerDay for one email, or formsPerHour for one address, answers 429
+          PW_Error_Rate_Limited'
+        - 'requestTeamDay: the answer is the same whether or not the email belongs to a Contact'
       blue_button: []
       regression:
         api: tests/regression/api/grp/GRP-002.spec.ts
@@ -200,13 +214,16 @@ cards:
       in PW_GroupsRequirementsSelector with bind variables and WITH USER_MODE. Portal and public operations
       read and write through PW_GroupsRequirementsSystem (without sharing, with a header comment), filtered to
       the resolved identity's Contact or what it may act for; the generated PW_GuestGroupsResource already
-      resolves the session."
+      resolves the session. Pace (On Track or Behind) follows the rule in the contract summary. Letters come
+      from the PW_DocumentProvider class named in the setting documentProvider; the letter goes back in the
+      answer as base64, and portal answers never carry a file link."
     score_slices:
       - score/contracts/groups.yaml#Requirements
       - score/model/people.yaml#Contact
       - score/model/scheduling.yaml#PW_Assignment__c
       - score/model/scheduling.yaml#PW_Service_Requirement__c
       - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/settings.yaml#PW_Settings__mdt
     implements:
       - Groups.saveServiceRequirement
       - Groups.listServiceRequirements
@@ -237,6 +254,7 @@ cards:
       scenarios:
         - Track court, school, or scholarship hours against a target
         - Service requirements for volunteers, with progress
+        - A requirement's pace says whether the hours keep up with the time used
         - The signed-in volunteer's service requirements and progress
         - Make the signed verification letter through the document provider once the hours are met
         - 'Request verification letter is refused: The letter is ready only after the hours are met and
@@ -251,7 +269,10 @@ cards:
         - "listMyServiceRequirements: The signed-in volunteer's service requirements and progress; budget 3
           SOQL, 0 DML, 500 ms CPU"
         - 'requestVerificationLetter: Make the signed verification letter through the document provider once
-          the hours are met; budget 4 SOQL, 2 DML, 6000 ms CPU'
+          the hours are met; budget 5 SOQL, 2 DML, 6000 ms CPU'
+        - requestVerificationLetter returns the stored letter when Letter File ID is set, without calling the
+          provider again
+        - pace is On Track at exactly the share of time used, Behind just under it, blank unless Active
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -412,6 +433,9 @@ cards:
       unit:
         - renders from the generated fixtures on the mock transport
         - calls Groups.listTeamDayRequests through the generated client and shows its answer
+        - a request whose dates hold a closed date shows the date and reason in words with an icon, not color
+          alone
+        - the Make shift step asks for the role, and only roles in the picked program are offered
         - calls Groups.convertTeamDay through the generated client and shows its answer
         - calls Groups.getPartnerReport through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
@@ -671,7 +695,9 @@ cards:
       unit:
         - renders from the generated fixtures on the mock transport
         - calls Groups.listMyServiceRequirements through the generated client and shows its answer
-        - calls Groups.requestVerificationLetter through the generated client and shows its answer
+        - calls Groups.requestVerificationLetter through the generated client and saves the letter PDF from its
+          contentBase64 with the browser; Download letter calls it again for the stored letter
+        - shows pace (On Track or Behind) in words with an icon, not color alone
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from listMyServiceRequirements stays usable: paged, sorted, and reachable by

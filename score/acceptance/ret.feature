@@ -136,9 +136,9 @@ Feature: Retention
     And volunteers "Ana Ruiz" and "Ben Cole", both with Lapse Risk "High", an email address, and News Email Opt-In true
     When the coordinator sends Ana and Ben the "We miss you" nudge with the personal note "We have new Saturday shifts. Hope to see you!"
       """
-      { "request": { "contactIds": ["{Ana Ruiz}", "{Ben Cole}"], "templateKey": "WeMissYou", "personalNote": "We have new Saturday shifts. Hope to see you!" } }
+      { "request": { "contactIds": ["{Ana Ruiz}", "{Ben Cole}"], "templateKey": "PW_We_Miss_You", "personalNote": "We have new Saturday shifts. Hope to see you!" } }
       """
-    Then a "We miss you" email is queued for Ana and for Ben, each carrying the personal note
+    Then a "We miss you" email (PW_We_Miss_You) is queued for Ana and for Ben, each carrying the personal note
     And the answer has 2 RecordResults, both with success true
 
   @card:RET-001 @api @op:Retention.sendNudges @negative
@@ -147,7 +147,7 @@ Feature: Retention
     And a volunteer "Ana Ruiz" who allows messages
     And a volunteer "Ben Cole" who opted out of email
     When the coordinator sends Ana and Ben the "We miss you" nudge
-    Then a "We miss you" email is queued for Ana
+    Then a "We miss you" email (PW_We_Miss_You) is queued for Ana
     And no email is queued for Ben
     And the answer has 2 RecordResults: Ana's with success true, and Ben's with success false
 
@@ -185,7 +185,7 @@ Feature: Retention
     And the answer has a DonorFlag for Ben with donor false and source "None"
     And no query names an NPSP or Nonprofit Cloud object, because neither is installed
 
-  @card:RET-001 @api @op:Retention.refreshDonorFlags @system
+  @card:RET-001 @api @op:Retention.refreshDonorFlags @system @rehearsal
   Scenario: Gifts recorded in NPSP flag a volunteer as a donor
     Given an org where NPSP is installed beside Portwood (the nightly rehearsal's NPSP org)
     And a volunteer "Ana Ruiz" with a closed-won NPSP donation of 25 dollars dated 10 days ago and no Portwood Gift
@@ -381,7 +381,7 @@ Feature: Retention
     And an at-risk volunteer "Dev Shah" who opted out of email
     When the coordinator checks Ana, Ben, Cara, and Dev, clicks Send nudge, picks "We miss you", and confirms
     Then the screen says the nudge went to 3 people and 1 was skipped because they do not get email
-    And a "We miss you" email is queued for Ana, Ben, and Cara
+    And a "We miss you" email (PW_We_Miss_You) is queued for Ana, Ben, and Cara
     And no email is queued for Dev
 
   @card:RET-003 @api @ui @op:Retention.listAtRiskVolunteers @op:Retention.sendNudges
@@ -391,6 +391,9 @@ Feature: Retention
     And the coordinator sent Ana the "We miss you" nudge today
     When the coordinator reloads the At risk list
     Then Ana's row shows she was nudged today
+      """
+      Contact.PW_Last_Nudged_On__c = now; VolunteerRisk.lastNudgedOn = today
+      """
 
   @card:RET-003 @api @ui @op:Retention.sendNudges @negative
   Scenario: A nudge to people who cannot get email says so

@@ -24,9 +24,13 @@ objects:
   TriggerSetting: PW_Trigger_Setting__c
 
 enums:
-  ImportKind: [Volunteers, Hours, Shifts, V4S]
-  ImportBatchStatus: [Staged, Mapped, Trial Done, Running, Done, Undone, Failed]
+  ImportKind: [Volunteers, Hours, Shifts, Volunteers for Salesforce]
+  ImportBatchStatus: [Draft, Mapped, Checked, Importing, Completed, Failed, Undone]
   DuplicateAction: [Update Existing, Skip, Create New]
+
+picklists:
+  ImportKind: PW_Import_Batch__c.PW_Kind__c
+  ImportBatchStatus: PW_Import_Batch__c.PW_Status__c
 
 types:
   ImportFile:
@@ -139,7 +143,9 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 500 }
   importChunk:
     part: Sheets
-    summary: Import one chunk of rows (the batch job's work).
+    summary: >-
+      Import one chunk of rows (the batch job's work). Before updating an existing record, it saves the
+      fields it changes in the row's Values Before; one bad row is marked Problem and the rest go on.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -152,7 +158,9 @@ operations:
     budget: { soql: 10, dml: 8, cpuMs: 9000 }
   undoImport:
     part: Sheets
-    summary: Remove every record one batch created and restore what it updated.
+    summary: >-
+      Remove every record one batch created and restore what it updated, from each Import Row's What It
+      Did and Values Before. Works for 7 days after the import.
     callers: [staff]
     exposure: [aura]
     inputs:

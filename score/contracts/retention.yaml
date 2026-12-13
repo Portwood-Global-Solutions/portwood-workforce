@@ -6,6 +6,20 @@ summary: >-
   with suggested nudges; automatic status moves (Active to Inactive after a set time); volunteer-to-
   donor flags found through dynamic, describe-guarded queries; and the staff tools that go with
   them - private notes and tags.
+
+  Formulas (each number a Portwood Setting): the reliability score is 100 times the Completed
+  Assignments divided by Completed, No Show, and late-cancelled Assignments on shifts in the last
+  Reliability Window (Days) (PW_Reliability_Window_Days__c, 180); a cancellation is late when it
+  came inside Cancel Cutoff (Hours Before) (PW_Cancel_Cutoff_Hours__c) before the shift.
+  With no such Assignments the score stays blank. The tier is Reliable at or above Reliable At
+  (Percent) (PW_Reliable_Percent__c, 90), At Risk below At Risk Below (Percent)
+  (PW_At_Risk_Percent__c, 70), and Steady between. Lapse risk is High when the days since the last
+  shift reach three quarters of Days Until Lapsed (PW_Lapse_Days__c, 120) or the tier is At Risk;
+  Medium when they reach half of it or the tier is Steady; Low otherwise. The lifecycle pass moves
+  an Active volunteer to Inactive once the days since their last shift pass Days Until Lapsed, and an
+  Inactive volunteer back to Active after a newer shift; it never touches Prospect, Applicant, or Do
+  Not Place. Donor flags in an org with NPSP or Nonprofit Cloud are checked only in the nightly
+  rehearsal org that has them installed.
 access: [Admin, Coordinator, ChapterCoordinator]
 
 parts:
@@ -25,7 +39,11 @@ objects:
 
 enums:
   LapseRisk: [Low, Medium, High]
+  ReliabilityTier: [Reliable, Steady, At Risk]
   DonorSource: [Portwood, NPSP, Nonprofit Cloud, None]
+
+picklists:
+  LapseRisk: Contact.PW_Lapse_Risk__c
 
 types:
   RiskFilter:
@@ -40,17 +58,33 @@ types:
     fields:
       contactId: Id
       name: String
-      reliabilityScore: Integer
+      reliabilityScore: Integer?
+      reliabilityTier: ReliabilityTier?
       lapseRisk: LapseRisk
       lastServedOn: Date?
+      lastNudgedOn:
+        {
+          type: Date,
+          optional: true,
+          description: When staff last sent this person a nudge (Contact.PW_Last_Nudged_On__c)
+        }
       noShows: Integer
       cancellations: Integer
-      suggestedNudgeKey: String
+      suggestedNudgeKey:
+        {
+          type: String,
+          description: 'A template key: PW_We_Miss_You when lapse risk is High, else PW_New_Shifts_Nudge'
+        }
   NudgeRequest:
     description: Send nudges to volunteers.
     fields:
       contactIds: { type: List<Id>, maxItems: 200 }
-      templateKey: { type: String, maxLength: 80 }
+      templateKey:
+        {
+          type: String,
+          maxLength: 80,
+          description: 'A template that Retention.sendNudges sends: PW_We_Miss_You or PW_New_Shifts_Nudge'
+        }
       personalNote: { type: String, optional: true, maxLength: 2000 }
   LifecycleResult:
     description: What the status pass changed.
@@ -103,7 +137,7 @@ operations:
       filter: RiskFilter
     output: List<VolunteerRisk>
     errors: [PW_Error_Validation]
-    reads: [Contact]
+    reads: [Contact, Settings]
     writes: []
     budget: { soql: 2, dml: 0, cpuMs: 1000 }
   scoreVolunteers:
@@ -115,7 +149,7 @@ operations:
       contactIds: List<Id>
     output: Integer
     errors: [PW_Error_Too_Many]
-    reads: [Contact, Assignment, TimeEntry]
+    reads: [Contact, Assignment, TimeEntry, Settings]
     writes: [Contact]
     budget: { soql: 3, dml: 1, cpuMs: 6000, rows: 40000 }
   runLifecycle:
@@ -132,15 +166,18 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 6000 }
   sendNudges:
     part: Scores
-    summary: Send a personal nudge or a template to lapsed volunteers.
+    summary: >-
+      Send a nudge template, with an optional personal note, to lapsed volunteers. People who have not
+      opted in to news email are skipped (their RecordResult says why), and each person reached gets
+      Last Nudged On set to now. Any other template key answers PW_Error_Validation.
     callers: [staff]
     exposure: [aura]
     inputs:
       request: NudgeRequest
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Msg_No_Recipients]
+    errors: [PW_Error_Too_Many, PW_Error_Msg_No_Recipients, PW_Error_Validation]
     reads: [Contact]
-    writes: [Message]
+    writes: [Message, Contact]
     budget: { soql: 3, dml: 1, cpuMs: 3000 }
   refreshDonorFlags:
     part: Scores

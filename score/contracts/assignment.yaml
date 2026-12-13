@@ -20,11 +20,16 @@ objects:
   VolunteerGroup: PW_Volunteer_Group__c
   GroupMember: PW_Group_Member__c
   AssignmentChanged: PW_Assignment_Changed__e
+  Settings: PW_Settings__mdt
 
 enums:
   AssignmentStatus: [Requested, Confirmed, Waitlisted, Cancelled, Checked In, Completed, No Show]
   NotifyChoice: [Email, None]
   WorkerType: [Volunteer, Staff]
+
+picklists:
+  AssignmentStatus: PW_Assignment__c.PW_Status__c
+  WorkerType: PW_Assignment__c.PW_Worker_Type__c
 
 types:
   AssignRequest:
@@ -91,7 +96,9 @@ errors:
 operations:
   assignPeople:
     part: Staff
-    summary: Staff assign people to a shift; ineligible people come back with reasons, and a full shift waitlists them.
+    summary: >-
+      Staff assign people to a shift; ineligible people come back with reasons, and a full shift waitlists
+      them. With notify Email, each person gets PW_Shift_Confirmation or PW_Waitlist_Joined.
     callers: [staff, system]
     exposure: [aura, invocable]
     invocable: PW_AssignToShiftAction
@@ -105,7 +112,9 @@ operations:
     budget: { soql: 14, dml: 3, cpuMs: 4000 }
   cancelAssignments:
     part: Staff
-    summary: Cancel assignments, tell the people if asked, and hand the open spots to the waitlist.
+    summary: >-
+      Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the
+      waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
     callers: [staff, system]
     exposure: [aura, invocable]
     invocable: PW_CancelAssignmentAction
@@ -158,7 +167,9 @@ operations:
     budget: { soql: 1, dml: 1, cpuMs: 800 }
   claimShift:
     part: Portal
-    summary: The signed-in person claims an open shift; a full shift puts them on the waitlist.
+    summary: >-
+      The signed-in person claims an open shift and gets PW_Shift_Confirmation; a full shift puts them on
+      the waitlist and sends PW_Waitlist_Joined.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -171,7 +182,9 @@ operations:
     budget: { soql: 12, dml: 2, cpuMs: 1500 }
   claimShiftForMembers:
     part: Portal
-    summary: A group leader or household manager books members of their own group or family onto one shift.
+    summary: >-
+      A group leader or household manager books members of their own group or family onto one shift; each
+      member gets PW_Shift_Confirmation or PW_Waitlist_Joined.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -185,7 +198,11 @@ operations:
     budget: { soql: 14, dml: 2, cpuMs: 2500 }
   cancelMyAssignment:
     part: Portal
-    summary: The signed-in person cancels one of their own shifts.
+    summary: >-
+      The signed-in person cancels one of their own shifts until the cancel cutoff (setting
+      cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel.
+      Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a
+      Queueable after the cancel commits.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -193,7 +210,7 @@ operations:
       reason: { type: String, optional: true, maxLength: 255 }
     output: AssignmentResult
     errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Asg_Too_Late_To_Cancel]
-    reads: [Assignment, Shift]
+    reads: [Assignment, Shift, Settings]
     writes: [Assignment]
     publishes: [AssignmentChanged]
     budget: { soql: 5, dml: 1, cpuMs: 800 }

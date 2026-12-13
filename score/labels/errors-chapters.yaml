@@ -4,8 +4,8 @@
 
 chapters.error.wrongObject:
   customLabel: PW_Error_Chp_Wrong_Object
-  en: You can add only programs, events, and people to a chapter.
-  es: Solo puedes agregar programas, eventos y personas a un capítulo.
+  en: You can add only programs and people to a chapter. Events go with their program.
+  es: Solo puedes agregar programas y personas a un capítulo. Los eventos van con su programa.
   es_review: true
   description: Someone tried to add another kind of record to a chapter.
 

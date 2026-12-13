@@ -4,8 +4,8 @@
 
 @module:inc
 Feature: Safety incidents and volunteer surveys
-  Staff and shift leads report injuries, conduct issues, and near misses. The safety contact is
-  told, and follow-up is tracked until the incident is closed. After a shift or event, the people
+  Staff and shift leads report injuries, behavior issues, and near misses. The safety contacts are
+  told, and the safety officer's follow-up is tracked until the incident is closed. After a shift or event, the people
   who came get a short survey, and coordinators see an average rating per program or lead.
 
   # ---------------------------------------------------------------------------
@@ -31,8 +31,7 @@ Feature: Safety incidents and volunteer surveys
           "severity": "High",
           "anyoneHurt": "Yes",
           "description": "A volunteer cut a hand on a box cutter.",
-          "involvedContactIds": [],
-          "nextSteps": "Replace the box cutters with safety cutters."
+          "whatWasDone": "Cleaned the cut and put on a bandage. Replaced the box cutters with safety cutters."
         }
       }
       """
@@ -49,7 +48,8 @@ Feature: Safety incidents and volunteer surveys
       | Status (PW_Status__c)            | Open                                    |
       | Shift (PW_Shift__c)              | Saturday Sort                           |
       | What Happened (PW_Description__c) | A volunteer cut a hand on a box cutter. |
-    And a Message is logged for "Sam Safety" with Related Record ID set to the new Incident
+    And a Message with template "PW_Incident_Alert" is logged for staff recipient "Sam Safety" with Related Record ID set to the new Incident
+    And "Casey Coordinator" sees the new Incident in Incidents.listIncidents without What Happened or What Was Done
 
   @card:INC-001 @api @op:Incidents.reportIncident @negative
   Scenario: Report incident is refused when required answers are missing
@@ -100,8 +100,7 @@ Feature: Safety incidents and volunteer surveys
           "kind": "Near Miss",
           "severity": "Medium",
           "anyoneHurt": "No",
-          "description": "A pallet tipped but nobody was near it.",
-          "involvedContactIds": []
+          "description": "A pallet tipped but nobody was near it."
         }
       }
       """
@@ -138,7 +137,7 @@ Feature: Safety incidents and volunteer surveys
     And Shift "Saturday Sort" has Lead Volunteer "Leo Lead"
     And a volunteer "Pat Stranger" with no Assignment on Shift "Saturday Sort"
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
-    When "Leo Lead" posts to portwood/v1/incidents/reportLedIncident with a complete draft for Shift "Saturday Sort" whose involvedContactIds holds "Pat Stranger"
+    When "Leo Lead" posts to portwood/v1/incidents/reportLedIncident with a complete draft for Shift "Saturday Sort" whose involvedContactId is "Pat Stranger"
     Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
     And no Incident is saved
 
@@ -237,6 +236,48 @@ Feature: Safety incidents and volunteer surveys
     When "Sam Safety" calls Incidents.updateIncident with an incidentId of a deleted Incident
     Then the call is refused with "PW_Error_Not_Found"
 
+  @card:INC-001 @api @op:Incidents.updateIncident @negative @security
+  Scenario: Only a safety officer follows up an incident
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Location "North Warehouse" with Time Zone "America/Chicago"
+    And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And an Incident "INC-A" with Status "Open" reported by "Casey Coordinator"
+    When "Casey Coordinator" calls Incidents.updateIncident for Incident "INC-A" with Status "Closed" and Outcome "Resolved"
+    Then the call is refused with "PW_Error_Not_Authorized"
+    And Incident "INC-A" still has Status "Open"
+
+  @card:INC-001 @api @op:Incidents.updateIncident @negative
+  Scenario: Update incident is refused when closing without an outcome
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Location "North Warehouse" with Time Zone "America/Chicago"
+    And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And an Incident "INC-A" with Status "Investigating"
+    When "Sam Safety" calls Incidents.updateIncident for Incident "INC-A" with Status "Closed", a follow-up note, and no outcome
+    Then the call is refused with "PW_Error_Inc_Needs_Outcome"
+    And Incident "INC-A" still has Status "Investigating"
+
+  @card:INC-001 @api @op:Incidents.updateIncident
+  Scenario: Follow-up notes are added above the earlier ones
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Location "North Warehouse" with Time Zone "America/Chicago"
+    And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And an Incident "INC-A" with Status "Open" and Follow-Up Notes holding one note from last week
+    When "Sam Safety" calls Incidents.updateIncident for Incident "INC-A" with the follow-up note "Volunteer is back at work."
+    Then Incident "INC-A" has Follow-Up Notes starting with today's date, "Sam Safety", and "Volunteer is back at work."
+    And the note from last week is still there, unchanged, below it
+
   @card:INC-001 @api @op:Incidents.notifySafetyContacts @system
   Scenario: Tell the safety contacts about new or escalated incidents, by email and in-app notification
     Given the default Portwood Settings
@@ -250,11 +291,11 @@ Feature: Safety incidents and volunteer surveys
     And an Incident "INC-B" with Severity "Critical"
     When the system calls Incidents.notifySafetyContacts with the Id of Incident "INC-B"
     Then the call returns 2
-    And a Message with Channel "Email" is logged for "Sam Safety" and for "Sid Safety" with Related Record ID set to Incident "INC-B"
+    And a Message with Channel "Email" and template "PW_Incident_Alert" is logged for staff recipients "Sam Safety" and "Sid Safety" with Related Record ID set to Incident "INC-B"
     And a Salesforce in-app notification about Incident "INC-B" is sent to "Sam Safety" and "Sid Safety"
 
   @card:INC-001 @api @op:Incidents.notifySafetyContacts @system @negative
-  Scenario: Notify safety contacts is refused: No safety contact is set. An admin can add one in Portwood Settings
+  Scenario: Notify safety contacts is refused when nobody gets incident alerts
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
@@ -263,6 +304,7 @@ Feature: Safety incidents and volunteer surveys
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
     And no active user has the "Portwood Safety Officer" permission set
+    And the Portwood Settings Safety Inbox is blank
     And an Incident "INC-C" with Severity "High"
     When the system calls Incidents.notifySafetyContacts with the Id of Incident "INC-C"
     Then the call is refused with "PW_Error_Inc_No_Safety_Contact"
@@ -280,7 +322,7 @@ Feature: Safety incidents and volunteer surveys
     And 200 Incidents with Severity "High"
     When the system calls Incidents.notifySafetyContacts with the Ids of all 200 Incidents
     Then the call uses at most 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
-    And every Incident has a Message logged for "Sam Safety"
+    And every Incident has a Message logged for staff recipient "Sam Safety"
 
   # ---------------------------------------------------------------------------
   # INC-002: Surveys part (PW_IncidentsSurveysService)
@@ -489,7 +531,8 @@ Feature: Safety incidents and volunteer surveys
     And the system already called Incidents.sendSurveyInvites with asOf now
     When the system calls Incidents.sendSurveyInvites again an hour later
     Then the call returns 0
-    And "Ava Reed" has exactly one survey invite Message for Shift "Saturday Sort"
+    And "Ava Reed" has exactly one Message with template "PW_Survey_Invite" for Shift "Saturday Sort"
+    And her Assignment on Shift "Saturday Sort" has Survey Sent On set
 
   @card:INC-002 @api @op:Incidents.sendSurveyInvites @system @bulk
   Scenario: The survey invite job handles 200 people in one batch
@@ -716,7 +759,7 @@ Feature: Safety incidents and volunteer surveys
     And a volunteer "Ava Reed" with an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" rates "Friday Pack" 4, writes the comment "More gloves please", checks "Keep my comment anonymous", and clicks the blue button
-    Then one Survey Response is saved with Rating 4 and Comments "More gloves please"
+    Then one Survey Response is saved with Rating 4, Comments "More gloves please", and Keep Name Hidden checked
     And the comment shows without "Ava Reed"'s name on the satisfaction screen
 
   @card:INC-005 @ui @op:Incidents.listMySurveys @op:Incidents.submitSurvey @guest
@@ -824,8 +867,8 @@ Feature: Safety incidents and volunteer surveys
     And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
     And an Incident "INC-A" with Status "Investigating"
     And "Sam Safety" is signed in to Salesforce
-    When "Sam Safety" opens Incident "INC-A", picks Status "Closed", leaves the follow-up note blank, and clicks Save
-    Then the card shows "Something needs a fix. Check the answers marked in red." next to the note
+    When "Sam Safety" opens Incident "INC-A", picks Status "Closed", leaves Outcome blank, and clicks Save
+    Then the card shows "Pick what came of it before you close this incident." next to Outcome
     And Incident "INC-A" still has Status "Investigating"
 
   @card:INC-006 @ui @op:Incidents.updateIncident @security

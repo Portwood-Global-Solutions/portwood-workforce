@@ -6,6 +6,19 @@ summary: >-
   coordinator approves (or it auto-approves by setting); leads and coordinators flag coverage gaps
   that email the best-fit volunteers in waves until filled; and a nightly auto-fill offers open
   shifts within 72 hours in ranked waves.
+
+  Rules (each a Portwood Setting): a shift can be offered or claimed until Swap Cutoff (Hours Before)
+  (PW_Swap_Cutoff_Hours__c, 12 by default) before it starts. Approving a swap, by a coordinator or
+  automatically when Approve Swaps Automatically is on, cancels the offered Assignment (Cancel Reason
+  "Swapped") and makes a Confirmed Assignment for the claimant with Source Swap, so the shift's filled
+  count does not change. Declining leaves the shift with the person who offered it; they may offer it
+  again. Coverage waves email People per Coverage Round (PW_Coverage_Wave_Size__c, 10) of the
+  best-fit eligible volunteers (Matching.scoreForShift), and the next wave goes out after Minutes
+  Between Coverage Rounds (PW_Coverage_Wave_Minutes__c, 60) while spots stay open. When Fill Coverage
+  Automatically (PW_Coverage_Auto_Fill__c) is on, the first person who says yes gets the spot; when
+  off, a coordinator confirms. The nightly auto-fill runs only when Nightly Auto-Fill On
+  (PW_Auto_Fill_Enabled__c, feature key autoFill) is on, for shifts in the next Auto-Fill Window
+  (Hours) (PW_Auto_Fill_Hours__c, 72).
 access: [Admin, Coordinator, ShiftLead, ChapterCoordinator]
 
 parts:
@@ -26,6 +39,10 @@ enums:
   SwapStatus: [Offered, Claimed, Approved, Declined, Withdrawn, Expired]
   CoverageStatus: [Open, Filled, Cancelled, Expired]
 
+picklists:
+  SwapStatus: PW_Shift_Swap__c.PW_Status__c
+  CoverageStatus: PW_Coverage_Request__c.PW_Status__c
+
 types:
   SwapOffer:
     description: A shift someone is giving away.
@@ -44,7 +61,7 @@ types:
     fields:
       swapIds: { type: List<Id>, maxItems: 200 }
       outcome: Decision
-      note: { type: String, optional: true, maxLength: 1000 }
+      note: { type: String, optional: true, maxLength: 1000, description: Goes in the email to both people; not stored }
   CoverageRequestInput:
     description: A gap to fill.
     fields:
@@ -77,15 +94,17 @@ errors:
 operations:
   offerMyShift:
     part: Swaps
-    summary: The signed-in volunteer offers one of their shifts to others.
+    summary: >-
+      The signed-in volunteer offers one of their shifts to others. An Assignment that is not theirs
+      answers PW_Error_Swp_Not_Yours; PW_Error_Not_Authorized means the session itself failed.
     callers: [guestToken]
     exposure: [rest]
     inputs:
       assignmentId: Id
-      note: { type: String, optional: true, maxLength: 500 }
+      note: { type: String, optional: true, maxLength: 255, description: Saved on the Shift Swap (PW_Note__c) }
     output: SwapOffer
     errors: [PW_Error_Not_Authorized, PW_Error_Swp_Not_Yours, PW_Error_Swp_Too_Late]
-    reads: [Assignment, Shift]
+    reads: [Assignment, Shift, Settings]
     writes: [ShiftSwap]
     budget: { soql: 3, dml: 1, cpuMs: 500 }
   listSwapOffers:
@@ -101,7 +120,9 @@ operations:
     budget: { soql: 12, dml: 0, cpuMs: 2000 }
   claimSwap:
     part: Swaps
-    summary: The signed-in volunteer claims an offered shift; it waits for approval unless the org auto-approves.
+    summary: >-
+      The signed-in volunteer claims an offered shift; it waits for approval unless the org
+      auto-approves. The person who offered it gets PW_Swap_Claimed, or both get PW_Swap_Approved.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -112,6 +133,7 @@ operations:
         PW_Error_Not_Authorized,
         PW_Error_Swp_Already_Claimed,
         PW_Error_Swp_Own_Offer,
+        PW_Error_Swp_Too_Late,
         PW_Error_Asg_Not_Eligible,
         PW_Error_Asg_Overlap
       ]
@@ -121,7 +143,9 @@ operations:
     budget: { soql: 14, dml: 3, cpuMs: 2000 }
   withdrawMyOffer:
     part: Swaps
-    summary: The signed-in volunteer takes back an offer nobody has claimed.
+    summary: >-
+      The signed-in volunteer takes back an offer nobody has claimed. A swap that is not theirs
+      answers PW_Error_Swp_Not_Yours.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -145,7 +169,10 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 500 }
   decideSwaps:
     part: Swaps
-    summary: Approve or decline claimed swaps; approval moves the assignment and tells both people.
+    summary: >-
+      Approve or decline claimed swaps. Approval cancels the offered Assignment and confirms a new one
+      for the claimant with Source Swap, and both get PW_Swap_Approved; a decline leaves the shift with
+      the person who offered it and the claimant gets PW_Swap_Declined.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -158,31 +185,35 @@ operations:
     budget: { soql: 14, dml: 3, cpuMs: 3000 }
   requestCoverage:
     part: Coverage
-    summary: Staff flag a gap; the first wave goes to the best-fit eligible volunteers.
+    summary: Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers.
     callers: [staff]
     exposure: [aura]
     inputs:
       request: CoverageRequestInput
     output: CoverageView
     errors: [PW_Error_Not_Found, PW_Error_Validation]
-    reads: [Shift, Assignment]
+    reads: [Shift, Assignment, Settings]
     writes: [CoverageRequest, Message]
     budget: { soql: 10, dml: 2, cpuMs: 5000 }
   requestLedCoverage:
     part: Coverage
-    summary: A shift lead flags a gap on a shift they lead.
+    summary: >-
+      A shift lead flags a gap on a shift they lead. A shift they do not lead answers
+      PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed.
     callers: [leadToken]
     exposure: [rest]
     inputs:
       request: CoverageRequestInput
     output: CoverageView
     errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation]
-    reads: [Shift, Assignment]
+    reads: [Shift, Assignment, Settings]
     writes: [CoverageRequest, Message]
     budget: { soql: 11, dml: 2, cpuMs: 5000 }
   listCoverage:
     part: Coverage
-    summary: Coverage requests and their waves.
+    summary: >-
+      Coverage requests and their waves. A range, when given, may span at most 366 days and may not end
+      before it starts (PW_Error_Validation).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -195,19 +226,21 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 500 }
   sendCoverageWaves:
     part: Coverage
-    summary: Send the next wave for open coverage requests whose wait has passed.
+    summary: Send the next wave for open coverage requests whose wait has passed. Answers the number of waves sent.
     callers: [system]
     exposure: [internal]
     inputs:
       asOf: Datetime
     output: Integer
     errors: []
-    reads: [CoverageRequest, Shift, Assignment]
+    reads: [CoverageRequest, Shift, Assignment, Settings]
     writes: [CoverageRequest, Message]
     budget: { soql: 12, dml: 2, cpuMs: 8000 }
   runAutoFill:
     part: Coverage
-    summary: Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves.
+    summary: >-
+      Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves
+      (PW_Open_Shift_Offer). Answers the number of emails queued.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -219,7 +252,7 @@ operations:
     budget: { soql: 12, dml: 2, cpuMs: 9000 }
   expireSwaps:
     part: Swaps
-    summary: Expire offers and claims for shifts that have started.
+    summary: Expire offers and claims for shifts that have started. Answers the number of swaps expired.
     callers: [system]
     exposure: [internal]
     inputs:

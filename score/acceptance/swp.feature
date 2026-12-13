@@ -43,7 +43,11 @@ Feature: Swaps
 
   @card:SWP-001 @api @op:Swaps.offerMyShift @guest @negative
   Scenario: Offer my shift is refused: This shift starts too soon to swap
-    Given a shift "Morning Delivery" that starts in 1 hour
+    Given Portwood Settings has Swap Cutoff (Hours Before) 12
+      """
+      PW_Settings__mdt.Default.PW_Swap_Cutoff_Hours__c = 12
+      """
+    And a shift "Morning Delivery" that starts in 1 hour
     And a volunteer "Ana Ruiz" with a Confirmed Assignment on "Morning Delivery"
     And Ana is signed in to the portal
     When Ana offers her "Morning Delivery" Assignment
@@ -88,6 +92,7 @@ Feature: Swaps
       """
     And the answer is a SwapOffer with status "Claimed" and claimedByName naming Ana
     And Ben's Assignment is still "Confirmed" and Ana has no Assignment on the shift yet
+    And a "Swap claimed" email (PW_Swap_Claimed) is queued for Ben
     And no PW_Assignment_Changed__e event is published
 
   @card:SWP-001 @api @op:Swaps.claimSwap @guest
@@ -105,7 +110,7 @@ Feature: Swaps
       """
     And the shift's Filled count is the same as before the swap
     And a PW_Assignment_Changed__e event is published for Ben's Assignment with New Status "Cancelled" and one for Ana's with New Status "Confirmed"
-    And a "Swap approved" email is queued for Ana and for Ben
+    And a "Swap approved" email (PW_Swap_Approved) is queued for Ana and for Ben
 
   @card:SWP-001 @api @op:Swaps.claimSwap @guest @negative
   Scenario: Claim swap is refused when someone already claimed the shift
@@ -236,7 +241,7 @@ Feature: Swaps
       """
     And Ben's Assignment has Status "Cancelled" and Ana has a Confirmed Assignment on "Saturday Food Sort" with Source "Swap"
     And a PW_Assignment_Changed__e event is published for each of the two Assignments
-    And a "Swap approved" email is queued for Ana and for Ben
+    And a "Swap approved" email (PW_Swap_Approved) is queued for Ana and for Ben
     And the answer has a RecordResult with success true for Ben's swap
 
   @card:SWP-001 @api @op:Swaps.decideSwaps
@@ -246,7 +251,7 @@ Feature: Swaps
     When the coordinator declines Dev's swap with the note "We need Dev's skills that day"
     Then Dev's Shift Swap has Status "Declined"
     And Dev's Assignment is still "Confirmed" and Cara has no Assignment on "Pantry Greeter"
-    And a "Swap declined" email is queued for Cara
+    And a "Swap declined" email (PW_Swap_Declined) is queued for Cara
     And no PW_Assignment_Changed__e event is published
 
   @card:SWP-001 @api @op:Swaps.decideSwaps @negative
@@ -320,7 +325,7 @@ Feature: Swaps
       """
       Coverage Request = PW_Coverage_Request__c (PW_Shift__c, PW_Status__c, PW_Spots_Needed__c, PW_Reason__c, PW_Waves_Sent__c, PW_Last_Wave_At__c)
       """
-    And a "Cover needed" email is queued for Ben and for Cara
+    And a "Cover needed" email (PW_Cover_Needed) is queued for Ben and for Cara
     And no email is queued for Dev, because he is not eligible
     And no email is queued for the 4 people already on the shift
     And the answer is a CoverageView with spotsNeeded 2, spotsFilled 0, wavesSent 1, and status "Open"
@@ -370,7 +375,7 @@ Feature: Swaps
       """
       PW_Coverage_Request__c.PW_Requested_By__c = Lee Park (Contact)
       """
-    And a "Cover needed" email is queued for Ben
+    And a "Cover needed" email (PW_Cover_Needed) is queued for Ben
     And the answer is a CoverageView with status "Open"
 
   @card:SWP-002 @api @op:Swaps.requestLedCoverage @lead @negative @security
@@ -433,7 +438,7 @@ Feature: Swaps
     And a shift "Pantry Greeter" with an Open Coverage Request whose last wave went out 1 minute ago
     When the system sends coverage waves as of now
     Then the "Saturday Food Sort" request has Waves Sent 2 and Last Wave At now
-    And a "Cover needed" email is queued for Dev
+    And a "Cover needed" email (PW_Cover_Needed) is queued for Dev
     And no new email is queued for Ben or Cara
     And the "Pantry Greeter" request still has its old Waves Sent and Last Wave At
     And the answer is 1
@@ -460,12 +465,15 @@ Feature: Swaps
   @card:SWP-002 @api @op:Swaps.runAutoFill @system
   Scenario: Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves
     Given auto-fill is turned on in Portwood Settings
+      """
+      PW_Settings__mdt.Default.PW_Auto_Fill_Enabled__c = true, PW_Auto_Fill_Hours__c = 72
+      """
     And a shift "Sunday Pantry" that starts in 30 hours with 2 Open Spots
     And a shift "Next Month Sort" that starts in 20 days with 3 Open Spots
     And a shift "Full Shift" that starts in 40 hours with 0 Open Spots
     And Matching.scoreForShift ranks "Ana Ruiz" and "Ben Cole" as the best-fit eligible volunteers for "Sunday Pantry"
     When the system runs auto-fill for the next 72 hours
-    Then an "Open shift near you" email is queued for Ana and for Ben, about "Sunday Pantry"
+    Then an "Open shift near you" email (PW_Open_Shift_Offer) is queued for Ana and for Ben, about "Sunday Pantry"
     And no email is about "Next Month Sort" or "Full Shift"
     And the answer is 1, the number of shifts offered
 
@@ -486,7 +494,7 @@ Feature: Swaps
       """
     And Matching.scoreForShift ranks at least one eligible volunteer for each shift
     When PW_AutoFillJob runs over the 200 shifts
-    Then each of the 200 shifts has at least one "Open shift near you" email queued
+    Then each of the 200 shifts has at least one "Open shift near you" email (PW_Open_Shift_Offer) queued
     And each batch stays within the budget of Swaps.runAutoFill: 12 SOQL queries, 2 DML statements, and 9000 ms of CPU
 
   @card:SWP-002 @api @op:Swaps.requestCoverage @bulk
@@ -513,7 +521,7 @@ Feature: Swaps
     Then the swap leaves the waiting list and the screen says 1 swap was approved
     And Ana has a Confirmed Assignment on "Saturday Food Sort" and Ben's Assignment is "Cancelled"
     And Ana's portal schedule shows "Saturday Food Sort" and Ben's no longer does
-    And a "Swap approved" email is queued for Ana and for Ben
+    And a "Swap approved" email (PW_Swap_Approved) is queued for Ana and for Ben
 
   @card:SWP-003 @api @ui @op:Swaps.decideSwaps @negative
   Scenario: Approving a swap for someone no longer eligible says why on the screen
@@ -530,7 +538,7 @@ Feature: Swaps
     And Matching.scoreForShift ranks "Ben Cole" and "Cara Diaz" highest among eligible volunteers, and "Dev Shah" lower
     When the coordinator clicks Find cover on "Saturday Food Sort", asks for 2 people, and confirms
     Then the Coverage tab shows one Open request for "Saturday Food Sort" with 1 wave sent
-    And a "Cover needed" email is queued for Ben and for Cara
+    And a "Cover needed" email (PW_Cover_Needed) is queued for Ben and for Cara
     And no email is queued for Dev in the first wave
 
   @card:SWP-003 @api @ui @op:Swaps.requestCoverage @negative

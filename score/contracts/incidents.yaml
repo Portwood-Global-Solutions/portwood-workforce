@@ -2,13 +2,15 @@ service: Incidents
 module: INC
 folder: incidents
 summary: >-
-  Feedback, safety, and incidents: injuries, conduct issues, and near misses reported from the
-  Console or the lead roster, the safety contact told, follow-up tracked to closure; and post-shift
-  and post-event surveys that feed a satisfaction score per program and per lead.
+  Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the
+  Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to
+  closure; and post-shift and post-event surveys that feed a satisfaction score per program and per
+  lead. Safety contacts are the active users in the Safety Officer permission set group, plus the
+  Safety Inbox address in Portwood Settings when one is set.
 access: [Admin, Coordinator, SafetyOfficer, ShiftLead, EventStaff, ChapterCoordinator]
 
 parts:
-  Safety: Incident reports, follow-up, and telling the safety contact.
+  Safety: Incident reports, follow-up, and telling the safety contacts.
   Surveys: Post-shift and post-event surveys and satisfaction scores.
 
 objects:
@@ -22,14 +24,24 @@ objects:
   Incident: PW_Incident__c
   SurveyResponse: PW_Survey_Response__c
   Message: PW_Message__c
+  PermissionSetAssignment: PermissionSetAssignment
+  Settings: PW_Settings__mdt
 
 enums:
-  IncidentKind: [Injury, Conduct, Near Miss, Property, Other]
+  IncidentKind: [Injury, Near Miss, Property Damage, Behavior, Illness, Other]
   IncidentSeverity: [Low, Medium, High, Critical]
   IncidentStatus: [Open, Investigating, Closed]
+  IncidentOutcome: [Resolved, Hazard Fixed, Coaching Given, Reported to Authorities, No Action Needed]
   YesNoUnsure: [Yes, No, Unsure]
   SurveySubject: [Shift, Event]
   SatisfactionGrouping: [Program, Lead]
+
+picklists:
+  IncidentKind: PW_Incident__c.PW_Incident_Type__c
+  IncidentSeverity: PW_Incident__c.PW_Severity__c
+  IncidentStatus: PW_Incident__c.PW_Status__c
+  IncidentOutcome: PW_Incident__c.PW_Outcome__c
+  YesNoUnsure: PW_Incident__c.PW_Anyone_Hurt__c
 
 types:
   IncidentDraft:
@@ -41,11 +53,20 @@ types:
       kind: IncidentKind
       severity: IncidentSeverity
       anyoneHurt: YesNoUnsure
-      description: { type: String, maxLength: 32768 }
-      involvedContactIds: { type: List<Id>, maxItems: 20 }
-      nextSteps: { type: String, optional: true, maxLength: 32768 }
+      description: { type: String, maxLength: 32768, description: Saved as What Happened. }
+      involvedContactId:
+        { type: Id, optional: true, description: The one person hurt or involved, if any (Person Involved). }
+      whatWasDone:
+        {
+          type: String,
+          optional: true,
+          maxLength: 32768,
+          description: First aid given and who was called (What Was Done).
+        }
   IncidentView:
-    description: An incident for staff and the safety officer.
+    description: >-
+      An incident for staff and the safety officer. The private details (what happened, what was
+      done, medical care, follow-up notes, outcome) are filled only for a safety officer or admin.
     fields:
       incidentId: Id
       name: String
@@ -57,6 +78,12 @@ types:
       eventName: String?
       reportedByName: String
       followUpDue: Date?
+      whatHappened: String?
+      whatWasDone: String?
+      neededMedicalCare: Boolean?
+      followUpNotes:
+        { type: String, optional: true, description: Every note, newest first, each with its date and author. }
+      outcome: IncidentOutcome?
   IncidentFilter:
     description: Which incidents the Incidents screen shows.
     fields:
@@ -64,12 +91,20 @@ types:
       severities: List<IncidentSeverity>
       range: DateRange?
   IncidentUpdate:
-    description: Follow-up on an incident.
+    description: A safety officer's follow-up on an incident. Closing needs an outcome.
     fields:
       incidentId: Id
       status: IncidentStatus
-      followUpNote: { type: String, maxLength: 32768 }
+      followUpNote:
+        {
+          type: String,
+          optional: true,
+          maxLength: 32768,
+          description: Added above the earlier notes with today's date and the author; earlier notes never change.
+        }
       followUpDue: Date?
+      outcome: IncidentOutcome?
+      neededMedicalCare: Boolean?
   SurveyPrompt:
     description: A survey waiting for the volunteer.
     fields:
@@ -83,6 +118,7 @@ types:
       subjectId: Id
       rating: Integer
       comment: { type: String, optional: true, maxLength: 2000 }
+      anonymous: { type: Boolean, description: True to show the comment to staff without the volunteer's name. }
   SatisfactionQuery:
     description: How to group survey results.
     fields:
@@ -90,29 +126,41 @@ types:
       groupBy: SatisfactionGrouping
       programIds: List<Id>
   SatisfactionRow:
-    description: The average rating for one program or lead.
+    description: The average rating for one program or lead. A suppressed row (fewer answers than Small Group Size) has no average and no comments.
     fields:
       groupName: String
       responses: Integer
-      averageRating: Decimal
+      averageRating: Decimal?
       suppressed: Boolean
+      comments: { type: List<SurveyComment>, maxItems: 50, description: The newest comments, at most 50. }
+  SurveyComment:
+    description: One survey comment. The name is blank when the volunteer asked to stay anonymous.
+    fields:
+      comment: String
+      rating: Integer
+      servedOn: Date
+      volunteerName: String?
 
 errors:
-  PW_Error_Inc_No_Safety_Contact: No safety contact is set. An admin can add one in Portwood Settings.
+  PW_Error_Inc_No_Safety_Contact: No one gets safety alerts yet. Ask an admin to add a safety contact.
+  PW_Error_Inc_Needs_Outcome: Pick what came of it before you close this incident.
   PW_Error_Inc_Already_Answered: You already answered this survey. Thank you!
   PW_Error_Inc_Bad_Rating: Pick a rating from 1 to 5.
 
 operations:
   reportIncident:
     part: Safety
-    summary: File an incident from the Console and tell the safety contact.
+    summary: >-
+      File an incident from the Console and tell the safety contacts. The service checks the caller may
+      create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private
+      details but cannot read them back.
     callers: [staff]
     exposure: [aura]
     inputs:
       draft: IncidentDraft
     output: IncidentView
-    errors: [PW_Error_Validation]
-    reads: [Shift, Event, Contact, User]
+    errors: [PW_Error_Validation, PW_Error_Not_Authorized]
+    reads: [Shift, Event, Contact, User, PermissionSetAssignment, Settings]
     writes: [Incident, Message]
     budget: { soql: 4, dml: 2, cpuMs: 800 }
   reportLedIncident:
@@ -129,7 +177,7 @@ operations:
     budget: { soql: 5, dml: 2, cpuMs: 800 }
   listIncidents:
     part: Safety
-    summary: Incidents for staff and the safety officer.
+    summary: Incidents for staff and the safety officer; others see the ones they reported, without private details.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -142,26 +190,29 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 500 }
   updateIncident:
     part: Safety
-    summary: Record follow-up and move an incident toward closed.
+    summary: The safety officer records follow-up and moves an incident toward closed.
     callers: [staff]
     exposure: [aura]
     inputs:
       followUp: IncidentUpdate
     output: IncidentView
-    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    errors: [PW_Error_Not_Found, PW_Error_Validation, PW_Error_Not_Authorized, PW_Error_Inc_Needs_Outcome]
     reads: [Incident]
     writes: [Incident]
     budget: { soql: 2, dml: 1, cpuMs: 300 }
   notifySafetyContacts:
     part: Safety
-    summary: Tell the safety contacts about new or escalated incidents, by email and in-app notification.
+    summary: >-
+      Tell the safety contacts about new or escalated incidents, by email (template PW_Incident_Alert)
+      and in-app notification (custom notification type PW_Safety_Alert). Returns how many people
+      were told.
     callers: [system]
     exposure: [internal]
     inputs:
       incidentIds: List<Id>
     output: Integer
     errors: [PW_Error_Inc_No_Safety_Contact]
-    reads: [Incident, User]
+    reads: [Incident, User, PermissionSetAssignment, Settings]
     writes: [Message]
     budget: { soql: 3, dml: 1, cpuMs: 1500 }
   listMySurveys:
@@ -202,7 +253,9 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 1500 }
   sendSurveyInvites:
     part: Surveys
-    summary: After shifts and events end, email the survey link to people who came.
+    summary: >-
+      After shifts and events end, email the survey link (template PW_Survey_Invite) to people who came,
+      once: it stamps Survey Sent On on the Assignment or Registration.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -210,8 +263,8 @@ operations:
     output: Integer
     errors: []
     reads: [Assignment, Registration, Shift, Event]
-    writes: [Message]
-    budget: { soql: 4, dml: 1, cpuMs: 5000 }
+    writes: [Message, Assignment, Registration]
+    budget: { soql: 4, dml: 3, cpuMs: 5000 }
 
 jobs:
   PW_SurveyInviteJob: { schedule: 'hourly', calls: sendSurveyInvites, batchSize: 200 }

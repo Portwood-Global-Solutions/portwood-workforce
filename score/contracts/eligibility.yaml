@@ -44,6 +44,10 @@ enums:
   ComplianceBadge: [Green, Amber, Red]
   RequirementState: [Met, Expiring, Expired, Missing, Pending]
 
+# ComplianceBadge is a computed traffic light for screens, not the tag colors on PW_Tag__c.
+picklists:
+  ComplianceBadge: none
+
 types:
   EligibilityReason:
     description: One reason a person cannot take a shift, and what fixes it.

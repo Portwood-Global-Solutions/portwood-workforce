@@ -10,12 +10,12 @@ objects:
     plural: Contacts
     description: The volunteer. Portwood adds packaged fields so reports, email, DocGen, and other apps all see the same person.
     access:
-      admin: CRED
-      coordinator: CRE
-      shiftLead: CRE
-      eventStaff: CRE
+      admin: CREDV
+      coordinator: CREV
+      shiftLead: CREV
+      eventStaff: CREV
       chapterCoordinator: CRE
-      safetyOfficer: R
+      safetyOfficer: RV
       portal: RE
       demographics: RE
     sample: { count: 120, fixtures: 6 }
@@ -159,6 +159,12 @@ objects:
         staffOnly: true
         help: How likely this volunteer is to stop coming, from recent activity. Worked out each night.
         sample: { kind: derived, by: scoring job, fixture: { kind: pick, weights: [70, 20, 10] } }
+      PW_Last_Nudged_On__c:
+        type: DateTime
+        label: Last Nudged On
+        staffOnly: true
+        help: When staff last sent this person a nudge to come back. Set by Send nudge.
+        sample: { kind: blank }
       PW_Is_Minor__c:
         type: Formula(Checkbox)
         label: Is Minor
@@ -217,6 +223,28 @@ objects:
         default: true
         help: Send shift reminder emails. Volunteers can turn this off in the portal.
         sample: { kind: bool, p: 0.95 }
+      PW_Preferred_Channel__c:
+        type: Picklist
+        label: Preferred Channel
+        values: [Email, Portal Only]
+        default: Email
+        help: Email, or Portal Only to read news in the portal instead. Shift emails always go out. There is no text messaging.
+        sample: { kind: pick, weights: [90, 10] }
+      PW_Quiet_Start_Hour__c:
+        type: Number(2,0)
+        label: Quiet Hours Start
+        help: The hour (0 to 23) after which this person's non-urgent email waits. Blank uses Portwood Settings.
+        sample: { kind: blank }
+      PW_Quiet_End_Hour__c:
+        type: Number(2,0)
+        label: Quiet Hours End
+        help: The hour (0 to 23) when this person's waiting email goes out. Blank uses Portwood Settings.
+        sample: { kind: blank }
+      PW_Reminder_Lead_Hours__c:
+        type: Number(3,0)
+        label: First Reminder (Hours Before)
+        help: Hours before a shift for this person's first reminder. Blank uses Portwood Settings.
+        sample: { kind: blank }
       PW_Preferred_Language__c:
         type: Picklist
         label: Preferred Language

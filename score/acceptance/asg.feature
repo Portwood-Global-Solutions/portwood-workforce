@@ -26,7 +26,7 @@ Feature: Assignment
     And Ben's result has no assignmentId, Status "Requested", and a blocking reason with code "MissingWaiver"
     And Ben has no Assignment on the shift
     And Cal's result has Status "Waitlisted" and waitlistPosition 1, and his Assignment has Waitlist Position 1
-    And a "Shift confirmed" email is queued for Ana and a "You are on the waitlist" email is queued for Cal
+    And a PW_Shift_Confirmation email is queued for Ana and a PW_Waitlist_Joined email is queued for Cal
     And a PW_Assignment_Changed__e event is published for Ana's and Cal's Assignments
     And the call stays within 14 SOQL queries and 3 DML statements
 
@@ -38,8 +38,8 @@ Feature: Assignment
     And a coordinator with the PW_Coordinator permission set
     When the coordinator cancels Ana's Assignment with reason "Moved away" and notify "Email"
     Then Ana's Assignment has Status "Cancelled", Cancelled On today, and Cancel Reason "Moved away"
-    And a "Shift cancelled" email is queued for Ana
-    And Waitlist.promoteNext is asked to fill the open spot on the shift
+    And a PW_Booking_Cancelled email is queued for Ana
+    And Waitlist.promoteNext is queued to fill the open spot on the shift
     And Cal's Assignment then has Status "Confirmed" and no Waitlist Position
     And a PW_Assignment_Changed__e event is published for Ana's Assignment with Old Status "Confirmed"
     And the call stays within 8 SOQL queries and 2 DML statements
@@ -139,8 +139,9 @@ Feature: Assignment
     And an eligible volunteer "Ben Cole"
     And a user with none of the PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Chapter_Coordinator permission sets
     When that user assigns Ben to the shift
-    Then the call is refused and Ben has no Assignment on the shift
-    And the same user's roster call for the shift returns no lines
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
+    And Ben has no Assignment on the shift
+    And the same user's roster call for the shift is refused the same way
 
   @card:ASG-001 @api @op:Assignment.assignPeople @bulk
   Scenario: Staff assign 200 people to one shift in one call
@@ -182,7 +183,7 @@ Feature: Assignment
     When Ana claims "Saturday Food Sort"
     Then the answer has Status "Confirmed" and an assignmentId
     And Ana has an Assignment on the shift with Status "Confirmed" and Source "Portal"
-    And a "Shift confirmed" email is queued for Ana
+    And a PW_Shift_Confirmation email is queued for Ana
     And a PW_Assignment_Changed__e event is published for the new Assignment
     And when Ana claims "Sunday Pantry" the answer has Status "Waitlisted" and waitlistPosition 1
     And each call stays within 12 SOQL queries and 2 DML statements
@@ -230,12 +231,15 @@ Feature: Assignment
     Then the answer has Status "Cancelled"
     And Ana's Assignment has Status "Cancelled", Cancelled On today, and Cancel Reason "Family event"
     And a PW_Assignment_Changed__e event is published with Old Status "Confirmed"
+    And a PW_Booking_Cancelled email is queued for Ana
+    And Waitlist.promoteNext is queued for "Saturday Food Sort"
     And the call stays within 5 SOQL queries and 1 DML statement
 
   @card:ASG-002 @api @op:Assignment.cancelMyAssignment @guest @negative
   Scenario: Cancel my assignment is refused: This shift starts too soon to cancel here. Call your coordinator
     Given a volunteer "Ana Ruiz" signed in to the portal
-    And a Confirmed Assignment for Ana on a Shift "Saturday Food Sort" that starts in 2 hours
+    And Portwood Settings has Cancel Cutoff (Hours Before) 2, the default
+    And a Confirmed Assignment for Ana on a Shift "Saturday Food Sort" that starts in 90 minutes
     When Ana cancels that Assignment
     Then the call is refused with "PW_Error_Asg_Too_Late_To_Cancel" and status 400
     And Ana's Assignment still has Status "Confirmed"
@@ -414,7 +418,7 @@ Feature: Assignment
     When Ana opens Sign Up for Shifts and presses Sign up on "Saturday Food Sort"
     Then the page says she is signed up and shows the shift time and place
     And Ana has an Assignment on the shift with Status "Confirmed" and Source "Portal"
-    And a "Shift confirmed" email is queued for Ana
+    And a PW_Shift_Confirmation email is queued for Ana
 
   @card:ASG-004 @api @ui @op:Assignment.claimShift @op:Waitlist.getMyWaitlistPlace @guest
   Scenario: A full shift offers the waitlist and shows the place
@@ -619,7 +623,7 @@ Feature: Assignment
     When the coordinator moves between Upcoming and Past using only the keyboard
     Then every control is reachable with visible focus
     And the Jest accessibility check finds no violations
-    And the Open in Console link opens the person's schedule in the Console
+    And the Open in Console link opens #/people/<the Contact Id>/schedule in the Console
 
   # ---------------------------------------------------------------------------
   # ASG-008 Assign someone with a guided flow (LWC and screen flow)
@@ -676,3 +680,29 @@ Feature: Assignment
     When the coordinator completes it with the required answers only, using only the keyboard
     Then every control is reachable with visible focus
     And the Jest accessibility check finds no violations
+
+  # ---------------------------------------------------------------------------
+  # ASG-009 See a person schedule in the Console (screen)
+  # ---------------------------------------------------------------------------
+
+  @card:ASG-009 @api @ui @op:Assignment.listPersonSchedule @op:Hours.getHoursTotals
+  Scenario: The Console schedule page opens for one person
+    Given a volunteer "Ana Ruiz" with a Confirmed Assignment in 2 days and a Completed Assignment 5 days ago with Hours 3.00
+    And Ana has 12.00 Lifetime Hours
+    When a coordinator opens #/people/<Ana's Contact Id>/schedule in the Console
+    Then the page names Ana and shows 12 hours all time
+    And Upcoming lists the shift in 2 days, and Past lists the shift 5 days ago as attended with 3 hours
+
+  @card:ASG-009 @ui @op:Assignment.listPersonSchedule @negative
+  Scenario: The Console schedule page for an unknown person says so
+    Given a coordinator in the Console
+    When the coordinator opens #/people/<an Id that is not a Contact>/schedule
+    Then the page shows the message for "PW_Error_Not_Found" in plain words
+    And a link back to Home
+
+  @card:ASG-009 @ui @a11y
+  Scenario: The Console schedule page works by keyboard alone
+    Given a coordinator has Ana's schedule page open in the Console
+    When the coordinator moves between Upcoming and Past using only the keyboard
+    Then every control is reachable with visible focus
+    And axe finds no WCAG 2.1 AA violations

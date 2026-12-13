@@ -5,7 +5,12 @@ summary: >-
   Groups and households: families, company teams, and school groups that sign up together; household
   managers who book and sign for minors; corporate partners who request team days; partner hours
   and matching amounts; and service requirements (court, school, scholarship) tracked to a target
-  with a verification letter.
+  with a verification letter. The public team day form is limited to teamDayRequestsPerDay per email
+  (default 3) and formsPerHour per internet address (default 30). Letters are made by the document
+  provider named in the setting documentProvider; blank means letters are off. A requirement's pace
+  compares hoursDone with the share of time used from the day it was made to its due date: On Track when
+  hoursDone is at least targetHours times (days passed / days in all), Behind otherwise; pace is blank
+  unless the status is Active, and On Track when there is no due date.
 access: [Admin, Coordinator, ChapterCoordinator]
 
 parts:
@@ -26,13 +31,25 @@ objects:
   ContentVersion: ContentVersion
   Message: PW_Message__c
   RateLimitBucket: PW_Rate_Limit_Bucket__c
+  ClosedDate: PW_Closed_Date__c
+  Program: PW_Program__c
+  Settings: PW_Settings__mdt
 
 enums:
-  GroupKind: [Family, Company, School, Community]
+  GroupKind: [Family, Company Team, School, Faith Group, Community Group, Other]
   GroupRole: [Leader, Member, Minor]
-  TeamDayStatus: [New, Scheduled, Declined, Completed]
-  ServiceRequirementKind: [Court, School, Scholarship, Employer, Other]
-  ServiceRequirementStatus: [Open, On Track, Behind, Met, Overdue]
+  TeamDayStatus: [New, In Review, Scheduled, Declined, Completed]
+  ServiceRequirementKind: [Court Ordered, School, Scholarship, Employer, Other]
+  ServiceRequirementStatus: [Active, Met, Overdue, Closed]
+  ServiceRequirementPace: [On Track, Behind]
+
+picklists:
+  GroupKind: PW_Volunteer_Group__c.PW_Group_Type__c
+  GroupRole: PW_Group_Member__c.PW_Member_Type__c
+  TeamDayStatus: PW_Team_Day_Request__c.PW_Status__c
+  ServiceRequirementKind: PW_Service_Requirement__c.PW_Requirement_Type__c
+  ServiceRequirementStatus: PW_Service_Requirement__c.PW_Status__c
+  ServiceRequirementPace: none
 
 types:
   GroupDraft:
@@ -77,33 +94,49 @@ types:
       details: GroupView
       members: List<GroupMemberView>
   TeamDayRequestInput:
-    description: A company asks for a group volunteering day.
+    description: >-
+      A company asks for a group volunteering day, any day from earliestDate to latestDate. Requested By
+      is set only when the email matches exactly one Contact; the form never makes a Contact.
     fields:
       companyName: { type: String, maxLength: 120 }
-      contactName: { type: String, maxLength: 120 }
-      contactEmail: { type: String, maxLength: 80, format: email }
-      headcount: Integer
-      preferredDates: { type: List<Date>, maxItems: 5 }
-      notes: { type: String, optional: true, maxLength: 2000 }
+      contactName: { type: String, maxLength: 120, description: Saved as Requester Name }
+      contactEmail: { type: String, maxLength: 80, format: email, description: Saved as Requester Email }
+      headcount: { type: Integer, description: 1 to 500 }
+      earliestDate: { type: Date, description: Tomorrow or later }
+      latestDate: { type: Date, description: On or after earliestDate, at most 365 days out }
+      interests: { type: String, optional: true, maxLength: 2000 }
+  ClosedDayFlag:
+    description: A closed date (for every location, or the request's program) inside a request's dates.
+    fields:
+      closedOn: Date
+      reason: String?
   TeamDayView:
-    description: A team day request.
+    description: A team day request, flagged with the closed dates that fall inside its dates.
     fields:
       requestId: Id
       companyName: String
-      contactName: String
+      contactName: String?
+      contactEmail: String?
       headcount: Integer
-      preferredDates: List<Date>
+      earliestDate: Date?
+      latestDate: Date?
+      interests: String?
       status: TeamDayStatus
       eventId: Id?
+      closedDays: List<ClosedDayFlag>
   ConvertTeamDay:
-    description: Turn a request into an event with a reserved block of spots.
+    description: >-
+      Turn a request into an event with a reserved block of spots, and one shift for it made through
+      ShiftGeneration.createShift. The role must belong to the program.
     fields:
       requestId: Id
       eventName: { type: String, maxLength: 80 }
       programId: Id
+      roleId: Id
+      locationId: Id?
       startsAt: Datetime
       endsAt: Datetime
-      reservedSpots: Integer
+      reservedSpots: { type: Integer, description: 1 to 500 }
   PartnerReportRow:
     description: Hours by company and the matching grant each company owes.
     fields:
@@ -132,9 +165,24 @@ types:
       kind: ServiceRequirementKind
       targetHours: Decimal
       hoursDone: Decimal
-      dueDate: Date
+      dueDate: Date?
       status: ServiceRequirementStatus
-      letter: FileLink?
+      pace: ServiceRequirementPace?
+      letterReady: Boolean
+      letter: { type: FileLink, optional: true, description: Staff only; blank in portal answers }
+  LetterFile:
+    description: >-
+      The verification letter itself, returned in the answer so a signed-in volunteer can save it. No
+      link to the file is ever shared.
+    fields:
+      fileName: String
+      mimeType: String
+      contentBase64: String
+  LetterResult:
+    description: The requirement and its letter.
+    fields:
+      requirement: ServiceRequirementView
+      letter: LetterFile
 
 errors:
   PW_Error_Grp_Not_Leader: Only the group's leader can do that.
@@ -205,19 +253,21 @@ operations:
     budget: { soql: 4, dml: 1, cpuMs: 500 }
   requestTeamDay:
     part: TeamDays
-    summary: A company asks for a team day from the public form.
+    summary: >-
+      A company asks for a team day from the public form. Sends PW_Team_Day_Received to the requester and
+      PW_Team_Day_New to the org's Help Email (setting supportEmail) when one is set.
     callers: [public]
     exposure: [rest]
     inputs:
       request: TeamDayRequestInput
     output: SubmitResult
     errors: [PW_Error_Validation, PW_Error_Rate_Limited]
-    reads: [RateLimitBucket]
+    reads: [RateLimitBucket, Contact, Settings]
     writes: [TeamDayRequest, Message, RateLimitBucket]
-    budget: { soql: 2, dml: 3, cpuMs: 500 }
+    budget: { soql: 4, dml: 3, cpuMs: 500 }
   listTeamDayRequests:
     part: TeamDays
-    summary: Team day requests for staff.
+    summary: Team day requests for staff, each flagged with the closed dates inside its dates.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -225,21 +275,24 @@ operations:
       statuses: List<TeamDayStatus>
     output: List<TeamDayView>
     errors: []
-    reads: [TeamDayRequest]
+    reads: [TeamDayRequest, ClosedDate]
     writes: []
-    budget: { soql: 1, dml: 0, cpuMs: 300 }
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
   convertTeamDay:
     part: TeamDays
-    summary: Turn a team day request into an event with a reserved block of spots.
+    summary: >-
+      Turn a team day request into an event with a reserved block of spots, a Company Team group for the
+      company's Account, and one shift for the event through ShiftGeneration.createShift (capacity =
+      reservedSpots).
     callers: [staff]
     exposure: [aura]
     inputs:
       request: ConvertTeamDay
     output: TeamDayView
-    errors: [PW_Error_Not_Found, PW_Error_Validation]
-    reads: [TeamDayRequest, Account]
+    errors: [PW_Error_Not_Found, PW_Error_Validation, PW_Error_Shf_Ends_Before_Start]
+    reads: [TeamDayRequest, Account, Program, ClosedDate]
     writes: [TeamDayRequest, Event, Account, VolunteerGroup]
-    budget: { soql: 3, dml: 4, cpuMs: 1000 }
+    budget: { soql: 8, dml: 6, cpuMs: 1500 }
   getPartnerReport:
     part: TeamDays
     summary: Hours by company and the matching amount each owes.
@@ -291,13 +344,16 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 500 }
   requestVerificationLetter:
     part: Requirements
-    summary: Make the signed verification letter through the document provider once the hours are met.
+    summary: >-
+      Make the signed verification letter through the document provider (setting documentProvider) once
+      the hours are met, or return the letter already made. The letter comes back in the answer; the
+      file is stored on the requirement for staff only.
     callers: [guestToken]
     exposure: [rest]
     inputs:
       requirementId: Id
-    output: ServiceRequirementView
+    output: LetterResult
     errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Grp_No_Letter_Yet, PW_Error_Rec_No_Document_Provider]
-    reads: [ServiceRequirement, Assignment, TimeEntry, Contact]
+    reads: [ServiceRequirement, Assignment, TimeEntry, Contact, ContentVersion, Settings]
     writes: [ContentVersion, ServiceRequirement]
-    budget: { soql: 4, dml: 2, cpuMs: 6000, heapKb: 6000 }
+    budget: { soql: 5, dml: 2, cpuMs: 6000, heapKb: 6000 }

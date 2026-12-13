@@ -67,9 +67,9 @@ Feature: Event registration
     And a user with none of the Coordinator, EventStaff, or ChapterCoordinator permission sets
     And a valid event draft "Spring Fun Run" with one free ticket type
     When that user saves the draft
-    Then the call is refused
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And no Event, Event Session, or Ticket Type is created
-    And listing events as that user returns no rows
+    And listing events as that user is refused the same way
 
   @card:EVT-001 @api @op:EventRegistration.publishEvent
   Scenario: Publish an event and its public page
@@ -82,10 +82,10 @@ Feature: Event registration
     And a coordinator
     When the coordinator publishes the event
     Then the Event has Status "Published"
-    And the Campaign "Spring Fun Run 2027" is Active
+    And the Campaign "Spring Fun Run 2027" is Active, with Campaign Member Statuses Registered, Waitlisted, Attended (responded), No Show, and Cancelled
     And the answer is an EventView with status "Published" and a publicUrl ending in "#/events/" followed by the Event Id
     And a guest with no session can open the event with getPublicEvent
-    And the call stays within 3 SOQL queries and 2 DML statements
+    And the call stays within 5 SOQL queries and 3 DML statements
 
   @card:EVT-001 @api @op:EventRegistration.publishEvent @negative
   Scenario: Publish event is refused: Add at least one ticket type before you publish
@@ -95,6 +95,15 @@ Feature: Event registration
     Then the call is refused with "PW_Error_Evt_No_Tickets"
     And the Event still has Status "Draft"
     And getPublicEvent for the Event is refused with "PW_Error_Evt_Not_Published"
+
+  @card:EVT-001 @api @op:EventRegistration.publishEvent @op:ProviderSlots.getSlotStatuses @negative
+  Scenario: Publish event with a paid ticket is refused while the payments slot is not ready
+    Given a Draft Event "Spring Fun Run" 21 days from today with a Ticket Type "Supporter" at price 25.00
+    And the payments provider slot is not ready
+    And a coordinator
+    When the coordinator publishes the event
+    Then the call is refused with "PW_Error_Prv_Slot_Not_Ready"
+    And the Event still has Status "Draft"
 
   @card:EVT-001 @api @op:EventRegistration.publishEvent @negative
   Scenario: Publish event is refused for an event that was removed
@@ -131,7 +140,8 @@ Feature: Event registration
       Campaign Member = CampaignMember (CampaignId, ContactId, Status)
       """
     When the system syncs Campaign Members for all four Registrations
-    Then Ana, Ben, and Cara each have one Campaign Member on "Spring Fun Run 2027" whose Status matches their Registration Status
+    Then Ana, Ben, and Cara each have one Campaign Member on "Spring Fun Run 2027" with Status "Registered", "Attended", and "Cancelled"
+    And the Campaign has the Campaign Member Statuses Registered, Waitlisted, Attended (responded), No Show, and Cancelled, set when the event was published
     And Dev has no Campaign Member
     And the answer is 3
     And running the sync again creates no duplicate Campaign Members and answers 3
@@ -167,7 +177,7 @@ Feature: Event registration
       """
     And a user with the EventStaff permission set
     When the event staff member scans ticket code "K7Q2M9XA" for the event
-    Then the answer has outcome "Admitted", partyName "Ana Ruiz", partySize 2, and the Registration's Id
+    Then the answer has outcome "Admitted", messageKey "events.scan.admitted", partyName "Ana Ruiz", partySize 2, and the Registration's Id
     And the Registration has Status "Attended"
     And both Attendees have Checked In At set to now
     And the call stays within 3 SOQL queries and 2 DML statements
@@ -180,6 +190,7 @@ Feature: Event registration
     And a user with the EventStaff permission set
     When the event staff member scans "BOOK0001", "RUN00002", and "NOPE9999" for "Spring Fun Run"
     Then the outcomes are "WrongEvent", "Cancelled", and "NotFound" in that order
+    And their messageKeys are "events.scan.wrongEvent", "events.scan.cancelled", and "events.scan.notFound"
     And no Registration or Attendee changes
 
   @card:EVT-002 @api @op:EventRegistration.scanTicket @negative
@@ -194,7 +205,7 @@ Feature: Event registration
     Given a Published Event "Spring Fun Run" happening today with a Registration whose QR Code is "K7Q2M9XA"
     And a user with none of the Coordinator, EventStaff, or ChapterCoordinator permission sets
     When that user scans "K7Q2M9XA" for the event
-    Then the answer has outcome "NotFound"
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And the Registration still has Status "Registered" and no Attendee is checked in
 
   @card:EVT-002 @api @op:EventRegistration.scanTicket @bulk
@@ -301,7 +312,7 @@ Feature: Event registration
     And both calls take about the same time
     And Ana has a Registration on the Event with Source "Portal", Status "Registered", and a QR Code
     And a new Contact "Noa Park" with email "new.person@example.org" has a Registration on the Event
-    And an "Event ticket" email with the QR Code is queued for each of them
+    And a PW_Event_Ticket email with the QR Code is queued for each of them
     And no answer holds a Registration Id, Contact Id, or ticket code
 
   @card:EVT-003 @api @op:EventRegistration.registerPublic @public
@@ -334,7 +345,8 @@ Feature: Event registration
   Scenario: Register public is refused after too many tries from one email and address
     Given a Published Event "Spring Fun Run" with Ticket Type "Adult" at price 0
     And no session
-    And the Rate Limit Bucket for email "noa.park@example.org" is already at its limit for this window
+    And Portwood Settings has Public Forms per Hour (One Address) 30, the default
+    And the Rate Limit Bucket for email "noa.park@example.org" already holds 30 tries this hour
     When anyone books one more ticket with email "noa.park@example.org"
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
     And no Registration or Message is created
@@ -356,23 +368,48 @@ Feature: Event registration
     Then a Registration on the Event has Registrant Ana, Source "Portal", Status "Registered", Party Size 2, and a QR Code
     And it has an Attendee for Ana and an Attendee with Guest Name "Leo Ruiz" whose Session Choices include "Kids Dash"
     And the answer has status "Registered", the ticketCode, and paymentRequired false
-    And an "Event ticket" email is queued for Ana
-    And the call stays within 8 SOQL queries and 4 DML statements
+    And a PW_Event_Ticket email is queued for Ana
+    And the call stays within 9 SOQL queries and 5 DML statements
 
   @card:EVT-003 @api @op:EventRegistration.registerMe @guest
   Scenario: The signed-in volunteer joins the waitlist of a full event
     Given a Published Event "Spring Fun Run" with Capacity 2, Waitlist checked, and 2 Registered seats
     And Portwood Settings has Waitlists On checked
     And a volunteer "Ana Ruiz" is signed in to the portal
-    When Ana books one "Adult" ticket for herself
+    When Ana books one "Adult" ticket for herself with joinWaitlist true
     Then Ana's Registration has Status "Waitlisted" and Waitlist Position 1
     And the answer has status "Waitlisted" and no ticketCode
+    And a PW_Event_Waitlist_Joined email is queued for Ana
+
+  @card:EVT-003 @api @op:EventRegistration.registerMe @guest @negative
+  Scenario: Register me on a full event answers sold out when the person did not ask for the waitlist
+    Given a Published Event "Spring Fun Run" with Capacity 2, Waitlist checked, and 2 Registered seats
+    And a volunteer "Ana Ruiz" is signed in to the portal
+    When Ana books one "Adult" ticket for herself with joinWaitlist false
+    Then the call is refused with "PW_Error_Evt_Sold_Out" and status 400
+    And no Registration is created for Ana
+
+  @card:EVT-003 @api @op:EventRegistration.registerMe @guest @negative @security
+  Scenario: Register me is rate limited after too many bookings in an hour
+    Given Portwood Settings has Event Sign-Ups per Hour 10, the default
+    And a volunteer "Ana Ruiz" is signed in to the portal and has made 10 bookings in the last hour
+    When Ana books one more ticket
+    Then the call is refused with "PW_Error_Rate_Limited" and status 429
+    And no Registration is created
+
+  @card:EVT-003 @api @op:EventRegistration.registerMe @guest @negative
+  Scenario: Register me with no attendees is refused
+    Given a Published Event "Spring Fun Run"
+    And a volunteer "Ana Ruiz" is signed in to the portal
+    When Ana books with an empty attendee list
+    Then the call is refused with "PW_Error_Validation" and status 400
+    And no Registration is created
 
   @card:EVT-003 @api @op:EventRegistration.registerMe @guest @negative
   Scenario: Register me is refused when the ticket is sold out and the event has no waitlist
     Given a Published Event "Spring Fun Run" with Waitlist unchecked and Ticket Type "Adult" with Capacity 2 and 2 sold
     And a volunteer "Ana Ruiz" is signed in to the portal
-    When Ana books one "Adult" ticket
+    When Ana books one "Adult" ticket with joinWaitlist true
     Then the call is refused with "PW_Error_Evt_Sold_Out" and status 400
     And no Registration is created for Ana
 
@@ -414,7 +451,7 @@ Feature: Event registration
     And Cara's Registration has Status "Registered", a QR Code, and no Waitlist Position
     And Dev's Registration has Waitlist Position 1
     And the answer has status "Cancelled"
-    And a "Registration cancelled" email is queued for Ana and an "Event ticket" email is queued for Cara
+    And a PW_Registration_Cancelled email is queued for Ana and a PW_Event_Ticket email is queued for Cara
     And the call stays within 5 SOQL queries and 3 DML statements
 
   @card:EVT-003 @api @op:EventRegistration.cancelMyRegistration @guest @negative @security
@@ -469,7 +506,7 @@ Feature: Event registration
     Then Cara's Registration has Status "Registered" and a QR Code
     And Dev's Registration has Status "Waitlisted" and Waitlist Position 1
     And Eli's Registration is still "Waitlisted"
-    And an "Event ticket" email is queued for Cara
+    And a PW_Event_Ticket email is queued for Cara
     And the answer is 1
 
   @card:EVT-003 @api @op:EventRegistration.promoteEventWaitlists @system @bulk
@@ -510,10 +547,10 @@ Feature: Event registration
     And the step shows the message for "PW_Error_Prv_Slot_Not_Ready" with a link to the Plug in a provider steps
     And a free ticket type can still be published once the paid one is removed
 
-  @card:EVT-004 @api @ui @op:EventRegistration.listPublicEvents @public
+  @card:EVT-004 @api @ui @op:EventRegistration.publishEvent @public
   Scenario: The event shows on the portal after publishing
     Given a coordinator has just published the Event "Book Swap" 14 days from today with Show on Portal checked and Who Can See It "Public"
-    When a guest with no session opens the portal Events page
+    When a guest with no session opens the portal Events page, which calls EventRegistration.listPublicEvents (built by EVT-003, shown by EVT-006)
     Then "Book Swap" is listed with its date, place, and spots left
     And opening it shows the "General" ticket type
 
@@ -621,7 +658,7 @@ Feature: Event registration
     When the guest clicks Events, opens "Spring Fun Run", clicks Register, and fills in "Noa Park" and "noa.park@example.org"
     Then the page says to check email for the ticket
     And a Registration for Noa exists on the Event with Status "Registered"
-    And an "Event ticket" email is queued to "noa.park@example.org"
+    And a PW_Event_Ticket email is queued to "noa.park@example.org"
     And no request on the page carries a session field
 
   @card:EVT-006 @api @ui @op:EventRegistration.registerMe @op:EventRegistration.listMyTickets @guest
@@ -679,17 +716,17 @@ Feature: Event registration
   Scenario: Registrations by event match the event page
     Given a Published Event "Spring Fun Run" with 12 Registrations with Status "Registered", 3 "Waitlisted", 2 "Attended", and 4 "Cancelled"
     And a coordinator
-    When the coordinator opens the Registrations by Event report in the Portwood Events folder
+    When the coordinator opens the PW_Registrations_By_Event report (Registrations by Event) in the Portwood Events folder
     Then the "Spring Fun Run" row shows 14 registered, 3 waitlisted, and 4 cancelled
     And those numbers match the EventView counts for the event in listEvents
-    And the Events dashboard shows the same numbers as the report
+    And the Portwood Events dashboard (PW_Event_Dashboard) shows the same numbers as the report
 
   @card:EVT-007 @api @ui
   Scenario: Attendance rate shows per event
     Given a completed Event "Spring Fun Run" with 10 Registrations: 8 "Attended" and 2 "No Show"
     And a completed Event "Book Swap" with 4 Registrations: 1 "Attended", 1 "No Show", and 2 Walk-Up Registrations "Attended"
     And a coordinator
-    When the coordinator opens the Attendance by Event report
+    When the coordinator opens the PW_Attendance_By_Event report (Attendance by Event)
     Then "Spring Fun Run" shows an attendance rate of 80%
     And "Book Swap" shows an attendance rate of 75% and 2 walk-ups
 
@@ -701,7 +738,7 @@ Feature: Event registration
       Payment = PW_Payment__c (PW_Registration__c, PW_Status__c, PW_Amount__c)
       """
     And a coordinator
-    When the coordinator opens the paid registrations report for the event
+    When the coordinator opens the PW_Event_Payments report (Event Payments) for the event
     Then the report groups the 7 paid Registrations by Payment Status with those counts
     And the free Registrations are not counted as paid
 

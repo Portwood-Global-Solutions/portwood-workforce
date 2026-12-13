@@ -29,3 +29,10 @@ training.error.noQuestions:
   es: Una prueba necesita al menos una pregunta.
   es_review: true
   description: Staff tried to publish a quiz with no questions.
+
+training.error.noMinScore:
+  customLabel: PW_Error_Trn_No_Min_Score
+  en: Set a passing score for the quiz.
+  es: Pon la nota para aprobar la prueba.
+  es_review: true
+  description: Staff tried to publish a course with quiz questions but no passing score.

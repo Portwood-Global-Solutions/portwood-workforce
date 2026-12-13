@@ -95,6 +95,8 @@ cards:
       negative:
         - offerMyShift refuses with PW_Error_Swp_Not_Yours ("You can only offer your own shifts.")
         - offerMyShift refuses with PW_Error_Swp_Too_Late ("This shift starts too soon to swap.")
+        - claimSwap refuses with PW_Error_Swp_Too_Late inside Swap Cutoff (Hours Before) (PW_Swap_Cutoff_Hours__c);
+          an offer exactly at the cutoff is still allowed
         - claimSwap refuses with PW_Error_Swp_Already_Claimed ("Someone already claimed this shift.")
         - claimSwap refuses with PW_Error_Swp_Own_Offer ("You can't claim your own shift.")
         - claimSwap refuses with PW_Error_Asg_Not_Eligible ("You can't take this shift yet. See what's missing
@@ -107,15 +109,17 @@ cards:
       guest:
         - 'offerMyShift: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "offerMyShift: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "offerMyShift: another person's Assignment Id answers PW_Error_Swp_Not_Yours (the module key wins;
+          PW_Error_Not_Authorized is only for a failed session)"
         - 'listSwapOffers: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
         - 'claimSwap: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "claimSwap: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - 'claimSwap: a Shift Swap on a shift the volunteer cannot see (Invite Only, no invite) answers
+          PW_Error_Not_Authorized'
         - 'withdrawMyOffer: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "withdrawMyOffer: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "withdrawMyOffer: another person's Shift Swap Id answers PW_Error_Swp_Not_Yours"
       blue_button: []
       regression:
         api: tests/regression/api/swp/SWP-001.spec.ts
@@ -209,13 +213,17 @@ cards:
           lead.")
         - runAutoFill refuses with PW_Error_Feature_Off ("This part of Portwood is turned off. An admin can
           turn it on in Portwood Settings.")
+        - runAutoFill refuses with PW_Error_Feature_Off while Nightly Auto-Fill On (PW_Auto_Fill_Enabled__c) is off,
+          and looks only at shifts inside Auto-Fill Window (Hours) (PW_Auto_Fill_Hours__c)
+        - requestCoverage's first wave reaches at most People per Coverage Round (PW_Coverage_Wave_Size__c) and
+          sendCoverageWaves waits Minutes Between Coverage Rounds (PW_Coverage_Wave_Minutes__c) between waves
         - 'requestCoverage runs in user mode: a user with none of the Coordinator, ShiftLead,
           ChapterCoordinator permission sets sees no records and changes none'
       guest:
         - 'requestLedCoverage: no session, a blank, expired, revoked, or forged session, or one without the
           lead scope answers 401 before any query'
-        - "requestLedCoverage: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - 'requestLedCoverage: a shift the signed-in lead does not lead answers PW_Error_Hrs_Not_Your_Shift
+          (the module key wins; PW_Error_Not_Authorized is only for a failed session)'
       blue_button: []
       regression:
         api: tests/regression/api/swp/SWP-002.spec.ts

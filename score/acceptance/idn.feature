@@ -25,7 +25,7 @@ Feature: Portal identity
     Then the answer has status 200 with a messageKey and codeLength 6
     And a Login Challenge exists for Ana with Expires At 15 minutes from now, Wrong Tries 0, and Used false
     And its Email Digest, Code Digest, and Link Digest are 64-character SHA-256 hex digests
-    And a sign-in email is queued for Ana with a 6-digit code and a link whose key comes after "#"
+    And a PW_Login_Link email is queued for Ana with a 6-digit code and a link whose key comes after "#"
     And no field on the Login Challenge holds the plain code or the plain link key
     And the call stays within 4 SOQL queries and 3 DML statements
 
@@ -36,7 +36,16 @@ Feature: Portal identity
     When someone with no session asks for a sign-in email for each address, 20 times each from different IP addresses
     Then every answer has the same HTTP status, the same JSON body, and the same headers apart from the date
     And the median time of the two sets of answers differs by less than 150 milliseconds
+    And both kinds of request wrote one Login Challenge and queued one Queueable; the unknown email's challenge has no Person
     And no email is queued for "nobody.here@example.org"
+
+  @card:IDN-001 @api @op:PortalIdentity.exchangeCode @public @negative @security
+  Scenario: A challenge made for an unknown email can never become a session
+    Given no Contact has the Email "nobody.here@example.org"
+    And someone with no session asked for a sign-in email for "nobody.here@example.org"
+    When someone trades email "nobody.here@example.org" with any 6-digit code
+    Then the call is refused with "PW_Error_Idn_Code_Wrong" and status 400
+    And no Portal Session is created
 
   @card:IDN-001 @api @op:PortalIdentity.requestSignIn @public @negative @security
   Scenario: Sign-in requests past the limit for one email are refused
@@ -89,6 +98,12 @@ Feature: Portal identity
     And no field on any record holds the plain sessionKey
     And the Login Challenge now has Used true
     And the call stays within 4 SOQL queries and 3 DML statements
+
+  @card:IDN-001 @api @op:PortalIdentity.exchangeLink @op:PortalIdentity.exchangeCode @public @negative
+  Scenario: A blank or badly formed link key, email, code, or device label is refused
+    When someone with no session trades a blank link key, then a link key 65 characters long, then a code "48a9" for "ana.ruiz@example.org", then a deviceLabel 81 characters long
+    Then each call is refused with "PW_Error_Validation" and status 400
+    And no Login Challenge changes and no Portal Session is created
 
   @card:IDN-001 @api @op:PortalIdentity.exchangeLink @public @negative @security
   Scenario: Exchange link is refused: This sign-in link has expired or was used. Ask for a new one
@@ -205,6 +220,31 @@ Feature: Portal identity
     When Ana asks to sign out that session Id
     Then the call is refused with "PW_Error_Not_Found"
 
+  @card:IDN-001 @api @op:PortalIdentity.issueWelcomeLinks @system
+  Scenario: Make one-time welcome links for newly approved volunteers
+    Given Active volunteers "Ana Ruiz" and "Ben Cole" with emails, and a volunteer "Cy Long" with no email
+    And Portwood Settings has Welcome Link Days 7, the default
+    When the system asks for welcome links for Ana, Ben, and Cy
+    Then the answer has 2 rows, for Ana and Ben, each with a loginLink whose key comes after "#" and expiresAt 7 days from now
+    And Ana and Ben each have a Login Challenge whose Link Digest is the SHA-256 digest of their link key, and no field holds the plain key
+    And Cy is not in the answer and has no Login Challenge
+    And trading Ana's link key once gives a session, and trading it again is refused with "PW_Error_Idn_Link_Expired"
+    And the call stays within 2 SOQL queries and 1 DML statement
+
+  @card:IDN-001 @api @op:PortalIdentity.issueWelcomeLinks @system @bulk
+  Scenario: Make welcome links for 200 people in one call
+    Given 200 Active volunteers with emails
+    When the system asks for welcome links for all 200
+    Then the answer has 200 rows and 200 Login Challenges exist
+    And the call stays within 2 SOQL queries, 1 DML statement, and 2000 ms of CPU
+
+  @card:IDN-001 @api @op:PortalIdentity.issueWelcomeLinks @system @negative
+  Scenario: Welcome links for more than 200 people at once are refused
+    Given 201 Active volunteers with emails
+    When the system asks for welcome links for all 201
+    Then the call is refused with "PW_Error_Too_Many"
+    And no Login Challenge is created
+
   @card:IDN-001 @api @op:PortalIdentity.revokeSessions
   Scenario: Staff sign volunteers out of every device
     Given a coordinator
@@ -238,7 +278,7 @@ Feature: Portal identity
     Given a user with no Portwood permission set
     And Ana has a live session on "Ana's phone"
     When that user asks to sign Ana out of every device
-    Then the answer is 0, because in user mode that user sees no Portal Sessions
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And Ana's session still has Revoked false
 
   @card:IDN-001 @api @op:PortalIdentity.signOut @op:PortalIdentity.whoAmI @op:PortalIdentity.listMySessions @op:PortalIdentity.revokeMySession @guest @lead @negative @security
@@ -304,7 +344,7 @@ Feature: Portal identity
     Given Ana is signed in to the portal
     And another volunteer "Ben Cole" with Phone "555-0300"
     When Ana saves her profile with an extra field contactId set to Ben's Contact Id and phone "555-0999"
-    Then the call is refused with status 400
+    Then the call is refused with "PW_Error_Validation" and status 400
     And Ben's Phone is still "555-0300" and Ana's Contact is unchanged
 
   @card:IDN-002 @api @op:PortalIdentity.referFriend @guest
@@ -312,7 +352,7 @@ Feature: Portal identity
     Given Ana is signed in to the portal
     When Ana refers friendName "Dev Shah" with friendEmail "dev.shah@example.org" and note "Come sort food with me"
     Then the answer has accepted true
-    And one invitation email is queued to "dev.shah@example.org" naming Ana as the friend who sent it
+    And one PW_Friend_Invite email is queued to "dev.shah@example.org" naming Ana as the friend who sent it
       """
       Message = PW_Message__c: PW_Email_Address__c = dev.shah@example.org,
         PW_Status__c = Queued, PW_Channel__c = Email
@@ -329,8 +369,8 @@ Feature: Portal identity
   @card:IDN-002 @api @op:PortalIdentity.referFriend @guest @negative @security
   Scenario: Referrals past the limit are refused
     Given Ana is signed in to the portal
-    And Portwood Settings has Sign-In Requests per Hour 10
-    And Ana has sent 10 referrals in the last hour
+    And Portwood Settings has Friend Invites per Day 10, the default
+    And Ana has sent 10 referrals in the last 24 hours
     When Ana refers one more friend
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
     And no invitation email is queued
@@ -347,7 +387,7 @@ Feature: Portal identity
       """
       PW_Settings__mdt.PW_Identity_Mode__c = Large
       """
-    And the org has picked the Experience Cloud profile "Portwood Portal User" for portal users
+    And Portwood Settings has Portal User Profile "Portwood Portal User", the Experience Cloud profile the org picked
     And two Active volunteers "Ana Ruiz" and "Ben Cole" with emails and no portal user
     And a coordinator
     When the coordinator makes portal users for Ana and Ben
@@ -380,7 +420,7 @@ Feature: Portal identity
     And a user with no Portwood permission set
     And an Active volunteer "Ana Ruiz" with no portal user
     When that user asks to make a portal user for Ana
-    Then Ana's result has success false, because in user mode that user sees no Contacts
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And no User is created
 
   @card:IDN-002 @api @op:PortalIdentity.getMyProfile @op:PortalIdentity.saveMyProfile @op:PortalIdentity.referFriend @guest @negative @security

@@ -105,7 +105,7 @@ Feature: Waiver
     And an Active Waiver Template "Warehouse Waiver"
     And volunteers Ana Ruiz and Ben Cole, both with an email address
     When the coordinator sends a waiver request for "Warehouse Waiver" to Ana and Ben
-    Then a "Please sign your waiver" email is queued for Ana and for Ben, each related to "Warehouse Waiver" and carrying a link to the portal's Waivers page
+    Then a "Please sign your waiver" email (PW_Waiver_Request) is queued for Ana and for Ben, each related to "Warehouse Waiver" and carrying a link to the portal's Waivers page
     And the answer has 2 RecordResults with success true
     And no Waiver Signature is created
 
@@ -133,7 +133,7 @@ Feature: Waiver
     And an Active Waiver Template "Warehouse Waiver"
     And a volunteer "Ana Ruiz" with an email address and a volunteer "Dev Shah" with no email address
     When the coordinator sends a waiver request for "Warehouse Waiver" to Ana and Dev
-    Then a "Please sign your waiver" email is queued for Ana
+    Then a "Please sign your waiver" email (PW_Waiver_Request) is queued for Ana
     And the answer has Ana's RecordResult with success true and Dev's with success false and an errorKey
 
   @card:WVR-001 @api @op:Waiver.sendWaiverRequests @bulk
@@ -168,7 +168,10 @@ Feature: Waiver
     Given a coordinator
     And Ana Ruiz has a Valid Waiver Signature on "Warehouse Waiver" with Expires On 20 days from today
     When the coordinator lists the signed waivers for Ana
-    Then Ana's view has status "Expiring" and expiresOn 20 days from today
+    Then Ana's view has status "Valid", expiresSoon true, and expiresOn 20 days from today
+      """
+      expiresSoon = Valid and Expires On within Expiry Reminder (Days Before) (PW_Settings__mdt.PW_Expiry_Reminder_Days__c, 30)
+      """
 
   @card:WVR-002 @api @op:Waiver.listSignedWaivers @negative
   Scenario: Signed waivers is refused for more than 200 people
@@ -275,7 +278,7 @@ Feature: Waiver
   @card:WVR-002 @api @op:Waiver.signWaiver @kiosk @negative @security
   Scenario: A kiosk cannot sign for someone with nothing at its location
     Given the kiosk "Front Desk" is registered at the Location "Main Warehouse"
-    And Dev Shah has no Assignment at "Main Warehouse"
+    And Dev Shah has no Assignment today at "Main Warehouse" and has not checked in there today as a walk-in
     When the kiosk signs "Warehouse Waiver" for Dev
     Then the call is refused with "PW_Error_Not_Authorized" with status 401
     And Dev has no Waiver Signature
@@ -412,8 +415,9 @@ Feature: Waiver
     And volunteers Ana Ruiz and Ben Cole
     When a Flow records two outside acceptances through PW_RecordSignatureAction
       """
-      [ { "contactId": "{Ana Ruiz}", "templateId": "{Warehouse Waiver v2}", "signedOn": "yesterday 10:00", "signedPdfId": "{a ContentVersion}", "providerReference": "DOCGEN-123" },
-        { "contactId": "{Ben Cole}", "templateId": "{Warehouse Waiver v2}", "signedOn": "3 days ago 09:00" } ]
+      [ { "contactId": "{Ana Ruiz}", "templateId": "{Warehouse Waiver v2}", "signedOn": "yesterday 10:00", "signedPdfId": "{a ContentVersion}",
+          "channel": "Portal", "provider": "DocGen", "providerReference": "DOCGEN-123" },
+        { "contactId": "{Ben Cole}", "templateId": "{Warehouse Waiver v2}", "signedOn": "3 days ago 09:00", "channel": "Paper", "provider": "Native" } ]
       """
     Then Ana has a Valid Waiver Signature on version 2 with Signed On yesterday at 10:00, Provider "DocGen", Provider Reference "DOCGEN-123", and PDF File ID set
     And Ben has a Valid Waiver Signature on version 2 with Signed On 3 days ago and Channel "Paper"
@@ -455,9 +459,29 @@ Feature: Waiver
     When the system expires acceptances as of today
     Then Ana's signature has Status "Expired"
     And Ben's and Cara's signatures still have Status "Valid"
-    And a "Waiver expiring soon" email with a link to sign again is queued for Ben
+    And a "Waiver expiring soon" email (PW_Waiver_Expiring) with a link to sign again is queued for Ben
     And no email is queued for Cara
     And the answer is 1
+
+  @card:WVR-002 @api @op:Waiver.listWaiverRoster
+  Scenario: Who must sign which waiver, for one shift
+    Given a coordinator
+    And a Shift "Saturday Food Sort" whose role requires the Active "Warehouse Waiver"
+    And Ana Ruiz, Ben Cole, and Cara Diaz have Confirmed Assignments on it
+    And Ana has a Valid signature on "Warehouse Waiver" and Ben's signature Expired last week
+    When the coordinator asks for the roster of people who have not signed for that shift
+      """
+      { "query": { "shiftId": "{Saturday Food Sort}", "notSignedOnly": true } }
+      """
+    Then the answer has 2 WaiverRosterRows for "Warehouse Waiver": Ben with signed false and status "Expired", and Cara with signed false and no status
+    And Ana is not in the answer
+    And the same call with notSignedOnly false also answers Ana with signed true and status "Valid"
+
+  @card:WVR-002 @api @op:Waiver.listWaiverRoster @negative
+  Scenario: A waiver roster range longer than 92 days is refused
+    Given a coordinator
+    When the coordinator asks for the roster for a range of 120 days
+    Then the call is refused with "PW_Error_Validation"
 
   @card:WVR-002 @api @op:Waiver.expireAcceptances @system @bulk
   Scenario: The nightly waiver expiry job handles 200 signatures in one batch
@@ -483,6 +507,10 @@ Feature: Waiver
     When the admin types the waiver text, picks "Food Rescue", picks "Every year", reviews it, and clicks Activate
     Then a Waiver Template exists with Status "Active", Version 1, and Valid For (Months) 12
     And the "Food Rescue" roles require it through an active Requirement of Type "Waiver"
+      """
+      WaiverDraft.programIds = [Food Rescue]; one PW_Requirement__c (PW_Requirement_Type__c = Waiver, PW_Waiver_Template__c = this version)
+      and a PW_Role_Requirement__c for "Food Sort"
+      """
     And the Waivers screen lists it as live
 
   @card:WVR-003 @api @ui @op:Waiver.listTemplates @op:Waiver.saveTemplateDraft @op:Waiver.activateTemplate
@@ -492,6 +520,7 @@ Feature: Waiver
     When the admin edits the text of "Warehouse Waiver", reviews it, and clicks Activate
     Then the Waivers screen shows version 2 as live and version 1 as retired with 2 signatures
     And Ana's and Ben's signatures still point to version 1
+    And the Waiver Requirement now points to version 2, with the same roles
 
   @card:WVR-003 @api @ui @op:Waiver.activateTemplate @negative
   Scenario: A waiver with no text cannot be activated
@@ -513,12 +542,13 @@ Feature: Waiver
     Then the wizard reaches the review step and Activate
     And Waiver.saveTemplateDraft was called with the answers
 
-  @card:WVR-003 @api @ui @op:Waiver.saveTemplateDraft
+  @card:WVR-003 @api @ui @op:Waiver.saveTemplateDraft @op:Setup.saveWizardDraft
   Scenario: Stop saves the waiver draft and the wizard opens where it stopped
     Given an admin has the Console open on New Waiver
     And the admin has typed the waiver text
     When the admin clicks Stop
     Then a draft Waiver Template is saved with the text
+    And a Wizard Draft for the waiver wizard records the step through Setup.saveWizardDraft
     And reopening the wizard from Home starts on the step after the text, with the text filled in
     And Back on every step is a plain link, not a button
 
@@ -541,7 +571,7 @@ Feature: Waiver
   # WVR-004 See who signed a waiver (Console screen)
   # ---------------------------------------------------------------------------------------------
 
-  @card:WVR-004 @api @ui @op:Waiver.listSignedWaivers
+  @card:WVR-004 @api @ui @op:Waiver.listWaiverRoster
   Scenario: A coordinator sees who has not signed for Saturday
     Given a coordinator has the Console open on Waivers, Signed
       """
@@ -560,7 +590,7 @@ Feature: Waiver
     And Ben Cole, Cara Diaz, and Dev Shah are in the list
     When the coordinator checks all three and clicks Send request
     Then the screen says 3 requests were sent
-    And a "Please sign your waiver" email is queued for Ben, Cara, and Dev
+    And a "Please sign your waiver" email (PW_Waiver_Request) is queued for Ben, Cara, and Dev
 
   @card:WVR-004 @api @ui @op:Waiver.listSignedWaivers
   Scenario: An expired signature shows as expired

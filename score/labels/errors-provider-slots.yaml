@@ -4,8 +4,8 @@
 
 providerSlots.error.slotNotReady:
   customLabel: PW_Error_Prv_Slot_Not_Ready
-  en: This provider isn't set up yet. Finish the steps to plug it in.
-  es: Este proveedor todavía no está configurado. Termina los pasos para conectarlo.
+  en: This provider isn't set up yet. Finish the Plug in a provider steps.
+  es: Este proveedor todavía no está configurado. Termina los pasos de Conectar un proveedor.
   es_review: true
   description: A provider slot was used before its setup was finished.
 
@@ -43,3 +43,10 @@ providerSlots.error.waitingPeriod:
   es: El período de espera todavía no termina.
   es_review: true
   description: A provider step was tried before its waiting period ended.
+
+providerSlots.error.needsNote:
+  customLabel: PW_Error_Prv_Needs_Note
+  en: This puts them over the yearly stipend limit. Add a note to approve it.
+  es: Esto supera el límite anual de pagos para esta persona. Agrega una nota para aprobarlo.
+  es_review: true
+  description: Staff approved a claim over the yearly stipend limit without a note.

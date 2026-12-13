@@ -37,8 +37,14 @@ objects:
         type: Lookup(User)
         label: Chapter Coordinator
         relationshipName: PW_Coordinated_Chapters
-        help: The staff member who runs this chapter.
+        help: The staff member who runs this chapter. Portwood shares the chapter's programs, volunteers, and hours with this person.
         sample: { kind: currentUser }
+      PW_Sharing_Group_Id__c:
+        type: Text(18)
+        label: Sharing Group ID
+        systemManaged: true
+        help: The public group Portwood keeps for this chapter. Records in the chapter are shared with it, and its only member is the Chapter Coordinator.
+        sample: { kind: blank }
       PW_Email__c:
         type: Email
         label: Chapter Email
@@ -87,15 +93,16 @@ objects:
   PW_Program__c:
     label: Program
     plural: Programs
-    description: A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring.
+    description: A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring. Private, so chapter coordinators see only their chapter's programs (and with them their roles, shifts, events, and sign-ups); other staff keep seeing all through View All.
     name: { type: Text, label: Program Name }
-    sharing: Read
+    sharing: Private
+    sharingReasons: { PW_Chapter_Member: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
-      shiftLead: R
-      eventStaff: R
-      safetyOfficer: R
+      shiftLead: RV
+      eventStaff: RV
+      safetyOfficer: RV
       portal: R
     sample: { count: 4, fixtures: 2 }
     nameSample:

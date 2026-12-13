@@ -15,3 +15,10 @@ dataRequests.error.waiverHold:
   es: Tenemos que guardar las exenciones firmadas por un tiempo fijo. Las guardamos y borramos lo demás.
   es_review: true
   description: A delete request kept signed waivers because of the hold period.
+
+dataRequests.error.detailsNeeded:
+  customLabel: PW_Error_Drq_Details_Needed
+  en: Tell us what needs to be fixed.
+  es: Dinos qué hay que corregir.
+  es_review: true
+  description: A correction request was sent without saying what is wrong.

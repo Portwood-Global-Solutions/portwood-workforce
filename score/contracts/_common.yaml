@@ -5,6 +5,11 @@ enums:
   Decision: [Approved, Declined]
   ExportFormat: [Csv, Pdf, Word]
 
+# Enums whose values come from a model picklist (score/model). npm run contracts:validate checks
+# they match; `none` marks an enum that only looks like a picklist.
+picklists:
+  Decision: none
+
 types:
   DateRange:
     description: A span of days, start and end included, in the org's time zone.
@@ -26,7 +31,7 @@ types:
     description: A file sent from a browser. The service stores it as a ContentVersion.
     fields:
       fileName: { type: String, maxLength: 255 }
-      fileBase64: { type: String, maxLength: 4000000, description: Base64 file content, at most about 3 MB }
+      fileBase64: { type: String, maxLength: 4194304, description: Base64 file content of a file up to 3 MB }
   FileLink:
     description: A file the caller may download.
     fields:

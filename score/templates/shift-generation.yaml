@@ -1,0 +1,26 @@
+# Emails the ShiftGeneration service sends. Format: score/templates/README.md.
+templates:
+  PW_Shift_Changed:
+    audience: volunteer
+    when: 'Staff change the time, place, or details of a shift someone is booked on.'
+    sentBy: [ShiftGeneration.updateShifts]
+    optOut: transactional
+    merge: [shiftName, shiftStart, locationName, manageLink]
+    subject: email.shiftChanged.subject
+    body: email.shiftChanged.body
+  PW_Shift_Cancelled:
+    audience: volunteer
+    when: Staff cancel a shift someone is booked on.
+    sentBy: [ShiftGeneration.cancelShifts]
+    optOut: transactional
+    merge: [shiftName, shiftStart, reason, findLink]
+    subject: email.shiftCancelled.subject
+    body: email.shiftCancelled.body
+  PW_Location_Closed:
+    audience: contact
+    when: 'Staff close a location for a day, which cancels its shifts and events.'
+    sentBy: [ShiftGeneration.cancelLocationDay]
+    optOut: transactional
+    merge: [locationName, closedOn, reason, findLink]
+    subject: email.locationClosed.subject
+    body: email.locationClosed.body

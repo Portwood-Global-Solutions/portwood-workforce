@@ -13,13 +13,14 @@ Feature: Impact
   Scenario: Save an outcome the org counts
     Given a coordinator
     And no Impact Metric named "Meals Served"
-    When the coordinator saves a metric with name "Meals Served", unit "meals", and active true
-    Then an Impact Metric "Meals Served" exists with Unit "meals" and Active true
+    And a Program "Food Pantry"
+    When the coordinator saves a metric with name "Meals Served", unit "meals", program "Food Pantry", show on portal true, and active true
+    Then an Impact Metric "Meals Served" exists with Unit "meals", Program "Food Pantry", Show on Portal true, and Active true
       """
-      Impact Metric = PW_Impact_Metric__c (Name, PW_Unit__c, PW_Active__c, PW_Program__c)
+      Impact Metric = PW_Impact_Metric__c (Name, PW_Unit__c, PW_Active__c, PW_Program__c, PW_Show_On_Portal__c, PW_Description__c)
       """
-    And the answer has its metricId, name "Meals Served", unit "meals", active true, and totalThisYear 0
-    And the call stays within 2 SOQL queries and 1 DML statement
+    And the answer has its metricId, name "Meals Served", unit "meals", programName "Food Pantry", active true, entryCount 0, and totalThisYear 0
+    And the call stays within 3 SOQL queries and 1 DML statement
 
   @card:IMP-001 @api @op:Impact.saveMetric @negative
   Scenario: A metric with no name is refused
@@ -33,7 +34,7 @@ Feature: Impact
     Given a user with no Portwood permission set
     And an Impact Metric "Meals Served" with Unit "meals"
     When that user saves the metric with unit "plates"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And the metric's Unit is still "meals"
 
   @card:IMP-001 @api @op:Impact.listMetrics
@@ -46,8 +47,8 @@ Feature: Impact
     And a retired Impact Metric "Pounds Sorted" (Active false) with an entry of 300 dated this year
     And a coordinator
     When the coordinator opens the list of metrics
-    Then the answer lists "Meals Served" with totalThisYear 200 and active true
-    And it lists "Pounds Sorted" with totalThisYear 300 and active false
+    Then the answer lists "Meals Served" with totalThisYear 200, entryCount 3, and active true
+    And it lists "Pounds Sorted" with totalThisYear 300, entryCount 1, and active false
     And the call stays within 2 SOQL queries and 0 DML statements
 
   @card:IMP-001 @api @op:Impact.logImpact
@@ -57,9 +58,12 @@ Feature: Impact
     And a Shift "Saturday Meal Pack" that ended yesterday and an Event "Spring Food Drive"
     When the coordinator logs 120 "Meals Served" for the shift and 45 for the event, both dated yesterday
     Then the answer has 2 results, both with success true and a recordId
-    And an Impact Entry exists with Metric "Meals Served", Amount 120, Date yesterday, and Shift "Saturday Meal Pack"
-    And an Impact Entry exists with Metric "Meals Served", Amount 45, Date yesterday, and Event "Spring Food Drive"
-    And the call stays within 2 SOQL queries and 1 DML statement
+    And an Impact Entry exists with Metric "Meals Served", Amount 120, Date yesterday, Shift "Saturday Meal Pack", and the shift's Program
+      """
+      Impact Entry = PW_Impact_Entry__c (PW_Impact_Metric__c, PW_Amount__c, PW_Date__c, PW_Shift__c, PW_Event__c, PW_Program__c)
+      """
+    And an Impact Entry exists with Metric "Meals Served", Amount 45, Date yesterday, Event "Spring Food Drive", and the event's Program
+    And the call stays within 4 SOQL queries and 1 DML statement
 
   @card:IMP-001 @api @op:Impact.logImpact @negative
   Scenario: Log impact is refused: That outcome is turned off. Pick another or turn it back on
@@ -86,7 +90,7 @@ Feature: Impact
     When the coordinator logs 10 "Meals Served" for each of the 200 shifts in one call
     Then the answer has 200 results, all with success true
     And 200 Impact Entries exist, one per shift, each with Amount 10
-    And the call stays within 2 SOQL queries, 1 DML statement, and 800 ms of CPU
+    And the call stays within 4 SOQL queries, 1 DML statement, and 800 ms of CPU
 
   @card:IMP-001 @api @op:Impact.logImpact @negative
   Scenario: Logging more than 200 outcomes at once is refused
@@ -140,7 +144,7 @@ Feature: Impact
   Scenario: A shift lead logging more than 20 outcomes at once is refused
     Given Lee is signed in with lead tools and leads the Shift "Saturday Meal Pack" today
     When Lee logs 21 entries in one call
-    Then the call is refused with status 400
+    Then the call is refused with "PW_Error_Too_Many" and status 400
     And no Impact Entry is created
 
   @card:IMP-001 @api @op:Impact.listActiveMetricsForLead @lead
@@ -211,7 +215,8 @@ Feature: Impact
     Given a Program "Food Pantry" with approved hours and impact entries last month
     And a user with no Portwood permission set
     When that user asks for the impact report for last month and "Food Pantry"
-    Then the answer has hours 0, unduplicatedVolunteers 0, and no rows, because in user mode that user sees no records
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
+    And the answer holds no hours, people, or outcome rows
 
   @card:IMP-002 @api @op:Impact.exportHoursCsv
   Scenario: The grant hours export - volunteer, date, program, hours, value - as CSV
@@ -272,7 +277,8 @@ Feature: Impact
     And an active Impact Metric "Pounds Sorted" with 3 Impact Entries
     When the admin opens "Pounds Sorted" on Impact metrics and clicks Retire
     Then the screen offers Retire and no Delete for a metric with entries
-    And the metric has Active false and all 3 entries still exist
+    And saveMetric is called with active false, and the metric has Active false and all 3 entries still exist
+    And a coordinator has no Delete permission on Impact Metric, so the standard record page offers no Delete either
     And the list shows "Pounds Sorted" as Retired with its total
 
   @card:IMP-003 @api @ui @op:Impact.logImpact @negative
@@ -317,7 +323,7 @@ Feature: Impact
   Scenario: The printed report uses the org logo
     Given a coordinator
     And Portwood Settings has Organization Name "Riverside Food Bank"
-    And the org has a logo image set for Portwood documents
+    And Portwood Settings has Logo File set to the Id of the org's logo image (a Salesforce File)
     When the coordinator opens the Impact report for last month and clicks Print as PDF
     Then a PDF downloads whose first page shows the org logo and "Riverside Food Bank"
 
@@ -353,7 +359,7 @@ Feature: Impact
     Given a coordinator
     And an Impact Metric "Meals Served" with entries of 100 in January, 150 in February, and 200 in March of this year
     When the coordinator opens the Impact dashboard and clicks the Meals Served by month chart
-    Then the Impact Entries by Metric and Month report opens in the PW_Impact_Reports folder
+    Then the Impact Entries by Metric and Month report (PW_Impact_By_Metric_And_Month) opens in the PW_Impact_Reports folder
     And it shows "Meals Served" with 100 for January, 150 for February, and 200 for March
 
   @card:IMP-005 @api @ui @op:Impact.getImpactReport

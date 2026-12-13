@@ -169,6 +169,7 @@ objects:
     description: One submission of an intake form, tied to the Contact it matched or created.
     name: { type: AutoNumber, label: Application Number, format: 'APP-{000000}' }
     sharing: Private
+    sharingReasons: { PW_Chapter_Member: Chapter Member }
     access:
       coordinator: CREV
       chapterCoordinator: CRE

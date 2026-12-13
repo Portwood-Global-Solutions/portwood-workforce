@@ -5,6 +5,14 @@ summary: >-
   Courses (video, reading, in person, quiz), enrollments, quizzes taken in the portal, credentials
   with expiry created by a pass, outside certifications uploaded by volunteers and verified by
   staff, and nightly expiry that blocks sign-ups when a credential lapses.
+
+  Rules: Save on the course wizard is Publish: saveCourse saves the course Active. A course with quiz
+  questions needs a passing score; a Quiz Only course needs at least one question. A volunteer gets
+  Quiz Tries (PW_Quiz_Attempts__c, 3) attempts per enrollment; after that the quiz is closed until a
+  coordinator gives more tries (grantQuizTries). Expiry reminders go out Expiry Reminder (Days Before)
+  (PW_Expiry_Reminder_Days__c, 30) ahead. Declining an uploaded credential needs a note, which goes
+  in the email to the volunteer. Emails: PW_Course_Enrollment, PW_Proof_Approved,
+  PW_Proof_Declined, PW_Proof_Expiring, PW_Proof_Expired.
 access: [Admin, Coordinator, SafetyOfficer, ChapterCoordinator]
 
 parts:
@@ -19,11 +27,21 @@ objects:
   Credential: PW_Qualification__c
   ContentVersion: ContentVersion
   Message: PW_Message__c
+  Settings: PW_Settings__mdt
 
 enums:
-  CourseDelivery: [Video, Reading, In Person, Quiz]
+  CourseDelivery: [Video, Reading, In Person, Quiz Only]
   EnrollmentStatus: [Enrolled, In Progress, Passed, Failed, Expired]
   CredentialStatus: [Pending, Valid, Expired, Failed]
+  CredentialType: [Training, Certification, Background Check, License, Other]
+  UploadType: [Certification, License, Other]
+
+picklists:
+  CourseDelivery: PW_Course__c.PW_Delivery__c
+  EnrollmentStatus: PW_Course_Enrollment__c.PW_Status__c
+  CredentialStatus: PW_Qualification__c.PW_Status__c
+  CredentialType: PW_Qualification__c.PW_Qualification_Type__c
+  UploadType: { field: PW_Qualification__c.PW_Qualification_Type__c, subset: true }
 
 types:
   QuizQuestionDraft:
@@ -56,6 +74,7 @@ types:
       questionCount: Integer
       enrolled: Integer
       passed: Integer
+      active: Boolean
   CourseResultInput:
     description: An in-person result recorded by staff.
     fields:
@@ -97,8 +116,8 @@ types:
   CredentialUpload:
     description: An outside certificate (CPR, food handler) uploaded by the volunteer for staff to verify.
     fields:
-      credentialType: { type: String, maxLength: 80 }
-      name: { type: String, maxLength: 120 }
+      credentialType: UploadType
+      name: { type: String, maxLength: 80, description: Saved as Credential Name }
       issuedOn: Date
       expiresOn: Date?
       file: FileInput
@@ -108,7 +127,7 @@ types:
       credentialId: Id
       contactId: Id
       contactName: String
-      credentialType: String
+      credentialType: CredentialType
       name: String
       status: CredentialStatus
       issuedOn: Date?
@@ -118,25 +137,27 @@ types:
     description: Staff verify or fail uploaded credentials.
     fields:
       credentialIds: { type: List<Id>, maxItems: 200 }
-      status: CredentialStatus
-      note: { type: String, optional: true, maxLength: 1000 }
+      status: { type: CredentialStatus, description: Valid to approve, Failed to decline }
+      expiresOn: { type: Date, optional: true, description: Sets or corrects Expires On when approving }
+      note: { type: String, optional: true, maxLength: 1000, description: Required to decline; goes in the email }
 
 errors:
   PW_Error_Trn_Quiz_Closed: This quiz is not open for you right now.
   PW_Error_Trn_Answers_Missing: Answer every question before you finish.
   PW_Error_Trn_File_Too_Big: That file is too big. Pick one under 3 MB.
   PW_Error_Trn_No_Questions: A quiz needs at least one question.
+  PW_Error_Trn_No_Min_Score: Set a passing score for the quiz.
 
 operations:
   saveCourse:
     part: Courses
-    summary: Save a course and its quiz questions.
+    summary: Save and publish a course and its quiz questions (the course is Active once saved).
     callers: [staff]
     exposure: [aura]
     inputs:
       draft: CourseDraft
     output: CourseView
-    errors: [PW_Error_Validation, PW_Error_Trn_No_Questions]
+    errors: [PW_Error_Validation, PW_Error_Trn_No_Questions, PW_Error_Trn_No_Min_Score]
     reads: [Course, CourseQuestion]
     writes: [Course, CourseQuestion]
     budget: { soql: 3, dml: 3, cpuMs: 800 }
@@ -191,7 +212,10 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 800 }
   decideCredentials:
     part: Credentials
-    summary: Verify or fail uploaded credentials.
+    summary: >-
+      Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may
+      set Expires On, and the person gets PW_Proof_Approved; a decline sends
+      PW_Proof_Declined with the note. Eligibility sees the new status at once.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -201,6 +225,18 @@ operations:
     reads: [Credential]
     writes: [Credential, Message]
     budget: { soql: 2, dml: 2, cpuMs: 1000 }
+  grantQuizTries:
+    part: Courses
+    summary: Give people whose quiz closed after Quiz Tries another set of tries (Attempts back to 0, Status Enrolled).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      enrollmentIds: { type: List<Id>, maxItems: 200 }
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many]
+    reads: [CourseEnrollment]
+    writes: [CourseEnrollment]
+    budget: { soql: 1, dml: 1, cpuMs: 800 }
   listMyCourses:
     part: Courses
     summary: The signed-in volunteer's courses.
@@ -226,19 +262,23 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 300 }
   submitQuiz:
     part: Courses
-    summary: Score the signed-in volunteer's quiz; a pass creates a credential with its expiry.
+    summary: >-
+      Score the signed-in volunteer's quiz; a pass creates a credential with its expiry. After Quiz
+      Tries failed attempts the quiz is closed (PW_Error_Trn_Quiz_Closed).
     callers: [guestToken]
     exposure: [rest]
     inputs:
       submission: QuizSubmission
     output: QuizResult
     errors: [PW_Error_Not_Authorized, PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing]
-    reads: [CourseEnrollment, CourseQuestion, Course]
+    reads: [CourseEnrollment, CourseQuestion, Course, Settings]
     writes: [CourseEnrollment, Credential]
     budget: { soql: 3, dml: 2, cpuMs: 800 }
   uploadCredential:
     part: Credentials
-    summary: The signed-in volunteer uploads an outside certificate for staff to verify.
+    summary: >-
+      The signed-in volunteer uploads an outside certificate for staff to verify. It takes no record
+      Id: the Credential is always made for the signed-in Contact, Pending.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -261,14 +301,16 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 300 }
   expireCredentials:
     part: Credentials
-    summary: Nightly, expire lapsed credentials and enrollments and send reminders ahead of expiry.
+    summary: >-
+      Nightly, expire lapsed credentials and enrollments (PW_Proof_Expired) and remind people
+      Expiry Reminder (Days Before) ahead (PW_Proof_Expiring). Answers the number expired.
     callers: [system]
     exposure: [internal]
     inputs:
       asOf: Date
     output: Integer
     errors: []
-    reads: [Credential, CourseEnrollment, Contact]
+    reads: [Credential, CourseEnrollment, Contact, Settings]
     writes: [Credential, CourseEnrollment, Message]
     budget: { soql: 3, dml: 3, cpuMs: 8000 }
 

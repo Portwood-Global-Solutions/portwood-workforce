@@ -293,10 +293,10 @@ objects:
         help: A short name for the draft shown in the drafts list.
         sample: { kind: sentence }
       PW_Step__c:
-        type: Number(3,0)
+        type: Text(60)
         label: Step
-        help: The step the person stopped on.
-        sample: { kind: number, min: 1, max: 6 }
+        help: The key of the step the person stopped on, such as schedule or review. The wizard reopens there.
+        sample: { kind: list, values: [details, schedule, people, review] }
       PW_State_Json__c:
         type: LongText(131072)
         label: Answers

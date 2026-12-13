@@ -2,10 +2,16 @@ service: Chapters
 module: CHP
 folder: chapters
 summary: >-
-  Branches, sites, and affiliates. Programs, events, and volunteers belong to a chapter; chapter
-  coordinators see their own chapter through sharing on the Chapter field while national staff see
-  all; volunteers can follow several chapters.
+  Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their
+  program. Chapter coordinators see their own chapter through Apex-managed sharing (reason
+  PW_Chapter_Member, and Manual ContactShares for volunteers) to the chapter's public group, while
+  national staff see all through View All; volunteers can follow several chapters. Every operation
+  answers PW_Error_Feature_Off while the chapters feature is off.
 access: [Admin, Coordinator, ChapterCoordinator]
+
+parts:
+  Core: Chapters, scorecards, moving records into a chapter, and following chapters.
+  Sharing: The chapter's public group and the shares that give its coordinator the chapter's records.
 
 objects:
   Contact: Contact
@@ -17,26 +23,37 @@ objects:
   Program: PW_Program__c
   Event: PW_Event__c
   Assignment: PW_Assignment__c
+  TimeEntry: PW_Time_Entry__c
+  Application: PW_Application__c
+  Placement: PW_Placement__c
+  TeamDayRequest: PW_Team_Day_Request__c
+  ContactShare: ContactShare
+  Settings: PW_Settings__mdt
 
 types:
   ChapterDraft:
-    description: A chapter and the users who coordinate it.
+    description: A chapter and the user who coordinates it (PW_Chapter__c.PW_Coordinator__c).
     fields:
       chapterId: Id?
       name: { type: String, maxLength: 80 }
       region: { type: String, optional: true, maxLength: 80 }
-      coordinatorUserIds: List<Id>
+      coordinatorUserId: Id?
   ChapterView:
     description: A chapter's scorecard.
     fields:
       chapterId: Id
       name: String
       region: String?
-      coordinatorNames: List<String>
+      coordinatorName: String?
       volunteers: Integer
       programs: Integer
       hoursThisYear: Decimal
-      fillRate: Decimal
+      fillRate:
+        {
+          type: Decimal,
+          description: Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the range,
+          from 0 to 1 (0.80 is 80 percent)
+        }
   PublicChapter:
     description: A chapter a volunteer can follow.
     fields:
@@ -44,52 +61,58 @@ types:
       name: String
       region: String?
   ChapterAssignment:
-    description: Move records into a chapter.
+    description: Move programs or volunteers into a chapter. Events, roles, and shifts follow their program.
     fields:
       chapterId: Id
       recordIds: { type: List<Id>, maxItems: 200 }
 
 errors:
-  PW_Error_Chp_Wrong_Object: Only programs, events, and volunteers can belong to a chapter.
+  PW_Error_Chp_Wrong_Object: Only programs and volunteers can belong to a chapter. Events follow their program.
   PW_Error_Chp_Not_Coordinator_User: Chapter coordinators must be active Salesforce users.
 
 operations:
   saveChapter:
-    summary: Save a chapter and its coordinators, and keep its sharing group in step.
+    part: Core
+    summary: Save a chapter and its coordinator, and keep its sharing group in step.
     callers: [staff]
     exposure: [aura]
     inputs:
       draft: ChapterDraft
     output: ChapterView
-    errors: [PW_Error_Validation, PW_Error_Chp_Not_Coordinator_User]
-    reads: [Chapter, User, Group]
+    errors: [PW_Error_Validation, PW_Error_Chp_Not_Coordinator_User, PW_Error_Feature_Off]
+    reads: [Chapter, User, Group, Settings]
     writes: [Chapter, Group, GroupMembership]
     budget: { soql: 4, dml: 3, cpuMs: 800 }
   listChapters:
-    summary: Chapters with their scorecards.
+    part: Core
+    summary: Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them.
     callers: [staff]
     exposure: [aura]
     cacheable: true
     inputs:
       range: DateRange
     output: List<ChapterView>
-    errors: [PW_Error_Validation]
-    reads: [Chapter, Contact, Program, Assignment]
+    errors: [PW_Error_Validation, PW_Error_Feature_Off]
+    reads: [Chapter, Contact, Program, Assignment, Settings]
     writes: []
     budget: { soql: 5, dml: 0, cpuMs: 3000, rows: 40000 }
   assignToChapter:
-    summary: Put programs, events, or volunteers into a chapter.
+    part: Core
+    summary: >-
+      Put programs or volunteers into a chapter, then call shareChapterRecords so the new chapter's
+      coordinator sees them and the old one no longer does.
     callers: [staff]
     exposure: [aura]
     inputs:
       request: ChapterAssignment
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Chp_Wrong_Object]
-    reads: [Chapter]
-    writes: [Program, Event, Contact]
-    budget: { soql: 1, dml: 3, cpuMs: 1500 }
+    errors: [PW_Error_Too_Many, PW_Error_Chp_Wrong_Object, PW_Error_Feature_Off]
+    reads: [Chapter, Settings]
+    writes: [Program, Contact]
+    budget: { soql: 5, dml: 6, cpuMs: 2500 }
   recalculateSharing:
-    summary: Keep each chapter's public group membership in step with its coordinators.
+    part: Sharing
+    summary: Keep each chapter's public group membership in step with its Chapter Coordinator.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -97,36 +120,61 @@ operations:
     output: Integer
     errors: [PW_Error_Too_Many]
     reads: [Chapter, Group, GroupMembership]
-    writes: [Group, GroupMembership]
+    writes: [Chapter, Group, GroupMembership]
     budget: { soql: 3, dml: 3, cpuMs: 2000 }
+  shareChapterRecords:
+    part: Sharing
+    summary: >-
+      Share each given record whose Chapter field names a chapter with that chapter's public group
+      (Read/Edit, reason PW_Chapter_Member; a Manual ContactShare for volunteers), and remove Portwood's
+      shares that point at any other chapter. Takes Programs, Contacts, Time Entries, Applications,
+      Placements, and Team Day Requests; answers the number of shares written or removed. Besides
+      ContactShare it writes the share objects PW_Program__Share, PW_Time_Entry__Share,
+      PW_Application__Share, PW_Placement__Share, and PW_Team_Day_Request__Share (the contract rules do
+      not take __Share names under objects).
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      recordIds: { type: List<Id>, maxItems: 200 }
+    output: Integer
+    errors: [PW_Error_Too_Many, PW_Error_Chp_Wrong_Object]
+    reads: [Chapter, Program, Contact, TimeEntry, Application, Placement, TeamDayRequest]
+    writes: [ContactShare]
+    budget: { soql: 8, dml: 2, cpuMs: 3000 }
   listPublicChapters:
-    summary: Chapters anyone can see and follow.
+    part: Core
+    summary: Chapters anyone can see and follow; an empty list while the chapters feature is off.
     callers: [public]
     exposure: [rest]
     inputs: {}
     output: List<PublicChapter>
     errors: []
-    reads: [Chapter]
+    reads: [Chapter, Settings]
     writes: []
     budget: { soql: 1, dml: 0, cpuMs: 200 }
   listMyChapters:
+    part: Core
     summary: The chapters the signed-in volunteer follows.
     callers: [guestToken]
     exposure: [rest]
     inputs: {}
     output: List<PublicChapter>
-    errors: [PW_Error_Not_Authorized]
-    reads: [ChapterFollow, Chapter]
+    errors: [PW_Error_Not_Authorized, PW_Error_Feature_Off]
+    reads: [ChapterFollow, Chapter, Settings]
     writes: []
     budget: { soql: 1, dml: 0, cpuMs: 200 }
   followChapters:
+    part: Core
     summary: Replace the set of chapters the signed-in volunteer follows.
     callers: [guestToken]
     exposure: [rest]
     inputs:
       chapterIds: { type: List<Id>, maxItems: 20 }
     output: List<PublicChapter>
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
-    reads: [Chapter, ChapterFollow]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off]
+    reads: [Chapter, ChapterFollow, Settings]
     writes: [ChapterFollow]
     budget: { soql: 2, dml: 2, cpuMs: 300 }
+
+jobs:
+  PW_ChapterSharingJob: { schedule: 'nightly 02:30', calls: shareChapterRecords, batchSize: 200 }

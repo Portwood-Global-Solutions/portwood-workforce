@@ -146,6 +146,23 @@ the guest set gets every `PW_Guest*Resource` and `PW_GuestRestSupport`. A set ma
 `force-app/portal/main/default/permissionsets/`, because it grants classes that ship in the portal
 package.
 
+## Setting keys and feature keys
+
+Services, the Settings screen, and scenarios name a Portwood Setting by its **setting key**: the
+field API name on `PW_Settings__mdt` without `PW_` and `__c`, in lower camel case.
+`PW_Cancel_Cutoff_Hours__c` is `cancelCutoffHours`; `PW_Hours_Approval_Mode__c` is
+`hoursApprovalMode`. `Setup.saveSettings` takes these keys (`SettingChange.settingKey`) and refuses
+any other with `PW_Error_Set_Unknown_Setting`.
+
+A **feature key** names one part of Portwood that can be switched off: the `PW_<Feature>_Enabled__c`
+checkbox fields, without `PW_` and `_Enabled__c`, in lower camel case: `chapters`, `events`,
+`screening`, `training`, `stipends`, `kiosk`, `leaderboard`. `FeatureToggle.featureKey` takes these
+keys. An operation of a part that is off raises `PW_Error_Feature_Off`.
+
+Rules that an organization may want to tune are settings with a sensible default and help text, never
+constants in Apex: cancel and swap cutoffs, daily hours, waitlist and coverage behavior, reliability
+tiers, quiz tries, link lifetimes, spam and rate limits, and how long records are kept.
+
 ## The test data factory
 
 ```apex
@@ -231,6 +248,24 @@ Every name that differs from the names used in planning, with the label it keeps
   closed dates, skills, tags, intake forms, waiver templates, requirements, screening plans, courses,
   milestones, badges, equipment, impact metrics, metric snapshots, stipend rules) is Public Read Only.
   Master-detail children are Controlled by Parent. External sharing is Private.
+- **Chapter sharing**: chapter coordinators see only their own chapter's programs, shifts, and
+  volunteers, through sharing, never through field rules. Programs are Private (their roles, shifts,
+  events, assignments, and registrations are Controlled by Parent, so they follow), and so are Time
+  Entries, Applications, Placements, and Team Day Requests. Each of these objects declares the Apex
+  sharing reason `PW_Chapter_Member` ("Chapter Member"). Every chapter has one public group
+  (`PW_Chapter__c.PW_Sharing_Group_Id__c`) whose only member is its Chapter Coordinator;
+  `Chapters.shareChapterRecords` shares each record whose Chapter field names the chapter with that
+  group (Read/Edit) and removes the share when the record leaves the chapter, and the nightly
+  `PW_ChapterSharingJob` repairs any drift. Coordinators, shift leads, event staff, safety officers,
+  and admins keep seeing everything through View All on these objects and on Contact, which the
+  chapter coordinator set does not have.
+- **Contact and chapters**: Contact is a standard object, so it has no custom sharing reasons and its
+  org-wide default belongs to the org. When Chapters is on, the Chapters step of Set up Portwood checks
+  that the Contact org-wide default is Private and shows the admin how to set it; Portwood then shares
+  each volunteer Contact with its chapter's group through a `ContactShare` with row cause `Manual`
+  (Read/Edit), written and removed by `Chapters.shareChapterRecords`. A manual share survives an
+  owner change only until Portwood's nightly job writes it again. With a Public Contact default the
+  chapter coordinator still sees every volunteer, and the setup check says so.
 - **Demographics**: the self-reported demographic fields on Contact are in the `demographics` field
   group, so only `PW_Demographics` (assigned on top of another Portwood set) can see them.
 - **History on Contact**: a package cannot turn on history for Contact, so no Contact field tracks

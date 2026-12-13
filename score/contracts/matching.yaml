@@ -22,10 +22,17 @@ objects:
   Assignment: PW_Assignment__c
   Message: PW_Message__c
   RateLimitBucket: PW_Rate_Limit_Bucket__c
+  Program: PW_Program__c
+  ChapterFollow: PW_Chapter_Follow__c
 
 enums:
-  SkillLevel: [Beginner, Experienced, Expert]
+  SkillLevel: [Beginner, Intermediate, Advanced, Expert]
   DayOfWeek: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+  ChapterScope: [All, Followed]
+
+picklists:
+  SkillLevel: PW_Volunteer_Skill__c.PW_Level__c
+  DayOfWeek: PW_Availability__c.PW_Day_Of_Week__c
 
 types:
   MatchCandidate:
@@ -127,7 +134,7 @@ operations:
     budget: { soql: 7, dml: 0, cpuMs: 4000 }
   inviteCandidates:
     part: Ranking
-    summary: Email chosen volunteers a one-click invite; the first yes takes the spot.
+    summary: Email chosen volunteers a one-click invite (template PW_Shift_Invite); the first yes takes the spot.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -139,7 +146,10 @@ operations:
     budget: { soql: 4, dml: 2, cpuMs: 3000 }
   acceptInvite:
     part: Ranking
-    summary: Take the spot from an invite link; later yeses get a thank-you and other shifts.
+    summary: >-
+      Take the spot from an invite link (the winner gets PW_Shift_Confirmation); later yeses get a
+      thank-you with other shifts (PW_Shift_Invite_Taken). The link is stored only as the Message's Link
+      Digest and works until Link Expires On (the shift's start); Link Used On makes it work once.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -151,14 +161,17 @@ operations:
     budget: { soql: 14, dml: 3, cpuMs: 1500 }
   recommendShifts:
     part: Ranking
-    summary: Shifts suggested to the signed-in volunteer from the same scoring.
+    summary: >-
+      Shifts suggested to the signed-in volunteer from the same scoring. With chapters Followed, only
+      shifts in programs of the chapters the volunteer follows (all chapters when they follow none).
     callers: [guestToken]
     exposure: [rest]
     inputs:
       limitCount: Integer
+      chapters: ChapterScope
     output: List<RecommendedShift>
     errors: [PW_Error_Not_Authorized, PW_Error_Validation]
-    reads: [Shift, Role, Location, VolunteerSkill, Availability, Assignment]
+    reads: [Shift, Role, Location, VolunteerSkill, Availability, Assignment, Program, ChapterFollow]
     writes: []
     budget: { soql: 7, dml: 0, cpuMs: 3000, rows: 10000 }
   listSkills:

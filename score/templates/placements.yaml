@@ -1,0 +1,18 @@
+# Emails the Placements service sends. Format: score/templates/README.md.
+templates:
+  PW_Placement_Thank_You:
+    audience: volunteer
+    when: A coordinator ends a placement, for any reason.
+    sentBy: [Placements.endPlacement]
+    optOut: transactional
+    merge: [role, start, end, hours]
+    subject: email.placementThankYou.subject
+    body: email.placementThankYou.body
+  PW_Placement_Ending:
+    audience: staff
+    when: An active placement ends in the next 30 days; sent weekly to its supervisor.
+    sentBy: [Placements.remindEndingPlacements]
+    optOut: transactional
+    merge: [who, role, end, link]
+    subject: email.placementEnding.subject
+    body: email.placementEnding.body

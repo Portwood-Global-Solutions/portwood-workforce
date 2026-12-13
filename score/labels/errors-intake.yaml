@@ -4,8 +4,8 @@
 
 intake.error.formClosed:
   customLabel: PW_Error_Int_Form_Closed
-  en: This form is closed for now.
-  es: Este formulario está cerrado por ahora.
+  en: This form is not taking applications right now.
+  es: Este formulario no está recibiendo solicitudes ahora.
   es_review: true
   description: Someone opened an application form that is closed.
 
@@ -32,7 +32,14 @@ intake.error.badFieldMap:
 
 intake.error.alreadyDecided:
   customLabel: PW_Error_Int_Already_Decided
-  en: Someone already said yes or no to this one.
-  es: Alguien ya dijo que sí o que no a esta solicitud.
+  en: Someone already decided this application.
+  es: Alguien ya decidió esta solicitud.
   es_review: true
   description: Staff tried to decide an application that was already decided.
+
+intake.error.needsReason:
+  customLabel: PW_Error_Int_Needs_Reason
+  en: Say why you are declining. We use it to tell them kindly.
+  es: Di por qué dices que no. Lo usamos para avisarles con amabilidad.
+  es_review: true
+  description: Staff declined an application without giving a reason.

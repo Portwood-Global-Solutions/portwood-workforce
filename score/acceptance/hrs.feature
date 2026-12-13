@@ -28,7 +28,7 @@ Feature: Hours
     And Dee's Assignment has Status "No Show"
     And the answer has one result per action, each with no errorKey
     And one PW_Assignment_Changed__e event is published per Assignment with New Status "Checked In", "Completed", and "No Show"
-    And Waitlist.promoteNext is asked to fill the spot Dee left open on the shift
+    And Waitlist.promoteNext is queued to fill the spot Dee left open on the shift
     And the call stays within 4 SOQL queries and 2 DML statements
 
   @card:HRS-001 @api @op:Hours.applyRosterActions @negative
@@ -63,7 +63,7 @@ Feature: Hours
     Given a Shift today with a Confirmed Assignment for "Ana Ruiz"
     And a user with no Portwood permission set
     When that user sends a CheckIn action for Ana
-    Then the call is refused or returns a result with an errorKey, because the user cannot see the Assignment
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And Ana's Assignment still has Status "Confirmed"
     And no PW_Assignment_Changed__e event is published
 
@@ -152,6 +152,14 @@ Feature: Hours
     Then the call is refused with "PW_Error_Hrs_Not_Your_Shift"
     And no Contact or Assignment is created
 
+  @card:HRS-001 @api @op:Hours.addLedWalkIn @lead @negative
+  Scenario: A shift lead cannot add a walk-in to a shift that is not today
+    Given a Shift "Saturday Food Sort" tomorrow whose Lead Volunteer is "Lee Grant"
+    And Lee is signed in with lead tools
+    When Lee adds a walk-in "Tia Moss" to the shift
+    Then the call is refused with "PW_Error_Hrs_Shift_Not_Today"
+    And no Contact or Assignment is created
+
   @card:HRS-001 @api @op:Hours.closeOutShift
   Scenario: Staff close out a shift - who came, who left early, no-shows - and queue thank-you emails
     Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
@@ -213,7 +221,23 @@ Feature: Hours
     Then Ana's Assignment has Status "Checked In" and Check-In Time 8:55 today
     And the answer has status "Checked In" and checkedInAt 8:55 today
     And a PW_Assignment_Changed__e event is published with New Status "Checked In"
-    And the call stays within 4 SOQL queries and 1 DML statement
+    And the call stays within 5 SOQL queries and 2 DML statements
+
+  @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative
+  Scenario: Self check-in twice answers that the person is already checked in
+    Given a Shift today with Check-In Code "SORT-7Q2X" and an Assignment for "Ana Ruiz" already Checked In at 8:55
+    And Ana is signed in to the portal
+    When Ana checks in again with code "SORT-7Q2X" at 9:10
+    Then the call is refused with "PW_Error_Hrs_Already_Checked_In" and status 400
+    And Ana's Check-In Time is still 8:55 today
+
+  @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative
+  Scenario: Self check-in with a latitude but no longitude is refused
+    Given a Shift today with Check-In Code "SORT-7Q2X" and a Confirmed Assignment for "Ana Ruiz"
+    And Ana is signed in to the portal
+    When Ana checks in with code "SORT-7Q2X", latitude 41.88, and no longitude
+    Then the call is refused with "PW_Error_Validation" and status 400
+    And Ana's Assignment still has Status "Confirmed"
 
   @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative
   Scenario: Self check-in with a wrong code is refused
@@ -235,7 +259,8 @@ Feature: Hours
   Scenario: Self check-in is rate limited after too many tries
     Given a Shift today with Check-In Code "SORT-7Q2X" and a Confirmed Assignment for "Ana Ruiz"
     And Ana is signed in to the portal
-    And Ana has already used up the self check-in tries allowed for her email and IP address in the current window
+    And Portwood Settings has Self Check-In Tries per Hour 10, the default
+    And Ana has already used up those 10 tries for her email and IP address in the current hour
     When Ana checks in with code "SORT-7Q2X"
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
     And Ana's Assignment still has Status "Confirmed"
@@ -276,19 +301,24 @@ Feature: Hours
     And a Program "Food Pantry" with Who Approves Hours "Coordinator"
     And a coordinator with the PW_Coordinator permission set
     When the coordinator logs 2.5 hours for Ana on yesterday's date in Food Pantry with "Sorted donations at the back dock"
+      """
+      request = { contactIds: [<Ana>], entries: [{ programId: <Food Pantry>, entryDate: <yesterday>, hours: 2.5, description: "Sorted donations at the back dock" }] }
+      """
     Then a Time Entry exists for Ana with Date yesterday, Hours 2.50, Program "Food Pantry", What Was Done "Sorted donations at the back dock"
       """
       Time Entry = PW_Time_Entry__c (PW_Contact__c, PW_Date__c, PW_Hours__c, PW_Program__c, PW_Description__c, PW_Status__c)
       """
-    And the Time Entry has Status "Approved", because staff logged it
+    And the Time Entry has Status "Approved", Approved By the coordinator, and Approved On today, because staff logged it
+    And Ana's Lifetime Hours is 12.50
     And the answer lists that line with source "TimeEntry" and status "Approved"
-    And the call stays within 4 SOQL queries and 1 DML statement
+    And the call stays within 8 SOQL queries and 2 DML statements
 
   @card:HRS-002 @api @op:Hours.logHours @negative
   Scenario: Log hours is refused: That is more hours than fit in one day
     Given a volunteer "Ana Ruiz"
     And a coordinator with the PW_Coordinator permission set
-    When the coordinator logs 25 hours for Ana on yesterday's date
+    And Portwood Settings has Most Hours in a Day 12, the default
+    When the coordinator logs 13 hours for Ana on yesterday's date
     Then the call is refused with "PW_Error_Hrs_Hours_Too_High"
     And no Time Entry is created
 
@@ -297,7 +327,7 @@ Feature: Hours
     Given a volunteer "Ana Ruiz"
     And a user with no Portwood permission set
     When that user logs 2 hours for Ana on yesterday's date
-    Then the call is refused
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And no Time Entry is created
 
   @card:HRS-002 @api @op:Hours.submitTimeEntry @guest
@@ -454,7 +484,7 @@ Feature: Hours
     Given 5 Pending Time Entries
     And a user with no Portwood permission set
     When that user lists hours waiting for approval
-    Then the answer is empty or the call is refused
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And no Time Entry changes
 
   @card:HRS-003 @api @op:Hours.listHoursForApproval @bulk
@@ -476,9 +506,10 @@ Feature: Hours
     And Ben's Time Entry has Status "Rejected"
     And the answer has 2 results, both with success true
     And Ana's Lifetime Hours is 12.00
-    And Ana is checked for new awards, so she earns the "10 Hours" Milestone
+    And Ben's Time Entry has Why Not Approved "Not a Portwood shift"
+    And Ana is checked for new awards through Recognition.evaluateAwards, so she earns the "10 Hours" Milestone
     And the same decision sent through the Flow action PW_ApproveHoursAction gives the same result
-    And the call stays within 4 SOQL queries and 2 DML statements
+    And the call stays within 10 SOQL queries and 4 DML statements
 
   @card:HRS-003 @api @op:Hours.decideHours @negative
   Scenario: Decide hours is refused: These hours were already approved or rejected
@@ -487,6 +518,14 @@ Feature: Hours
     When the coordinator rejects Ana's Time Entry
     Then the result for the entry has success false and errorKey "PW_Error_Hrs_Already_Decided"
     And Ana's Time Entry still has Status "Approved"
+
+  @card:HRS-003 @api @op:Hours.decideHours @negative
+  Scenario: Rejecting hours without a reason is refused
+    Given "Ben Cole" has a Pending Time Entry for 6.00 hours
+    And a coordinator with the PW_Coordinator permission set
+    When the coordinator rejects Ben's Time Entry with no note
+    Then the call is refused with "PW_Error_Hrs_Reason_Needed"
+    And Ben's Time Entry still has Status "Pending"
 
   @card:HRS-003 @api @op:Hours.decideHours @negative
   Scenario: Deciding more than 200 hours lines at once is refused
@@ -502,7 +541,7 @@ Feature: Hours
     And a coordinator with the PW_Coordinator permission set
     When the coordinator approves all 200 in one decision
     Then all 200 Time Entries have Status "Approved"
-    And the call stays within 4 SOQL queries, 2 DML statements, and 2000 ms of CPU
+    And the call stays within 10 SOQL queries, 4 DML statements, and 4000 ms of CPU
 
   @card:HRS-003 @api @op:Hours.listLedHoursForApproval @lead
   Scenario: Hours waiting on shifts the signed-in lead leads, when the org lets leads approve
@@ -533,6 +572,16 @@ Feature: Hours
     When Lee lists hours waiting on that shift
     Then the call is refused with "PW_Error_Feature_Off"
 
+  @card:HRS-003 @api @op:Hours.listLedHoursForApproval @lead @negative
+  Scenario: A program's Who Approves Hours wins over Portwood Settings
+    Given Portwood Settings has Who Approves Hours "Shift Lead"
+    And a Program "Food Pantry" with Who Approves Hours "Coordinator"
+    And a Shift "Saturday Food Sort" yesterday in Food Pantry whose Lead Volunteer is "Lee Grant", with Pending hours for "Ana Ruiz"
+    And Lee is signed in with lead tools
+    When Lee lists the hours waiting on "Saturday Food Sort"
+    Then the call is refused with "PW_Error_Feature_Off"
+    And a Program with Who Approves Hours "Org Default" follows Portwood Settings, so Lee could list its shift's hours
+
   @card:HRS-003 @api @op:Hours.decideLedHours @lead
   Scenario: A lead approves or rejects hours on a shift they lead, when the org lets leads approve
     Given Portwood Settings has Who Approves Hours "Shift Lead"
@@ -543,7 +592,7 @@ Feature: Hours
     Then Ana's Assignment has Hours 2.50 and Hours Status "Approved"
     And Ben's Assignment has Hours Status "Rejected"
     And the answer has 2 results, both with success true
-    And the call stays within 5 SOQL queries and 1 DML statement
+    And the call stays within 10 SOQL queries and 3 DML statements
 
   @card:HRS-003 @api @op:Hours.decideLedHours @lead @negative @security
   Scenario: A lead cannot decide hours on a shift they do not lead
@@ -671,7 +720,7 @@ Feature: Hours
     Given volunteers "Ana Ruiz", "Ben Cole", and "Dee Shah"
     And a coordinator clicks Log hours on the Approve Hours screen
     When the coordinator picks the three people, picks yesterday and 2 hours, checks the answers, and clicks Save
-    Then each of the three has a Time Entry for yesterday with Hours 2.00
+    Then one logHours call with contactIds for the three people gives each of them a Time Entry for yesterday with Hours 2.00
     And the wizard ends on a done step that names the three people
 
   @card:HRS-006 @api @ui @op:Hours.logHours @negative
@@ -695,7 +744,7 @@ Feature: Hours
     When a coordinator opens Log hours, gives only the required answers, and clicks only the blue button on each step
     Then the wizard reaches Save, logs the hours, and calls getHoursTotals
 
-  @card:HRS-006 @ui
+  @card:HRS-006 @ui @op:Setup.saveWizardDraft @op:Setup.listWizardDrafts
   Scenario: Stop saves a Log hours draft and reopening resumes it
     Given a coordinator is on the date step of Log hours with Ana picked
     When the coordinator clicks the red Stop button
@@ -925,7 +974,7 @@ Feature: Hours
   Scenario: Open in Console goes to the person schedule
     Given pwVolunteerSummary is on Ana Ruiz's Contact record page
     When a coordinator clicks Open in Console
-    Then the Console opens on Ana's schedule, at the Console route for her Contact Id
+    Then the Console opens on Ana's schedule at #/people/<Ana's Contact Id>/schedule
 
   @card:HRS-011 @ui @a11y
   Scenario: The volunteer summary works by keyboard alone
@@ -943,7 +992,7 @@ Feature: Hours
     Given the Program "Food Pantry" has 30.00 approved hours this year from Assignments and 6.00 from Time Entries
     And the Program "Youth Mentoring" has 12.00 approved hours this year
     And a coordinator with the PW_Coordinator permission set
-    When the coordinator opens the Hours by program report in the Portwood Hours folder
+    When the coordinator opens the PW_Hours_By_Program report (Hours by Program) in the Portwood Hours folder
     Then the report shows Food Pantry 36.00 and Youth Mentoring 12.00 for this year
     And those numbers match the hours the Console shows for each program
 
@@ -951,12 +1000,12 @@ Feature: Hours
   Scenario: No-show rate by program shows
     Given the Program "Food Pantry" has 18 Completed and 2 No Show Assignments this year
     And a coordinator with the PW_Coordinator permission set
-    When the coordinator opens the no-show rate report in the Portwood Hours folder
+    When the coordinator opens the PW_No_Show_Rate_By_Program report in the Portwood Hours folder
     Then Food Pantry shows a no-show rate of 10%
 
   @card:HRS-012 @api @ui
   Scenario: The dashboard refreshes with new hours
-    Given the Portwood Hours dashboard shows Food Pantry with 36.00 hours this year
+    Given the Portwood Hours dashboard (PW_Hours_Dashboard) shows Food Pantry with 36.00 hours this year
     And a coordinator approves a new 4.00-hour Time Entry in Food Pantry
     When the coordinator opens the Portwood Hours dashboard and clicks Refresh
     Then Food Pantry shows 40.00 hours this year

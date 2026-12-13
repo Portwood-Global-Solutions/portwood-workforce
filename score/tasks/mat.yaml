@@ -66,6 +66,7 @@ cards:
         - Email chosen volunteers a one-click invite; the first yes takes the spot
         - Take the spot from an invite link; later yeses get a thank-you and other shifts
         - Shifts suggested to the signed-in volunteer from the same scoring
+        - Recommended shifts can keep to the chapters a volunteer follows
         - 'Accept invite is refused: Thanks! Someone else took this spot first. Here are other shifts that
           need you'
         - 'Accept invite is refused: This invite has expired'

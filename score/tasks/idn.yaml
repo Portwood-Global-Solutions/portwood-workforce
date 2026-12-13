@@ -14,7 +14,10 @@ cards:
       PW_PortalIdentitySignInSelector with bind variables and WITH USER_MODE. Portal and public operations
       read and write through PW_PortalIdentitySignInSystem (without sharing, with a header comment), filtered
       to the resolved identity's Contact or what it may act for; the generated PW_GuestPortalIdentityResource
-      already resolves the session."
+      already resolves the session. requestSignIn does the same work for known and unknown emails (one
+      rate-limit write, one Login Challenge insert, one Queueable; an unknown email's challenge has no Contact
+      and its Queueable sends nothing) and sends PW_Login_Link (score/templates/portal-identity.yaml)
+      through Messaging.sendTemplated."
     score_slices:
       - score/contracts/portal-identity.yaml#SignIn
       - score/model/people.yaml#Contact
@@ -22,6 +25,7 @@ cards:
       - score/model/engagement.yaml#PW_Message__c
       - score/model/platform.yaml#PW_Portal_Session__c
       - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/settings.yaml#PW_Settings__mdt
     implements:
       - PortalIdentity.requestSignIn
       - PortalIdentity.exchangeLink
@@ -29,9 +33,11 @@ cards:
       - PortalIdentity.signOut
       - PortalIdentity.whoAmI
       - PortalIdentity.listMySessions
+      - PortalIdentity.issueWelcomeLinks
       - PortalIdentity.revokeMySession
       - PortalIdentity.revokeSessions
-    consumes: []
+    consumes:
+      - Messaging.sendTemplated
     files:
       - force-app/core/identity/classes/PW_PortalIdentitySignInService.cls
       - force-app/core/identity/classes/PW_PortalIdentitySignInSelector.cls
@@ -68,11 +74,18 @@ cards:
         - Staff sign volunteers out of every device
         - 'Exchange link is refused: This sign-in link has expired or was used. Ask for a new one'
         - "Exchange code is refused: That code didn't work. Check the email and try again"
+        - A challenge made for an unknown email can never become a session
+        - Make one-time welcome links for newly approved volunteers
+        - Make welcome links for 200 people in one call
+        - Welcome links for more than 200 people at once are refused
+        - A blank or badly formed link key, email, code, or device label is refused
         - PortalIdentity sign in refuses a missing, expired, or forged session
     test_plan:
       unit:
         - 'requestSignIn: Email a one-time link and 6-digit code; identical answer and timing for every email;
           rate-limited by email and IP; budget 4 SOQL, 3 DML, 800 ms CPU'
+        - 'issueWelcomeLinks: one Login Challenge per Active person with an email, valid welcomeLinkDays; the
+          plain link key appears only in the answer; budget 2 SOQL, 1 DML, 2000 ms CPU'
         - 'exchangeLink: Trade the emailed link for a 30-day session on this device; budget 4 SOQL, 3 DML, 800
           ms CPU'
         - 'exchangeCode: Trade the email and 6-digit code for a session; attempts are counted and limited;
@@ -87,6 +100,7 @@ cards:
           @IsTest(testFor=...)
       bulk:
         - revokeSessions with 200 items in one call stays within its budget
+        - issueWelcomeLinks with 200 people in one call stays within 2 SOQL, 1 DML, 2000 ms CPU
       negative:
         - requestSignIn refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
           again.")
@@ -96,6 +110,9 @@ cards:
           for a new one.")
         - exchangeCode refuses with PW_Error_Idn_Code_Wrong ("That code didn't work. Check the email and try
           again.")
+        - issueWelcomeLinks refuses more than 200 people with PW_Error_Too_Many
+        - exchangeLink and exchangeCode refuse a blank, too long, or badly formed key, code, email, or device
+          label with PW_Error_Validation
         - revokeMySession refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
         - revokeSessions refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
           again.")
@@ -134,12 +151,15 @@ cards:
       operations read and write through PW_PortalIdentityProfileSystem (without sharing, with a header
       comment), filtered to the resolved identity's Contact or what it may act for; the generated
       PW_GuestPortalIdentityResource already resolves the session. Calls Messaging.sendTemplated through the
-      generated PW_*Services accessors."
+      generated PW_*Services accessors (PW_Friend_Invite, sent to the friend's email address). referFriend is
+      limited by the setting referralsPerDay; createPortalUsers uses the profile in the setting portalProfile
+      and answers Feature Off in Small sign-in mode."
     score_slices:
       - score/contracts/portal-identity.yaml#Profile
       - score/model/people.yaml#Contact
       - score/model/engagement.yaml#PW_Message__c
       - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/settings.yaml#PW_Settings__mdt
     implements:
       - PortalIdentity.getMyProfile
       - PortalIdentity.saveMyProfile
@@ -211,11 +231,13 @@ cards:
           scope answers 401 before any query'
         - 'saveMyProfile: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "saveMyProfile: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - 'saveMyProfile: takes no record Id; a body naming a contactId or any unknown field answers
+          PW_Error_Validation and changes no one'
         - 'referFriend: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "referFriend: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - 'referFriend: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'referFriend: takes no record Id; a body naming any other field answers PW_Error_Validation'
+        - 'referFriend: past referralsPerDay for the signed-in person answers 429 PW_Error_Rate_Limited'
+        - 'referFriend: a friend who already volunteers gets the same answer as a new friend'
       blue_button: []
       regression:
         api: tests/regression/api/idn/IDN-002.spec.ts

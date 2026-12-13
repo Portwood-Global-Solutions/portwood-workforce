@@ -79,7 +79,8 @@ cards:
           sees no records and changes none'
       guest:
         - 'unlockKiosk: works with no session and returns only allow-listed fields of published records'
-        - 'unlockKiosk: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'unlockKiosk: past Kiosk Unlock Tries per Hour per device key and per IP answers 429 PW_Error_Rate_Limited'
+        - 'unlockKiosk: a used, wrong, or unknown code answers PW_Error_Ksk_Locked the same way; Unlocked On makes a code work once'
       blue_button: []
       regression:
         api: tests/regression/api/ksk/KSK-001.spec.ts
@@ -96,7 +97,8 @@ cards:
       PW_KioskCheckInSelector with bind variables and WITH USER_MODE. Portal and public operations read and
       write through PW_KioskCheckInSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestKioskResource already resolves the
-      session. Calls Hours.addWalkIn through the generated PW_*Services accessors."
+      session. Walk-ins are this card's own kiosk-scoped operation (kioskWalkIn); the kiosk never calls the staff
+      Hours.addWalkIn."
     score_slices:
       - score/contracts/kiosk.yaml#CheckIn
       - score/model/people.yaml#Contact
@@ -115,8 +117,7 @@ cards:
       - Kiosk.kioskWalkIn
       - Kiosk.kioskScanTicket
       - Kiosk.kioskEquipment
-    consumes:
-      - Hours.addWalkIn
+    consumes: []
     files:
       - force-app/core/kiosk/classes/PW_KioskCheckInService.cls
       - force-app/core/kiosk/classes/PW_KioskCheckInSelector.cls
@@ -175,10 +176,11 @@ cards:
       guest:
         - 'searchRoster: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "searchRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "searchRoster: returns only people on today's roster at the kiosk's own place or event, never others"
         - 'kioskCheckIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskCheckIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - 'kioskCheckIn: a real Assignment at another place or day answers PW_Error_Ksk_Not_Here; an Id that is not
+          an Assignment answers PW_Error_Not_Authorized'
         - 'kioskCheckOut: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
         - "kioskCheckOut: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
@@ -187,7 +189,8 @@ cards:
         - "kioskWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
         - 'kioskScanTicket: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskScanTicket: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskScanTicket: a ticket for another event than the kiosk's answers PW_Error_Not_Authorized and checks
+          in nobody"
         - 'kioskEquipment: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
         - "kioskEquipment: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
@@ -215,6 +218,7 @@ cards:
       - score/model/scheduling.yaml#PW_Shift__c
     implements:
       - Kiosk.getOfflineRoster
+      - Kiosk.getKioskOfflineRoster
       - Kiosk.syncOfflineActions
     consumes: []
     files:
@@ -240,6 +244,7 @@ cards:
       feature: score/acceptance/ksk.feature
       scenarios:
         - Today's roster for a lead's device to cache, with emergency contacts
+        - Today's rosters at the kiosk's place, for the kiosk to cache
         - Replay check-ins made without signal, once each, in the order they happened
         - Kiosk offline refuses a missing, expired, or forged session
     test_plan:
@@ -262,8 +267,12 @@ cards:
           scope answers 401 before any query'
         - "getOfflineRoster: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
+        - 'getKioskOfflineRoster: no session, a blank, expired, revoked, or forged session, or one without the
+          kiosk scope answers 401 before any query'
+        - "getKioskOfflineRoster: returns only shifts today at the kiosk's own place, with no emergency contacts"
         - 'syncOfflineActions: no session, a blank, expired, revoked, or forged session, or one without the
           lead or kiosk scope answers 401 before any query'
+        - 'syncOfflineActions: a clientRef already applied is skipped, across calls'
         - "syncOfflineActions: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
       blue_button: []
@@ -385,6 +394,8 @@ cards:
       - Kiosk.kioskWalkIn
       - Kiosk.kioskScanTicket
       - Kiosk.kioskEquipment
+      - Kiosk.getKioskOfflineRoster
+      - Kiosk.syncOfflineActions
     files:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/kiosk-check-in/
       - score/screens/kiosk-check-in.yaml
@@ -467,8 +478,9 @@ cards:
     user_facing: true
     screens:
       - kiosk-offline
-    goal: "Offline kiosk: keep today's roster on the device and send check-ins made offline when it is back
-      online."
+    goal: "Offline check-in for leads at #/lead/offline: keep today's roster of a shift the lead leads on their
+      phone and send check-ins made offline when it is back online. (A kiosk caches its own roster inside the
+      kiosk page, KSK-005.)"
     score_slices:
       - score/contracts/kiosk.yaml#getOfflineRoster
       - score/contracts/kiosk.yaml#syncOfflineActions
@@ -537,13 +549,13 @@ cards:
       steps:
         - do: Before the shift, tap Get ready for offline.
           screen: The Get ready button
-          link: '{{site}}/#/kiosk/offline'
+          link: '{{site}}/#/lead/offline'
         - do: If the internet drops, keep checking people in.
           screen: The Offline banner
-          link: '{{site}}/#/kiosk/offline'
+          link: '{{site}}/#/lead/offline'
         - do: When it is back, tap Send now.
           screen: The Send now button
-          link: '{{site}}/#/kiosk/offline'
+          link: '{{site}}/#/lead/offline'
     budget:
       ci_attempts: 3
       changed_lines: 400

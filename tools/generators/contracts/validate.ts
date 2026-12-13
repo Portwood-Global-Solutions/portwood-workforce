@@ -7,7 +7,8 @@
 // Contracts: the rules in lib/rules.ts. Cards: the rules in lib/cardRules.ts (every card references
 // real contracts, every operation is built by exactly one card, every file has one owner, the
 // dependencies form no cycle, every card has a test plan with its regression scripts, and every
-// user-facing card has a how-to article outline). It also checks the generated files are current.
+// user-facing card has a how-to article outline). Score: the rules in lib/score.ts (enums match the
+// model's picklists, email templates are complete). It also checks the generated files are current.
 // Exits 1 when anything fails.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -18,6 +19,7 @@ import { BOARD_FILE, emitBoard } from './lib/board.ts';
 import { checkCards } from './lib/cardRules.ts';
 import { type ContractSet, loadContracts } from './lib/model.ts';
 import { checkContracts } from './lib/rules.ts';
+import { checkScore } from './lib/score.ts';
 import { loadCards, waves } from './lib/tasks.ts';
 import { emitTypeScript } from './lib/typescript.ts';
 
@@ -53,7 +55,11 @@ function modelWarnings(contracts: ContractSet): string[] {
 function main(): number {
     const contracts = loadContracts(ROOT);
     const cards = loadCards(ROOT);
-    const problems = [...checkContracts(contracts), ...checkCards(cards, contracts, ROOT)];
+    const problems = [
+        ...checkContracts(contracts),
+        ...checkCards(cards, contracts, ROOT),
+        ...checkScore(contracts.enums, new Set(contracts.operations.keys()), ROOT)
+    ];
     if (problems.length === 0) {
         const files = new Map<string, string>([...emitApex(contracts), ...emitTypeScript(contracts)]);
         files.set(BOARD_FILE, emitBoard(cards, contracts));

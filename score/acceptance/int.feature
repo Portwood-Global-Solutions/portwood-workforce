@@ -172,7 +172,7 @@ Feature: Application forms, applications, and review
           "programId": "{Program Food Bank}",
           "autoApprove": false,
           "questions": [
-            { "label": "Subjects you can teach", "questionType": "MultiPicklist", "required": true, "sortOrder": 1, "options": ["Math", "Reading", "Science"] },
+            { "label": "Subjects you can teach", "questionType": "Multi-Select", "required": true, "sortOrder": 1, "options": ["Math", "Reading", "Science"] },
             { "label": "Your phone", "questionType": "Phone", "required": false, "sortOrder": 2, "options": [], "mapsToField": "MobilePhone" }
           ]
         }
@@ -452,6 +452,7 @@ Feature: Application forms, applications, and review
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And the Portwood Settings Fastest Human Form is 5 seconds
     When the visitor posts to portwood/v1/intake/submitApplication once with the honeypot filled in and once with startedAt 1 second ago
     Then both answers are HTTP 200 with the same SubmitResult a real applicant gets
     And no Application and no Contact is saved
@@ -473,7 +474,8 @@ Feature: Application forms, applications, and review
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a staff user "Andy Admin" with the "Portwood Admin" permission set
-    And the visitor already submitted applications for "ava.reed@example.org" from the same IP up to the rate limit
+    And the Portwood Settings Applications per Email per Day is 3
+    And the visitor already submitted 3 applications for "ava.reed@example.org" today from the same IP
     When the visitor posts to portwood/v1/intake/submitApplication again for "ava.reed@example.org" from the same IP
     Then the answer is HTTP 429 with label key "PW_Error_Rate_Limited"
     And no new Application is saved
@@ -662,8 +664,10 @@ Feature: Application forms, applications, and review
     Then the call returns 3 RecordResults, each with success true
     And each Application has Status "Approved", Reviewer "Casey Coordinator", and Reviewed On today
     And each applicant has Screening Progress records for the steps of "Food Bank Basics"
-    And a welcome Message is logged for each applicant, with a magic link to the portal
+    And each applicant has Volunteer Status "Active"
+    And a welcome Message with template "PW_Application_Approved" is logged for each applicant, with a magic link to the portal from PortalIdentity.issueWelcomeLinks
     And the magic link carries its key after "#" and the key is stored only as a digest
+    And Intake wrote no Login Challenge or Portal Session record itself
 
   @card:INT-002 @api @op:Intake.decideApplications
   Scenario: Waitlisting and declining save the outcome and the note
@@ -687,6 +691,28 @@ Feature: Application forms, applications, and review
     Then Application "A1" has Status "Waitlisted"
     And Application "A2" has Status "Declined" and Decision Note "No openings this season"
     And no welcome Message is logged for either applicant
+
+  @card:INT-002 @api @op:Intake.decideApplications @negative
+  Scenario: Decide applications is refused when a decline has no reason
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And an Intake Form "Volunteer With Us" with:
+      | field                              | value                 |
+      | Purpose (PW_Purpose__c)            | Volunteer Application |
+      | Program (PW_Program__c)            | Food Bank             |
+      | Public URL Slug (PW_Url_Slug__c)   | volunteer-with-us     |
+      | Active (PW_Active__c)              | true                  |
+    And Intake Form "Volunteer With Us" has these Form Questions:
+      | Order | Question (PW_Question_Text__c) | Answer Type (PW_Answer_Type__c) | Required | Maps To Contact Field (PW_Maps_To_Field__c) |
+      | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
+      | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
+      | 3     | Days you can come              | Multi-Select                    | false    |                                             |
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And an Application from "Ava Reed" with Status "Submitted"
+    When "Casey Coordinator" calls Intake.decideApplications to decline the Application from "Ava Reed" with no note
+    Then the call is refused with "PW_Error_Int_Needs_Reason"
+    And the Application from "Ava Reed" still has Status "Submitted"
 
   @card:INT-002 @api @op:Intake.decideApplications @negative
   Scenario: Decide applications is refused: Someone already decided this application
@@ -966,7 +992,7 @@ Feature: Application forms, applications, and review
     And an Application from "Ava Reed" with Status "Submitted"
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the application from "Ava Reed" at "#/applications", clicks Decline, and leaves the reason blank
-    Then the step says a reason is needed and the blue button does not finish
+    Then the step says "Say why you are declining. We use it to tell them kindly." and the blue button does not finish
     And the Application from "Ava Reed" still has Status "Submitted"
 
   @card:INT-004 @api @ui @op:Intake.decideApplications @op:Intake.getApplicationDetail @op:Intake.listReviewQueue @op:Intake.submitPaperApplication
@@ -1207,7 +1233,7 @@ Feature: Application forms, applications, and review
     And a staff user "Andy Admin" with the "Portwood Admin" permission set
     And an Application from "Ava Reed" with Status "Submitted"
     When "Casey Coordinator" opens the Application, clicks Decline in the review card, and saves with no reason
-    Then the card asks for a reason in plain words
+    Then the card shows "Say why you are declining. We use it to tell them kindly."
     And the Application still has Status "Submitted"
 
   @card:INT-006 @ui @op:Intake.decideApplications @op:Intake.getApplicationDetail

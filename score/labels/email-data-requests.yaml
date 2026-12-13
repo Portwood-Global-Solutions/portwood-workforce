@@ -1,0 +1,74 @@
+# Subjects and bodies of the emails in score/templates/data-requests.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.dataRequestReceived.subject:
+  customLabel: PW_Email_Data_Request_Received_Subject
+  en: 'We got your data request'
+  es: 'Recibimos tu solicitud de datos'
+  es_review: true
+  description: 'Subject of the email that confirms a data request'
+
+email.dataRequestReceived.body:
+  customLabel: PW_Email_Data_Request_Received_Body
+  en: 'We got your request: {requestKind}. We will finish it by {dueDate} and email you.'
+  es: 'Recibimos tu solicitud: {requestKind}. La terminaremos antes del {dueDate} y te escribiremos.'
+  es_review: true
+  description: 'Body of the email that confirms a data request'
+
+email.dataReady.subject:
+  customLabel: PW_Email_Data_Ready_Subject
+  en: 'Your data is ready'
+  es: 'Tus datos están listos'
+  es_review: true
+  description: 'Subject of the email that says a copy of data is ready'
+
+email.dataReady.body:
+  customLabel: PW_Email_Data_Ready_Body
+  en: |-
+    Your copy is ready. Sign in and open My data to download it: {myDataLink}
+
+    This email does not hold your data.
+  es: |-
+    Tu copia está lista. Entra y abre Mis datos para descargarla: {myDataLink}
+
+    Este correo no tiene tus datos.
+  es_review: true
+  description: 'Body of the email that says a copy of data is ready'
+
+email.dataCorrected.subject:
+  customLabel: PW_Email_Data_Corrected_Subject
+  en: 'We fixed your details'
+  es: 'Corregimos tus datos'
+  es_review: true
+  description: 'Subject of the email that says a correction is done'
+
+email.dataCorrected.body:
+  customLabel: PW_Email_Data_Corrected_Body
+  en: 'We made the fix you asked for. You can check your details here: {profileLink}'
+  es: 'Hicimos el cambio que pediste. Puedes revisar tus datos aquí: {profileLink}'
+  es_review: true
+  description: 'Body of the email that says a correction is done'
+
+email.dataRequestDeclined.subject:
+  customLabel: PW_Email_Data_Request_Declined_Subject
+  en: 'About your data request'
+  es: 'Sobre tu solicitud de datos'
+  es_review: true
+  description: 'Subject of the email that says a data request was declined'
+
+email.dataRequestDeclined.body:
+  customLabel: PW_Email_Data_Request_Declined_Body
+  en: |-
+    We could not do your request: {requestKind}.
+
+    {note}
+
+    Questions? Write to {helpEmail}.
+  es: |-
+    No pudimos hacer tu solicitud: {requestKind}.
+
+    {note}
+
+    ¿Preguntas? Escribe a {helpEmail}.
+  es_review: true
+  description: 'Body of the email that says a data request was declined'

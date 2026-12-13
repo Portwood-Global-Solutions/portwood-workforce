@@ -62,6 +62,10 @@ cards:
         - 'assignPermissions: Give users Portwood permission set groups; budget 3 SOQL, 1 DML, 800 ms CPU'
         - 'loadSampleData: Load realistic sample programs, shifts, volunteers, and hours through the sample
           data generator; budget 4 SOQL, 2 DML, 1000 ms CPU'
+        - 'saveOrgProfile deploys PW_Org_Display_Name__c, PW_Identity_Mode__c, PW_Sender_Email__c,
+          PW_Default_Time_Zone__c, and PW_Logo_File__c (the new file Id) in one background deployment'
+        - 'loadSampleData only queues PW_SampleDataJob and answers the planned record count; the job inserts the
+          records in steps, each step within normal limits'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -72,6 +76,9 @@ cards:
           red.")
         - assignPermissions refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
+        - 'assignPermissions refuses a groupName outside PW_Admin, PW_Coordinator, PW_Shift_Lead,
+          PW_Event_Staff, PW_Chapter_Coordinator, PW_Safety_Officer with 400; an inactive or missing user fails
+          alone with PW_Error_Not_Found'
         - 'getSetupStatus runs in user mode: a user with none of the Admin permission sets sees no records and
           changes none'
       guest: []
@@ -142,8 +149,8 @@ cards:
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
-        - saveSettings with 50 items in one call stays within its budget
-        - setFeatures with 200 items in one call stays within its budget
+        - saveSettings with 50 changes to different setting keys in one call stays within its budget
+        - setFeatures with 18 toggles (every feature key twice) in one call stays within its budget
       negative:
         - saveSettings refuses with PW_Error_Set_Not_Admin ("Only a Portwood admin can change setup.")
         - saveSettings refuses with PW_Error_Set_Unknown_Setting ("We don't know that setting.")
@@ -249,6 +256,10 @@ cards:
       - Setup.saveWizardDraft
       - Setup.listWizardDrafts
       - Setup.discardWizardDraft
+      - ShiftGeneration.saveProgramDraft
+      - ShiftGeneration.publishProgram
+      - Waiver.saveTemplateDraft
+      - Waiver.activateTemplate
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/setup-wizard/
       - score/screens/setup-wizard.yaml
@@ -345,6 +356,7 @@ cards:
       - Setup.saveSettings
       - Setup.setFeatures
       - Setup.buildEmbedSnippet
+      - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/settings/
       - score/screens/settings.yaml

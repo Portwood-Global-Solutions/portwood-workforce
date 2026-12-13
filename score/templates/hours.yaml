@@ -1,0 +1,10 @@
+# Emails the Hours service sends. Format: score/templates/README.md.
+templates:
+  PW_Thank_You:
+    audience: volunteer
+    when: 'Staff or a shift lead close out a shift and the person came.'
+    sentBy: [Hours.closeOutShift, Hours.closeOutLedShift]
+    optOut: transactional
+    merge: [shiftName, hours, note, hoursLink]
+    subject: email.thankYou.subject
+    body: email.thankYou.body

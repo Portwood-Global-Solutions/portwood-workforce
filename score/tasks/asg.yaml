@@ -13,7 +13,8 @@ cards:
       score/contracts/assignment.yaml: staff assign, cancel, rate, and list rosters and schedules. Queries go
       in PW_AssignmentStaffSelector with bind variables and WITH USER_MODE. Also build the Flow action
       PW_AssignToShiftAction, the Flow action PW_CancelAssignmentAction. Calls Eligibility.checkEligibility,
-      Messaging.sendTemplated through the generated PW_*Services accessors.'
+      Messaging.sendTemplated (score/templates/assignment.yaml), and Waitlist.promoteNext through the generated
+      PW_*Services accessors.'
     score_slices:
       - score/contracts/assignment.yaml#Staff
       - score/model/people.yaml#Contact
@@ -32,6 +33,7 @@ cards:
     consumes:
       - Eligibility.checkEligibility
       - Messaging.sendTemplated
+      - Waitlist.promoteNext
     files:
       - force-app/core/assignment/classes/PW_AssignmentStaffService.cls
       - force-app/core/assignment/classes/PW_AssignmentStaffSelector.cls
@@ -107,7 +109,9 @@ cards:
       and public operations read and write through PW_AssignmentPortalSystem (without sharing, with a header
       comment), filtered to the resolved identity's Contact or what it may act for; the generated
       PW_GuestAssignmentResource already resolves the session. Calls Eligibility.checkEligibility,
-      Waitlist.getMyWaitlistPlace, Messaging.sendTemplated through the generated PW_*Services accessors."
+      Waitlist.getMyWaitlistPlace, Messaging.sendTemplated (score/templates/assignment.yaml), and
+      Waitlist.promoteNext through the generated PW_*Services accessors. The cancel cutoff is the setting
+      cancelCutoffHours (default 2 hours)."
     score_slices:
       - score/contracts/assignment.yaml#Portal
       - score/model/people.yaml#Contact
@@ -128,6 +132,7 @@ cards:
       - Eligibility.checkEligibility
       - Waitlist.getMyWaitlistPlace
       - Messaging.sendTemplated
+      - Waitlist.promoteNext
     files:
       - force-app/core/assignment/classes/PW_AssignmentPortalService.cls
       - force-app/core/assignment/classes/PW_AssignmentPortalSelector.cls
@@ -623,7 +628,7 @@ cards:
       unit:
         - pwPersonSchedule renders from mocked Apex (listPersonSchedule) with data from the shared fixtures
         - every string comes from a custom label; the component has design properties for App Builder
-        - the Open in Console link points at the right Console route
+        - the Open in Console link opens #/people/<contactId>/schedule (ASG-009)
       bulk:
         - a list of 200 rows from listPersonSchedule renders and pages
       negative:
@@ -641,7 +646,7 @@ cards:
       audience: coordinator
       module: assignment
       prerequisites: []
-      next: assign-someone-with-a-guided-flow
+      next: see-a-person-schedule-in-the-console
       steps:
         - do: Open a Contact.
           screen: The Schedule card
@@ -730,6 +735,84 @@ cards:
         - do: Click Finish.
           screen: The confirmation screen
           link: '{{org}}/lightning/o/Contact/list'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-009
+    title: See a person schedule in the Console
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - person-schedule-console
+    goal: "The Console page for one person's shifts at #/people/<contactId>/schedule: Upcoming and Past, with
+      attended, no-show, and hours shown in words. The Open in Console links on the Contact record (ASG-007,
+      HRS-011) land here."
+    score_slices:
+      - score/contracts/assignment.yaml#listPersonSchedule
+      - score/contracts/hours.yaml#getHoursTotals
+      - score/labels/person-schedule-console.yaml
+    implements: []
+    consumes:
+      - Assignment.listPersonSchedule
+      - Hours.getHoursTotals
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/person-schedule-console/
+      - score/screens/person-schedule-console.yaml
+      - score/labels/person-schedule-console.yaml
+      - docs/how-to/see-a-person-schedule-in-the-console.md
+      - docs/how-to/images/see-a-person-schedule-in-the-console/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/person-schedule-console/PersonScheduleScreen.test.tsx
+      - tests/regression/ui/asg/ASG-009.spec.ts
+      - tests/regression/api/asg/ASG-009.spec.ts
+      - tests/journeys/docs/see-a-person-schedule-in-the-console.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - The Console schedule page opens for one person
+        - The Console schedule page for an unknown person says so
+        - The Console schedule page works by keyboard alone
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Assignment.listPersonSchedule through the generated client and shows its answer
+        - calls Hours.getHoursTotals through the generated client and shows its answer
+        - the route #/people/<contactId>/schedule reads the Contact Id from the address
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listPersonSchedule stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Not_Found message in plain words when an operation fails with it
+        - shows the PW_Error_Validation message in plain words when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-009.spec.ts
+        api: tests/regression/api/asg/ASG-009.spec.ts
+    article:
+      slug: see-a-person-schedule-in-the-console
+      title: See a person schedule in the Console
+      audience: coordinator
+      module: assignment
+      prerequisites: []
+      next: assign-someone-with-a-guided-flow
+      steps:
+        - do: On a Contact, click Open in Console on the schedule card.
+          screen: The schedule card with Open in Console outlined
+          link: '{{org}}/lightning/o/Contact/list'
+        - do: Switch between Upcoming and Past.
+          screen: The person schedule page in the Console
+          link: '{{org}}/app/c__PW_Console#/people'
     budget:
       ci_attempts: 3
       changed_lines: 400

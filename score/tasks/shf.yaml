@@ -50,8 +50,8 @@ cards:
         - 'Publish program is refused: Add at least one role before you publish'
     test_plan:
       unit:
-        - "saveProgramDraft: Save the New program wizard's answers as a draft program with its roles and
-          requirements; budget 5 SOQL, 4 DML, 1500 ms CPU"
+        - "saveProgramDraft: Save the New program wizard's answers as a draft program with its roles,
+          requirements, and skills (a Role Skill per skillId); budget 5 SOQL, 4 DML, 1500 ms CPU"
         - 'publishProgram: Make a program active, ready for shifts; budget 3 SOQL, 1 DML, 500 ms CPU'
         - "listPrograms: Programs with their staffing at a glance (Programs list, wizards' first step); budget
           3 SOQL, 0 DML, 1000 ms CPU"
@@ -140,6 +140,8 @@ cards:
           days again.")
         - previewPattern refuses with PW_Error_Shf_Too_Many_Shifts ("That schedule makes too many shifts at
           once. Pick fewer weeks.")
+        - previewPattern and publishPattern refuse a schedule that would make more shifts than Most Shifts
+          per Pattern Run (PW_Settings__mdt.PW_Shift_Limit__c, 500 by default), and allow exactly that many
         - generateShifts refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
           again.")
         - 'previewPattern runs in user mode: a user with none of the Coordinator, ChapterCoordinator
@@ -176,7 +178,9 @@ cards:
       - ShiftGeneration.copyShifts
       - ShiftGeneration.cancelShifts
       - ShiftGeneration.cancelLocationDay
-    consumes: []
+    consumes:
+      - Waitlist.promoteNext
+      - Messaging.sendTemplated
     files:
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarService.cls
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarSelector.cls
@@ -348,6 +352,7 @@ cards:
       - ShiftGeneration.previewPattern
       - ShiftGeneration.publishPattern
       - ShiftGeneration.listPrograms
+      - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/schedule-wizard/
       - score/screens/schedule-wizard.yaml

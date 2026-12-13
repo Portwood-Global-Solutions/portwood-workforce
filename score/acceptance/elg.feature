@@ -142,7 +142,7 @@ Feature: Eligibility
     Given a volunteer "Ana Ruiz" and an open Shift tomorrow
     And a user with none of the PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Chapter_Coordinator permission sets
     When that user checks Ana against the shift
-    Then the call is refused, or answers as "PW_Error_Elg_Unknown_Shift" because the user cannot see the shift
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And the answer holds no reason about Ana's waivers or credentials
 
   @card:ELG-001 @api @op:Eligibility.checkMyEligibility @guest @negative @security
@@ -228,7 +228,8 @@ Feature: Eligibility
     Given a volunteer "Ana Ruiz" with a Valid waiver
     And a user with none of the PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Chapter_Coordinator permission sets
     When that user asks for Ana's compliance summary
-    Then the call is refused or returns no items about Ana's waivers, credentials, or background checks
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
+    And the answer holds no items about Ana's waivers, credentials, or background checks
 
   @card:ELG-002 @api @op:Eligibility.getMyComplianceSummary @guest @negative @security
   Scenario: Eligibility compliance refuses a missing, expired, or forged session

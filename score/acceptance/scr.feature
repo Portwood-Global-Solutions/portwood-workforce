@@ -109,13 +109,34 @@ Feature: Screening
       """
 
   @card:SCR-001 @api @op:Screening.enrollVolunteers @system
-  Scenario: A plan with a background check step starts the check through the background check slot
+  Scenario: A plan with a background check step leaves the check to a safety officer
     Given a plan "Mentor Screening" with steps "Interview" and "Background check" (Type "Background Check")
     And the background check slot is ready
     And a volunteer "Ana Ruiz"
     When the system puts Ana on "Mentor Screening"
-    Then ProviderSlots.requestBackgroundChecks is asked to start a check for Ana
-    And Ana has a Screening Progress record for "Background check" with Status "Not Started"
+    Then Ana has a Screening Progress record for "Background check" with Status "Not Started"
+    And no Background Check is made for Ana and ProviderSlots.requestBackgroundChecks is not called
+    And a Safety Officer starts the check from the Background Checks screen"
+
+  @card:SCR-001 @api @op:Screening.listPlans
+  Scenario: Screening plans with their program or role
+    Given a coordinator
+    And a plan "Mentor Screening" for the role "Mentor" with 3 steps and 2 people in progress
+    And a plan "Pantry Screening" for the program "Food Rescue" with 1 step and nobody in progress
+    And an inactive plan "Old Plan"
+    When the coordinator lists the plans
+    Then the answer has 3 ScreeningPlanViews: "Mentor Screening" with roleName "Mentor", stepCount 3, inProgress 2, and "Pantry Screening" with programName "Food Rescue", stepCount 1, inProgress 0, both active
+    And "Old Plan" comes last with active false
+    And the call stays within 3 SOQL queries, 0 DML statements, and 800 ms of CPU
+
+  @card:SCR-001 @api @op:Screening.decideSteps @negative @security
+  Scenario: A background check step is decided only by a safety officer
+    Given a coordinator
+    And a volunteer "Ana Ruiz" on "Mentor Screening" with "Background check" (Type "Background Check") Not Started
+    When the coordinator passes Ana's "Background check"
+    Then the call is refused with "PW_Error_Scr_Check_Step_Locked"
+    And Ana's "Background check" is still Not Started
+    And the same decision by a Safety Officer passes the step
 
   @card:SCR-001 @api @op:Screening.enrollVolunteers @negative
   Scenario: Enroll volunteers is refused: This person is already on this plan
@@ -198,7 +219,11 @@ Feature: Screening
       { "request": { "volunteerScreeningId": "{Ana's Interview}", "startsAt": "<next Tuesday 10:00 in the org's time zone>", "durationMinutes": 30, "place": "Main Office, Room 2" } }
       """
     Then Ana's "Interview" has Status "In Progress"
-    And an "Interview booked" email is queued for Ana with a calendar file for next Tuesday 10:00 to 10:30 at "Main Office, Room 2"
+    And her Screening Progress has Interview At next Tuesday 10:00, Interview Length (Minutes) 30, and Interview Place "Main Office, Room 2"
+      """
+      PW_Volunteer_Screening__c (PW_Interview_At__c, PW_Interview_Minutes__c, PW_Interview_Place__c)
+      """
+    And an "Interview booked" email (PW_Interview_Booked) is queued for Ana with a calendar file for next Tuesday 10:00 to 10:30 at "Main Office, Room 2"
     And the answer is Ana's ScreeningCard with status "In Progress"
 
   @card:SCR-001 @api @op:Screening.scheduleInterview @negative
@@ -312,7 +337,7 @@ Feature: Screening
         PW_Status__c = Requested, PW_Requested_On__c, PW_Form_Link_Digest__c, PW_Link_Expires_At__c)
       """
     And each Reference stores only the SHA-256 digest of its link key, never the key itself
-    And a "Reference request" email is queued to each referee, with a link to the reference form that carries the key after "#"
+    And a "Reference request" email (PW_Reference_Request) is queued to each referee, with a link to the reference form that carries the key after "#"
     And the answer has 2 RecordResults with success true
 
   @card:SCR-002 @api @op:Screening.requestReferences @negative
@@ -347,7 +372,7 @@ Feature: Screening
     And 100 volunteers on "Mentor Screening"
     When the coordinator sends 2 reference requests for each of the 100 volunteers, 200 in one call
     Then 200 References exist with Status "Requested", each with its own link digest
-    And 200 "Reference request" emails are queued
+    And 200 "Reference request" emails (PW_Reference_Request) are queued
     And the call stays within 2 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:SCR-002 @api @op:Screening.getReferenceForm @public
@@ -457,7 +482,7 @@ Feature: Screening
     And the wizard stays on the Steps step
     And no Screening Plan is saved
 
-  @card:SCR-003 @api @ui @op:Screening.savePlan @op:Screening.getBoard
+  @card:SCR-003 @api @ui @op:Screening.savePlan @op:Screening.listPlans @op:Screening.getBoard
   Scenario: Roles using the plan show it
     Given an admin has the Console open on New Plan
     And a program "Youth Mentoring" with roles "Mentor" and "Tutor"
@@ -472,14 +497,14 @@ Feature: Screening
     When the admin gives only the required answers and presses only the blue button
     Then the wizard reaches the review step and Save calls Screening.savePlan once
 
-  @card:SCR-003 @ui
+  @card:SCR-003 @ui @op:Setup.saveWizardDraft
   Scenario: Stop keeps the plan wizard as a draft
     Given an admin has the Console open on New Plan
     And the admin has named the plan "Mentor Screening" and added an Interview step
     When the admin presses Stop
     Then a Wizard Draft for the plan wizard is saved at the Steps step
       """
-      PW_Wizard_Draft__c (PW_Wizard_Name__c, PW_Step__c, PW_State_Json__c)
+      Setup.saveWizardDraft; PW_Wizard_Draft__c (PW_Wizard_Name__c, PW_Step__c = the Steps step's key, PW_State_Json__c)
       """
     And reopening New Plan from Home resumes at the Steps step with the Interview step filled in
     And Back is a plain link, not a button
@@ -528,7 +553,7 @@ Feature: Screening
     And a volunteer "Ana Ruiz" in the "Two references" column
     When the coordinator clicks Ana, clicks Ask for references, enters "Pat Lane" at pat.lane@example.org and "Sam Ortiz" at sam.ortiz@example.org, and sends
     Then the screen says 2 reference requests were sent
-    And a "Reference request" email is queued to Pat and to Sam
+    And a "Reference request" email (PW_Reference_Request) is queued to Pat and to Sam
     And Ana has 2 References with Status "Requested"
 
   @card:SCR-004 @api @ui @op:Screening.decideSteps @op:Screening.getClearance
@@ -539,7 +564,7 @@ Feature: Screening
     When the coordinator clicks Ana, then Pass on the "Two references" step
     Then Ana's card shows she is cleared for "Mentor"
     And clearance for Ana for "Mentor" answers cleared true with no missing steps
-    And a "You are cleared" email is queued for Ana
+    And a "You are cleared" email (PW_Screening_Cleared) is queued for Ana
 
   @card:SCR-004 @api @ui @op:Screening.enrollVolunteers @negative
   Scenario: Adding someone already on the plan says so
@@ -555,7 +580,7 @@ Feature: Screening
     And a volunteer "Ana Ruiz" in the "Interview" column
     When the coordinator clicks Ana, clicks Book interview, picks next Tuesday at 10:00 for 30 minutes at "Main Office", and confirms
     Then Ana's card shows the interview time
-    And an "Interview booked" email is queued for Ana with a calendar file
+    And an "Interview booked" email (PW_Interview_Booked) is queued for Ana with a calendar file
 
   @card:SCR-004 @api @ui @op:Screening.requestReferences @negative
   Scenario: A reference request with a bad email says what to fix

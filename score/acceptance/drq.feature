@@ -4,9 +4,7 @@ Feature: Data requests
   admin decides, and Portwood anonymizes rather than deletes where hours must be kept. Also the
   nightly retention purge and the clean-up after two Contacts merge.
 
-  # The contract's request kinds and statuses map to the Data Request picklists like this:
-  #   kind Export = Type "Copy of My Data", kind Delete = Type "Delete My Data"
-  #   status Requested = Status "Received"; Approved = "In Progress"; Completed = "Completed"; Declined = "Declined"
+  # The contract's request kinds and statuses are the Data Request picklist values (Type and Status).
 
   # ---------------------------------------------------------------------------
   # DRQ-001 Requests: data copies, deletion requests, decisions, anonymizing
@@ -19,17 +17,32 @@ Feature: Data requests
       """
       Data Request = PW_Data_Request__c (PW_Contact__c, PW_Request_Type__c, PW_Status__c, PW_Requester_Email__c, PW_Received_On__c, PW_Due_On__c)
       """
-    When Ana asks for deletion of her data (kind "Delete")
-    Then a Data Request exists for Ana with Type "Delete My Data", Status "Received", Requester Email "ana.ruiz@example.org", Received On now, and Due On 30 days from today
+    When Ana asks for deletion of her data (kind "Delete My Data")
+    Then a Data Request exists for Ana with Type "Delete My Data", Status "Received", Requester Email "ana.ruiz@example.org", Received On today, and Due On 30 days from today
     And the answer has accepted true and a messageKey
-    And a "We got your data request" email is queued for Ana
-    And the call stays within 2 SOQL queries and 2 DML statements
+    And a PW_Data_Request_Received email is queued for Ana
+    And the call stays within 3 SOQL queries and 2 DML statements
+
+  @card:DRQ-001 @api @op:DataRequests.requestMyDataAction @guest
+  Scenario: The signed-in volunteer asks to have their details corrected
+    Given a volunteer "Ana Ruiz" with no open Data Request
+    And Ana is signed in to the portal
+    When Ana asks for a correction (kind "Correct My Data") with details "My last name is Ruiz-Soto"
+    Then a Data Request exists for Ana with Type "Correct My Data", Status "Received", and Notes "My last name is Ruiz-Soto"
+    And the answer has accepted true
+
+  @card:DRQ-001 @api @op:DataRequests.requestMyDataAction @guest @negative
+  Scenario: A correction request without details is refused
+    Given a volunteer "Ana Ruiz" is signed in to the portal
+    When Ana asks for a correction (kind "Correct My Data") with no details
+    Then the call is refused with "PW_Error_Drq_Details_Needed" and status 400
+    And no Data Request is created
 
   @card:DRQ-001 @api @op:DataRequests.requestMyDataAction @guest @negative
   Scenario: Request my data action is refused: You already asked. We'll email you when it's done
     Given a volunteer "Ana Ruiz" with a Data Request of Type "Copy of My Data" and Status "Received"
     And Ana is signed in to the portal
-    When Ana asks for a copy of her data again (kind "Export")
+    When Ana asks for a copy of her data again (kind "Copy of My Data")
     Then the call is refused with "PW_Error_Drq_Already_Requested" and status 400
     And Ana still has exactly one open Data Request
     And no email is queued
@@ -38,7 +51,7 @@ Feature: Data requests
   Scenario: A new request is allowed once the earlier one is completed
     Given a volunteer "Ana Ruiz" with a Data Request of Type "Copy of My Data" and Status "Completed"
     And Ana is signed in to the portal
-    When Ana asks for a copy of her data (kind "Export")
+    When Ana asks for a copy of her data (kind "Copy of My Data")
     Then a new Data Request exists for Ana with Type "Copy of My Data" and Status "Received"
     And the answer has accepted true
 
@@ -46,44 +59,49 @@ Feature: Data requests
   Scenario: Everything Portwood holds about the signed-in volunteer, as a JSON file
     Given a volunteer "Ana Ruiz" with an Application, 3 Assignments, 2 Time Entries, 1 Registration, 1 Waiver Signature, and 4 Messages
     And a volunteer "Ben Cole" with an Application, 2 Assignments, and 1 Time Entry
+    And Ana has an open Data Request of Type "Copy of My Data"
     And Ana is signed in to the portal
     When Ana downloads her data
-    Then the answer is a file link with a fileName ending in ".json" and a downloadUrl
-    And the file holds Ana's Contact details, her Application, 3 Assignments, 2 Time Entries, 1 Registration, 1 Waiver Signature, and 4 Messages
-    And the file holds nothing about Ben
-    And the file holds no digest, session, or staff-only field (no Staff Rating, Staff Notes, or Session Key Digest)
-    And the call stays within 9 SOQL queries, 1 DML statement, and 8000 KB of heap
+    Then the answer has a fileName ending in ".json", mimeType "application/json", and the JSON content
+    And the content holds Ana's Contact details, her Application, 3 Assignments, 2 Time Entries, 1 Registration, 1 Waiver Signature, and 4 Messages
+    And the content holds nothing about Ben
+    And the content holds no digest, session, or staff-only field (no Staff Rating, Staff Notes, or Session Key Digest)
+    And no file (ContentVersion) is stored
+    And Ana's open Copy of My Data request has Status "Completed"
+    And the response has the header Cache-Control "no-store"
+    And the call stays within 12 SOQL queries, 2 DML statements, and 6000 KB of heap
 
   @card:DRQ-001 @api @op:DataRequests.downloadMyData @guest @negative @security
   Scenario: Download my data is refused after too many tries
     Given a volunteer "Ana Ruiz" is signed in to the portal
-    And the Rate Limit Bucket for Ana's email and address is already at its limit for this window
+    And Portwood Settings has Public Forms per Hour (One Address) 30, the default
+    And the Rate Limit Bucket for Ana's email and address already holds 30 tries this hour
     When Ana downloads her data once more
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
-    And no file is created
+    And the answer holds none of Ana's data
 
   @card:DRQ-001 @api @op:DataRequests.listDataRequests
   Scenario: Data requests for an admin
     Given Data Requests for "Ana Ruiz" (Type "Delete My Data", Status "Received"), "Ben Cole" (Type "Copy of My Data", Status "Received"), and "Cara Diaz" (Type "Copy of My Data", Status "Completed")
     And an admin with the Admin permission set
-    When the admin lists data requests with status "Requested"
+    When the admin lists data requests with status "Received"
     Then the answer lists Ana's and Ben's requests, oldest first, and not Cara's
-    And Ana's row has contactName "Ana Ruiz", kind "Delete", status "Requested", and her requestedOn time
+    And Ana's row has contactName "Ana Ruiz", kind "Delete My Data", status "Received", her requestedOn time, and dueOn
     And the call stays within 1 SOQL query
 
   @card:DRQ-001 @api @op:DataRequests.listDataRequests @negative @security
   Scenario: List data requests runs in user mode for a user without the Admin permission set
     Given Data Requests for "Ana Ruiz" and "Ben Cole" with Status "Received"
     And a user with no Portwood permission set
-    When that user lists data requests with status "Requested"
-    Then the answer holds no Data Request
-    And no Data Request changes
+    When that user lists data requests with status "Received"
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
+    And the answer holds no Data Request
 
   @card:DRQ-001 @api @op:DataRequests.listDataRequests @bulk
   Scenario: List 200 data requests in one call
     Given 200 Data Requests with Status "Received", each for a different Contact
     And an admin with the Admin permission set
-    When the admin lists data requests with status "Requested"
+    When the admin lists data requests with status "Received"
     Then the answer has 200 rows
     And the call stays within 1 SOQL query and 300 ms of CPU
 
@@ -99,13 +117,35 @@ Feature: Data requests
     And Ana's Portal Session is Revoked
     And Ana's Lifetime Hours are still 12.5
     And Ben's Data Request has Status "Declined" with the note in Notes, and Ben's Contact is unchanged
-    And a "Your data request was declined" email is queued for Ben
+    And a PW_Data_Request_Declined email is queued for Ben
+    And no email is queued for Ana, because her email address is gone
     And each answer has one RecordResult with success true
+
+  @card:DRQ-001 @api @op:DataRequests.decideDataRequests @negative
+  Scenario: Declining a data request without a note is refused
+    Given a volunteer "Ben Cole" with a Data Request of Type "Delete My Data" and Status "Received"
+    And an admin with the Admin permission set
+    When the admin declines Ben's request with no note
+    Then the call is refused with "PW_Error_Validation"
+    And Ben's Data Request still has Status "Received"
+
+  @card:DRQ-001 @api @op:DataRequests.decideDataRequests
+  Scenario: Approving a copy or a correction completes it and tells the person
+    Given a volunteer "Ana Ruiz" with a Data Request of Type "Copy of My Data" and Status "Received"
+    And a volunteer "Ben Cole" with a Data Request of Type "Correct My Data", Status "Received", and Notes "New phone 555-0101"
+    And the admin has already fixed Ben's phone on his Contact
+    And an admin with the Admin permission set
+    When the admin approves both requests
+    Then both Data Requests have Status "Completed", Completed On today, and Handled By the admin
+    And a PW_Data_Ready email is queued for Ana that holds no data, only the way to My data in the portal
+    And a PW_Data_Corrected email is queued for Ben
+    And the answer has 2 RecordResults with success true
 
   @card:DRQ-001 @api @op:DataRequests.decideDataRequests @negative
   Scenario: Decide data requests is refused: Signed waivers must be kept for the period your organization set. We kept them and removed the rest
     Given a volunteer "Ana Ruiz" with a Data Request of Type "Delete My Data" and Status "Received"
-    And Ana has a Valid Waiver Signature signed 30 days ago that the organization keeps for 7 years
+    And Ana has a Valid Waiver Signature signed 30 days ago
+    And Portwood Settings has Keep Signed Waivers (Years) 7, the default
     And an admin with the Admin permission set
     When the admin approves Ana's request
     Then the answer has one RecordResult for Ana's request with success true and errorKey "PW_Error_Drq_Waiver_Hold"
@@ -132,14 +172,17 @@ Feature: Data requests
     And her Messages hold no Subject, Body, or Email Address
     And both Portal Sessions are Revoked
     And her Time Entries still add up to 40 hours and her Lifetime Hours are still 40
-    And the answer has contactId Ana, anonymized true, hoursKept 40, and sessionsRevoked 2
+    And the answer has contactId Ana, anonymized true, hoursKept 40, sessionsRevoked 2, waiversKept 0, and no errorKey
 
   @card:DRQ-001 @api @op:DataRequests.anonymizeContacts
   Scenario: Anonymizing keeps signed waivers that are still on hold
-    Given a volunteer "Ana Ruiz" with a Valid Waiver Signature signed 30 days ago that the organization keeps for 7 years
+    Given a volunteer "Ana Ruiz" with a Valid Waiver Signature signed 30 days ago
+    And a volunteer "Ben Cole" with a Waiver Signature that ended 8 years ago
+    And Portwood Settings has Keep Signed Waivers (Years) 7, the default
     And an admin with the Admin permission set
-    When the admin anonymizes Ana
-    Then the answer row for Ana has anonymized true
+    When the admin anonymizes Ana and Ben
+    Then the answer row for Ana has anonymized true, waiversKept 1, and errorKey "PW_Error_Drq_Waiver_Hold"
+    And Ben's Waiver Signature has its Signed Name replaced with a placeholder, and his row has waiversKept 0
     And Ana's other personal details are replaced with placeholders
     And the Waiver Signature is unchanged, with its Signed Name, Signed On, and Text Hash
 
@@ -191,15 +234,15 @@ Feature: Data requests
 
   @card:DRQ-002 @api @op:DataRequests.runRetentionPurge @system
   Scenario: Nightly, purge what the org's retention settings say to (declined applications, old logs, old registrations)
-    Given Portwood Settings has Keep Messages (Days) 730
-    And the retention settings keep declined Applications for 365 days and Registrations of past events for 3 years
+    Given Portwood Settings has Keep Messages (Days) 730, Keep Declined Applications (Days) 365, Keep Past Event Sign-Ups (Days) 730, and Keep Error Logs (Days) 30, the defaults
     And 3 Applications with Status "Declined" reviewed 400 days ago and 2 reviewed 100 days ago
     And 4 Messages sent 800 days ago and 5 sent 30 days ago
     And 2 Registrations on an Event that ended 4 years ago and 3 on an Event that ended last month
+    And 6 Portwood Error Logs from 45 days ago and 2 from yesterday
     When the nightly PW_RetentionPurgeJob runs as of today
-    Then the 3 old declined Applications, the 4 old Messages, and the 2 old Registrations are gone
-    And the 2 recent Applications, 5 recent Messages, and 3 recent Registrations remain
-    And the answer has applicationsPurged 3, messagesPurged 4, and registrationsPurged 2
+    Then the 3 old declined Applications, the 4 old Messages, the 2 old Registrations, and the 6 old Error Logs are gone
+    And the 2 recent Applications, 5 recent Messages, 3 recent Registrations, and 2 recent Error Logs remain
+    And the answer has applicationsPurged 3, messagesPurged 4, registrationsPurged 2, and errorLogsPurged 6
     And no Application with any other Status is purged, however old
 
   @card:DRQ-002 @api @op:DataRequests.runRetentionPurge @system @bulk
@@ -208,7 +251,7 @@ Feature: Data requests
     And 200 Messages sent 800 days ago
     When PW_RetentionPurgeJob runs one batch of 200 as of today
     Then all 200 Messages are gone
-    And the batch stays within 4 SOQL queries, 3 DML statements, and 8000 ms of CPU
+    And the batch stays within 5 SOQL queries, 4 DML statements, and 8000 ms of CPU
 
   @card:DRQ-002 @api @op:DataRequests.followUpMerges @system
   Scenario: After Contact merges, re-parent Portwood records and rebuild hours
@@ -271,7 +314,7 @@ Feature: Data requests
     And an admin on the Privacy screen
     When the admin opens Ana's request and clicks Approve
     Then the queue shows the request as Completed
-    And a "Your data is ready" email is queued for Ana with a link to My data in the portal
+    And a PW_Data_Ready email is queued for Ana with the way to My data in the portal
     And when Ana signs in and downloads her data she gets a JSON file of her records
 
   @card:DRQ-003 @ui @op:DataRequests.decideDataRequests @negative
@@ -317,18 +360,18 @@ Feature: Data requests
     When Ana clicks Delete my data on the My data page and confirms
     Then a Data Request of Type "Delete My Data" and Status "Received" exists for Ana
     And the page says an admin will look at it and she will get an email
-    And the admin sees Ana's request in listDataRequests with status "Requested"
+    And the admin sees Ana's request in listDataRequests with status "Received"
     And Ana's Contact is not changed yet
 
   @card:DRQ-004 @api @ui @op:DataRequests.downloadMyData @guest @security
-  Scenario: A copy link works only for that person
+  Scenario: A copy is built only for the signed-in person and never stored
     Given volunteers "Ana Ruiz" and "Ben Cole"
-    And Ana downloaded her data and got a downloadUrl
+    And Ana downloaded her data
     And Ben is signed in to the portal
-    When Ben opens Ana's downloadUrl
-    Then Ben does not get Ana's file
-    And opening the same downloadUrl with no session does not return the file either
-    And Ben's own download holds only Ben's records
+    When Ben downloads his data, with a request body that also names Ana's Contact Id
+    Then the call is refused with "PW_Error_Validation" for the unknown field
+    And when Ben downloads with an empty body, the content holds only Ben's records
+    And no ContentVersion, URL, or link to either copy exists to share
 
   @card:DRQ-004 @ui @op:DataRequests.requestMyDataAction @guest @negative
   Scenario: The My data page explains a request that is already open

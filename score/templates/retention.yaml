@@ -1,0 +1,18 @@
+# Emails the Retention service sends. Format: score/templates/README.md.
+templates:
+  PW_We_Miss_You:
+    audience: volunteer
+    when: Staff send a nudge to someone who has not served in a while.
+    sentBy: [Retention.sendNudges]
+    optOut: news
+    merge: [personalNote, findLink]
+    subject: email.weMissYou.subject
+    body: email.weMissYou.body
+  PW_New_Shifts_Nudge:
+    audience: volunteer
+    when: Staff tell people who may be drifting away about new shifts.
+    sentBy: [Retention.sendNudges]
+    optOut: news
+    merge: [personalNote, findLink]
+    subject: email.newShiftsNudge.subject
+    body: email.newShiftsNudge.body

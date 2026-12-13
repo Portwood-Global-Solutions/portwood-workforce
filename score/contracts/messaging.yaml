@@ -28,13 +28,22 @@ objects:
   PortalSession: PW_Portal_Session__c
   Settings: PW_Settings__mdt
   RateLimitBucket: PW_Rate_Limit_Bucket__c
+  User: User
 
 enums:
   AudienceKind: [Shift, Event, Role, Program, NoShiftInDays, Contacts, Tag]
-  MessageStatus: [Queued, Held, Sent, Failed, Bounced, Cancelled, Received]
-  MessageDirection: [Inbound, Outbound]
+  MessageStatus: [Queued, Sent, Delivered, Bounced, Failed, Received, Stopped, Read]
+  MessageDirection: [Outbound, Inbound]
   OneClickAction: [Confirm, Cancel, Unsubscribe]
   PreferredChannel: [Email, Portal Only]
+  Language: [en_US, es]
+
+picklists:
+  # A held bulk message is Queued until its hold ends; Stopped is a send stopped in time.
+  MessageStatus: PW_Message__c.PW_Status__c
+  MessageDirection: PW_Message__c.PW_Direction__c
+  PreferredChannel: Contact.PW_Preferred_Channel__c
+  Language: Contact.PW_Preferred_Language__c
 
 types:
   AudienceQuery:
@@ -113,18 +122,35 @@ types:
       done: Boolean
       messageKey: String
   NotificationPreferences:
-    description: How a volunteer wants to hear from the org.
+    description: >-
+      How a volunteer wants to hear from the org, saved on their Contact. Email only: there is no text
+      messaging. Blank quiet hours and reminder lead time use the org's Portwood Settings.
     fields:
       emailOptIn: Boolean
+      remindersOn: Boolean
       preferredChannel: PreferredChannel
-      preferredLanguage: { type: String, maxLength: 10 }
-      quietHoursStart: { type: String, optional: true, maxLength: 5, format: time }
-      quietHoursEnd: { type: String, optional: true, maxLength: 5, format: time }
-      reminderLeadHours: Integer?
+      preferredLanguage: Language
+      quietHoursStart:
+        {
+          type: Integer,
+          optional: true,
+          min: 0,
+          max: 23,
+          description: The hour (0 to 23) after which non-urgent email waits
+        }
+      quietHoursEnd:
+        { type: Integer, optional: true, min: 0, max: 23, description: The hour (0 to 23) when waiting email goes out }
+      reminderLeadHours:
+        { type: Integer, optional: true, min: 1, max: 168, description: Hours before a shift for the first reminder }
   TemplatedSend:
-    description: One email another service asks Messaging to send.
+    description: >-
+      One email another service asks Messaging to send, to exactly one of a Contact, a staff User, or a
+      plain email address (for someone not in Salesforce yet, such as a referee or a referred friend).
+      templateKey is a key from score/templates; mergeValues fill its {placeholders}.
     fields:
-      contactId: Id
+      contactId: Id?
+      userId: Id?
+      emailAddress: { type: String, optional: true, maxLength: 80, format: email }
       templateKey: { type: String, maxLength: 80 }
       relatedRecordId: Id?
       mergeValues: Map<String,String>
@@ -156,7 +182,9 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 1500, rows: 20000 }
   sendMessage:
     part: Sends
-    summary: Queue a bulk message, held five minutes so it can be stopped.
+    summary: >-
+      Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The
+      coordinator's own subject and words go inside template PW_Bulk_Message.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -203,7 +231,7 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
   replyToVolunteer:
     part: Inbox
-    summary: A coordinator answers a volunteer; the reply is logged on the thread.
+    summary: A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -273,7 +301,9 @@ operations:
     budget: { soql: 1, dml: 1, cpuMs: 300 }
   applyOneClick:
     part: Preferences
-    summary: Confirm, cancel, or unsubscribe from a single-use link in an email.
+    summary: >-
+      Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the
+      Message's Link Digest, expires at Link Expires On, and works once (Link Used On).
     callers: [public]
     exposure: [rest]
     inputs:
@@ -298,14 +328,17 @@ operations:
     budget: { soql: 4, dml: 1, cpuMs: 1500 }
   sendTemplated:
     part: Sends
-    summary: Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit.
+    summary: >-
+      Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily
+      limit. Each send names exactly one recipient (Contact, User, or email address) or its row fails
+      with PW_Error_Validation; a Message is logged with the Contact or the staff User it went to.
     callers: [system]
     exposure: [internal]
     inputs:
       sends: List<TemplatedSend>
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Msg_Daily_Limit]
-    reads: [Contact, EmailTemplate, OrgWideEmailAddress, Settings]
+    errors: [PW_Error_Too_Many, PW_Error_Msg_Daily_Limit, PW_Error_Validation]
+    reads: [Contact, User, EmailTemplate, OrgWideEmailAddress, Settings]
     writes: [Message]
     budget: { soql: 4, dml: 1, cpuMs: 5000 }
   releaseHeldSends:
@@ -322,15 +355,19 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 8000 }
   sendReminders:
     part: Sends
-    summary: Send shift and event reminders whose lead time (24 hours and 2 hours by default) has come.
+    summary: >-
+      Send shift and event reminders whose lead time has come: First Reminder (48 hours by default, or the
+      volunteer's own lead time) and Second Reminder (3 hours by default) in Portwood Settings, with
+      templates PW_Shift_Reminder and PW_Event_Reminder. Reminders Sent on each Assignment and
+      Registration keeps each reminder to once; volunteers with Shift Reminders off get none.
     callers: [system]
     exposure: [internal]
     inputs:
       asOf: Datetime
     output: Integer
     errors: []
-    reads: [Assignment, Registration, Shift, Event, Settings]
-    writes: [Message, Assignment]
+    reads: [Assignment, Registration, Shift, Event, Contact, Settings]
+    writes: [Message, Assignment, Registration]
     budget: { soql: 5, dml: 2, cpuMs: 8000 }
 
 jobs:

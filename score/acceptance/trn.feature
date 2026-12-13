@@ -44,9 +44,40 @@ Feature: Training
   @card:TRN-001 @api @op:Training.saveCourse @negative
   Scenario: Save course is refused: A quiz needs at least one question
     Given a coordinator
-    When the coordinator saves a course "Food Safety Quiz" with Delivery "Quiz", Passing Score 80, and no questions
+    When the coordinator saves a course "Food Safety Quiz" with Delivery "Quiz Only", Passing Score 80, and no questions
     Then the call is refused with "PW_Error_Trn_No_Questions"
     And no Course is saved
+
+  @card:TRN-001 @api @op:Training.saveCourse @negative
+  Scenario: Save course is refused when quiz questions have no passing score
+    Given a coordinator
+    When the coordinator saves a course "Safe Lifting" with Delivery "Video", 3 quiz questions, and no Passing Score
+    Then the call is refused with "PW_Error_Trn_No_Min_Score"
+    And no Course is saved
+
+  @card:TRN-001 @api @op:Training.submitQuiz @guest @negative
+  Scenario: The quiz closes after the last allowed try
+    Given Portwood Settings has Quiz Tries 3
+      """
+      PW_Settings__mdt.PW_Quiz_Attempts__c = 3
+      """
+    And a volunteer "Ana Ruiz" whose "Safe Lifting" enrollment has Status "Failed" and Attempts 3
+    And Ana is signed in to the portal
+    When Ana submits answers to all questions for that enrollment
+    Then the call is refused with "PW_Error_Trn_Quiz_Closed" with status 400
+    And her enrollment still has Attempts 3
+
+  @card:TRN-001 @api @op:Training.grantQuizTries
+  Scenario: A coordinator gives more quiz tries
+    Given a coordinator
+    And a volunteer "Ana Ruiz" whose "Safe Lifting" enrollment has Status "Failed" and Attempts 3
+    When the coordinator gives Ana more tries
+      """
+      { "enrollmentIds": ["{Ana's Safe Lifting enrollment}"] }
+      """
+    Then Ana's enrollment has Status "Enrolled" and Attempts 0
+    And the answer has 1 RecordResult with success true
+    And Ana can open the quiz again
 
   @card:TRN-001 @api @op:Training.saveCourse @negative
   Scenario: Save course is refused when the name is blank
@@ -92,7 +123,7 @@ Feature: Training
       """
       Course Enrollment = PW_Course_Enrollment__c (PW_Contact__c, PW_Course__c, PW_Status__c = Enrolled, PW_Attempts__c = 0)
       """
-    And a "Course enrollment" email with a link to the course is queued for Ana and for Ben
+    And a "Course enrollment" email (PW_Course_Enrollment) with a link to the course is queued for Ana and for Ben
     And the answer has 2 RecordResults with success true
 
   @card:TRN-001 @api @op:Training.enrollInCourse
@@ -129,7 +160,7 @@ Feature: Training
     And 200 volunteers
     When the coordinator enrolls all 200 in "Safe Lifting"
     Then each of the 200 volunteers has a Course Enrollment with Status "Enrolled"
-    And 200 "Course enrollment" emails are queued
+    And 200 "Course enrollment" emails (PW_Course_Enrollment) are queued
     And the call stays within 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:TRN-001 @api @op:Training.recordCourseResults
@@ -333,7 +364,7 @@ Feature: Training
       """
       PW_Qualification__c (PW_Status__c = Valid, PW_Verified_By__c = the running User, PW_Verified_On__c = now)
       """
-    And a "Credential approved" email is queued for Ana
+    And a "Credential approved" email (PW_Proof_Approved) is queued for Ana
     And Ben's Credential is still "Pending"
     And the answer has 1 RecordResult with success true
 
@@ -343,7 +374,7 @@ Feature: Training
     And a Pending Credential "Food Handler" for "Ben Cole"
     When the coordinator fails Ben's "Food Handler" with the note "The photo is too blurry to read"
     Then Ben's Credential has Status "Failed", Verified By the coordinator, and Verified On now
-    And a "Credential not approved" email that includes the note is queued for Ben
+    And a "Credential not approved" email (PW_Proof_Declined) that includes the note is queued for Ben
 
   @card:TRN-002 @api @op:Training.decideCredentials @negative
   Scenario: Decide credentials is refused when a failed credential has no reason
@@ -368,7 +399,7 @@ Feature: Training
     And 200 Pending Credentials, each for a different volunteer
     When the coordinator verifies all 200 in one call
     Then all 200 Credentials have Status "Valid"
-    And 200 "Credential approved" emails are queued
+    And 200 "Credential approved" emails (PW_Proof_Approved) are queued
     And the call stays within 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
 
   @card:TRN-002 @api @op:Training.uploadCredential @guest
@@ -454,8 +485,8 @@ Feature: Training
     When the system expires credentials as of today
     Then Ana's "First Aid Card" Credential has Status "Expired"
     And Ana's "Safe Lifting" enrollment has Status "Expired"
-    And a "Credential expired" email is queued for Ana
-    And Ben's "Safe Lifting" Credential is still "Valid" and a "Credential expiring soon" email is queued for Ben
+    And a "Credential expired" email (PW_Proof_Expired) is queued for Ana
+    And Ben's "Safe Lifting" Credential is still "Valid" and a "Credential expiring soon" email (PW_Proof_Expiring) is queued for Ben
     And Cara's Credential is still "Valid" and no email is queued for Cara
     And Dev's Credential is still "Failed"
     And the answer is 2, the number of records expired
@@ -477,7 +508,7 @@ Feature: Training
       """
     When PW_CredentialExpiryJob runs one batch of 200 credentials
     Then all 200 Credentials have Status "Expired"
-    And 200 "Credential expired" emails are queued
+    And 200 "Credential expired" emails (PW_Proof_Expired) are queued
     And the batch stays within the budget of Training.expireCredentials: 3 SOQL queries, 3 DML statements, and 8000 ms of CPU
 
   @card:TRN-002 @api @op:Training.uploadCredential @guest @bulk
@@ -508,14 +539,14 @@ Feature: Training
   Scenario: A course needs a passing score before it is published
     Given a coordinator has the Console open on New Course
     When the coordinator names the course "Safe Lifting", adds three quiz questions, leaves the passing score empty, and presses the blue button on the Quiz step
-    Then the Quiz step shows, in plain words, that the passing score is needed
+    Then the Quiz step shows the message for "PW_Error_Trn_No_Min_Score"
     And the wizard stays on the Quiz step
     And no Course is saved
 
   @card:TRN-003 @api @ui @op:Training.saveCourse @negative
   Scenario: A quiz course with no questions says what to fix
     Given a coordinator has the Console open on New Course
-    When the coordinator names the course "Food Safety Quiz", picks Quiz as the delivery, adds no questions, sets the passing score to 80, and presses Publish
+    When the coordinator names the course "Food Safety Quiz", picks Quiz Only as the delivery, adds no questions, sets the passing score to 80, and presses Publish
     Then the step shows the message for "PW_Error_Trn_No_Questions"
     And no Course is saved
 
@@ -537,13 +568,22 @@ Feature: Training
     Then the step shows the message for "PW_Error_Not_Found"
     And no Course Enrollment is created
 
-  @card:TRN-003 @api @ui @op:Training.saveCourse
+  @card:TRN-003 @api @ui @op:Setup.saveWizardDraft
   Scenario: Stop keeps the course as a draft and the wizard opens where it stopped
     Given a coordinator has the Console open on New Course
     When the coordinator names the course "Safe Lifting", goes on to the Quiz step, and presses Stop
-    Then Home lists an unfinished wizard for "Safe Lifting"
+    Then a Wizard Draft for the course wizard is saved at the Quiz step through Setup.saveWizardDraft
+    And Home lists an unfinished wizard for "Safe Lifting"
     And opening it again shows the Quiz step with the name already filled in
-    And no Course is active yet
+    And no Course is saved yet, because Save on the review step is what publishes it
+
+  @card:TRN-003 @api @ui @op:Training.grantQuizTries
+  Scenario: A coordinator gives a volunteer more quiz tries from the course
+    Given a coordinator has the Console open on the course "Safe Lifting"
+    And "Ana Ruiz" used all 3 quiz tries and did not pass
+    When the coordinator ticks Ana in the enrolled list and clicks Give more tries
+    Then Ana's row shows Status "Enrolled" and 0 tries used
+    And the screen says Ana can take the quiz again
 
   @card:TRN-003 @ui @op:Training.listCourses @bulk
   Scenario: A list of 200 courses stays usable
@@ -575,7 +615,7 @@ Feature: Training
     When the coordinator clicks Ana's row, looks at the file, sets the expiry date to one year from today, and clicks Approve
     Then Ana's "First Aid Card" leaves the list
     And Ana's Credential has Status "Valid", Expires On one year from today, and Verified By the coordinator
-    And a "Credential approved" email is queued for Ana
+    And a "Credential approved" email (PW_Proof_Approved) is queued for Ana
 
   @card:TRN-004 @api @ui @op:Training.decideCredentials @negative
   Scenario: A rejected credential needs a reason

@@ -74,6 +74,15 @@ cards:
           CPU'
         - 'refreshDonorFlags: Flag volunteers who also give, from Portwood gifts or, when present, NPSP or
           Nonprofit Cloud gifts read dynamically; budget 4 SOQL, 1 DML, 4000 ms CPU'
+        - 'scoreVolunteers follows the formulas in score/contracts/retention.yaml: the reliability score over
+          Reliability Window (Days), late cancellations measured against Cancel Cutoff (Hours Before), tiers
+          from Reliable At and At Risk Below, and lapse risk from Days Until Lapsed; changing any of those
+          settings changes the result without a code change'
+        - 'sendNudges sets Contact.PW_Last_Nudged_On__c for each person reached, skips people without News
+          Email Opt-In, and refuses a template key other than PW_We_Miss_You or PW_New_Shifts_Nudge with
+          PW_Error_Validation'
+        - 'the NPSP donor scenario (tagged @rehearsal) runs in the nightly rehearsal org that has NPSP
+          installed; the plain scratch org runs the no-NPSP scenario'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:

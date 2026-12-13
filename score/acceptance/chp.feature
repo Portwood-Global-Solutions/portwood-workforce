@@ -15,13 +15,13 @@ Feature: Chapters
     And an active Salesforce user "Casey Nguyen" with the ChapterCoordinator permission set
     When the admin saves a chapter "River City Chapter" in region "East" with Casey as coordinator
       """
-      draft = { name: "River City Chapter", region: "East", coordinatorUserIds: [<Casey>] }
+      draft = { name: "River City Chapter", region: "East", coordinatorUserId: <Casey> }
       Chapter = PW_Chapter__c (Name, PW_Region__c, PW_Coordinator__c, PW_Active__c)
       Sharing group = Group (Type Regular) with GroupMember rows
       """
     Then a Chapter "River City Chapter" exists with Region "East" and Chapter Coordinator Casey
     And a public group for the chapter exists whose only member is Casey
-    And the answer has name "River City Chapter", region "East", and coordinatorNames ["Casey Nguyen"]
+    And the answer has name "River City Chapter", region "East", and coordinatorName "Casey Nguyen"
     And the call stays within 4 SOQL queries and 3 DML statements
 
   @card:CHP-001 @api @op:Chapters.saveChapter @negative
@@ -46,7 +46,7 @@ Feature: Chapters
     Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
     And an active user "Casey Nguyen"
     When that user saves a chapter "Valley Chapter" with Casey as coordinator
-    Then the call is refused, because the user may not create Chapters
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And no Chapter "Valley Chapter" is created
     And no public group is created or changed
 
@@ -60,7 +60,7 @@ Feature: Chapters
     And one Shift this year in a North Chapter program with People Needed 10 and 8 people Confirmed or Completed
     And a Chapter "Lakeside Chapter" with no volunteers or programs
     When the coordinator lists chapters for this year
-    Then the "North Chapter" row has coordinatorNames ["Casey Nguyen"], volunteers 3, programs 2, hoursThisYear 25, and fillRate 0.80
+    Then the "North Chapter" row has coordinatorName "Casey Nguyen", volunteers 3, programs 2, hoursThisYear 25, and fillRate 0.80
     And the "Lakeside Chapter" row has volunteers 0, programs 0, and hoursThisYear 0
     And the call stays within 5 SOQL queries and 0 DML statements
 
@@ -71,27 +71,29 @@ Feature: Chapters
     Then the call is refused with "PW_Error_Validation"
 
   @card:CHP-001 @api @op:Chapters.assignToChapter
-  Scenario: Put programs, events, or volunteers into a chapter
+  Scenario: Put programs or volunteers into a chapter
     Given a coordinator
-    And a Chapter "River City Chapter"
-    And a Program "Youth Tutoring", an Event "Spring 5K", and a volunteer "Ana Ruiz", none in a chapter
-    When the coordinator puts all three into "River City Chapter"
+    And a Chapter "River City Chapter" coordinated by "Casey Nguyen"
+    And a Program "Youth Tutoring" with an Event "Spring 5K", and a volunteer "Ana Ruiz", none in a chapter
+    When the coordinator puts the Program and Ana into "River City Chapter"
       """
-      request = { chapterId: <River City>, recordIds: [<Youth Tutoring>, <Spring 5K>, <Ana>] }
-      Program.PW_Chapter__c, Event.PW_Chapter__c, Contact.PW_Chapter__c
+      request = { chapterId: <River City>, recordIds: [<Youth Tutoring>, <Ana>] }
+      Program.PW_Chapter__c, Contact.PW_Chapter__c
       """
-    Then the Program, the Event, and Ana's Contact each have Chapter "River City Chapter"
-    And the answer has 3 results, each with success true and the record's Id
-    And the call stays within 1 SOQL query and 3 DML statements
+    Then the Program and Ana's Contact each have Chapter "River City Chapter"
+    And the Event "Spring 5K" is in "River City Chapter" through its Program
+    And Chapters.shareChapterRecords shared the Program and Ana's Contact with the chapter's public group
+    And the answer has 2 results, each with success true and the record's Id
+    And the call stays within 5 SOQL queries and 6 DML statements
 
   @card:CHP-001 @api @op:Chapters.assignToChapter @negative
-  Scenario: Assign to chapter is refused: Only programs, events, and volunteers can belong to a chapter
+  Scenario: Assign to chapter is refused: Only programs and volunteers can belong to a chapter. Events follow their program
     Given a coordinator
     And a Chapter "River City Chapter"
-    And an Account "Acme Logistics" and a Shift "Saturday Food Sort"
-    When the coordinator puts the Account and the Shift into "River City Chapter"
+    And an Account "Acme Logistics", a Shift "Saturday Food Sort", and an Event "Spring 5K"
+    When the coordinator puts the Account, the Shift, and the Event into "River City Chapter"
     Then the call is refused with "PW_Error_Chp_Wrong_Object"
-    And the Account and the Shift are unchanged
+    And the Account, the Shift, and the Event are unchanged
 
   @card:CHP-001 @api @op:Chapters.assignToChapter @negative
   Scenario: Putting more than 200 records into a chapter at once is refused
@@ -102,8 +104,8 @@ Feature: Chapters
     Then the call is refused with "PW_Error_Too_Many"
     And no volunteer's Chapter changes
 
-  @card:CHP-001 @api @op:Chapters.recalculateSharing @system
-  Scenario: Keep each chapter's public group membership in step with its coordinators
+  @card:CHP-005 @api @op:Chapters.recalculateSharing @system
+  Scenario: Keep each chapter's public group membership in step with its Chapter Coordinator
     Given a Chapter "River City Chapter" whose public group has member "Casey Nguyen"
     And the chapter's Chapter Coordinator was changed straight on the record to "Dana Brooks"
     When the sharing for "River City Chapter" is recalculated
@@ -112,7 +114,7 @@ Feature: Chapters
     And the answer is 1, the number of chapters brought in step
     And the call stays within 3 SOQL queries and 3 DML statements
 
-  @card:CHP-001 @api @op:Chapters.recalculateSharing @system @bulk
+  @card:CHP-005 @api @op:Chapters.recalculateSharing @system @bulk
   Scenario: Recalculate sharing for 200 chapters in one call
     Given 200 Chapters made by the factory, each with a different active coordinator, and public groups that are out of step
     When the sharing for all 200 chapters is recalculated in one call
@@ -120,11 +122,50 @@ Feature: Chapters
     And the answer is 200
     And the call stays within 3 SOQL queries, 3 DML statements, and 2000 ms of CPU
 
-  @card:CHP-001 @api @op:Chapters.recalculateSharing @system @negative
+  @card:CHP-005 @api @op:Chapters.recalculateSharing @system @negative
   Scenario: Recalculating sharing for more than 200 chapters at once is refused
     Given 201 Chapters made by the factory
     When the sharing for all 201 chapters is recalculated in one call
     Then the call is refused with "PW_Error_Too_Many"
+
+  @card:CHP-005 @api @op:Chapters.shareChapterRecords @system
+  Scenario: Share records in a chapter with the chapter's group, and take back old shares
+    Given Chapters "River City Chapter" coordinated by "Casey Nguyen" and "North Chapter" coordinated by "Dana Brooks", each with its public group
+    And a Program "Youth Tutoring", a volunteer "Ana Ruiz", and a Time Entry for Ana, all with Chapter "River City Chapter"
+    And a PW_Chapter_Member share of "Youth Tutoring" with North Chapter's group, left from before
+    When the chapter records are shared for those three records
+      """
+      Program share = PW_Program__Share (ParentId, UserOrGroupId, AccessLevel Edit, RowCause PW_Chapter_Member__c)
+      Contact share = ContactShare (ContactId, UserOrGroupId, ContactAccessLevel Edit, RowCause Manual)
+      """
+    Then River City Chapter's group has an Edit share of the Program, Ana's Contact, and the Time Entry
+    And the old share of "Youth Tutoring" with North Chapter's group is gone
+    And the answer counts the shares written and removed
+    And the call stays within 8 SOQL queries and 2 DML statements
+
+  @card:CHP-005 @api @op:Chapters.shareChapterRecords @system @bulk
+  Scenario: Share 200 records in one call
+    Given a Chapter "River City Chapter" with its public group
+    And 200 volunteers made by the factory with Chapter "River City Chapter"
+    When the chapter records are shared for all 200 in one call
+    Then each volunteer's Contact has one Manual share with the chapter's group
+    And the call stays within 8 SOQL queries, 2 DML statements, and 3000 ms of CPU
+
+  @card:CHP-005 @api @op:Chapters.shareChapterRecords @system @negative
+  Scenario: Sharing a record that cannot belong to a chapter is refused
+    Given an Account "Acme Logistics"
+    When the chapter records are shared for the Account
+    Then the call is refused with "PW_Error_Chp_Wrong_Object"
+    And no share is written
+
+  @card:CHP-001 @api @op:Chapters.saveChapter @op:Chapters.listChapters @op:Chapters.followChapters @negative
+  Scenario: Chapter operations answer Feature Off while chapters are off
+    Given Portwood Settings has Chapters On cleared
+    And an admin, and a volunteer "Ana Ruiz" signed in to the portal
+    When the admin saves a chapter, the admin lists chapters, and Ana follows a chapter
+    Then each call is refused with "PW_Error_Feature_Off"
+    And listing public chapters answers an empty list
+    And no Chapter or Chapter Follow changes
 
   @card:CHP-001 @api @op:Chapters.listPublicChapters @public
   Scenario: Chapters anyone can see and follow
@@ -222,6 +263,7 @@ Feature: Chapters
   Scenario: A chapter coordinator sees only their chapter
     Given Chapters "River City Chapter", coordinated by "Casey Nguyen", and "North Chapter", coordinated by someone else
     And Casey is a Console user with the ChapterCoordinator permission set only
+    And the org's Contact org-wide default is Private, as the Chapters step of Set up Portwood asks
     And each chapter has 3 volunteers
     When Casey opens Chapters
     Then the list shows "River City Chapter" with 3 volunteers
@@ -318,6 +360,7 @@ Feature: Chapters
   @card:CHP-004 @api @ui @op:Chapters.assignToChapter @security
   Scenario: A chapter coordinator then sees it
     Given a Chapter "River City Chapter" coordinated by "Casey Nguyen", a user with the ChapterCoordinator permission set only
+    And the org's Contact org-wide default is Private, as the Chapters step of Set up Portwood asks
     And a volunteer "Ana Ruiz" in "North Chapter", whom Casey cannot open
     When a coordinator opens Ana's Contact, clicks Move to chapter, and picks "River City Chapter"
     Then Ana's Contact has Chapter "River City Chapter"

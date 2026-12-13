@@ -60,13 +60,15 @@ cards:
         - The org's milestones
         - Staff give a badge by hand
         - Make milestone certificate PDFs through the document provider and email them
-        - 'Save milestone is refused: Set a number of hours or a number of shifts'
+        - 'Save milestone is refused: Set a number of hours, shifts, or years'
         - 'Issue certificates is refused: Certificates need a document provider. Check Portwood Settings'
     test_plan:
       unit:
         - 'evaluateAwards: Give any milestones and badges volunteers have newly earned (after hours approval,
           and nightly for anniversaries); budget 6 SOQL, 3 DML, 3000 ms CPU'
         - 'saveMilestone: Save a milestone; budget 1 SOQL, 1 DML, 300 ms CPU'
+        - 'saveMilestone takes exactly one of thresholdHours, thresholdShifts, thresholdYears; it sets Type
+          (Hours, Shifts, Years) and Threshold. None, or more than one, answers PW_Error_Rec_No_Threshold'
         - "listMilestones: The org's milestones; budget 1 SOQL, 0 DML, 200 ms CPU"
         - 'awardBadge: Staff give a badge by hand; budget 2 SOQL, 1 DML, 500 ms CPU'
         - 'issueCertificates: Make milestone certificate PDFs through the document provider and email them;
@@ -83,7 +85,7 @@ cards:
           again.")
         - saveMilestone refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
           red.")
-        - saveMilestone refuses with PW_Error_Rec_No_Threshold ("Set a number of hours or a number of shifts.")
+        - saveMilestone refuses with PW_Error_Rec_No_Threshold ("Set a number of hours, shifts, or years.")
         - awardBadge refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
         - issueCertificates refuses with PW_Error_Rec_No_Document_Provider ("Certificates need a document
           provider. Check Portwood Settings.")
@@ -116,6 +118,7 @@ cards:
       - score/model/recognition.yaml#PW_Volunteer_Milestone__c
     implements:
       - Recognition.getRecognition
+      - Recognition.listReachedMilestones
       - Recognition.listRecentAwards
       - Recognition.getMyRecognition
       - Recognition.getLeaderboard
@@ -145,6 +148,7 @@ cards:
       scenarios:
         - One volunteer's milestones and badges (Volunteer 360)
         - Milestones and badges given in the last few days
+        - Milestones reached in one year, for certificates
         - The signed-in volunteer's milestones and badges (My Badges, My Dashboard)
         - The opt-in leaderboard; volunteers who chose Hidden never appear
         - The signed-in volunteer chooses to be shown on or hidden from the leaderboard
@@ -155,6 +159,8 @@ cards:
           CPU"
         - 'listRecentAwards: Milestones and badges given in the last few days; budget 3 SOQL, 0 DML, 500 ms
           CPU'
+        - 'listReachedMilestones: Milestones volunteers reached in one calendar year, for the Certificates
+          step; budget 3 SOQL, 0 DML, 800 ms CPU'
         - "getMyRecognition: The signed-in volunteer's milestones and badges (My Badges, My Dashboard); budget
           4 SOQL, 0 DML, 300 ms CPU"
         - 'getLeaderboard: The opt-in leaderboard; volunteers who chose Hidden never appear; budget 2 SOQL, 0
@@ -178,11 +184,12 @@ cards:
           scope answers 401 before any query'
         - 'getLeaderboard: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "getLeaderboard: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - 'getLeaderboard takes no record Id: with Ana signed in, the answer marks only Ana as isMe, shows
+          first name and last initial only, and never lists a person whose Show on Leaderboard is cleared'
         - 'setLeaderboardChoice: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "setLeaderboardChoice: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - 'setLeaderboardChoice takes no record Id: it changes Show on Leaderboard on the signed-in Contact
+          only, and a body that adds a contactId is refused as an unknown field (400)'
       blue_button: []
       regression:
         api: tests/regression/api/rec/REC-002.spec.ts
@@ -211,6 +218,7 @@ cards:
       - Recognition.listMilestones
       - Recognition.getRecognition
       - Recognition.listRecentAwards
+      - Recognition.listReachedMilestones
       - Recognition.awardBadge
       - Recognition.issueCertificates
     files:

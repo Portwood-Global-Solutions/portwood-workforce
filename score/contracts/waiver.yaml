@@ -6,6 +6,18 @@ summary: >-
   typed name, and a drawn mark. Stores the ink image, IP address, user agent, time, and a SHA-256
   digest of the exact text, renders a signed PDF, handles guardians for minors, and expires old
   acceptances. DocGen signing plugs in through PW_DocumentProvider.
+
+  Rules: publishing a waiver makes one Requirement (Type Waiver) for it and a Role Requirement for
+  each role picked in the wizard and each current role of each program picked; publishing a new version moves those Requirements to the new
+  version, so roles never need to be picked again. An acceptance lasts Valid For (Months) on its
+  waiver (no end date when blank). The nightly pass marks acceptances past their end date Expired
+  and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before)
+  (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only
+  for people booked today on a shift at the kiosk's location, or walk-ins checked in there today;
+  anyone else answers PW_Error_Not_Authorized. An outside acceptance names its channel (Console or
+  Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a
+  list call, one bad row fails alone: its RecordResult says why and the other rows still save.
+  Waiver requests send PW_Waiver_Request.
 access: [Admin, Coordinator, SafetyOfficer]
 
 parts:
@@ -20,11 +32,25 @@ objects:
   ContentVersion: ContentVersion
   ContentDocumentLink: ContentDocumentLink
   Message: PW_Message__c
+  RoleRequirement: PW_Role_Requirement__c
+  Role: PW_Role__c
+  Shift: PW_Shift__c
+  Assignment: PW_Assignment__c
+  KioskDevice: PW_Kiosk_Device__c
+  Settings: PW_Settings__mdt
   WaiverAccepted: PW_Waiver_Accepted__e
 
 enums:
   WaiverStatus: [Draft, Active, Retired]
-  AcceptanceStatus: [Valid, Expiring, Expired, Pending]
+  AcceptanceStatus: [Pending, Valid, Expired, Revoked]
+  AcceptanceChannel: [Portal, Kiosk, Console, Paper]
+  AcceptanceProvider: [Native, DocGen]
+
+picklists:
+  WaiverStatus: PW_Waiver_Template__c.PW_Status__c
+  AcceptanceStatus: PW_Waiver_Acceptance__c.PW_Status__c
+  AcceptanceChannel: PW_Waiver_Acceptance__c.PW_Channel__c
+  AcceptanceProvider: PW_Waiver_Acceptance__c.PW_Provider__c
 
 types:
   WaiverTemplateView:
@@ -39,6 +65,7 @@ types:
       guardianForMinors: Boolean
       activeSince: Date?
       acceptedCount: Integer
+      roleIds: List<Id>
   WaiverDraft:
     description: What the waiver wizard saves before Publish.
     fields:
@@ -47,6 +74,13 @@ types:
       bodyHtml: { type: String, maxLength: 131072 }
       validityMonths: Integer?
       guardianForMinors: Boolean
+      programIds: { type: List<Id>, maxItems: 50, description: Every current role in these programs needs this waiver }
+      roleIds:
+        {
+          type: List<Id>,
+          maxItems: 100,
+          description: These roles need this waiver too; saved as Role Requirements on Publish
+        }
   WaiverToSign:
     description: A waiver someone must sign now, with the exact text and its digest.
     fields:
@@ -81,6 +115,8 @@ types:
       templateId: Id
       signedOn: Datetime
       signedPdfId: Id?
+      channel: AcceptanceChannel
+      provider: AcceptanceProvider
       providerReference: { type: String, optional: true, maxLength: 255 }
   SignedWaiverView:
     description: One signed waiver, for the volunteer or for staff.
@@ -93,7 +129,27 @@ types:
       forContactName: String
       status: AcceptanceStatus
       expiresOn: Date?
+      expiresSoon: { type: Boolean, description: 'Valid, and ends within Expiry Reminder (Days Before)' }
       signedPdf: FileLink?
+  WaiverRosterQuery:
+    description: Who must sign a waiver, for the Signed tab filters.
+    fields:
+      templateId: { type: Id, optional: true, description: One waiver; blank means every active waiver }
+      shiftId: { type: Id, optional: true, description: Only people with a Confirmed Assignment on this shift }
+      range: { type: DateRange, optional: true, description: Only people booked on shifts in these days (at most 92) }
+      notSignedOnly: Boolean
+  WaiverRosterRow:
+    description: One person and one waiver their roles need, signed or not.
+    fields:
+      contactId: Id
+      contactName: String
+      templateId: Id
+      templateName: String
+      signed: Boolean
+      status: AcceptanceStatus?
+      expiresOn: Date?
+      expiresSoon: Boolean
+      nextShiftStart: Datetime?
 
 errors:
   PW_Error_Wvr_Text_Changed: This waiver changed while you were reading it. Read the new version and sign again.
@@ -118,16 +174,18 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 600 }
   activateTemplate:
     part: Templates
-    summary: Publish a waiver version; the old version retires and its acceptances keep pointing at it.
+    summary: >-
+      Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes
+      the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version.
     callers: [staff]
     exposure: [aura]
     inputs:
       templateId: Id
     output: WaiverTemplateView
     errors: [PW_Error_Not_Found, PW_Error_Wvr_Empty_Body]
-    reads: [WaiverTemplate]
-    writes: [WaiverTemplate]
-    budget: { soql: 2, dml: 1, cpuMs: 600 }
+    reads: [WaiverTemplate, Requirement, RoleRequirement, Role]
+    writes: [WaiverTemplate, Requirement, RoleRequirement]
+    budget: { soql: 4, dml: 3, cpuMs: 1000 }
   listTemplates:
     part: Templates
     summary: List waivers and their versions for the Waiver Editor.
@@ -150,12 +208,28 @@ operations:
       contactIds: List<Id>
     output: List<SignedWaiverView>
     errors: [PW_Error_Too_Many]
-    reads: [WaiverSignature, WaiverTemplate, ContentVersion]
+    reads: [WaiverSignature, WaiverTemplate, ContentVersion, Settings]
     writes: []
     budget: { soql: 3, dml: 0, cpuMs: 800 }
+  listWaiverRoster:
+    part: Signing
+    summary: >-
+      Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments, with
+      whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted by next
+      shift.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: WaiverRosterQuery
+    output: List<WaiverRosterRow>
+    errors: [PW_Error_Validation, PW_Error_Not_Found]
+    reads: [WaiverTemplate, Requirement, RoleRequirement, Shift, Assignment, Contact, WaiverSignature, Settings]
+    writes: []
+    budget: { soql: 6, dml: 0, cpuMs: 2000, rows: 10000 }
   sendWaiverRequests:
     part: Templates
-    summary: Email volunteers a link to sign a waiver (the Send Waiver Request quick action).
+    summary: Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -180,7 +254,9 @@ operations:
     budget: { soql: 5, dml: 0, cpuMs: 800 }
   signWaiver:
     part: Signing
-    summary: Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the volunteer at the counter.
+    summary: >-
+      Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the
+      counter who is booked today at its location or checked in there as a walk-in.
     callers: [guestToken, kioskToken]
     exposure: [rest]
     inputs:
@@ -194,10 +270,10 @@ operations:
         PW_Error_Wvr_Not_Scrolled,
         PW_Error_Wvr_Guardian_Required
       ]
-    reads: [Contact, WaiverTemplate]
+    reads: [Contact, WaiverTemplate, KioskDevice, Shift, Assignment]
     writes: [WaiverSignature, ContentVersion, ContentDocumentLink]
     publishes: [WaiverAccepted]
-    budget: { soql: 5, dml: 4, cpuMs: 3000, heapKb: 4000 }
+    budget: { soql: 6, dml: 4, cpuMs: 3000, heapKb: 4000 }
   listMySignedWaivers:
     part: Signing
     summary: The signed-in volunteer's signed waivers, with PDF links.
@@ -211,7 +287,9 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 500 }
   recordExternalAcceptances:
     part: Signing
-    summary: Record acceptances signed outside the portal (DocGen, paper), from Flow.
+    summary: >-
+      Record acceptances signed outside the portal (DocGen, paper), from Flow, with their channel and
+      provider. A row with an unknown Contact or a waiver that is not Active fails alone.
     callers: [system]
     exposure: [invocable]
     invocable: PW_RecordSignatureAction
@@ -225,14 +303,16 @@ operations:
     budget: { soql: 3, dml: 1, cpuMs: 1500 }
   expireAcceptances:
     part: Signing
-    summary: Nightly, mark acceptances past their validity as expired and email re-sign links 30 days ahead.
+    summary: >-
+      Nightly, mark acceptances past their end date Expired and email re-sign links (PW_Waiver_Expiring)
+      Expiry Reminder (Days Before) ahead. Answers how many acceptances it marked Expired.
     callers: [system]
     exposure: [internal]
     inputs:
       asOf: Date
     output: Integer
     errors: []
-    reads: [WaiverSignature, WaiverTemplate, Contact]
+    reads: [WaiverSignature, WaiverTemplate, Contact, Settings]
     writes: [WaiverSignature, Message]
     budget: { soql: 3, dml: 2, cpuMs: 8000 }
 

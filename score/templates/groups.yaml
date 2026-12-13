@@ -1,0 +1,18 @@
+# Emails the Groups service sends. Format: score/templates/README.md.
+templates:
+  PW_Team_Day_Received:
+    audience: requester
+    when: 'Someone sends the public team day form.'
+    sentBy: [Groups.requestTeamDay]
+    optOut: transactional
+    merge: [companyName, headcount, earliestDate, latestDate]
+    subject: email.teamDayReceived.subject
+    body: email.teamDayReceived.body
+  PW_Team_Day_New:
+    audience: staff
+    when: 'A team day request comes in and the org has a Help Email.'
+    sentBy: [Groups.requestTeamDay]
+    optOut: transactional
+    merge: [companyName, headcount, earliestDate, latestDate, teamDaysLink]
+    subject: email.teamDayNew.subject
+    body: email.teamDayNew.body

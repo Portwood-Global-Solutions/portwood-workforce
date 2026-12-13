@@ -79,17 +79,20 @@ objects:
         history: true
         help: When the check must be run again.
         sample: { kind: date, days: [30, 700] }
-      PW_Result_Summary__c:
-        type: LongText(32768)
-        label: Result Summary
-        help: The provider's summary. Safety officers only.
-        sensitive: { level: Restricted, compliance: [PII] }
+      PW_Request_Id__c:
+        type: Text(64)
+        label: Request ID
+        unique: true
+        externalId: true
+        systemManaged: true
+        help: The Correlation ID Portwood sent in the Provider Request. A result must bring it back, and is stored once.
         sample: { kind: blank }
-      PW_Report_Url__c:
-        type: Url
-        label: Report Link
-        help: A link to the full report on the provider's own site.
-        sensitive: { level: Restricted, compliance: [PII] }
+      PW_Notice_Sent_On__c:
+        type: Date
+        label: Pre-Adverse Notice Sent On
+        history: true
+        systemManaged: true
+        help: When the person was sent the pre-adverse notice. A final decision waits Days to Wait After Notice in Portwood Settings.
         sample: { kind: blank }
       PW_Reviewed_By__c:
         type: Lookup(User)
@@ -170,6 +173,14 @@ objects:
         label: Provider Reference
         help: The provider's ID for this payment.
         sample: { kind: code, length: 14 }
+      PW_Request_Id__c:
+        type: Text(64)
+        label: Request ID
+        unique: true
+        externalId: true
+        systemManaged: true
+        help: The Correlation ID Portwood sent in the checkout request. A result must bring it back, and is stored once.
+        sample: { kind: blank }
       PW_Paid_On__c:
         type: DateTime
         label: Paid On
@@ -392,6 +403,12 @@ objects:
         staffOnly: true
         help: The staff member who approved the claim.
         sample: { kind: currentUser, blank: 0.4 }
+      PW_Decision_Note__c:
+        type: Text(255)
+        label: Decision Note
+        staffOnly: true
+        help: Why the claim was rejected, or approved when it puts the person over the Yearly Stipend Limit.
+        sample: { kind: blank }
       PW_Payout__c:
         type: Lookup(PW_Payout__c)
         label: Payout
@@ -518,6 +535,20 @@ objects:
         label: Provider Reference
         help: The provider's ID for this payout.
         sample: { kind: blank }
+      PW_Request_Id__c:
+        type: Text(64)
+        label: Request ID
+        unique: true
+        externalId: true
+        systemManaged: true
+        help: The Correlation ID Portwood sent in the payout request. A result must bring it back, and is stored once.
+        sample: { kind: blank }
+      PW_Over_Year_Limit__c:
+        type: Checkbox
+        label: Over Yearly Limit
+        systemManaged: true
+        help: Checked when this payout puts the person over the Yearly Stipend Limit in Portwood Settings.
+        sample: { kind: blank }
       PW_Paid_On__c:
         type: Date
         label: Paid On
@@ -542,10 +573,21 @@ objects:
         label: Adapter Name
         required: true
         help: The name written to the Provider field on records, such as Manual.
+      PW_Kind__c:
+        type: Picklist
+        label: Adapter Kind
+        values: [Manual, Flow, Apex, Event Only, Demo]
+        default: Manual
+        required: true
+        help: Manual (staff type results), a Flow, an Apex class, Event Only (an outside package listens), or Demo (a pretend provider for testing).
       PW_Handler_Class__c:
         type: Text(80)
         label: Handler Class
-        help: The Apex class that takes results back from this adapter. Blank for Manual.
+        help: The Flow API name or Apex class that answers requests for this adapter. Blank for Manual, Event Only, and Demo.
+      PW_Give_Url__c:
+        type: Url
+        label: Give Link
+        help: For the Donation slot, the org's own donation page that the portal's Give button opens. Blank hides the button.
       PW_Active__c:
         type: Checkbox
         label: Active

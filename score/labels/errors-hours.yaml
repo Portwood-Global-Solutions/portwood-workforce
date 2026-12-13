@@ -50,3 +50,17 @@ hours.error.notYourShift:
   es: Solo puedes hacer esto en los turnos que diriges.
   es_review: true
   description: A shift lead tried to act on a shift they do not lead.
+
+hours.error.alreadyCheckedIn:
+  customLabel: PW_Error_Hrs_Already_Checked_In
+  en: You are already checked in. Have a great shift!
+  es: Ya registraste tu llegada. ¡Que tengas un buen turno!
+  es_review: true
+  description: A person scanned the check-in code after they were already checked in.
+
+hours.error.reasonNeeded:
+  customLabel: PW_Error_Hrs_Reason_Needed
+  en: Say why these hours are not approved.
+  es: Di por qué no se aprueban estas horas.
+  es_review: true
+  description: Hours were rejected without a reason.

@@ -1,0 +1,18 @@
+# Emails the PortalIdentity service sends. Format: score/templates/README.md.
+templates:
+  PW_Login_Link:
+    audience: volunteer
+    when: 'A person asks to get into the portal with their email.'
+    sentBy: [PortalIdentity.requestSignIn]
+    optOut: transactional
+    merge: [loginDigits, loginLink, minutes]
+    subject: email.loginLink.subject
+    body: email.loginLink.body
+  PW_Friend_Invite:
+    audience: contact
+    when: 'A volunteer invites a friend from their profile.'
+    sentBy: [PortalIdentity.referFriend]
+    optOut: transactional
+    merge: [friendName, senderName, note, joinLink]
+    subject: email.friendInvite.subject
+    body: email.friendInvite.body

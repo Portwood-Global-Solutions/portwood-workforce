@@ -4,8 +4,8 @@
 
 incidents.error.noSafetyContact:
   customLabel: PW_Error_Inc_No_Safety_Contact
-  en: No safety contact is set. An admin can add one in Portwood Settings.
-  es: No hay un contacto de seguridad. Un administrador puede agregar uno en la Configuración de Portwood.
+  en: No one gets safety alerts yet. Ask an admin to add a safety contact.
+  es: Nadie recibe alertas de seguridad todavía. Pide a un administrador que agregue un contacto de seguridad.
   es_review: true
   description: An incident was reported, but no safety contact is set.
 
@@ -22,3 +22,10 @@ incidents.error.badRating:
   es: Elige una calificación del 1 al 5.
   es_review: true
   description: A survey rating was outside 1 to 5.
+
+incidents.error.needsOutcome:
+  customLabel: PW_Error_Inc_Needs_Outcome
+  en: Pick what came of it before you close this incident.
+  es: Elige cómo terminó antes de cerrar este incidente.
+  es_review: true
+  description: Staff tried to close an incident without picking an outcome.

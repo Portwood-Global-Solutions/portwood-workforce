@@ -5,7 +5,8 @@ summary: >-
   The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and
   PW_IdentityResolver from the platform track: request a link and code (same answer for every
   email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer
-  a friend, and portal users for large org mode.
+  a friend, and portal users for large org mode. Operations that take no record Id act only on the
+  signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation.
 access: [Admin, Coordinator]
 
 parts:
@@ -19,9 +20,13 @@ objects:
   LoginChallenge: PW_Login_Challenge__c
   RateLimitBucket: PW_Rate_Limit_Bucket__c
   Message: PW_Message__c
+  Settings: PW_Settings__mdt
 
 enums:
   SessionMode: [Magic Link, Kiosk, Lead]
+
+picklists:
+  SessionMode: PW_Portal_Session__c.PW_Mode__c
 
 types:
   SignInRequest:
@@ -80,6 +85,14 @@ types:
       lastUsedAt: Datetime?
       expiresAt: Datetime
       current: Boolean
+  WelcomeLink:
+    description: >-
+      A one-time portal link for a newly approved volunteer. The link key is in loginLink once, after the
+      "#"; the org stores only its digest. Callers pass it straight into the welcome email and keep no copy.
+    fields:
+      contactId: Id
+      loginLink: String
+      expiresAt: Datetime
   ReferralInput:
     description: Invite a friend to volunteer.
     fields:
@@ -95,14 +108,18 @@ errors:
 operations:
   requestSignIn:
     part: SignIn
-    summary: Email a one-time link and 6-digit code; identical answer and timing for every email; rate-limited by email and IP.
+    summary: >-
+      Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email;
+      rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one
+      rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge
+      has no Contact, so it can never be traded for a session, and the Queueable sends nothing.
     callers: [public]
     exposure: [rest]
     inputs:
       request: SignInRequest
     output: SignInAck
     errors: [PW_Error_Rate_Limited, PW_Error_Validation]
-    reads: [Contact, RateLimitBucket]
+    reads: [Contact, RateLimitBucket, Settings]
     writes: [LoginChallenge, Message, RateLimitBucket]
     budget: { soql: 4, dml: 3, cpuMs: 800 }
   exchangeLink:
@@ -114,7 +131,7 @@ operations:
       linkKey: { type: String, maxLength: 64 }
       deviceLabel: { type: String, maxLength: 80 }
     output: PortalSessionInfo
-    errors: [PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited]
+    errors: [PW_Error_Validation, PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited]
     reads: [LoginChallenge, Contact, RateLimitBucket]
     writes: [LoginChallenge, PortalSession, RateLimitBucket]
     budget: { soql: 4, dml: 3, cpuMs: 800 }
@@ -127,7 +144,7 @@ operations:
       exchange: CodeExchange
       deviceLabel: { type: String, maxLength: 80 }
     output: PortalSessionInfo
-    errors: [PW_Error_Idn_Code_Wrong, PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited]
+    errors: [PW_Error_Validation, PW_Error_Idn_Code_Wrong, PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited]
     reads: [LoginChallenge, Contact, RateLimitBucket]
     writes: [LoginChallenge, PortalSession, RateLimitBucket]
     budget: { soql: 4, dml: 3, cpuMs: 800 }
@@ -213,25 +230,45 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 300 }
   referFriend:
     part: Profile
-    summary: Send a friend an invitation to volunteer; rate-limited.
+    summary: >-
+      Send a friend an invitation to volunteer (PW_Friend_Invite, to the friend's email address); the same
+      answer whether or not the friend already volunteers. Limited to referralsPerDay per person (default
+      10).
     callers: [guestToken]
     exposure: [rest]
     inputs:
       referral: ReferralInput
     output: SubmitResult
     errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited]
-    reads: [Contact, RateLimitBucket]
+    reads: [Contact, RateLimitBucket, Settings]
     writes: [Message, RateLimitBucket]
     budget: { soql: 2, dml: 2, cpuMs: 500 }
+  issueWelcomeLinks:
+    part: SignIn
+    summary: >-
+      Make one Login Challenge per person, so a welcome email can carry a link that signs them in once.
+      The link works for welcomeLinkDays (default 7). People with no email, or not Active, get no link and
+      are left out of the answer.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      contactIds: { type: List<Id>, maxItems: 200 }
+    output: List<WelcomeLink>
+    errors: [PW_Error_Too_Many]
+    reads: [Contact, Settings]
+    writes: [LoginChallenge]
+    budget: { soql: 2, dml: 1, cpuMs: 2000 }
   createPortalUsers:
     part: Profile
-    summary: In large org mode, make Experience Cloud users for approved volunteers with the profile the org picked.
+    summary: >-
+      In large org mode, make Experience Cloud users for approved volunteers with the profile named in the
+      setting portalProfile (blank means the site's default). Sign-In Mode Small answers PW_Error_Feature_Off.
     callers: [staff, system]
     exposure: [aura, internal]
     inputs:
       contactIds: List<Id>
     output: List<RecordResult>
     errors: [PW_Error_Too_Many, PW_Error_Feature_Off]
-    reads: [Contact, User]
+    reads: [Contact, User, Settings]
     writes: [User]
     budget: { soql: 3, dml: 1, cpuMs: 3000 }

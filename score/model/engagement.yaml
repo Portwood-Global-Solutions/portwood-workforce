@@ -129,6 +129,32 @@ objects:
         relationshipName: PW_Sent_Messages
         help: The staff member who sent it. Blank for automatic messages.
         sample: { kind: currentUser, blank: 0.7 }
+      PW_User__c:
+        type: Lookup(User)
+        label: Staff Recipient
+        relationshipName: PW_Received_Messages
+        help: The staff user it went to, such as a safety officer told about an incident. Blank for messages to volunteers.
+        sample: { kind: blank }
+      PW_Link_Digest__c:
+        type: Text(64)
+        label: Link Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the one-click or Fill a shift invite link in this email. The link itself is never stored.
+        sample: { kind: blank }
+      PW_Link_Expires_On__c:
+        type: DateTime
+        label: Link Expires On
+        systemManaged: true
+        help: When the link in this email stops working, such as when the shift starts.
+        sample: { kind: blank }
+      PW_Link_Used_On__c:
+        type: DateTime
+        label: Link Used On
+        systemManaged: true
+        help: When the link was used. A link works once.
+        sample: { kind: blank }
       PW_Error_Detail__c:
         type: Text(255)
         label: Error Detail
@@ -282,6 +308,11 @@ objects:
         label: Comments
         help: Anything else the person wrote.
         sample: { kind: sentence, blank: 0.5 }
+      PW_Anonymous__c:
+        type: Checkbox
+        label: Keep Name Hidden
+        help: Checked when the person asked staff to see the comment without their name.
+        sample: { kind: bool, p: 0.2 }
       PW_Submitted_On__c:
         type: DateTime
         label: Submitted On

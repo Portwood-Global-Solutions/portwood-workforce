@@ -256,12 +256,12 @@ Feature: Shift generation
     And the call stays within 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
 
   @card:SHF-002 @api @op:ShiftGeneration.generateShifts @system @bulk
-  Scenario: The nightly shift generation job extends 200 patterns in one batch
-    Given 200 active weekly Shift Patterns, each 4 Weeks Ahead and made through 3 weeks from now
+  Scenario: The nightly shift generation job extends 50 patterns in one batch
+    Given 50 active weekly Shift Patterns, each 4 Weeks Ahead and made through 3 weeks from now
       """
-      Job = PW_ShiftGenerationJob (nightly 00:30), registered in the job catalog
+      Job = PW_ShiftGenerationJob (nightly 00:30, batch size 50), registered in the job catalog
       """
-    When PW_ShiftGenerationJob runs one batch of 200 patterns
+    When PW_ShiftGenerationJob runs one batch of 50 patterns
     Then each pattern gains one Shift and its Shifts Made Through moves forward one week
     And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
 
@@ -362,7 +362,7 @@ Feature: Shift generation
       """
     Then each of the three shifts runs from 10:00 to 13:00 with People Needed 8 at "North Warehouse"
     And their Role and Who Can See It are unchanged
-    And a "Shift changed" email is queued for Ana
+    And a "Shift changed" email (PW_Shift_Changed) is queued for Ana
     And the answer has 3 ShiftViews with the new times, capacity 8, and locationName "North Warehouse"
 
   @card:SHF-003 @api @op:ShiftGeneration.updateShifts @negative
@@ -461,7 +461,7 @@ Feature: Shift generation
       """
       PW_Assignment__c.PW_Status__c, PW_Cancelled_On__c, PW_Cancel_Reason__c
       """
-    And a "Shift cancelled" email is queued for Ana and for Ben, each offering "Sun Sort"
+    And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben, each offering "Sun Sort"
     And no email is queued for Cara
     And the answer is a CancelOutcome with shiftsCancelled 1, eventsCancelled 0, peopleNotified 2, and attendeesNotified 0
 
@@ -471,7 +471,7 @@ Feature: Shift generation
     And a "Sorter" shift "Sat Sort" with a Confirmed Assignment for "Ana Ruiz"
     And an open "Sorter" shift "Sun Sort"
     When the coordinator cancels "Sat Sort" with reason "Snow" and offerAlternatives false
-    Then a "Shift cancelled" email is queued for Ana that offers no other shift
+    Then a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana that offers no other shift
 
   @card:SHF-003 @api @op:ShiftGeneration.cancelShifts @negative
   Scenario: Cancel shifts is refused for more than 200 shifts
@@ -487,7 +487,7 @@ Feature: Shift generation
     And 200 shifts next week, each with one Confirmed Assignment
     When the coordinator cancels all 200 shifts with reason "Building closed" in one call
     Then each of the 200 shifts and its Assignment has Status "Cancelled"
-    And 200 "Shift cancelled" emails are queued
+    And 200 "Shift cancelled" emails (PW_Shift_Cancelled) are queued
     And the call stays within 6 SOQL queries, 3 DML statements, and 4000 ms of CPU
 
   @card:SHF-003 @api @op:ShiftGeneration.cancelLocationDay
@@ -506,7 +506,8 @@ Feature: Shift generation
       """
       PW_Event__c.PW_Status__c = Cancelled
       """
-    And a "Shift cancelled" email is queued for each of the 3 people, and an "Event cancelled" email for each of the 2 registrants
+    And their 2 Registrations have Status "Cancelled"
+    And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people and each of the 2 registrants
     And the "North Warehouse" shift and the Sunday shift are unchanged
     And the answer is a CancelOutcome with shiftsCancelled 2, eventsCancelled 1, peopleNotified 3, and attendeesNotified 2
 
@@ -531,7 +532,7 @@ Feature: Shift generation
     And at "Main Warehouse" this Saturday: 10 shifts with 200 Confirmed Assignments between them
     When the coordinator closes "Main Warehouse" for this Saturday with reason "Ice storm"
     Then all 10 shifts and all 200 Assignments have Status "Cancelled"
-    And 200 "Shift cancelled" emails are queued
+    And 200 "Shift cancelled" emails (PW_Shift_Cancelled) are queued
     And the call stays within 8 SOQL queries, 4 DML statements, and 6000 ms of CPU
 
   # ---------------------------------------------------------------------------------------------
@@ -651,12 +652,13 @@ Feature: Shift generation
     When the coordinator sets the number of people to 0 and presses the blue button
     Then the step shows the message for "PW_Error_Validation"
 
-  @card:SHF-005 @api @ui @op:ShiftGeneration.publishPattern
+  @card:SHF-005 @api @ui @op:Setup.saveWizardDraft
   Scenario: Stop on the schedule wizard keeps the answers
     Given an Active program "Food Rescue" with Role "Sorter"
     And a coordinator has the Console open on New Schedule with "Sorter" and Saturday 9:00 to 12:00 picked
     When the coordinator presses the red Stop button
     Then no Shift Pattern or Shift is saved
+    And a Wizard Draft is saved for the schedule wizard through Setup.saveWizardDraft
     And Home lists the unfinished schedule
     And opening it reopens the wizard with "Sorter" and Saturday 9:00 to 12:00 filled in
 
@@ -698,7 +700,7 @@ Feature: Shift generation
     When the coordinator opens "Sat Sort", clicks Cancel shift, types the reason "The truck broke down.", and confirms
     Then the screen says the shift was cancelled and 2 people were told
     And "Sat Sort" shows as Cancelled on the Calendar, in words and not only by color
-    And a "Shift cancelled" email is queued for Ana and for Ben
+    And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben
 
   @card:SHF-006 @api @ui @op:ShiftGeneration.cancelLocationDay
   Scenario: Closing a location for a day cancels its shifts
@@ -707,7 +709,7 @@ Feature: Shift generation
     When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, types "Ice storm", and confirms
     Then the screen says 2 shifts were cancelled and 3 people were told
     And both shifts show as Cancelled on the Calendar
-    And a "Shift cancelled" email is queued for each of the 3 people
+    And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people
 
   @card:SHF-006 @api @ui @op:ShiftGeneration.updateShifts
   Scenario: A coordinator changes a shift's time and spots in the side panel
@@ -715,7 +717,7 @@ Feature: Shift generation
     And a coordinator has the Console open on the Calendar on this week
     When the coordinator opens "Sat Sort", moves it to 10:00 to 13:00, sets 8 spots, and saves
     Then "Sat Sort" shows from 10:00 to 13:00 with 2 of 8 filled
-    And a "Shift changed" email is queued for the 2 people on it
+    And a "Shift changed" email (PW_Shift_Changed) is queued for the 2 people on it
 
   @card:SHF-006 @api @ui @op:ShiftGeneration.createShift @negative
   Scenario: A shift that ends before it starts is caught on the step

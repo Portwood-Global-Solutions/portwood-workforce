@@ -4,7 +4,11 @@ folder: impact
 summary: >-
   Outcomes such as meals packed or trees planted, logged per shift, event, or program; the value of
   volunteer time at the org's rate; the funder impact report; and the hours export many grants ask
-  for. Groups smaller than the privacy threshold are hidden.
+  for. Groups smaller than the privacy threshold are hidden. Metrics are retired (active false), never
+  deleted, so past entries stay. Logging answers one RecordResult per entry: a retired metric or a
+  negative number fails only that entry. Each entry's program is the one given, else the metric's, the
+  shift's, or the event's. The printed report shows the org logo from the setting logoFile when one is
+  set.
 access: [Admin, Coordinator, ChapterCoordinator]
 
 parts:
@@ -30,6 +34,9 @@ types:
       metricId: Id?
       name: { type: String, maxLength: 80 }
       unit: { type: String, maxLength: 40 }
+      programId: { type: Id, optional: true, description: Blank for an org-wide number }
+      description: { type: String, optional: true, maxLength: 255 }
+      showOnPortal: Boolean
       active: Boolean
   ImpactMetricView:
     description: An outcome and its total so far.
@@ -37,7 +44,12 @@ types:
       metricId: Id
       name: String
       unit: String
+      programId: Id?
+      programName: String?
+      description: String?
+      showOnPortal: Boolean
       active: Boolean
+      entryCount: Integer
       totalThisYear: Decimal
   ImpactEntryInput:
     description: One logged outcome.
@@ -48,6 +60,7 @@ types:
       programId: Id?
       value: Decimal
       entryDate: Date
+      note: { type: String, optional: true, maxLength: 255 }
   ImpactReportQuery:
     description: The funder report's period and scope.
     fields:
@@ -81,50 +94,59 @@ errors:
 operations:
   saveMetric:
     part: Outcomes
-    summary: Save an outcome the org counts.
+    summary: Save an outcome the org counts. Retire one by saving it with active false.
     callers: [staff]
     exposure: [aura]
     inputs:
       draft: ImpactMetricDraft
     output: ImpactMetricView
     errors: [PW_Error_Validation]
-    reads: [ImpactMetric]
+    reads: [ImpactMetric, Program]
     writes: [ImpactMetric]
-    budget: { soql: 2, dml: 1, cpuMs: 300 }
+    budget: { soql: 3, dml: 1, cpuMs: 300 }
   listMetrics:
     part: Outcomes
-    summary: The org's outcomes with totals this year.
+    summary: The org's outcomes with totals this year and how many entries each has.
     callers: [staff]
     exposure: [aura]
     cacheable: true
     inputs: {}
     output: List<ImpactMetricView>
     errors: []
-    reads: [ImpactMetric, ImpactEntry]
+    reads: [ImpactMetric, ImpactEntry, Program, Settings]
     writes: []
     budget: { soql: 2, dml: 0, cpuMs: 500 }
   logImpact:
     part: Outcomes
-    summary: Staff log outcomes.
+    summary: Staff log outcomes, one RecordResult per entry.
     callers: [staff]
     exposure: [aura]
     inputs:
-      entries: List<ImpactEntryInput>
+      entries: { type: List<ImpactEntryInput>, maxItems: 200 }
     output: List<RecordResult>
     errors: [PW_Error_Too_Many, PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value]
-    reads: [ImpactMetric]
+    reads: [ImpactMetric, Shift, Event]
     writes: [ImpactEntry]
-    budget: { soql: 2, dml: 1, cpuMs: 800 }
+    budget: { soql: 4, dml: 1, cpuMs: 800 }
   logLedImpact:
     part: Outcomes
-    summary: A shift lead logs outcomes for a shift they lead.
+    summary: >-
+      A shift lead logs outcomes for a shift they lead, at most 20 at once (more answers
+      PW_Error_Too_Many). Every entry needs a shiftId the lead leads, or the whole call answers
+      PW_Error_Hrs_Not_Your_Shift; data problems fail only their own entry.
     callers: [leadToken]
     exposure: [rest]
     inputs:
       entries: { type: List<ImpactEntryInput>, maxItems: 20 }
     output: List<RecordResult>
     errors:
-      [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value]
+      [
+        PW_Error_Not_Authorized,
+        PW_Error_Too_Many,
+        PW_Error_Hrs_Not_Your_Shift,
+        PW_Error_Imp_Metric_Inactive,
+        PW_Error_Imp_Negative_Value
+      ]
     reads: [ImpactMetric, Shift]
     writes: [ImpactEntry]
     budget: { soql: 3, dml: 1, cpuMs: 500 }
@@ -166,7 +188,9 @@ operations:
     budget: { soql: 4, dml: 1, cpuMs: 8000, rows: 40000, heapKb: 10000 }
   generateFunderDocument:
     part: Report
-    summary: Print the impact report through the document provider (PDF natively, branded with DocGen).
+    summary: >-
+      Print the impact report through the document provider (PDF natively, branded with DocGen), with the
+      org logo from the setting logoFile when one is set.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -174,6 +198,6 @@ operations:
       format: ExportFormat
     output: FileLink
     errors: [PW_Error_Validation, PW_Error_Rec_No_Document_Provider]
-    reads: [ImpactEntry, ImpactMetric, Assignment, TimeEntry, Program, Settings]
+    reads: [ImpactEntry, ImpactMetric, Assignment, TimeEntry, Program, Settings, ContentVersion]
     writes: [ContentVersion]
-    budget: { soql: 7, dml: 1, cpuMs: 9000, heapKb: 10000 }
+    budget: { soql: 8, dml: 1, cpuMs: 9000, heapKb: 10000 }

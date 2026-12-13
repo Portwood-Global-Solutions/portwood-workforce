@@ -291,12 +291,13 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
       """
     And "people.csv" was fully imported as Import Batch "Spring Import" a few minutes ago
     And the import created 24 Contacts and updated the Mobile on Contact "Ava Reed"
+    And the Import Row for "Ava Reed" has What It Did "Updated" and Values Before (PW_Before_Json__c) holding her old Mobile
     And a Contact "Zed Other" that was not part of the import
     When "Ada Admin" calls Import.undoImport with:
       """json
       { "batchId": "{Import Batch Spring Import}" }
       """
-    Then the call succeeds and returns an ImportRunResult with status meaning undone
+    Then the call succeeds and returns an ImportRunResult with status "Undone"
     And the 24 Contacts the batch created no longer exist
     And Contact "Ava Reed" has the Mobile she had before the import
     And Contact "Zed Other" is unchanged
@@ -403,7 +404,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
       """
     And the org has Volunteers for Salesforce objects with 4 jobs, 30 shifts, and 120 hours records
     When "Ada Admin" calls Import.stageV4sMigration
-    Then the call succeeds and returns an ImportPreview with kind "V4S" and rowCount 154
+    Then the call succeeds and returns an ImportPreview with kind "Volunteers for Salesforce" and rowCount 154
     And one Import Batch is saved with Source "Volunteers for Salesforce"
     And 154 Import Rows are saved under it with Status "Pending"
     And no Program, Role, Shift, Assignment, or Time Entry was created yet

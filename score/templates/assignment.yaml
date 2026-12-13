@@ -1,0 +1,26 @@
+# Emails the Assignment service sends. Format: score/templates/README.md.
+templates:
+  PW_Shift_Confirmation:
+    audience: volunteer
+    when: 'A person is booked on a shift, by a coordinator or by themselves.'
+    sentBy: [Assignment.assignPeople, Assignment.claimShift, Assignment.claimShiftForMembers]
+    optOut: transactional
+    merge: [shiftName, shiftStart, locationName, manageLink]
+    subject: email.shiftConfirmation.subject
+    body: email.shiftConfirmation.body
+  PW_Waitlist_Joined:
+    audience: volunteer
+    when: 'A shift is full and the person is put on its waitlist.'
+    sentBy: [Assignment.assignPeople, Assignment.claimShift, Assignment.claimShiftForMembers]
+    optOut: transactional
+    merge: [shiftName, shiftStart, position, manageLink]
+    subject: email.waitlistJoined.subject
+    body: email.waitlistJoined.body
+  PW_Booking_Cancelled:
+    audience: volunteer
+    when: 'A booking is cancelled, by the person or by staff.'
+    sentBy: [Assignment.cancelAssignments, Assignment.cancelMyAssignment]
+    optOut: transactional
+    merge: [shiftName, shiftStart, findShiftsLink]
+    subject: email.bookingCancelled.subject
+    body: email.bookingCancelled.body

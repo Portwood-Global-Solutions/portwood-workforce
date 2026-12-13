@@ -11,7 +11,10 @@ cards:
     user_facing: false
     goal: 'Build PW_EventRegistrationSetupService, implementing PW_IEventRegistrationSetupService from
       score/contracts/event-registration.yaml: build, publish, and list events; keep campaign members in step.
-      Queries go in PW_EventRegistrationSetupSelector with bind variables and WITH USER_MODE.'
+      Queries go in PW_EventRegistrationSetupSelector with bind variables and WITH USER_MODE. publishEvent
+      checks the payments slot with ProviderSlots.getSlotStatuses when a ticket type has a price, and sets the
+      Campaign Member Statuses (Registered, Waitlisted, Attended as responded, No Show, Cancelled) when the
+      event has a Campaign.'
     score_slices:
       - score/contracts/event-registration.yaml#Setup
       - score/model/events.yaml#PW_Event_Session__c
@@ -25,7 +28,8 @@ cards:
       - EventRegistration.publishEvent
       - EventRegistration.listEvents
       - EventRegistration.syncCampaignMembers
-    consumes: []
+    consumes:
+      - ProviderSlots.getSlotStatuses
     files:
       - force-app/core/events/classes/PW_EventRegistrationSetupService.cls
       - force-app/core/events/classes/PW_EventRegistrationSetupSelector.cls
@@ -53,7 +57,7 @@ cards:
       unit:
         - "saveEventDraft: Save the New event wizard's answers with sessions and ticket types; budget 5 SOQL,
           3 DML, 1500 ms CPU"
-        - 'publishEvent: Publish an event and its public page; budget 3 SOQL, 2 DML, 800 ms CPU'
+        - 'publishEvent: Publish an event and its public page; budget 5 SOQL, 3 DML, 1000 ms CPU'
         - 'listEvents: Events for staff, with registration counts; budget 3 SOQL, 0 DML, 1000 ms CPU'
         - 'syncCampaignMembers: Mirror registrations to Campaign Members when the event has a Campaign; budget
           3 SOQL, 2 DML, 1500 ms CPU'
@@ -68,6 +72,8 @@ cards:
         - publishEvent refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
         - publishEvent refuses with PW_Error_Evt_No_Tickets ("Add at least one ticket type before you
           publish.")
+        - publishEvent refuses with PW_Error_Prv_Slot_Not_Ready when a ticket type has a price and the
+          payments slot is not ready
         - syncCampaignMembers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
         - 'saveEventDraft runs in user mode: a user with none of the Coordinator, EventStaff,
@@ -153,7 +159,10 @@ cards:
       Portal and public operations read and write through PW_EventRegistrationOnlineSystem (without sharing,
       with a header comment), filtered to the resolved identity's Contact or what it may act for; the
       generated PW_GuestEventRegistrationResource already resolves the session. Calls
-      ProviderSlots.requestCheckout, Messaging.sendTemplated through the generated PW_*Services accessors."
+      ProviderSlots.requestCheckout, Messaging.sendTemplated through the generated PW_*Services accessors.
+      Emails use the keys in score/templates/event-registration.yaml. registerMe honors joinWaitlist and is
+      limited by the setting registrationsPerHour; registerPublic by formsPerHour, both through
+      PW_RateLimiter."
     score_slices:
       - score/contracts/event-registration.yaml#Online
       - score/model/people.yaml#Contact
@@ -208,6 +217,10 @@ cards:
         - Book an event with only an email address; the ticket arrives by email, and the answer is the same
           for known and unknown emails
         - The signed-in volunteer books an event for themselves and their party
+        - The signed-in volunteer joins the waitlist of a full event
+        - Register me on a full event answers sold out when the person did not ask for the waitlist
+        - Register me is rate limited after too many bookings in an hour
+        - Register me with no attendees is refused
         - The signed-in volunteer cancels a booking; the event's waitlist moves up
         - The signed-in volunteer's tickets with QR codes
         - Fill freed spots on events from their waitlists
@@ -221,7 +234,7 @@ cards:
         - 'getPublicEvent: One published event page; budget 4 SOQL, 0 DML, 500 ms CPU'
         - 'registerPublic: Book an event with only an email address; the ticket arrives by email, and the
           answer is the same for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU'
-        - 'registerMe: The signed-in volunteer books an event for themselves and their party; budget 8 SOQL, 4
+        - 'registerMe: The signed-in volunteer books an event for themselves and their party; budget 9 SOQL, 5
           DML, 2000 ms CPU'
         - "cancelMyRegistration: The signed-in volunteer cancels a booking; the event's waitlist moves up;
           budget 5 SOQL, 3 DML, 1000 ms CPU"
@@ -242,6 +255,9 @@ cards:
         - registerPublic refuses with PW_Error_Evt_Too_Young ("Someone in your party is too young for this
           ticket.")
         - registerMe refuses with PW_Error_Evt_Sold_Out ("This ticket is sold out. You can join the waitlist.")
+          when the event is full and joinWaitlist is false, or the event has no waitlist
+        - registerMe refuses with PW_Error_Rate_Limited past registrationsPerHour (default 10)
+        - registerMe refuses with PW_Error_Validation for an empty attendee list or more than 20 attendees
         - registerMe refuses with PW_Error_Evt_Session_Full ("One of the sessions you picked is full.")
         - cancelMyRegistration refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
           removed.")
@@ -286,6 +302,7 @@ cards:
       - EventRegistration.saveEventDraft
       - EventRegistration.publishEvent
       - EventRegistration.listEvents
+      - ProviderSlots.getSlotStatuses
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/event-wizard/
       - score/screens/event-wizard.yaml
@@ -552,7 +569,8 @@ cards:
     user_facing: true
     screens:
       - event-reports
-    goal: Registrations, attendance, and walk-ups by event, and the Events dashboard.
+    goal: Registrations, attendance, walk-ups, and payments by event, and the Events dashboard, with the names in
+      score/reports/event-registration.yaml.
     score_slices:
       - score/model/events.yaml#PW_Event__c
       - score/model/events.yaml#PW_Registration__c

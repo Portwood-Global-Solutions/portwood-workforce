@@ -1,0 +1,26 @@
+# Subjects and bodies of the emails in score/templates/hours.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.thankYou.subject:
+  customLabel: PW_Email_Thank_You_Subject
+  en: 'Thank you for {shiftName}'
+  es: 'Gracias por {shiftName}'
+  es_review: true
+  description: 'Subject of the thank-you email sent after a shift'
+
+email.thankYou.body:
+  customLabel: PW_Email_Thank_You_Body
+  en: |-
+    Thank you for coming to {shiftName}. We counted {hours} hours for you.
+
+    {note}
+
+    See all your hours: {hoursLink}
+  es: |-
+    Gracias por venir a {shiftName}. Contamos {hours} horas para ti.
+
+    {note}
+
+    Mira todas tus horas: {hoursLink}
+  es_review: true
+  description: 'Body of the thank-you email sent after a shift'

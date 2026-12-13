@@ -77,6 +77,7 @@ objects:
     description: A company asking for a group volunteering day, from a portal form. Staff turn it into an event with reserved spots.
     name: { type: AutoNumber, label: Request Number, format: 'TDR-{000000}' }
     sharing: Private
+    sharingReasons: { PW_Chapter_Member: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -111,6 +112,12 @@ objects:
         help: Where to reply.
         sensitive: { level: Confidential, compliance: [PII] }
         sample: { kind: email }
+      PW_Requester_Name__c:
+        type: Text(120)
+        label: Requester Name
+        help: The name the person typed on the team day form. The form never makes a Contact.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: fullName }
       PW_Headcount__c:
         type: Number(5,0)
         label: Headcount

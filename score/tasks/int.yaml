@@ -113,6 +113,7 @@ cards:
     consumes:
       - Screening.enrollVolunteers
       - Messaging.sendTemplated
+      - PortalIdentity.issueWelcomeLinks
     files:
       - force-app/core/intake/classes/PW_IntakeApplicationsService.cls
       - force-app/core/intake/classes/PW_IntakeApplicationsSelector.cls
@@ -144,6 +145,7 @@ cards:
         - Approve, waitlist, or decline applications; approval queues the welcome email with a magic link
         - 'Submit application is refused: Answer every question marked Required'
         - 'Decide applications is refused: Someone already decided this application'
+        - Decide applications is refused when a decline has no reason
     test_plan:
       unit:
         - 'submitApplication: Take a public application; match or create the Contact; the answer is the same
@@ -174,11 +176,18 @@ cards:
           try again.")
         - decideApplications refuses with PW_Error_Int_Already_Decided ("Someone already decided this
           application.")
+        - decideApplications refuses a decline with no note with PW_Error_Int_Needs_Reason ("Say why you are
+          declining. We use it to tell them kindly.")
+        - submitApplication with the honeypot filled, or sent sooner than Fastest Human Form seconds after
+          startedAt, answers the usual SubmitResult and saves nothing
+        - decideApplications writes no PW_Login_Challenge__c or PW_Portal_Session__c itself; the link comes from
+          PortalIdentity.issueWelcomeLinks
         - 'submitPaperApplication runs in user mode: a user with none of the Coordinator, ChapterCoordinator
           permission sets sees no records and changes none'
       guest:
         - 'submitApplication: works with no session and returns only allow-listed fields of published records'
-        - 'submitApplication: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'submitApplication: past Applications per Email per Day or Public Forms per Hour (One Address) answers
+          429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
         api: tests/regression/api/int/INT-002.spec.ts
@@ -445,13 +454,13 @@ cards:
       steps:
         - do: Click Apply on the portal home page.
           screen: The Apply page
-          link: '{{site}}/#/apply'
+          link: '{{site}}/#/apply/volunteer-with-us'
         - do: Answer each question.
           screen: A question step
-          link: '{{site}}/#/apply'
+          link: '{{site}}/#/apply/volunteer-with-us'
         - do: Check your answers and click Send.
           screen: The Review step with Send outlined
-          link: '{{site}}/#/apply'
+          link: '{{site}}/#/apply/volunteer-with-us'
     budget:
       ci_attempts: 3
       changed_lines: 400

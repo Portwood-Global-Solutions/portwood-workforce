@@ -183,6 +183,182 @@ objects:
         label: Leaderboard On
         default: false
         help: Shows a leaderboard of people who opted in.
+      # Bookings and hours (adjustable defaults for rules the score had left open)
+      PW_Cancel_Cutoff_Hours__c:
+        type: Number(4,0)
+        label: Cancel Cutoff (Hours Before)
+        default: 2
+        help: Volunteers can cancel their own booking until this many hours before the shift. After that, they ask a coordinator.
+      PW_Daily_Hours_Limit__c:
+        type: Number(2,0)
+        label: Most Hours in a Day
+        default: 12
+        help: Hours for one person on one day above this are refused as a likely mistake.
+      PW_Check_Ins_Per_Hour__c:
+        type: Number(4,0)
+        label: Self Check-In Tries per Hour
+        default: 10
+        help: How many self check-in tries one person or one device gets in an hour.
+      # Swaps, waitlists, and coverage
+      PW_Swap_Cutoff_Hours__c:
+        type: Number(4,0)
+        label: Swap Cutoff (Hours Before)
+        default: 12
+        help: Volunteers can offer or take a swap until this many hours before the shift.
+      PW_Waitlist_Auto_Promote__c:
+        type: Checkbox
+        label: Fill From Waitlist Automatically
+        default: true
+        help: When a spot opens, the next person on the waitlist who can still come gets it and an email. When off, a coordinator picks.
+      PW_Coverage_Wave_Size__c:
+        type: Number(4,0)
+        label: People per Coverage Round
+        default: 10
+        help: How many matching volunteers each round of a coverage request emails.
+      PW_Coverage_Wave_Minutes__c:
+        type: Number(4,0)
+        label: Minutes Between Coverage Rounds
+        default: 60
+        help: How long to wait for a yes before the next round of a coverage request goes out.
+      PW_Coverage_Auto_Fill__c:
+        type: Checkbox
+        label: Fill Coverage Automatically
+        default: true
+        help: The first person who says yes to a coverage request gets the spot. When off, a coordinator confirms.
+      # Reliability
+      PW_Reliability_Window_Days__c:
+        type: Number(4,0)
+        label: Reliability Window (Days)
+        default: 180
+        help: Reliability counts the shifts people came to, and missed, in this many past days.
+      PW_Reliable_Percent__c:
+        type: Number(3,0)
+        label: Reliable At (Percent)
+        default: 90
+        help: People who come to at least this share of the shifts they booked are Reliable.
+      PW_At_Risk_Percent__c:
+        type: Number(3,0)
+        label: At Risk Below (Percent)
+        default: 70
+        help: People who come to less than this share are At Risk. Everyone between is Steady.
+      # Training and screening
+      PW_Quiz_Attempts__c:
+        type: Number(2,0)
+        label: Quiz Tries
+        default: 3
+        help: How many times a volunteer can take a course quiz. After that, a coordinator can give more tries.
+      PW_Expiry_Reminder_Days__c:
+        type: Number(4,0)
+        label: Expiry Reminder (Days Before)
+        default: 30
+        help: Days before a credential, course, or check runs out to remind the volunteer.
+      PW_Reference_Link_Days__c:
+        type: Number(3,0)
+        label: Reference Link Lifetime (Days)
+        default: 14
+        help: Days a reference has to answer before the link stops working.
+      # Public forms and spam
+      PW_Form_Min_Seconds__c:
+        type: Number(3,0)
+        label: Fastest Human Form (Seconds)
+        default: 5
+        help: A public form sent faster than this is spam. The sender sees the usual thank-you, and nothing is saved.
+      PW_Forms_Per_Hour__c:
+        type: Number(4,0)
+        label: Public Forms per Hour (One Address)
+        default: 30
+        help: How many public forms (applications, team day requests, sign-ups) one internet address can send in an hour.
+      PW_Applications_Per_Day__c:
+        type: Number(3,0)
+        label: Applications per Email per Day
+        default: 3
+        help: How many applications one email address can send in a day.
+      PW_Registrations_Per_Hour__c:
+        type: Number(3,0)
+        label: Event Sign-Ups per Hour
+        default: 10
+        help: How many event sign-ups one person can make in an hour.
+      PW_Team_Day_Requests_Per_Day__c:
+        type: Number(3,0)
+        label: Team Day Requests per Day
+        default: 3
+        help: How many team day requests one email address can send in a day.
+      PW_Referrals_Per_Day__c:
+        type: Number(3,0)
+        label: Friend Invites per Day
+        default: 10
+        help: How many friends one volunteer can invite in a day.
+      PW_Unlock_Tries_Per_Hour__c:
+        type: Number(3,0)
+        label: Kiosk Unlock Tries per Hour
+        default: 5
+        help: How many unlock tries one kiosk or internet address gets in an hour.
+      # Keeping records
+      PW_Waiver_Retention_Years__c:
+        type: Number(3,0)
+        label: Keep Signed Waivers (Years)
+        default: 7
+        help: Signed waivers are kept this many years after they end, even when a person asks to be forgotten.
+      PW_Declined_Retention_Days__c:
+        type: Number(5,0)
+        label: Keep Declined Applications (Days)
+        default: 365
+        help: Declined applications are removed this many days after the decision.
+      PW_Registration_Retention_Days__c:
+        type: Number(5,0)
+        label: Keep Past Event Sign-Ups (Days)
+        default: 730
+        help: Event sign-ups are removed this many days after the event ends.
+      # People, files, and providers
+      PW_Safety_Email__c:
+        type: Email
+        label: Safety Inbox
+        help: Incident alerts also go to this address. People with the Safety Officer permission group always get them.
+      PW_Logo_File__c:
+        type: Text(18)
+        label: Logo File
+        help: The Salesforce File that holds the logo for the portal and emails. Set it in Set up Portwood.
+      PW_Portal_Profile__c:
+        type: Text(80)
+        label: Portal User Profile
+        help: In large org mode, the profile new portal logins get. Blank means the site's default.
+      PW_Document_Provider__c:
+        type: Text(80)
+        label: Document Provider
+        help: The Apex class that makes documents, such as group agreements. Blank means documents are off.
+      PW_Shift_Limit__c:
+        type: Number(4,0)
+        label: Most Shifts per Pattern Run
+        default: 500
+        help: A shift pattern makes at most this many shifts at once.
+      PW_Welcome_Link_Days__c:
+        type: Number(2,0)
+        label: Welcome Link Days
+        default: 7
+        help: Days the portal link in a welcome email works. It works once.
+      PW_Stipend_Year_Limit__c:
+        type: Number(8,2)
+        label: Yearly Stipend Limit
+        help: The most one person should be paid in stipends and claims in a year. Going over needs a note. Blank means no limit.
+      PW_Adverse_Wait_Days__c:
+        type: Number(3,0)
+        label: Days to Wait After Notice
+        default: 5
+        help: Days between a pre-adverse notice and a final background check decision. Check your local rules.
+      PW_Auto_Fill_Enabled__c:
+        type: Checkbox
+        label: Nightly Auto-Fill On
+        default: false
+        help: Each night, emails the best-fit volunteers about open shifts that start soon.
+      PW_Auto_Fill_Hours__c:
+        type: Number(3,0)
+        label: Auto-Fill Window (Hours)
+        default: 72
+        help: The nightly auto-fill looks at open shifts that start within this many hours.
+      PW_Sender_Email__c:
+        type: Email
+        label: Sender Address
+        help: The verified organization-wide email address Portwood sends from. Blank means the Salesforce default.
     records:
       Default:
         label: Default
@@ -217,6 +393,35 @@ objects:
           PW_Stipends_Enabled__c: false
           PW_Kiosk_Enabled__c: true
           PW_Leaderboard_Enabled__c: false
+          PW_Cancel_Cutoff_Hours__c: 2
+          PW_Daily_Hours_Limit__c: 12
+          PW_Check_Ins_Per_Hour__c: 10
+          PW_Swap_Cutoff_Hours__c: 12
+          PW_Waitlist_Auto_Promote__c: true
+          PW_Coverage_Wave_Size__c: 10
+          PW_Coverage_Wave_Minutes__c: 60
+          PW_Coverage_Auto_Fill__c: true
+          PW_Reliability_Window_Days__c: 180
+          PW_Reliable_Percent__c: 90
+          PW_At_Risk_Percent__c: 70
+          PW_Quiz_Attempts__c: 3
+          PW_Expiry_Reminder_Days__c: 30
+          PW_Reference_Link_Days__c: 14
+          PW_Form_Min_Seconds__c: 5
+          PW_Forms_Per_Hour__c: 30
+          PW_Applications_Per_Day__c: 3
+          PW_Registrations_Per_Hour__c: 10
+          PW_Team_Day_Requests_Per_Day__c: 3
+          PW_Referrals_Per_Day__c: 10
+          PW_Unlock_Tries_Per_Hour__c: 5
+          PW_Waiver_Retention_Years__c: 7
+          PW_Declined_Retention_Days__c: 365
+          PW_Registration_Retention_Days__c: 730
+          PW_Shift_Limit__c: 500
+          PW_Welcome_Link_Days__c: 7
+          PW_Adverse_Wait_Days__c: 5
+          PW_Auto_Fill_Enabled__c: false
+          PW_Auto_Fill_Hours__c: 72
 
   PW_Eligibility_Check__mdt:
     kind: metadata

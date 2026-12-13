@@ -3,8 +3,8 @@
 # Tags and step conventions: score/acceptance/README.md.
 #
 # Portwood never calls an outside service. When a slot needs outside work it publishes a
-# Provider Request event (PW_Provider_Request__e); results come back through the slot's invocable
-# action or the signed result endpoint (PW_ProviderResultResource, off by default). Every scenario
+# Provider Request event (PW_Provider_Request__e); results come back only through the slot's
+# invocable action. There is no inbound endpoint and no shared secret. Every scenario
 # here runs inside the org: the "Demo" adapter imitates a provider by answering the request event
 # with the slot's result action. Manual entry always works.
 
@@ -32,10 +32,10 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     When "Adrian Admin" calls ProviderSlots.getSlotStatuses
     Then the call succeeds and returns these SlotStatuses:
       | slot              | adapterKind | ready |
-      | Background Checks | Demo        | true  |
-      | Payments          | Manual      | true  |
-      | Donations         | Manual      | true  |
-      | Stipends          | Manual      | true  |
+      | Background Check  | Demo        | true  |
+      | Payment           | Manual      | true  |
+      | Donation          | Manual      | true  |
+      | Stipend           | Manual      | true  |
 
   @card:PRV-001 @api @op:ProviderSlots.getSlotStatuses @negative @security
   Scenario: Get slot statuses runs in user mode
@@ -62,7 +62,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And an active autolaunched Flow "Demo_Background_Check_Adapter" is in the org
     When "Adrian Admin" calls ProviderSlots.configureSlot with:
       """json
-      { "input": { "slot": "Background Checks", "adapterKind": "Flow", "adapterName": "Demo_Background_Check_Adapter" } }
+      { "input": { "slot": "Background Check", "adapterKind": "Flow", "adapterName": "Demo_Background_Check_Adapter" } }
       """
     Then the call succeeds and returns a SlotStatus with adapterKind "Flow", adapterName "Demo_Background_Check_Adapter", and ready true
     And ProviderSlots.getSlotStatuses then shows the Background Checks slot on the Flow adapter
@@ -78,7 +78,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And no request in this feature makes an HTTP callout
     When "Adrian Admin" calls ProviderSlots.configureSlot with:
       """json
-      { "input": { "slot": "Payments", "adapterKind": "Apex", "adapterName": "NoSuchPaymentAdapter" } }
+      { "input": { "slot": "Payment", "adapterKind": "Apex", "adapterName": "NoSuchPaymentAdapter" } }
       """
     Then the call is refused with "PW_Error_Prv_Bad_Adapter"
     And the Payments slot still uses the Manual adapter
@@ -94,10 +94,10 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And no request in this feature makes an HTTP callout
     And these cases, each tried on its own:
       | slot              | kind      | name |
-      | Background Checks | Flow      |      |
-      | Payments          | Apex      |      |
+      | Background Check  | Flow      |      |
+      | Payment           | Apex      |      |
       | Coffee            | Manual    |      |
-      | Stipends          | Telepathy |      |
+      | Stipend           | Telepathy |      |
     When "Adrian Admin" calls ProviderSlots.configureSlot with slot the case's slot, adapterKind the case's kind, and adapterName the case's name
     Then the call is refused with "PW_Error_Validation"
     And the slot keeps its adapter
@@ -112,7 +112,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
-    When "Adrian Admin" calls ProviderSlots.sendTestRequest with slot "Background Checks"
+    When "Adrian Admin" calls ProviderSlots.sendTestRequest with slot "Background Check"
     Then a "Provider Request" event (PW_Provider_Request__e) is published with:
       | field                      | value            |
       | Slot (PW_Slot__c)          | Background Check |
@@ -131,7 +131,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Payments slot uses the "Apex" adapter with a class name that no longer exists
-    When "Adrian Admin" calls ProviderSlots.sendTestRequest with slot "Payments"
+    When "Adrian Admin" calls ProviderSlots.sendTestRequest with slot "Payment"
     Then the call is refused with "PW_Error_Prv_Slot_Not_Ready"
     And no Provider Request event is published
 
@@ -294,7 +294,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And no Background Check is saved
 
   @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults
-  Scenario: Store background check results from Flow, an adapter, or the signed endpoint
+  Scenario: Store background check results from Flow or an adapter
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
     And a staff user "Adrian Admin" with the "Portwood Admin" permission set
@@ -315,25 +315,10 @@ Feature: Provider slots for background checks, payments, donations, and stipends
       | Completed On (PW_Completed_On__c)       | today              |
       | Expires On (PW_Expires_On__c)           | 2 years from today |
       | Provider Reference (PW_Provider_Ref__c) | DEMO-BC-0001       |
-    And Background Check "BC-1" holds no report text and no report link
+    And Background Check "BC-1" keeps only its status, dates, Provider Reference, and Request ID from the provider, and has no field for a report or its summary
 
-  @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults @op:ProviderSlots.recordGifts @op:ProviderSlots.recordPaymentResults @op:ProviderSlots.recordPayoutResults
-  Scenario: The signed result endpoint stores a result with a valid signature
-    Given the default Portwood Settings
-    And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a volunteer "Ava Reed" with Volunteer Status "Active"
-    And no request in this feature makes an HTTP callout
-    And the signed result endpoint is turned on with a shared secret
-    And "Ben Ortiz" has a Background Check "BC-1" with Status "Requested" and requestKey "{request key 1}"
-    When the demo provider posts a Clear result for "BC-1" to PW_ProviderResultResource with a current timestamp signed with the shared secret
-    Then the answer is HTTP 200 with 1 RecordResult with success true
-    And Background Check "BC-1" has Status "Clear"
-
-  @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults @op:ProviderSlots.recordGifts @op:ProviderSlots.recordPaymentResults @op:ProviderSlots.recordPayoutResults @negative @security
-  Scenario: The signed result endpoint rejects a call without a valid signature
+  @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults @negative @security
+  Scenario: There is no web endpoint for provider results
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
     And a staff user "Adrian Admin" with the "Portwood Admin" permission set
@@ -342,16 +327,10 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Requested" and requestKey "{request key 1}"
-    And these cases, each tried on its own:
-      | endpoint state                                              | signature                                         |
-      | the signed result endpoint is turned off                    | a timestamp signed with the shared secret         |
-      | the signed result endpoint is turned on with a shared secret | no signature                                      |
-      | the signed result endpoint is turned on with a shared secret | a timestamp signed with a different secret        |
-      | the signed result endpoint is turned on with a shared secret | a timestamp from 1 hour ago signed with the shared secret |
-    And the case's endpoint state
-    When a caller posts a Clear result for "BC-1" to PW_ProviderResultResource with the case's signature
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    When a visitor with no session posts a Clear result for "BC-1" to portwood/v1/provider-slots/recordBackgroundCheckResults
+    Then the answer is HTTP 404
     And Background Check "BC-1" still has Status "Requested"
+    And no Portwood Settings field or Provider Adapter field holds a shared secret
 
   @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults @system @negative
   Scenario: Record background check results is refused: That result doesn't match any request Portwood sent
@@ -484,9 +463,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
       """json
       { "review": { "checkId": "{Background Check BC-1}", "outcome": "Pre-Adverse Notice", "note": "Record from another county needs a second look." } }
       """
-    Then the call succeeds and returns a BackgroundCheckView with a nextStepDue after the waiting period
-    And Background Check "BC-1" has Reviewed By "Sam Safety" and Decision Note "Record from another county needs a second look."
-    And a pre-adverse notice Message is logged for "Ben Ortiz" with Related Record ID set to "BC-1"
+    Then the call succeeds and returns a BackgroundCheckView with noticeSentOn today and nextStepDue 5 days from today (Days to Wait After Notice)
+    And Background Check "BC-1" has Status "Needs Review", Pre-Adverse Notice Sent On (PW_Notice_Sent_On__c) today, Reviewed By "Sam Safety", and Decision Note "Record from another county needs a second look."
+    And a Message with template PW_Check_Pre_Adverse_Notice is logged for "Ben Ortiz" with Related Record ID set to "BC-1"
 
   @card:PRV-002 @api @op:ProviderSlots.reviewBackgroundCheck
   Scenario: The Safety Officer clears a check that needed review
@@ -692,8 +671,8 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     And these cases, each tried on its own:
       | problem                                          |
-      | kind is "Expense" and there is no receipt        |
-      | kind is "Expense" and amount is missing          |
+      | kind is "Supplies" and there is no receipt       |
+      | kind is "Supplies" and amount is missing         |
       | kind is "Mileage" and miles is missing           |
       | amount is -10                                    |
       | claimDate is 5 days from today                   |
@@ -836,6 +815,22 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims with 201 claimIds and outcome "Rejected"
     Then the call is refused with "PW_Error_Too_Many"
 
+  @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @negative
+  Scenario: Approving a claim over the yearly limit needs a note
+    Given the default Portwood Settings
+    And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a volunteer "Ava Reed" with Volunteer Status "Active"
+    And no request in this feature makes an HTTP callout
+    And the Portwood Settings Yearly Stipend Limit is 600.00
+    And "Ava Reed" has been paid 590.00 this year and has a Submitted Expense Claim "EC-1" for 20.00
+    When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims for "EC-1" with outcome "Approved" and no note
+    Then the call returns 1 RecordResult with success false and errorKey "PW_Error_Prv_Needs_Note"
+    And Expense Claim "EC-1" keeps Status "Submitted"
+    And when "Casey Coordinator" calls it again with the note "Board approved", "EC-1" has Status "Approved" and Decision Note "Board approved"
+
   @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @bulk
   Scenario: Decide 200 expense claims in one call
     Given the default Portwood Settings
@@ -871,7 +866,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And the Payout Batch has a Payout of 30.00 for "Ava Reed" and a Payout of 30.00 for "Ben Ortiz"
     And the 3 claims from last month keep Status "Approved" and each points at its Payout
     And "Cy Lane"'s claim has no Payout
-    And each person's year-to-date total is checked against the org's threshold and anyone over it is flagged on the batch
+    And with the Portwood Settings Yearly Stipend Limit blank, overYearLimit is 0 and no Payout has Over Yearly Limit checked
 
   @card:PRV-004 @api @op:ProviderSlots.buildPayoutBatch @negative
   Scenario: Build payout batch is refused
@@ -1076,7 +1071,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   # ---------------------------------------------------------------------------
 
   @card:PRV-006 @api @ui @op:ProviderSlots.listBackgroundChecks @op:ProviderSlots.requestBackgroundChecks @op:ProviderSlots.reviewBackgroundCheck
-  Scenario: A coordinator requests checks for two people with consent
+  Scenario: A safety officer requests checks for two people with consent
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
     And a staff user "Adrian Admin" with the "Portwood Admin" permission set
@@ -1086,8 +1081,8 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
     And volunteers "Ben Ortiz" and "Cy Lane" each with a signed background check Authorization Form
-    And "Casey Coordinator" is signed in to the Console
-    When "Casey Coordinator" opens the Console at "#/background-checks", starts Request checks, picks "Ben Ortiz" and "Cy Lane", picks the package "Standard County", and clicks the blue button on the review step
+    And "Sam Safety" is signed in to the Console
+    When "Sam Safety" opens the Console at "#/background-checks", starts Request checks, picks "Ben Ortiz" and "Cy Lane", picks the package "Standard County", and clicks the blue button on the review step
     Then the list shows both people with status "Requested"
     And 2 Provider Request events with Slot "Background Check" were published
     And after the Demo adapter answers, the list shows both people with a result
@@ -1201,12 +1196,13 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
-    And the org's yearly stipend limit per person is 600.00
+    And the Portwood Settings Yearly Stipend Limit is 600.00
     And "Ava Reed" has been paid 590.00 this year and has a Submitted Expense Claim for 20.00
     And "Adrian Admin" is signed in to the Console
     When "Adrian Admin" tries to approve "Ava Reed"'s claim on "#/stipends" without a note
-    Then the step says the claim puts "Ava Reed" over the yearly limit and asks for a note
+    Then the step shows "This puts them over the yearly stipend limit. Add a note to approve it."
     And the claim keeps Status "Submitted" until a note is given
+    And after "Adrian Admin" adds the note "Board approved" and approves, the claim has Status "Approved" and Decision Note (PW_Decision_Note__c) "Board approved"
 
   @card:PRV-007 @api @ui @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.decideExpenseClaims @op:ProviderSlots.exportPayoutCsv @op:ProviderSlots.listExpenseClaims
   Scenario: The CSV totals match the batch

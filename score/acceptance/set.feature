@@ -77,6 +77,9 @@ Feature: Setup
       PW_Settings__mdt.Default: PW_Org_Display_Name__c, PW_Identity_Mode__c, PW_Default_Time_Zone__c
       """
     And emails Portwood sends come from "volunteer@example.org"
+      """
+      PW_Settings__mdt.Default.PW_Sender_Email__c = volunteer@example.org; PW_Logo_File__c = the new ContentVersion Id
+      """
 
   @card:SET-001 @api @op:Setup.saveOrgProfile @negative
   Scenario: Save the organization is refused when the name is blank
@@ -129,30 +132,38 @@ Feature: Setup
   Scenario: Give users Portwood permission set groups
     Given an admin
     And staff users "Cara Diaz" and "Dev Shah" with no Portwood permission set group
-    When the admin gives Cara the "Portwood Coordinator" group and Dev the "Portwood Shift Lead" group
+    When the admin gives Cara the "PW_Coordinator" group and Dev the "PW_Shift_Lead" group
       """
       { "assignments": [
-          { "userId": "{Cara Diaz}", "groupName": "Portwood Coordinator" },
-          { "userId": "{Dev Shah}", "groupName": "Portwood Shift Lead" } ] }
+          { "userId": "{Cara Diaz}", "groupName": "PW_Coordinator" },
+          { "userId": "{Dev Shah}", "groupName": "PW_Shift_Lead" } ] }
       """
-    Then Cara has a PermissionSetAssignment for the "Portwood Coordinator" permission set group
-    And Dev has a PermissionSetAssignment for the "Portwood Shift Lead" permission set group
+    Then Cara has a PermissionSetAssignment for the "PW_Coordinator" permission set group (label "Portwood Coordinator")
+    And Dev has a PermissionSetAssignment for the "PW_Shift_Lead" permission set group
     And the answer has 2 RecordResults with success true
 
   @card:SET-001 @api @op:Setup.assignPermissions @negative
-  Scenario: One unknown group does not stop the other assignments
+  Scenario: One user who cannot be found does not stop the other assignments
     Given an admin
-    And staff users "Cara Diaz" and "Dev Shah"
-    When the admin gives Cara the "Portwood Coordinator" group and Dev a group named "No Such Group"
-    Then Cara has a PermissionSetAssignment for the "Portwood Coordinator" permission set group
+    And a staff user "Cara Diaz" and an inactive user "Dev Shah"
+    When the admin gives Cara and Dev the "PW_Coordinator" group in one call
+    Then Cara has a PermissionSetAssignment for the "PW_Coordinator" permission set group
     And the answer has 2 RecordResults: Cara's with success true, and Dev's with success false and errorKey "PW_Error_Not_Found"
     And Dev has no new PermissionSetAssignment
+
+  @card:SET-001 @api @op:Setup.assignPermissions @negative
+  Scenario: A group outside the Portwood groups is refused
+    Given an admin
+    And a staff user "Cara Diaz"
+    When the admin gives Cara a group named "System_Admin_Everything"
+    Then the call is refused with status 400, because groupName must be one of PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Chapter_Coordinator, or PW_Safety_Officer
+    And Cara has no new PermissionSetAssignment
 
   @card:SET-001 @api @op:Setup.assignPermissions @negative
   Scenario: Give permission set groups is refused for more than 200 people
     Given an admin
     And 201 staff users
-    When the admin gives all 201 users the "Portwood Coordinator" group in one call
+    When the admin gives all 201 users the "PW_Coordinator" group in one call
     Then the call is refused with "PW_Error_Too_Many"
     And no PermissionSetAssignment is created
 
@@ -160,7 +171,7 @@ Feature: Setup
   Scenario: A coordinator cannot give out permission set groups
     Given a coordinator
     And a staff user "Dev Shah"
-    When the coordinator gives Dev the "Portwood Admin" group
+    When the coordinator gives Dev the "PW_Admin" group
     Then the call is refused with "PW_Error_Set_Not_Admin"
     And Dev has no new PermissionSetAssignment
 
@@ -168,8 +179,8 @@ Feature: Setup
   Scenario: Give 200 people a permission set group in one call
     Given an admin
     And 200 staff users with no Portwood permission set group
-    When the admin gives all 200 users the "Portwood Coordinator" group in one call
-    Then each of the 200 users has a PermissionSetAssignment for the "Portwood Coordinator" group
+    When the admin gives all 200 users the "PW_Coordinator" group in one call
+    Then each of the 200 users has a PermissionSetAssignment for the "PW_Coordinator" group
     And the answer has 200 RecordResults with success true
     And the call stays within 3 SOQL queries, 1 DML statement, and 800 ms of CPU
 
@@ -178,8 +189,9 @@ Feature: Setup
     Given an admin
     And the org has no Portwood programs
     When the admin loads the "Small" sample data
-    Then the answer is the number of records loaded, greater than 0
-    And the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
+    Then the answer is the number of records that will be loaded, greater than 0
+    And PW_SampleDataJob is queued
+    And when the job finishes, the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
     And every sample record follows the sample-data plan
       """
       score/model/generated/sample-data-plan.json
@@ -217,6 +229,7 @@ Feature: Setup
     When the admin opens Portwood Settings
     Then the answer is a SettingsView with identityMode "Small", hoursApprovalMode "Coordinator", waitlistEnabled true, smallGroupThreshold 5, and volunteerHourValue 33.49
     And its features list Events as off and Training as on
+    And its values carry every setting by setting key, such as firstReminderHours "48" and secondReminderHours "3"
 
   @card:SET-002 @api @op:Setup.getSettings @negative @security
   Scenario: Portwood Settings shows nothing to a user without a Portwood permission set
@@ -275,7 +288,7 @@ Feature: Setup
   @card:SET-002 @api @op:Setup.saveSettings @bulk
   Scenario: Save 50 setting changes in one call
     Given an admin
-    And 50 changes, each a known setting with a value that fits it
+    And 50 changes, each to a different setting key with a value that fits it
     When the admin saves all 50 changes in one call
     Then the answer has one deploymentId and pending true
     And the one background deployment carries all 50 changes
@@ -312,10 +325,13 @@ Feature: Setup
     And no deployment starts
 
   @card:SET-002 @api @op:Setup.setFeatures @bulk
-  Scenario: Switch features with 200 toggles in one call
+  Scenario: Switch every part of Portwood in one call
     Given an admin
-    And 200 toggles that switch the known features on and off in turn, ending with every feature on
-    When the admin sends all 200 toggles in one call
+    And 18 toggles: each of the 9 feature keys switched off and then on
+      """
+      chapters, events, screening, training, stipends, kiosk, leaderboard, waitlist, autoFill
+      """
+    When the admin sends all 18 toggles in one call
     Then the answer has one deploymentId and pending true
     And when the background deployment finishes, every feature is on, because the last toggle for each feature wins
     And the call stays within 1 SOQL query, 0 DML statements, and 1000 ms of CPU
@@ -384,7 +400,7 @@ Feature: Setup
       """
     Then a Wizard Draft exists with Wizard "setup-wizard", Title "Finish setting up Portwood", and the answers saved
       """
-      PW_Wizard_Draft__c (PW_Wizard_Name__c, PW_Title__c, PW_Step__c, PW_State_Json__c), owned by the admin
+      PW_Wizard_Draft__c (PW_Wizard_Name__c, PW_Title__c, PW_Step__c = Sender, PW_State_Json__c), owned by the admin
       """
     And the answer is a WizardDraftView with a draftId, stepKey "Sender", the same payloadJson, an updatedAt of now, and ownerName the admin's name
 
@@ -464,7 +480,7 @@ Feature: Setup
     When the admin types "Riverside Food Bank", keeps the suggested time zone, keeps Magic link for sign-in, picks Cara as a coordinator and Dev as a shift lead, and presses only the blue button through to Finish
     Then the review step read back the organization, the sign-in mode, and the two people before Finish
     And Portwood Settings gets Organization Name "Riverside Food Bank" and Sign-In Mode "Small"
-    And Cara has the "Portwood Coordinator" group and Dev has the "Portwood Shift Lead" group
+    And Cara has the "PW_Coordinator" group and Dev has the "PW_Shift_Lead" group
     And the wizard shows what to do next as blue buttons
     And no Wizard Draft is left for Set up Portwood
 
@@ -477,6 +493,14 @@ Feature: Setup
     And Home lists "Finish setting up Portwood"
     And opening it from Home reopens the wizard on the Sign-in step with "Riverside Food Bank" filled in
     And Back on that step is a plain link to the Your organization step
+
+  @card:SET-004 @api @ui @op:ShiftGeneration.saveProgramDraft @op:ShiftGeneration.publishProgram @op:Waiver.saveTemplateDraft @op:Waiver.activateTemplate
+  Scenario: An admin adds a first program and a first waiver in Set up Portwood
+    Given an admin has the Console open on Set up Portwood at the First program step
+    When the admin names the program "Food Rescue" with one role "Food Sort", goes on, types the waiver text for "General Waiver", picks "Food Rescue", and presses only the blue button through to Finish
+    Then a Program "Food Rescue" with Status "Active" and a Role "Food Sort" exist
+    And an Active Waiver Template "General Waiver" is required for "Food Sort"
+    And Where Set up Portwood stands shows the FirstProgram and FirstWaiver steps as done
 
   @card:SET-004 @api @ui @op:Setup.verifySetupStep
   Scenario: A failed step check says what to fix
@@ -567,6 +591,15 @@ Feature: Setup
     Then the wizard reaches the review step and Save
     And Save calls saveSettings
     And Back on every step is a plain link
+
+  @card:SET-005 @api @ui @op:Setup.saveWizardDraft
+  Scenario: Stop keeps unsaved settings as a draft
+    Given an admin has the Console open on Settings
+    And the admin changed Small Group Size to 10 and moved on to the next step
+    When the admin presses the red Stop button
+    Then a Wizard Draft for the settings wizard is saved through Setup.saveWizardDraft with Small Group Size 10 in its answers
+    And no settings deployment starts
+    And opening it from Home reopens Settings on the same step with 10 filled in
 
   @card:SET-005 @api @ui @op:Setup.saveSettings @negative
   Scenario: A value that does not fit is caught on the step

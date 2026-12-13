@@ -79,6 +79,9 @@ jobs:
       - name: Contracts and task cards validate
         run: npm run contracts:validate
 
+      - name: Acceptance scenarios match the task cards
+        run: npm run acceptance:check
+
       - name: A fresh generator run changes nothing
         run: |
           npm run generate

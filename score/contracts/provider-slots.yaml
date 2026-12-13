@@ -4,9 +4,12 @@ folder: providers
 summary: >-
   The wiring, with no callouts, for outside services such as background checks, payments for paid tickets,
   donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event
-  Only), publishes PW_Provider_Request__e when work is needed, and takes results back through one
-  invocable action per slot or an inbound REST endpoint that is off by default and checks a signed
-  timestamp. Each slot ships a demo adapter so the whole flow runs with no outside service.
+  Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through
+  one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request
+  carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each
+  slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps
+  only its status, dates, and the provider's reference, never a report or its summary. Background
+  checks belong to safety officers and admins; coordinators do not see them.
 access: [Admin, Coordinator, SafetyOfficer, EventStaff]
 
 parts:
@@ -29,16 +32,31 @@ objects:
   ContentVersion: ContentVersion
   ProviderRequest: PW_Provider_Request__e
   Message: PW_Message__c
+  Settings: PW_Settings__mdt
 
 enums:
-  ProviderSlot: [Background Checks, Payments, Donations, Stipends]
+  ProviderSlot: [Background Check, Payment, Donation, Stipend]
   AdapterKind: [Manual, Flow, Apex, Event Only, Demo]
-  BackgroundCheckStatus: [Requested, Consent Pending, In Progress, Needs Review, Clear, Consider, Expired]
-  CheckReviewOutcome: [Clear, Consider, Pre-Adverse Notice, Adverse Action]
-  PaymentStatus: [Pending, Paid, Failed, Refunded]
-  PayoutStatus: [Draft, Sent, Paid, Failed]
-  ClaimKind: [Mileage, Expense]
+  BackgroundCheckStatus: [Consent Needed, Requested, In Progress, Clear, Needs Review, Not Eligible, Cancelled, Expired]
+  CheckReviewOutcome: [Clear, Pre-Adverse Notice, Adverse Action]
+  PaymentStatus: [Pending, Paid, Refunded, Failed, Cancelled]
+  PayoutBatchStatus: [Draft, Approved, Sent, Completed, Failed]
+  PayoutStatus: [Pending, Sent, Paid, Failed]
+  ClaimKind: [Mileage, Supplies, Meals, Other]
   ClaimStatus: [Submitted, Approved, Rejected, Paid]
+
+picklists:
+  ProviderSlot: PW_Provider_Adapter__mdt.PW_Slot__c
+  AdapterKind: PW_Provider_Adapter__mdt.PW_Kind__c
+  BackgroundCheckStatus: PW_Background_Check__c.PW_Status__c
+  # A decision, not a stored value: Clear sets Status Clear; Pre-Adverse Notice keeps Needs Review and
+  # sets Pre-Adverse Notice Sent On; Adverse Action sets Not Eligible.
+  CheckReviewOutcome: none
+  PaymentStatus: PW_Payment__c.PW_Status__c
+  PayoutBatchStatus: PW_Payout_Batch__c.PW_Status__c
+  PayoutStatus: PW_Payout__c.PW_Status__c
+  ClaimKind: PW_Expense_Claim__c.PW_Category__c
+  ClaimStatus: PW_Expense_Claim__c.PW_Status__c
 
 types:
   SlotStatus:
@@ -55,11 +73,27 @@ types:
     fields:
       slot: ProviderSlot
       adapterKind: AdapterKind
-      adapterName: { type: String, optional: true, maxLength: 80, description: The Flow API name or Apex class name }
+      adapterName:
+        {
+          type: String,
+          optional: true,
+          maxLength: 80,
+          description: The Flow API name or Apex class name,
+          saved as Handler Class
+        }
+      giveUrl:
+        {
+          type: String,
+          optional: true,
+          maxLength: 255,
+          format: url,
+          description: For the Donation slot,
+          the org's donation page
+        }
   ProviderRequestResult:
-    description: A published request and its id for matching the result.
+    description: A published request and its Correlation ID, which the result must bring back.
     fields:
-      requestKey: String
+      requestKey: { type: String, description: The Correlation ID; saved as the record's Request ID }
       slot: ProviderSlot
       recordId: Id
       action: String
@@ -72,7 +106,7 @@ types:
   BackgroundCheckResult:
     description: A result back from a provider. Status, dates, and a reference only; never the report.
     fields:
-      requestKey: { type: String, maxLength: 64 }
+      requestKey: { type: String, maxLength: 64, description: The Correlation ID from the request event }
       checkId: Id
       status: BackgroundCheckStatus
       completedOn: Date?
@@ -89,9 +123,13 @@ types:
       requestedOn: Date
       completedOn: Date?
       expiresOn: Date?
-      nextStepDue: Date?
+      noticeSentOn: Date?
+      nextStepDue:
+        { type: Date, optional: true, description: Pre-Adverse Notice Sent On plus Days to Wait After Notice }
   CheckReview:
-    description: The Safety Officer's decision, with the adverse-action waiting period when it applies.
+    description: >-
+      The Safety Officer's decision, with the adverse-action waiting period when it applies. A note is
+      needed for Pre-Adverse Notice and Adverse Action.
     fields:
       checkId: Id
       outcome: CheckReviewOutcome
@@ -99,7 +137,7 @@ types:
   PaymentResult:
     description: A payment result from the org's payment app or Flow.
     fields:
-      requestKey: { type: String, maxLength: 64 }
+      requestKey: { type: String, maxLength: 64, description: The Correlation ID from the checkout request }
       registrationId: Id
       status: PaymentStatus
       amount: Decimal
@@ -136,11 +174,12 @@ types:
       range: DateRange
       payouts: Integer
       total: Decimal
-      status: PayoutStatus
+      overYearLimit: { type: Integer, description: How many payouts put a person over the Yearly Stipend Limit }
+      status: PayoutBatchStatus
   PayoutResult:
     description: A payout result from the org's payment tool.
     fields:
-      requestKey: { type: String, maxLength: 64 }
+      requestKey: { type: String, maxLength: 64, description: The Correlation ID from the payout request }
       payoutId: Id
       status: PayoutStatus
       providerReference: { type: String, maxLength: 255 }
@@ -152,6 +191,7 @@ errors:
   PW_Error_Prv_Bad_Adapter: Portwood can't find that Flow or Apex class. Check the name.
   PW_Error_Prv_Consent_Missing: The volunteer must sign the consent form first.
   PW_Error_Prv_Waiting_Period: The waiting period isn't over yet.
+  PW_Error_Prv_Needs_Note: This puts them over the yearly stipend limit. Add a note to approve it.
 
 operations:
   getSlotStatuses:
@@ -168,7 +208,9 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 500 }
   configureSlot:
     part: Slots
-    summary: Pick a slot's adapter; saving checks that the Flow or class exists.
+    summary: >-
+      Pick a slot's adapter; saving checks that the Flow or class exists and deploys the Provider Adapter
+      record (custom metadata, with no callout). Admins only.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -193,24 +235,29 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 1500 }
   requestBackgroundChecks:
     part: Checks
-    summary: Start checks; volunteers without consent get the consent form first.
+    summary: >-
+      Start checks; volunteers without consent get the consent form first (template
+      PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers
+      and admins; Screening calls it as the system for onboarding steps.
     callers: [staff, system]
     exposure: [aura, internal]
     inputs:
       request: BackgroundCheckRequest
     output: List<ProviderRequestResult>
-    errors: [PW_Error_Too_Many, PW_Error_Prv_Slot_Not_Ready]
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized]
     reads: [Contact, BackgroundCheck, ProviderAdapter]
     writes: [BackgroundCheck, Message]
     publishes: [ProviderRequest]
     budget: { soql: 4, dml: 2, cpuMs: 2000 }
   recordBackgroundCheckResults:
     part: Checks
-    summary: Store background check results from Flow, an adapter, or the signed endpoint.
+    summary: >-
+      Store background check results from a Flow or an adapter, through the invocable action only:
+      status, dates, and the provider's reference. A Needs Review result tells the safety officers
+      (template PW_Check_Needs_Review).
     callers: [system]
-    exposure: [invocable, rest]
+    exposure: [invocable]
     invocable: PW_RecordBackgroundCheckResultAction
-    rest: PW_ProviderResultResource
     inputs:
       results: List<BackgroundCheckResult>
     output: List<RecordResult>
@@ -221,7 +268,7 @@ operations:
     budget: { soql: 2, dml: 2, cpuMs: 1500 }
   listBackgroundChecks:
     part: Checks
-    summary: Checks for the Safety Officer, the ones needing review first.
+    summary: Checks for the Safety Officer, the ones needing review first. Safety officers and admins only.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -234,14 +281,17 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 500 }
   reviewBackgroundCheck:
     part: Checks
-    summary: The Safety Officer clears a check or starts the adverse-action steps with their waiting period.
+    summary: >-
+      The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the
+      person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to
+      Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action).
     callers: [staff]
     exposure: [aura]
     inputs:
       review: CheckReview
     output: BackgroundCheckView
-    errors: [PW_Error_Not_Found, PW_Error_Prv_Waiting_Period]
-    reads: [BackgroundCheck]
+    errors: [PW_Error_Not_Found, PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized]
+    reads: [BackgroundCheck, Settings]
     writes: [BackgroundCheck, Message]
     budget: { soql: 2, dml: 2, cpuMs: 800 }
   requestCheckout:
@@ -259,11 +309,12 @@ operations:
     budget: { soql: 3, dml: 1, cpuMs: 1500 }
   recordPaymentResults:
     part: Payments
-    summary: Store payment results and confirm or release the registrations.
+    summary: >-
+      Store payment results and confirm or release the registrations, through the invocable action
+      only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed.
     callers: [system]
-    exposure: [invocable, rest]
+    exposure: [invocable]
     invocable: PW_RecordPaymentAction
-    rest: PW_ProviderResultResource
     inputs:
       results: List<PaymentResult>
     output: List<RecordResult>
@@ -273,11 +324,10 @@ operations:
     budget: { soql: 3, dml: 3, cpuMs: 1500 }
   recordGifts:
     part: Slots
-    summary: Store gifts from the donation slot.
+    summary: Store gifts from the donation slot, through the invocable action only. A repeated providerReference is refused.
     callers: [system]
-    exposure: [invocable, rest]
+    exposure: [invocable]
     invocable: PW_RecordGiftAction
-    rest: PW_ProviderResultResource
     inputs:
       gifts: List<GiftInput>
     output: List<RecordResult>
@@ -287,7 +337,7 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 1000 }
   getGiveLink:
     part: Slots
-    summary: The org's donation link for the Give button, or none when the slot is off.
+    summary: The org's donation link (the active Donation adapter's Give Link) for the Give button, or none when it is blank.
     callers: [public]
     exposure: [rest]
     inputs: {}
@@ -323,27 +373,34 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 300 }
   decideExpenseClaims:
     part: Stipends
-    summary: Approve or reject claims.
+    summary: >-
+      Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person
+      over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with
+      PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected.
     callers: [staff]
     exposure: [aura]
     inputs:
       claimIds: List<Id>
       outcome: Decision
+      note: { type: String, optional: true, maxLength: 255 }
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many]
-    reads: [ExpenseClaim]
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Needs_Note]
+    reads: [ExpenseClaim, Payout, Settings]
     writes: [ExpenseClaim, Message]
     budget: { soql: 2, dml: 2, cpuMs: 1000 }
   buildPayoutBatch:
     part: Stipends
-    summary: Gather approved stipends and claims for a period into payouts, checking year-to-date thresholds.
+    summary: >-
+      Gather approved stipends and claims for a period into payouts, checking each person's year-to-date
+      total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any
+      payout that goes over.
     callers: [staff]
     exposure: [aura]
     inputs:
       range: DateRange
     output: PayoutBatchView
     errors: [PW_Error_Validation, PW_Error_Prv_Slot_Not_Ready]
-    reads: [StipendRule, ExpenseClaim, Contact]
+    reads: [StipendRule, ExpenseClaim, Contact, Payout, Settings]
     writes: [PayoutBatch, Payout, ExpenseClaim]
     publishes: [ProviderRequest]
     budget: { soql: 5, dml: 3, cpuMs: 6000 }
@@ -361,11 +418,10 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 3000 }
   recordPayoutResults:
     part: Stipends
-    summary: Store payout results from the org's payment tool.
+    summary: Store payout results from the org's payment tool, through the invocable action only. Paid sends PW_Payout_Paid.
     callers: [system]
-    exposure: [invocable, rest]
+    exposure: [invocable]
     invocable: PW_RecordPayoutAction
-    rest: PW_ProviderResultResource
     inputs:
       results: List<PayoutResult>
     output: List<RecordResult>

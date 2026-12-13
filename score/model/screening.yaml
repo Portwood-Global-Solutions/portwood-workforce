@@ -177,6 +177,21 @@ objects:
         help: Notes from the interview or review. Staff only.
         sensitive: { level: Confidential, compliance: [PII] }
         sample: { kind: sentence, blank: 0.6 }
+      PW_Interview_At__c:
+        type: DateTime
+        label: Interview At
+        help: When the interview starts, for an Interview step. Set when staff book it.
+        sample: { kind: blank }
+      PW_Interview_Minutes__c:
+        type: Number(3,0)
+        label: Interview Length (Minutes)
+        help: How long the interview lasts.
+        sample: { kind: blank }
+      PW_Interview_Place__c:
+        type: Text(255)
+        label: Interview Place
+        help: Where the interview happens, or how to join it.
+        sample: { kind: blank }
 
   PW_Reference__c:
     label: Reference

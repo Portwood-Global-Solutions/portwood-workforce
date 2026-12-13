@@ -1,0 +1,76 @@
+# Subjects and bodies of the emails in score/templates/messaging.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.bulkMessage.subject:
+  customLabel: PW_Email_Bulk_Message_Subject
+  en: '{subject}'
+  es: '{subject}'
+  es_review: true
+  description: Subject of a bulk message. It is the subject the coordinator wrote.
+
+email.bulkMessage.body:
+  customLabel: PW_Email_Bulk_Message_Body
+  en: '{message}'
+  es: '{message}'
+  es_review: true
+  description: Body of a bulk message. It is the message the coordinator wrote.
+
+email.staffReply.subject:
+  customLabel: PW_Email_Staff_Reply_Subject
+  en: We wrote back to you
+  es: Te respondimos
+  es_review: true
+  description: Subject of the email that carries a coordinator's reply.
+
+email.staffReply.body:
+  customLabel: PW_Email_Staff_Reply_Body
+  en: |-
+    {message}
+
+    Reply here or in the portal: {link}
+  es: |-
+    {message}
+
+    Responde aquí o en el portal: {link}
+  es_review: true
+  description: Body of the email that carries a coordinator's reply.
+
+email.shiftReminder.subject:
+  customLabel: PW_Email_Shift_Reminder_Subject
+  en: 'See you soon: {shift}, {when}'
+  es: 'Nos vemos pronto: {shift}, {when}'
+  es_review: true
+  description: Subject of a shift reminder email.
+
+email.shiftReminder.body:
+  customLabel: PW_Email_Shift_Reminder_Body
+  en: |-
+    This is a reminder about {shift} on {when} at {place}.
+
+    Can't come? Tell us here: {link}
+  es: |-
+    Te recordamos {shift} el {when} en {place}.
+
+    ¿No puedes venir? Avísanos aquí: {link}
+  es_review: true
+  description: Body of a shift reminder email, with a link to confirm or cancel.
+
+email.eventReminder.subject:
+  customLabel: PW_Email_Event_Reminder_Subject
+  en: 'See you soon: {event}, {when}'
+  es: 'Nos vemos pronto: {event}, {when}'
+  es_review: true
+  description: Subject of an event reminder email.
+
+email.eventReminder.body:
+  customLabel: PW_Email_Event_Reminder_Body
+  en: |-
+    This is a reminder about {event} on {when} at {place}.
+
+    Your ticket and details are here: {link}
+  es: |-
+    Te recordamos {event} el {when} en {place}.
+
+    Tu boleto y los detalles están aquí: {link}
+  es_review: true
+  description: Body of an event reminder email, with a link to the ticket.

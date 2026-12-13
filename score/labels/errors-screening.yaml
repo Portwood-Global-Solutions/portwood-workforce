@@ -22,3 +22,10 @@ screening.error.alreadyEnrolled:
   es: Esta persona ya está en este plan.
   es_review: true
   description: Someone tried to add a person to a screening plan twice.
+
+screening.error.checkStepLocked:
+  customLabel: PW_Error_Scr_Check_Step_Locked
+  en: Only a safety officer can decide a background check step.
+  es: Solo un oficial de seguridad puede decidir un paso de revisión de antecedentes.
+  es_review: true
+  description: Someone other than a safety officer tried to decide a background check step.

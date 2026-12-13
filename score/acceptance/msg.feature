@@ -282,7 +282,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And all 200 Messages have Status "Sent"
 
   @card:MSG-001 @api @op:Messaging.sendReminders @system
-  Scenario: Send shift and event reminders whose lead time (24 hours and 2 hours by default) has come
+  Scenario: Send shift and event reminders whose lead time has come
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
@@ -295,7 +295,8 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Cy Lane" has a Cancelled Assignment on "Tomorrow Sort"
     When the system calls Messaging.sendReminders with asOf now
     Then the call returns 1
-    And a reminder Message with Related Record ID set to "Ava Reed"'s Assignment is logged for "Ava Reed"
+    And a reminder Message with template PW_Shift_Reminder and Related Record ID set to "Ava Reed"'s Assignment is logged for "Ava Reed"
+    And "Ava Reed"'s Assignment has Reminders Sent (PW_Reminders_Sent__c) 1
     And no reminder Message is logged for "Ben Ortiz" or "Cy Lane"
 
   @card:MSG-001 @api @op:Messaging.sendReminders @system
@@ -556,10 +557,21 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with:
       """json
-      { "preferences": { "emailOptIn": false, "preferredChannel": "Email", "preferredLanguage": "es" } }
+      {
+        "preferences": {
+          "emailOptIn": false,
+          "remindersOn": true,
+          "preferredChannel": "Email",
+          "preferredLanguage": "es",
+          "quietHoursStart": 22,
+          "quietHoursEnd": 7,
+          "reminderLeadHours": 24
+        }
+      }
       """
     Then the answer is HTTP 200 with the saved NotificationPreferences
     And Contact "Ava Reed" has News Email Opt-In (PW_Email_Opt_In__c) unchecked and Preferred Language (PW_Preferred_Language__c) "es"
+    And Contact "Ava Reed" has Quiet Hours Start (PW_Quiet_Start_Hour__c) 22, Quiet Hours End (PW_Quiet_End_Hour__c) 7, and First Reminder (PW_Reminder_Lead_Hours__c) 24
 
   @card:MSG-003 @api @op:Messaging.saveMyPreferences @guest @negative
   Scenario: Save my preferences is refused for bad answers
@@ -573,7 +585,8 @@ Feature: Messages, reminders, and how volunteers want to hear from us
       | bad answer                         |
       | preferredLanguage "klingon"        |
       | preferredChannel "Text Message"    |
-      | quietHoursStart "25:00"            |
+      | quietHoursStart 25                 |
+      | reminderLeadHours 0                |
     When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with the case's bad answer
     Then the answer is HTTP 400 with label key "PW_Error_Validation"
     And Contact "Ava Reed" is unchanged
@@ -918,7 +931,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And an Inbound Message from "Ava Reed" with Body "Yes, I can." is logged and shows as unread on the Console inbox
 
   @card:MSG-006 @api @ui @op:Messaging.applyOneClick @op:Messaging.getMyPreferences @op:Messaging.listMyMessages @op:Messaging.replyAsVolunteer @op:Messaging.saveMyPreferences @guest
-  Scenario: A volunteer turns off texts
+  Scenario: A volunteer chooses to read news in the portal only
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
@@ -928,17 +941,17 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the preferences on "#/my-messages", chooses to hear from the org in the portal only, and clicks the blue Save button
     Then the page offers no text message setting, because Portwood sends no texts
-    And the saved preferences have preferredChannel "Portal Only"
+    And the saved preferences have preferredChannel "Portal Only" and Contact "Ava Reed" has Preferred Channel (PW_Preferred_Channel__c) "Portal Only"
 
   @card:MSG-006 @api @ui @op:Messaging.applyOneClick @op:Messaging.getMyPreferences @op:Messaging.listMyMessages @op:Messaging.replyAsVolunteer @op:Messaging.saveMyPreferences @public @negative
-  Scenario: A one-click Stop link works once
+  Scenario: A one-click Unsubscribe link works once
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And "Ava Reed" has News Email Opt-In checked and got an email with a one-click Stop link
-    When "Ava Reed" opens the Stop link in the portal with no session, and then opens it again
+    And "Ava Reed" has News Email Opt-In checked and got a news email with a one-click Unsubscribe link
+    When "Ava Reed" opens the Unsubscribe link in the portal with no session, and then opens it again
     Then the first visit says she will get no more of these emails and Contact "Ava Reed" has News Email Opt-In unchecked
     And the second visit shows "This link was already used or has expired."
 

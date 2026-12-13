@@ -1,0 +1,42 @@
+# Subjects and bodies of the emails in score/templates/retention.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.weMissYou.subject:
+  customLabel: PW_Email_We_Miss_You_Subject
+  en: 'We miss you!'
+  es: '¡Te extrañamos!'
+  es_review: true
+  description: Subject of the email sent when a nudge to someone who has not come in a while.
+
+email.weMissYou.body:
+  customLabel: PW_Email_We_Miss_You_Body
+  en: |-
+    It has been a while, and we miss you. {personalNote}
+
+    See open shifts here: {findLink}
+  es: |-
+    Ha pasado un tiempo y te extrañamos. {personalNote}
+
+    Mira los turnos abiertos aquí: {findLink}
+  es_review: true
+  description: Body of the email sent when a nudge to someone who has not come in a while.
+
+email.newShiftsNudge.subject:
+  customLabel: PW_Email_New_Shifts_Nudge_Subject
+  en: New shifts are open
+  es: Hay turnos nuevos
+  es_review: true
+  description: Subject of the email sent when a nudge about new shifts.
+
+email.newShiftsNudge.body:
+  customLabel: PW_Email_New_Shifts_Nudge_Body
+  en: |-
+    We have new shifts we think you will like. {personalNote}
+
+    Take a look here: {findLink}
+  es: |-
+    Tenemos turnos nuevos que creemos que te van a gustar. {personalNote}
+
+    Míralos aquí: {findLink}
+  es_review: true
+  description: Body of the email sent when a nudge about new shifts.

@@ -15,7 +15,10 @@ cards:
       operations read and write through PW_DataRequestsRequestsSystem (without sharing, with a header
       comment), filtered to the resolved identity's Contact or what it may act for; the generated
       PW_GuestDataRequestsResource already resolves the session. Calls Messaging.sendTemplated through the
-      generated PW_*Services accessors."
+      generated PW_*Services accessors, with the keys in score/templates/data-requests.yaml. downloadMyData
+      builds the JSON in memory and returns it; it stores no file and the resource answers with
+      Cache-Control no-store. Waiver hold uses the setting waiverRetentionYears; the download limit uses
+      formsPerHour through PW_RateLimiter."
     score_slices:
       - score/contracts/data-requests.yaml#Requests
       - score/model/people.yaml#Contact
@@ -25,6 +28,7 @@ cards:
       - score/model/operations.yaml#PW_Data_Request__c
       - score/model/engagement.yaml#PW_Message__c
       - score/model/platform.yaml#PW_Portal_Session__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
       - score/model/events.yaml#PW_Registration__c
       - score/model/settings.yaml#PW_Settings__mdt
       - score/model/scheduling.yaml#PW_Time_Entry__c
@@ -62,9 +66,14 @@ cards:
       feature: score/acceptance/drq.feature
       scenarios:
         - The signed-in volunteer asks for a copy of their data or for deletion
+        - The signed-in volunteer asks to have their details corrected
+        - A correction request without details is refused
         - Everything Portwood holds about the signed-in volunteer, as a JSON file
         - Data requests for an admin
         - Approve or decline data requests; approved deletions anonymize the person
+        - Declining a data request without a note is refused
+        - Approving a copy or a correction completes it and tells the person
+        - Anonymizing keeps signed waivers that are still on hold
         - Replace personal details with placeholders and revoke sessions; hours totals stay for reporting
         - "Request my data action is refused: You already asked. We'll email you when it's done"
         - 'Decide data requests is refused: Signed waivers must be kept for the period your organization set.
@@ -72,13 +81,16 @@ cards:
         - DataRequests requests refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - 'requestMyDataAction: The signed-in volunteer asks for a copy of their data or for deletion; budget
-          2 SOQL, 2 DML, 300 ms CPU'
-        - 'downloadMyData: Everything Portwood holds about the signed-in volunteer, as a JSON file; budget 9
-          SOQL, 1 DML, 5000 ms CPU'
+        - 'requestMyDataAction: The signed-in volunteer asks for a copy, a correction, or deletion; budget 3
+          SOQL, 2 DML, 300 ms CPU'
+        - 'downloadMyData: Everything Portwood holds about the signed-in volunteer, as JSON in the answer;
+          budget 12 SOQL, 2 DML, 5000 ms CPU, 6000 KB heap'
+        - downloadMyData leaves out every digest, session, and staff-only field, and stores no ContentVersion
         - 'listDataRequests: Data requests for an admin; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'decideDataRequests: Approve or decline data requests; approved deletions anonymize the person;
-          budget 3 SOQL, 2 DML, 2000 ms CPU'
+          budget 9 SOQL, 7 DML, 6000 ms CPU'
+        - decideDataRequests sends PW_Data_Ready, PW_Data_Corrected, or PW_Data_Request_Declined, and no email
+          for an approved deletion
         - 'anonymizeContacts: Replace personal details with placeholders and revoke sessions; hours totals
           stay for reporting; budget 6 SOQL, 5 DML, 6000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -89,6 +101,8 @@ cards:
       negative:
         - requestMyDataAction refuses with PW_Error_Drq_Already_Requested ("You already asked. We'll email you
           when it's done.")
+        - requestMyDataAction refuses with PW_Error_Drq_Details_Needed ("Tell us what needs to be fixed.")
+        - decideDataRequests refuses with PW_Error_Validation when declining without a note
         - downloadMyData refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
           again.")
         - decideDataRequests refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
@@ -100,11 +114,13 @@ cards:
       guest:
         - 'requestMyDataAction: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "requestMyDataAction: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - 'requestMyDataAction: takes no record Id; a body naming a contactId or any unknown field answers
+          PW_Error_Validation'
         - 'downloadMyData: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
         - 'downloadMyData: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - "downloadMyData: takes no record Id; a body naming a contactId answers PW_Error_Validation and the
+          answer holds only the signed-in person's data"
       blue_button: []
       regression:
         api: tests/regression/api/drq/DRQ-001.spec.ts
@@ -119,7 +135,8 @@ cards:
     goal: 'Build PW_DataRequestsCareService, implementing PW_IDataRequestsCareService from
       score/contracts/data-requests.yaml: the nightly retention purge and the follow-up after contact merges.
       Queries go in PW_DataRequestsCareSelector with bind variables and WITH USER_MODE. Also build the nightly
-      05:00 job PW_RetentionPurgeJob.'
+      05:00 job PW_RetentionPurgeJob. The purge reads the settings declinedRetentionDays,
+      messageRetentionDays, registrationRetentionDays, and errorLogRetentionDays, and purges nothing else.'
     score_slices:
       - score/contracts/data-requests.yaml#Care
       - score/model/people.yaml#Contact
@@ -127,6 +144,7 @@ cards:
       - score/model/scheduling.yaml#PW_Assignment__c
       - score/model/engagement.yaml#PW_Message__c
       - score/model/events.yaml#PW_Registration__c
+      - score/model/platform.yaml#PW_Error_Log__c
       - score/model/settings.yaml#PW_Settings__mdt
       - score/model/scheduling.yaml#PW_Time_Entry__c
     implements:
@@ -160,7 +178,7 @@ cards:
     test_plan:
       unit:
         - "runRetentionPurge: Nightly, purge what the org's retention settings say to (declined applications,
-          old logs, old registrations); budget 4 SOQL, 3 DML, 8000 ms CPU"
+          old messages, old registrations, old error logs); budget 5 SOQL, 4 DML, 8000 ms CPU"
         - 'followUpMerges: After Contact merges, re-parent Portwood records and rebuild hours; budget 6 SOQL,
           5 DML, 6000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -185,7 +203,8 @@ cards:
     user_facing: true
     screens:
       - data-requests
-    goal: 'Privacy requests from volunteers: see the queue, approve a copy or a deletion, and anonymize people.'
+    goal: 'Privacy requests from volunteers: see the queue, approve a copy, a correction, or a deletion (a
+      decline needs a note), and anonymize people.'
     score_slices:
       - score/contracts/data-requests.yaml#listDataRequests
       - score/contracts/data-requests.yaml#decideDataRequests
@@ -267,7 +286,8 @@ cards:
     user_facing: true
     screens:
       - my-data
-    goal: Ask for a copy of your data or for deletion, and download the copy when it is ready.
+    goal: Ask for a copy of your data, a correction, or deletion, and download the copy. The page saves the JSON
+      from the downloadMyData answer with the browser; there is no file link.
     score_slices:
       - score/contracts/data-requests.yaml#requestMyDataAction
       - score/contracts/data-requests.yaml#downloadMyData
@@ -301,12 +321,14 @@ cards:
       scenarios:
         - A volunteer asks for a copy and downloads it
         - A deletion request goes to the admin
-        - A copy link works only for that person
+        - A copy is built only for the signed-in person and never stored
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
         - calls DataRequests.requestMyDataAction through the generated client and shows its answer
-        - calls DataRequests.downloadMyData through the generated client and shows its answer
+        - calls DataRequests.downloadMyData through the generated client and saves its JSON content as a file in
+          the browser
+        - Ask for a correction needs the details box filled in before the blue button works
         - every string comes from the message catalog; no hard-coded text
       bulk: []
       negative:

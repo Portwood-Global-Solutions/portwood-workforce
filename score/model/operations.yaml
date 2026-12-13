@@ -7,7 +7,7 @@ objects:
   PW_Incident__c:
     label: Incident
     plural: Incidents
-    description: A safety incident or near miss on a shift or at an event. Safety officers see all incidents; others see only what they reported.
+    description: A safety incident or near miss on a shift or at an event. Safety officers see all incidents and follow them up; others see only what they reported, without the private details.
     name: { type: AutoNumber, label: Incident Number, format: 'INC-{000000}' }
     sharing: Private
     access:
@@ -86,20 +86,23 @@ objects:
         type: LongText(32768)
         label: What Happened
         required: false
-        help: What happened, in plain words.
+        access: { '*': none, admin: edit, safetyOfficer: edit }
+        help: What happened, in plain words. Only safety officers can read it after it is reported.
         sensitive: { level: Restricted, compliance: [PII, HIPAA] }
         sample: { kind: paragraph }
         factory: "'Test incident {n}'"
       PW_Action_Taken__c:
         type: LongText(32768)
         label: What Was Done
-        help: First aid given, who was called, what was fixed.
+        access: { '*': none, admin: edit, safetyOfficer: edit }
+        help: First aid given, who was called, what was fixed. Only safety officers can read it.
         sensitive: { level: Restricted, compliance: [PII, HIPAA] }
         sample: { kind: sentence }
       PW_Medical_Care__c:
         type: Checkbox
         label: Needed Medical Care
-        help: Checked when someone needed care beyond first aid.
+        access: { '*': none, admin: edit, safetyOfficer: edit }
+        help: Checked when someone needed care beyond first aid. Only safety officers can see it.
         sensitive: { level: Restricted, compliance: [HIPAA] }
         sample: { kind: bool, p: 0.1 }
       PW_Reported_By__c:
@@ -114,6 +117,29 @@ objects:
         label: Follow Up On
         help: When the safety officer should check back.
         sample: { kind: date, days: [1, 30], blank: 0.6 }
+      PW_Anyone_Hurt__c:
+        type: Picklist
+        label: Anyone Hurt
+        values: [Yes, No, Unsure]
+        default: Unsure
+        help: Whether anyone was hurt, as the person reporting it saw it.
+        sample: { kind: pick, weights: [35, 55, 10] }
+      PW_Follow_Up_Notes__c:
+        type: LongText(32768)
+        label: Follow-Up Notes
+        history: true
+        access: { '*': none, admin: edit, safetyOfficer: edit }
+        help: Each follow-up note, newest first, with its date and who wrote it. Portwood adds notes; it never changes old ones.
+        sensitive: { level: Restricted, compliance: [PII, HIPAA] }
+        sample: { kind: sentence, blank: 0.5 }
+      PW_Outcome__c:
+        type: Picklist
+        label: Outcome
+        values: [Resolved, Hazard Fixed, Coaching Given, Reported to Authorities, No Action Needed]
+        history: true
+        access: { '*': none, admin: edit, safetyOfficer: edit }
+        help: What came of it. Needed before the incident can be closed.
+        sample: { kind: pick, blank: 0.4 }
       PW_Chapter__c:
         type: Lookup(PW_Chapter__c)
         label: Chapter
@@ -264,10 +290,9 @@ objects:
       PW_Location__c:
         type: Lookup(PW_Location__c)
         label: Location
-        required: true
         relationshipName: PW_Kiosk_Devices
         relationshipLabel: Kiosk Devices
-        help: Where the tablet sits. It shows that location's shifts.
+        help: Where the tablet sits. It shows that location's shifts. Leave blank for an event kiosk, and pick the Event instead.
         sample: { kind: parent }
       PW_Event__c:
         type: Lookup(PW_Event__c)
@@ -277,12 +302,11 @@ objects:
         help: An event to show instead of shifts, for event check-in.
         sample: { kind: blank }
       PW_Kiosk_Mode__c:
-        type: Picklist
-        label: Mode
-        values: [Check-In, Sign-Up, Both]
-        default: Both
-        help: Check-In only, walk-up Sign-Up only, or both.
-        sample: { kind: pick }
+        type: MultiPicklist
+        label: Modes
+        values: [Check-In, Waivers, Walk-Ins, Tickets]
+        help: What the tablet does. Check-In for booked people, Waivers to sign missing waivers, Walk-Ins for walk-up sign-up, Tickets to scan event tickets.
+        sample: { kind: picks, max: 3 }
       PW_Device_Digest__c:
         type: Text(64)
         label: Device Token Digest
@@ -303,6 +327,12 @@ objects:
         systemManaged: true
         help: When the tablet was paired.
         sample: { kind: datetime, days: [-120, -1], hours: [9, 17] }
+      PW_Unlocked_On__c:
+        type: DateTime
+        label: Unlocked On
+        systemManaged: true
+        help: When the one-time unlock code was used. A used code never works again; set the kiosk up again for a new one.
+        sample: { kind: blank }
       PW_Paired_By__c:
         type: Lookup(User)
         label: Paired By
@@ -326,11 +356,11 @@ objects:
   PW_Impact_Metric__c:
     label: Impact Metric
     plural: Impact Metrics
-    description: Something you count, such as meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal.
+    description: Something you count, such as meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal. Retired (Active cleared), never deleted, so past entries stay; only an admin can delete one.
     name: { type: Text, label: Metric Name }
     sharing: Read
     access:
-      coordinator: CRED
+      coordinator: CRE
       chapterCoordinator: CRE
       shiftLead: R
       eventStaff: R
@@ -418,6 +448,13 @@ objects:
         relationshipLabel: Impact Entries
         help: The event that did the work, if any.
         sample: { kind: blank }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Impact_Entries
+        relationshipLabel: Impact Entries
+        help: The program the work was for. Filled from the metric, the shift, or the event when left blank.
+        sample: { kind: parent, blank: 0.3 }
       PW_Note__c:
         type: Text(255)
         label: Note
@@ -584,6 +621,14 @@ objects:
         required: true
         help: Where the data comes from.
         sample: { kind: pick, weights: [70, 25, 5] }
+      PW_Kind__c:
+        type: Picklist
+        label: What Is Imported
+        values: [Volunteers, Hours, Shifts, Volunteers for Salesforce]
+        default: Volunteers
+        required: true
+        help: Volunteers, hours, or shifts from a spreadsheet, or a move from Volunteers for Salesforce.
+        sample: { kind: pick, weights: [70, 15, 10, 5] }
       PW_Target_Object__c:
         type: Text(80)
         label: Import Into
@@ -677,6 +722,18 @@ objects:
         type: Text(18)
         label: Record ID
         help: The record this row created or updated. Used to undo the import.
+        sample: { kind: blank }
+      PW_Change__c:
+        type: Picklist
+        label: What It Did
+        values: [Created, Updated]
+        help: Whether the row made a new record or changed one. Undo deletes what it made and puts back what it changed.
+        sample: { kind: blank }
+      PW_Before_Json__c:
+        type: LongText(131072)
+        label: Values Before
+        access: { '*': none, admin: edit }
+        help: The fields this row changed on an existing record, as they were before, so Undo can put them back.
         sample: { kind: blank }
       PW_Matched_Contact__c:
         type: Lookup(Contact)

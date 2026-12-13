@@ -35,8 +35,8 @@ Feature: Groups
   Scenario: A user with no Portwood permission set cannot save or see groups
     Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
     And a Volunteer Group "Chen Family" made by the factory
-    When that user saves a group named "Oak Street Neighbors" of kind "Community"
-    Then the call is refused, because the user may not create Volunteer Groups
+    When that user saves a group named "Oak Street Neighbors" of kind "Community Group"
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And no Volunteer Group "Oak Street Neighbors" is created
     And a query for Volunteer Groups run as that user returns no rows
 
@@ -195,16 +195,18 @@ Feature: Groups
   Scenario: A company asks for a team day from the public form
     Given no session
     And no Team Day Request exists for "Acme Logistics"
-    When someone sends the team day form for "Acme Logistics" from "Pat Morgan", "pat.morgan@example.com", for 12 people, on two dates 30 and 37 days from today, with the note "Outdoor work is fine"
+    When someone sends the team day form for "Acme Logistics" from "Pat Morgan", "pat.morgan@example.com", for 12 people, any day from 30 to 37 days from today, with interests "Outdoor work is fine"
       """
       request = { companyName: "Acme Logistics", contactName: "Pat Morgan", contactEmail: "pat.morgan@example.com",
-                  headcount: 12, preferredDates: [<today+30>, <today+37>], notes: "Outdoor work is fine" }
-      Team Day Request = PW_Team_Day_Request__c (PW_Company_Name__c, PW_Requester_Email__c, PW_Headcount__c,
-                         PW_Earliest_Date__c, PW_Latest_Date__c, PW_Interests__c, PW_Status__c)
+                  headcount: 12, earliestDate: <today+30>, latestDate: <today+37>, interests: "Outdoor work is fine" }
+      Team Day Request = PW_Team_Day_Request__c (PW_Company_Name__c, PW_Requester_Name__c, PW_Requester_Email__c,
+                         PW_Headcount__c, PW_Earliest_Date__c, PW_Latest_Date__c, PW_Interests__c, PW_Status__c)
       """
-    Then a Team Day Request exists with Company Name "Acme Logistics", Requester Email "pat.morgan@example.com", Headcount 12, and Status "New"
+    Then a Team Day Request exists with Company Name "Acme Logistics", Requester Name "Pat Morgan", Requester Email "pat.morgan@example.com", Headcount 12, Interests "Outdoor work is fine", and Status "New"
     And its Earliest Date is 30 days from today and its Latest Date is 37 days from today
-    And a Message to staff about the new request is queued with Channel "Email" and Status "Queued"
+    And no Contact is created
+    And a PW_Team_Day_Received email is queued to "pat.morgan@example.com"
+    And a PW_Team_Day_New email is queued to the Help Email in Portwood Settings
     And the rate limit bucket for that email and IP counts one more request
     And the answer is accepted true with a thank-you messageKey, and holds no other fields
 
@@ -218,7 +220,8 @@ Feature: Groups
   @card:GRP-002 @api @op:Groups.requestTeamDay @public @negative @security
   Scenario: Request team day is refused past the limit for one email and IP
     Given no session
-    And the rate limit bucket for "pat.morgan@example.com" and the caller's IP is already at its limit for this window
+    And Portwood Settings has Team Day Requests per Day 3, the default
+    And 3 team day requests were already sent today from "pat.morgan@example.com"
     When someone sends the team day form again from "pat.morgan@example.com"
     Then the call is refused with "PW_Error_Rate_Limited" and status 429
     And no Team Day Request is created
@@ -230,14 +233,14 @@ Feature: Groups
     When the coordinator lists team day requests with statuses "New" and "Scheduled"
     Then the answer lists "Acme Logistics" with status "New" and "Harbor Credit Union" with status "Scheduled"
     And "Lincoln Bank" is not in the answer
-    And each row has companyName, contactName, headcount, preferredDates, and status
+    And each row has companyName, contactName, contactEmail, headcount, earliestDate, latestDate, interests, status, and closedDays
 
   @card:GRP-002 @api @op:Groups.listTeamDayRequests @negative @security
   Scenario: A user with no Portwood permission set sees no team day requests
     Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
     And a Team Day Request "Acme Logistics" with Status "New"
     When that user lists team day requests with status "New"
-    Then the answer is empty
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And the Team Day Request is unchanged
 
   @card:GRP-002 @api @op:Groups.listTeamDayRequests @bulk
@@ -246,16 +249,16 @@ Feature: Groups
     And 200 Team Day Requests with Status "New" made by the factory
     When the coordinator lists team day requests with status "New"
     Then the answer lists 200 requests
-    And the call stays within 1 SOQL query, 0 DML statements, and 300 ms of CPU
+    And the call stays within 2 SOQL queries, 0 DML statements, and 500 ms of CPU
 
   @card:GRP-002 @api @op:Groups.convertTeamDay
   Scenario: Turn a team day request into an event with a reserved block of spots
     Given a coordinator
-    And a Program "Food Bank" that is Active
+    And a Program "Food Bank" that is Active, with a Role "Sorter"
     And a Team Day Request from "Acme Logistics" for 12 people with Status "New"
-    When the coordinator turns the request into an event "Acme Team Day" in "Food Bank", 30 days from today from 9:00 to 12:00, with 12 reserved spots
+    When the coordinator turns the request into an event "Acme Team Day" in "Food Bank" for the role "Sorter", 30 days from today from 9:00 to 12:00, with 12 reserved spots
       """
-      request = { requestId: <request>, eventName: "Acme Team Day", programId: <Food Bank>,
+      request = { requestId: <request>, eventName: "Acme Team Day", programId: <Food Bank>, roleId: <Sorter>,
                   startsAt: <today+30 09:00>, endsAt: <today+30 12:00>, reservedSpots: 12 }
       Event = PW_Event__c (PW_Program__c, PW_Start__c, PW_End__c, PW_Reserved_Spots__c, PW_Team_Day_Request__c)
       """
@@ -278,9 +281,18 @@ Feature: Groups
     Given a coordinator
     And a Team Day Request from "Acme Logistics" with Status "New"
     When the coordinator turns it into an event that starts at 12:00 and ends at 9:00 on the same day
-    Then the call is refused with "PW_Error_Validation"
+    Then the call is refused with "PW_Error_Shf_Ends_Before_Start"
     And the request still has Status "New"
     And no Event is created
+
+  @card:GRP-002 @api @op:Groups.convertTeamDay @negative
+  Scenario: Convert team day is refused when the role is not in the program
+    Given a coordinator
+    And Programs "Food Bank" and "Youth Mentoring", and a Role "Tutor" in "Youth Mentoring"
+    And a Team Day Request from "Acme Logistics" with Status "New"
+    When the coordinator turns it into an event in "Food Bank" for the role "Tutor"
+    Then the call is refused with "PW_Error_Validation"
+    And no Event or Shift is created
 
   @card:GRP-002 @api @op:Groups.getPartnerReport
   Scenario: Hours by company and the matching amount each owes
@@ -318,14 +330,14 @@ Feature: Groups
                             PW_Due_Date__c, PW_Supervisor_Name__c, PW_Supervisor_Email__c, PW_Status__c)
       """
     Then a Service Requirement exists for Jordan with Type "School", Target Hours 40, the Due Date 60 days from today, Supervisor Name "Ms. Grant", and Status "Active"
-    And the answer has contactName "Jordan Lee", kind "School", targetHours 40, hoursDone 0, status "Open", and no letter
+    And the answer has contactName "Jordan Lee", kind "School", targetHours 40, hoursDone 0, status "Active", pace "On Track", letterReady false, and no letter
     And the call stays within 3 SOQL queries and 1 DML statement
 
   @card:GRP-003 @api @op:Groups.saveServiceRequirement @negative
   Scenario: Save service requirement is refused with a target of zero hours
     Given a coordinator
     And a volunteer "Jordan Lee"
-    When the coordinator saves a "Court" requirement for Jordan of 0 hours due 30 days from today
+    When the coordinator saves a "Court Ordered" requirement for Jordan of 0 hours due 30 days from today
     Then the call is refused with "PW_Error_Validation"
     And no Service Requirement is created
 
@@ -334,18 +346,29 @@ Feature: Groups
     Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
     And a volunteer "Jordan Lee"
     When that user saves a "School" requirement for Jordan of 40 hours
-    Then the call is refused, because the user may not create Service Requirements
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And no Service Requirement is created
 
   @card:GRP-003 @api @op:Groups.listServiceRequirements
   Scenario: Service requirements for volunteers, with progress
     Given a coordinator
     And "Jordan Lee" has a "School" requirement of 40 hours with Approved Time Entries of 10 and 20 hours and a Pending Time Entry of 5 hours tied to it
-    And "Sam Patel" has a "Court" requirement of 20 hours with no hours yet
+    And "Sam Patel" has a "Court Ordered" requirement of 20 hours with no hours yet
     When the coordinator lists the service requirements of Jordan and Sam
     Then Jordan's row has targetHours 40 and hoursDone 30
     And Sam's row has targetHours 20 and hoursDone 0
-    And each row has contactName, kind, dueDate, and status
+    And each row has contactName, kind, dueDate, status, and pace
+
+  @card:GRP-003 @api @op:Groups.listServiceRequirements
+  Scenario: A requirement's pace says whether the hours keep up with the time used
+    Given a coordinator
+    And "Jordan Lee" has a "School" requirement of 40 hours made 30 days ago and due 30 days from today, with 25 Approved hours
+    And "Sam Patel" has a "Court Ordered" requirement of 40 hours made 30 days ago and due 30 days from today, with 10 Approved hours
+    And "Ana Ruiz" has a "Scholarship" requirement of 20 hours with no due date and no hours
+    When the coordinator lists the service requirements of Jordan, Sam, and Ana
+    Then Jordan's pace is "On Track", because 25 is at least 40 times 30 / 60
+    And Sam's pace is "Behind"
+    And Ana's pace is "On Track", because there is no due date
 
   @card:GRP-003 @api @op:Groups.listServiceRequirements @negative
   Scenario: Listing service requirements for more than 200 people is refused
@@ -365,7 +388,7 @@ Feature: Groups
   @card:GRP-003 @api @op:Groups.listMyServiceRequirements @guest
   Scenario: The signed-in volunteer's service requirements and progress
     Given "Jordan Lee" has a "School" requirement of 40 hours with 30 Approved hours tied to it
-    And "Sam Patel" has a "Court" requirement of 20 hours
+    And "Sam Patel" has a "Court Ordered" requirement of 20 hours
     And Jordan is signed in to the portal
     When Jordan opens his required hours
     Then the answer lists one requirement: kind "School", targetHours 40, and hoursDone 30
@@ -375,13 +398,15 @@ Feature: Groups
   @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest
   Scenario: Make the signed verification letter through the document provider once the hours are met
     Given "Jordan Lee" has a "School" requirement of 40 hours with 40 Approved hours tied to it
-    And a document provider is installed (a test PW_DocumentProvider that returns a PDF)
+    And a document provider is installed (a test PW_DocumentProvider that returns a PDF) and named in Portwood Settings, Document Provider
     And Jordan is signed in to the portal
     When Jordan asks for the verification letter for that requirement
     Then a ContentVersion file with the letter exists, linked to the requirement
     And the requirement's Letter File ID is that file and its Status is "Met"
-    And the answer has status "Met" and a letter with contentVersionId, fileName, and downloadUrl
-    And the call stays within 4 SOQL queries and 2 DML statements
+    And the answer's requirement has status "Met", letterReady true, and no letter link
+    And the answer's letter has a fileName ending in ".pdf", mimeType "application/pdf", and the PDF as contentBase64
+    And asking again returns the same file without making a new one
+    And the call stays within 5 SOQL queries and 2 DML statements
 
   @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative
   Scenario: Request verification letter is refused: The letter is ready only after the hours are met and approved
@@ -396,7 +421,7 @@ Feature: Groups
   @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative
   Scenario: Request verification letter is refused when no document provider is installed
     Given "Jordan Lee" has a "School" requirement of 40 hours with 40 Approved hours tied to it
-    And no document provider is installed
+    And Portwood Settings has a blank Document Provider, so letters are off
     And Jordan is signed in to the portal
     When Jordan asks for the verification letter for that requirement
     Then the call is refused with "PW_Error_Rec_No_Document_Provider" and status 400
@@ -411,7 +436,7 @@ Feature: Groups
 
   @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative @security
   Scenario: A volunteer cannot ask for the letter on someone else's requirement
-    Given "Sam Patel" has a "Court" requirement of 20 hours with 20 Approved hours
+    Given "Sam Patel" has a "Court Ordered" requirement of 20 hours with 20 Approved hours
     And a document provider is installed
     And "Jordan Lee" is signed in to the portal
     When Jordan asks for the verification letter for Sam's requirement
@@ -501,9 +526,10 @@ Feature: Groups
   Scenario: A request for a closed date is flagged
     Given a coordinator in the Console
     And a Closed Date 30 days from today for all locations, Reason "Holiday"
-    And a Team Day Request from "Acme Logistics" whose preferred dates are 30 and 37 days from today
+    And a Team Day Request from "Acme Logistics" whose dates run from 30 to 37 days from today
     When the coordinator opens the Team days list
-    Then the Acme request shows a flag that 30 days from today is a closed date ("Holiday")
+    Then listTeamDayRequests gives the Acme request closedDays with 30 days from today and reason "Holiday"
+    And the Acme request shows a flag that 30 days from today is a closed date ("Holiday")
     And the flag uses words and an icon, not color alone
 
   @card:GRP-005 @api @ui @op:Groups.getPartnerReport
@@ -553,7 +579,7 @@ Feature: Groups
   @card:GRP-006 @api @ui @op:Groups.listServiceRequirements
   Scenario: A finished requirement shows as met
     Given a coordinator in the Console
-    And "Sam Patel" has a "Court" requirement of 20 hours with 22 Approved hours tied to it
+    And "Sam Patel" has a "Court Ordered" requirement of 20 hours with 22 Approved hours tied to it
     When the coordinator opens the Required hours list
     Then Sam's row shows status "Met" in words and with an icon
 
@@ -645,7 +671,7 @@ Feature: Groups
     And a document provider is installed
     And Jordan is signed in to the portal
     When Jordan clicks Required hours and taps Ask for a letter
-    Then the page shows a Download letter link for the new file
+    Then the page saves the letter PDF from the answer and shows a Download letter button to save it again
     And the requirement shows status "Met"
 
   @card:GRP-008 @api @ui @op:Groups.requestVerificationLetter @guest @negative
@@ -654,7 +680,7 @@ Feature: Groups
     And Jordan is signed in to the portal with the Required hours page open
     When the letter request is sent for that requirement anyway, as from a page loaded before the hours changed
     Then the page shows the message for "PW_Error_Grp_No_Letter_Yet" in plain words
-    And no letter link appears
+    And no Download letter button appears
 
   @card:GRP-008 @api @ui @op:Groups.requestVerificationLetter @guest @negative
   Scenario: The required hours page explains a missing document provider

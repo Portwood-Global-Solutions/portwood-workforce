@@ -29,6 +29,10 @@ objects:
   ContentVersion: ContentVersion
   Report: Report
   Settings: PW_Settings__mdt
+  ShiftSwap: PW_Shift_Swap__c
+  BulkSend: PW_Broadcast__c
+  WizardDraft: PW_Wizard_Draft__c
+  BackgroundCheck: PW_Background_Check__c
 
 enums:
   MetricUnit: [Count, Hours, Currency, Percent]
@@ -41,9 +45,26 @@ enums:
       HeldMessages,
       UnfinishedWizards,
       IncidentsOpen,
-      ChecksToReview
+      ChecksToReview,
+      SwapsToApprove
     ]
   Granularity: [Day, Week, Month]
+  MetricKey: [Active People, Hours, Shifts Filled, Fill Rate, No-Show Rate, New People, Lapsed People, Retention Rate]
+  QuestionKey:
+    [
+      how-many-active-people,
+      how-many-hours,
+      how-many-shifts-filled,
+      how-full-are-shifts,
+      how-many-no-shows,
+      how-many-new-volunteers,
+      how-many-lapsed,
+      how-many-come-back
+    ]
+
+picklists:
+  Granularity: { field: PW_Metric_Snapshot__c.PW_Period_Type__c, subset: true }
+  MetricKey: PW_Metric_Snapshot__c.PW_Metric__c
 
 types:
   InsightsQuery:
@@ -52,24 +73,26 @@ types:
       range: DateRange
       programIds: List<Id>
       chapterId: Id?
-      metricKeys: List<String>
+      metricKeys: List<MetricKey>
       granularity: Granularity
   MetricTile:
-    description: One number on the Insights page, with last period's number and the report behind it.
+    description: >-
+      One number on the Insights page, with last period's number and the report behind it. A suppressed
+      tile (drawn from fewer people than Small Group Size) has no value.
     fields:
-      metricKey: String
+      metricKey: MetricKey
       labelKey: String
-      value: Decimal
+      value: Decimal?
       previousValue: Decimal?
       unit: MetricUnit
       suppressed: Boolean
-      reportDeveloperName: String?
+      reportDeveloperName: { type: String, optional: true, description: A report in score/reports/insights.yaml. }
   TrendPoint:
-    description: One point on a trend line.
+    description: One point on a trend line. A suppressed point has no value.
     fields:
-      metricKey: String
+      metricKey: MetricKey
       periodStart: Date
-      value: Decimal
+      value: Decimal?
       suppressed: Boolean
   InsightsResult:
     description: Tiles and trends for the chosen filters.
@@ -81,18 +104,18 @@ types:
   QuestionItem:
     description: A question in the Ask a question list.
     fields:
-      questionKey: String
+      questionKey: QuestionKey
       labelKey: String
-      metricKeys: List<String>
+      metricKeys: List<MetricKey>
       defaultDays: Integer
   AnswerResult:
-    description: The answer as a number and a chart, with the report behind it.
+    description: The answer as a number and a chart, with the report behind it. A suppressed answer has no value.
     fields:
-      questionKey: String
-      value: Decimal
+      questionKey: QuestionKey
+      value: Decimal?
       unit: MetricUnit
       points: List<TrendPoint>
-      reportDeveloperName: String?
+      reportDeveloperName: { type: String, optional: true, description: A report in score/reports/insights.yaml. }
       suppressed: Boolean
   HomeTodo:
     description: One line on the Console Home to-do list, with the wizard its blue button starts.
@@ -124,15 +147,29 @@ errors:
 operations:
   getHomeTodos:
     part: Home
-    summary: What needs doing today, each with the wizard that does it.
+    summary: >-
+      What needs doing today, each with the wizard that does it, counted in user mode so each person
+      sees only their own work (a coordinator gets no ChecksToReview).
     callers: [staff]
     exposure: [aura]
     inputs: {}
     output: List<HomeTodo>
     errors: []
-    reads: [Application, Shift, Assignment, TimeEntry, WaiverSignature, Incident]
+    reads:
+      [
+        Application,
+        Shift,
+        Assignment,
+        TimeEntry,
+        WaiverSignature,
+        Incident,
+        ShiftSwap,
+        BulkSend,
+        WizardDraft,
+        BackgroundCheck
+      ]
     writes: []
-    budget: { soql: 9, dml: 0, cpuMs: 2000 }
+    budget: { soql: 10, dml: 0, cpuMs: 2000 }
   getInsights:
     part: Metrics
     summary: Tiles and trends for the Insights page, read from snapshots for past days.
@@ -177,7 +214,7 @@ operations:
     exposure: [aura]
     cacheable: true
     inputs:
-      questionKey: { type: String, maxLength: 80 }
+      questionKey: QuestionKey
       query: InsightsQuery
     output: AnswerResult
     errors: [PW_Error_Ins_Unknown_Question, PW_Error_Validation]
@@ -210,16 +247,19 @@ operations:
     budget: { soql: 12, dml: 2, cpuMs: 9000, rows: 45000 }
   rebuildSnapshots:
     part: Snapshots
-    summary: Rebuild snapshots for a past range, after an import or a merge.
+    summary: >-
+      An admin rebuilds snapshots for a past range, after an import or a merge: it queues
+      PW_MetricSnapshotJob for each day in the range and returns the number of days queued. Only a
+      set that may edit Metric Snapshots (Portwood Admin) may call it; others get Not Authorized.
     callers: [staff]
     exposure: [aura]
     inputs:
       range: DateRange
     output: Integer
-    errors: [PW_Error_Ins_Range_Too_Long]
+    errors: [PW_Error_Ins_Range_Too_Long, PW_Error_Not_Authorized]
     reads: [MetricSnapshot]
     writes: [MetricSnapshot]
-    budget: { soql: 2, dml: 1, cpuMs: 1000 }
+    budget: { soql: 2, dml: 0, cpuMs: 1000 }
 
 jobs:
   PW_MetricSnapshotJob: { schedule: 'nightly 03:30', calls: takeSnapshots, batchSize: 200 }

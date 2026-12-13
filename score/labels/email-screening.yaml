@@ -1,0 +1,66 @@
+# Subjects and bodies of the emails in score/templates/screening.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.interviewBooked.subject:
+  customLabel: PW_Email_Interview_Booked_Subject
+  en: 'Your interview is set for {interviewStart}'
+  es: 'Tu entrevista es el {interviewStart}'
+  es_review: true
+  description: Subject of the email sent when a screening interview was booked.
+
+email.interviewBooked.body:
+  customLabel: PW_Email_Interview_Booked_Body
+  en: |-
+    Your talk with us is on {interviewStart} at {interviewPlace}. It is for {planName}.
+
+    We added a file for your calendar. If you can not come, reply to this email.
+  es: |-
+    Tu charla con nosotros es el {interviewStart} en {interviewPlace}. Es para {planName}.
+
+    Agregamos un archivo para tu calendario. Si no puedes venir, responde a este correo.
+  es_review: true
+  description: Body of the email sent when a screening interview was booked.
+
+email.referenceRequest.subject:
+  customLabel: PW_Email_Reference_Request_Subject
+  en: '{volunteerName} named you as a reference'
+  es: '{volunteerName} te nombró como referencia'
+  es_review: true
+  description: Subject of the email sent when a referee is asked for a reference.
+
+email.referenceRequest.body:
+  customLabel: PW_Email_Reference_Request_Body
+  en: |-
+    Hi {refereeName}. {volunteerName} wants to help out at {organizationName}. They gave us your name.
+
+    Please answer a few short questions here: {formLink}
+
+    The link works one time. It ends on {expiresOn}.
+  es: |-
+    Hola {refereeName}. {volunteerName} quiere ayudar en {organizationName}. Nos dio tu nombre.
+
+    Responde unas preguntas cortas aquí: {formLink}
+
+    El enlace sirve una vez. Vence el {expiresOn}.
+  es_review: true
+  description: Body of the email sent when a referee is asked for a reference.
+
+email.screeningCleared.subject:
+  customLabel: PW_Email_Screening_Cleared_Subject
+  en: 'You are cleared for {roleName}'
+  es: 'Ya puedes servir como {roleName}'
+  es_review: true
+  description: Subject of the email sent when a person passed screening for a role.
+
+email.screeningCleared.body:
+  customLabel: PW_Email_Screening_Cleared_Body
+  en: |-
+    Good news. You passed every step and can now sign up for {roleName} shifts.
+
+    Find a shift here: {findLink}
+  es: |-
+    Buenas noticias. Pasaste todos los pasos y ya puedes anotarte en turnos de {roleName}.
+
+    Busca un turno aquí: {findLink}
+  es_review: true
+  description: Body of the email sent when a person passed screening for a role.

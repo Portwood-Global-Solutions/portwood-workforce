@@ -48,7 +48,8 @@ Feature: Console shell
     Given 3 Submitted Applications and 4 Pending Time Entries
     And a user with no Portwood permission set
     When that user asks for the Home to-dos
-    Then the call is refused or every to-do has count 0
+    Then the call is refused with "PW_Error_Not_Authorized" before the service runs
+    And no to-do count is sent
 
   @card:CON-001 @ui @op:Insights.getHomeTodos @bulk
   Scenario: A Home list of 200 to-dos stays usable

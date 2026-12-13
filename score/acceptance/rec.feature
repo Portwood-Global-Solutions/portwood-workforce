@@ -33,7 +33,7 @@ Feature: Recognition
       """
     And Ana still has exactly one Volunteer Milestone for "50 Hours"
     And the answer has one AwardResult for Ana listing the "100 Hours" and "One Year" milestones and the "Century" and "One Year" badges
-    And a "Milestone reached" email is queued for Ana for each new milestone
+    And a "Milestone reached" email (PW_Milestone_Reached) is queued for Ana for each new milestone
 
   @card:REC-001 @api @op:Recognition.evaluateAwards @system
   Scenario: An award pass never gives the same milestone twice
@@ -58,7 +58,7 @@ Feature: Recognition
     And 200 volunteers, each with 120 approved hours from Hours.getHoursTotals and no milestones yet
     When the system evaluates awards for all 200 volunteers in one call
     Then each of the 200 volunteers has one Volunteer Milestone for "100 Hours" and one Volunteer Badge "Century"
-    And 200 "Milestone reached" emails are queued
+    And 200 "Milestone reached" email (PW_Milestone_Reached)s are queued
     And the call stays within 6 SOQL queries, 3 DML statements, and 3000 ms of CPU
 
   @card:REC-001 @api @op:Recognition.evaluateAwards @system @bulk
@@ -97,7 +97,7 @@ Feature: Recognition
     Then a Milestone "25 Shifts" exists with Type "Shifts", Reached At 25, and Email Certificate false
 
   @card:REC-001 @api @op:Recognition.saveMilestone @negative
-  Scenario: Save milestone is refused: Set a number of hours or a number of shifts
+  Scenario: Save milestone is refused: Set a number of hours, shifts, or years
     Given a coordinator
     When the coordinator saves a milestone:
       """
@@ -195,7 +195,7 @@ Feature: Recognition
       """
     And each Volunteer Milestone's Certificate File ID points to its PDF
     And the answer has 2 FileLinks, each with a file name ending in ".pdf" and a download URL
-    And a "Milestone certificate" email is queued for Ana and for Ben, each related to their Volunteer Milestone
+    And a "Milestone certificate" email (PW_Milestone_Award_Pdf) is queued for Ana and for Ben, each related to their Volunteer Milestone
 
   @card:REC-001 @api @op:Recognition.issueCertificates @negative
   Scenario: Issue certificates is refused: Certificates need a document provider. Check Portwood Settings
@@ -223,7 +223,7 @@ Feature: Recognition
     And 200 volunteers who each reached the "100 Hours" milestone this week with no certificate
     When the coordinator issues certificates for all 200 Volunteer Milestones
     Then 200 PDF files are saved and each Volunteer Milestone's Certificate File ID is set
-    And 200 "Milestone certificate" emails are queued
+    And 200 "Milestone certificate" email (PW_Milestone_Award_Pdf)s are queued
     And the call stays within 3 SOQL queries, 3 DML statements, 8000 ms of CPU, and 8000 KB of heap
 
   # ---------------------------------------------------------------------------------------------
@@ -284,6 +284,20 @@ Feature: Recognition
     Given a coordinator
     When the coordinator lists the awards from the last 0 days
     Then the call is refused with "PW_Error_Validation"
+
+  @card:REC-002 @api @op:Recognition.listReachedMilestones
+  Scenario: Milestones reached in one year, for certificates
+    Given a coordinator
+    And volunteers "Ana Ruiz" and "Ben Cole" who each reached "100 Hours" this year, Ana with a certificate and Ben without
+    And a volunteer "Dev Shah" who reached "100 Hours" last year
+    When the coordinator lists the milestones reached this year without a certificate
+      """
+      { "query": { "year": <this year>, "withoutCertificateOnly": true } }
+      """
+    Then the answer has one ReachedMilestone, for Ben, with his Volunteer Milestone Id and no certificate
+    And the same call with withoutCertificateOnly false answers Ana and Ben, and Ana's has a certificate link
+    And Dev is in neither answer
+    And the call stays within 3 SOQL queries, 0 DML statements, and 800 ms of CPU
 
   @card:REC-002 @api @op:Recognition.getMyRecognition @guest
   Scenario: The signed-in volunteer's milestones and badges (My Badges, My Dashboard)
@@ -408,7 +422,7 @@ Feature: Recognition
     And the recent awards list shows "Food Rescue Hero" for Ana, Ben, and Cara, dated today
     And Ana, Ben, and Cara each have a Volunteer Badge "Food Rescue Hero" Given By the coordinator
 
-  @card:REC-003 @api @ui @op:Recognition.listRecentAwards @op:Recognition.issueCertificates
+  @card:REC-003 @api @ui @op:Recognition.listReachedMilestones @op:Recognition.issueCertificates
   Scenario: Certificates are made for this year
     Given a coordinator has the Console open on Recognition
     And a document provider is set up
@@ -417,7 +431,7 @@ Feature: Recognition
     When the coordinator clicks Certificates, picks this year, and confirms
     Then the screen says 3 certificates were made, with a download link for each
     And Ana, Ben, and Cara each have a Certificate File ID on their Volunteer Milestone
-    And a "Milestone certificate" email is queued for Ana, Ben, and Cara
+    And a "Milestone certificate" email (PW_Milestone_Award_Pdf) is queued for Ana, Ben, and Cara
     And Dev's Volunteer Milestone has no Certificate File ID
 
   @card:REC-003 @api @ui @op:Recognition.issueCertificates @negative
