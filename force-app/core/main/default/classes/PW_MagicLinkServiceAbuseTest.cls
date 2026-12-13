@@ -164,15 +164,26 @@ private class PW_MagicLinkServiceAbuseTest {
         );
     }
 
+    // A subject's count: its row, or for a limit the whole org shares, the sum of its rows
+    // (PW_SharedLimit). Row 0 is the plain key's row, so this works for both.
     private static Decimal bucketCount(String key) {
-        String digest = PW_Digest.sha256Hex(key);
-        List<PW_Rate_Limit_Bucket__c> buckets = [
+        List<String> digests = PW_SharedLimit.digests(key);
+        Decimal total = 0;
+        for (PW_Rate_Limit_Bucket__c bucket : [
             SELECT PW_Count__c
             FROM PW_Rate_Limit_Bucket__c
-            WHERE PW_Bucket_Digest__c = :digest
+            WHERE PW_Bucket_Digest__c IN :digests
             WITH SYSTEM_MODE
-        ];
-        return buckets.isEmpty() ? 0 : buckets[0].PW_Count__c;
+        ]) {
+            total += bucket.PW_Count__c;
+        }
+        return total;
+    }
+
+    // Email jobs actually queued. A job queued and then undone by a refused request still counts in
+    // Limits.getQueueableJobs, so count the jobs themselves.
+    private static Integer emailJobs() {
+        return [SELECT COUNT() FROM AsyncApexJob WHERE ApexClass.Name = 'PW_MagicLinkEmailJob' WITH SYSTEM_MODE];
     }
 
     private static Integer warnings(String text) {
@@ -200,7 +211,11 @@ private class PW_MagicLinkServiceAbuseTest {
                     PW_Login_Challenge__c.PW_Link_Digest__c => PW_Digest.sha256Hex(linkValue)
                 }
             );
-            fillBucket(PW_SignInLimits.ORG_WRONG_CODES_KEY, PW_SignInLimits.orgWrongCodeCap());
+            fillBucket(PW_SignInLimits.ORG_WRONG_CODES_KEY, PW_SignInLimits.orgWrongCodeCap() - 1);
+            Assert.isFalse(
+                PW_MagicLinkService.exchangeCode(person.Email, '000000', null).success,
+                'The last wrong code'
+            );
             List<String> refused = new List<String>();
             for (Integer i = 0; i < 2; i++) {
                 try {
@@ -211,7 +226,30 @@ private class PW_MagicLinkServiceAbuseTest {
             }
             Assert.areEqual(2, refused.size(), 'Past the org limit even a right code is refused, for everyone');
             Assert.isTrue(PW_MagicLinkService.exchangeLink(linkValue, null).success, 'The link still signs in');
-            Assert.areEqual(1, warnings('Wrong Codes per 15 Minutes'), 'Going over is logged once');
+            Assert.areEqual(1, warnings('Wrong Codes per 15 Minutes'), 'Reaching the limit is logged once');
+        }
+    }
+
+    @IsTest
+    static void aWrongCodeThatRacesPastTheOrgLimitIsRefusedAndUndone() {
+        System.runAs(runner()) {
+            String emailDigest = PW_Digest.sha256Hex('racer@example.org');
+            PW_SharedLimit orgWrongCodes = PW_SignInLimits.countCodeCheck(emailDigest);
+            // As if parallel checks used up the limit after this one found it open.
+            fillBucket(PW_SignInLimits.ORG_WRONG_CODES_KEY, PW_SignInLimits.orgWrongCodeCap());
+            Boolean refused = false;
+            try {
+                PW_SignInLimits.countWrongCode(orgWrongCodes);
+            } catch (PW_Exception.RateLimitedException error) {
+                refused = true;
+            }
+            Assert.isTrue(refused, 'Counted last, the wrong code is refused');
+            Assert.areEqual(
+                0,
+                bucketCount(PW_SignInLimits.ORG_WRONG_CODES_KEY),
+                'What it did since the check is undone'
+            );
+            Assert.areEqual(1, bucketCount('verify:email:' + emailDigest), 'Its own limits stay counted');
         }
     }
 
@@ -251,11 +289,10 @@ private class PW_MagicLinkServiceAbuseTest {
             PW_MagicLinkService.requestLink(people[0].Email, null);
             PW_MagicLinkService.RequestResult known = PW_MagicLinkService.requestLink(people[1].Email, null);
             PW_MagicLinkService.RequestResult unknown = PW_MagicLinkService.requestLink('nobody@example.org', null);
-            Integer queued = Limits.getQueueableJobs();
             Test.stopTest();
             Assert.areEqual(JSON.serialize(known), JSON.serialize(unknown), 'The answer does not change');
-            Assert.areEqual(1, queued, 'Only the email that fits in the cap is queued');
         }
+        Assert.areEqual(1, emailJobs(), 'Only the email that fits in the cap is queued');
         List<PW_Login_Challenge__c> saved = challenges();
         Assert.areEqual(2, saved.size(), 'Past the cap no challenge is made, for a known or an unknown address');
         Assert.isFalse(saved[0].PW_Consumed__c, 'The code already sent stays open (note R3)');
@@ -281,10 +318,9 @@ private class PW_MagicLinkServiceAbuseTest {
             PW_MagicLinkService.requestLink(people[0].Email, null);
             PW_MagicLinkService.requestLink(people[0].Email, null);
             PW_MagicLinkService.requestLink(people[1].Email, null);
-            Integer queued = Limits.getQueueableJobs();
             Test.stopTest();
-            Assert.areEqual(2, queued, 'A repeat stops at the kept share; a first email of the day still goes');
         }
+        Assert.areEqual(2, emailJobs(), 'A repeat stops at the kept share; a first email of the day still goes');
         Assert.areEqual(cap - kept + 1, bucketCount(PW_SignInLimits.ORG_EMAILS_KEY), 'Two emails were counted');
         System.runAs(runner()) {
             Assert.areEqual(1, warnings('80% used'), 'Reaching the kept share is logged once');
@@ -353,11 +389,11 @@ private class PW_MagicLinkServiceAbuseTest {
             Assert.areEqual(work[0], work[1], 'Known and unknown are refused with the same work: ' + work);
             Assert.isTrue(work[0].startsWith('refused'), 'The network is over its limit');
             Assert.areEqual(0, bucketCount(dayKey(person)), 'The address keeps its first email of the day (note R3)');
-            String orgRow = PW_Digest.sha256Hex(PW_SignInLimits.ORG_EMAILS_KEY);
+            List<String> orgRows = PW_SharedLimit.digests(PW_SignInLimits.ORG_EMAILS_KEY);
             Assert.areEqual(
                 0,
-                [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c WHERE PW_Bucket_Digest__c = :orgRow WITH SYSTEM_MODE],
-                'A refused request never makes, locks, or saves the org\'s row (red team RT-14)'
+                [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c WHERE PW_Bucket_Digest__c IN :orgRows WITH SYSTEM_MODE],
+                'A refused request never makes, locks, or saves the org\'s rows (red team RT-14)'
             );
             PW_MagicLinkService.requestLink(person.Email, '198.51.100.41');
             Test.stopTest();

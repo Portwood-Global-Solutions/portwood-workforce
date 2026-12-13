@@ -9,21 +9,11 @@
  * request then locks the bucket the first one saved and counts again (red team RT-09). A subject
  * that still cannot be counted is refused, never let through.
  *
- * A row shared by everyone (an `afterOthers` rule, such as the org's daily emails) is locked only
- * once every other rule in the call allowed the request and was saved, so a request its own
- * limits refuse never waits for that row or makes others wait (red team RT-14), even while it
- * races others to make its own rows. A shared row this transaction already holds is read with
- * the first query, since locking it again cannot wait: a caller that counts many requests in one
- * transaction locks it once.
+ * These are a request's own limits, which only requests for the same subject wait for. A limit the
+ * whole org shares is counted by `PW_SharedLimit` instead, as the request's last step and on one of
+ * several rows, so no request holds a row everyone needs for long (red team RT-14, RT-15).
  */
 public inherited sharing class PW_RateLimiter {
-    // The order rules are counted in: plain rules, then `ifOthersAllow`, then `afterOthers`.
-    private static final Integer PLAIN = 0;
-    private static final Integer IF_OTHERS_ALLOW = 1;
-    private static final Integer SHARED = 2;
-    // The shared rows this transaction has locked or made. Nobody else can lock them until it ends.
-    private static final Set<String> HELD_SHARED_DIGESTS = new Set<String>();
-
     /**
      * Counts one request for a subject and throws when it goes over the limit.
      * @param key the subject, for example `email:` plus a normalized address
@@ -71,43 +61,22 @@ public inherited sharing class PW_RateLimiter {
 
     /**
      * Counts requests against each rule, each with its own limit and window (for example 10 an
-     * hour and 30 a day). The request's own rules are read in one query and saved in one save
-     * per kind of save; the `afterOthers` rules, when the others allow the request, in one more
-     * of each.
+     * hour and 30 a day), in one query and one save. An `ifOthersAllow` rule counts only when every
+     * other rule allows the request.
      * @param rules the rules; each key may appear once
      * @return for each rule's key, true when the request is allowed
      */
     public static Map<String, Boolean> tryAcquire(List<Rule> rules) {
         Tally tally = new Tally(rules);
-        // The own rows are saved before a shared row is locked: a request that raced another to
-        // make one of them counts again on the row the other saved, so it reaches the shared row
-        // only if that count allows it.
-        Set<String> failed = tally.lockCountAndSave(tally.own(), tally.readFirst());
-        if (failed.isEmpty() && tally.allowedBefore(SHARED)) {
-            failed = tally.lockCountAndSave(tally.shared(), tally.unreadShared());
+        Set<String> digests = tally.digests();
+        Set<String> failed = tally.countAndSave(digests, PW_RateLimitSystem.lockBuckets(digests));
+        if (!failed.isEmpty()) {
+            // A parallel request saved these buckets first. Lock what it saved and count again. An
+            // `ifOthersAllow` rule counted on the first try stays counted if this count then refuses
+            // the request: a race can only count more, never let more through.
+            failed = tally.countAndSave(failed, PW_RateLimitSystem.lockBuckets(failed));
         }
         return tally.allowedByKey(failed);
-    }
-
-    /**
-     * Takes back what a rule counted earlier in this transaction, for example a code check that
-     * turned out right when only wrong ones should count. Does nothing when the rule counted
-     * nothing or its window has started again since.
-     * @param rule a rule passed to `tryAcquire` in this transaction
-     */
-    public static void refund(Rule rule) {
-        if (rule.counted != true) {
-            return;
-        }
-        List<PW_Rate_Limit_Bucket__c> buckets = PW_RateLimitSystem.lockBuckets(
-            new Set<String>{ PW_Digest.sha256Hex(rule.key) }
-        );
-        if (buckets.isEmpty() || buckets[0].PW_Window_Start__c != rule.countedWindowStart) {
-            return;
-        }
-        buckets[0].PW_Count__c = Math.max(0, buckets[0].PW_Count__c - rule.cost);
-        PW_RateLimitSystem.saveBuckets(buckets);
-        rule.counted = false;
     }
 
     private static void require(Boolean valid, String message) {
@@ -117,25 +86,13 @@ public inherited sharing class PW_RateLimiter {
     }
 
     /**
-     * One call's count: the rules by the digest of their keys and by tier, and which requests
-     * were allowed.
+     * One call's count: the rules by the digest of their keys, and which requests were allowed.
      */
     @TestVisible
     private class Tally {
         private final Map<String, Rule> ruleByDigest = new Map<String, Rule>();
         private final Map<String, Boolean> allowedByDigest = new Map<String, Boolean>();
-        private final Map<String, PW_Rate_Limit_Bucket__c> lockedByDigest = new Map<String, PW_Rate_Limit_Bucket__c>();
-        // The digests in each tier, and those of the tiers before each.
-        private final List<Set<String>> tiers = new List<Set<String>>{
-            new Set<String>(),
-            new Set<String>(),
-            new Set<String>()
-        };
-        private final List<Set<String>> before = new List<Set<String>>{
-            new Set<String>(),
-            new Set<String>(),
-            new Set<String>()
-        };
+        private final Set<String> ifOthersAllow = new Set<String>();
 
         /**
          * Digests the rules' keys.
@@ -148,11 +105,10 @@ public inherited sharing class PW_RateLimiter {
                 String digest = PW_Digest.sha256Hex(rule.key);
                 require(!ruleByDigest.containsKey(digest), 'Each rate limit key may appear once');
                 ruleByDigest.put(digest, rule);
-                tiers[rule.tier].add(digest);
+                if (rule.countsIfOthersAllow) {
+                    ifOthersAllow.add(digest);
+                }
             }
-            before[IF_OTHERS_ALLOW].addAll(tiers[PLAIN]);
-            before[SHARED].addAll(tiers[PLAIN]);
-            before[SHARED].addAll(tiers[IF_OTHERS_ALLOW]);
         }
 
         /**
@@ -165,114 +121,35 @@ public inherited sharing class PW_RateLimiter {
         }
 
         /**
-         * The digests of the request's own rules: all but the `afterOthers` ones.
-         * @return the digests
-         */
-        @TestVisible
-        Set<String> own() {
-            Set<String> found = digests().clone();
-            found.removeAll(tiers[SHARED]);
-            return found;
-        }
-
-        /**
-         * The digests of the `afterOthers` rules.
-         * @return the digests
-         */
-        Set<String> shared() {
-            return tiers[SHARED];
-        }
-
-        /**
-         * The rows read in the first query: the own rows, and the shared rows this transaction
-         * already holds, since locking those again cannot wait.
-         * @return the digests
-         */
-        Set<String> readFirst() {
-            Set<String> first = digests().clone();
-            first.removeAll(unreadShared());
-            return first;
-        }
-
-        /**
-         * The shared rows this transaction does not hold yet.
-         * @return the digests
-         */
-        Set<String> unreadShared() {
-            Set<String> unheld = tiers[SHARED].clone();
-            unheld.removeAll(HELD_SHARED_DIGESTS);
-            return unheld;
-        }
-
-        /**
-         * Locks rows, counts a hit on each bucket, and saves them. A bucket a parallel request
-         * saved first is locked and counted again.
-         * @param digests the digests to count
-         * @param toLock the digests whose rows are not read yet
-         * @return the digests that still could not be counted
-         */
-        @TestVisible
-        Set<String> lockCountAndSave(Set<String> digests, Set<String> toLock) {
-            Set<String> failed = countAndSave(digests, PW_RateLimitSystem.lockBuckets(toLock));
-            if (!failed.isEmpty()) {
-                // A parallel request saved these buckets first. Lock what it saved and count again.
-                // A later-tier rule counted on the first try stays counted if this count then
-                // refuses the request: a race can only count more, never let more through.
-                failed = countAndSave(failed, PW_RateLimitSystem.lockBuckets(failed));
-            }
-            return failed;
-        }
-
-        /**
-         * Counts a hit on each bucket, one tier of rules at a time, and saves them. A tier is
-         * counted only when every rule of the tiers before it allowed the request.
+         * Counts a hit on each bucket and saves them: the plain rules first, then the
+         * `ifOthersAllow` rules when every plain rule allowed the request.
          * @param digests the digests to count now
-         * @param locked buckets just read with a row lock
+         * @param locked the existing buckets, read with a row lock
          * @return the digests whose new bucket could not be saved because a parallel request saved one
          */
         @TestVisible
         Set<String> countAndSave(Set<String> digests, List<PW_Rate_Limit_Bucket__c> locked) {
+            Map<String, PW_Rate_Limit_Bucket__c> bucketByDigest = new Map<String, PW_Rate_Limit_Bucket__c>();
             for (PW_Rate_Limit_Bucket__c bucket : locked) {
-                lockedByDigest.put(bucket.PW_Bucket_Digest__c, bucket);
+                bucketByDigest.put(bucket.PW_Bucket_Digest__c, bucket);
             }
-            List<PW_Rate_Limit_Bucket__c> buckets = countTier(PLAIN, digests);
-            if (allowedBefore(IF_OTHERS_ALLOW)) {
-                buckets.addAll(countTier(IF_OTHERS_ALLOW, digests));
-            }
-            Set<String> reachedShared = new Set<String>();
-            if (allowedBefore(SHARED)) {
-                reachedShared = inTier(digests, SHARED);
-                buckets.addAll(countTier(SHARED, digests));
-            }
-            Set<String> failed = PW_RateLimitSystem.saveBuckets(buckets);
-            reachedShared.removeAll(failed);
-            HELD_SHARED_DIGESTS.addAll(reachedShared);
-            return failed;
-        }
-
-        /**
-         * True when every rule of an earlier tier was reached and allowed the request.
-         * @param tier PLAIN, IF_OTHERS_ALLOW, or SHARED
-         * @return whether the tier is reached
-         */
-        Boolean allowedBefore(Integer tier) {
-            Map<String, Boolean> answers = allowedByDigest.clone();
-            answers.keySet().retainAll(before[tier]);
-            return answers.size() == before[tier].size() && !answers.values().contains(false);
-        }
-
-        private List<PW_Rate_Limit_Bucket__c> countTier(Integer tier, Set<String> digests) {
             List<PW_Rate_Limit_Bucket__c> buckets = new List<PW_Rate_Limit_Bucket__c>();
-            for (String digest : inTier(digests, tier)) {
-                buckets.add(count(digest, lockedByDigest.get(digest)));
+            List<String> later = new List<String>();
+            for (String digest : digests) {
+                if (ifOthersAllow.contains(digest)) {
+                    later.add(digest);
+                } else {
+                    buckets.add(count(digest, bucketByDigest.get(digest)));
+                }
             }
-            return buckets;
-        }
-
-        private Set<String> inTier(Set<String> digests, Integer tier) {
-            Set<String> found = digests.clone();
-            found.retainAll(tiers[tier]);
-            return found;
+            // An `ifOthersAllow` rule a plain rule refused is not reached: it counts nothing and
+            // answers false.
+            if (!allowedByDigest.values().contains(false)) {
+                for (String digest : later) {
+                    buckets.add(count(digest, bucketByDigest.get(digest)));
+                }
+            }
+            return PW_RateLimitSystem.saveBuckets(buckets);
         }
 
         // Every rule that is reached saves its row, even one that adds nothing, so requests that
@@ -281,7 +158,7 @@ public inherited sharing class PW_RateLimiter {
             PW_Rate_Limit_Bucket__c bucket = locked == null
                 ? new PW_Rate_Limit_Bucket__c(PW_Bucket_Digest__c = digest)
                 : locked;
-            allowedByDigest.put(digest, ruleByDigest.get(digest).countHit(bucket, Datetime.now()));
+            allowedByDigest.put(digest, ruleByDigest.get(digest).countOn(bucket, 0, Datetime.now()));
             return bucket;
         }
 
@@ -317,15 +194,14 @@ public inherited sharing class PW_RateLimiter {
         public Integer windowSeconds { get; private set; }
         /** How many requests this call counts; usually 1. */
         public Integer cost { get; private set; }
-        /** True when this rule counts only requests every other rule in the call allowed. */
-        public Boolean countsAfterOthers { get; private set; }
-        /** The subject's count after `tryAcquire` reached this rule; null when it never did. */
+        /**
+         * The subject's count once this rule was counted: for a limit spread over several rows
+         * (`PW_SharedLimit`), the total this request saw. Null until then.
+         */
         public Decimal count { get; private set; }
-        /** True when `tryAcquire` added this rule's cost to the subject's count. */
+        /** True when counting added this rule's cost to the subject's count. */
         public Boolean counted { get; private set; }
-        private Datetime countedWindowStart;
-        // When this rule is counted: PLAIN, IF_OTHERS_ALLOW, or SHARED.
-        private Integer tier = PLAIN;
+        private Boolean countsIfOthersAllow = false;
         private Boolean countsOnlyAllowed = false;
         private Boolean countsNothing = false;
         private Rule firstOf;
@@ -346,32 +222,16 @@ public inherited sharing class PW_RateLimiter {
             this.max = max;
             this.windowSeconds = windowSeconds;
             this.cost = 1;
-            this.countsAfterOthers = false;
         }
 
         /**
-         * Counts a request only when every other rule in the same call allows it, for a limit
-         * shared by everyone (such as wrong codes across the whole org) that a caller refused by
-         * its own limits must not use up. Its row is locked only then, so a refused request never
-         * waits for it or makes others wait (red team RT-14). When another rule refuses, this one
-         * is not reached: it counts nothing and answers false.
-         * @return this rule
-         */
-        public Rule afterOthers() {
-            this.countsAfterOthers = true;
-            this.tier = SHARED;
-            return this;
-        }
-
-        /**
-         * Counts a request only when every plain rule in the same call (one with neither this
-         * option nor `afterOthers`) allows it, such as an address's requests per day, which a
-         * request its network refused must not use up. Its row is read with the plain rules'.
-         * When a plain rule refuses, this one is not reached: it counts nothing and answers false.
+         * Counts a request only when every other rule in the same call allows it, such as an
+         * address's requests per day, which a request its network refused must not use up. When
+         * another rule refuses, this one is not reached: it counts nothing and answers false.
          * @return this rule
          */
         public Rule ifOthersAllow() {
-            this.tier = Math.max(tier, IF_OTHERS_ALLOW);
+            this.countsIfOthersAllow = true;
             return this;
         }
 
@@ -400,8 +260,8 @@ public inherited sharing class PW_RateLimiter {
         /**
          * Keeps part of the limit for requests that are the first in another rule's window, such
          * as each address's first email of the day: any other request is allowed only up to
-         * `max - reserved`. The other rule must be in the same call and counted before this one,
-         * so this rule must be `afterOthers` and the other must not.
+         * `max - reserved`. The other rule must be counted before this one, for example by an
+         * earlier `tryAcquire` when this rule is counted by `PW_SharedLimit`.
          * @param first the rule whose first request in a window may use the kept part
          * @param reservedRequests how much of the limit to keep, from 0 to max - 1
          * @return this rule
@@ -428,28 +288,39 @@ public inherited sharing class PW_RateLimiter {
         }
 
         /**
-         * Counts this rule's requests on a bucket, starting a new window when the last one ended.
-         * @param bucket the bucket
-         * @param now the time of the request
+         * Counts this rule's requests on one of its rows, given what its other rows hold (0 for a
+         * rule on one row), starting a new window on the row when its last one ended. For
+         * `PW_SharedLimit`; `tryAcquire` counts plain rules itself.
+         * @param row the row to count on, locked
+         * @param elsewhere the count on the rule's other rows
+         * @param windowStart when a new window on this row starts
          * @return true when the request is within the limit
          */
-        private Boolean countHit(PW_Rate_Limit_Bucket__c bucket, Datetime now) {
+        public Boolean countOn(PW_Rate_Limit_Bucket__c row, Decimal elsewhere, Datetime windowStart) {
             Boolean windowOver =
-                bucket.PW_Window_Start__c == null ||
-                bucket.PW_Count__c == null ||
-                bucket.PW_Window_Start__c.addSeconds(windowSeconds) <= now;
+                row.PW_Window_Start__c == null ||
+                row.PW_Count__c == null ||
+                row.PW_Window_Start__c.addSeconds(windowSeconds) <= Datetime.now();
             if (windowOver) {
-                bucket.PW_Window_Start__c = now;
-                bucket.PW_Count__c = 0;
+                row.PW_Window_Start__c = windowStart;
+                row.PW_Count__c = 0;
             }
-            Boolean allowed = bucket.PW_Count__c + cost <= limitNow();
+            Boolean allowed = allows(elsewhere + row.PW_Count__c);
             counted = !countsNothing && (allowed || !countsOnlyAllowed);
             if (counted) {
-                bucket.PW_Count__c += cost;
+                row.PW_Count__c += cost;
             }
-            count = bucket.PW_Count__c;
-            countedWindowStart = bucket.PW_Window_Start__c;
+            count = elsewhere + row.PW_Count__c;
             return allowed;
+        }
+
+        /**
+         * Whether one more request fits under the limit, without counting it.
+         * @param current the subject's count so far
+         * @return true when the request would be allowed
+         */
+        public Boolean allows(Decimal current) {
+            return current + cost <= limitNow();
         }
 
         // The limit for this request: all of max for the first request in the kept-for rule's
