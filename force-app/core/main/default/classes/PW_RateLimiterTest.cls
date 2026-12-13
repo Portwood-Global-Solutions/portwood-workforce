@@ -181,6 +181,36 @@ private class PW_RateLimiterTest {
     }
 
     @IsTest
+    static void aRequestThatRacedForItsOwnRowReachesNoSharedRowUnlessItsRecountAllows() {
+        System.runAs(runner()) {
+            // A parallel request made this row first and used up its limit of 1.
+            PW_TestDataFactory.createRateLimitBuckets(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex('raced own'),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now(),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => 1
+                    }
+                }
+            );
+            PW_RateLimiter.Rule shared = new PW_RateLimiter.Rule('shared', 5, 900).afterOthers();
+            PW_RateLimiter.Tally tally = new PW_RateLimiter.Tally(
+                new List<PW_RateLimiter.Rule>{ new PW_RateLimiter.Rule('raced own', 1, 900), shared }
+            );
+            // As if this request read before the other one saved: it sees no row, so its own rule
+            // seems to allow it, but saving its row reports the duplicate.
+            Set<String> failed = tally.countAndSave(tally.own(), new List<PW_Rate_Limit_Bucket__c>());
+            Assert.areEqual(1, failed.size(), 'The race is found when the own rows are saved');
+            failed = tally.lockCountAndSave(failed, failed);
+            Map<String, Boolean> allowed = tally.allowedByKey(failed);
+            Assert.isFalse(allowed.get('raced own'), 'Counted again on the saved row, the request is over');
+            Assert.isFalse(allowed.get('shared'), 'So the shared rule is not reached');
+            Assert.isNull(shared.count, 'And never counted');
+            Assert.areEqual(0, bucketCount('shared'), 'Its row is never made or locked (red team RT-14)');
+        }
+    }
+
+    @IsTest
     static void aSharedRuleCountsOnlyWhatEveryOtherRuleAllows() {
         System.runAs(runner()) {
             List<Boolean> sharedAllowed = new List<Boolean>();
@@ -207,6 +237,65 @@ private class PW_RateLimiterTest {
             .PW_Count__c,
             'Only the two allowed requests are counted'
         );
+    }
+
+    @IsTest
+    static void aSharedRowIsLockedOnlyOnceTheOtherRulesAllow() {
+        System.runAs(runner()) {
+            PW_TestDataFactory.createRateLimitBuckets(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex('full'),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now(),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => 1
+                    }
+                }
+            );
+            List<Integer> queries = new List<Integer>();
+            List<Decimal> sharedCounts = new List<Decimal>();
+            for (String subject : new List<String>{ 'full', 'free', 'full' }) {
+                Integer before = Limits.getQueries();
+                PW_RateLimiter.tryAcquire(
+                    new List<PW_RateLimiter.Rule>{
+                        new PW_RateLimiter.Rule(subject, 1, 900),
+                        new PW_RateLimiter.Rule('shared', 5, 900).afterOthers()
+                    }
+                );
+                queries.add(Limits.getQueries() - before);
+                sharedCounts.add(bucketCount('shared'));
+            }
+            Assert.areEqual(
+                new List<Integer>{ 1, 2, 1 },
+                queries,
+                'A request its own rule refuses never reads or locks the shared row (red team RT-14); once this transaction holds the row, it is read with the others'
+            );
+            Assert.areEqual(
+                new List<Decimal>{ 0, 1, 1 },
+                sharedCounts,
+                'Only the allowed request reached the shared row'
+            );
+        }
+    }
+
+    @IsTest
+    static void aRuleThatCountsIfOthersAllowSkipsWhatTheyRefuse() {
+        System.runAs(runner()) {
+            List<Boolean> answers = new List<Boolean>();
+            for (Integer i = 0; i < 3; i++) {
+                answers.add(
+                    PW_RateLimiter.tryAcquire(
+                            new List<PW_RateLimiter.Rule>{
+                                new PW_RateLimiter.Rule('window', 2, 900),
+                                new PW_RateLimiter.Rule('day', 10, 86400).ifOthersAllow()
+                            }
+                        )
+                        .get('day')
+                );
+            }
+            Assert.areEqual(new List<Boolean>{ true, true, false }, answers, 'Not reached once the window is over');
+            Assert.areEqual(2, bucketCount('day'), 'The day counts only what the window allowed');
+            Assert.areEqual(3, bucketCount('window'), 'The window counts every request');
+        }
     }
 
     @IsTest

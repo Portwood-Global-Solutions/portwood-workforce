@@ -10,11 +10,15 @@ public without sharing class PW_RateLimitSystem {
     private static final String DUPLICATE = 'DUPLICATE_VALUE';
 
     /**
-     * Reads and locks buckets by digest so parallel requests count one at a time.
+     * Reads and locks buckets by digest so parallel requests count one at a time. No digests, no
+     * query.
      * @param digests bucket digests
      * @return the existing buckets
      */
     public static List<PW_Rate_Limit_Bucket__c> lockBuckets(Set<String> digests) {
+        if (digests.isEmpty()) {
+            return new List<PW_Rate_Limit_Bucket__c>();
+        }
         return [
             SELECT Id, PW_Bucket_Digest__c, PW_Window_Start__c, PW_Count__c
             FROM PW_Rate_Limit_Bucket__c

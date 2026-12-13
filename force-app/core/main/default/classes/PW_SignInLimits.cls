@@ -1,6 +1,6 @@
 /**
  * The rate limits on portal sign-in, for `PW_MagicLinkService` (red team RT-01, RT-07, RT-10,
- * RT-11, RT-12, RT-13). The numbers per address and per network are constants on
+ * RT-11, RT-12, RT-13, RT-14). The numbers per address and per network are constants on
  * `PW_MagicLinkService`; the two limits shared by the whole org come from Portwood Settings:
  *
  * - Sign-In Emails per Day (default 1000) counts the emails sign-in requests send. Once 80% is
@@ -13,8 +13,11 @@
  *   code is given back. Past it, every code check is refused until the window ends, while sign-in
  *   links keep working. This caps guessing spread over many addresses and networks.
  *
- * Each org-wide limit counts only a request that passed its own address and network limits, and
- * each step (80% of the emails, all of them, the wrong-code limit) logs one warning to the error
+ * Each org-wide row is locked and counted only for a request its own address and network limits
+ * allowed, so a flood those limits refuse never waits for the org's rows or makes other sign-ins
+ * wait (red team RT-14). An address's requests per day count only requests its 15-minute and
+ * network limits allowed, so a refused request does not use up its first email of the day (R3).
+ * Each step (80% of the emails, all of them, the wrong-code limit) logs one warning to the error
  * log per window.
  */
 public inherited sharing class PW_SignInLimits {
@@ -55,13 +58,18 @@ public inherited sharing class PW_SignInLimits {
                 PW_MagicLinkService.WINDOW_SECONDS
             )
         };
+        // Counted only when the address's 15-minute limit and the network allow the request, so a
+        // request a flooded network refused does not use up the address's first email (note R3).
         PW_RateLimiter.Rule addressDay = new PW_RateLimiter.Rule(
-            'request:email:day:' + emailDigest,
-            PW_MagicLinkService.EMAIL_REQUESTS_PER_DAY,
-            PW_MagicLinkService.DAY_SECONDS
-        );
+                'request:email:day:' + emailDigest,
+                PW_MagicLinkService.EMAIL_REQUESTS_PER_DAY,
+                PW_MagicLinkService.DAY_SECONDS
+            )
+            .ifOthersAllow();
         Integer cap = dailyEmailCap();
         Integer kept = cap * FIRST_EMAILS_PERCENT / 100;
+        // Locked only once every other rule allows the request, so a request they refuse never
+        // waits for the org's row; known and unknown addresses alike (red team RT-13, RT-14).
         PW_RateLimiter.Rule orgEmails = new PW_RateLimiter.Rule(ORG_EMAILS_KEY, cap, PW_MagicLinkService.DAY_SECONDS)
             .afterOthers()
             .onlyAllowed()

@@ -1,9 +1,10 @@
 /**
  * Tests for the abuse limits in PW_MagicLinkService (red team RT-01, RT-02, RT-07, RT-10, RT-11,
- * RT-12, RT-13, note R3): only the newest challenge is live, code checks are limited per network,
- * per day, and across the whole org, requests per day, the org's daily emails stop new
+ * RT-12, RT-13, RT-14, note R3): only the newest challenge is live, code checks are limited per
+ * network, per day, and across the whole org, requests per day, the org's daily emails stop new
  * challenges but keep a share for first emails, known and unknown addresses do the same database
- * work, and a challenge for an address the Contact no longer has never signs in.
+ * work, a request its network refuses never reaches the address's day or the org's row, and a
+ * challenge for an address the Contact no longer has never signs in.
  */
 @IsTest(
     testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_SignInLimits, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_SourceNetwork'
@@ -299,11 +300,16 @@ private class PW_MagicLinkServiceAbuseTest {
         List<String> work = new List<String>();
         System.runAs(guestLike()) {
             PW_MagicLinkService.requestLink(people[0].Email, '198.51.100.30');
-            for (String email : new List<String>{ people[1].Email, 'nobody.work@example.org' }) {
+            // Each from a network of its own, as the red team's rt13 does, so only the address differs.
+            Map<String, String> networkByEmail = new Map<String, String>{
+                people[1].Email => '198.51.100.31',
+                'nobody.work@example.org' => '198.51.100.32'
+            };
+            for (String email : networkByEmail.keySet()) {
                 Integer rows = Limits.getDmlRows();
                 Integer statements = Limits.getDmlStatements();
                 Integer queries = Limits.getQueries();
-                PW_MagicLinkService.requestLink(email, '198.51.100.31');
+                PW_MagicLinkService.requestLink(email, networkByEmail.get(email));
                 work.add(
                     (Limits.getDmlRows() - rows) +
                         ' rows, ' +
@@ -315,6 +321,49 @@ private class PW_MagicLinkServiceAbuseTest {
             }
         }
         Assert.areEqual(work[0], work[1], 'Known and unknown addresses lock and write the same rows (red team RT-13)');
+    }
+
+    @IsTest
+    static void aRequestItsNetworkRefusesLeavesTheAddressDayAndTheOrgRowAlone() {
+        Contact person;
+        String flooded = '198.51.100.40';
+        System.runAs(runner()) {
+            person = PW_TestDataFactory.createContacts(1)[0];
+            fillBucket('request:ip:' + PW_SourceNetwork.subject(flooded), PW_MagicLinkService.IP_REQUESTS_PER_WINDOW);
+        }
+        List<String> work = new List<String>();
+        System.runAs(guestLike()) {
+            Test.startTest();
+            for (String email : new List<String>{ person.Email, 'nobody.flood@example.org' }) {
+                Integer statements = Limits.getDmlStatements();
+                Integer queries = Limits.getQueries();
+                try {
+                    PW_MagicLinkService.requestLink(email, flooded);
+                    work.add('allowed');
+                } catch (PW_Exception.RateLimitedException error) {
+                    work.add(
+                        'refused: ' +
+                            (Limits.getDmlStatements() - statements) +
+                            ' writes, ' +
+                            (Limits.getQueries() - queries) +
+                            ' queries'
+                    );
+                }
+            }
+            Assert.areEqual(work[0], work[1], 'Known and unknown are refused with the same work: ' + work);
+            Assert.isTrue(work[0].startsWith('refused'), 'The network is over its limit');
+            Assert.areEqual(0, bucketCount(dayKey(person)), 'The address keeps its first email of the day (note R3)');
+            String orgRow = PW_Digest.sha256Hex(PW_SignInLimits.ORG_EMAILS_KEY);
+            Assert.areEqual(
+                0,
+                [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c WHERE PW_Bucket_Digest__c = :orgRow WITH SYSTEM_MODE],
+                'A refused request never makes, locks, or saves the org\'s row (red team RT-14)'
+            );
+            PW_MagicLinkService.requestLink(person.Email, '198.51.100.41');
+            Test.stopTest();
+        }
+        Assert.areEqual(1, bucketCount(dayKey(person)), 'From another network, the first request of the day counts');
+        Assert.areEqual(1, bucketCount(PW_SignInLimits.ORG_EMAILS_KEY), 'And its email counts for the org');
     }
 
     @IsTest
