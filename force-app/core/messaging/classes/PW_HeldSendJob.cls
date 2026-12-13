@@ -11,9 +11,10 @@
  * `deliver` is the one place Portwood hands email to Salesforce: plain text, from the sender
  * address in Portwood Settings, never through a callout. When a job runs as the portal guest user
  * (a confirmation after a portal sign-up), the Messages are read and saved through
- * `PW_MessagingSendsSystem`.
+ * `PW_MessagingSendsSystem`. The queued work is the inner `Run` class, since Salesforce does not
+ * let one class be both Queueable and Schedulable.
  */
-public inherited sharing class PW_HeldSendJob implements Queueable, Schedulable, PW_JobCatalog.ScheduledJob {
+public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCatalog.ScheduledJob {
     /** Status of a Message handed to Salesforce. */
     public static final String STATUS_SENT = 'Sent';
     /** Status of a Message Salesforce would not send. */
@@ -21,23 +22,6 @@ public inherited sharing class PW_HeldSendJob implements Queueable, Schedulable,
 
     private static final String SOURCE = 'PW_HeldSendJob';
     private static final Integer DETAIL_MAX_LENGTH = 255;
-
-    private final Set<Id> messageIds;
-
-    /**
-     * Builds the scheduled job, which releases held email.
-     */
-    public PW_HeldSendJob() {
-        this(null);
-    }
-
-    /**
-     * Builds the job that sends some Messages.
-     * @param messageIds the Queued Messages to send; null to release held email instead
-     */
-    public PW_HeldSendJob(Set<Id> messageIds) {
-        this.messageIds = messageIds;
-    }
 
     /**
      * Runs at the top of every hour.
@@ -52,20 +36,7 @@ public inherited sharing class PW_HeldSendJob implements Queueable, Schedulable,
      * @param context the schedulable context
      */
     public void execute(SchedulableContext context) {
-        System.enqueueJob(new PW_HeldSendJob(null));
-    }
-
-    /**
-     * Sends the Messages it was given, or releases held email.
-     * @param context the queueable context
-     */
-    public void execute(QueueableContext context) {
-        System.attachFinalizer(new PW_JobFinalizer(SOURCE));
-        if (messageIds == null) {
-            PW_MessagingServices.sends().releaseHeldSends(Datetime.now());
-        } else {
-            deliver(PW_MessagingSendsSystem.queuedMessages(messageIds));
-        }
+        System.enqueueJob(new Run(null));
     }
 
     /**
@@ -171,6 +142,34 @@ public inherited sharing class PW_HeldSendJob implements Queueable, Schedulable,
                 PW_ErrorLog.SEVERITY_WARNING
             );
             return false;
+        }
+    }
+
+    /**
+     * The queued work: sends the Messages it was given, or releases held email.
+     */
+    public inherited sharing class Run implements Queueable {
+        private final Set<Id> messageIds;
+
+        /**
+         * Builds the work.
+         * @param messageIds the Queued Messages to send; null to release held email instead
+         */
+        public Run(Set<Id> messageIds) {
+            this.messageIds = messageIds;
+        }
+
+        /**
+         * Sends the Messages, or releases held email, with the job finalizer logging a failure.
+         * @param context the queueable context
+         */
+        public void execute(QueueableContext context) {
+            System.attachFinalizer(new PW_JobFinalizer(SOURCE));
+            if (messageIds == null) {
+                PW_MessagingServices.sends().releaseHeldSends(Datetime.now());
+            } else {
+                deliver(PW_MessagingSendsSystem.queuedMessages(messageIds));
+            }
         }
     }
 }

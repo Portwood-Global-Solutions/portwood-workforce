@@ -82,7 +82,7 @@ private class PW_HeldSendJobTest {
             Boolean allowance = orgHasAllowance(200);
             Set<Id> ids = new Map<Id, PW_Message__c>(messages).keySet();
             Test.startTest();
-            System.enqueueJob(new PW_HeldSendJob(ids));
+            System.enqueueJob(new PW_HeldSendJob.Run(ids));
             Test.stopTest();
             Assert.areEqual(allowance ? 0 : 200, queuedCount(), 'Every given Message is handed to Salesforce');
         }
