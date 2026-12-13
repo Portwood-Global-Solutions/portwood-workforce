@@ -3,7 +3,7 @@
 key: swap-a-shift
 card: SWP-004
 app: portal
-route: swaps
+route: swaps # src/screens/swap-a-shift/route.tsx (POR-001 shell), signed in, menu entry swaps.portal.menu
 deep_link: '{{site}}/#/swaps'
 title: swaps.portal.title
 help: swap-a-shift

@@ -1,4 +1,14 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { usePortalClient, useSessionStore } from '@/api/ApiProvider';
+import { SIGN_IN_PATH, useSession } from '@/portal/session';
 import type { PortalClient, SwapOffer } from '@/api/generated';
 import { useI18n } from '@/i18n';
 import { Button, Heading, Notice, SelectField, TextAreaField } from '@/ui';
@@ -21,7 +31,7 @@ import './swapAShift.css';
 /** The note holds at most 255 characters (Shift Swap Note). */
 const NOTE_MAX = 255;
 
-export interface SwapAShiftScreenProps {
+export interface SwapAShiftProps {
   /** The generated portal client, on the mock or the fetch transport. */
   client: PortalClient;
   /** True when the portal holds a session for this tab. */
@@ -37,14 +47,67 @@ export interface SwapAShiftScreenProps {
 type Notice =
   { tone: 'success'; text: string } | { tone: 'danger'; labelKey: string };
 
+/**
+ * The page's own props. Each one the portal leaves out comes from the portal
+ * (see PortalSwapAShift); tests pass them to run the page on its own.
+ */
+export type SwapAShiftScreenProps = Partial<SwapAShiftProps>;
+
+/**
+ * {{site}}/#/swaps in the portal: the portal's client, this tab's session,
+ * Sign in at SIGN_IN_PATH, and the booking from ?offer=. Props given here
+ * override them.
+ */
+export function SwapAShiftScreen(props: SwapAShiftScreenProps) {
+  const { client, signedIn, onSignIn, onSessionExpired } = props;
+  if (client && signedIn !== undefined && onSignIn && onSessionExpired) {
+    return (
+      <SwapAShift
+        {...props}
+        client={client}
+        signedIn={signedIn}
+        onSignIn={onSignIn}
+        onSessionExpired={onSessionExpired}
+      />
+    );
+  }
+  return <PortalSwapAShift {...props} />;
+}
+
+/** The page wired to the portal around it. */
+function PortalSwapAShift(overrides: SwapAShiftScreenProps) {
+  const portalClient = usePortalClient();
+  const store = useSessionStore();
+  const session = useSession(store);
+  const navigate = useNavigate();
+  const [search] = useSearchParams();
+  const goToSignIn = useCallback(
+    () => void navigate(SIGN_IN_PATH, { replace: true }),
+    [navigate]
+  );
+  // The client already clears the session on PW_Error_Not_Authorized; this
+  // also covers an answer that never reached it.
+  const forgetSession = useCallback(() => store.clear(), [store]);
+  return (
+    <SwapAShift
+      {...overrides}
+      client={overrides.client ?? portalClient}
+      signedIn={overrides.signedIn ?? session !== null}
+      offer={overrides.offer ?? search.get('offer')}
+      onSignIn={overrides.onSignIn ?? goToSignIn}
+      onSessionExpired={overrides.onSessionExpired ?? forgetSession}
+    />
+  );
+}
+
 /** {{site}}/#/swaps: offer a shift you cannot make, take one someone else offers, or take your offer back. */
-export function SwapAShiftScreen({
+export function SwapAShift({
   client,
   signedIn,
   offer: linkOffer,
   onSignIn,
   onSessionExpired,
-}: SwapAShiftScreenProps) {
+}: SwapAShiftProps) {
   const i18n = useI18n();
   const { t } = i18n;
   const [bookingId] = useState(
