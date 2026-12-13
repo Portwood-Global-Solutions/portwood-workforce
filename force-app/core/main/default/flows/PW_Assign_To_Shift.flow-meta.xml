@@ -53,7 +53,7 @@
         <locationX>176</locationX>
         <locationY>134</locationY>
         <allowBack>false</allowBack>
-        <allowFinish>false</allowFinish>
+        <allowFinish>true</allowFinish>
         <allowPause>false</allowPause>
         <connector>
             <targetReference>Done</targetReference>
