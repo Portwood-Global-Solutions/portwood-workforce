@@ -311,4 +311,12 @@ describe('the Contact quick action and PW_Volunteer_Layout', () => {
         expect(first.querySelector('actionType').textContent).toBe('QuickAction');
         expect(layout.querySelector('relatedLists > relatedList').textContent).toBe('PW_Assignment__c.PW_Contact__c');
     });
+
+    it('the Shift record page shows the waitlist beside the details', () => {
+        const page = read('flexipages/PW_Shift_Record_Page.flexipage-meta.xml');
+        expect(page.querySelector('sobjectType').textContent).toBe('PW_Shift__c');
+        expect(page.querySelector('FlexiPage > type').textContent).toBe('RecordPage');
+        const components = [...page.querySelectorAll('componentName')].map((node) => node.textContent);
+        expect(components).toEqual(expect.arrayContaining(['force:detailPanel', 'pwWaitlist']));
+    });
 });
