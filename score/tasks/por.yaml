@@ -215,3 +215,40 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: POR-003
+    title: 'Catch up the POR cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the POR cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/por.yaml
+      - score/acceptance/por.feature
+    implements: []
+    consumes: []
+    covers:
+      - POR-001
+      - POR-002
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/por.feature
+    depends_on:
+      - POR-001
+      - POR-002
+    acceptance:
+      feature: score/acceptance/por.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'POR-001: tests written apart from the code (routes.test.tsx, PortalLayout.test.tsx, navigation.test.ts, session.test.ts, ApiProvider.test.tsx); regression scripts tests/regression/ui/por/POR-001.spec.ts and tests/regression/api/por/POR-001.spec.ts pass every scenario, with no fixme; the article get-around-the-volunteer-portal with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'POR-002: tests written apart from the code (App.test.tsx); regression scripts tests/regression/ui/por/POR-002.spec.ts and tests/regression/api/por/POR-002.spec.ts pass every scenario, with no fixme; the article turn-on-the-volunteer-portal with a screenshot of every step; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 800
