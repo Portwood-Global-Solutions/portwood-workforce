@@ -175,6 +175,41 @@ private class PW_ReminderOneClickTest {
     }
 
     @IsTest
+    static void aShiftCancelLinkCancelsLikeAnyOtherCancel() {
+        Contact ana = PW_TestDataFactory.createContacts(new List<Map<SObjectField, Object>>{ person('Ana') })[0];
+        PW_Assignment__c booking = bookingFor(shiftIn(23).Id, ana.Id);
+        Capture sends = capture(PORTAL);
+        remind();
+        String cancelKey = keyOf(sends.seen[0].mergeValues.get('cancelLink'));
+
+        Integer queries;
+        Integer writes;
+        Integer jobs;
+        System.runAs(guestLike()) {
+            Integer queriesBefore = Limits.getQueries();
+            Integer writesBefore = Limits.getDmlStatements();
+            PW_OneClickResultDto result = new PW_MessagingPreferencesService().applyOneClick(cancelKey);
+            queries = Limits.getQueries() - queriesBefore;
+            writes = Limits.getDmlStatements() - writesBefore;
+            jobs = Limits.getQueueableJobs();
+            Assert.isTrue(result.done, 'Ana cancelled');
+            Assert.areEqual('myMessages.oneClick.cancel.done', result.messageKey, 'The page says so');
+        }
+        PW_Assignment__c after = [
+            SELECT PW_Status__c, PW_Cancelled_On__c
+            FROM PW_Assignment__c
+            WHERE Id = :booking.Id
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual('Cancelled', after.PW_Status__c, 'The Assignment is cancelled');
+        Assert.isNotNull(after.PW_Cancelled_On__c, 'Cancelled On is set');
+        Assert.isTrue(jobs >= 1, 'The usual cancel email and waitlist fill are queued');
+        Assert.isTrue(queries <= 5, 'Within 5 queries, used ' + queries);
+        // Rate limit, the used link, the cancel, and its change event.
+        Assert.isTrue(writes <= 4, 'Within 4 writes, used ' + writes);
+    }
+
+    @IsTest
     static void anEventReminderCancelLinkCancelsTheRegistration() {
         Contact ben = PW_TestDataFactory.createContacts(new List<Map<SObjectField, Object>>{ person('Ben') })[0];
         PW_Event__c gala = PW_TestDataFactoryEvents.event()
