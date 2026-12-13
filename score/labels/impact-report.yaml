@@ -1,0 +1,224 @@
+# Strings of the Impact report screen (card IMP-004, screen impact-report).
+# Format: score/labels/README.md.
+
+impactReport.menu.title:
+  en: 'Impact report'
+  es: 'Informe de impacto'
+  es_review: true
+  description: 'Menu item and heading of the Impact report screen.'
+
+impactReport.intro:
+  en: 'Hours, people, and outcomes for funders.'
+  es: 'Horas, personas y resultados para quienes financian.'
+  es_review: true
+  description: 'Line under the Impact report heading.'
+
+impactReport.filters.title:
+  en: 'What to report'
+  es: 'Qué incluir'
+  es_review: true
+  description: 'Heading of the report filters.'
+
+impactReport.filters.period:
+  en: 'Period'
+  es: 'Periodo'
+  es_review: true
+  description: 'Field: a quick choice of dates.'
+
+impactReport.filters.lastMonth:
+  en: 'Last month'
+  es: 'El mes pasado'
+  es_review: true
+  description: 'Period choice: the whole of last month.'
+
+impactReport.filters.thisYear:
+  en: 'This year so far'
+  es: 'Este año hasta hoy'
+  es_review: true
+  description: 'Period choice: January 1 through today.'
+
+impactReport.filters.lastYear:
+  en: 'Last year'
+  es: 'El año pasado'
+  es_review: true
+  description: 'Period choice: the whole of last year.'
+
+impactReport.filters.custom:
+  en: 'Pick dates'
+  es: 'Elegir fechas'
+  es_review: true
+  description: 'Period choice: type the dates yourself.'
+
+impactReport.filters.start:
+  en: 'From'
+  es: 'Desde'
+  es_review: true
+  description: 'Field: the first day of the report.'
+
+impactReport.filters.end:
+  en: 'To'
+  es: 'Hasta'
+  es_review: true
+  description: 'Field: the last day of the report.'
+
+impactReport.filters.program:
+  en: 'Program'
+  es: 'Programa'
+  es_review: true
+  description: 'Field: the program to report on.'
+
+impactReport.filters.programHint:
+  en: 'Leave it blank for every program.'
+  es: 'Déjalo en blanco para todos los programas.'
+  es_review: true
+  description: 'Hint under the program picker.'
+
+impactReport.filters.grant:
+  en: 'Grant name'
+  es: 'Nombre de la subvención'
+  es_review: true
+  description: 'Field: the grant the report is for, printed on the document.'
+
+impactReport.filters.grantHint:
+  en: 'Printed on the report. You can leave it blank.'
+  es: 'Se imprime en el informe. Puedes dejarlo en blanco.'
+  es_review: true
+  description: 'Hint under the grant name.'
+
+impactReport.filters.show:
+  en: 'Show report'
+  es: 'Mostrar informe'
+  es_review: true
+  description: 'Blue button that makes the report.'
+
+impactReport.filters.showing:
+  en: 'Making the report'
+  es: 'Preparando el informe'
+  es_review: true
+  description: 'The Show button while the report loads.'
+
+impactReport.result.title:
+  en: '{start} to {end}'
+  es: '{start} a {end}'
+  es_review: true
+  description: 'Heading of the report: its dates.'
+
+impactReport.result.hours:
+  en: 'Hours'
+  es: 'Horas'
+  es_review: true
+  description: 'Tile: approved hours in the period.'
+
+impactReport.result.people:
+  en: 'Volunteers'
+  es: 'Voluntarios'
+  es_review: true
+  description: 'Tile: how many different people gave time.'
+
+impactReport.result.value:
+  en: 'Value of their time'
+  es: 'Valor de su tiempo'
+  es_review: true
+  description: 'Tile: hours times the hourly value.'
+
+impactReport.result.rate:
+  en: 'At {rate} an hour'
+  es: 'A {rate} por hora'
+  es_review: true
+  description: 'Detail under the value tile.'
+
+impactReport.result.outcomes:
+  en: 'Outcomes'
+  es: 'Resultados'
+  es_review: true
+  description: 'Caption of the outcomes table.'
+
+impactReport.result.noOutcomes:
+  en: 'No outcomes were logged in these dates.'
+  es: 'No se registraron resultados en estas fechas.'
+  es_review: true
+  description: 'The outcomes table has no rows.'
+
+impactReport.result.metric:
+  en: 'Outcome'
+  es: 'Resultado'
+  es_review: true
+  description: "Column: the metric's name."
+
+impactReport.result.program:
+  en: 'Program'
+  es: 'Programa'
+  es_review: true
+  description: 'Column: the program of the outcome.'
+
+impactReport.result.everyProgram:
+  en: 'Every program'
+  es: 'Todos los programas'
+  es_review: true
+  description: 'The outcome is for every program.'
+
+impactReport.result.amount:
+  en: 'Amount'
+  es: 'Cantidad'
+  es_review: true
+  description: "Column: the outcome's total."
+
+impactReport.result.amountUnit:
+  en: '{amount} {unit}'
+  es: '{amount} {unit}'
+  es_review: true
+  description: 'One outcome total with its unit, such as 1,000 meals.'
+
+impactReport.result.hidden:
+  en: 'Hidden'
+  es: 'Oculto'
+  es_review: true
+  description: 'Badge: the group is too small to show.'
+
+impactReport.result.hiddenNote:
+  en: '{count} small groups are hidden to keep people private.'
+  es: '{count} grupos pequeños están ocultos para proteger la privacidad.'
+  es_review: true
+  description: 'Note under the outcomes when some rows are hidden.'
+
+impactReport.files.title:
+  en: 'Take it with you'
+  es: 'Llévalo contigo'
+  es_review: true
+  description: 'Heading of the download and print buttons.'
+
+impactReport.files.csv:
+  en: 'Download CSV'
+  es: 'Descargar CSV'
+  es_review: true
+  description: 'Button: the hours, one row per entry, as a CSV file.'
+
+impactReport.files.pdf:
+  en: 'Print as PDF'
+  es: 'Imprimir como PDF'
+  es_review: true
+  description: 'Button: the report as a PDF file.'
+
+impactReport.files.word:
+  en: 'Print as Word'
+  es: 'Imprimir como Word'
+  es_review: true
+  description: 'Button: the report as a Word file.'
+
+impactReport.files.working:
+  en: 'Making the file'
+  es: 'Preparando el archivo'
+  es_review: true
+  description: 'A file button while the file is made.'
+
+impactReport.files.ready:
+  en: 'Your file is ready.'
+  es: 'Tu archivo está listo.'
+  es_review: true
+  description: 'Shown when a file was made.'
+
+impactReport.files.open:
+  en: 'Open {fileName}'
+  es: 'Abrir {fileName}'
+  es_review: true
+  description: 'Link that opens the file in a new tab.'
