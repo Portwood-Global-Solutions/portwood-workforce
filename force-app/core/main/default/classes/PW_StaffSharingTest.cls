@@ -319,7 +319,7 @@ private class PW_StaffSharingTest {
         }
         System.runAs(lead) {
             leadRenamed = tryChange(new PW_Program__c(Id = rescue.program.Id, Name = 'Lead Rename'));
-            leadCheckedIn = tryChange(new PW_Assignment__c(Id = rescue.assignments[0].Id, PW_Status__c = 'Completed'));
+            leadCheckedIn = tryChange(new PW_Assignment__c(Id = rescue.assignments[0].Id, PW_Status__c = CHECKED_IN));
         }
         Test.stopTest();
 
