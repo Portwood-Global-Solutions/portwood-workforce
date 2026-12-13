@@ -1,0 +1,24 @@
+---
+name: build-a-console-screen
+description: Build a screen in the Portwood Console (the React staff app) from its score definition, on mocks first, as a wizard when the task repeats. Use for any change under uiBundles/PW_Console/src.
+---
+
+# Build a Console screen
+
+The Console is a React 19 + TypeScript (strict) + Vite app in `force-app/core/main/default/uiBundles/PW_Console`.
+
+## Recipe
+
+1. **Read the score.** The screen is defined in `score/screens/<module>.yaml`; its data comes from `score/contracts/<module>.yaml`; its words come from `score/labels/<module>.yaml`. Your task card lists which files under `src/` you may change.
+2. **Generate.** Run `npm run generate` so the typed client (`src/api/generated`), the mocks (`src/api/mocks`), the message catalog (`src/i18n`), and the fixtures exist for your contract.
+3. **Build on mocks first.** Wire the screen to the generated mocks. Switch to the live client only when the card says the service is merged.
+4. **Use only the kit.** Components from `src/ui`, wizards from `src/wizard`, styles from the CSS variables generated from `score/design/tokens.json`. APIs: see `src/ui/README.md` and `src/wizard/README.md` (owned by the design system track). No other UI library, no CDN, no web fonts.
+5. **Repeated tasks are wizards.** One question per step, a one-line hint, plain words (grade 6 or lower), one blue button to go, one red Stop button that saves a draft, Back as a plain link, smart defaults, errors on the step, and a review step before Publish.
+6. **No hard-coded text.** Every string comes from `src/i18n`. Add new strings to `score/labels`, then regenerate.
+7. **Data access** only through the generated client. Never write a raw query in a screen.
+8. **Accessible.** A label on every control, keyboard-only use, visible focus, and every button has words and an icon.
+9. **Route and deep link.** Give the screen a hash route (`#/shifts/new`). Its deep link is `/lightning/n/PW_Console#/<route>`; the how-to article and the help panel use it.
+10. **Help panel.** Link the screen to its article slug so the help panel opens it. The panel reads `PW_Help/index.json` (built by `tools/generators/help/index.mjs`); its `screens` map is keyed by the deep link path.
+11. **Tests.** Vitest and Testing Library with data from `src/test/fixtures`. Every wizard gets the blue-button test (required answers only, blue button only, reaches Publish) and a keyboard-only test.
+12. **Article.** Write or update the how-to article and its capture file (see the `write-a-how-to-article` skill).
+13. **Check.** Prettier, ESLint, Vitest, and Code Analyzer (including the `uibundle` scan) clean with no suppressions. Then `git commit -s`.

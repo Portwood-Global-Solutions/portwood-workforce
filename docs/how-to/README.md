@@ -1,0 +1,82 @@
+# How-to articles
+
+Every Portwood feature has a how-to article here. Each one walks through a task step by step, with a picture of every step and a link that opens that exact screen in your org.
+
+The same articles ship inside Portwood as in-app help. They also publish to the docs site.
+
+## For writers
+
+Every feature ships with its article. A feature is not done until its article is merged and the in-app help panel links to it.
+
+### The shape of an article
+
+Copy [`_TEMPLATE.md`](_TEMPLATE.md) to `<slug>.md`. The slug is the file name: lowercase words joined by dashes, such as `plan-a-shift-schedule`.
+
+1. **Front matter** at the top: `slug`, `title`, `audience`, `module`, `cards` (task card IDs), `prerequisites`, `next`, and `deep_links` (every org screen a step opens).
+2. **Why you'd do this**: what the reader gets, in one or two sentences.
+3. **Before you start**: permission sets, settings, and articles to read first.
+4. **Steps**: one `### Step N: Title` per step. Each step has, in this order:
+    - one sentence that says what to do;
+    - a code block, only if the reader types a command;
+    - an optional `> Tip:` line for anything extra;
+    - a screenshot: `![Step N: what the screen shows](images/<slug>/step-NN.png)`;
+    - a click-through link: `**Open this screen:** [Screen name]({{org}}/lightning/...)`.
+5. **What's next**: a link to the next article (or to this list).
+
+### Writing rules
+
+- Write for a part-time coordinator who has never used Salesforce. Plain words, grade 6 or lower.
+- Short sentences. Say "you". One idea per sentence.
+- Name buttons and fields exactly as the screen shows them, in **bold**.
+- Call things by what they do, not by Salesforce terms: "the shift", not "the PW_Shift\_\_c record".
+- Alt text starts with `Step N:` and says what the picture shows, so a screen reader user gets the same help.
+- Never show a real person, email address, username, or record Id. The capture tool hides dates, Ids, usernames, and emails; use sample data for everything else.
+
+### Links
+
+| Link starts with | Opens | Use it for |
+| --- | --- | --- |
+| `{{org}}/` | That screen in the reader's own org. In-app help turns it into a link in the same org. | Every step that happens in Salesforce or the Console. Console screens look like `{{org}}/lightning/n/PW_Console#/shifts/new`. |
+| `{{repo}}` | A file in the Portwood code on GitHub. | Steps for contributors, such as editing a config file. |
+| `https://` | An outside page. In-app help opens it in a new tab. | Only when there is no screen in the org to open. |
+| `<slug>.md` | Another article. | Prerequisites and What's next. |
+
+### Screenshots
+
+Never take or edit screenshots by hand. Each article has a capture file, `tests/journeys/docs/<slug>.docs.ts`, that walks the steps in a scratch org and calls `captureStep(page, '<slug>', N)` for each one. `captureStep` saves `images/<slug>/step-NN.png` at double resolution, hides dates, times, record Ids, usernames, and emails, and can outline the thing to click (`highlight`) or cover live numbers (`mask`). Steps done at a command line use `captureTerminal`.
+
+```bash
+npm run docs:screenshots -- --org <alias> --article <slug>   # retake one article
+npm run docs:screenshots -- --org <alias>                    # retake them all
+npm run docs:lint                                            # check every article
+npm run generate                                             # rebuild the in-app help
+```
+
+The capture run logs in with a fresh one-time URL from the Salesforce CLI each time and never saves it. The nightly journey runs retake every picture, so they never go stale.
+
+### What the lint checks
+
+`npm run docs:lint` (`tools/docs/lint-articles.mjs`) fails when an article:
+
+- has no front matter, or a field is missing or wrong;
+- has a step out of order, with more than one sentence of instruction, with no screenshot, or whose screenshot file is missing;
+- has a step with no click-through link, or opens an org screen not listed in `deep_links`;
+- names a next article or prerequisite that does not exist;
+- has a picture in `images/<slug>/` that no step uses;
+- reads above grade 6 (Flesch-Kincaid, worked out offline on the prose, not the code).
+
+It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `user_facing: true` or `screens`) has no `article: <slug>`.
+
+### In-app help
+
+`npm run generate` runs `tools/generators/help/index.mjs`. It turns each article into a zip static resource, `PW_Help_<slug>` (the page and its pictures), and writes `PW_Help/index.json`. The Console help panel reads that index: each article's title and steps, plus a `screens` map from each org path to the article steps that open it, so the panel can show help for the screen the user is on. The help pages load nothing from outside the org. Never edit the generated files; CI runs the generator with `--check` and fails on any difference.
+
+## All articles
+
+<!-- GENERATED:index start. Built by tools/generators/help/index.mjs; do not edit between these lines. -->
+
+| Article | For | Module | Steps |
+| --- | --- | --- | --- |
+| [Set up a Portwood development org](set-up-a-development-org.md) | contributor | platform | 9 |
+
+<!-- GENERATED:index end -->

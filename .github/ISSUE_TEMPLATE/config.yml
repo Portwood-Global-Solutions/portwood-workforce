@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+    - name: Ask a question
+      url: https://github.com/Portwood-Global-Solutions/portwood-volunteers/discussions/categories/q-a
+      about: Questions about setting up or using Portwood Volunteers go to Discussions.
+    - name: Report a security problem
+      url: https://github.com/Portwood-Global-Solutions/portwood-volunteers/security/advisories/new
+      about: Report security problems privately. Never in a public issue.
+    - name: How-to articles
+      url: https://github.com/Portwood-Global-Solutions/portwood-volunteers/blob/main/docs/how-to/README.md
+      about: Step-by-step help for every feature, with pictures.
