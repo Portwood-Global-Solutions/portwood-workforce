@@ -7,8 +7,8 @@ Please read the [Code of Conduct](CODE_OF_CONDUCT.md) first. Report security pro
 ## Quick start
 
 ```bash
-git clone https://github.com/<you>/portwood-volunteers.git
-cd portwood-volunteers
+git clone https://github.com/<you>/portwood-workforce.git
+cd portwood-workforce
 npm install
 sf org create scratch --definition-file config/project-scratch-def.json --alias pwv-dev --duration-days 7 --set-default
 sf project deploy start --target-org pwv-dev

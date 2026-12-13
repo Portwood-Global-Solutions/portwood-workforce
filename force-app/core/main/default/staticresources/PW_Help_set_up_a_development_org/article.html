@@ -32,14 +32,14 @@ ul.articles { padding-left: 20px; }</style>
 <h2 id="steps">Steps</h2>
 <h3 id="step-1-get-the-code">Step 1: Get the code</h3>
 <p>Copy the Portwood Workforce code to your computer and go into its folder.</p>
-<pre><code>git clone https://github.com/Portwood-Global-Solutions/portwood-volunteers.git &amp;&amp; cd portwood-volunteers</code></pre>
+<pre><code>git clone https://github.com/Portwood-Global-Solutions/portwood-workforce.git &amp;&amp; cd portwood-workforce</code></pre>
 <figure><img src="images/set-up-a-development-org/step-01.png" alt="Step 1: A terminal window shows the git clone command and the lines that say the copy is done." loading="lazy"></figure>
-<p><strong>Open this screen:</strong> <a href="https://github.com/Portwood-Global-Solutions/portwood-volunteers" target="_blank" rel="noopener noreferrer">Portwood Workforce code on GitHub</a></p>
+<p><strong>Open this screen:</strong> <a href="https://github.com/Portwood-Global-Solutions/portwood-workforce" target="_blank" rel="noopener noreferrer">Portwood Workforce code on GitHub</a></p>
 <h3 id="step-2-add-the-tools">Step 2: Add the tools</h3>
 <p>Run this command to add the tools the code needs.</p>
 <pre><code>npm install</code></pre>
 <figure><img src="images/set-up-a-development-org/step-02.png" alt="Step 2: A terminal window shows npm install and the line that says it found no problems." loading="lazy"></figure>
-<p><strong>Open this screen:</strong> <a href="https://github.com/Portwood-Global-Solutions/portwood-volunteers/blob/main/package.json" target="_blank" rel="noopener noreferrer">The list of tools</a></p>
+<p><strong>Open this screen:</strong> <a href="https://github.com/Portwood-Global-Solutions/portwood-workforce/blob/main/package.json" target="_blank" rel="noopener noreferrer">The list of tools</a></p>
 <h3 id="step-3-sign-in-to-your-dev-hub">Step 3: Sign in to your Dev Hub</h3>
 <p>Sign in to your Dev Hub so the CLI can make orgs for you.</p>
 <pre><code>sf org login web --set-default-dev-hub --alias devhub</code></pre>
@@ -51,7 +51,7 @@ ul.articles { padding-left: 20px; }</style>
 <pre><code>sf org create scratch --definition-file config/project-scratch-def.json --alias pwv-dev --duration-days 7 --set-default</code></pre>
 <aside class="tip">Tip: This can take a few minutes. The file in the command sets up the org the way Portwood Workforce needs.</aside>
 <figure><img src="images/set-up-a-development-org/step-04.png" alt="Step 4: A terminal window shows the create command and the line that says the scratch org is ready." loading="lazy"></figure>
-<p><strong>Open this screen:</strong> <a href="https://github.com/Portwood-Global-Solutions/portwood-volunteers/blob/main/config/project-scratch-def.json" target="_blank" rel="noopener noreferrer">The org settings file</a></p>
+<p><strong>Open this screen:</strong> <a href="https://github.com/Portwood-Global-Solutions/portwood-workforce/blob/main/config/project-scratch-def.json" target="_blank" rel="noopener noreferrer">The org settings file</a></p>
 <h3 id="step-5-send-the-code-to-the-org">Step 5: Send the code to the org</h3>
 <p>Send the Portwood Workforce code to your new org.</p>
 <pre><code>sf project deploy start --target-org pwv-dev</code></pre>
