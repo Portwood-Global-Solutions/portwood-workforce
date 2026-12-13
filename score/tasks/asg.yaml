@@ -823,3 +823,61 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: ASG-010
+    title: 'Catch up the ASG cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the ASG cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/asg.yaml
+      - score/acceptance/asg.feature
+    implements: []
+    consumes: []
+    covers:
+      - ASG-001
+      - ASG-002
+      - ASG-003
+      - ASG-004
+      - ASG-005
+      - ASG-006
+      - ASG-007
+      - ASG-008
+      - ASG-009
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/asg.feature
+    depends_on:
+      - ASG-001
+      - ASG-002
+      - ASG-003
+      - ASG-004
+      - ASG-005
+      - ASG-006
+      - ASG-007
+      - ASG-008
+      - ASG-009
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'ASG-001: tests written apart from the code (PW_AssignmentStaffServiceTest.cls, PW_AssignmentStaffSelectorTest.cls, PW_AssignToShiftActionTest.cls, PW_CancelAssignmentActionTest.cls); regression scripts tests/regression/api/asg/ASG-001.spec.ts pass every scenario, with no fixme'
+        - 'ASG-002: tests written apart from the code (PW_AssignmentPortalServiceTest.cls, PW_AssignmentPortalSelectorTest.cls, PW_AssignmentPortalSystemTest.cls); regression scripts tests/regression/api/asg/ASG-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'ASG-003: tests written apart from the code (ShiftRosterScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-003.spec.ts and tests/regression/api/asg/ASG-003.spec.ts pass every scenario, with no fixme; the article fill-a-shift with a screenshot of every step'
+        - 'ASG-004: tests written apart from the code (SignUpForShiftsScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-004.spec.ts and tests/regression/api/asg/ASG-004.spec.ts pass every scenario, with no fixme; the article sign-up-for-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'ASG-005: tests written apart from the code (MyScheduleScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-005.spec.ts and tests/regression/api/asg/ASG-005.spec.ts pass every scenario, with no fixme; the article see-and-change-your-schedule with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'ASG-006: tests written apart from the code (pwShiftRoster.test.js); regression scripts tests/regression/ui/asg/ASG-006.spec.ts and tests/regression/api/asg/ASG-006.spec.ts pass every scenario, with no fixme; the article fill-a-shift-from-its-record-page with a screenshot of every step'
+        - 'ASG-007: tests written apart from the code (pwPersonSchedule.test.js); regression scripts tests/regression/ui/asg/ASG-007.spec.ts and tests/regression/api/asg/ASG-007.spec.ts pass every scenario, with no fixme; the article see-a-person-schedule-on-their-record with a screenshot of every step'
+        - 'ASG-008: tests written apart from the code (pwShiftPicker.test.js); regression scripts tests/regression/ui/asg/ASG-008.spec.ts and tests/regression/api/asg/ASG-008.spec.ts pass every scenario, with no fixme; the article assign-someone-with-a-guided-flow with a screenshot of every step'
+        - 'ASG-009: tests written apart from the code (PersonScheduleScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-009.spec.ts and tests/regression/api/asg/ASG-009.spec.ts pass every scenario, with no fixme; the article see-a-person-schedule-in-the-console with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 3600

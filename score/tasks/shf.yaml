@@ -642,3 +642,55 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SHF-008
+    title: 'Catch up the SHF cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the SHF cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/shf.yaml
+      - score/acceptance/shf.feature
+    implements: []
+    consumes: []
+    covers:
+      - SHF-001
+      - SHF-002
+      - SHF-003
+      - SHF-004
+      - SHF-005
+      - SHF-006
+      - SHF-007
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/shf.feature
+    depends_on:
+      - SHF-001
+      - SHF-002
+      - SHF-003
+      - SHF-004
+      - SHF-005
+      - SHF-006
+      - SHF-007
+    acceptance:
+      feature: score/acceptance/shf.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'SHF-001: tests written apart from the code (PW_ShiftGenerationProgramsServiceTest.cls, PW_ShiftGenerationProgramsSelectorTest.cls); regression scripts tests/regression/api/shf/SHF-001.spec.ts pass every scenario, with no fixme'
+        - 'SHF-002: tests written apart from the code (PW_ShiftGenerationPatternsServiceTest.cls, PW_ShiftGenerationPatternsSelectorTest.cls, PW_ShiftGenerationJobTest.cls); regression scripts tests/regression/api/shf/SHF-002.spec.ts pass every scenario, with no fixme'
+        - 'SHF-003: tests written apart from the code (PW_ShiftGenerationCalendarServiceTest.cls, PW_ShiftGenerationCalendarSelectorTest.cls); regression scripts tests/regression/api/shf/SHF-003.spec.ts pass every scenario, with no fixme'
+        - 'SHF-004: tests written apart from the code (ProgramWizardScreen.test.tsx); regression scripts tests/regression/ui/shf/SHF-004.spec.ts and tests/regression/api/shf/SHF-004.spec.ts pass every scenario, with no fixme; the article start-a-new-program with a screenshot of every step'
+        - 'SHF-005: tests written apart from the code (ScheduleWizardScreen.test.tsx); regression scripts tests/regression/ui/shf/SHF-005.spec.ts and tests/regression/api/shf/SHF-005.spec.ts pass every scenario, with no fixme; the article plan-a-recurring-schedule with a screenshot of every step'
+        - 'SHF-006: tests written apart from the code (CalendarScreen.test.tsx); regression scripts tests/regression/ui/shf/SHF-006.spec.ts and tests/regression/api/shf/SHF-006.spec.ts pass every scenario, with no fixme; the article manage-shifts-on-the-calendar with a screenshot of every step'
+        - 'SHF-007: tests written apart from the code (PW_ShiftGenerationOpeningsServiceTest.cls, PW_ShiftGenerationOpeningsSelectorTest.cls, PW_ShiftGenerationOpeningsSystemTest.cls); regression scripts tests/regression/api/shf/SHF-007.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2800

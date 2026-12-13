@@ -338,3 +338,46 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: MIG-005
+    title: 'Catch up the MIG cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the MIG cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/mig.yaml
+      - score/acceptance/mig.feature
+    implements: []
+    consumes: []
+    covers:
+      - MIG-001
+      - MIG-002
+      - MIG-003
+      - MIG-004
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/mig.feature
+    depends_on:
+      - MIG-001
+      - MIG-002
+      - MIG-003
+      - MIG-004
+    acceptance:
+      feature: score/acceptance/mig.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'MIG-001: tests written apart from the code (PW_ImportSheetsServiceTest.cls, PW_ImportSheetsSelectorTest.cls, PW_ImportJobTest.cls); regression scripts tests/regression/api/mig/MIG-001.spec.ts pass every scenario, with no fixme'
+        - 'MIG-002: tests written apart from the code (PW_ImportV4sServiceTest.cls, PW_ImportV4sSelectorTest.cls); regression scripts tests/regression/api/mig/MIG-002.spec.ts pass every scenario, with no fixme'
+        - 'MIG-003: tests written apart from the code (ImportWizardScreen.test.tsx); regression scripts tests/regression/ui/mig/MIG-003.spec.ts and tests/regression/api/mig/MIG-003.spec.ts pass every scenario, with no fixme; the article import-volunteers-from-a-spreadsheet with a screenshot of every step'
+        - 'MIG-004: tests written apart from the code (V4sMigrationScreen.test.tsx); regression scripts tests/regression/ui/mig/MIG-004.spec.ts and tests/regression/api/mig/MIG-004.spec.ts pass every scenario, with no fixme; the article move-from-volunteers-for-salesforce with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 1600
