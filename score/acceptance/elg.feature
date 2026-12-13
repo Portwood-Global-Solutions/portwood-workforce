@@ -101,7 +101,7 @@ Feature: Eligibility
     Given an Invite Only Shift "Board Retreat Setup" tomorrow
     And an Active volunteer "Ana Ruiz" with no Invite for it, signed in to the portal
     When Ana asks whether she can take "Board Retreat Setup"
-    Then the call is refused with "PW_Error_Not_Authorized", or the shift is answered as "PW_Error_Elg_Unknown_Shift"
+    Then the shift is answered as "PW_Error_Elg_Unknown_Shift" and Ana stays signed in
     And the answer reveals nothing about the shift
 
   @card:ELG-001 @api @op:Eligibility.checkEligibility @negative
@@ -300,3 +300,21 @@ Feature: Eligibility
     Then every control is reachable with visible focus
     And the Jest accessibility check finds no violations
     And the Open in Console link opens the person in the Console
+
+  # ---------------------------------------------------------------------------------------------
+  # ELG-005 Screening clearance on portal paths (A23)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:ELG-005 @api @op:Eligibility.checkMyEligibility @guest
+  Scenario: A cleared volunteer can take a screened shift from the portal
+    Given the role "Mentor" needs the plan "Mentor Screening", and "Ana Ruiz" passed every required step
+    And a Saturday "Mentor" shift
+    When Ana, signed in to the portal, asks whether she can take it
+    Then the answer says she is eligible, read through Screening.getClearanceAsSystem
+    And "Ben Cole", with a Not Started required step, is told to finish screening
+
+  @card:ELG-005 @api @op:Eligibility.checkMyEligibility @bulk
+  Scenario: Check 200 people for a screened role from the portal path in one call
+    Given 200 volunteers on "Mentor Screening", half of them cleared
+    When the group check runs for them and a Saturday "Mentor" shift
+    Then the 100 cleared volunteers are eligible and the rest are not, within the budget

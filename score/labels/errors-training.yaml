@@ -18,10 +18,10 @@ training.error.answersMissing:
 
 training.error.fileTooBig:
   customLabel: PW_Error_Trn_File_Too_Big
-  en: That file is too big. Pick one under 3 MB.
-  es: Ese archivo es muy grande. Elige uno de menos de 3 MB.
+  en: That file is too big. Pick one under 2 MB.
+  es: Ese archivo es muy grande. Elige uno de menos de 2 MB.
   es_review: true
-  description: An uploaded training file is over 3 MB.
+  description: An uploaded training file is over 2 MB.
 
 training.error.noQuestions:
   customLabel: PW_Error_Trn_No_Questions

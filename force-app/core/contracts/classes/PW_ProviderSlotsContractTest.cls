@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_ProviderSlotsController, ApexClass:PW_ProviderSlotsServices, ApexClass:PW_ProviderSlotsSlotsServiceStub, ApexClass:PW_ProviderSlotsChecksServiceStub, ApexClass:PW_ProviderSlotsPaymentsServiceStub, ApexClass:PW_ProviderSlotsStipendsServiceStub')
+@IsTest(testFor='ApexClass:PW_ProviderSlotsController, ApexClass:PW_ProviderSlotsServices, ApexClass:PW_ProviderSlotsSlotsServiceStub, ApexClass:PW_ProviderSlotsChecksServiceStub, ApexClass:PW_ProviderSlotsPaymentsServiceStub, ApexClass:PW_ProviderSlotsCheckoutServiceStub, ApexClass:PW_ProviderSlotsStipendsServiceStub')
 private class PW_ProviderSlotsContractTest {
 
     private static User runner() {
@@ -17,6 +17,7 @@ private class PW_ProviderSlotsContractTest {
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new PW_ProviderSlotsSlotsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsChecksService', new PW_ProviderSlotsChecksServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsPaymentsService', new PW_ProviderSlotsPaymentsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsCheckoutService', new PW_ProviderSlotsCheckoutServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new PW_ProviderSlotsStipendsServiceStub());
     }
 
@@ -26,6 +27,7 @@ private class PW_ProviderSlotsContractTest {
             Assert.isInstanceOfType(PW_ProviderSlotsServices.slots(), PW_IProviderSlotsSlotsService.class, 'The registry should hand out the Slots part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.checks(), PW_IProviderSlotsChecksService.class, 'The registry should hand out the Checks part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.payments(), PW_IProviderSlotsPaymentsService.class, 'The registry should hand out the Payments part');
+            Assert.isInstanceOfType(PW_ProviderSlotsServices.checkout(), PW_IProviderSlotsCheckoutService.class, 'The registry should hand out the Checkout part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.stipends(), PW_IProviderSlotsStipendsService.class, 'The registry should hand out the Stipends part');
         }
     }
@@ -130,6 +132,19 @@ private class PW_ProviderSlotsContractTest {
                 Assert.fail('requestCheckout should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('ProviderSlots.requestCheckout', PW_ContractSupport.lastNotImplemented, 'The Payments part should answer requestCheckout');
+            }
+        }
+    }
+
+    @IsTest
+    static void publishCheckoutRequestsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ProviderSlotsServices.checkout().publishCheckoutRequests(null);
+                Assert.fail('publishCheckoutRequests should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('ProviderSlots.publishCheckoutRequests', PW_ContractSupport.lastNotImplemented, 'The Checkout part should answer publishCheckoutRequests');
             }
         }
     }

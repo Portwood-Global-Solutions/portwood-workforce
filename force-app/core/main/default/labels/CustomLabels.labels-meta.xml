@@ -343,7 +343,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Body of an event reminder email, with a link to the ticket.</shortDescription>
-        <value>This is a reminder about {event} on {when} at {place}. Your ticket and details are here: {link}</value>
+        <value>This is a reminder about {event} on {when} at {place}. Still coming? Say yes here: {confirmLink}. Can't come? Cancel here: {cancelLink}. Your ticket: {link}</value>
     </labels>
     <labels>
         <fullName>PW_Email_Event_Reminder_Subject</fullName>
@@ -815,7 +815,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Body of the Fill a shift invite email. The note is the coordinator's own words.</shortDescription>
-        <value>We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {link}</value>
+        <value>We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {inviteLink}</value>
     </labels>
     <labels>
         <fullName>PW_Email_Shift_Invite_Subject</fullName>
@@ -847,7 +847,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Body of a shift reminder email, with a link to confirm or cancel.</shortDescription>
-        <value>This is a reminder about {shift} on {when} at {place}. Can't come? Tell us here: {link}</value>
+        <value>This is a reminder about {shift} on {when} at {place}. Still coming? Say yes here: {confirmLink}. Can't come? Cancel here: {cancelLink}. Details: {link}</value>
     </labels>
     <labels>
         <fullName>PW_Email_Shift_Reminder_Subject</fullName>
@@ -1334,8 +1334,8 @@
         <categories>errors-hours</categories>
         <language>en_US</language>
         <protected>false</protected>
-        <shortDescription>Check-in was tried on a day other than the shift's day.</shortDescription>
-        <value>You can only check people in on the day of the shift.</value>
+        <shortDescription>Check-in, a walk-in, or close-out was tried on a day other than the shift's day.</shortDescription>
+        <value>This shift isn't today.</value>
     </labels>
     <labels>
         <fullName>PW_Error_Hrs_Too_Far</fullName>
@@ -1818,6 +1818,14 @@
         <value>Only a Portwood admin can change setup.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Set_Save_Failed</fullName>
+        <categories>errors-setup</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A settings deployment from Apex was refused or failed.</shortDescription>
+        <value>Your settings were not saved. Ask your Salesforce admin to check the Apex settings, then try again.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Set_Site_Missing</fullName>
         <categories>errors-setup</categories>
         <language>en_US</language>
@@ -1934,8 +1942,8 @@
         <categories>errors-training</categories>
         <language>en_US</language>
         <protected>false</protected>
-        <shortDescription>An uploaded training file is over 3 MB.</shortDescription>
-        <value>That file is too big. Pick one under 3 MB.</value>
+        <shortDescription>An uploaded training file is over 2 MB.</shortDescription>
+        <value>That file is too big. Pick one under 2 MB.</value>
     </labels>
     <labels>
         <fullName>PW_Error_Trn_No_Min_Score</fullName>
@@ -2080,5 +2088,21 @@
         <protected>false</protected>
         <shortDescription>The scanned ticket belongs to another event.</shortDescription>
         <value>This ticket is for a different event.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Household_Name</fullName>
+        <categories>platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The name we give a home's Account. {0} is the last name.</shortDescription>
+        <value>{0} Household</value>
+    </labels>
+    <labels>
+        <fullName>PW_Hrs_Flag_Longer_Than_Shift</fullName>
+        <categories>errors-hours</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Why an hours line is flagged for approval (HRS-003 flagReason).</shortDescription>
+        <value>More hours than the shift is long.</value>
     </labels>
 </CustomLabels>
