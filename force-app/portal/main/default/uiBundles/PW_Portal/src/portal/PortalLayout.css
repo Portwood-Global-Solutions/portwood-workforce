@@ -35,7 +35,7 @@
   gap: var(--pw-space-2);
   color: inherit;
   font-size: var(--pw-font-size-lg);
-  font-weight: 600;
+  font-weight: var(--pw-font-weight-semibold);
   text-decoration: none;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -43,7 +43,7 @@
 
 .pw-portal__logo {
   max-height: var(--pw-space-10);
-  max-width: 10rem;
+  max-width: var(--pw-size-half);
   object-fit: contain;
 }
 
