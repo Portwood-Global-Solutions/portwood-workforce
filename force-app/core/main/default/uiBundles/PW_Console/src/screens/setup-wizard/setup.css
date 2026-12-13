@@ -1,0 +1,18 @@
+.pw-setup-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block-start: var(--pw-space-4);
+}
+
+.pw-setup-portal {
+  display: grid;
+  gap: var(--pw-space-3);
+  justify-items: start;
+}
+
+.pw-setup-portal__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
