@@ -1,0 +1,50 @@
+# Salesforce local state and auth: never commit
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+*.key
+*.pem
+*.crt
+*.p12
+*authUrl*
+*auth-url*
+sfdxAuthUrl*
+.env
+.env.*
+
+# Internal planning notes stay out of the public repo
+portwood-volunteers-plan/
+/plan/
+
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+.eslintcache
+.pmdCache
+*.tsbuildinfo
+playwright-report/
+test-results/
+.playwright-mcp/
+
+# Code Analyzer local reports
+code-analyzer*.html
+code-analyzer*.csv
+code-analyzer*.json
+!code-analyzer.yml
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+logs
+*.log
+
+# Claude Code local state (shared repo skills stay)
+.claude/*
+!.claude/skills/
+
+# Worktrees used by build agents
+/.worktrees/

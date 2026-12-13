@@ -1,0 +1,9 @@
+package.xml
+**/jsconfig.json
+**/.eslintrc.json
+**/__tests__/**
+**/node_modules/**
+# React UI bundle sources: only the built output and metadata deploy
+**/uiBundles/*/src/**
+**/uiBundles/*/e2e/**
+**/uiBundles/*/node_modules/**

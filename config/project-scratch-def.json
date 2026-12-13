@@ -1,0 +1,17 @@
+{
+  "orgName": "Portwood Volunteers",
+  "edition": "Enterprise",
+  "description": "Enterprise edition, set up like a Power of Us org: Experience Cloud guest site, Multi-Framework React, no paid add-ons.",
+  "language": "en_US",
+  "features": ["Communities", "EnableSetPasswordInApi", "PersonAccounts"],
+  "settings": {
+    "lightningExperienceSettings": { "enableS1DesktopEnabled": true },
+    "communitiesSettings": { "enableNetworksEnabled": true },
+    "experienceBundleSettings": { "enableExperienceBundleMetadata": true },
+    "languageSettings": { "enableTranslationWorkbench": true, "enableEndUserLanguages": true },
+    "securitySettings": {
+      "passwordPolicies": { "complexity": "NoRestriction", "expiration": "Never", "minimumPasswordLength": 8 }
+    },
+    "mobileSettings": { "enableS1EncryptedStoragePref2": false }
+  }
+}

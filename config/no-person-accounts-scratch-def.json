@@ -1,0 +1,17 @@
+{
+  "orgName": "Portwood Volunteers (no Person Accounts)",
+  "edition": "Enterprise",
+  "description": "Same as project-scratch-def.json without Person Accounts; CI runs the suite in both.",
+  "language": "en_US",
+  "features": ["Communities", "EnableSetPasswordInApi"],
+  "settings": {
+    "lightningExperienceSettings": { "enableS1DesktopEnabled": true },
+    "communitiesSettings": { "enableNetworksEnabled": true },
+    "experienceBundleSettings": { "enableExperienceBundleMetadata": true },
+    "languageSettings": { "enableTranslationWorkbench": true, "enableEndUserLanguages": true },
+    "securitySettings": {
+      "passwordPolicies": { "complexity": "NoRestriction", "expiration": "Never", "minimumPasswordLength": 8 }
+    },
+    "mobileSettings": { "enableS1EncryptedStoragePref2": false }
+  }
+}
