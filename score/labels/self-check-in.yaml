@@ -1,0 +1,72 @@
+# Strings for the portal page Check in (score/screens/self-check-in.yaml). Owner: HRS-008.
+
+hours.checkIn.title:
+  en: Check in
+  es: Registrar llegada
+  es_review: true
+  description: Page heading.
+hours.checkIn.intro:
+  en: Check in when you get to your shift.
+  es: Registra tu llegada cuando llegues a tu turno.
+  es_review: true
+  description: Line under the heading.
+hours.checkIn.code:
+  en: Check-in code
+  es: Código de llegada
+  es_review: true
+  description: Field with the code from the QR poster.
+hours.checkIn.codeHint:
+  en: It is on the poster at the site, under the QR code.
+  es: Está en el cartel del sitio, debajo del código QR.
+  es_review: true
+  description: Hint under the code field.
+hours.checkIn.needCode:
+  en: Type the code from the poster.
+  es: Escribe el código del cartel.
+  es_review: true
+  description: Error for a missing code.
+hours.checkIn.go:
+  en: Check in
+  es: Registrar llegada
+  es_review: true
+  description: The blue button.
+hours.checkIn.going:
+  en: Checking you in…
+  es: Registrando tu llegada…
+  es_review: true
+  description: Button text while checking in.
+hours.checkIn.done:
+  en: You are checked in. Have a great shift!
+  es: Ya registraste tu llegada. ¡Que tengas un gran turno!
+  es_review: true
+  description: Shown after checking in.
+hours.checkIn.doneAt:
+  en: 'Checked in at {time}.'
+  es: 'Llegada registrada a las {time}.'
+  es_review: true
+  description: The time of check-in.
+hours.checkIn.signIn.needed:
+  en: Sign in first. We will keep your code for you.
+  es: Primero inicia sesión. Guardaremos tu código.
+  es_review: true
+  description: Shown with no session.
+hours.checkIn.signIn.go:
+  en: Sign in
+  es: Iniciar sesión
+  es_review: true
+  description: Button to the Sign in page.
+hours.checkIn.where.ask:
+  en: This shift checks where you are. Share your place to check in.
+  es: Este turno revisa dónde estás. Comparte tu lugar para registrar tu llegada.
+  es_review: true
+  description: Shown when the shift needs your location.
+hours.checkIn.where.share:
+  en: Share my place and check in
+  es: Compartir mi lugar y registrar llegada
+  es_review: true
+  description: The blue button that shares the location.
+hours.checkIn.where.failed:
+  en: We could not get your place. Turn on location for this site, then try again.
+  es: No pudimos obtener tu lugar. Activa la ubicación para este sitio y vuelve a intentarlo.
+  es_review: true
+  description: Shown when the browser gives no location.

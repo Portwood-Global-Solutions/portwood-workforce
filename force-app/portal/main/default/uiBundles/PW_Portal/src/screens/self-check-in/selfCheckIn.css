@@ -1,0 +1,7 @@
+/* Check in: one column that fits a phone. */
+.pw-check-in,
+.pw-check-in__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-4);
+}

@@ -1,0 +1,35 @@
+# Portal page: Check in with a QR code. Card HRS-008.
+key: self-check-in
+app: portal
+title: hours.checkIn.title
+route: '#/check-in'
+link: '{{site}}/#/check-in?code=<shift code>'
+audience: any signed-in worker on the shift; nothing here assumes the person is a volunteer
+signed_in: true
+labels: score/labels/self-check-in.yaml
+article: check-yourself-in
+code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/self-check-in/
+operations:
+  - Hours.selfCheckIn
+views:
+  - id: code
+    what: The code from the QR link fills the Check-in code field; a person without the link types it from the
+      poster. The code is trimmed and upper-cased and must be 1 to 64 letters, digits, dashes, or underscores
+      before anything is sent.
+  - id: place
+    what: The page sends no place at first. Only when the answer is PW_Error_Hrs_Too_Far does it ask, then
+      shares the browser's location once with "Share my place and check in". No location means a plain message.
+  - id: done
+    what: You are checked in, with the time. PW_Error_Hrs_Already_Checked_In is shown the same way.
+errors:
+  shown: PW_Error_Hrs_Bad_Code, PW_Error_Hrs_Too_Far (after the place was shared), PW_Error_Hrs_Shift_Not_Today,
+    PW_Error_Rate_Limited, PW_Error_Validation, and anything else, in plain words from the catalog.
+session:
+  no_session: Keeps the code in this tab's session storage, sends the person to Sign in, and calls nothing.
+    After sign-in the page fills the kept code and clears it once checked in.
+  not_authorized: Keeps the code, clears the stored session, and offers Sign in.
+  transport: The session and the code go only in the POST body (generated fetch transport); neither is logged.
+layout: One column; works at 320 px wide and at 200% zoom.
+waits_on:
+  - POR-001 adds the route.tsx that puts this page at #/check-in and passes the code from the address.
+  - HRS-001 (Roster part) builds Hours.selfCheckIn.
