@@ -4114,6 +4114,22 @@
           }
         },
         {
+          "apiName": "PW_Kind__c",
+          "type": "Picklist",
+          "required": false,
+          "values": [
+            "Operational",
+            "News"
+          ],
+          "rule": {
+            "kind": "pick",
+            "weights": [
+              75,
+              25
+            ]
+          }
+        },
+        {
           "apiName": "PW_Send_At__c",
           "type": "DateTime",
           "required": false,

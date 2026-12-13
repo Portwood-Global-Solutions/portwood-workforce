@@ -589,6 +589,11 @@ export const BROADCAST_STATUS_VALUES = [
 /** One Status value on Bulk Send. */
 export type BroadcastStatus = (typeof BROADCAST_STATUS_VALUES)[number];
 
+/** Kind values on Bulk Send (PW_Broadcast__c.PW_Kind__c). */
+export const BROADCAST_KIND_VALUES = ["Operational", "News"] as const;
+/** One Kind value on Bulk Send. */
+export type BroadcastKind = (typeof BROADCAST_KIND_VALUES)[number];
+
 /** Bulk Send (PW_Broadcast__c). A message to many people. It waits five minutes after Send so a mistake can be stopped before anyone reads it. */
 export interface BroadcastRecord {
   /** Record Id. */
@@ -607,6 +612,8 @@ export interface BroadcastRecord {
   PW_Audience_Json__c: string | null;
   /** Status. Scheduled sends wait for Send At. Stopped means staff pressed Stop sending. */
   PW_Status__c: BroadcastStatus;
+  /** Kind. Operational goes to everyone on the roster who can get email; News goes only to people who opted in to news email. */
+  PW_Kind__c: BroadcastKind | null;
   /** Send At. When sending starts. At least five minutes after Send is pressed. */
   PW_Send_At__c: string | null;
   /** Recipients. How many people it went to. */

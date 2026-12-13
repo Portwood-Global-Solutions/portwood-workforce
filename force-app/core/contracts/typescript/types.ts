@@ -28,6 +28,9 @@ export type AudienceKind = 'Shift' | 'Event' | 'Role' | 'Program' | 'NoShiftInDa
 /** background check status (from score/contracts/provider-slots.yaml). */
 export type BackgroundCheckStatus = 'Consent Needed' | 'Requested' | 'In Progress' | 'Clear' | 'Needs Review' | 'Not Eligible' | 'Cancelled' | 'Expired';
 
+/** bulk send kind (from score/contracts/messaging.yaml). */
+export type BulkSendKind = 'Operational' | 'News';
+
 /** chapter scope (from score/contracts/matching.yaml). */
 export type ChapterScope = 'All' | 'Followed';
 
@@ -1923,6 +1926,8 @@ export interface MessageDraft {
   bodyHtml: string;
   /** send at */
   sendAt?: IsoDateTime | null;
+  /** Blank means Operational for a Shift, Event, Role, or Program audience and News for any other */
+  kind?: BulkSendKind | null;
 }
 
 /** One logged message. */
@@ -2243,6 +2248,8 @@ export interface PendingSend {
   createdByName: string;
   /** sends at */
   sendsAt: IsoDateTime;
+  /** kind */
+  kind?: BulkSendKind | null;
 }
 
 /** One page of people, sorted by last name and then first name. */

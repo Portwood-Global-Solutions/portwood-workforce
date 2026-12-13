@@ -4,7 +4,7 @@ templates:
     audience: volunteer
     when: A held bulk message from the Message volunteers wizard goes out after its wait.
     sentBy: [Messaging.sendMessage, Messaging.releaseHeldSends]
-    optOut: news
+    optOut: operational
     merge: [subject, message]
     subject: email.bulkMessage.subject
     body: email.bulkMessage.body
