@@ -2073,4 +2073,132 @@
         <shortDescription>The scanned ticket belongs to another event.</shortDescription>
         <value>This ticket is for a different event.</value>
     </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Attended</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A past shift the person worked, with the hours.</shortDescription>
+        <value>Attended, {0} hours</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Column_Shift</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Schedule table column with the role name.</shortDescription>
+        <value>Shift</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Column_Status</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Schedule table column with the booking status.</shortDescription>
+        <value>Status</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Column_When</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Schedule table column with the date and time.</shortDescription>
+        <value>When</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Loading</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown while the schedule loads.</shortDescription>
+        <value>Loading the schedule...</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Next</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that shows the next page of shifts.</shortDescription>
+        <value>Next page</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_No_Show</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A past shift the person missed.</shortDescription>
+        <value>Did not come</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_None</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when the person has no shifts at all.</shortDescription>
+        <value>This person has no shifts yet.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_None_Past</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when the person has no past shift.</shortDescription>
+        <value>No past shifts.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_None_Upcoming</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when the person has no upcoming shift.</shortDescription>
+        <value>No shifts coming up.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Open_In_Console</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Link that opens the person's schedule in the Portwood Console.</shortDescription>
+        <value>Open in Console</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Page_Status</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Where the person is in the schedule pages.</shortDescription>
+        <value>Page {0} of {1}</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Past</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Tab with the person's past shifts.</shortDescription>
+        <value>Past</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Previous</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that shows the previous page of shifts.</shortDescription>
+        <value>Previous page</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Title</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title of the schedule card on a Contact record page.</shortDescription>
+        <value>Schedule</value>
+    </labels>
+    <labels>
+        <fullName>PW_Person_Schedule_Upcoming</fullName>
+        <categories>person-schedule</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Tab with the person's upcoming shifts.</shortDescription>
+        <value>Upcoming</value>
+    </labels>
 </CustomLabels>

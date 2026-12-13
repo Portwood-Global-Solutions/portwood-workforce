@@ -1,0 +1,72 @@
+<template>
+    <lightning-card title={labels.title} icon-name="standard:event">
+        <a slot="actions" href={consoleUrl} class="slds-text-link">{labels.openInConsole}</a>
+        <div class="slds-var-p-horizontal_medium">
+            <div class="slds-button-group slds-var-m-bottom_small" role="group" aria-label={labels.title}>
+                <lightning-button
+                    label={labels.upcoming}
+                    variant={upcomingVariant}
+                    aria-pressed={isUpcoming}
+                    onclick={showUpcoming}
+                ></lightning-button>
+                <lightning-button
+                    label={labels.past}
+                    variant={pastVariant}
+                    aria-pressed={isPast}
+                    onclick={showPast}
+                ></lightning-button>
+            </div>
+            <div lwc:if={errorMessage} role="alert" class="slds-text-color_error">{errorMessage}</div>
+            <p lwc:if={hasNone}>{labels.none}</p>
+            <p lwc:if={emptyText}>{emptyText}</p>
+            <template lwc:if={loaded}>
+                <table lwc:if={hasRows} class="slds-table slds-table_bordered slds-table_cell-buffer">
+                    <caption class="slds-assistive-text">
+                        {labels.title}
+                    </caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">{labels.columnShift}</th>
+                            <th scope="col">{labels.columnWhen}</th>
+                            <th scope="col">{labels.columnStatus}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <template for:each={shownRows} for:item="row">
+                            <tr key={row.key}>
+                                <th scope="row">{row.shift}</th>
+                                <td>{row.when}</td>
+                                <td>
+                                    <lightning-icon
+                                        lwc:if={row.icon}
+                                        icon-name={row.icon}
+                                        size="x-small"
+                                        class="slds-var-m-right_xx-small"
+                                    ></lightning-icon>
+                                    <span>{row.status}</span>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+                <div lwc:if={hasPages} class="slds-grid slds-grid_align-spread slds-var-m-top_small">
+                    <lightning-button
+                        icon-name="utility:chevronleft"
+                        label={labels.previous}
+                        disabled={onFirstPage}
+                        onclick={handlePrevious}
+                    ></lightning-button>
+                    <span role="status">{pageText}</span>
+                    <lightning-button
+                        icon-name="utility:chevronright"
+                        icon-position="right"
+                        label={labels.next}
+                        disabled={onLastPage}
+                        onclick={handleNext}
+                    ></lightning-button>
+                </div>
+            </template>
+            <p lwc:else role="status">{labels.loading}</p>
+        </div>
+    </lightning-card>
+</template>

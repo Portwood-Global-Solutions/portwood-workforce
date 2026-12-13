@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Portwood Person Schedule</masterLabel>
+    <description>A person's shifts, upcoming and past.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>Contact</object>
+            </objects>
+            <property
+                name="daysBack"
+                type="Integer"
+                label="Days of past shifts"
+                description="How far back the Past tab looks."
+                default="365"
+                min="1"
+                max="730"
+            />
+            <property
+                name="daysAhead"
+                type="Integer"
+                label="Days of upcoming shifts"
+                description="How far ahead the Upcoming tab looks."
+                default="90"
+                min="1"
+                max="365"
+            />
+            <property
+                name="pageSize"
+                type="Integer"
+                label="Rows per page"
+                description="How many shifts show on one page."
+                default="10"
+                min="5"
+                max="50"
+            />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
