@@ -179,6 +179,27 @@ describe('ShiftRosterScreen', () => {
     ).toHaveAttribute('href', '/calendar');
   });
 
+  it('links to the waitlist screen only when someone is waiting', async () => {
+    setup({}, [
+      ANA,
+      row(3, { contactName: 'Cy Park', status: 'Waitlisted' }),
+      row(4, { contactName: 'Di Ross', status: 'Waitlisted' }),
+    ]);
+    const link = await screen.findByRole('link', {
+      name: i18n.plural('shiftRoster.toWaitlist', 2),
+    });
+    expect(link).toHaveAttribute('href', `/shifts/waitlist?shift=${SHIFT}`);
+    await expectNoAxeViolations();
+  });
+
+  it('shows no waitlist link when no one is waiting', async () => {
+    setup();
+    await screen.findByRole('rowheader', { name: /Ana Lopez/ });
+    expect(
+      screen.queryByRole('link', { name: /waitlist/i })
+    ).not.toBeInTheDocument();
+  });
+
   it('calls Eligibility.checkEligibility and shows why someone cannot come before saving', async () => {
     const { transport, user } = setup();
     const dialog = await openAdd(user);

@@ -148,6 +148,7 @@ function Roster({
     (page + 1) * ROSTER_PAGE_SIZE
   );
   const first = rows[0];
+  const waiting = rows.filter(row => row.status === 'Waitlisted').length;
 
   const stars = useMemo<SelectOption[]>(
     () => [
@@ -268,6 +269,14 @@ function Roster({
             </>
           )}
         </p>
+      )}
+      {waiting > 0 && (
+        <ButtonLink
+          to={`/shifts/waitlist?shift=${encodeURIComponent(shiftId)}`}
+          icon="next"
+          iconPosition="end"
+          label={i18n.plural('shiftRoster.toWaitlist', waiting)}
+        />
       )}
       {done && (
         <Notice tone="success" role="status">

@@ -29,6 +29,9 @@ routes:
       - id: rate
         inline: 1 to 5 stars for people Checked In or Done
         calls: rateAssignments
+    links:
+      - to: '/shifts/waitlist?shift=<Shift Id> (WTL-002)'
+        when: anyone on the shift is Waitlisted (A23), with how many are waiting
     errors:
       PW_Error_Not_Found: the page or the dialog that sent it
       PW_Error_Validation: the dialog that sent it

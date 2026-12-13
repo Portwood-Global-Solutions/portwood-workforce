@@ -21,6 +21,12 @@ shiftRoster.toCalendar:
   es: Ir al Calendario
   es_review: true
   note: Link to the Calendar when no shift is picked.
+shiftRoster.toWaitlist:
+  plural:
+    one: { en: 1 person waiting. See the waitlist, es: 1 persona en espera. Ver la lista de espera }
+    other: { en: '{count} people waiting. See the waitlist', es: '{count} personas en espera. Ver la lista de espera' }
+  es_review: true
+  description: Link from the roster to the shift's waitlist screen, shown only when someone is waitlisted (A23).
 shiftRoster.shift.when:
   en: '{shift}, {day}, {time}'
   es: '{shift}, {day}, {time}'
