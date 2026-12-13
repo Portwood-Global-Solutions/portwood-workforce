@@ -1,0 +1,13 @@
+# Names for EVT-007 (Report on event registrations), as score/acceptance/evt.feature uses them.
+card: EVT-007
+folders:
+  reports: { name: PW_Event_Reports, label: Portwood Events }
+  dashboards: { name: PW_Event_Dashboards, label: Portwood Events }
+reportTypes:
+  PW_Registrations_With_Events: { label: Registrations with Events, base: PW_Registration__c }
+reports:
+  PW_Registrations_By_Event: { label: Registrations by Event, type: PW_Registrations_With_Events }
+  PW_Attendance_By_Event: { label: Attendance by Event, type: PW_Registrations_With_Events }
+  PW_Event_Payments: { label: Event Payments, type: PW_Registrations_With_Events }
+dashboards:
+  PW_Event_Dashboard: { label: Portwood Events }

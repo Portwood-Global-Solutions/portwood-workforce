@@ -35,4 +35,13 @@ public inherited sharing class PW_PeopleServices {
     public static PW_IPeopleHouseholdsService households() {
         return (PW_IPeopleHouseholdsService) PW_ServiceRegistry.resolve('PW_PeopleHouseholdsService', PW_PeopleHouseholdsServiceStub.class);
     }
+
+    /**
+     * The HouseholdCleanup part: remove household Accounts that a Contact delete or merge left
+     * empty.
+     * @return PW_PeopleHouseholdCleanupService once it is built, else its generated stub
+     */
+    public static PW_IPeopleHouseholdCleanupService householdCleanup() {
+        return (PW_IPeopleHouseholdCleanupService) PW_ServiceRegistry.resolve('PW_PeopleHouseholdCleanupService', PW_PeopleHouseholdCleanupServiceStub.class);
+    }
 }

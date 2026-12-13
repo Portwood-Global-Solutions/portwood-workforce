@@ -14,7 +14,8 @@ public inherited sharing class PW_FileInputDto {
     public String fileName;
 
     /**
-     * Base64 file content of a file up to 3 MB. At most 4194304 characters.
+     * Base64 file content of a file up to 2 MB. The base64 text and the decoded file are both in
+     * the heap, and a request has 6 MB, so 2 MB is the most that fits. At most 2796204 characters.
      */
     @AuraEnabled
     public String fileBase64;

@@ -42,6 +42,10 @@ cards:
       - force-app/core/screening/classes/PW_ScreeningPipelineService.cls
       - force-app/core/screening/classes/PW_ScreeningPipelineSelector.cls
       - force-app/core/screening/classes/PW_ScreeningPipelineSystem.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelinePlans.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineBoard.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineDecisions.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineClearance.cls
     test_files:
       - force-app/core/screening/classes/PW_ScreeningPipelineServiceTest.cls
       - force-app/core/screening/classes/PW_ScreeningPipelineSelectorTest.cls

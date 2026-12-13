@@ -222,6 +222,13 @@ objects:
         default: Portal
         help: Where the application came in. Console means staff typed in a paper application.
         sample: { kind: pick, weights: [80, 10, 5, 5] }
+      PW_Matched_Existing__c:
+        type: Checkbox
+        label: Matched an Existing Person
+        default: false
+        systemManaged: true
+        help: Checked when the email matched a Contact already in the org, so no new Contact was made.
+        sample: { kind: bool, true: 0.3 }
       PW_Program__c:
         type: Lookup(PW_Program__c)
         label: Program
