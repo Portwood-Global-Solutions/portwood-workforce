@@ -66,6 +66,11 @@ public inherited sharing class PW_IncidentsSurveysInvites {
         return stamped.size();
     }
 
+    // A send that went, or one that can never go, is not tried again.
+    private static Boolean settled(PW_RecordResultDto result) {
+        return result?.success == true || result?.errorKey == LABEL_NO_RECIPIENT;
+    }
+
     /**
      * Whether this transaction's last call was full and got somewhere, so more invites may be
      * waiting. PW_SurveyInviteJob runs again while it is true.
