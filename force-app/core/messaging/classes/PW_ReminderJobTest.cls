@@ -4,6 +4,8 @@
 @IsTest(testFor='ApexClass:PW_ReminderJob')
 private class PW_ReminderJobTest {
     private static User runner() {
+        // Tests do not spend the org's real daily email allowance.
+        PW_MessagingSendsService.capacityOverride = 5000;
         return new User(Id = UserInfo.getUserId());
     }
 
