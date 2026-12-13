@@ -25,8 +25,8 @@ test.describe('INT-004 Review new applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And 3 Applications with Status "Submitted" for Intake Form "Volunteer With Us"
             // And a Screening Plan "Food Bank Basics" for Program "Food Bank"
             // And "Casey Coordinator" is signed in to the Console
@@ -52,12 +52,12 @@ test.describe('INT-004 Review new applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And an Application from "Ava Reed" with Status "Submitted"
         // And "Casey Coordinator" is signed in to the Console
         // When "Casey Coordinator" opens the application from "Ava Reed" at "#/applications", clicks Decline, and leaves the reason blank
-        // Then the step says a reason is needed and the blue button does not finish
+        // Then the step says "Say why you are declining. We use it to tell them kindly." and the blue button does not finish
         // And the Application from "Ava Reed" still has Status "Submitted"
     });
 
@@ -79,8 +79,8 @@ test.describe('INT-004 Review new applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And a Contact "Ava Reed" with Email "ava.reed@example.org"
             // And "Casey Coordinator" is signed in to the Console
             // When "Casey Coordinator" opens the Console at "#/applications", starts Enter a paper application for "Volunteer With Us", types "Ava Reed" and "ava.reed@example.org" with every required answer, and clicks the blue button
@@ -105,8 +105,8 @@ test.describe('INT-004 Review new applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And these cases, each tried on its own:
         //   | operation              | labelKey                     | message                                                     |
         //   | listReviewQueue        | PW_Error_Validation          | Something needs a fix. Check the answers marked in red.     |
@@ -134,8 +134,8 @@ test.describe('INT-004 Review new applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And Intake.listReviewQueue returns 200 applications
         // When "Casey Coordinator" opens the Console at "#/applications"
         // Then the list is paged, sorted by Submitted On, and every row is reachable by keyboard

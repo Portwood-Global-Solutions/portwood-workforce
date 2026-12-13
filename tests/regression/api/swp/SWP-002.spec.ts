@@ -24,7 +24,7 @@ test.describe('SWP-002 Swaps service: coverage', () => {
             //   """
             //   Coverage Request = PW_Coverage_Request__c (PW_Shift__c, PW_Status__c, PW_Spots_Needed__c, PW_Reason__c, PW_Waves_Sent__c, PW_Last_Wave_At__c)
             //   """
-            // And a "Cover needed" email is queued for Ben and for Cara
+            // And a "Cover needed" email (PW_Cover_Needed) is queued for Ben and for Cara
             // And no email is queued for Dev, because he is not eligible
             // And no email is queued for the 4 people already on the shift
             // And the answer is a CoverageView with spotsNeeded 2, spotsFilled 0, wavesSent 1, and status "Open"
@@ -87,7 +87,7 @@ test.describe('SWP-002 Swaps service: coverage', () => {
         //   """
         //   PW_Coverage_Request__c.PW_Requested_By__c = Lee Park (Contact)
         //   """
-        // And a "Cover needed" email is queued for Ben
+        // And a "Cover needed" email (PW_Cover_Needed) is queued for Ben
         // And the answer is a CoverageView with status "Open"
     });
 
@@ -171,7 +171,7 @@ test.describe('SWP-002 Swaps service: coverage', () => {
             // And a shift "Pantry Greeter" with an Open Coverage Request whose last wave went out 1 minute ago
             // When the system sends coverage waves as of now
             // Then the "Saturday Food Sort" request has Waves Sent 2 and Last Wave At now
-            // And a "Cover needed" email is queued for Dev
+            // And a "Cover needed" email (PW_Cover_Needed) is queued for Dev
             // And no new email is queued for Ben or Cara
             // And the "Pantry Greeter" request still has its old Waves Sent and Last Wave At
             // And the answer is 1
@@ -209,12 +209,15 @@ test.describe('SWP-002 Swaps service: coverage', () => {
         async () => {
             // Tags: @card:SWP-002 @api @op:Swaps.runAutoFill @system
             // Given auto-fill is turned on in Portwood Settings
+            //   """
+            //   PW_Settings__mdt.Default.PW_Auto_Fill_Enabled__c = true, PW_Auto_Fill_Hours__c = 72
+            //   """
             // And a shift "Sunday Pantry" that starts in 30 hours with 2 Open Spots
             // And a shift "Next Month Sort" that starts in 20 days with 3 Open Spots
             // And a shift "Full Shift" that starts in 40 hours with 0 Open Spots
             // And Matching.scoreForShift ranks "Ana Ruiz" and "Ben Cole" as the best-fit eligible volunteers for "Sunday Pantry"
             // When the system runs auto-fill for the next 72 hours
-            // Then an "Open shift near you" email is queued for Ana and for Ben, about "Sunday Pantry"
+            // Then an "Open shift near you" email (PW_Open_Shift_Offer) is queued for Ana and for Ben, about "Sunday Pantry"
             // And no email is about "Next Month Sort" or "Full Shift"
             // And the answer is 1, the number of shifts offered
         }
@@ -238,7 +241,7 @@ test.describe('SWP-002 Swaps service: coverage', () => {
         //   """
         // And Matching.scoreForShift ranks at least one eligible volunteer for each shift
         // When PW_AutoFillJob runs over the 200 shifts
-        // Then each of the 200 shifts has at least one "Open shift near you" email queued
+        // Then each of the 200 shifts has at least one "Open shift near you" email (PW_Open_Shift_Offer) queued
         // And each batch stays within the budget of Swaps.runAutoFill: 12 SOQL queries, 2 DML statements, and 9000 ms of CPU
     });
 

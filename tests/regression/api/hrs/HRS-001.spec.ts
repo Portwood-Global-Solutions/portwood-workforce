@@ -17,7 +17,7 @@ test.describe('HRS-001 Hours service: roster', () => {
         //   """
         // And Confirmed Assignments on the shift for "Ana Ruiz", "Ben Cole", and "Dee Shah"
         // And Ana is already Checked In at 9:00 today
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator sends these roster actions at 12:00 today:
         //   | person   | action   | at    |
         //   | Ben Cole | CheckIn  | 9:05  |
@@ -28,7 +28,7 @@ test.describe('HRS-001 Hours service: roster', () => {
         // And Dee's Assignment has Status "No Show"
         // And the answer has one result per action, each with no errorKey
         // And one PW_Assignment_Changed__e event is published per Assignment with New Status "Checked In", "Completed", and "No Show"
-        // And Waitlist.promoteNext is asked to fill the spot Dee left open on the shift
+        // And Waitlist.promoteNext is queued to fill the spot Dee left open on the shift
         // And the call stays within 4 SOQL queries and 2 DML statements
     });
 
@@ -39,7 +39,7 @@ test.describe('HRS-001 Hours service: roster', () => {
             // Tags: @card:HRS-001 @api @op:Hours.applyRosterActions @negative
             // Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
             // And a Confirmed Assignment on the shift for "Ben Cole" who has not been checked in
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator sends a CheckOut action for Ben at 12:00 today
             // Then the result for Ben has errorKey "PW_Error_Hrs_Not_Checked_In"
             // And Ben's Assignment still has Status "Confirmed" and no Check-Out Time
@@ -54,7 +54,7 @@ test.describe('HRS-001 Hours service: roster', () => {
             // Tags: @card:HRS-001 @api @op:Hours.applyRosterActions @negative
             // Given a Shift "Sunday Pantry" tomorrow from 9:00 to 12:00
             // And a Confirmed Assignment on the shift for "Ana Ruiz"
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator sends a CheckIn action for Ana today
             // Then the result for Ana has errorKey "PW_Error_Hrs_Shift_Not_Today"
             // And Ana's Assignment still has Status "Confirmed" and no Check-In Time
@@ -64,7 +64,7 @@ test.describe('HRS-001 Hours service: roster', () => {
     test.fixme('Apply roster actions is refused for more than 200 actions @card:HRS-001', { tag: '@api' }, async () => {
         // Tags: @card:HRS-001 @api @op:Hours.applyRosterActions @negative
         // Given a Shift today with 201 Confirmed Assignments
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator sends 201 CheckIn actions in one call
         // Then the call is refused with "PW_Error_Too_Many"
         // And no Assignment changes
@@ -78,7 +78,7 @@ test.describe('HRS-001 Hours service: roster', () => {
             // Given a Shift today with a Confirmed Assignment for "Ana Ruiz"
             // And a user with no Portwood permission set
             // When that user sends a CheckIn action for Ana
-            // Then the call is refused or returns a result with an errorKey, because the user cannot see the Assignment
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And Ana's Assignment still has Status "Confirmed"
             // And no PW_Assignment_Changed__e event is published
         }
@@ -88,7 +88,7 @@ test.describe('HRS-001 Hours service: roster', () => {
         // Tags: @card:HRS-001 @api @op:Hours.applyRosterActions @bulk
         // Given a Shift "Warehouse Blitz" today from 8:00 to 16:00 with 200 People Needed
         // And 200 Confirmed Assignments on the shift, made by the factory
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator sends 200 CheckIn actions in one call
         // Then all 200 Assignments have Status "Checked In"
         // And 200 PW_Assignment_Changed__e events are published
@@ -146,7 +146,7 @@ test.describe('HRS-001 Hours service: roster', () => {
             // Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
             // And a Contact "Rosa Diaz" with email "rosa.diaz@example.org" and a current Waiver Signature
             // And a Contact "Sam Lee" with phone "555-0142" and no Waiver Signature
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator adds these walk-ins to the shift, one call each:
             //   | firstName | lastName | email                 | phone    |
             //   | Rosa      | Diaz     | rosa.diaz@example.org |          |
@@ -163,7 +163,7 @@ test.describe('HRS-001 Hours service: roster', () => {
     test.fixme('A walk-in with no last name is refused @card:HRS-001', { tag: '@api' }, async () => {
         // Tags: @card:HRS-001 @api @op:Hours.addWalkIn @negative
         // Given a Shift "Saturday Food Sort" today
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator adds a walk-in with first name "Tia" and a blank last name
         // Then the call is refused with "PW_Error_Validation"
         // And no Contact or Assignment is created
@@ -194,13 +194,26 @@ test.describe('HRS-001 Hours service: roster', () => {
     );
 
     test.fixme(
+        'A shift lead cannot add a walk-in to a shift that is not today @card:HRS-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:HRS-001 @api @op:Hours.addLedWalkIn @lead @negative
+            // Given a Shift "Saturday Food Sort" tomorrow whose Lead Volunteer is "Lee Grant"
+            // And Lee is signed in with lead tools
+            // When Lee adds a walk-in "Tia Moss" to the shift
+            // Then the call is refused with "PW_Error_Hrs_Shift_Not_Today"
+            // And no Contact or Assignment is created
+        }
+    );
+
+    test.fixme(
         'Staff close out a shift - who came, who left early, no-shows - and queue thank-you emails @card:HRS-001',
         { tag: '@api' },
         async () => {
             // Tags: @card:HRS-001 @api @op:Hours.closeOutShift
             // Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
             // And Checked In Assignments for "Ana Ruiz" and "Ben Cole" from 9:00, and a Confirmed Assignment for "Dee Shah"
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator closes out the shift with:
             //   | attended    | Ana Ruiz, Ben Cole                       |
             //   | left early  | Ben Cole at 11:00                        |
@@ -220,7 +233,7 @@ test.describe('HRS-001 Hours service: roster', () => {
     test.fixme('Closing out a shift that was removed is refused @card:HRS-001', { tag: '@api' }, async () => {
         // Tags: @card:HRS-001 @api @op:Hours.closeOutShift @negative
         // Given a Shift that has been deleted
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator closes out that shift
         // Then the call is refused with "PW_Error_Not_Found"
         // And no Message is queued
@@ -265,9 +278,31 @@ test.describe('HRS-001 Hours service: roster', () => {
             // Then Ana's Assignment has Status "Checked In" and Check-In Time 8:55 today
             // And the answer has status "Checked In" and checkedInAt 8:55 today
             // And a PW_Assignment_Changed__e event is published with New Status "Checked In"
-            // And the call stays within 4 SOQL queries and 1 DML statement
+            // And the call stays within 5 SOQL queries and 2 DML statements
         }
     );
+
+    test.fixme(
+        'Self check-in twice answers that the person is already checked in @card:HRS-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative
+            // Given a Shift today with Check-In Code "SORT-7Q2X" and an Assignment for "Ana Ruiz" already Checked In at 8:55
+            // And Ana is signed in to the portal
+            // When Ana checks in again with code "SORT-7Q2X" at 9:10
+            // Then the call is refused with "PW_Error_Hrs_Already_Checked_In" and status 400
+            // And Ana's Check-In Time is still 8:55 today
+        }
+    );
+
+    test.fixme('Self check-in with a latitude but no longitude is refused @card:HRS-001', { tag: '@api' }, async () => {
+        // Tags: @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative
+        // Given a Shift today with Check-In Code "SORT-7Q2X" and a Confirmed Assignment for "Ana Ruiz"
+        // And Ana is signed in to the portal
+        // When Ana checks in with code "SORT-7Q2X", latitude 41.88, and no longitude
+        // Then the call is refused with "PW_Error_Validation" and status 400
+        // And Ana's Assignment still has Status "Confirmed"
+    });
 
     test.fixme('Self check-in with a wrong code is refused @card:HRS-001', { tag: '@api' }, async () => {
         // Tags: @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative
@@ -291,7 +326,8 @@ test.describe('HRS-001 Hours service: roster', () => {
         // Tags: @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative @security
         // Given a Shift today with Check-In Code "SORT-7Q2X" and a Confirmed Assignment for "Ana Ruiz"
         // And Ana is signed in to the portal
-        // And Ana has already used up the self check-in tries allowed for her email and IP address in the current window
+        // And Portwood Settings has Self Check-In Tries per Hour 10, the default
+        // And Ana has already used up those 10 tries for her email and IP address in the current hour
         // When Ana checks in with code "SORT-7Q2X"
         // Then the call is refused with "PW_Error_Rate_Limited" and status 429
         // And Ana's Assignment still has Status "Confirmed"

@@ -11,7 +11,7 @@ test.describe('EVT-005 Check people in at an event', () => {
         // Tags: @card:EVT-005 @api @ui @op:EventRegistration.scanTicket
         // Given a Published Event "Spring Fun Run" happening today
         // And a Registration for "Ana Ruiz" with Party Size 2 and QR Code "K7Q2M9XA"
-        // And a user with the EventStaff permission set on the Door screen for the event
+        // And a user with the EventStaff permission set group on the Door screen for the event
         // When the event staff member scans the ticket "K7Q2M9XA"
         // Then the scan box shows a green check with "Ana Ruiz" and a party of 2
         // And the checked-in count goes up by 2
@@ -22,7 +22,7 @@ test.describe('EVT-005 Check people in at an event', () => {
         // Tags: @card:EVT-005 @api @ui @op:EventRegistration.scanTicket
         // Given a Published Event "Spring Fun Run" happening today
         // And a Registration for "Ana Ruiz" with QR Code "K7Q2M9XA" that was scanned 10 minutes ago
-        // And a user with the EventStaff permission set on the Door screen for the event
+        // And a user with the EventStaff permission set group on the Door screen for the event
         // When the event staff member scans the ticket "K7Q2M9XA" again
         // Then the answer has outcome "AlreadyAdmitted"
         // And the screen says the ticket was already used, in words and with an icon, not color alone
@@ -33,7 +33,7 @@ test.describe('EVT-005 Check people in at an event', () => {
     test.fixme('A walk-up is registered at the door @card:EVT-005', { tag: '@api' }, async () => {
         // Tags: @card:EVT-005 @api @ui @op:EventRegistration.registerWalkUp
         // Given a Published Event "Spring Fun Run" happening today with Ticket Type "Adult" at price 0 and spots left
-        // And a user with the EventStaff permission set on the Door screen for the event
+        // And a user with the EventStaff permission set group on the Door screen for the event
         // When the event staff member clicks Add walk-up and enters "Maya Lopez", "maya.lopez@example.org", one "Adult" ticket
         // Then a Registration for Maya with Source "Walk-Up" exists on the Event
         // And the screen shows Maya as registered

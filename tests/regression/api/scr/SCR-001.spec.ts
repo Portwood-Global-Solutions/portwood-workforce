@@ -133,7 +133,7 @@ test.describe('SCR-001 Screening service: pipeline', () => {
     );
 
     test.fixme(
-        'A plan with a background check step starts the check through the background check slot @card:SCR-001',
+        'A plan with a background check step leaves the check to a safety officer @card:SCR-001',
         { tag: '@api' },
         async () => {
             // Tags: @card:SCR-001 @api @op:Screening.enrollVolunteers @system
@@ -141,8 +141,35 @@ test.describe('SCR-001 Screening service: pipeline', () => {
             // And the background check slot is ready
             // And a volunteer "Ana Ruiz"
             // When the system puts Ana on "Mentor Screening"
-            // Then ProviderSlots.requestBackgroundChecks is asked to start a check for Ana
-            // And Ana has a Screening Progress record for "Background check" with Status "Not Started"
+            // Then Ana has a Screening Progress record for "Background check" with Status "Not Started"
+            // And no Background Check is made for Ana and ProviderSlots.requestBackgroundChecks is not called
+            // And a Safety Officer starts the check from the Background Checks screen"
+        }
+    );
+
+    test.fixme('Screening plans with their program or role @card:SCR-001', { tag: '@api' }, async () => {
+        // Tags: @card:SCR-001 @api @op:Screening.listPlans
+        // Given a coordinator
+        // And a plan "Mentor Screening" for the role "Mentor" with 3 steps and 2 people in progress
+        // And a plan "Pantry Screening" for the program "Food Rescue" with 1 step and nobody in progress
+        // And an inactive plan "Old Plan"
+        // When the coordinator lists the plans
+        // Then the answer has 3 ScreeningPlanViews: "Mentor Screening" with roleName "Mentor", stepCount 3, inProgress 2, and "Pantry Screening" with programName "Food Rescue", stepCount 1, inProgress 0, both active
+        // And "Old Plan" comes last with active false
+        // And the call stays within 3 SOQL queries, 0 DML statements, and 800 ms of CPU
+    });
+
+    test.fixme(
+        'A background check step is decided only by a safety officer @card:SCR-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:SCR-001 @api @op:Screening.decideSteps @negative @security
+            // Given a coordinator
+            // And a volunteer "Ana Ruiz" on "Mentor Screening" with "Background check" (Type "Background Check") Not Started
+            // When the coordinator passes Ana's "Background check"
+            // Then the call is refused with "PW_Error_Scr_Check_Step_Locked"
+            // And Ana's "Background check" is still Not Started
+            // And the same decision by a Safety Officer passes the step
         }
     );
 
@@ -241,7 +268,11 @@ test.describe('SCR-001 Screening service: pipeline', () => {
             //   { "request": { "volunteerScreeningId": "{Ana's Interview}", "startsAt": "<next Tuesday 10:00 in the org's time zone>", "durationMinutes": 30, "place": "Main Office, Room 2" } }
             //   """
             // Then Ana's "Interview" has Status "In Progress"
-            // And an "Interview booked" email is queued for Ana with a calendar file for next Tuesday 10:00 to 10:30 at "Main Office, Room 2"
+            // And her Screening Progress has Interview At next Tuesday 10:00, Interview Length (Minutes) 30, and Interview Place "Main Office, Room 2"
+            //   """
+            //   PW_Volunteer_Screening__c (PW_Interview_At__c, PW_Interview_Minutes__c, PW_Interview_Place__c)
+            //   """
+            // And an "Interview booked" email (PW_Interview_Booked) is queued for Ana with a calendar file for next Tuesday 10:00 to 10:30 at "Main Office, Room 2"
             // And the answer is Ana's ScreeningCard with status "In Progress"
         }
     );

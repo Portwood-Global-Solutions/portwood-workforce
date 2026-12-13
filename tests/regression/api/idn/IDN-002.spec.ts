@@ -64,7 +64,7 @@ test.describe('IDN-002 Portal identity service: profile', () => {
             // Given Ana is signed in to the portal
             // And another volunteer "Ben Cole" with Phone "555-0300"
             // When Ana saves her profile with an extra field contactId set to Ben's Contact Id and phone "555-0999"
-            // Then the call is refused with status 400
+            // Then the call is refused with "PW_Error_Validation" and status 400
             // And Ben's Phone is still "555-0300" and Ana's Contact is unchanged
         }
     );
@@ -74,7 +74,7 @@ test.describe('IDN-002 Portal identity service: profile', () => {
         // Given Ana is signed in to the portal
         // When Ana refers friendName "Dev Shah" with friendEmail "dev.shah@example.org" and note "Come sort food with me"
         // Then the answer has accepted true
-        // And one invitation email is queued to "dev.shah@example.org" naming Ana as the friend who sent it
+        // And one PW_Friend_Invite email is queued to "dev.shah@example.org" naming Ana as the friend who sent it
         //   """
         //   Message = PW_Message__c: PW_Email_Address__c = dev.shah@example.org,
         //     PW_Status__c = Queued, PW_Channel__c = Email
@@ -97,8 +97,8 @@ test.describe('IDN-002 Portal identity service: profile', () => {
     test.fixme('Referrals past the limit are refused @card:IDN-002', { tag: '@api' }, async () => {
         // Tags: @card:IDN-002 @api @op:PortalIdentity.referFriend @guest @negative @security
         // Given Ana is signed in to the portal
-        // And Portwood Settings has Sign-In Requests per Hour 10
-        // And Ana has sent 10 referrals in the last hour
+        // And Portwood Settings has Friend Invites per Day 10, the default
+        // And Ana has sent 10 referrals in the last 24 hours
         // When Ana refers one more friend
         // Then the call is refused with "PW_Error_Rate_Limited" and status 429
         // And no invitation email is queued
@@ -120,13 +120,13 @@ test.describe('IDN-002 Portal identity service: profile', () => {
             //   """
             //   PW_Settings__mdt.PW_Identity_Mode__c = Large
             //   """
-            // And the org has picked the Experience Cloud profile "Portwood Portal User" for portal users
+            // And Portwood Settings has Portal User Profile "Portwood Portal User", the Experience Cloud profile the org picked
             // And two Active volunteers "Ana Ruiz" and "Ben Cole" with emails and no portal user
             // And a coordinator
             // When the coordinator makes portal users for Ana and Ben
             // Then the answer has 2 results, both with success true
             // And each of them has an active User linked to their Contact, with their email and the profile "Portwood Portal User"
-            // And each new User has the permission set "PW_Volunteer_Portal"
+            // And each new User has the permission set group "PW_Volunteer_Portal" and the permission set "PW_Portal_Member", so the User is a member of the portal site
             // And the call stays within 3 SOQL queries and 1 DML statement
         }
     );
@@ -164,7 +164,7 @@ test.describe('IDN-002 Portal identity service: profile', () => {
             // And a user with no Portwood permission set
             // And an Active volunteer "Ana Ruiz" with no portal user
             // When that user asks to make a portal user for Ana
-            // Then Ana's result has success false, because in user mode that user sees no Contacts
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And no User is created
         }
     );

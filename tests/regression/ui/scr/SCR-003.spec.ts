@@ -30,7 +30,7 @@ test.describe('SCR-003 Set up screening steps', () => {
     });
 
     test.fixme('Roles using the plan show it @card:SCR-003', { tag: '@ui' }, async () => {
-        // Tags: @card:SCR-003 @api @ui @op:Screening.savePlan @op:Screening.getBoard
+        // Tags: @card:SCR-003 @api @ui @op:Screening.savePlan @op:Screening.listPlans @op:Screening.getBoard
         // Given an admin has the Console open on New Plan
         // And a program "Youth Mentoring" with roles "Mentor" and "Tutor"
         // When the admin saves the plan "Mentor Screening" with an Interview step for the role "Mentor"
@@ -47,13 +47,13 @@ test.describe('SCR-003 Set up screening steps', () => {
     });
 
     test.fixme('Stop keeps the plan wizard as a draft @card:SCR-003', { tag: '@ui' }, async () => {
-        // Tags: @card:SCR-003 @ui
+        // Tags: @card:SCR-003 @ui @op:Setup.saveWizardDraft
         // Given an admin has the Console open on New Plan
         // And the admin has named the plan "Mentor Screening" and added an Interview step
         // When the admin presses Stop
         // Then a Wizard Draft for the plan wizard is saved at the Steps step
         //   """
-        //   PW_Wizard_Draft__c (PW_Wizard_Name__c, PW_Step__c, PW_State_Json__c)
+        //   Setup.saveWizardDraft; PW_Wizard_Draft__c (PW_Wizard_Name__c, PW_Step__c = the Steps step's key, PW_State_Json__c)
         //   """
         // And reopening New Plan from Home resumes at the Steps step with the Interview step filled in
         // And Back is a plain link, not a button

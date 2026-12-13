@@ -23,9 +23,10 @@ test.describe('GRP-005 Plan a company team day', () => {
         // Tags: @card:GRP-005 @api @ui @op:Groups.listTeamDayRequests
         // Given a coordinator in the Console
         // And a Closed Date 30 days from today for all locations, Reason "Holiday"
-        // And a Team Day Request from "Acme Logistics" whose preferred dates are 30 and 37 days from today
+        // And a Team Day Request from "Acme Logistics" whose dates run from 30 to 37 days from today
         // When the coordinator opens the Team days list
-        // Then the Acme request shows a flag that 30 days from today is a closed date ("Holiday")
+        // Then listTeamDayRequests gives the Acme request closedDays with 30 days from today and reason "Holiday"
+        // And the Acme request shows a flag that 30 days from today is a closed date ("Holiday")
         // And the flag uses words and an icon, not color alone
     });
 

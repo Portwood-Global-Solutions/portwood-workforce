@@ -55,7 +55,7 @@ test.describe('TRN-002 Training service: credentials', () => {
         //   """
         //   PW_Qualification__c (PW_Status__c = Valid, PW_Verified_By__c = the running User, PW_Verified_On__c = now)
         //   """
-        // And a "Credential approved" email is queued for Ana
+        // And a "Credential approved" email (PW_Proof_Approved) is queued for Ana
         // And Ben's Credential is still "Pending"
         // And the answer has 1 RecordResult with success true
     });
@@ -66,7 +66,7 @@ test.describe('TRN-002 Training service: credentials', () => {
         // And a Pending Credential "Food Handler" for "Ben Cole"
         // When the coordinator fails Ben's "Food Handler" with the note "The photo is too blurry to read"
         // Then Ben's Credential has Status "Failed", Verified By the coordinator, and Verified On now
-        // And a "Credential not approved" email that includes the note is queued for Ben
+        // And a "Credential not approved" email (PW_Proof_Declined) that includes the note is queued for Ben
     });
 
     test.fixme(
@@ -102,7 +102,7 @@ test.describe('TRN-002 Training service: credentials', () => {
         // And 200 Pending Credentials, each for a different volunteer
         // When the coordinator verifies all 200 in one call
         // Then all 200 Credentials have Status "Valid"
-        // And 200 "Credential approved" emails are queued
+        // And 200 "Credential approved" emails (PW_Proof_Approved) are queued
         // And the call stays within 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
     });
 
@@ -210,8 +210,8 @@ test.describe('TRN-002 Training service: credentials', () => {
             // When the system expires credentials as of today
             // Then Ana's "First Aid Card" Credential has Status "Expired"
             // And Ana's "Safe Lifting" enrollment has Status "Expired"
-            // And a "Credential expired" email is queued for Ana
-            // And Ben's "Safe Lifting" Credential is still "Valid" and a "Credential expiring soon" email is queued for Ben
+            // And a "Credential expired" email (PW_Proof_Expired) is queued for Ana
+            // And Ben's "Safe Lifting" Credential is still "Valid" and a "Credential expiring soon" email (PW_Proof_Expiring) is queued for Ben
             // And Cara's Credential is still "Valid" and no email is queued for Cara
             // And Dev's Credential is still "Failed"
             // And the answer is 2, the number of records expired
@@ -239,7 +239,7 @@ test.describe('TRN-002 Training service: credentials', () => {
             //   """
             // When PW_CredentialExpiryJob runs one batch of 200 credentials
             // Then all 200 Credentials have Status "Expired"
-            // And 200 "Credential expired" emails are queued
+            // And 200 "Credential expired" emails (PW_Proof_Expired) are queued
             // And the batch stays within the budget of Training.expireCredentials: 3 SOQL queries, 3 DML statements, and 8000 ms of CPU
         }
     );

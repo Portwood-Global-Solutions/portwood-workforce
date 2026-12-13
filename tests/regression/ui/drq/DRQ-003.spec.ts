@@ -34,7 +34,7 @@ test.describe('DRQ-003 Handle a data request', () => {
         // And an admin on the Privacy screen
         // When the admin opens Ana's request and clicks Approve
         // Then the queue shows the request as Completed
-        // And a "Your data is ready" email is queued for Ana with a link to My data in the portal
+        // And a PW_Data_Ready email is queued for Ana with the way to My data in the portal
         // And when Ana signs in and downloads her data she gets a JSON file of her records
     });
 

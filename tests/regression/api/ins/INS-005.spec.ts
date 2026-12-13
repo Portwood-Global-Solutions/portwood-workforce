@@ -16,7 +16,7 @@ test.describe('INS-005 Read your volunteer numbers', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Metric Snapshots "Active People" with Period "Month" for each of the last 12 months, each with Value 20 or more
             // And "Casey Coordinator" is signed in to the Console
             // When "Casey Coordinator" opens the Console at "#/insights" and picks "Active People" for the last 12 months
@@ -35,7 +35,7 @@ test.describe('INS-005 Read your volunteer numbers', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Metric Snapshots "New People" for each of the last 3 months with Values 12, 15, and 20
             // And "Casey Coordinator" is signed in to the Console
             // When "Casey Coordinator" opens the Console at "#/insights", opens Ask a question, and picks the question about new volunteers
@@ -50,7 +50,7 @@ test.describe('INS-005 Read your volunteer numbers', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Metric Snapshots "Hours" for each of the last 6 months
         // And "Casey Coordinator" is signed in to the Console
         // When "Casey Coordinator" opens the Console at "#/insights", picks "Hours" for the last 6 months, and clicks Download CSV
@@ -58,16 +58,18 @@ test.describe('INS-005 Read your volunteer numbers', () => {
         // And the CSV has no names
     });
 
-    test.fixme('A coordinator rebuilds past days from the Insights page @card:INS-005', { tag: '@api' }, async () => {
+    test.fixme('An admin rebuilds past days from the Insights page @card:INS-005', { tag: '@api' }, async () => {
         // Tags: @card:INS-005 @api @ui @op:Insights.rebuildSnapshots
         // Given the default Portwood Settings
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And "Casey Coordinator" is signed in to the Console
-        // When "Casey Coordinator" opens the Console at "#/insights", starts Rebuild past days, picks last week, and clicks the blue button on the review step
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
+        // And "Andy Admin" is signed in to the Console
+        // When "Andy Admin" opens the Console at "#/insights", starts Rebuild past days, picks last week, and clicks the blue button on the review step
         // Then the page says 7 days will be rebuilt
         // And Insights.rebuildSnapshots was called with last week's range
+        // And when "Casey Coordinator" opens "#/insights", Rebuild past days is not shown
     });
 });

@@ -7,31 +7,35 @@
 import { test } from '../../lib/fixtures.ts';
 
 test.describe('PRV-006 Run background checks', () => {
-    test.fixme('A coordinator requests checks for two people with consent @card:PRV-006', { tag: '@api' }, async () => {
-        // Tags: @card:PRV-006 @api @ui @op:ProviderSlots.listBackgroundChecks @op:ProviderSlots.requestBackgroundChecks @op:ProviderSlots.reviewBackgroundCheck
-        // Given the default Portwood Settings
-        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a volunteer "Ava Reed" with Volunteer Status "Active"
-        // And no request in this feature makes an HTTP callout
-        // And the Background Checks slot uses the "Demo" adapter
-        // And volunteers "Ben Ortiz" and "Cy Lane" each with a signed background check Authorization Form
-        // And "Casey Coordinator" is signed in to the Console
-        // When "Casey Coordinator" opens the Console at "#/background-checks", starts Request checks, picks "Ben Ortiz" and "Cy Lane", picks the package "Standard County", and clicks the blue button on the review step
-        // Then the list shows both people with status "Requested"
-        // And 2 Provider Request events with Slot "Background Check" were published
-        // And after the Demo adapter answers, the list shows both people with a result
-    });
+    test.fixme(
+        'A safety officer requests checks for two people with consent @card:PRV-006',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-006 @api @ui @op:ProviderSlots.listBackgroundChecks @op:ProviderSlots.requestBackgroundChecks @op:ProviderSlots.reviewBackgroundCheck
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And the Background Checks slot uses the "Demo" adapter
+            // And volunteers "Ben Ortiz" and "Cy Lane" each with a signed background check Authorization Form
+            // And "Sam Safety" is signed in to the Console
+            // When "Sam Safety" opens the Console at "#/background-checks", starts Request checks, picks "Ben Ortiz" and "Cy Lane", picks the package "Standard County", and clicks the blue button on the review step
+            // Then the list shows both people with status "Requested"
+            // And 2 Provider Request events with Slot "Background Check" were published
+            // And after the Demo adapter answers, the list shows both people with a result
+        }
+    );
 
     test.fixme('A person without consent is refused @card:PRV-006', { tag: '@api' }, async () => {
         // Tags: @card:PRV-006 @api @ui @op:ProviderSlots.listBackgroundChecks @op:ProviderSlots.requestBackgroundChecks @op:ProviderSlots.reviewBackgroundCheck @negative
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And the Background Checks slot uses the "Demo" adapter
@@ -47,9 +51,9 @@ test.describe('PRV-006 Run background checks', () => {
         // Tags: @card:PRV-006 @api @ui @op:ProviderSlots.listBackgroundChecks @op:ProviderSlots.requestBackgroundChecks @op:ProviderSlots.reviewBackgroundCheck
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"

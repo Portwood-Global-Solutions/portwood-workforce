@@ -11,13 +11,14 @@ test.describe('IMP-001 Impact service: outcomes', () => {
         // Tags: @card:IMP-001 @api @op:Impact.saveMetric
         // Given a coordinator
         // And no Impact Metric named "Meals Served"
-        // When the coordinator saves a metric with name "Meals Served", unit "meals", and active true
-        // Then an Impact Metric "Meals Served" exists with Unit "meals" and Active true
+        // And a Program "Food Pantry"
+        // When the coordinator saves a metric with name "Meals Served", unit "meals", program "Food Pantry", show on portal true, and active true
+        // Then an Impact Metric "Meals Served" exists with Unit "meals", Program "Food Pantry", Show on Portal true, and Active true
         //   """
-        //   Impact Metric = PW_Impact_Metric__c (Name, PW_Unit__c, PW_Active__c, PW_Program__c)
+        //   Impact Metric = PW_Impact_Metric__c (Name, PW_Unit__c, PW_Active__c, PW_Program__c, PW_Show_On_Portal__c, PW_Description__c)
         //   """
-        // And the answer has its metricId, name "Meals Served", unit "meals", active true, and totalThisYear 0
-        // And the call stays within 2 SOQL queries and 1 DML statement
+        // And the answer has its metricId, name "Meals Served", unit "meals", programName "Food Pantry", active true, entryCount 0, and totalThisYear 0
+        // And the call stays within 3 SOQL queries and 1 DML statement
     });
 
     test.fixme('A metric with no name is refused @card:IMP-001', { tag: '@api' }, async () => {
@@ -36,7 +37,7 @@ test.describe('IMP-001 Impact service: outcomes', () => {
             // Given a user with no Portwood permission set
             // And an Impact Metric "Meals Served" with Unit "meals"
             // When that user saves the metric with unit "plates"
-            // Then the call is refused with "PW_Error_Not_Authorized"
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And the metric's Unit is still "meals"
         }
     );
@@ -51,8 +52,8 @@ test.describe('IMP-001 Impact service: outcomes', () => {
         // And a retired Impact Metric "Pounds Sorted" (Active false) with an entry of 300 dated this year
         // And a coordinator
         // When the coordinator opens the list of metrics
-        // Then the answer lists "Meals Served" with totalThisYear 200 and active true
-        // And it lists "Pounds Sorted" with totalThisYear 300 and active false
+        // Then the answer lists "Meals Served" with totalThisYear 200, entryCount 3, and active true
+        // And it lists "Pounds Sorted" with totalThisYear 300, entryCount 1, and active false
         // And the call stays within 2 SOQL queries and 0 DML statements
     });
 
@@ -63,9 +64,12 @@ test.describe('IMP-001 Impact service: outcomes', () => {
         // And a Shift "Saturday Meal Pack" that ended yesterday and an Event "Spring Food Drive"
         // When the coordinator logs 120 "Meals Served" for the shift and 45 for the event, both dated yesterday
         // Then the answer has 2 results, both with success true and a recordId
-        // And an Impact Entry exists with Metric "Meals Served", Amount 120, Date yesterday, and Shift "Saturday Meal Pack"
-        // And an Impact Entry exists with Metric "Meals Served", Amount 45, Date yesterday, and Event "Spring Food Drive"
-        // And the call stays within 2 SOQL queries and 1 DML statement
+        // And an Impact Entry exists with Metric "Meals Served", Amount 120, Date yesterday, Shift "Saturday Meal Pack", and the shift's Program
+        //   """
+        //   Impact Entry = PW_Impact_Entry__c (PW_Impact_Metric__c, PW_Amount__c, PW_Date__c, PW_Shift__c, PW_Event__c, PW_Program__c)
+        //   """
+        // And an Impact Entry exists with Metric "Meals Served", Amount 45, Date yesterday, Event "Spring Food Drive", and the event's Program
+        // And the call stays within 4 SOQL queries and 1 DML statement
     });
 
     test.fixme(
@@ -99,7 +103,7 @@ test.describe('IMP-001 Impact service: outcomes', () => {
         // When the coordinator logs 10 "Meals Served" for each of the 200 shifts in one call
         // Then the answer has 200 results, all with success true
         // And 200 Impact Entries exist, one per shift, each with Amount 10
-        // And the call stays within 2 SOQL queries, 1 DML statement, and 800 ms of CPU
+        // And the call stays within 4 SOQL queries, 1 DML statement, and 800 ms of CPU
     });
 
     test.fixme('Logging more than 200 outcomes at once is refused @card:IMP-001', { tag: '@api' }, async () => {
@@ -170,7 +174,7 @@ test.describe('IMP-001 Impact service: outcomes', () => {
             // Tags: @card:IMP-001 @api @op:Impact.logLedImpact @lead @negative
             // Given Lee is signed in with lead tools and leads the Shift "Saturday Meal Pack" today
             // When Lee logs 21 entries in one call
-            // Then the call is refused with status 400
+            // Then the call is refused with "PW_Error_Too_Many" and status 400
             // And no Impact Entry is created
         }
     );

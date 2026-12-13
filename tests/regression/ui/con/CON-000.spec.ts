@@ -19,7 +19,7 @@ const ONCE_PATH = ['program', 'role', 'repeat', 'when-once', 'people', 'where', 
 
 test.describe('CON-000 Schedule shifts in the demo wizard', () => {
     test.beforeEach(async ({ page, org }) => {
-        // Given a scratch org with the Console deployed and an admin with PW_Admin, logged in through frontdoor
+        // Given a scratch org with the Console deployed and an admin with the PW_Admin permission set group, logged in through frontdoor
         await openConsole(page, org, ROUTE);
         await expect(page.getByRole('heading', { level: 1, name: label('common.demo.shift.title') })).toBeVisible();
     });

@@ -13,7 +13,7 @@ test.describe('INS-004 Start your day on the Console home page', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 3 Applications with Status "Submitted"
         // And 4 Assignments with Status "Completed" and Hours Status "Pending"
         // And "Casey Coordinator" is signed in to the Console
@@ -28,7 +28,7 @@ test.describe('INS-004 Start your day on the Console home page', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 3 Applications with Status "Submitted"
         // And "Casey Coordinator" is signed in to the Console
         // When "Casey Coordinator" opens the Console at "#/" and clicks the blue button on "Applications to review"
@@ -42,7 +42,7 @@ test.describe('INS-004 Start your day on the Console home page', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Insights.getHomeTodos returns an empty list
         // When "Casey Coordinator" opens the Console at "#/"
         // Then the home page says you are all caught up
@@ -55,7 +55,7 @@ test.describe('INS-004 Start your day on the Console home page', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Insights.getHomeTodos returns 200 HomeTodos
         // When "Casey Coordinator" opens the Console at "#/"
         // Then the list is paged, sorted by priority, and every row is reachable by keyboard
@@ -67,7 +67,7 @@ test.describe('INS-004 Start your day on the Console home page', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" opens the Console at "#/" and uses only the keyboard
         // Then every control is reachable with visible focus
         // And axe finds no WCAG 2.1 AA violations

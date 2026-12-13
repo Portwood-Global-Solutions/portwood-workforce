@@ -54,7 +54,11 @@ test.describe('SWP-001 Swaps service: swaps', () => {
         { tag: '@api' },
         async () => {
             // Tags: @card:SWP-001 @api @op:Swaps.offerMyShift @guest @negative
-            // Given a shift "Morning Delivery" that starts in 1 hour
+            // Given Portwood Settings has Swap Cutoff (Hours Before) 12
+            //   """
+            //   PW_Settings__mdt.Default.PW_Swap_Cutoff_Hours__c = 12
+            //   """
+            // And a shift "Morning Delivery" that starts in 1 hour
             // And a volunteer "Ana Ruiz" with a Confirmed Assignment on "Morning Delivery"
             // And Ana is signed in to the portal
             // When Ana offers her "Morning Delivery" Assignment
@@ -110,6 +114,7 @@ test.describe('SWP-001 Swaps service: swaps', () => {
             //   """
             // And the answer is a SwapOffer with status "Claimed" and claimedByName naming Ana
             // And Ben's Assignment is still "Confirmed" and Ana has no Assignment on the shift yet
+            // And a "Swap claimed" email (PW_Swap_Claimed) is queued for Ben
             // And no PW_Assignment_Changed__e event is published
         }
     );
@@ -132,7 +137,7 @@ test.describe('SWP-001 Swaps service: swaps', () => {
             //   """
             // And the shift's Filled count is the same as before the swap
             // And a PW_Assignment_Changed__e event is published for Ben's Assignment with New Status "Cancelled" and one for Ana's with New Status "Confirmed"
-            // And a "Swap approved" email is queued for Ana and for Ben
+            // And a "Swap approved" email (PW_Swap_Approved) is queued for Ana and for Ben
         }
     );
 
@@ -299,7 +304,7 @@ test.describe('SWP-001 Swaps service: swaps', () => {
             //   """
             // And Ben's Assignment has Status "Cancelled" and Ana has a Confirmed Assignment on "Saturday Food Sort" with Source "Swap"
             // And a PW_Assignment_Changed__e event is published for each of the two Assignments
-            // And a "Swap approved" email is queued for Ana and for Ben
+            // And a "Swap approved" email (PW_Swap_Approved) is queued for Ana and for Ben
             // And the answer has a RecordResult with success true for Ben's swap
         }
     );
@@ -314,7 +319,7 @@ test.describe('SWP-001 Swaps service: swaps', () => {
             // When the coordinator declines Dev's swap with the note "We need Dev's skills that day"
             // Then Dev's Shift Swap has Status "Declined"
             // And Dev's Assignment is still "Confirmed" and Cara has no Assignment on "Pantry Greeter"
-            // And a "Swap declined" email is queued for Cara
+            // And a "Swap declined" email (PW_Swap_Declined) is queued for Cara
             // And no PW_Assignment_Changed__e event is published
         }
     );

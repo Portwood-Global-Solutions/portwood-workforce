@@ -14,8 +14,8 @@ test.describe('INC-004 See how volunteers feel', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And 12 Survey Responses for Program "Food Bank" with Ratings averaging 4.5 submitted this month
         // And "Casey Coordinator" is signed in to the Console
         // When "Casey Coordinator" opens the Console at "#/surveys" and picks Program "Food Bank" and this month
@@ -29,8 +29,8 @@ test.describe('INC-004 See how volunteers feel', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And 12 Survey Responses for Program "Food Bank" submitted this month
         // And one of them, from "Ava Reed", has Comments "Loved it" and asked to stay anonymous
         // When "Casey Coordinator" opens the Console at "#/surveys" for Program "Food Bank"
@@ -45,8 +45,8 @@ test.describe('INC-004 See how volunteers feel', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Tutoring" with 3 Survey Responses this month
         // When "Casey Coordinator" opens the Console at "#/surveys" for Program "Tutoring"
@@ -61,8 +61,8 @@ test.describe('INC-004 See how volunteers feel', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And Incidents.getSatisfaction is set to fail with "PW_Error_Validation"
         // When "Casey Coordinator" opens the Console at "#/surveys"
         // Then the screen shows "Something needs a fix. Check the answers marked in red."
@@ -75,8 +75,8 @@ test.describe('INC-004 See how volunteers feel', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And getSatisfaction returns 200 rows
         // When "Casey Coordinator" opens the Console at "#/surveys"
         // Then the list is paged, sortable, and every row is reachable by keyboard

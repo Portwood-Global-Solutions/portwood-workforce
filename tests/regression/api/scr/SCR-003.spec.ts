@@ -34,7 +34,7 @@ test.describe('SCR-003 Set up screening steps', () => {
     });
 
     test.fixme('Roles using the plan show it @card:SCR-003', { tag: '@api' }, async () => {
-        // Tags: @card:SCR-003 @api @ui @op:Screening.savePlan @op:Screening.getBoard
+        // Tags: @card:SCR-003 @api @ui @op:Screening.savePlan @op:Screening.listPlans @op:Screening.getBoard
         // Given an admin has the Console open on New Plan
         // And a program "Youth Mentoring" with roles "Mentor" and "Tutor"
         // When the admin saves the plan "Mentor Screening" with an Interview step for the role "Mentor"

@@ -28,7 +28,7 @@ test.describe('RET-003 Keep volunteers coming back', () => {
         // And an at-risk volunteer "Dev Shah" who opted out of email
         // When the coordinator checks Ana, Ben, Cara, and Dev, clicks Send nudge, picks "We miss you", and confirms
         // Then the screen says the nudge went to 3 people and 1 was skipped because they do not get email
-        // And a "We miss you" email is queued for Ana, Ben, and Cara
+        // And a "We miss you" email (PW_We_Miss_You) is queued for Ana, Ben, and Cara
         // And no email is queued for Dev
     });
 
@@ -39,6 +39,9 @@ test.describe('RET-003 Keep volunteers coming back', () => {
         // And the coordinator sent Ana the "We miss you" nudge today
         // When the coordinator reloads the At risk list
         // Then Ana's row shows she was nudged today
+        //   """
+        //   Contact.PW_Last_Nudged_On__c = now; VolunteerRisk.lastNudgedOn = today
+        //   """
     });
 
     test.fixme('A nudge to people who cannot get email says so @card:RET-003', { tag: '@api' }, async () => {

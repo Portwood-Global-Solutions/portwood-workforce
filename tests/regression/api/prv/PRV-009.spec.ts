@@ -11,9 +11,9 @@ test.describe('PRV-009 Review a background check result', () => {
         // Tags: @card:PRV-009 @api @ui @op:ProviderSlots.reviewBackgroundCheck
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"
@@ -27,9 +27,9 @@ test.describe('PRV-009 Review a background check result', () => {
         // Tags: @card:PRV-009 @api @ui @op:ProviderSlots.reviewBackgroundCheck @negative
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"

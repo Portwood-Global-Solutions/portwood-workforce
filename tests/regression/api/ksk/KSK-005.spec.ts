@@ -16,7 +16,7 @@ test.describe('KSK-005 Check in at the kiosk', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked on the tablet at "#/kiosk"
         // When "Ava Reed" types "Ava" on the kiosk, taps "Ava R." for "Today Sort", and taps the blue button
         // Then the kiosk says "Ava R." is checked in
@@ -33,9 +33,9 @@ test.describe('KSK-005 Check in at the kiosk', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Waiver Template "Warehouse Waiver" required for Role "Sorter"
-        // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with mode "Walk-ins" is unlocked on the tablet at "#/kiosk"
+        // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Modes "Walk-Ins" is unlocked on the tablet at "#/kiosk"
         // When a walk-up taps I'm new, enters "Wes Walker" for "Today Sort", signs "Warehouse Waiver" on the next step, and taps the blue button
         // Then the kiosk says "Wes W." is added
         // And a Contact "Wes Walker" with an Assignment on Shift "Today Sort" is saved
@@ -51,7 +51,7 @@ test.describe('KSK-005 Check in at the kiosk', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Kiosk Device "Front Desk Tablet" that "Casey Coordinator" retired
         // When someone opens the kiosk link for "Front Desk Tablet" at "#/kiosk" and enters its unlock code
         // Then the kiosk shows "This kiosk was turned off. Ask a coordinator to set it up again."

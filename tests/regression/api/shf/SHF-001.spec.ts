@@ -14,7 +14,7 @@ test.describe('SHF-001 Shift generation service: programs', () => {
             // Tags: @card:SHF-001 @api @op:ShiftGeneration.saveProgramDraft
             // Given a coordinator
             //   """
-            //   User with the PW_Coordinator permission set
+            //   User with the PW_Coordinator permission set group
             //   """
             // And a location "Main Warehouse" and an active requirement "Adult Waiver" of Type "Waiver"
             // When the coordinator saves the New program wizard's answers:

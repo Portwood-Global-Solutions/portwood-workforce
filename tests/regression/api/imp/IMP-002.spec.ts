@@ -65,7 +65,8 @@ test.describe('IMP-002 Impact service: report', () => {
             // Given a Program "Food Pantry" with approved hours and impact entries last month
             // And a user with no Portwood permission set
             // When that user asks for the impact report for last month and "Food Pantry"
-            // Then the answer has hours 0, unduplicatedVolunteers 0, and no rows, because in user mode that user sees no records
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
+            // And the answer holds no hours, people, or outcome rows
         }
     );
 

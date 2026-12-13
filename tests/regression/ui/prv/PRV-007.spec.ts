@@ -11,9 +11,9 @@ test.describe('PRV-007 Pay stipends and expenses', () => {
         // Tags: @card:PRV-007 @api @ui @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.decideExpenseClaims @op:ProviderSlots.exportPayoutCsv @op:ProviderSlots.listExpenseClaims
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And the Stipends slot uses the "Demo" adapter
@@ -28,26 +28,27 @@ test.describe('PRV-007 Pay stipends and expenses', () => {
         // Tags: @card:PRV-007 @ui @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.decideExpenseClaims @op:ProviderSlots.exportPayoutCsv @op:ProviderSlots.listExpenseClaims
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
-        // And the org's yearly stipend limit per person is 600.00
+        // And the Portwood Settings Yearly Stipend Limit is 600.00
         // And "Ava Reed" has been paid 590.00 this year and has a Submitted Expense Claim for 20.00
         // And "Adrian Admin" is signed in to the Console
         // When "Adrian Admin" tries to approve "Ava Reed"'s claim on "#/stipends" without a note
-        // Then the step says the claim puts "Ava Reed" over the yearly limit and asks for a note
+        // Then the step shows "This puts them over the yearly stipend limit. Add a note to approve it."
         // And the claim keeps Status "Submitted" until a note is given
+        // And after "Adrian Admin" adds the note "Board approved" and approves, the claim has Status "Approved" and Decision Note (PW_Decision_Note__c) "Board approved"
     });
 
     test.fixme('The CSV totals match the batch @card:PRV-007', { tag: '@ui' }, async () => {
         // Tags: @card:PRV-007 @api @ui @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.decideExpenseClaims @op:ProviderSlots.exportPayoutCsv @op:ProviderSlots.listExpenseClaims
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And a Payout Batch "PB-1" with 3 Payouts totaling 75.50
@@ -61,9 +62,9 @@ test.describe('PRV-007 Pay stipends and expenses', () => {
         // Tags: @card:PRV-007 @ui @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.decideExpenseClaims @op:ProviderSlots.exportPayoutCsv @negative
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And "Adrian Admin" is signed in to the Console
@@ -82,9 +83,9 @@ test.describe('PRV-007 Pay stipends and expenses', () => {
         // Tags: @card:PRV-007 @ui @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.decideExpenseClaims @op:ProviderSlots.exportPayoutCsv @op:ProviderSlots.listExpenseClaims @bulk @a11y
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And listExpenseClaims returns 200 ExpenseClaimViews
@@ -96,9 +97,9 @@ test.describe('PRV-007 Pay stipends and expenses', () => {
         // Tags: @card:PRV-007 @ui @op:ProviderSlots.buildPayoutBatch @op:ProviderSlots.decideExpenseClaims @op:ProviderSlots.exportPayoutCsv @op:ProviderSlots.listExpenseClaims @a11y
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // When "Adrian Admin" opens the Console at "#/stipends" and uses only the keyboard

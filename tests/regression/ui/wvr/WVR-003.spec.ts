@@ -17,6 +17,10 @@ test.describe('WVR-003 Create a waiver', () => {
         // When the admin types the waiver text, picks "Food Rescue", picks "Every year", reviews it, and clicks Activate
         // Then a Waiver Template exists with Status "Active", Version 1, and Valid For (Months) 12
         // And the "Food Rescue" roles require it through an active Requirement of Type "Waiver"
+        //   """
+        //   WaiverDraft.programIds = [Food Rescue]; one PW_Requirement__c (PW_Requirement_Type__c = Waiver, PW_Waiver_Template__c = this version)
+        //   and a PW_Role_Requirement__c for "Food Sort"
+        //   """
         // And the Waivers screen lists it as live
     });
 
@@ -27,6 +31,7 @@ test.describe('WVR-003 Create a waiver', () => {
         // When the admin edits the text of "Warehouse Waiver", reviews it, and clicks Activate
         // Then the Waivers screen shows version 2 as live and version 1 as retired with 2 signatures
         // And Ana's and Ben's signatures still point to version 1
+        // And the Waiver Requirement now points to version 2, with the same roles
     });
 
     test.fixme('A waiver with no text cannot be activated @card:WVR-003', { tag: '@ui' }, async () => {
@@ -60,11 +65,12 @@ test.describe('WVR-003 Create a waiver', () => {
         'Stop saves the waiver draft and the wizard opens where it stopped @card:WVR-003',
         { tag: '@ui' },
         async () => {
-            // Tags: @card:WVR-003 @api @ui @op:Waiver.saveTemplateDraft
+            // Tags: @card:WVR-003 @api @ui @op:Waiver.saveTemplateDraft @op:Setup.saveWizardDraft
             // Given an admin has the Console open on New Waiver
             // And the admin has typed the waiver text
             // When the admin clicks Stop
             // Then a draft Waiver Template is saved with the text
+            // And a Wizard Draft for the waiver wizard records the step through Setup.saveWizardDraft
             // And reopening the wizard from Home starts on the step after the text, with the text filled in
             // And Back on every step is a plain link, not a button
         }

@@ -25,8 +25,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And a Contact "Ava Reed" with Email "ava.reed@example.org"
             // And nobody is signed in to the portal
             // When the visitor posts to portwood/v1/intake/submitApplication twice, once for "ava.reed@example.org" and once for the unknown "new.person@example.org", each with every required answer, an empty honeypot, and startedAt 2 minutes ago
@@ -57,8 +57,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And a Contact "Ben Ortiz" with Email "ben@old.example.org" and Phone "555-0100"
             // When the visitor posts to portwood/v1/intake/submitApplication for "Ben Ortiz" with email "ben@new.example.org", phone "555-0100", and every required answer
             // Then the answer is HTTP 200 with accepted true
@@ -81,8 +81,8 @@ test.describe('INT-002 Intake service: applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // When the visitor posts to portwood/v1/intake/submitApplication for "Cy Lane" with "Your birthday" answered "2001-04-09" and every required answer
         // Then the new Contact "Cy Lane" has Birthdate 2001-04-09
     });
@@ -105,8 +105,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // When the visitor posts to portwood/v1/intake/submitApplication for "Dee Moss" with no answer to "Why do you want to help?"
             // Then the answer is HTTP 400 with label key "PW_Error_Int_Required_Answer"
             // And no Application and no Contact "Dee Moss" is saved
@@ -128,8 +128,8 @@ test.describe('INT-002 Intake service: applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And Intake Form "Volunteer With Us" has Active false
         // When the visitor posts to portwood/v1/intake/submitApplication for "Dee Moss" with form slug "volunteer-with-us"
         // Then the answer is HTTP 400 with label key "PW_Error_Int_Form_Closed"
@@ -154,8 +154,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And these cases, each tried on its own:
             //   | problem                                                  |
             //   | email "not-an-email"                                     |
@@ -186,8 +186,9 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
+            // And the Portwood Settings Fastest Human Form is 5 seconds
             // When the visitor posts to portwood/v1/intake/submitApplication once with the honeypot filled in and once with startedAt 1 second ago
             // Then both answers are HTTP 200 with the same SubmitResult a real applicant gets
             // And no Application and no Contact is saved
@@ -212,9 +213,10 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
-            // And the visitor already submitted applications for "ava.reed@example.org" from the same IP up to the rate limit
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
+            // And the Portwood Settings Applications per Email per Day is 3
+            // And the visitor already submitted 3 applications for "ava.reed@example.org" today from the same IP
             // When the visitor posts to portwood/v1/intake/submitApplication again for "ava.reed@example.org" from the same IP
             // Then the answer is HTTP 429 with label key "PW_Error_Rate_Limited"
             // And no new Application is saved
@@ -240,8 +242,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And 200 Contacts with similar names and phones
             // And Intake Form "Volunteer With Us" has 100 Form Questions
             // When the visitor posts to portwood/v1/intake/submitApplication with 100 answers
@@ -267,8 +269,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And a Contact "Ava Reed" with Email "ava.reed@example.org"
             // And a Contact "Ava Reid" with Phone "555-0199"
             // When "Casey Coordinator" calls Intake.submitPaperApplication for "Ava Reed", email "ava.reed@example.org", phone "555-0199", and every required answer
@@ -294,8 +296,8 @@ test.describe('INT-002 Intake service: applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // When "Casey Coordinator" calls Intake.submitPaperApplication for "Dee Moss" with no answer to "Why do you want to help?"
         // Then the call is refused with "PW_Error_Int_Required_Answer"
     });
@@ -315,8 +317,8 @@ test.describe('INT-002 Intake service: applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // When "Una Unlisted" calls Intake.submitPaperApplication for "Dee Moss" with every required answer
         // Then the call is refused
@@ -338,8 +340,8 @@ test.describe('INT-002 Intake service: applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And Applications for Intake Form "Volunteer With Us" with these Statuses:
         //   | Applicant | Status    |
         //   | Ava Reed  | Submitted |
@@ -367,8 +369,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And an Application from "Ava Reed" with Possible Duplicate checked and an answer "I like to help" to "Why do you want to help?"
             // And a Contact "Ava Reid" with the same Phone as "Ava Reed"
             // When "Casey Coordinator" calls Intake.getApplicationDetail with that Application's Id
@@ -395,8 +397,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // When "Casey Coordinator" calls Intake.getApplicationDetail with the Id of a deleted Application
             // Then the call is refused with "PW_Error_Not_Found"
         }
@@ -420,8 +422,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And 3 Applications with Status "Submitted" for Intake Form "Volunteer With Us"
             // And a Screening Plan "Food Bank Basics" for Program "Food Bank"
             // When "Casey Coordinator" calls Intake.decideApplications with:
@@ -431,8 +433,10 @@ test.describe('INT-002 Intake service: applications', () => {
             // Then the call returns 3 RecordResults, each with success true
             // And each Application has Status "Approved", Reviewer "Casey Coordinator", and Reviewed On today
             // And each applicant has Screening Progress records for the steps of "Food Bank Basics"
-            // And a welcome Message is logged for each applicant, with a magic link to the portal
+            // And each applicant has Volunteer Status "Active"
+            // And a welcome Message with template "PW_Application_Approved" is logged for each applicant, with a magic link to the portal from PortalIdentity.issueWelcomeLinks
             // And the magic link carries its key after "#" and the key is stored only as a digest
+            // And Intake wrote no Login Challenge or Portal Session record itself
         }
     );
 
@@ -451,14 +455,41 @@ test.describe('INT-002 Intake service: applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And an Application "A1" and an Application "A2" with Status "Submitted"
         // When "Casey Coordinator" calls Intake.decideApplications for "A1" with outcome "Waitlisted" and for "A2" with outcome "Declined" and note "No openings this season"
         // Then Application "A1" has Status "Waitlisted"
         // And Application "A2" has Status "Declined" and Decision Note "No openings this season"
         // And no welcome Message is logged for either applicant
     });
+
+    test.fixme(
+        'Decide applications is refused when a decline has no reason @card:INT-002',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:INT-002 @api @op:Intake.decideApplications @negative
+            // Given the default Portwood Settings
+            // And a Program "Food Bank" with Status "Active"
+            // And an Intake Form "Volunteer With Us" with:
+            //   | field                              | value                 |
+            //   | Purpose (PW_Purpose__c)            | Volunteer Application |
+            //   | Program (PW_Program__c)            | Food Bank             |
+            //   | Public URL Slug (PW_Url_Slug__c)   | volunteer-with-us     |
+            //   | Active (PW_Active__c)              | true                  |
+            // And Intake Form "Volunteer With Us" has these Form Questions:
+            //   | Order | Question (PW_Question_Text__c) | Answer Type (PW_Answer_Type__c) | Required | Maps To Contact Field (PW_Maps_To_Field__c) |
+            //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
+            //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
+            //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
+            // And an Application from "Ava Reed" with Status "Submitted"
+            // When "Casey Coordinator" calls Intake.decideApplications to decline the Application from "Ava Reed" with no note
+            // Then the call is refused with "PW_Error_Int_Needs_Reason"
+            // And the Application from "Ava Reed" still has Status "Submitted"
+        }
+    );
 
     test.fixme(
         'Decide applications is refused: Someone already decided this application @card:INT-002',
@@ -478,8 +509,8 @@ test.describe('INT-002 Intake service: applications', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And an Application "A1" with Status "Approved" and an Application "A2" with Status "Submitted"
             // When "Casey Coordinator" calls Intake.decideApplications for "A1" and "A2" with outcome "Declined"
             // Then the RecordResult for "A1" has success false and errorKey "PW_Error_Int_Already_Decided"
@@ -503,8 +534,8 @@ test.describe('INT-002 Intake service: applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And 201 Applications with Status "Submitted"
         // When "Casey Coordinator" calls Intake.decideApplications for all 201 with outcome "Approved"
         // Then the call is refused with "PW_Error_Too_Many"
@@ -526,8 +557,8 @@ test.describe('INT-002 Intake service: applications', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And 200 Applications with Status "Submitted"
         // When "Casey Coordinator" calls Intake.decideApplications for all 200 with outcome "Approved"
         // Then the call uses at most 6 SOQL queries, 3 DML statements, and 3000 ms of CPU

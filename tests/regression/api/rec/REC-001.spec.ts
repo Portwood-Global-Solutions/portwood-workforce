@@ -35,7 +35,7 @@ test.describe('REC-001 Recognition service: awards', () => {
             //   """
             // And Ana still has exactly one Volunteer Milestone for "50 Hours"
             // And the answer has one AwardResult for Ana listing the "100 Hours" and "One Year" milestones and the "Century" and "One Year" badges
-            // And a "Milestone reached" email is queued for Ana for each new milestone
+            // And a "Milestone reached" email (PW_Milestone_Reached) is queued for Ana for each new milestone
         }
     );
 
@@ -64,7 +64,7 @@ test.describe('REC-001 Recognition service: awards', () => {
         // And 200 volunteers, each with 120 approved hours from Hours.getHoursTotals and no milestones yet
         // When the system evaluates awards for all 200 volunteers in one call
         // Then each of the 200 volunteers has one Volunteer Milestone for "100 Hours" and one Volunteer Badge "Century"
-        // And 200 "Milestone reached" emails are queued
+        // And 200 "Milestone reached" email (PW_Milestone_Reached)s are queued
         // And the call stays within 6 SOQL queries, 3 DML statements, and 3000 ms of CPU
     });
 
@@ -111,7 +111,7 @@ test.describe('REC-001 Recognition service: awards', () => {
     });
 
     test.fixme(
-        'Save milestone is refused: Set a number of hours or a number of shifts @card:REC-001',
+        'Save milestone is refused: Set a number of hours, shifts, or years @card:REC-001',
         { tag: '@api' },
         async () => {
             // Tags: @card:REC-001 @api @op:Recognition.saveMilestone @negative
@@ -232,7 +232,7 @@ test.describe('REC-001 Recognition service: awards', () => {
             //   """
             // And each Volunteer Milestone's Certificate File ID points to its PDF
             // And the answer has 2 FileLinks, each with a file name ending in ".pdf" and a download URL
-            // And a "Milestone certificate" email is queued for Ana and for Ben, each related to their Volunteer Milestone
+            // And a "Milestone certificate" email (PW_Milestone_Award_Pdf) is queued for Ana and for Ben, each related to their Volunteer Milestone
         }
     );
 
@@ -272,7 +272,7 @@ test.describe('REC-001 Recognition service: awards', () => {
         // And 200 volunteers who each reached the "100 Hours" milestone this week with no certificate
         // When the coordinator issues certificates for all 200 Volunteer Milestones
         // Then 200 PDF files are saved and each Volunteer Milestone's Certificate File ID is set
-        // And 200 "Milestone certificate" emails are queued
+        // And 200 "Milestone certificate" email (PW_Milestone_Award_Pdf)s are queued
         // And the call stays within 3 SOQL queries, 3 DML statements, 8000 ms of CPU, and 8000 KB of heap
     });
 });

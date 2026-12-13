@@ -16,7 +16,7 @@ test.describe('ELG-002 Eligibility service: compliance', () => {
             // And a volunteer "Ana Ruiz" with a Valid waiver expiring in 200 days and a Valid "Food Handler" Credential expiring in 300 days
             // And a volunteer "Ben Cole" with a Valid waiver and a Valid "Food Handler" Credential expiring in 20 days
             // And a volunteer "Cal Diaz" with an Expired waiver and no "Food Handler" Credential
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator asks for the compliance summary of Ana, Ben, and Cal
             // Then Ana's badge is "Green", both items are "Met", and nextExpiry is the waiver's Expires On
             // And Ben's badge is "Amber" and his "Food Handler" item is "Expiring" with expiresOn in 20 days
@@ -48,7 +48,7 @@ test.describe('ELG-002 Eligibility service: compliance', () => {
         async () => {
             // Tags: @card:ELG-002 @api @op:Eligibility.getComplianceSummary @negative
             // Given 201 volunteers
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator asks for the summary of an empty list, and then of all 201
             // Then the first call is refused with "PW_Error_Validation"
             // And the second call is refused with "PW_Error_Too_Many"
@@ -61,9 +61,10 @@ test.describe('ELG-002 Eligibility service: compliance', () => {
         async () => {
             // Tags: @card:ELG-002 @api @op:Eligibility.getComplianceSummary @negative @security
             // Given a volunteer "Ana Ruiz" with a Valid waiver
-            // And a user with none of the PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Chapter_Coordinator permission sets
+            // And a user with none of the PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Chapter_Coordinator permission set groups
             // When that user asks for Ana's compliance summary
-            // Then the call is refused or returns no items about Ana's waivers, credentials, or background checks
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
+            // And the answer holds no items about Ana's waivers, credentials, or background checks
         }
     );
 
@@ -89,7 +90,7 @@ test.describe('ELG-002 Eligibility service: compliance', () => {
     test.fixme('Compliance summaries for 200 people in one call @card:ELG-002', { tag: '@api' }, async () => {
         // Tags: @card:ELG-002 @api @op:Eligibility.getComplianceSummary @bulk
         // Given 4 active Requirements and 200 volunteers with mixed waivers and Credentials, made by the factory
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator asks for the summary of all 200
         // Then the answer has 200 summaries, each with a badge and 4 items
         // And the call stays within 6 SOQL queries, 0 DML statements, and 1500 ms of CPU

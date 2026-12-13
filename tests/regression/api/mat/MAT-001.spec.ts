@@ -19,7 +19,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And these active volunteers:
             //   | name      | Volunteer Skill (PW_Volunteer_Skill__c) | Availability (PW_Availability__c) | Shifts Completed | Last Shift Date |
             //   | Ava Reed  | Forklift, Expert                        | Saturday 08:00 to 13:00           | 20               | 14 days ago     |
@@ -51,7 +51,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 5 active volunteers with Skill "Forklift" and Saturday morning Availability
         // When "Casey Coordinator" calls Matching.rankCandidates for Shift "Saturday Delivery" with limitCount 5 three times
         // Then all three answers list the same people in the same order with the same scores
@@ -69,7 +69,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Matching.rankCandidates with the Id of a deleted Shift and limitCount 10
             // Then the call is refused with "PW_Error_Not_Found"
         }
@@ -84,7 +84,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And these cases, each tried on its own:
         //   | limit |
         //   | 0     |
@@ -103,7 +103,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // And 5 active volunteers with Skill "Forklift"
         // When "Una Unlisted" calls Matching.rankCandidates for Shift "Saturday Delivery" with limitCount 10
@@ -123,7 +123,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And active volunteers "Ava Reed" with Skill "Forklift" and "Cy Lane" with no skills
             // When the system calls Matching.scoreForShift with:
             //   """json
@@ -143,7 +143,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 201 active volunteers
         // When the system calls Matching.scoreForShift for Shift "Saturday Delivery" with all 201 Contact Ids
         // Then the call is refused with "PW_Error_Too_Many"
@@ -161,7 +161,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When the system calls Matching.scoreForShift with the Id of a deleted Shift and one Contact Id
             // Then the call is refused with "PW_Error_Not_Found"
         }
@@ -176,7 +176,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 200 active volunteers, each with Skill "Forklift" and 2 Availability rows
         // When the system calls Matching.scoreForShift for Shift "Saturday Delivery" with all 200 Contact Ids
         // Then the call returns 200 MatchCandidates
@@ -195,7 +195,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And active volunteers "Ava Reed", "Ben Ortiz", and "Cy Lane", each with an email address
             // When "Casey Coordinator" calls Matching.inviteCandidates with:
             //   """json
@@ -222,7 +222,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an active volunteer "Ava Reed" with an email address
         // And an active volunteer "Ned Nomail" with no email address
         // When "Casey Coordinator" calls Matching.inviteCandidates for Shift "Saturday Delivery" with "Ava Reed" and "Ned Nomail"
@@ -239,7 +239,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Shift "Saturday Delivery" has 3 Confirmed Assignments and People Needed 3
         // When "Casey Coordinator" calls Matching.inviteCandidates for Shift "Saturday Delivery" with one active volunteer
         // Then the call is refused with "PW_Error_Asg_Shift_Full"
@@ -258,7 +258,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Matching.inviteCandidates with the Id of a deleted Shift and one active volunteer
             // Then the call is refused with "PW_Error_Not_Found"
         }
@@ -273,7 +273,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 201 active volunteers
         // When "Casey Coordinator" calls Matching.inviteCandidates for Shift "Saturday Delivery" with all 201 Contact Ids
         // Then the call is refused with "PW_Error_Too_Many"
@@ -291,7 +291,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Shift "Saturday Delivery" has 2 Confirmed Assignments and People Needed 3
             // And "Ava Reed" and "Ben Ortiz" were invited to Shift "Saturday Delivery" and each got an invite link
             // And "Ava Reed" is eligible for Shift "Saturday Delivery"
@@ -318,7 +318,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Shift "Saturday Delivery" has 2 Confirmed Assignments and People Needed 3
             // And "Ava Reed" and "Ben Ortiz" were invited to Shift "Saturday Delivery" and each got an invite link
             // And "Ava Reed" already took the last spot from her invite link
@@ -338,7 +338,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" was invited to Shift "Saturday Delivery" and her invite has expired
         // When "Ava Reed"'s invite key is posted to portwood/v1/matching/acceptInvite with no session
         // Then the answer is HTTP 400 with label key "PW_Error_Mat_Invite_Expired"
@@ -357,7 +357,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Ava Reed" was invited to Shift "Saturday Delivery"
             // And since then "Ava Reed" took a Confirmed Assignment on another Shift at the same time
             // When "Ava Reed"'s invite key is posted to portwood/v1/matching/acceptInvite with no session
@@ -375,7 +375,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When a random 64-character key is posted to portwood/v1/matching/acceptInvite with no session
         // Then the answer is HTTP 400 with label key "PW_Error_Mat_Invite_Expired"
         // And no Assignment is created
@@ -390,7 +390,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" was invited to Shift "Saturday Delivery"
         // And the invite links from one IP address have already been tried up to the limit in this window
         // When "Ava Reed"'s invite key is posted to portwood/v1/matching/acceptInvite from that IP address
@@ -410,14 +410,14 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed" with Skill "Forklift" and Saturday 08:00 to 13:00 Availability
             // And a Role "Greeter" in Program "Food Bank" with a Shift "Monday Greeting" next Monday from 18:00 to 20:00
             // And a Shift "Past Delivery" for Role "Driver" that ended yesterday
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
             // When "Ava Reed" posts to portwood/v1/matching/recommendShifts with:
             //   """json
-            //   { "limitCount": 5 }
+            //   { "limitCount": 5, "chapters": "All" }
             //   """
             // Then the answer is HTTP 200 with RecommendedShifts whose first shiftId is Shift "Saturday Delivery"
             // And each RecommendedShift has a reasonKey and openSpots greater than 0
@@ -435,7 +435,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an active volunteer "Ava Reed"
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // When "Ava Reed" posts to portwood/v1/matching/recommendShifts with limitCount 0
@@ -454,12 +454,28 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed" with Skill "Forklift"
             // And a Shift "Private Delivery" for Role "Driver" with Who Can See It "Invite Only" and no Invite for "Ava Reed"
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
             // When "Ava Reed" posts to portwood/v1/matching/recommendShifts with limitCount 50
             // Then "Private Delivery" is not in the answer
+        }
+    );
+
+    test.fixme(
+        'Recommended shifts can keep to the chapters a volunteer follows @card:MAT-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:MAT-001 @api @op:Matching.recommendShifts @guest
+            // Given the default Portwood Settings with Chapters On checked
+            // And a Chapter "North" with a Program "Food Bank" and a Chapter "South" with a Program "Tutoring"
+            // And open Shifts next week in Program "Food Bank" and in Program "Tutoring"
+            // And a volunteer "Ava Reed" who follows Chapter "North"
+            // And "Ava Reed" has a portal session
+            // When "Ava Reed" posts to portwood/v1/matching/recommendShifts with limitCount 10 and chapters "Followed"
+            // Then every RecommendedShift is in Program "Food Bank"
+            // And with chapters "All" the answer also holds shifts in Program "Tutoring"
         }
     );
 
@@ -475,7 +491,7 @@ test.describe('MAT-001 Matching service: ranking', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed"
             // And these cases, each tried on its own:
             //   | session                                                                    |

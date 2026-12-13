@@ -19,14 +19,14 @@ test.describe('KSK-001 Kiosk service: devices', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Kiosk.registerDevice with:
             //   """json
             //   {
             //     "draft": {
             //       "name": "Front Desk Tablet",
             //       "locationId": "{Location North Warehouse}",
-            //       "modes": ["Check-in", "Waivers", "Walk-ins"]
+            //       "modes": ["Check-In", "Waivers", "Walk-Ins"]
             //     }
             //   }
             //   """
@@ -36,6 +36,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
             //   | field                                    | value                             |
             //   | Kiosk Device Name                        | Front Desk Tablet                 |
             //   | Location (PW_Location__c)                | North Warehouse                   |
+            //   | Modes (PW_Kiosk_Mode__c)                 | Check-In;Waivers;Walk-Ins         |
             //   | Active (PW_Active__c)                    | true                              |
             //   | Paired By (PW_Paired_By__c)              | Casey Coordinator                 |
             //   | Device Token Digest (PW_Device_Digest__c) | the SHA-256 digest of the device key |
@@ -53,7 +54,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And these cases, each tried on its own:
         //   | problem                                  |
         //   | the name is blank                        |
@@ -74,7 +75,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // When "Una Unlisted" calls Kiosk.registerDevice for "Back Door Tablet" at Location "North Warehouse"
         // Then the call is refused
@@ -93,7 +94,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And 200 Kiosk Devices at Location "North Warehouse"
             // When "Casey Coordinator" calls Kiosk.registerDevice for "Tablet 201" at Location "North Warehouse"
             // Then the call uses at most 2 SOQL queries, 1 DML statement, and 500 ms of CPU
@@ -109,7 +110,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Last Seen At 10 minutes ago
         // And a Kiosk Device "Old Tablet" at Location "South Pantry" with Active false
         // When "Casey Coordinator" calls Kiosk.listDevices
@@ -129,7 +130,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" that is unlocked with 2 open Portal Sessions with Sign-In Type "Kiosk"
         // When "Casey Coordinator" calls Kiosk.retireDevice with the Id of Kiosk Device "Front Desk Tablet"
         // Then the call succeeds and returns a KioskDeviceView with status "Retired"
@@ -146,7 +147,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" calls Kiosk.retireDevice with the Id of a deleted Kiosk Device
         // Then the call is refused with "PW_Error_Not_Found"
     });
@@ -163,7 +164,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Casey Coordinator" registered Kiosk Device "Front Desk Tablet" at Location "North Warehouse" and got its device key and unlock code
             // And nobody is signed in to the portal
             // When the tablet posts to portwood/v1/kiosk/unlockKiosk with:
@@ -189,7 +190,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a registered Kiosk Device "Front Desk Tablet" with its device key and unlock code
             // When the tablet posts to portwood/v1/kiosk/unlockKiosk with the right device key and the unlock code "000000"
             // Then the answer is HTTP 400 with label key "PW_Error_Ksk_Locked"
@@ -206,8 +207,9 @@ test.describe('KSK-001 Kiosk service: devices', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a registered Kiosk Device "Front Desk Tablet" that was already unlocked once with its unlock code
+        // And Kiosk Device "Front Desk Tablet" has Unlocked On set
         // When a second tablet posts to portwood/v1/kiosk/unlockKiosk with the same device key and unlock code
         // Then the answer is HTTP 400 with label key "PW_Error_Ksk_Locked"
     });
@@ -224,7 +226,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a registered Kiosk Device "Front Desk Tablet" with its device key and unlock code
             // And "Casey Coordinator" retired Kiosk Device "Front Desk Tablet"
             // When the tablet posts to portwood/v1/kiosk/unlockKiosk with that device key and unlock code
@@ -242,9 +244,10 @@ test.describe('KSK-001 Kiosk service: devices', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a registered Kiosk Device "Front Desk Tablet" with its device key and unlock code
-        // And the tablet already sent wrong unlock codes from the same IP up to the rate limit
+        // And the Portwood Settings Kiosk Unlock Tries per Hour is 5
+        // And the tablet already sent 5 wrong unlock codes for that device key from the same IP this hour
         // When the tablet posts to portwood/v1/kiosk/unlockKiosk with the right device key and the right unlock code
         // Then the answer is HTTP 429 with label key "PW_Error_Rate_Limited"
         // And no Portal Session is saved

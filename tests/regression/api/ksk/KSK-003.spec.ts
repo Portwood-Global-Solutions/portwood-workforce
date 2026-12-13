@@ -19,7 +19,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And Shift "Today Sort" has Lead Volunteer "Leo Lead"
             // And "Ava Reed" has Emergency Contact Name "Al Reed" and Emergency Contact Phone "555-0110"
@@ -28,9 +28,32 @@ test.describe('KSK-003 Kiosk service: offline', () => {
             //   """json
             //   { "shiftId": "{Shift Today Sort}" }
             //   """
-            // Then the answer is HTTP 200 with an OfflineRoster whose shiftName is "Today Sort" and cachedAt is now
+            // Then the answer is HTTP 200 with an OfflineRoster whose shiftName is "Today Sort", cachedAt is now, and expiresAt is the end of today in "America/Chicago"
             // And its people list "Ava Reed" with status "Confirmed"
-            // And its emergencyContacts give "Al Reed" and "555-0110" for "Ava Reed"
+            // And its emergencyContacts hold one EmergencyContact for "Ava Reed" with name "Al Reed" and phone "555-0110"
+        }
+    );
+
+    test.fixme(
+        "Today's rosters at the kiosk's place, for the kiosk to cache @card:KSK-003",
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:KSK-003 @api @op:Kiosk.getKioskOfflineRoster @kiosk
+            // Given the default Portwood Settings with Kiosk On checked
+            // And a Program "Food Bank" with Status "Active"
+            // And a Role "Sorter" in Program "Food Bank"
+            // And a Location "North Warehouse" with Time Zone "America/Chicago"
+            // And a Location "South Pantry" with Time Zone "America/Chicago"
+            // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
+            // And a Shift "South Sort" today at Location "South Pantry"
+            // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
+            // And "Ava Reed" has Emergency Contact Name "Al Reed" and Emergency Contact Phone "555-0110"
+            // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Modes "Check-In"
+            // And "Front Desk Tablet" has an unlocked kiosk session
+            // When the kiosk posts to portwood/v1/kiosk/getKioskOfflineRoster with no inputs
+            // Then the answer is HTTP 200 with one OfflineRoster, for "Today Sort", that lists "Ava Reed"
+            // And no OfflineRoster is for "South Sort"
+            // And every OfflineRoster has an empty emergencyContacts list and expiresAt at the end of today in "America/Chicago"
         }
     );
 
@@ -46,7 +69,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And a Shift "South Sort" today at Location "South Pantry" with Lead Volunteer "Rita Other"
             // And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -68,7 +91,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And Shift "Today Sort" has Lead Volunteer "Leo Lead"
             // And a volunteer "Ben Ortiz" with an Assignment on Shift "Today Sort" with Status "Confirmed"
@@ -87,6 +110,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
             // And "Ava Reed"'s Assignment has Check-In Time 3 hours ago, Check-Out Time 1 hour ago, Hours 2.00, and Status "Completed"
             // And "Ben Ortiz"'s Assignment has Check-In Time 2 hours ago and Status "Checked In"
             // And "Assignment Changed" events (PW_Assignment_Changed__e) are published in the order the actions happened
+            // And "Ava Reed"'s Assignment has Offline Actions Applied holding "dev1-0001" and "dev1-0003"
         }
     );
 
@@ -99,7 +123,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
         // When the kiosk posts to portwood/v1/kiosk/syncOfflineActions with one CheckIn for "Ava Reed"'s Assignment at 10 minutes ago with clientRef "kiosk-0001"
         // Then the answer is HTTP 200 with 1 RosterActionResult whose status is "Checked In"
@@ -115,7 +139,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Leo Lead" with Lead Volunteer checked
         // And Shift "Today Sort" has Lead Volunteer "Leo Lead"
         // And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -135,7 +159,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Leo Lead" with Lead Volunteer checked
         // And Shift "Today Sort" has Lead Volunteer "Leo Lead"
         // And a volunteer "Avery Rhodes" with an Assignment on a Shift "South Sort" today led by "Rita Other"
@@ -155,7 +179,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Leo Lead" with Lead Volunteer checked
         // And "Leo Lead" has a portal session with Sign-In Type "Lead"
         // When "Leo Lead" posts to portwood/v1/kiosk/syncOfflineActions with 201 actions
@@ -172,7 +196,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Leo Lead" with Lead Volunteer checked
         // And "Leo Lead" leads a Shift "Big Sort" today with 200 Assignments with Status "Confirmed"
         // And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -193,7 +217,7 @@ test.describe('KSK-003 Kiosk service: offline', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And Shift "Today Sort" has Lead Volunteer "Leo Lead"
             // And these cases, each tried on its own:

@@ -12,8 +12,8 @@ test.describe('PLC-002 Place someone in an ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And "Casey Coordinator" is signed in to the Console
         // When "Casey Coordinator" opens the Console at "#/placements", starts a new placement, picks "Ava Reed", Role "Mentor", supervisor "Morgan Supervisor", schedule "Tuesdays 4 to 6 pm", a start of today and an end 6 months from today, and clicks the blue button on the review step
@@ -26,8 +26,8 @@ test.describe('PLC-002 Place someone in an ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
         // And "Casey Coordinator" is signed in to the Console

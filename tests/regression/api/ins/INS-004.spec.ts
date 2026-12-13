@@ -13,7 +13,7 @@ test.describe('INS-004 Start your day on the Console home page', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 3 Applications with Status "Submitted"
         // And 4 Assignments with Status "Completed" and Hours Status "Pending"
         // And "Casey Coordinator" is signed in to the Console

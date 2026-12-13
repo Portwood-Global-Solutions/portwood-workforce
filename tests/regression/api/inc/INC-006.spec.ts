@@ -14,8 +14,8 @@ test.describe('INC-006 Follow up an incident from its record', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And an Incident "INC-A" with Status "Open"
         // And "Sam Safety" is signed in to Salesforce
         // When "Sam Safety" opens Incident "INC-A" from the Incidents list view, types "Spoke with the site lead." in the follow-up card, and clicks Save
@@ -30,12 +30,12 @@ test.describe('INC-006 Follow up an incident from its record', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And an Incident "INC-A" with Status "Investigating"
         // And "Sam Safety" is signed in to Salesforce
-        // When "Sam Safety" opens Incident "INC-A", picks Status "Closed", leaves the follow-up note blank, and clicks Save
-        // Then the card shows "Something needs a fix. Check the answers marked in red." next to the note
+        // When "Sam Safety" opens Incident "INC-A", picks Status "Closed", leaves Outcome blank, and clicks Save
+        // Then the card shows "Pick what came of it before you close this incident." next to Outcome
         // And Incident "INC-A" still has Status "Investigating"
     });
 });

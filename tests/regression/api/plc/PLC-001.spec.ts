@@ -12,8 +12,8 @@ test.describe('PLC-001 Placements service', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // When "Casey Coordinator" calls Placements.savePlacement with:
         //   """json
@@ -25,7 +25,7 @@ test.describe('PLC-001 Placements service', () => {
         //       "scheduleText": "Tuesdays 4 to 6 pm",
         //       "startDate": "{today}",
         //       "endDate": "{6 months from today}",
-        //       "expectedHoursPerMonth": 8
+        //       "hoursPerWeek": 2
         //     }
         //   }
         //   """
@@ -38,6 +38,7 @@ test.describe('PLC-001 Placements service', () => {
         //   | Schedule (PW_Schedule__c)              | Tuesdays 4 to 6 pm  |
         //   | Start Date (PW_Start_Date__c)          | today               |
         //   | End Date (PW_End_Date__c)              | 6 months from today |
+        //   | Hours per Week (PW_Hours_Per_Week__c)  | 2                   |
     });
 
     test.fixme(
@@ -48,8 +49,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Schedule "Tuesdays 4 to 6 pm"
             // When "Casey Coordinator" calls Placements.savePlacement with placementId of "P-1" and scheduleText "Thursdays 3 to 5 pm"
@@ -66,8 +67,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And these cases, each tried on its own:
             //   | problem                                   |
@@ -75,7 +76,7 @@ test.describe('PLC-001 Placements service', () => {
             //   | endDate is before startDate               |
             //   | scheduleText is blank                     |
             //   | scheduleText is 256 characters long       |
-            //   | expectedHoursPerMonth is -4               |
+            //   | hoursPerWeek is -4                        |
             // When "Casey Coordinator" calls Placements.savePlacement with a draft for "Ava Reed" in Role "Mentor" where the case's problem
             // Then the call is refused with "PW_Error_Validation"
             // And no Placement is saved
@@ -83,15 +84,15 @@ test.describe('PLC-001 Placements service', () => {
     );
 
     test.fixme(
-        'Save placement is refused: This volunteer already has this commitment for those dates @card:PLC-001',
+        'Save placement is refused: This person already has this commitment on those dates @card:PLC-001',
         { tag: '@api' },
         async () => {
             // Tags: @card:PLC-001 @api @op:Placements.savePlacement @negative
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a Placement for "Ava Reed" in Role "Mentor" with Status "Active" from 1 month ago to 5 months from today
             // When "Casey Coordinator" calls Placements.savePlacement with a new draft for "Ava Reed" in Role "Mentor" from today to 6 months from today
@@ -105,8 +106,8 @@ test.describe('PLC-001 Placements service', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And a staff user "Una Unlisted" with no Portwood permission set
         // When "Una Unlisted" calls Placements.savePlacement with a complete draft for "Ava Reed" in Role "Mentor"
@@ -119,8 +120,8 @@ test.describe('PLC-001 Placements service', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And these Placements in Role "Mentor":
         //   | Person   | Status    | Staff Supervisor  |
@@ -141,8 +142,8 @@ test.describe('PLC-001 Placements service', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // When "Casey Coordinator" calls Placements.listPlacements with statuses ["Someday"]
         // Then the call is refused with "PW_Error_Validation"
@@ -153,8 +154,8 @@ test.describe('PLC-001 Placements service', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And 200 Placements with Status "Active" in Role "Mentor", each with 2 Time Entries
         // When "Casey Coordinator" calls Placements.listPlacements with statuses ["Active"]
@@ -167,16 +168,16 @@ test.describe('PLC-001 Placements service', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active" and no End Date
         // When "Casey Coordinator" calls Placements.endPlacement with:
         //   """json
-        //   { "placementId": "{Placement P-1}", "endDate": "{today}" }
+        //   { "placementId": "{Placement P-1}", "endDate": "{today}", "reason": "Moved Away" }
         //   """
-        // Then the call succeeds and returns a PlacementView with status "Ended" and endDate today
-        // And Placement "P-1" has Status "Ended" and End Date today
+        // Then the call succeeds and returns a PlacementView with status "Ended", endReason "Moved Away", and endDate today
+        // And Placement "P-1" has Status "Ended", End Reason (PW_End_Reason__c) "Moved Away", and End Date today
     });
 
     test.fixme(
@@ -187,8 +188,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // When "Casey Coordinator" calls Placements.endPlacement with the Id of a deleted Placement and endDate today
             // Then the call is refused with "PW_Error_Not_Found"
@@ -203,8 +204,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a Placement "P-1" for "Ava Reed" with Start Date 1 month ago
             // When "Casey Coordinator" calls Placements.endPlacement for "P-1" with endDate 2 months ago
@@ -218,8 +219,8 @@ test.describe('PLC-001 Placements service', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And a Placement for "Ava Reed" in Role "Mentor" with Status "Active" and Schedule "Tuesdays 4 to 6 pm"
         // And a volunteer "Ben Ortiz" with an Active Placement in Role "Mentor"
@@ -238,8 +239,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active" and Staff Supervisor "Morgan Supervisor"
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -267,8 +268,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Ended" and End Date 10 days ago
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -286,8 +287,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -305,8 +306,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a volunteer "Ben Ortiz" with an Active Placement "P-2" in Role "Mentor"
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -324,8 +325,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
             // And these cases, each tried on its own:
@@ -357,15 +358,15 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And a Placement for "Ava Reed" in Role "Mentor" with Status "Active", Staff Supervisor "Morgan Supervisor", and End Date 20 days from today
             // And a Placement for "Ben Ortiz" in Role "Mentor" with Status "Active" and End Date 45 days from today
             // And a Placement for "Cy Lane" in Role "Mentor" with Status "Ended" and End Date 10 days from today
             // When the system calls Placements.remindEndingPlacements with asOf today
             // Then the call returns 1
-            // And a Message is logged with Related Record ID set to "Ava Reed"'s Placement
+            // And a Message with template PW_Placement_Ending is logged for staff recipient "Morgan Supervisor" with Related Record ID set to "Ava Reed"'s Placement
             // And no Message is logged for the Placements of "Ben Ortiz" or "Cy Lane"
         }
     );
@@ -378,8 +379,8 @@ test.describe('PLC-001 Placements service', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And 200 Placements with Status "Active" and End Dates in the next 30 days
             // When PW_PlacementReminderJob runs one batch of 200

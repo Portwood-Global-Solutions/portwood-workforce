@@ -16,7 +16,7 @@ test.describe('MSG-005 Answer volunteer replies', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Ava Reed" sent an Inbound Message "Can I bring my son?" that nobody has read
             // And "Casey Coordinator" is signed in to the Console
             // When "Casey Coordinator" opens the Console at "#/inbox", opens the thread with "Ava Reed", types "Yes, if he is 12 or older.", and clicks the blue Send button
@@ -32,7 +32,7 @@ test.describe('MSG-005 Answer volunteer replies', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Cy Lane" has Email Opt Out checked and sent an Inbound Message "Please call me"
         // When "Casey Coordinator" replies "I will call you today." to "Cy Lane" at "#/inbox"
         // Then the reply is sent and an Outbound Message to "Cy Lane" is logged
@@ -44,7 +44,7 @@ test.describe('MSG-005 Answer volunteer replies', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ben Ortiz" wrote 2 days ago, "Ava Reed" wrote 1 hour ago, and "Cy Lane" wrote yesterday
         // When "Casey Coordinator" opens the Console at "#/inbox"
         // Then the threads are listed as "Ava Reed", "Cy Lane", "Ben Ortiz"
@@ -56,7 +56,7 @@ test.describe('MSG-005 Answer volunteer replies', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And these cases, each tried on its own:
         //   | operation        | labelKey                 | message                                                                  |
         //   | listThreads      | PW_Error_Validation      | Something needs a fix. Check the answers marked in red.                  |
@@ -72,7 +72,7 @@ test.describe('MSG-005 Answer volunteer replies', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And listThreads returns 200 ThreadViews
         // When "Casey Coordinator" opens the Console at "#/inbox"
         // Then the list is paged, newest first, and every thread is reachable by keyboard
@@ -84,7 +84,7 @@ test.describe('MSG-005 Answer volunteer replies', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" opens the Console at "#/inbox" and uses only the keyboard
         // Then every control is reachable with visible focus
         // And axe finds no WCAG 2.1 AA violations

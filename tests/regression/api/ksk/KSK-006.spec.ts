@@ -16,9 +16,9 @@ test.describe('KSK-006 Keep checking in when the internet drops', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Leo Lead" with Lead Volunteer checked who leads Shift "Today Sort"
-        // And "Leo Lead" is signed in to the portal lead tools and opened "#/kiosk/offline" for "Today Sort" while online
+        // And "Leo Lead" is signed in to the portal lead tools and opened "#/lead/offline" for "Today Sort" while online
         // When the device goes offline, "Leo Lead" checks in "Ava Reed", and the device comes back online
         // Then the page showed "Ava Reed" as checked in while offline, marked as waiting to send
         // And after reconnecting "Ava Reed"'s Assignment has Status "Checked In" with the Check-In Time from when the offline check-in was made
@@ -34,8 +34,8 @@ test.describe('KSK-006 Keep checking in when the internet drops', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And "Leo Lead" checked in "Ava Reed" offline at "#/kiosk/offline"
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And "Leo Lead" checked in "Ava Reed" offline at "#/lead/offline"
         // When the device reconnects and the same offline check-in is sent twice
         // Then "Ava Reed"'s Assignment has one Check-In Time
         // And exactly one "Assignment Changed" event was published for that check-in

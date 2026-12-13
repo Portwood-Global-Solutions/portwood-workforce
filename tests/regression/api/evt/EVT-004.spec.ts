@@ -29,9 +29,9 @@ test.describe('EVT-004 Create an event', () => {
     });
 
     test.fixme('The event shows on the portal after publishing @card:EVT-004', { tag: '@api' }, async () => {
-        // Tags: @card:EVT-004 @api @ui @op:EventRegistration.listPublicEvents @public
+        // Tags: @card:EVT-004 @api @ui @op:EventRegistration.publishEvent @public
         // Given a coordinator has just published the Event "Book Swap" 14 days from today with Show on Portal checked and Who Can See It "Public"
-        // When a guest with no session opens the portal Events page
+        // When a guest with no session opens the portal Events page, which calls EventRegistration.listPublicEvents (built by EVT-003, shown by EVT-006)
         // Then "Book Swap" is listed with its date, place, and spots left
         // And opening it shows the "General" ticket type
     });

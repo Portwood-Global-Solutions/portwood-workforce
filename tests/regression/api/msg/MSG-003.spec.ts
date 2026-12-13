@@ -13,7 +13,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with News Email Opt-In checked and Preferred Language "es"
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // When "Ava Reed" posts to portwood/v1/messaging/getMyPreferences
@@ -29,7 +29,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And 200 other volunteers with Messages and preferences
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
             // When "Ava Reed" posts to portwood/v1/messaging/getMyPreferences
@@ -44,15 +44,26 @@ test.describe('MSG-003 Messaging service: preferences', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with News Email Opt-In checked and Preferred Language "en_US"
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with:
         //   """json
-        //   { "preferences": { "emailOptIn": false, "preferredChannel": "Email", "preferredLanguage": "es" } }
+        //   {
+        //     "preferences": {
+        //       "emailOptIn": false,
+        //       "remindersOn": true,
+        //       "preferredChannel": "Email",
+        //       "preferredLanguage": "es",
+        //       "quietHoursStart": 22,
+        //       "quietHoursEnd": 7,
+        //       "reminderLeadHours": 24
+        //     }
+        //   }
         //   """
         // Then the answer is HTTP 200 with the saved NotificationPreferences
         // And Contact "Ava Reed" has News Email Opt-In (PW_Email_Opt_In__c) unchecked and Preferred Language (PW_Preferred_Language__c) "es"
+        // And Contact "Ava Reed" has Quiet Hours Start (PW_Quiet_Start_Hour__c) 22, Quiet Hours End (PW_Quiet_End_Hour__c) 7, and First Reminder (PW_Reminder_Lead_Hours__c) 24
     });
 
     test.fixme('Save my preferences is refused for bad answers @card:MSG-003', { tag: '@api' }, async () => {
@@ -61,13 +72,14 @@ test.describe('MSG-003 Messaging service: preferences', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // And these cases, each tried on its own:
         //   | bad answer                         |
         //   | preferredLanguage "klingon"        |
         //   | preferredChannel "Text Message"    |
-        //   | quietHoursStart "25:00"            |
+        //   | quietHoursStart 25                 |
+        //   | reminderLeadHours 0                |
         // When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with the case's bad answer
         // Then the answer is HTTP 400 with label key "PW_Error_Validation"
         // And Contact "Ava Reed" is unchanged
@@ -79,7 +91,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And volunteers "Ava Reed" and "Ben Ortiz", both with News Email Opt-In checked
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with emailOptIn false and an extra field "contactId" set to "Ben Ortiz"
@@ -95,7 +107,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with a blank Calendar Feed Digest
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
             // When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed twice
@@ -113,7 +125,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Ava Reed" has a Requested Assignment on Shift "Saturday Sort"
             // And a reminder email to "Ava Reed" carries one-click Confirm, Cancel, and Unsubscribe links
             // When the Confirm link's key is posted to portwood/v1/messaging/applyOneClick with no session:
@@ -132,7 +144,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" has a Confirmed Assignment on Shift "Saturday Sort"
         // And a reminder email to "Ava Reed" carries one-click links
         // And these cases, each tried on its own:
@@ -153,7 +165,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Ava Reed" already used the Cancel link from her reminder email
             // When the same Cancel link's key is posted to portwood/v1/messaging/applyOneClick again
             // Then the answer is HTTP 400 with label key "PW_Error_Msg_Link_Used"
@@ -167,7 +179,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When a random 64-character key is posted to portwood/v1/messaging/applyOneClick with no session
         // Then the answer is HTTP 400 with label key "PW_Error_Msg_Link_Used"
         // And no Assignment, Registration, or Contact changed
@@ -179,7 +191,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And one-click links from one IP address were already tried up to the limit in this window
         // When a one-click key is posted to portwood/v1/messaging/applyOneClick from that IP address
         // Then the answer is HTTP 429 with label key "PW_Error_Rate_Limited"
@@ -194,7 +206,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Ava Reed" has a Confirmed Assignment on Shift "Saturday Sort" and a Cancelled Assignment on another Shift
             // And "Ben Ortiz" has a Confirmed Assignment on a third Shift
             // And "Ava Reed" has a private calendar link
@@ -210,7 +222,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When a calendar app requests a feed from PW_GuestCalendarFeedResource with a random feed key
         // Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     });
@@ -224,7 +236,7 @@ test.describe('MSG-003 Messaging service: preferences', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed"
             // And these cases, each tried on its own:
             //   | operation         | session                                                                   |

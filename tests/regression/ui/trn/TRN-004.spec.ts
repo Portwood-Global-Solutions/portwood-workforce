@@ -20,7 +20,7 @@ test.describe('TRN-004 Check uploaded credentials', () => {
             // When the coordinator clicks Ana's row, looks at the file, sets the expiry date to one year from today, and clicks Approve
             // Then Ana's "First Aid Card" leaves the list
             // And Ana's Credential has Status "Valid", Expires On one year from today, and Verified By the coordinator
-            // And a "Credential approved" email is queued for Ana
+            // And a "Credential approved" email (PW_Proof_Approved) is queued for Ana
         }
     );
 

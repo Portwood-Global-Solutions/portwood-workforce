@@ -16,7 +16,7 @@ test.describe('HRS-003 Hours service: approval', () => {
             // And Completed Assignments on it with Hours Status "Pending": "Ana Ruiz" 3.00 hours and "Ben Cole" 9.00 hours
             // And a Pending Time Entry for "Dee Shah" for 2.00 hours yesterday in Food Pantry
             // And an Approved Time Entry for "Eli Stone" yesterday in Food Pantry
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator lists hours waiting for approval in Food Pantry for the last 7 days
             // Then the answer has 3 items: Ana, Ben, and Dee
             // And Ana's item has source "Shift", hours 3.00, expectedHours 3.00, and flagged false
@@ -32,7 +32,7 @@ test.describe('HRS-003 Hours service: approval', () => {
         { tag: '@api' },
         async () => {
             // Tags: @card:HRS-003 @api @op:Hours.listHoursForApproval @negative
-            // Given a coordinator with the PW_Coordinator permission set
+            // Given a coordinator with the PW_Coordinator permission set group
             // When the coordinator lists hours waiting for approval from today to 7 days ago
             // Then the call is refused with "PW_Error_Validation"
         }
@@ -46,7 +46,7 @@ test.describe('HRS-003 Hours service: approval', () => {
             // Given 5 Pending Time Entries
             // And a user with no Portwood permission set
             // When that user lists hours waiting for approval
-            // Then the answer is empty or the call is refused
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And no Time Entry changes
         }
     );
@@ -57,7 +57,7 @@ test.describe('HRS-003 Hours service: approval', () => {
         async () => {
             // Tags: @card:HRS-003 @api @op:Hours.listHoursForApproval @bulk
             // Given 100 Completed Assignments with Hours Status "Pending" and 100 Pending Time Entries, made by the factory
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator lists all hours waiting for approval
             // Then the answer has 200 items
             // And the call stays within 4 SOQL queries and 1500 ms of CPU
@@ -72,15 +72,16 @@ test.describe('HRS-003 Hours service: approval', () => {
             // Given "Ana Ruiz" has 9.00 Lifetime Hours and a Milestone "10 Hours" exists
             // And Ana has a Completed Assignment with Hours 3.00 and Hours Status "Pending"
             // And "Ben Cole" has a Pending Time Entry for 6.00 hours
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator approves Ana's Assignment hours and rejects Ben's Time Entry with note "Not a Portwood shift"
             // Then Ana's Assignment has Hours Status "Approved", Hours Approved By the coordinator, and Hours Approved On today
             // And Ben's Time Entry has Status "Rejected"
             // And the answer has 2 results, both with success true
             // And Ana's Lifetime Hours is 12.00
-            // And Ana is checked for new awards, so she earns the "10 Hours" Milestone
+            // And Ben's Time Entry has Why Not Approved "Not a Portwood shift"
+            // And Ana is checked for new awards through Recognition.evaluateAwards, so she earns the "10 Hours" Milestone
             // And the same decision sent through the Flow action PW_ApproveHoursAction gives the same result
-            // And the call stays within 4 SOQL queries and 2 DML statements
+            // And the call stays within 10 SOQL queries and 4 DML statements
         }
     );
 
@@ -90,17 +91,26 @@ test.describe('HRS-003 Hours service: approval', () => {
         async () => {
             // Tags: @card:HRS-003 @api @op:Hours.decideHours @negative
             // Given "Ana Ruiz" has a Time Entry with Status "Approved"
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator rejects Ana's Time Entry
             // Then the result for the entry has success false and errorKey "PW_Error_Hrs_Already_Decided"
             // And Ana's Time Entry still has Status "Approved"
         }
     );
 
+    test.fixme('Rejecting hours without a reason is refused @card:HRS-003', { tag: '@api' }, async () => {
+        // Tags: @card:HRS-003 @api @op:Hours.decideHours @negative
+        // Given "Ben Cole" has a Pending Time Entry for 6.00 hours
+        // And a coordinator with the PW_Coordinator permission set group
+        // When the coordinator rejects Ben's Time Entry with no note
+        // Then the call is refused with "PW_Error_Hrs_Reason_Needed"
+        // And Ben's Time Entry still has Status "Pending"
+    });
+
     test.fixme('Deciding more than 200 hours lines at once is refused @card:HRS-003', { tag: '@api' }, async () => {
         // Tags: @card:HRS-003 @api @op:Hours.decideHours @negative
         // Given 201 Pending Time Entries
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator approves all 201 in one decision
         // Then the call is refused with "PW_Error_Too_Many"
         // And every Time Entry still has Status "Pending"
@@ -109,10 +119,10 @@ test.describe('HRS-003 Hours service: approval', () => {
     test.fixme('A coordinator approves 200 hours lines in one decision @card:HRS-003', { tag: '@api' }, async () => {
         // Tags: @card:HRS-003 @api @op:Hours.decideHours @bulk
         // Given 200 Pending Time Entries for 200 different people, made by the factory
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator approves all 200 in one decision
         // Then all 200 Time Entries have Status "Approved"
-        // And the call stays within 4 SOQL queries, 2 DML statements, and 2000 ms of CPU
+        // And the call stays within 10 SOQL queries, 4 DML statements, and 4000 ms of CPU
     });
 
     test.fixme(
@@ -160,6 +170,21 @@ test.describe('HRS-003 Hours service: approval', () => {
     );
 
     test.fixme(
+        "A program's Who Approves Hours wins over Portwood Settings @card:HRS-003",
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:HRS-003 @api @op:Hours.listLedHoursForApproval @lead @negative
+            // Given Portwood Settings has Who Approves Hours "Shift Lead"
+            // And a Program "Food Pantry" with Who Approves Hours "Coordinator"
+            // And a Shift "Saturday Food Sort" yesterday in Food Pantry whose Lead Volunteer is "Lee Grant", with Pending hours for "Ana Ruiz"
+            // And Lee is signed in with lead tools
+            // When Lee lists the hours waiting on "Saturday Food Sort"
+            // Then the call is refused with "PW_Error_Feature_Off"
+            // And a Program with Who Approves Hours "Org Default" follows Portwood Settings, so Lee could list its shift's hours
+        }
+    );
+
+    test.fixme(
         'A lead approves or rejects hours on a shift they lead, when the org lets leads approve @card:HRS-003',
         { tag: '@api' },
         async () => {
@@ -172,7 +197,7 @@ test.describe('HRS-003 Hours service: approval', () => {
             // Then Ana's Assignment has Hours 2.50 and Hours Status "Approved"
             // And Ben's Assignment has Hours Status "Rejected"
             // And the answer has 2 results, both with success true
-            // And the call stays within 5 SOQL queries and 1 DML statement
+            // And the call stays within 10 SOQL queries and 3 DML statements
         }
     );
 

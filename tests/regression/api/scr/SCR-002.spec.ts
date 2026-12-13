@@ -23,7 +23,7 @@ test.describe('SCR-002 Screening service: references', () => {
         //     PW_Status__c = Requested, PW_Requested_On__c, PW_Form_Link_Digest__c, PW_Link_Expires_At__c)
         //   """
         // And each Reference stores only the SHA-256 digest of its link key, never the key itself
-        // And a "Reference request" email is queued to each referee, with a link to the reference form that carries the key after "#"
+        // And a "Reference request" email (PW_Reference_Request) is queued to each referee, with a link to the reference form that carries the key after "#"
         // And the answer has 2 RecordResults with success true
     });
 
@@ -66,7 +66,7 @@ test.describe('SCR-002 Screening service: references', () => {
         // And 100 volunteers on "Mentor Screening"
         // When the coordinator sends 2 reference requests for each of the 100 volunteers, 200 in one call
         // Then 200 References exist with Status "Requested", each with its own link digest
-        // And 200 "Reference request" emails are queued
+        // And 200 "Reference request" emails (PW_Reference_Request) are queued
         // And the call stays within 2 SOQL queries, 2 DML statements, and 1500 ms of CPU
     });
 

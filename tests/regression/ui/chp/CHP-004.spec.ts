@@ -19,7 +19,8 @@ test.describe('CHP-004 Move a record to a chapter', () => {
 
     test.fixme('A chapter coordinator then sees it @card:CHP-004', { tag: '@ui' }, async () => {
         // Tags: @card:CHP-004 @api @ui @op:Chapters.assignToChapter @security
-        // Given a Chapter "River City Chapter" coordinated by "Casey Nguyen", a user with the ChapterCoordinator permission set only
+        // Given a Chapter "River City Chapter" coordinated by "Casey Nguyen", a user with the ChapterCoordinator permission set group only
+        // And the org's Contact org-wide default is Private, as the Chapters step of Set up Portwood asks
         // And a volunteer "Ana Ruiz" in "North Chapter", whom Casey cannot open
         // When a coordinator opens Ana's Contact, clicks Move to chapter, and picks "River City Chapter"
         // Then Ana's Contact has Chapter "River City Chapter"

@@ -39,7 +39,7 @@ test.describe('REC-003 Thank volunteers with badges and milestones', () => {
     });
 
     test.fixme('Certificates are made for this year @card:REC-003', { tag: '@ui' }, async () => {
-        // Tags: @card:REC-003 @api @ui @op:Recognition.listRecentAwards @op:Recognition.issueCertificates
+        // Tags: @card:REC-003 @api @ui @op:Recognition.listReachedMilestones @op:Recognition.issueCertificates
         // Given a coordinator has the Console open on Recognition
         // And a document provider is set up
         // And volunteers "Ana Ruiz", "Ben Cole", and "Cara Diaz" who each reached "100 Hours" this year with no certificate
@@ -47,7 +47,7 @@ test.describe('REC-003 Thank volunteers with badges and milestones', () => {
         // When the coordinator clicks Certificates, picks this year, and confirms
         // Then the screen says 3 certificates were made, with a download link for each
         // And Ana, Ben, and Cara each have a Certificate File ID on their Volunteer Milestone
-        // And a "Milestone certificate" email is queued for Ana, Ben, and Cara
+        // And a "Milestone certificate" email (PW_Milestone_Award_Pdf) is queued for Ana, Ben, and Cara
         // And Dev's Volunteer Milestone has no Certificate File ID
     });
 

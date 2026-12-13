@@ -51,6 +51,16 @@ test.describe('SET-005 Change Portwood settings', () => {
         // And Back on every step is a plain link
     });
 
+    test.fixme('Stop keeps unsaved settings as a draft @card:SET-005', { tag: '@ui' }, async () => {
+        // Tags: @card:SET-005 @api @ui @op:Setup.saveWizardDraft
+        // Given an admin has the Console open on Settings
+        // And the admin changed Small Group Size to 10 and moved on to the next step
+        // When the admin presses the red Stop button
+        // Then a Wizard Draft for the settings wizard is saved through Setup.saveWizardDraft with Small Group Size 10 in its answers
+        // And no settings deployment starts
+        // And opening it from Home reopens Settings on the same step with 10 filled in
+    });
+
     test.fixme('A value that does not fit is caught on the step @card:SET-005', { tag: '@ui' }, async () => {
         // Tags: @card:SET-005 @api @ui @op:Setup.saveSettings @negative
         // Given an admin has the Console open on Settings

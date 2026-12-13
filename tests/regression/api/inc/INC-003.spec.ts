@@ -17,8 +17,8 @@ test.describe('INC-003 Report and follow up an incident', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // And "Casey Coordinator" is signed in to the Console
             // When "Casey Coordinator" opens the Console at "#/incidents", starts Report an incident, answers only the required steps for an Injury with Severity "High" on Shift "Saturday Sort", and clicks the blue button on the review step
             // Then the incidents list shows the new Incident at the top with Severity "High" and Status "Open"
@@ -34,8 +34,8 @@ test.describe('INC-003 Report and follow up an incident', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And an Incident "INC-A" with Status "Open"
         // And "Sam Safety" is signed in to the Console
         // When "Sam Safety" opens Incident "INC-A" at "#/incidents", adds the follow-up note "Called the volunteer.", sets Status "Investigating", and saves; then adds the note "Volunteer is back at work." and sets Status "Closed"

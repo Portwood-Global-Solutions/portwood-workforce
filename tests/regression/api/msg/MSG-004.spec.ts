@@ -16,7 +16,7 @@ test.describe('MSG-004 Send a message to volunteers', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Shifts "Saturday Sort" and "Saturday Pack" next Saturday with 12 Confirmed Assignments between them, each person with an email address
             // And "Casey Coordinator" is signed in to the Console
             // When "Casey Coordinator" opens the Console at "#/send-message", picks the people on Saturday shifts, writes the subject "Parking has moved" and a message, and clicks the blue Send button on the review step
@@ -31,7 +31,7 @@ test.describe('MSG-004 Send a message to volunteers', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Shift "Saturday Sort" has Confirmed Assignments for 5 people, and 2 of them have Email Opt Out checked
         // When "Casey Coordinator" picks Shift "Saturday Sort" as the audience in the wizard at "#/send-message" and goes on to the review step
         // Then the review step says 3 people will get it and 2 opted out
@@ -44,7 +44,7 @@ test.describe('MSG-004 Send a message to volunteers', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Casey Coordinator" sent "Parking has moved" through the wizard 1 minute ago
         // When "Casey Coordinator" clicks the red Stop sending button for "Parking has moved"
         // Then the screen says the send was stopped and it leaves the list of held sends

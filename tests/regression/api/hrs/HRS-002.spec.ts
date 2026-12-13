@@ -11,15 +11,19 @@ test.describe('HRS-002 Hours service: entry', () => {
         // Tags: @card:HRS-002 @api @op:Hours.logHours
         // Given a volunteer "Ana Ruiz" with 10.00 Lifetime Hours
         // And a Program "Food Pantry" with Who Approves Hours "Coordinator"
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator logs 2.5 hours for Ana on yesterday's date in Food Pantry with "Sorted donations at the back dock"
+        //   """
+        //   request = { contactIds: [<Ana>], entries: [{ programId: <Food Pantry>, entryDate: <yesterday>, hours: 2.5, description: "Sorted donations at the back dock" }] }
+        //   """
         // Then a Time Entry exists for Ana with Date yesterday, Hours 2.50, Program "Food Pantry", What Was Done "Sorted donations at the back dock"
         //   """
         //   Time Entry = PW_Time_Entry__c (PW_Contact__c, PW_Date__c, PW_Hours__c, PW_Program__c, PW_Description__c, PW_Status__c)
         //   """
-        // And the Time Entry has Status "Approved", because staff logged it
+        // And the Time Entry has Status "Approved", Approved By the coordinator, and Approved On today, because staff logged it
+        // And Ana's Lifetime Hours is 12.50
         // And the answer lists that line with source "TimeEntry" and status "Approved"
-        // And the call stays within 4 SOQL queries and 1 DML statement
+        // And the call stays within 8 SOQL queries and 2 DML statements
     });
 
     test.fixme(
@@ -28,8 +32,9 @@ test.describe('HRS-002 Hours service: entry', () => {
         async () => {
             // Tags: @card:HRS-002 @api @op:Hours.logHours @negative
             // Given a volunteer "Ana Ruiz"
-            // And a coordinator with the PW_Coordinator permission set
-            // When the coordinator logs 25 hours for Ana on yesterday's date
+            // And a coordinator with the PW_Coordinator permission set group
+            // And Portwood Settings has Most Hours in a Day 12, the default
+            // When the coordinator logs 13 hours for Ana on yesterday's date
             // Then the call is refused with "PW_Error_Hrs_Hours_Too_High"
             // And no Time Entry is created
         }
@@ -43,7 +48,7 @@ test.describe('HRS-002 Hours service: entry', () => {
             // Given a volunteer "Ana Ruiz"
             // And a user with no Portwood permission set
             // When that user logs 2 hours for Ana on yesterday's date
-            // Then the call is refused
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And no Time Entry is created
         }
     );
@@ -127,7 +132,7 @@ test.describe('HRS-002 Hours service: entry', () => {
             // Given "Ana Ruiz" with Hours This Year 12.00 and Lifetime Hours 40.00
             // And "Ben Cole" with Hours This Year 0 and Lifetime Hours 0
             // And Portwood Settings has Value of an Hour 34.79
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator asks for totals for Ana and Ben
             // Then the answer has two entries in the same order
             // And Ana's entry has hoursThisYear 12.00, lifetimeHours 40.00, and valueOfTime 1391.60
@@ -138,7 +143,7 @@ test.describe('HRS-002 Hours service: entry', () => {
     test.fixme('Totals for more than 200 people are refused @card:HRS-002', { tag: '@api' }, async () => {
         // Tags: @card:HRS-002 @api @op:Hours.getHoursTotals @negative
         // Given 201 Contacts
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator asks for totals for all 201
         // Then the call is refused with "PW_Error_Too_Many"
     });
@@ -146,7 +151,7 @@ test.describe('HRS-002 Hours service: entry', () => {
     test.fixme('Totals for 200 people in one call @card:HRS-002', { tag: '@api' }, async () => {
         // Tags: @card:HRS-002 @api @op:Hours.getHoursTotals @bulk
         // Given 200 Contacts with rolled-up hours, made by the factory
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator asks for totals for all 200
         // Then the answer has 200 entries
         // And the call stays within 2 SOQL queries, 0 DML statements, and 500 ms of CPU

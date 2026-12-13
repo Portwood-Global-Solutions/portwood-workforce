@@ -25,7 +25,7 @@ test.describe('IDN-001 Portal identity service: sign in', () => {
             // Then the answer has status 200 with a messageKey and codeLength 6
             // And a Login Challenge exists for Ana with Expires At 15 minutes from now, Wrong Tries 0, and Used false
             // And its Email Digest, Code Digest, and Link Digest are 64-character SHA-256 hex digests
-            // And a sign-in email is queued for Ana with a 6-digit code and a link whose key comes after "#"
+            // And a PW_Login_Link email is queued for Ana with a 6-digit code and a link whose key comes after "#"
             // And no field on the Login Challenge holds the plain code or the plain link key
             // And the call stays within 4 SOQL queries and 3 DML statements
         }
@@ -41,7 +41,21 @@ test.describe('IDN-001 Portal identity service: sign in', () => {
             // When someone with no session asks for a sign-in email for each address, 20 times each from different IP addresses
             // Then every answer has the same HTTP status, the same JSON body, and the same headers apart from the date
             // And the median time of the two sets of answers differs by less than 150 milliseconds
+            // And both kinds of request wrote one Login Challenge and queued one Queueable; the unknown email's challenge has no Person
             // And no email is queued for "nobody.here@example.org"
+        }
+    );
+
+    test.fixme(
+        'A challenge made for an unknown email can never become a session @card:IDN-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:IDN-001 @api @op:PortalIdentity.exchangeCode @public @negative @security
+            // Given no Contact has the Email "nobody.here@example.org"
+            // And someone with no session asked for a sign-in email for "nobody.here@example.org"
+            // When someone trades email "nobody.here@example.org" with any 6-digit code
+            // Then the call is refused with "PW_Error_Idn_Code_Wrong" and status 400
+            // And no Portal Session is created
         }
     );
 
@@ -107,6 +121,17 @@ test.describe('IDN-001 Portal identity service: sign in', () => {
             // And no field on any record holds the plain sessionKey
             // And the Login Challenge now has Used true
             // And the call stays within 4 SOQL queries and 3 DML statements
+        }
+    );
+
+    test.fixme(
+        'A blank or badly formed link key, email, code, or device label is refused @card:IDN-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:IDN-001 @api @op:PortalIdentity.exchangeLink @op:PortalIdentity.exchangeCode @public @negative
+            // When someone with no session trades a blank link key, then a link key 65 characters long, then a code "48a9" for "ana.ruiz@example.org", then a deviceLabel 81 characters long
+            // Then each call is refused with "PW_Error_Validation" and status 400
+            // And no Login Challenge changes and no Portal Session is created
         }
     );
 
@@ -258,6 +283,38 @@ test.describe('IDN-001 Portal identity service: sign in', () => {
         // Then the call is refused with "PW_Error_Not_Found"
     });
 
+    test.fixme('Make one-time welcome links for newly approved volunteers @card:IDN-001', { tag: '@api' }, async () => {
+        // Tags: @card:IDN-001 @api @op:PortalIdentity.issueWelcomeLinks @system
+        // Given Active volunteers "Ana Ruiz" and "Ben Cole" with emails, and a volunteer "Cy Long" with no email
+        // And Portwood Settings has Welcome Link Days 7, the default
+        // When the system asks for welcome links for Ana, Ben, and Cy
+        // Then the answer has 2 rows, for Ana and Ben, each with a loginLink whose key comes after "#" and expiresAt 7 days from now
+        // And Ana and Ben each have a Login Challenge whose Link Digest is the SHA-256 digest of their link key, and no field holds the plain key
+        // And Cy is not in the answer and has no Login Challenge
+        // And trading Ana's link key once gives a session, and trading it again is refused with "PW_Error_Idn_Link_Expired"
+        // And the call stays within 2 SOQL queries and 1 DML statement
+    });
+
+    test.fixme('Make welcome links for 200 people in one call @card:IDN-001', { tag: '@api' }, async () => {
+        // Tags: @card:IDN-001 @api @op:PortalIdentity.issueWelcomeLinks @system @bulk
+        // Given 200 Active volunteers with emails
+        // When the system asks for welcome links for all 200
+        // Then the answer has 200 rows and 200 Login Challenges exist
+        // And the call stays within 2 SOQL queries, 1 DML statement, and 2000 ms of CPU
+    });
+
+    test.fixme(
+        'Welcome links for more than 200 people at once are refused @card:IDN-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:IDN-001 @api @op:PortalIdentity.issueWelcomeLinks @system @negative
+            // Given 201 Active volunteers with emails
+            // When the system asks for welcome links for all 201
+            // Then the call is refused with "PW_Error_Too_Many"
+            // And no Login Challenge is created
+        }
+    );
+
     test.fixme('Staff sign volunteers out of every device @card:IDN-001', { tag: '@api' }, async () => {
         // Tags: @card:IDN-001 @api @op:PortalIdentity.revokeSessions
         // Given a coordinator
@@ -297,7 +354,7 @@ test.describe('IDN-001 Portal identity service: sign in', () => {
             // Given a user with no Portwood permission set
             // And Ana has a live session on "Ana's phone"
             // When that user asks to sign Ana out of every device
-            // Then the answer is 0, because in user mode that user sees no Portal Sessions
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And Ana's session still has Revoked false
         }
     );

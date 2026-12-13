@@ -19,7 +19,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Avery Rhodes" with an Assignment on a Shift "South Sort" today at Location "South Pantry"
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
             // When the kiosk posts to portwood/v1/kiosk/searchRoster with:
@@ -45,7 +45,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
             // When the kiosk posts to portwood/v1/kiosk/searchRoster with searchText set to the QR code of "Ava Reed"'s Assignment
             // Then the answer is HTTP 200 with one KioskSearchResult for "Ava R."
@@ -61,7 +61,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
         // When the kiosk posts to portwood/v1/kiosk/searchRoster with searchText ""
         // Then the answer is HTTP 400 with label key "PW_Error_Validation"
@@ -79,7 +79,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And 200 volunteers named "Sam Test 1" to "Sam Test 200" with Assignments on Shift "Today Sort"
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
             // When the kiosk posts to portwood/v1/kiosk/searchRoster with searchText "Sam"
@@ -99,7 +99,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Waiver Template "Warehouse Waiver" required for Role "Sorter"
             // And "Ava Reed" has no Waiver Signature for "Warehouse Waiver"
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
@@ -123,7 +123,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Avery Rhodes" with an Assignment on a Shift "South Sort" today at Location "South Pantry"
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
             // When the kiosk posts to portwood/v1/kiosk/kioskCheckIn with the Id of "Avery Rhodes"'s Assignment
@@ -144,7 +144,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
             // When the kiosk posts to portwood/v1/kiosk/kioskCheckIn with the Contact Id of "Ava Reed" as the assignmentId
             // Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
@@ -160,7 +160,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed"'s Assignment on Shift "Today Sort" has Status "Checked In" and Check-In Time 3 hours ago
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
         // When the kiosk posts to portwood/v1/kiosk/kioskCheckOut with the Id of "Ava Reed"'s Assignment
@@ -178,7 +178,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed"'s Assignment on Shift "Today Sort" has Status "Checked In"
         // And "Ava Reed" has an Equipment Loan for Equipment "Safety Vest" with Status "Out" on that Assignment
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
@@ -195,7 +195,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed"'s Assignment on Shift "Today Sort" has Status "Confirmed"
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
         // When the kiosk posts to portwood/v1/kiosk/kioskCheckOut with the Id of "Ava Reed"'s Assignment
@@ -215,9 +215,9 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Waiver Template "Warehouse Waiver" required for Role "Sorter"
-            // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with mode "Walk-ins" is unlocked with a kiosk session
+            // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Modes "Walk-Ins" is unlocked with a kiosk session
             // When the kiosk posts to portwood/v1/kiosk/kioskWalkIn with:
             //   """json
             //   {
@@ -250,7 +250,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Contact "Wes Walker" with Email "wes.walker@example.org"
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
             // When the kiosk posts to portwood/v1/kiosk/kioskWalkIn for "Wes Walker" with email "wes.walker@example.org" on Shift "Today Sort"
@@ -271,7 +271,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Shift "South Sort" today at Location "South Pantry"
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
             // And these cases, each tried on its own:
@@ -295,16 +295,17 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an Event "Spring Gala" at Location "North Warehouse" that starts in 1 hour with Status "Published"
         // And a Registration for "Ava Reed" on Event "Spring Gala" with Status "Registered", Party Size 3, and QR Code "GALA-0001"
-        // And a Kiosk Device "Gala Door" for Event "Spring Gala" with mode "Tickets" is unlocked with a kiosk session
+        // And a Kiosk Device "Gala Door" for Event "Spring Gala" with Modes "Tickets" is unlocked with a kiosk session
         // When the kiosk posts to portwood/v1/kiosk/kioskScanTicket with:
         //   """json
         //   { "ticketCode": "GALA-0001" }
         //   """
         // Then the answer is HTTP 200 with a ScanResult whose outcome is "Admitted" and partySize is 3
         // And the Registration has Status "Attended"
+        // And its Attendees (PW_Attendee__c) are checked in, as the staff ticket scan does
     });
 
     test.fixme('A kiosk ticket scan reports what it found @card:KSK-002', { tag: '@api' }, async () => {
@@ -316,9 +317,9 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an Event "Spring Gala" with Status "Published" and an Event "Fall Fair" with Status "Published"
-        // And a Kiosk Device "Gala Door" for Event "Spring Gala" with mode "Tickets" is unlocked with a kiosk session
+        // And a Kiosk Device "Gala Door" for Event "Spring Gala" with Modes "Tickets" is unlocked with a kiosk session
         // And these cases, each tried on its own:
         //   | ticket                                                                 | outcome         |
         //   | a Registration on "Spring Gala" with Status "Attended"                  | AlreadyAdmitted |
@@ -339,8 +340,8 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a Kiosk Device "Gala Door" with mode "Tickets" is unlocked with a kiosk session
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a Kiosk Device "Gala Door" with Modes "Tickets" is unlocked with a kiosk session
         // When the kiosk posts to portwood/v1/kiosk/kioskScanTicket with ticketCode ""
         // Then the answer is HTTP 400 with label key "PW_Error_Validation"
     });
@@ -354,7 +355,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an Equipment "Safety Vest" kept at Location "North Warehouse" with How Many 1
         // And "Ava Reed"'s Assignment on Shift "Today Sort" has Status "Checked In"
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
@@ -375,7 +376,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" has an Equipment Loan for Equipment "Safety Vest" with Status "Out" on her Assignment on Shift "Today Sort"
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
         // When the kiosk posts to portwood/v1/kiosk/kioskEquipment with action "Return" for "Safety Vest" and "Ava Reed"'s Assignment
@@ -395,7 +396,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an Equipment "Safety Vest" kept at Location "North Warehouse" with How Many 1
             // And a volunteer "Ben Ortiz" has an Equipment Loan for "Safety Vest" with Status "Out"
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
@@ -417,7 +418,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an Equipment "Pantry Cart" kept at Location "South Pantry"
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
             // When the kiosk posts to portwood/v1/kiosk/kioskEquipment with action "CheckOut" for "Pantry Cart" and "Ava Reed"'s Assignment
@@ -438,7 +439,7 @@ test.describe('KSK-002 Kiosk service: check in', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse"
             // And these cases, each tried on its own:
             //   | operation       | session                                                                  |

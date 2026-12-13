@@ -16,7 +16,7 @@ test.describe('MAT-005 See skills and free times on a record', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an active volunteer "Ava Reed" with Volunteer Skill "Forklift" at Level "Expert" and "Spanish" at Level "Beginner"
         // And "Casey Coordinator" is signed in to Salesforce
         // When "Casey Coordinator" opens Contact "Ava Reed" from the Contacts list view

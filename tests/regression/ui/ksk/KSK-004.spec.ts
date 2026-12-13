@@ -16,8 +16,8 @@ test.describe('KSK-004 Set up a check-in kiosk', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And "Andy Admin" is signed in to the Console
         // When "Andy Admin" opens the Console at "#/kiosks", starts Set up a kiosk, names it "Front Desk Tablet", picks Location "North Warehouse", clicks the blue button through Publish, closes the code, and reopens "Front Desk Tablet"
         // Then the setup showed the kiosk link and the unlock code once
@@ -34,7 +34,7 @@ test.describe('KSK-004 Set up a check-in kiosk', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
         // And "Casey Coordinator" is signed in to the Console
         // When "Casey Coordinator" opens the Console at "#/kiosks", picks "Front Desk Tablet", clicks Turn off, and confirms
@@ -51,7 +51,7 @@ test.describe('KSK-004 Set up a check-in kiosk', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Kiosk Device "Front Desk Tablet" with Last Seen At 10 minutes ago
         // And a Kiosk Device "Back Door Tablet" that was never unlocked
         // When "Casey Coordinator" opens the Console at "#/kiosks"
@@ -71,7 +71,7 @@ test.describe('KSK-004 Set up a check-in kiosk', () => {
             // And a Location "South Pantry" with Time Zone "America/Chicago"
             // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
             // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And these cases, each tried on its own:
             //   | operation      | labelKey            | message                                                  |
             //   | registerDevice | PW_Error_Validation | Something needs a fix. Check the answers marked in red.  |
@@ -91,7 +91,7 @@ test.describe('KSK-004 Set up a check-in kiosk', () => {
         // And a Location "South Pantry" with Time Zone "America/Chicago"
         // And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
         // And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Kiosk.listDevices returns 200 kiosks
         // When "Casey Coordinator" opens the Console at "#/kiosks"
         // Then the list is paged, sorted, and every row is reachable by keyboard

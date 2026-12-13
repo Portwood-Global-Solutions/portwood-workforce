@@ -11,9 +11,9 @@ test.describe('PRV-008 Give or claim expenses', () => {
         // Tags: @card:PRV-008 @api @ui @op:ProviderSlots.getGiveLink @op:ProviderSlots.submitMyExpenseClaim @public
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And the Donations slot uses the "Demo" adapter with the donation link "https://give.example.org/riverside"
@@ -27,9 +27,9 @@ test.describe('PRV-008 Give or claim expenses', () => {
         // Tags: @card:PRV-008 @api @ui @op:ProviderSlots.getGiveLink @op:ProviderSlots.submitMyExpenseClaim @guest
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And Portwood Settings Stipends On is checked
@@ -43,9 +43,9 @@ test.describe('PRV-008 Give or claim expenses', () => {
         // Tags: @card:PRV-008 @api @ui @op:ProviderSlots.getGiveLink @op:ProviderSlots.submitMyExpenseClaim @guest @negative
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And Portwood Settings Stipends On is checked
@@ -59,9 +59,9 @@ test.describe('PRV-008 Give or claim expenses', () => {
         // Tags: @card:PRV-008 @ui @op:ProviderSlots.getGiveLink @op:ProviderSlots.submitMyExpenseClaim @public
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And the Donations slot has no active adapter
@@ -73,9 +73,9 @@ test.describe('PRV-008 Give or claim expenses', () => {
         // Tags: @card:PRV-008 @ui @op:ProviderSlots.getGiveLink @op:ProviderSlots.submitMyExpenseClaim @guest
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And nobody is signed in to the portal
@@ -88,9 +88,9 @@ test.describe('PRV-008 Give or claim expenses', () => {
         // Tags: @card:PRV-008 @ui @op:ProviderSlots.getGiveLink @op:ProviderSlots.submitMyExpenseClaim @guest @security
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And "Ava Reed" is signed in to the portal by magic link
@@ -104,9 +104,9 @@ test.describe('PRV-008 Give or claim expenses', () => {
         // Tags: @card:PRV-008 @ui @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And "Ava Reed" is signed in to the portal by magic link
@@ -127,9 +127,9 @@ test.describe('PRV-008 Give or claim expenses', () => {
             // Tags: @card:PRV-008 @ui @op:ProviderSlots.getGiveLink @op:ProviderSlots.submitMyExpenseClaim @guest @a11y
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And no request in this feature makes an HTTP callout
             // And "Ava Reed" is signed in to the portal by magic link

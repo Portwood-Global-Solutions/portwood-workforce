@@ -22,8 +22,8 @@ test.describe('INT-006 Decide an application from its record', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And an Application from "Ava Reed" with Status "Submitted"
         // And "Casey Coordinator" is signed in to Salesforce
         // When "Casey Coordinator" opens the Application from the Applications list view and clicks Approve in the review card
@@ -46,11 +46,11 @@ test.describe('INT-006 Decide an application from its record', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And an Application from "Ava Reed" with Status "Submitted"
         // When "Casey Coordinator" opens the Application, clicks Decline in the review card, and saves with no reason
-        // Then the card asks for a reason in plain words
+        // Then the card shows "Say why you are declining. We use it to tell them kindly."
         // And the Application still has Status "Submitted"
     });
 });

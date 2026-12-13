@@ -11,7 +11,7 @@ test.describe('CHP-002 Set up chapters', () => {
         // Tags: @card:CHP-002 @api @ui @op:Chapters.saveChapter @op:Chapters.assignToChapter
         // Given an admin in the Console
         // And Portwood Settings has Chapters On checked
-        // And an active user "Casey Nguyen" with the ChapterCoordinator permission set
+        // And an active user "Casey Nguyen" with the ChapterCoordinator permission set group
         // And Programs "Youth Tutoring" and "Food Bank" in no chapter
         // When the admin opens Chapters, clicks New Chapter, names it "River City Chapter", picks Casey as coordinator, assigns both programs, and clicks Publish on the review step
         // Then a Chapter "River City Chapter" with Chapter Coordinator Casey exists
@@ -22,7 +22,8 @@ test.describe('CHP-002 Set up chapters', () => {
     test.fixme('A chapter coordinator sees only their chapter @card:CHP-002', { tag: '@ui' }, async () => {
         // Tags: @card:CHP-002 @api @ui @op:Chapters.listChapters @security
         // Given Chapters "River City Chapter", coordinated by "Casey Nguyen", and "North Chapter", coordinated by someone else
-        // And Casey is a Console user with the ChapterCoordinator permission set only
+        // And Casey is a Console user with the ChapterCoordinator permission set group only
+        // And the org's Contact org-wide default is Private, as the Chapters step of Set up Portwood asks
         // And each chapter has 3 volunteers
         // When Casey opens Chapters
         // Then the list shows "River City Chapter" with 3 volunteers

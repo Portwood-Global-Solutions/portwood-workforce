@@ -37,10 +37,10 @@ test.describe('GRP-001 Groups service: groups', () => {
         { tag: '@api' },
         async () => {
             // Tags: @card:GRP-001 @api @op:Groups.saveGroup @negative @security
-            // Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
+            // Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission set groups
             // And a Volunteer Group "Chen Family" made by the factory
-            // When that user saves a group named "Oak Street Neighbors" of kind "Community"
-            // Then the call is refused, because the user may not create Volunteer Groups
+            // When that user saves a group named "Oak Street Neighbors" of kind "Community Group"
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And no Volunteer Group "Oak Street Neighbors" is created
             // And a query for Volunteer Groups run as that user returns no rows
         }

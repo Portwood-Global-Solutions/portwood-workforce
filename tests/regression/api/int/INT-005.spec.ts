@@ -22,8 +22,8 @@ test.describe('INT-005 Apply to volunteer', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And nobody is signed in to the portal
         // When the visitor opens the portal at "#/apply/volunteer-with-us", fills in "Eve Park", "eve.park@example.org", and every required answer, and clicks the blue button
         // Then the page shows the form's thank-you message
@@ -46,8 +46,8 @@ test.describe('INT-005 Apply to volunteer', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And the visitor's IP is already at the application rate limit
         // When the visitor opens the portal at "#/apply/volunteer-with-us" and submits a complete application
         // Then the page shows "Too many tries. Wait a few minutes, then try again."

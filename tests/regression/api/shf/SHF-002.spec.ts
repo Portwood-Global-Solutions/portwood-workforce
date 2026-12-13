@@ -184,15 +184,15 @@ test.describe('SHF-002 Shift generation service: patterns', () => {
     });
 
     test.fixme(
-        'The nightly shift generation job extends 200 patterns in one batch @card:SHF-002',
+        'The nightly shift generation job extends 50 patterns in one batch @card:SHF-002',
         { tag: '@api' },
         async () => {
             // Tags: @card:SHF-002 @api @op:ShiftGeneration.generateShifts @system @bulk
-            // Given 200 active weekly Shift Patterns, each 4 Weeks Ahead and made through 3 weeks from now
+            // Given 50 active weekly Shift Patterns, each 4 Weeks Ahead and made through 3 weeks from now
             //   """
-            //   Job = PW_ShiftGenerationJob (nightly 00:30), registered in the job catalog
+            //   Job = PW_ShiftGenerationJob (nightly 00:30, batch size 50), registered in the job catalog
             //   """
-            // When PW_ShiftGenerationJob runs one batch of 200 patterns
+            // When PW_ShiftGenerationJob runs one batch of 50 patterns
             // Then each pattern gains one Shift and its Shifts Made Through moves forward one week
             // And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
         }

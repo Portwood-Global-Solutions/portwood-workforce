@@ -32,7 +32,8 @@ test.describe('IMP-003 Choose what impact to count', () => {
         // And an active Impact Metric "Pounds Sorted" with 3 Impact Entries
         // When the admin opens "Pounds Sorted" on Impact metrics and clicks Retire
         // Then the screen offers Retire and no Delete for a metric with entries
-        // And the metric has Active false and all 3 entries still exist
+        // And saveMetric is called with active false, and the metric has Active false and all 3 entries still exist
+        // And a coordinator has no Delete permission on Impact Metric, so the standard record page offers no Delete either
         // And the list shows "Pounds Sorted" as Retired with its total
     });
 

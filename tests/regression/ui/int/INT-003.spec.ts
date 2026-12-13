@@ -22,8 +22,8 @@ test.describe('INT-003 Build a sign-up form', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And "Andy Admin" is signed in to the Console
         // When "Andy Admin" opens the Console at "#/forms", starts a new form named "Spring Helpers" with web address "spring-helpers", adds five questions, and clicks the blue button through to Publish
         // Then the review step listed all five questions before Publish
@@ -45,8 +45,8 @@ test.describe('INT-003 Build a sign-up form', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And "Andy Admin" is signed in to the Console
         // When "Andy Admin" adds a question in the form builder that maps to Contact field "Email"
         // Then the Required switch for that question is on and cannot be turned off
@@ -68,8 +68,8 @@ test.describe('INT-003 Build a sign-up form', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And "Andy Admin" published Intake Form "Spring Helpers" with web address "spring-helpers" from the form builder
         // When a visitor opens the portal at "#/apply/spring-helpers"
         // Then the Apply page shows "Spring Helpers" with its five questions in order
@@ -93,8 +93,8 @@ test.describe('INT-003 Build a sign-up form', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And "Andy Admin" is signed in to the Console
             // When "Andy Admin" starts a new form, fills only the required answers, and clicks only the blue button
             // Then the wizard reaches Publish
@@ -117,8 +117,8 @@ test.describe('INT-003 Build a sign-up form', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And "Andy Admin" is signed in to the Console
         // When "Andy Admin" starts a new form named "Half Done", answers two steps, clicks Stop, and reopens the form builder
         // Then the wizard resumes "Half Done" at the step where Stop was clicked
@@ -140,8 +140,8 @@ test.describe('INT-003 Build a sign-up form', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And these cases, each tried on its own:
         //   | operation     | labelKey                   | message                                                                   |
         //   | saveFormDraft | PW_Error_Validation        | Something needs a fix. Check the answers marked in red.                   |
@@ -168,8 +168,8 @@ test.describe('INT-003 Build a sign-up form', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And Intake.listForms returns 200 forms
         // When "Andy Admin" opens the Console at "#/forms"
         // Then the list is paged, sorted, and every row is reachable by keyboard

@@ -11,9 +11,9 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And the Payments slot uses the "Demo" adapter
@@ -32,9 +32,9 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @negative
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And the Payments slot uses the "Apex" adapter with a class name that no longer exists
@@ -50,9 +50,9 @@ test.describe('PRV-003 Provider slots service: payments', () => {
             // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @negative
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And no request in this feature makes an HTTP callout
             // When the system calls ProviderSlots.requestCheckout with 201 registrationIds
@@ -64,9 +64,9 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         // Tags: @card:PRV-003 @api @op:ProviderSlots.requestCheckout @system @bulk
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And the Payments slot uses the "Demo" adapter
@@ -83,9 +83,9 @@ test.describe('PRV-003 Provider slots service: payments', () => {
             // Tags: @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And no request in this feature makes an HTTP callout
             // And "Ava Reed" has a Registration "R-1" with Payment Status "Pending" and a Payment with requestKey "{request key 1}"
@@ -112,9 +112,9 @@ test.describe('PRV-003 Provider slots service: payments', () => {
             // Tags: @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults @system
             // Given the default Portwood Settings
             // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And no request in this feature makes an HTTP callout
             // And these cases, each tried on its own:
@@ -132,9 +132,9 @@ test.describe('PRV-003 Provider slots service: payments', () => {
         // Tags: @card:PRV-003 @api @op:ProviderSlots.recordPaymentResults @system @bulk
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And no request in this feature makes an HTTP callout
         // And 200 Registrations each with a Pending Payment and a known requestKey

@@ -17,7 +17,7 @@ test.describe('SET-004 Set up Portwood', () => {
         // When the admin types "Riverside Food Bank", keeps the suggested time zone, keeps Magic link for sign-in, picks Cara as a coordinator and Dev as a shift lead, and presses only the blue button through to Finish
         // Then the review step read back the organization, the sign-in mode, and the two people before Finish
         // And Portwood Settings gets Organization Name "Riverside Food Bank" and Sign-In Mode "Small"
-        // And Cara has the "Portwood Coordinator" group and Dev has the "Portwood Shift Lead" group
+        // And Cara has the "PW_Coordinator" group and Dev has the "PW_Shift_Lead" group
         // And the wizard shows what to do next as blue buttons
         // And no Wizard Draft is left for Set up Portwood
     });
@@ -32,6 +32,19 @@ test.describe('SET-004 Set up Portwood', () => {
         // And opening it from Home reopens the wizard on the Sign-in step with "Riverside Food Bank" filled in
         // And Back on that step is a plain link to the Your organization step
     });
+
+    test.fixme(
+        'An admin adds a first program and a first waiver in Set up Portwood @card:SET-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:SET-004 @api @ui @op:ShiftGeneration.saveProgramDraft @op:ShiftGeneration.publishProgram @op:Waiver.saveTemplateDraft @op:Waiver.activateTemplate
+            // Given an admin has the Console open on Set up Portwood at the First program step
+            // When the admin names the program "Food Rescue" with one role "Food Sort", goes on, types the waiver text for "General Waiver", picks "Food Rescue", and presses only the blue button through to Finish
+            // Then a Program "Food Rescue" with Status "Active" and a Role "Food Sort" exist
+            // And an Active Waiver Template "General Waiver" is required for "Food Sort"
+            // And Where Set up Portwood stands shows the FirstProgram and FirstWaiver steps as done
+        }
+    );
 
     test.fixme('A failed step check says what to fix @card:SET-004', { tag: '@api' }, async () => {
         // Tags: @card:SET-004 @api @ui @op:Setup.verifySetupStep

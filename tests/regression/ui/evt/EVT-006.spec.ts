@@ -14,7 +14,7 @@ test.describe('EVT-006 Register for an event', () => {
         // When the guest clicks Events, opens "Spring Fun Run", clicks Register, and fills in "Noa Park" and "noa.park@example.org"
         // Then the page says to check email for the ticket
         // And a Registration for Noa exists on the Event with Status "Registered"
-        // And an "Event ticket" email is queued to "noa.park@example.org"
+        // And a PW_Event_Ticket email is queued to "noa.park@example.org"
         // And no request on the page carries a session field
     });
 

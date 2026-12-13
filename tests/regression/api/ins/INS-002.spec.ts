@@ -16,7 +16,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And these Metric Snapshots for Program "Food Bank" with Period "Month":
             //   | Metric (PW_Metric__c) | Period Start (PW_Period_Start__c) | Value (PW_Value__c) |
             //   | Active People         | first day of last month           | 40                  |
@@ -44,7 +44,7 @@ test.describe('INS-002 Insights service: metrics', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Metric Snapshot "Active People" for Program "Food Bank" this month with Value 4
         // When "Casey Coordinator" calls Insights.getInsights for this month, Program "Food Bank", and metric "Active People"
         // Then the MetricTile "Active People" has suppressed true and shows no value
@@ -60,7 +60,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Insights.getInsights with metricKeys ["Volunteer Shoe Size"] for this month
             // Then the call is refused with "PW_Error_Ins_Unknown_Metric"
         }
@@ -75,7 +75,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Insights.getInsights with a range from 6 years ago to today and metric "Hours"
             // Then the call is refused with "PW_Error_Ins_Range_Too_Long"
         }
@@ -90,7 +90,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Insights.getInsights with a range from today to 30 days ago and metric "Hours"
             // Then the call is refused with "PW_Error_Validation"
         }
@@ -102,7 +102,7 @@ test.describe('INS-002 Insights service: metrics', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // And a Metric Snapshot "Hours" for Program "Food Bank" this month with Value 300
         // When "Una Unlisted" calls Insights.getInsights for this month and metric "Hours"
@@ -118,7 +118,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And 200 Metric Snapshots across 8 metrics and 25 months for Program "Food Bank"
             // And 200 Assignments with Status "Completed" today
             // When "Casey Coordinator" calls Insights.getInsights for the last 24 months with all 8 metrics and granularity "Month"
@@ -135,7 +135,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with an Assignment with Status "Completed" in Program "Food Bank" this month
             // And Metric Snapshots "Active People" and "Hours" for Program "Food Bank" this month with Values 52 and 310
             // When "Casey Coordinator" calls Insights.exportInsightsCsv for this month, Program "Food Bank", and metrics "Active People" and "Hours"
@@ -152,7 +152,7 @@ test.describe('INS-002 Insights service: metrics', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" calls Insights.exportInsightsCsv with metricKeys ["Volunteer Shoe Size"] for this month
         // Then the call is refused with "PW_Error_Ins_Unknown_Metric"
         // And no ContentVersion is saved
@@ -164,7 +164,7 @@ test.describe('INS-002 Insights service: metrics', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" calls Insights.listQuestions
         // Then the call succeeds and returns at least one QuestionItem
         // And every QuestionItem has a unique questionKey, a labelKey, at least one metricKey from the Metric Snapshot Metric values, and a defaultDays above 0
@@ -176,7 +176,7 @@ test.describe('INS-002 Insights service: metrics', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Metric Snapshots "New People" for Program "Food Bank" for each of the last 3 months with Values 12, 15, and 20
         // And "how-many-new-volunteers" is a questionKey that Insights.listQuestions returns with metric "New People"
         // When "Casey Coordinator" calls Insights.answerQuestion with:
@@ -204,7 +204,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Insights.answerQuestion with questionKey "what-is-the-weather" for this month
             // Then the call is refused with "PW_Error_Ins_Unknown_Question"
         }
@@ -219,7 +219,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And "Leo Lead" is Lead Volunteer on 2 Shifts this month, each with People Needed 5
             // And those Shifts have 8 Assignments with Status "Completed" totaling 24 Hours and 1 Assignment with Status "No Show"
@@ -245,7 +245,7 @@ test.describe('INS-002 Insights service: metrics', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Leo Lead" with Lead Volunteer checked
         // And "Leo Lead" has a portal session with Sign-In Type "Lead"
         // When "Leo Lead" posts to portwood/v1/insights/getLedTeamSummary with a range whose startDate is "not-a-date"
@@ -261,7 +261,7 @@ test.describe('INS-002 Insights service: metrics', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And these cases, each tried on its own:
             //   | session                                                             |

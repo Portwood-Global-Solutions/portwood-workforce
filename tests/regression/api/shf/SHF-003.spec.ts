@@ -123,7 +123,7 @@ test.describe('SHF-003 Shift generation service: calendar', () => {
             //   """
             // Then each of the three shifts runs from 10:00 to 13:00 with People Needed 8 at "North Warehouse"
             // And their Role and Who Can See It are unchanged
-            // And a "Shift changed" email is queued for Ana
+            // And a "Shift changed" email (PW_Shift_Changed) is queued for Ana
             // And the answer has 3 ShiftViews with the new times, capacity 8, and locationName "North Warehouse"
         }
     );
@@ -244,7 +244,7 @@ test.describe('SHF-003 Shift generation service: calendar', () => {
             //   """
             //   PW_Assignment__c.PW_Status__c, PW_Cancelled_On__c, PW_Cancel_Reason__c
             //   """
-            // And a "Shift cancelled" email is queued for Ana and for Ben, each offering "Sun Sort"
+            // And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben, each offering "Sun Sort"
             // And no email is queued for Cara
             // And the answer is a CancelOutcome with shiftsCancelled 1, eventsCancelled 0, peopleNotified 2, and attendeesNotified 0
         }
@@ -256,7 +256,7 @@ test.describe('SHF-003 Shift generation service: calendar', () => {
         // And a "Sorter" shift "Sat Sort" with a Confirmed Assignment for "Ana Ruiz"
         // And an open "Sorter" shift "Sun Sort"
         // When the coordinator cancels "Sat Sort" with reason "Snow" and offerAlternatives false
-        // Then a "Shift cancelled" email is queued for Ana that offers no other shift
+        // Then a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana that offers no other shift
     });
 
     test.fixme('Cancel shifts is refused for more than 200 shifts @card:SHF-003', { tag: '@api' }, async () => {
@@ -274,7 +274,7 @@ test.describe('SHF-003 Shift generation service: calendar', () => {
         // And 200 shifts next week, each with one Confirmed Assignment
         // When the coordinator cancels all 200 shifts with reason "Building closed" in one call
         // Then each of the 200 shifts and its Assignment has Status "Cancelled"
-        // And 200 "Shift cancelled" emails are queued
+        // And 200 "Shift cancelled" emails (PW_Shift_Cancelled) are queued
         // And the call stays within 6 SOQL queries, 3 DML statements, and 4000 ms of CPU
     });
 
@@ -297,7 +297,8 @@ test.describe('SHF-003 Shift generation service: calendar', () => {
             //   """
             //   PW_Event__c.PW_Status__c = Cancelled
             //   """
-            // And a "Shift cancelled" email is queued for each of the 3 people, and an "Event cancelled" email for each of the 2 registrants
+            // And their 2 Registrations have Status "Cancelled"
+            // And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people and each of the 2 registrants
             // And the "North Warehouse" shift and the Sunday shift are unchanged
             // And the answer is a CancelOutcome with shiftsCancelled 2, eventsCancelled 1, peopleNotified 3, and attendeesNotified 2
         }
@@ -326,7 +327,7 @@ test.describe('SHF-003 Shift generation service: calendar', () => {
         // And at "Main Warehouse" this Saturday: 10 shifts with 200 Confirmed Assignments between them
         // When the coordinator closes "Main Warehouse" for this Saturday with reason "Ice storm"
         // Then all 10 shifts and all 200 Assignments have Status "Cancelled"
-        // And 200 "Shift cancelled" emails are queued
+        // And 200 "Shift cancelled" emails (PW_Shift_Cancelled) are queued
         // And the call stays within 8 SOQL queries, 4 DML statements, and 6000 ms of CPU
     });
 });

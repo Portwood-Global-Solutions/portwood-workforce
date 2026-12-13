@@ -39,7 +39,7 @@ test.describe('CON-001 Find your way around the Console', () => {
     test.fixme('Home shows what needs doing today @card:CON-001', { tag: '@ui' }, async () => {
         // Tags: @card:CON-001 @api @ui @op:Insights.getHomeTodos
         // Given 3 Submitted Applications, 4 Pending Time Entries, and a Shift tomorrow with 2 Open Spots
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator opens Home in the Console
         // Then Home lists a to-do for each kind with its count, in priority order
         // And each to-do's blue button goes to the route the answer gives

@@ -36,7 +36,7 @@ test.describe('WTL-002 Work the waitlist', () => {
         // Given a coordinator has the Console open on the waitlist for a Shift "Saturday Food Sort" with 1 open spot
         // And Ana Ruiz is waitlisted at position 1 and allows email
         // When the coordinator clicks Promote on Ana's row
-        // Then a "Waitlist spot confirmed" email is queued for Ana, related to her Assignment
+        // Then a "Waitlist spot confirmed" email (PW_Waitlist_Promoted) is queued for Ana, related to her Assignment
         // And a PW_Assignment_Changed__e event is published for Ana's Assignment with New Status "Confirmed"
     });
 

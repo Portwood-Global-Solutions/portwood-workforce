@@ -24,7 +24,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
             // And an Active volunteer "Ana Ruiz", age 30, with a Valid waiver and a Valid "Forklift Safety" Credential
             // And an Active volunteer "Ben Cole", age 15, with no Waiver Signature and an Expired "Forklift Safety" Credential
             // And an Active volunteer "Cal Diaz", age 40, with a Valid waiver and Credential and a Confirmed Assignment tomorrow from 10:00 to 13:00
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator checks Ana, Ben, and Cal against the shift
             // Then the answer has 3 results, one per person and shift
             // And Ana's result has eligible true and no reasons
@@ -40,7 +40,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
         // Tags: @card:ELG-001 @api @op:Eligibility.checkEligibility
         // Given a full Shift "Saturday Food Sort" tomorrow with 1 People Needed and 1 Confirmed Assignment
         // And a volunteer "Dee Shah" with Volunteer Status "Do Not Place"
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator checks Dee against the shift
         // Then Dee's result has eligible false with reasons "DoNotPlace" (blocking) and "CapacityFull"
     });
@@ -51,7 +51,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
         // And Portwood Settings has Age Needing a Guardian 18
         // And a volunteer "Mia Ruiz", age 15, with a Waiver Signature Signed By "Self" and no Guardian
         // And a Shift tomorrow whose Role needs that waiver and has no Minimum Age
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator checks Mia against the shift
         // Then Mia's result has eligible false and a blocking reason with code "GuardianRequired"
     });
@@ -62,7 +62,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
         // And a Role "Translator" with a Role Requirement for the Skill "Spanish"
         // And a Shift tomorrow for that Role with Open Spots
         // And an Active volunteer "Ana Ruiz" with no Volunteer Skill records and nothing else missing
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator checks Ana against the shift
         // Then Ana's result has eligible true and no "MissingSkill" reason
     });
@@ -78,7 +78,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
             // And a volunteer "Ana Ruiz" with a Valid Background Check Credential and a Valid "Child Safety" Credential
             // And a volunteer "Ben Cole" with a Background Check whose Status is not clear, and no "Child Safety" Credential
             // And Ana has a Confirmed Assignment that overlaps a "Youth Mentor" shift
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator checks Ana and Ben against both roles
             // Then the answer has 4 results, each with a roleId and no shiftId
             // And Ana is eligible for both roles, with no "CapacityFull" or "Overlap" reason
@@ -130,7 +130,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
             // Tags: @card:ELG-001 @api @op:Eligibility.checkEligibility @negative
             // Given a volunteer "Ana Ruiz"
             // And a Shift "Saturday Food Sort" that was deleted
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator checks Ana against the deleted shift's Id
             // Then the call is refused with "PW_Error_Elg_Unknown_Shift"
         }
@@ -146,7 +146,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
             //   Eligibility Check = PW_Eligibility_Check__mdt (PW_Check_Class__c = a test class that throws, PW_Order__c = 70, PW_Active__c = true, PW_Blocking__c = true)
             //   """
             // And a volunteer "Ana Ruiz" and an open Shift tomorrow
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator checks Ana against the shift
             // Then the call is refused with "PW_Error_Elg_Rule_Failed"
             // And a PW_Error_Log_Event__e event is published naming the Check Class
@@ -155,7 +155,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
 
     test.fixme('Check eligibility is refused with no people or no shifts @card:ELG-001', { tag: '@api' }, async () => {
         // Tags: @card:ELG-001 @api @op:Eligibility.checkEligibility @negative
-        // Given a coordinator with the PW_Coordinator permission set
+        // Given a coordinator with the PW_Coordinator permission set group
         // When the coordinator checks an empty list of people against one shift
         // Then the call is refused with "PW_Error_Validation"
     });
@@ -166,7 +166,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
         async () => {
             // Tags: @card:ELG-001 @api @op:Eligibility.checkEligibility @negative
             // Given 51 open shifts and 201 volunteers
-            // And a coordinator with the PW_Coordinator permission set
+            // And a coordinator with the PW_Coordinator permission set group
             // When the coordinator checks 1 person against 51 shifts, and then 201 people against 1 shift
             // Then both calls are refused with "PW_Error_Too_Many"
         }
@@ -178,9 +178,9 @@ test.describe('ELG-001 Eligibility service: checks', () => {
         async () => {
             // Tags: @card:ELG-001 @api @op:Eligibility.checkEligibility @negative @security
             // Given a volunteer "Ana Ruiz" and an open Shift tomorrow
-            // And a user with none of the PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Chapter_Coordinator permission sets
+            // And a user with none of the PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Chapter_Coordinator permission set groups
             // When that user checks Ana against the shift
-            // Then the call is refused, or answers as "PW_Error_Elg_Unknown_Shift" because the user cannot see the shift
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And the answer holds no reason about Ana's waivers or credentials
         }
     );
@@ -209,7 +209,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
         // Tags: @card:ELG-001 @api @op:Eligibility.checkEligibility @bulk
         // Given 50 open shifts on 5 Roles, each Role with 2 Role Requirements, made by the factory
         // And 200 Active volunteers with mixed waivers and Credentials, made by the factory
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator checks the 200 people against the 50 shifts
         // Then the answer has 10000 results
         // And the call stays within 10 SOQL queries, 0 DML statements, 2000 ms of CPU, and 20000 rows
@@ -219,7 +219,7 @@ test.describe('ELG-001 Eligibility service: checks', () => {
         // Tags: @card:ELG-001 @api @op:Eligibility.checkRoleClearance @bulk
         // Given 50 Roles, each with 2 Role Requirements, made by the factory
         // And 200 volunteers with mixed Credentials, made by the factory
-        // And a coordinator with the PW_Coordinator permission set
+        // And a coordinator with the PW_Coordinator permission set group
         // When the coordinator checks the 200 people against the 50 roles
         // Then the answer has one result per person and role
         // And the call stays within 8 SOQL queries, 0 DML statements, and 1500 ms of CPU

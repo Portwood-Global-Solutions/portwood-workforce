@@ -28,7 +28,7 @@ test.describe('TRN-003 Build a training course', () => {
         // Tags: @card:TRN-003 @api @ui @op:Training.saveCourse @negative
         // Given a coordinator has the Console open on New Course
         // When the coordinator names the course "Safe Lifting", adds three quiz questions, leaves the passing score empty, and presses the blue button on the Quiz step
-        // Then the Quiz step shows, in plain words, that the passing score is needed
+        // Then the Quiz step shows the message for "PW_Error_Trn_No_Min_Score"
         // And the wizard stays on the Quiz step
         // And no Course is saved
     });
@@ -36,7 +36,7 @@ test.describe('TRN-003 Build a training course', () => {
     test.fixme('A quiz course with no questions says what to fix @card:TRN-003', { tag: '@api' }, async () => {
         // Tags: @card:TRN-003 @api @ui @op:Training.saveCourse @negative
         // Given a coordinator has the Console open on New Course
-        // When the coordinator names the course "Food Safety Quiz", picks Quiz as the delivery, adds no questions, sets the passing score to 80, and presses Publish
+        // When the coordinator names the course "Food Safety Quiz", picks Quiz Only as the delivery, adds no questions, sets the passing score to 80, and presses Publish
         // Then the step shows the message for "PW_Error_Trn_No_Questions"
         // And no Course is saved
     });
@@ -65,12 +65,26 @@ test.describe('TRN-003 Build a training course', () => {
         'Stop keeps the course as a draft and the wizard opens where it stopped @card:TRN-003',
         { tag: '@api' },
         async () => {
-            // Tags: @card:TRN-003 @api @ui @op:Training.saveCourse
+            // Tags: @card:TRN-003 @api @ui @op:Setup.saveWizardDraft
             // Given a coordinator has the Console open on New Course
             // When the coordinator names the course "Safe Lifting", goes on to the Quiz step, and presses Stop
-            // Then Home lists an unfinished wizard for "Safe Lifting"
+            // Then a Wizard Draft for the course wizard is saved at the Quiz step through Setup.saveWizardDraft
+            // And Home lists an unfinished wizard for "Safe Lifting"
             // And opening it again shows the Quiz step with the name already filled in
-            // And no Course is active yet
+            // And no Course is saved yet, because Save on the review step is what publishes it
+        }
+    );
+
+    test.fixme(
+        'A coordinator gives a volunteer more quiz tries from the course @card:TRN-003',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:TRN-003 @api @ui @op:Training.grantQuizTries
+            // Given a coordinator has the Console open on the course "Safe Lifting"
+            // And "Ana Ruiz" used all 3 quiz tries and did not pass
+            // When the coordinator ticks Ana in the enrolled list and clicks Give more tries
+            // Then Ana's row shows Status "Enrolled" and 0 tries used
+            // And the screen says Ana can take the quiz again
         }
     );
 });

@@ -16,7 +16,7 @@ test.describe('MAT-003 Find the right people for a shift', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 8 active volunteers with Skill "Forklift", Saturday morning Availability, and email addresses
         // And "Casey Coordinator" is signed in to the Console
         // When "Casey Coordinator" opens the Console at "#/find-people" for Shift "Saturday Delivery", picks the top five people, and clicks the blue button to invite them
@@ -34,7 +34,7 @@ test.describe('MAT-003 Find the right people for a shift', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And active volunteers "Ava Reed" with Skill "Forklift" and "Ben Ortiz" with no skills, both free Saturday morning
         // When "Casey Coordinator" opens the Console at "#/find-people" for Shift "Saturday Delivery"
         // Then each row shows its skills, availability, distance, reliability, and recent service parts of the score in words
@@ -50,7 +50,7 @@ test.describe('MAT-003 Find the right people for a shift', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an active volunteer "Dee Park" with a Confirmed Assignment on another Shift at the same time as "Saturday Delivery"
         // And a volunteer "Ivy Inactive" with Volunteer Status "Inactive"
         // And an active volunteer "Ava Reed" free on Saturday morning
@@ -68,7 +68,7 @@ test.describe('MAT-003 Find the right people for a shift', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And these cases, each tried on its own:
         //   | operation        | labelKey                | message                                                    |
         //   | rankCandidates   | PW_Error_Not_Found      | We couldn't find that. It may have been removed.           |
@@ -89,7 +89,7 @@ test.describe('MAT-003 Find the right people for a shift', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And rankCandidates returns 200 MatchCandidates
         // When "Casey Coordinator" opens the Console at "#/find-people" for Shift "Saturday Delivery"
         // Then the list is paged, sorted by score with the highest first, and every row is reachable by keyboard
@@ -104,7 +104,7 @@ test.describe('MAT-003 Find the right people for a shift', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" opens the Console at "#/find-people" for Shift "Saturday Delivery" and uses only the keyboard
         // Then every control is reachable with visible focus
         // And axe finds no WCAG 2.1 AA violations

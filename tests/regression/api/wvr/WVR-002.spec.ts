@@ -30,7 +30,10 @@ test.describe('WVR-002 Waiver service: signing', () => {
         // Given a coordinator
         // And Ana Ruiz has a Valid Waiver Signature on "Warehouse Waiver" with Expires On 20 days from today
         // When the coordinator lists the signed waivers for Ana
-        // Then Ana's view has status "Expiring" and expiresOn 20 days from today
+        // Then Ana's view has status "Valid", expiresSoon true, and expiresOn 20 days from today
+        //   """
+        //   expiresSoon = Valid and Expires On within Expiry Reminder (Days Before) (PW_Settings__mdt.PW_Expiry_Reminder_Days__c, 30)
+        //   """
     });
 
     test.fixme('Signed waivers is refused for more than 200 people @card:WVR-002', { tag: '@api' }, async () => {
@@ -169,7 +172,7 @@ test.describe('WVR-002 Waiver service: signing', () => {
         async () => {
             // Tags: @card:WVR-002 @api @op:Waiver.signWaiver @kiosk @negative @security
             // Given the kiosk "Front Desk" is registered at the Location "Main Warehouse"
-            // And Dev Shah has no Assignment at "Main Warehouse"
+            // And Dev Shah has no Assignment today at "Main Warehouse" and has not checked in there today as a walk-in
             // When the kiosk signs "Warehouse Waiver" for Dev
             // Then the call is refused with "PW_Error_Not_Authorized" with status 401
             // And Dev has no Waiver Signature
@@ -340,8 +343,9 @@ test.describe('WVR-002 Waiver service: signing', () => {
             // And volunteers Ana Ruiz and Ben Cole
             // When a Flow records two outside acceptances through PW_RecordSignatureAction
             //   """
-            //   [ { "contactId": "{Ana Ruiz}", "templateId": "{Warehouse Waiver v2}", "signedOn": "yesterday 10:00", "signedPdfId": "{a ContentVersion}", "providerReference": "DOCGEN-123" },
-            //     { "contactId": "{Ben Cole}", "templateId": "{Warehouse Waiver v2}", "signedOn": "3 days ago 09:00" } ]
+            //   [ { "contactId": "{Ana Ruiz}", "templateId": "{Warehouse Waiver v2}", "signedOn": "yesterday 10:00", "signedPdfId": "{a ContentVersion}",
+            //       "channel": "Portal", "provider": "DocGen", "providerReference": "DOCGEN-123" },
+            //     { "contactId": "{Ben Cole}", "templateId": "{Warehouse Waiver v2}", "signedOn": "3 days ago 09:00", "channel": "Paper", "provider": "Native" } ]
             //   """
             // Then Ana has a Valid Waiver Signature on version 2 with Signed On yesterday at 10:00, Provider "DocGen", Provider Reference "DOCGEN-123", and PDF File ID set
             // And Ben has a Valid Waiver Signature on version 2 with Signed On 3 days ago and Channel "Paper"
@@ -399,11 +403,33 @@ test.describe('WVR-002 Waiver service: signing', () => {
             // When the system expires acceptances as of today
             // Then Ana's signature has Status "Expired"
             // And Ben's and Cara's signatures still have Status "Valid"
-            // And a "Waiver expiring soon" email with a link to sign again is queued for Ben
+            // And a "Waiver expiring soon" email (PW_Waiver_Expiring) with a link to sign again is queued for Ben
             // And no email is queued for Cara
             // And the answer is 1
         }
     );
+
+    test.fixme('Who must sign which waiver, for one shift @card:WVR-002', { tag: '@api' }, async () => {
+        // Tags: @card:WVR-002 @api @op:Waiver.listWaiverRoster
+        // Given a coordinator
+        // And a Shift "Saturday Food Sort" whose role requires the Active "Warehouse Waiver"
+        // And Ana Ruiz, Ben Cole, and Cara Diaz have Confirmed Assignments on it
+        // And Ana has a Valid signature on "Warehouse Waiver" and Ben's signature Expired last week
+        // When the coordinator asks for the roster of people who have not signed for that shift
+        //   """
+        //   { "query": { "shiftId": "{Saturday Food Sort}", "notSignedOnly": true } }
+        //   """
+        // Then the answer has 2 WaiverRosterRows for "Warehouse Waiver": Ben with signed false and status "Expired", and Cara with signed false and no status
+        // And Ana is not in the answer
+        // And the same call with notSignedOnly false also answers Ana with signed true and status "Valid"
+    });
+
+    test.fixme('A waiver roster range longer than 92 days is refused @card:WVR-002', { tag: '@api' }, async () => {
+        // Tags: @card:WVR-002 @api @op:Waiver.listWaiverRoster @negative
+        // Given a coordinator
+        // When the coordinator asks for the roster for a range of 120 days
+        // Then the call is refused with "PW_Error_Validation"
+    });
 
     test.fixme(
         'The nightly waiver expiry job handles 200 signatures in one batch @card:WVR-002',

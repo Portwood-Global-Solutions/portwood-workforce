@@ -19,7 +19,7 @@ test.describe('MAT-002 Matching service: skills', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Skill "Old Skill" with Active unchecked
             // When a visitor with no session posts to portwood/v1/matching/listSkills
             // Then the answer is HTTP 200 with SkillViews for "Forklift" and "Spanish"
@@ -37,7 +37,7 @@ test.describe('MAT-002 Matching service: skills', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 200 active Skills
         // When a visitor with no session posts to portwood/v1/matching/listSkills
         // Then the answer holds 202 SkillViews
@@ -53,7 +53,7 @@ test.describe('MAT-002 Matching service: skills', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an active volunteer "Ava Reed" with Volunteer Skill "Forklift" at Level "Expert"
         // And "Ava Reed" has Availability on Saturday from 08:00 to 13:00
         // And another volunteer "Ben Ortiz" with Volunteer Skill "Spanish"
@@ -78,7 +78,7 @@ test.describe('MAT-002 Matching service: skills', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed" with Volunteer Skill "Forklift" and Availability on Monday from 18:00 to 21:00
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
             // When "Ava Reed" posts to portwood/v1/matching/saveMySkillsAndAvailability with:
@@ -110,7 +110,7 @@ test.describe('MAT-002 Matching service: skills', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed"
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
             // When "Ava Reed" posts to portwood/v1/matching/saveMySkillsAndAvailability with one availability slot on Saturday from "12:00" to "08:00"
@@ -131,7 +131,7 @@ test.describe('MAT-002 Matching service: skills', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed"
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
             // And these cases, each tried on its own:
@@ -158,7 +158,7 @@ test.describe('MAT-002 Matching service: skills', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed"
             // And another volunteer "Ben Ortiz"
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -180,7 +180,7 @@ test.describe('MAT-002 Matching service: skills', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed"
             // And these cases, each tried on its own:
             //   | operation                   | session                                                                   |
@@ -212,7 +212,7 @@ test.describe('MAT-002 Matching service: skills', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And an active volunteer "Ava Reed" with Volunteer Skill "Forklift" at Level "Expert" and Availability on Saturday from 08:00 to 13:00
             // When "Casey Coordinator" calls Matching.getSkillsAndAvailability with:
             //   """json
@@ -234,7 +234,7 @@ test.describe('MAT-002 Matching service: skills', () => {
             // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
             // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
             // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Matching.getSkillsAndAvailability with the Id of a deleted Contact
             // Then the call is refused with "PW_Error_Not_Found"
         }
@@ -249,7 +249,7 @@ test.describe('MAT-002 Matching service: skills', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // And an active volunteer "Ava Reed" with Volunteer Skill "Forklift"
         // When "Una Unlisted" calls Matching.getSkillsAndAvailability for "Ava Reed"

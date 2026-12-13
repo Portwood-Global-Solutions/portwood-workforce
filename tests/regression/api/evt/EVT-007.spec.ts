@@ -11,10 +11,10 @@ test.describe('EVT-007 Report on event registrations', () => {
         // Tags: @card:EVT-007 @api @ui
         // Given a Published Event "Spring Fun Run" with 12 Registrations with Status "Registered", 3 "Waitlisted", 2 "Attended", and 4 "Cancelled"
         // And a coordinator
-        // When the coordinator opens the Registrations by Event report in the Portwood Events folder
+        // When the coordinator opens the PW_Registrations_By_Event report (Registrations by Event) in the Portwood Events folder
         // Then the "Spring Fun Run" row shows 14 registered, 3 waitlisted, and 4 cancelled
         // And those numbers match the EventView counts for the event in listEvents
-        // And the Events dashboard shows the same numbers as the report
+        // And the Portwood Events dashboard (PW_Event_Dashboard) shows the same numbers as the report
     });
 
     test.fixme('Attendance rate shows per event @card:EVT-007', { tag: '@api' }, async () => {
@@ -22,7 +22,7 @@ test.describe('EVT-007 Report on event registrations', () => {
         // Given a completed Event "Spring Fun Run" with 10 Registrations: 8 "Attended" and 2 "No Show"
         // And a completed Event "Book Swap" with 4 Registrations: 1 "Attended", 1 "No Show", and 2 Walk-Up Registrations "Attended"
         // And a coordinator
-        // When the coordinator opens the Attendance by Event report
+        // When the coordinator opens the PW_Attendance_By_Event report (Attendance by Event)
         // Then "Spring Fun Run" shows an attendance rate of 80%
         // And "Book Swap" shows an attendance rate of 75% and 2 walk-ups
     });
@@ -35,7 +35,7 @@ test.describe('EVT-007 Report on event registrations', () => {
         //   Payment = PW_Payment__c (PW_Registration__c, PW_Status__c, PW_Amount__c)
         //   """
         // And a coordinator
-        // When the coordinator opens the paid registrations report for the event
+        // When the coordinator opens the PW_Event_Payments report (Event Payments) for the event
         // Then the report groups the 7 paid Registrations by Payment Status with those counts
         // And the free Registrations are not counted as paid
     });

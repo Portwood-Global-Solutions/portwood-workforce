@@ -12,7 +12,7 @@ test.describe('MIG-004 Move from Volunteers for Salesforce', () => {
         // Given the default Portwood Settings
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+        // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
         // And a CSV file "people.csv" with these columns and 25 rows:
         //   """
         //   First Name,Last Name,Email Address,Mobile,Skills
@@ -28,7 +28,7 @@ test.describe('MIG-004 Move from Volunteers for Salesforce', () => {
         // Given the default Portwood Settings
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+        // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
         // And a CSV file "people.csv" with these columns and 25 rows:
         //   """
         //   First Name,Last Name,Email Address,Mobile,Skills
@@ -45,7 +45,7 @@ test.describe('MIG-004 Move from Volunteers for Salesforce', () => {
         // Given the default Portwood Settings
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+        // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
         // And a CSV file "people.csv" with these columns and 25 rows:
         //   """
         //   First Name,Last Name,Email Address,Mobile,Skills
@@ -65,7 +65,7 @@ test.describe('MIG-004 Move from Volunteers for Salesforce', () => {
             // Given the default Portwood Settings
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+            // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
             // And a CSV file "people.csv" with these columns and 25 rows:
             //   """
             //   First Name,Last Name,Email Address,Mobile,Skills
@@ -81,7 +81,7 @@ test.describe('MIG-004 Move from Volunteers for Salesforce', () => {
         // Given the default Portwood Settings
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+        // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
         // And a CSV file "people.csv" with these columns and 25 rows:
         //   """
         //   First Name,Last Name,Email Address,Mobile,Skills
@@ -99,7 +99,7 @@ test.describe('MIG-004 Move from Volunteers for Salesforce', () => {
             // Given the default Portwood Settings
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+            // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
             // And a CSV file "people.csv" with these columns and 25 rows:
             //   """
             //   First Name,Last Name,Email Address,Mobile,Skills
@@ -115,7 +115,7 @@ test.describe('MIG-004 Move from Volunteers for Salesforce', () => {
         // Given the default Portwood Settings
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+        // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
         // And a CSV file "people.csv" with these columns and 25 rows:
         //   """
         //   First Name,Last Name,Email Address,Mobile,Skills

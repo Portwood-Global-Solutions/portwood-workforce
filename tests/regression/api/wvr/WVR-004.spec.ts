@@ -8,7 +8,7 @@ import { test } from '../../lib/fixtures.ts';
 
 test.describe('WVR-004 See who signed a waiver', () => {
     test.fixme('A coordinator sees who has not signed for Saturday @card:WVR-004', { tag: '@api' }, async () => {
-        // Tags: @card:WVR-004 @api @ui @op:Waiver.listSignedWaivers
+        // Tags: @card:WVR-004 @api @ui @op:Waiver.listWaiverRoster
         // Given a coordinator has the Console open on Waivers, Signed
         //   """
         //   {{org}}/lightning/n/PW_Console#/waivers/signed
@@ -30,7 +30,7 @@ test.describe('WVR-004 See who signed a waiver', () => {
             // And Ben Cole, Cara Diaz, and Dev Shah are in the list
             // When the coordinator checks all three and clicks Send request
             // Then the screen says 3 requests were sent
-            // And a "Please sign your waiver" email is queued for Ben, Cara, and Dev
+            // And a "Please sign your waiver" email (PW_Waiver_Request) is queued for Ben, Cara, and Dev
         }
     );
 

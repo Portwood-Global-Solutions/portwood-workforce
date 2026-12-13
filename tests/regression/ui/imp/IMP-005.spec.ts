@@ -12,7 +12,7 @@ test.describe('IMP-005 Report on outcomes', () => {
         // Given a coordinator
         // And an Impact Metric "Meals Served" with entries of 100 in January, 150 in February, and 200 in March of this year
         // When the coordinator opens the Impact dashboard and clicks the Meals Served by month chart
-        // Then the Impact Entries by Metric and Month report opens in the PW_Impact_Reports folder
+        // Then the Impact Entries by Metric and Month report (PW_Impact_By_Metric_And_Month) opens in the PW_Impact_Reports folder
         // And it shows "Meals Served" with 100 for January, 150 for February, and 200 for March
     });
 

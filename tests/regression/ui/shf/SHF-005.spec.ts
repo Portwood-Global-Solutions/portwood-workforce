@@ -69,11 +69,12 @@ test.describe('SHF-005 Plan a recurring schedule', () => {
     });
 
     test.fixme('Stop on the schedule wizard keeps the answers @card:SHF-005', { tag: '@ui' }, async () => {
-        // Tags: @card:SHF-005 @api @ui @op:ShiftGeneration.publishPattern
+        // Tags: @card:SHF-005 @api @ui @op:Setup.saveWizardDraft
         // Given an Active program "Food Rescue" with Role "Sorter"
         // And a coordinator has the Console open on New Schedule with "Sorter" and Saturday 9:00 to 12:00 picked
         // When the coordinator presses the red Stop button
         // Then no Shift Pattern or Shift is saved
+        // And a Wizard Draft is saved for the schedule wizard through Setup.saveWizardDraft
         // And Home lists the unfinished schedule
         // And opening it reopens the wizard with "Sorter" and Saturday 9:00 to 12:00 filled in
     });

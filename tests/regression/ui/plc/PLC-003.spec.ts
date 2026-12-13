@@ -12,8 +12,8 @@ test.describe('PLC-003 Log hours for your ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
         // And "Ava Reed" is signed in to the portal by magic link
@@ -27,8 +27,8 @@ test.describe('PLC-003 Log hours for your ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Ended" and End Date 10 days ago
         // And "Ava Reed" is signed in to the portal by magic link
@@ -42,8 +42,8 @@ test.describe('PLC-003 Log hours for your ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
         // And "Ava Reed" logged 3 hours for yesterday against "P-1" on "#/my-commitments"
@@ -56,8 +56,8 @@ test.describe('PLC-003 Log hours for your ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And nobody is signed in to the portal
         // When the visitor opens the portal at "#/my-commitments"
@@ -70,8 +70,8 @@ test.describe('PLC-003 Log hours for your ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And "Ava Reed" is signed in to the portal by magic link
         // And her Portal Session is revoked
@@ -85,8 +85,8 @@ test.describe('PLC-003 Log hours for your ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And "Ava Reed" is signed in to the portal by magic link
         // And these cases, each tried on its own:
@@ -107,8 +107,8 @@ test.describe('PLC-003 Log hours for your ongoing role', () => {
             // Given the default Portwood Settings
             // And a Program "Youth Mentoring" with Status "Active"
             // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed" with Volunteer Status "Active"
             // And "Ava Reed" is signed in to the portal by magic link
             // When "Ava Reed" opens "#/my-commitments" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
@@ -122,8 +122,8 @@ test.describe('PLC-003 Log hours for your ongoing role', () => {
         // Given the default Portwood Settings
         // And a Program "Youth Mentoring" with Status "Active"
         // And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
         // And a volunteer "Ava Reed" with Volunteer Status "Active"
         // And listMyCommitments returns 200 PlacementViews
         // When "Ava Reed" opens the portal at "#/my-commitments"

@@ -22,7 +22,7 @@ test.describe('GRP-008 Track hours for school or court', () => {
         // And a document provider is installed
         // And Jordan is signed in to the portal
         // When Jordan clicks Required hours and taps Ask for a letter
-        // Then the page shows a Download letter link for the new file
+        // Then the page saves the letter PDF from the answer and shows a Download letter button to save it again
         // And the requirement shows status "Met"
     });
 
@@ -32,7 +32,7 @@ test.describe('GRP-008 Track hours for school or court', () => {
         // And Jordan is signed in to the portal with the Required hours page open
         // When the letter request is sent for that requirement anyway, as from a page loaded before the hours changed
         // Then the page shows the message for "PW_Error_Grp_No_Letter_Yet" in plain words
-        // And no letter link appears
+        // And no Download letter button appears
     });
 
     test.fixme(

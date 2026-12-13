@@ -50,6 +50,6 @@ test.describe('ASG-007 See a person schedule on their record', () => {
         // When the coordinator moves between Upcoming and Past using only the keyboard
         // Then every control is reachable with visible focus
         // And the Jest accessibility check finds no violations
-        // And the Open in Console link opens the person's schedule in the Console
+        // And the Open in Console link opens #/people/<the Contact Id>/schedule in the Console
     });
 });

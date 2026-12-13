@@ -18,7 +18,7 @@ test.describe('SWP-003 Approve swaps and find cover', () => {
         // Then the swap leaves the waiting list and the screen says 1 swap was approved
         // And Ana has a Confirmed Assignment on "Saturday Food Sort" and Ben's Assignment is "Cancelled"
         // And Ana's portal schedule shows "Saturday Food Sort" and Ben's no longer does
-        // And a "Swap approved" email is queued for Ana and for Ben
+        // And a "Swap approved" email (PW_Swap_Approved) is queued for Ana and for Ben
     });
 
     test.fixme(
@@ -41,7 +41,7 @@ test.describe('SWP-003 Approve swaps and find cover', () => {
         // And Matching.scoreForShift ranks "Ben Cole" and "Cara Diaz" highest among eligible volunteers, and "Dev Shah" lower
         // When the coordinator clicks Find cover on "Saturday Food Sort", asks for 2 people, and confirms
         // Then the Coverage tab shows one Open request for "Saturday Food Sort" with 1 wave sent
-        // And a "Cover needed" email is queued for Ben and for Cara
+        // And a "Cover needed" email (PW_Cover_Needed) is queued for Ben and for Cara
         // And no email is queued for Dev in the first wave
     });
 

@@ -17,8 +17,8 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // When "Casey Coordinator" calls Incidents.reportIncident with:
             //   """json
             //   {
@@ -29,8 +29,7 @@ test.describe('INC-001 Incidents service: safety', () => {
             //       "severity": "High",
             //       "anyoneHurt": "Yes",
             //       "description": "A volunteer cut a hand on a box cutter.",
-            //       "involvedContactIds": [],
-            //       "nextSteps": "Replace the box cutters with safety cutters."
+            //       "whatWasDone": "Cleaned the cut and put on a bandage. Replaced the box cutters with safety cutters."
             //     }
             //   }
             //   """
@@ -47,7 +46,8 @@ test.describe('INC-001 Incidents service: safety', () => {
             //   | Status (PW_Status__c)            | Open                                    |
             //   | Shift (PW_Shift__c)              | Saturday Sort                           |
             //   | What Happened (PW_Description__c) | A volunteer cut a hand on a box cutter. |
-            // And a Message is logged for "Sam Safety" with Related Record ID set to the new Incident
+            // And a Message with template "PW_Incident_Alert" is logged for staff recipient "Sam Safety" with Related Record ID set to the new Incident
+            // And "Casey Coordinator" sees the new Incident in Incidents.listIncidents without What Happened or What Was Done
         }
     );
 
@@ -61,8 +61,8 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // When "Casey Coordinator" calls Incidents.reportIncident with a draft that has no occurredAt and no description
             // Then the call is refused with "PW_Error_Validation"
             // And no Incident is saved
@@ -77,8 +77,8 @@ test.describe('INC-001 Incidents service: safety', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // When "Una Unlisted" calls Incidents.reportIncident with a complete draft for Shift "Saturday Sort"
         // Then the call is refused
@@ -92,8 +92,8 @@ test.describe('INC-001 Incidents service: safety', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And a volunteer "Leo Lead" with Lead Volunteer checked
         // And Shift "Saturday Sort" has Lead Volunteer "Leo Lead"
         // And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -106,8 +106,7 @@ test.describe('INC-001 Incidents service: safety', () => {
         //       "kind": "Near Miss",
         //       "severity": "Medium",
         //       "anyoneHurt": "No",
-        //       "description": "A pallet tipped but nobody was near it.",
-        //       "involvedContactIds": []
+        //       "description": "A pallet tipped but nobody was near it."
         //     }
         //   }
         //   """
@@ -126,8 +125,8 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And a Shift "Sunday Sort" for Role "Sorter" with Lead Volunteer "Rita Other"
             // And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -147,13 +146,13 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And Shift "Saturday Sort" has Lead Volunteer "Leo Lead"
             // And a volunteer "Pat Stranger" with no Assignment on Shift "Saturday Sort"
             // And "Leo Lead" has a portal session with Sign-In Type "Lead"
-            // When "Leo Lead" posts to portwood/v1/incidents/reportLedIncident with a complete draft for Shift "Saturday Sort" whose involvedContactIds holds "Pat Stranger"
+            // When "Leo Lead" posts to portwood/v1/incidents/reportLedIncident with a complete draft for Shift "Saturday Sort" whose involvedContactId is "Pat Stranger"
             // Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
             // And no Incident is saved
         }
@@ -169,8 +168,8 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // And a volunteer "Leo Lead" with Lead Volunteer checked
             // And Shift "Saturday Sort" has Lead Volunteer "Leo Lead"
             // And these cases, each tried on its own:
@@ -196,8 +195,8 @@ test.describe('INC-001 Incidents service: safety', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And these Incidents:
         //   | Type      | Severity | Status        | Happened At  |
         //   | Injury    | High     | Open          | 2 days ago   |
@@ -221,8 +220,8 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // When "Sam Safety" calls Incidents.listIncidents with a range from 1 day ago to 5 days ago
             // Then the call is refused with "PW_Error_Validation"
         }
@@ -235,8 +234,8 @@ test.describe('INC-001 Incidents service: safety', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And an Incident "INC-A" with Status "Open" and Severity "High"
         // When "Sam Safety" calls Incidents.updateIncident with:
         //   """json
@@ -264,12 +263,61 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // When "Sam Safety" calls Incidents.updateIncident with an incidentId of a deleted Incident
             // Then the call is refused with "PW_Error_Not_Found"
         }
     );
+
+    test.fixme('Only a safety officer follows up an incident @card:INC-001', { tag: '@api' }, async () => {
+        // Tags: @card:INC-001 @api @op:Incidents.updateIncident @negative @security
+        // Given the default Portwood Settings
+        // And a Program "Food Bank" with Status "Active"
+        // And a Role "Sorter" in Program "Food Bank"
+        // And a Location "North Warehouse" with Time Zone "America/Chicago"
+        // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And an Incident "INC-A" with Status "Open" reported by "Casey Coordinator"
+        // When "Casey Coordinator" calls Incidents.updateIncident for Incident "INC-A" with Status "Closed" and Outcome "Resolved"
+        // Then the call is refused with "PW_Error_Not_Authorized"
+        // And Incident "INC-A" still has Status "Open"
+    });
+
+    test.fixme(
+        'Update incident is refused when closing without an outcome @card:INC-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:INC-001 @api @op:Incidents.updateIncident @negative
+            // Given the default Portwood Settings
+            // And a Program "Food Bank" with Status "Active"
+            // And a Role "Sorter" in Program "Food Bank"
+            // And a Location "North Warehouse" with Time Zone "America/Chicago"
+            // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And an Incident "INC-A" with Status "Investigating"
+            // When "Sam Safety" calls Incidents.updateIncident for Incident "INC-A" with Status "Closed", a follow-up note, and no outcome
+            // Then the call is refused with "PW_Error_Inc_Needs_Outcome"
+            // And Incident "INC-A" still has Status "Investigating"
+        }
+    );
+
+    test.fixme('Follow-up notes are added above the earlier ones @card:INC-001', { tag: '@api' }, async () => {
+        // Tags: @card:INC-001 @api @op:Incidents.updateIncident
+        // Given the default Portwood Settings
+        // And a Program "Food Bank" with Status "Active"
+        // And a Role "Sorter" in Program "Food Bank"
+        // And a Location "North Warehouse" with Time Zone "America/Chicago"
+        // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And an Incident "INC-A" with Status "Open" and Follow-Up Notes holding one note from last week
+        // When "Sam Safety" calls Incidents.updateIncident for Incident "INC-A" with the follow-up note "Volunteer is back at work."
+        // Then Incident "INC-A" has Follow-Up Notes starting with today's date, "Sam Safety", and "Volunteer is back at work."
+        // And the note from last week is still there, unchanged, below it
+    });
 
     test.fixme(
         'Tell the safety contacts about new or escalated incidents, by email and in-app notification @card:INC-001',
@@ -281,19 +329,19 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-            // And a staff user "Sid Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Sid Safety" with the "Portwood Safety Officer" permission set group
             // And an Incident "INC-B" with Severity "Critical"
             // When the system calls Incidents.notifySafetyContacts with the Id of Incident "INC-B"
             // Then the call returns 2
-            // And a Message with Channel "Email" is logged for "Sam Safety" and for "Sid Safety" with Related Record ID set to Incident "INC-B"
+            // And a Message with Channel "Email" and template "PW_Incident_Alert" is logged for staff recipients "Sam Safety" and "Sid Safety" with Related Record ID set to Incident "INC-B"
             // And a Salesforce in-app notification about Incident "INC-B" is sent to "Sam Safety" and "Sid Safety"
         }
     );
 
     test.fixme(
-        'Notify safety contacts is refused: No safety contact is set. An admin can add one in Portwood Settings @card:INC-001',
+        'Notify safety contacts is refused when nobody gets incident alerts @card:INC-001',
         { tag: '@api' },
         async () => {
             // Tags: @card:INC-001 @api @op:Incidents.notifySafetyContacts @system @negative
@@ -302,9 +350,10 @@ test.describe('INC-001 Incidents service: safety', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-            // And no active user has the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And no active user has the "Portwood Safety Officer" permission set group
+            // And the Portwood Settings Safety Inbox is blank
             // And an Incident "INC-C" with Severity "High"
             // When the system calls Incidents.notifySafetyContacts with the Id of Incident "INC-C"
             // Then the call is refused with "PW_Error_Inc_No_Safety_Contact"
@@ -319,11 +368,11 @@ test.describe('INC-001 Incidents service: safety', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And 200 Incidents with Severity "High"
         // When the system calls Incidents.notifySafetyContacts with the Ids of all 200 Incidents
         // Then the call uses at most 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
-        // And every Incident has a Message logged for "Sam Safety"
+        // And every Incident has a Message logged for staff recipient "Sam Safety"
     });
 });

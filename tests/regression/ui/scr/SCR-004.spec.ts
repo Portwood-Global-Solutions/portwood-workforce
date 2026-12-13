@@ -26,7 +26,7 @@ test.describe('SCR-004 Move people through screening', () => {
         // And a volunteer "Ana Ruiz" in the "Two references" column
         // When the coordinator clicks Ana, clicks Ask for references, enters "Pat Lane" at pat.lane@example.org and "Sam Ortiz" at sam.ortiz@example.org, and sends
         // Then the screen says 2 reference requests were sent
-        // And a "Reference request" email is queued to Pat and to Sam
+        // And a "Reference request" email (PW_Reference_Request) is queued to Pat and to Sam
         // And Ana has 2 References with Status "Requested"
     });
 
@@ -38,7 +38,7 @@ test.describe('SCR-004 Move people through screening', () => {
         // When the coordinator clicks Ana, then Pass on the "Two references" step
         // Then Ana's card shows she is cleared for "Mentor"
         // And clearance for Ana for "Mentor" answers cleared true with no missing steps
-        // And a "You are cleared" email is queued for Ana
+        // And a "You are cleared" email (PW_Screening_Cleared) is queued for Ana
     });
 
     test.fixme('Adding someone already on the plan says so @card:SCR-004', { tag: '@ui' }, async () => {
@@ -56,7 +56,7 @@ test.describe('SCR-004 Move people through screening', () => {
         // And a volunteer "Ana Ruiz" in the "Interview" column
         // When the coordinator clicks Ana, clicks Book interview, picks next Tuesday at 10:00 for 30 minutes at "Main Office", and confirms
         // Then Ana's card shows the interview time
-        // And an "Interview booked" email is queued for Ana with a calendar file
+        // And an "Interview booked" email (PW_Interview_Booked) is queued for Ana with a calendar file
     });
 
     test.fixme('A reference request with a bad email says what to fix @card:SCR-004', { tag: '@ui' }, async () => {

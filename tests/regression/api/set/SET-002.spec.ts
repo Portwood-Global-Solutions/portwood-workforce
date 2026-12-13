@@ -27,6 +27,7 @@ test.describe('SET-002 Setup service: settings', () => {
         // When the admin opens Portwood Settings
         // Then the answer is a SettingsView with identityMode "Small", hoursApprovalMode "Coordinator", waitlistEnabled true, smallGroupThreshold 5, and volunteerHourValue 33.49
         // And its features list Events as off and Training as on
+        // And its values carry every setting by setting key, such as firstReminderHours "48" and secondReminderHours "3"
     });
 
     test.fixme(
@@ -104,7 +105,7 @@ test.describe('SET-002 Setup service: settings', () => {
     test.fixme('Save 50 setting changes in one call @card:SET-002', { tag: '@api' }, async () => {
         // Tags: @card:SET-002 @api @op:Setup.saveSettings @bulk
         // Given an admin
-        // And 50 changes, each a known setting with a value that fits it
+        // And 50 changes, each to a different setting key with a value that fits it
         // When the admin saves all 50 changes in one call
         // Then the answer has one deploymentId and pending true
         // And the one background deployment carries all 50 changes
@@ -152,11 +153,14 @@ test.describe('SET-002 Setup service: settings', () => {
         // And no deployment starts
     });
 
-    test.fixme('Switch features with 200 toggles in one call @card:SET-002', { tag: '@api' }, async () => {
+    test.fixme('Switch every part of Portwood in one call @card:SET-002', { tag: '@api' }, async () => {
         // Tags: @card:SET-002 @api @op:Setup.setFeatures @bulk
         // Given an admin
-        // And 200 toggles that switch the known features on and off in turn, ending with every feature on
-        // When the admin sends all 200 toggles in one call
+        // And 18 toggles: each of the 9 feature keys switched off and then on
+        //   """
+        //   chapters, events, screening, training, stipends, kiosk, leaderboard, waitlist, autoFill
+        //   """
+        // When the admin sends all 18 toggles in one call
         // Then the answer has one deploymentId and pending true
         // And when the background deployment finishes, every feature is on, because the last toggle for each feature wins
         // And the call stays within 1 SOQL query, 0 DML statements, and 1000 ms of CPU

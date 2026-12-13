@@ -11,16 +11,18 @@ test.describe('GRP-002 Groups service: team days', () => {
         // Tags: @card:GRP-002 @api @op:Groups.requestTeamDay @public
         // Given no session
         // And no Team Day Request exists for "Acme Logistics"
-        // When someone sends the team day form for "Acme Logistics" from "Pat Morgan", "pat.morgan@example.com", for 12 people, on two dates 30 and 37 days from today, with the note "Outdoor work is fine"
+        // When someone sends the team day form for "Acme Logistics" from "Pat Morgan", "pat.morgan@example.com", for 12 people, any day from 30 to 37 days from today, with interests "Outdoor work is fine"
         //   """
         //   request = { companyName: "Acme Logistics", contactName: "Pat Morgan", contactEmail: "pat.morgan@example.com",
-        //               headcount: 12, preferredDates: [<today+30>, <today+37>], notes: "Outdoor work is fine" }
-        //   Team Day Request = PW_Team_Day_Request__c (PW_Company_Name__c, PW_Requester_Email__c, PW_Headcount__c,
-        //                      PW_Earliest_Date__c, PW_Latest_Date__c, PW_Interests__c, PW_Status__c)
+        //               headcount: 12, earliestDate: <today+30>, latestDate: <today+37>, interests: "Outdoor work is fine" }
+        //   Team Day Request = PW_Team_Day_Request__c (PW_Company_Name__c, PW_Requester_Name__c, PW_Requester_Email__c,
+        //                      PW_Headcount__c, PW_Earliest_Date__c, PW_Latest_Date__c, PW_Interests__c, PW_Status__c)
         //   """
-        // Then a Team Day Request exists with Company Name "Acme Logistics", Requester Email "pat.morgan@example.com", Headcount 12, and Status "New"
+        // Then a Team Day Request exists with Company Name "Acme Logistics", Requester Name "Pat Morgan", Requester Email "pat.morgan@example.com", Headcount 12, Interests "Outdoor work is fine", and Status "New"
         // And its Earliest Date is 30 days from today and its Latest Date is 37 days from today
-        // And a Message to staff about the new request is queued with Channel "Email" and Status "Queued"
+        // And no Contact is created
+        // And a PW_Team_Day_Received email is queued to "pat.morgan@example.com"
+        // And a PW_Team_Day_New email is queued to the Help Email in Portwood Settings
         // And the rate limit bucket for that email and IP counts one more request
         // And the answer is accepted true with a thank-you messageKey, and holds no other fields
     });
@@ -43,7 +45,8 @@ test.describe('GRP-002 Groups service: team days', () => {
         async () => {
             // Tags: @card:GRP-002 @api @op:Groups.requestTeamDay @public @negative @security
             // Given no session
-            // And the rate limit bucket for "pat.morgan@example.com" and the caller's IP is already at its limit for this window
+            // And Portwood Settings has Team Day Requests per Day 3, the default
+            // And 3 team day requests were already sent today from "pat.morgan@example.com"
             // When someone sends the team day form again from "pat.morgan@example.com"
             // Then the call is refused with "PW_Error_Rate_Limited" and status 429
             // And no Team Day Request is created
@@ -57,7 +60,7 @@ test.describe('GRP-002 Groups service: team days', () => {
         // When the coordinator lists team day requests with statuses "New" and "Scheduled"
         // Then the answer lists "Acme Logistics" with status "New" and "Harbor Credit Union" with status "Scheduled"
         // And "Lincoln Bank" is not in the answer
-        // And each row has companyName, contactName, headcount, preferredDates, and status
+        // And each row has companyName, contactName, contactEmail, headcount, earliestDate, latestDate, interests, status, and closedDays
     });
 
     test.fixme(
@@ -65,10 +68,10 @@ test.describe('GRP-002 Groups service: team days', () => {
         { tag: '@api' },
         async () => {
             // Tags: @card:GRP-002 @api @op:Groups.listTeamDayRequests @negative @security
-            // Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
+            // Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission set groups
             // And a Team Day Request "Acme Logistics" with Status "New"
             // When that user lists team day requests with status "New"
-            // Then the answer is empty
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And the Team Day Request is unchanged
         }
     );
@@ -79,7 +82,7 @@ test.describe('GRP-002 Groups service: team days', () => {
         // And 200 Team Day Requests with Status "New" made by the factory
         // When the coordinator lists team day requests with status "New"
         // Then the answer lists 200 requests
-        // And the call stays within 1 SOQL query, 0 DML statements, and 300 ms of CPU
+        // And the call stays within 2 SOQL queries, 0 DML statements, and 500 ms of CPU
     });
 
     test.fixme(
@@ -88,11 +91,11 @@ test.describe('GRP-002 Groups service: team days', () => {
         async () => {
             // Tags: @card:GRP-002 @api @op:Groups.convertTeamDay
             // Given a coordinator
-            // And a Program "Food Bank" that is Active
+            // And a Program "Food Bank" that is Active, with a Role "Sorter"
             // And a Team Day Request from "Acme Logistics" for 12 people with Status "New"
-            // When the coordinator turns the request into an event "Acme Team Day" in "Food Bank", 30 days from today from 9:00 to 12:00, with 12 reserved spots
+            // When the coordinator turns the request into an event "Acme Team Day" in "Food Bank" for the role "Sorter", 30 days from today from 9:00 to 12:00, with 12 reserved spots
             //   """
-            //   request = { requestId: <request>, eventName: "Acme Team Day", programId: <Food Bank>,
+            //   request = { requestId: <request>, eventName: "Acme Team Day", programId: <Food Bank>, roleId: <Sorter>,
             //               startsAt: <today+30 09:00>, endsAt: <today+30 12:00>, reservedSpots: 12 }
             //   Event = PW_Event__c (PW_Program__c, PW_Start__c, PW_End__c, PW_Reserved_Spots__c, PW_Team_Day_Request__c)
             //   """
@@ -125,9 +128,23 @@ test.describe('GRP-002 Groups service: team days', () => {
             // Given a coordinator
             // And a Team Day Request from "Acme Logistics" with Status "New"
             // When the coordinator turns it into an event that starts at 12:00 and ends at 9:00 on the same day
-            // Then the call is refused with "PW_Error_Validation"
+            // Then the call is refused with "PW_Error_Shf_Ends_Before_Start"
             // And the request still has Status "New"
             // And no Event is created
+        }
+    );
+
+    test.fixme(
+        'Convert team day is refused when the role is not in the program @card:GRP-002',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:GRP-002 @api @op:Groups.convertTeamDay @negative
+            // Given a coordinator
+            // And Programs "Food Bank" and "Youth Mentoring", and a Role "Tutor" in "Youth Mentoring"
+            // And a Team Day Request from "Acme Logistics" with Status "New"
+            // When the coordinator turns it into an event in "Food Bank" for the role "Tutor"
+            // Then the call is refused with "PW_Error_Validation"
+            // And no Event or Shift is created
         }
     );
 

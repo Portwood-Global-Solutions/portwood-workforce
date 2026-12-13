@@ -131,7 +131,7 @@ test.describe('WVR-001 Waiver service: templates', () => {
             // And an Active Waiver Template "Warehouse Waiver"
             // And volunteers Ana Ruiz and Ben Cole, both with an email address
             // When the coordinator sends a waiver request for "Warehouse Waiver" to Ana and Ben
-            // Then a "Please sign your waiver" email is queued for Ana and for Ben, each related to "Warehouse Waiver" and carrying a link to the portal's Waivers page
+            // Then a "Please sign your waiver" email (PW_Waiver_Request) is queued for Ana and for Ben, each related to "Warehouse Waiver" and carrying a link to the portal's Waivers page
             // And the answer has 2 RecordResults with success true
             // And no Waiver Signature is created
         }
@@ -170,7 +170,7 @@ test.describe('WVR-001 Waiver service: templates', () => {
             // And an Active Waiver Template "Warehouse Waiver"
             // And a volunteer "Ana Ruiz" with an email address and a volunteer "Dev Shah" with no email address
             // When the coordinator sends a waiver request for "Warehouse Waiver" to Ana and Dev
-            // Then a "Please sign your waiver" email is queued for Ana
+            // Then a "Please sign your waiver" email (PW_Waiver_Request) is queued for Ana
             // And the answer has Ana's RecordResult with success true and Dev's with success false and an errorKey
         }
     );

@@ -16,7 +16,7 @@ test.describe('MSG-005 Answer volunteer replies', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Ava Reed" sent an Inbound Message "Can I bring my son?" that nobody has read
             // And "Casey Coordinator" is signed in to the Console
             // When "Casey Coordinator" opens the Console at "#/inbox", opens the thread with "Ava Reed", types "Yes, if he is 12 or older.", and clicks the blue Send button
@@ -32,7 +32,7 @@ test.describe('MSG-005 Answer volunteer replies', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Cy Lane" has Email Opt Out checked and sent an Inbound Message "Please call me"
         // When "Casey Coordinator" replies "I will call you today." to "Cy Lane" at "#/inbox"
         // Then the reply is sent and an Outbound Message to "Cy Lane" is logged

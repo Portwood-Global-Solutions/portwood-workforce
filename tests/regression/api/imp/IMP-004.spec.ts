@@ -29,7 +29,7 @@ test.describe('IMP-004 Make an impact report for funders', () => {
         // Tags: @card:IMP-004 @api @ui @op:Impact.generateFunderDocument
         // Given a coordinator
         // And Portwood Settings has Organization Name "Riverside Food Bank"
-        // And the org has a logo image set for Portwood documents
+        // And Portwood Settings has Logo File set to the Id of the org's logo image (a Salesforce File)
         // When the coordinator opens the Impact report for last month and clicks Print as PDF
         // Then a PDF downloads whose first page shows the org logo and "Riverside Food Bank"
     });

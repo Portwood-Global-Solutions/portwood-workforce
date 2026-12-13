@@ -15,7 +15,7 @@ test.describe('MIG-002 Import service: v4s', () => {
             // Given the default Portwood Settings
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+            // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
             // And a CSV file "people.csv" with these columns and 25 rows:
             //   """
             //   First Name,Last Name,Email Address,Mobile,Skills
@@ -32,7 +32,7 @@ test.describe('MIG-002 Import service: v4s', () => {
         // Given the default Portwood Settings
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+        // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
         // And a CSV file "people.csv" with these columns and 25 rows:
         //   """
         //   First Name,Last Name,Email Address,Mobile,Skills
@@ -47,12 +47,12 @@ test.describe('MIG-002 Import service: v4s', () => {
         // Given the default Portwood Settings
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+        // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
         // And a CSV file "people.csv" with these columns and 25 rows:
         //   """
         //   First Name,Last Name,Email Address,Mobile,Skills
         //   """
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" calls Import.detectV4s
         // Then the call is refused
     });
@@ -62,7 +62,7 @@ test.describe('MIG-002 Import service: v4s', () => {
         // Given the default Portwood Settings
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+        // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
         // And a CSV file "people.csv" with these columns and 25 rows:
         //   """
         //   First Name,Last Name,Email Address,Mobile,Skills
@@ -80,14 +80,14 @@ test.describe('MIG-002 Import service: v4s', () => {
             // Given the default Portwood Settings
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+            // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
             // And a CSV file "people.csv" with these columns and 25 rows:
             //   """
             //   First Name,Last Name,Email Address,Mobile,Skills
             //   """
             // And the org has Volunteers for Salesforce objects with 4 jobs, 30 shifts, and 120 hours records
             // When "Ada Admin" calls Import.stageV4sMigration
-            // Then the call succeeds and returns an ImportPreview with kind "V4S" and rowCount 154
+            // Then the call succeeds and returns an ImportPreview with kind "Volunteers for Salesforce" and rowCount 154
             // And one Import Batch is saved with Source "Volunteers for Salesforce"
             // And 154 Import Rows are saved under it with Status "Pending"
             // And no Program, Role, Shift, Assignment, or Time Entry was created yet
@@ -102,7 +102,7 @@ test.describe('MIG-002 Import service: v4s', () => {
             // Given the default Portwood Settings
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Ada Admin" with the "Portwood Admin" permission set
+            // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
             // And a CSV file "people.csv" with these columns and 25 rows:
             //   """
             //   First Name,Last Name,Email Address,Mobile,Skills

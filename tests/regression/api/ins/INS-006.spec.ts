@@ -13,7 +13,7 @@ test.describe('INS-006 Watch volunteer engagement on a dashboard', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Metric Snapshots "Active People" with Period "Month" for each of the last 6 months with Values 30, 32, 35, 33, 40, and 41
         // And "Casey Coordinator" is signed in to Salesforce
         // When "Casey Coordinator" runs the Portwood report of active volunteers by month
@@ -27,7 +27,7 @@ test.describe('INS-006 Watch volunteer engagement on a dashboard', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Metric Snapshots "New People" and "Lapsed People" with Period "Month" for each month of the last 2 quarters
         // When "Casey Coordinator" runs the Portwood report of new versus lapsed volunteers
         // Then the report groups by quarter and shows the "New People" and "Lapsed People" totals side by side
@@ -40,10 +40,10 @@ test.describe('INS-006 Watch volunteer engagement on a dashboard', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Chapter "North" and a Chapter "South"
         // And Metric Snapshots "Active People" for both Chapters this month
-        // And a staff user "Nora North" with the "Portwood Chapter Coordinator" permission set who sees only Chapter "North"
+        // And a staff user "Nora North" with the "Portwood Chapter Coordinator" permission set group who sees only Chapter "North"
         // When "Nora North" opens the Portwood Engagement dashboard
         // Then the dashboard runs as "Nora North" and shows only Chapter "North" numbers
         // And each dashboard component shows the same number as the report behind it
@@ -58,7 +58,7 @@ test.describe('INS-006 Watch volunteer engagement on a dashboard', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And 2000 Metric Snapshots across every Metric value
             // When "Casey Coordinator" runs each Portwood engagement report
             // Then each report finishes inside the standard report limits with no error

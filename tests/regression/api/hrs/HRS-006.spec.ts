@@ -12,7 +12,7 @@ test.describe('HRS-006 Log hours for someone', () => {
         // Given volunteers "Ana Ruiz", "Ben Cole", and "Dee Shah"
         // And a coordinator clicks Log hours on the Approve Hours screen
         // When the coordinator picks the three people, picks yesterday and 2 hours, checks the answers, and clicks Save
-        // Then each of the three has a Time Entry for yesterday with Hours 2.00
+        // Then one logHours call with contactIds for the three people gives each of them a Time Entry for yesterday with Hours 2.00
         // And the wizard ends on a done step that names the three people
     });
 

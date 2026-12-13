@@ -69,8 +69,8 @@ test.describe('WTL-001 Waitlist service', () => {
             // And Ana's Assignment is still "Waitlisted" and was not given the spot
             // And Cara's Assignment is still "Waitlisted" at position 2, and Ana is at position 1
             // And the answer has one PromotionResult for the shift with Ben's Assignment promoted, Ana's Assignment skipped, and openSpotsLeft 0
-            // And a "Waitlist spot confirmed" email is queued for Ben
-            // And a "Waitlist skipped" email is queued for Ana, saying her waiver expired
+            // And a "Waitlist spot confirmed" email (PW_Waitlist_Promoted) is queued for Ben
+            // And a "Waitlist skipped" email (PW_Waitlist_Skipped) is queued for Ana, saying her waiver expired
             // And a PW_Assignment_Changed__e event is published for Ben's Assignment with Change "Promoted", Old Status "Waitlisted", and New Status "Confirmed"
             //   """
             //   PW_Assignment_Changed__e (PW_Record_Id__c = Ben's Assignment, PW_Shift_Id__c, PW_Contact_Id__c = Ben, PW_Change_Type__c = Promoted, PW_Old_Status__c = Waitlisted, PW_New_Status__c = Confirmed)
@@ -117,7 +117,7 @@ test.describe('WTL-001 Waitlist service', () => {
         // Given 200 Shifts, each with 1 open spot and 2 eligible waitlisted people
         // When the system promotes the next people on all 200 shifts in one call
         // Then on each shift the person at position 1 has Status "Confirmed" and the other is at position 1 of the waitlist
-        // And 200 "Waitlist spot confirmed" emails are queued
+        // And 200 "Waitlist spot confirmed" email (PW_Waitlist_Promoted)s are queued
         // And 200 PW_Assignment_Changed__e events are published
         // And the call stays within 14 SOQL queries, 3 DML statements, and 5000 ms of CPU
     });
@@ -134,7 +134,7 @@ test.describe('WTL-001 Waitlist service', () => {
             // Then Ben's Assignment has Status "Confirmed" and no Waitlist Position
             // And Ana's Assignment is still "Waitlisted" at position 1
             // And the answer has a PromotionResult with Ben's Assignment promoted and openSpotsLeft 0
-            // And a "Waitlist spot confirmed" email is queued for Ben
+            // And a "Waitlist spot confirmed" email (PW_Waitlist_Promoted) is queued for Ben
             // And a PW_Assignment_Changed__e event is published for Ben's Assignment with New Status "Confirmed"
         }
     );
@@ -182,7 +182,7 @@ test.describe('WTL-001 Waitlist service', () => {
         // And 200 Shifts, each with 1 open spot and 1 waitlisted person
         // When the coordinator promotes all 200 waitlisted Assignments by hand in one call
         // Then all 200 Assignments have Status "Confirmed"
-        // And 200 "Waitlist spot confirmed" emails are queued
+        // And 200 "Waitlist spot confirmed" email (PW_Waitlist_Promoted)s are queued
         // And the call stays within 12 SOQL queries, 3 DML statements, and 3000 ms of CPU
     });
 

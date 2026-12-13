@@ -11,7 +11,7 @@ test.describe('SET-001 Setup service: wizard', () => {
         // Tags: @card:SET-001 @api @op:Setup.getSetupStatus
         // Given an admin
         //   """
-        //   User with the PW_Admin permission set
+        //   User with the PW_Admin permission set group
         //   """
         // And Portwood Settings has Organization Name "Riverside Food Bank" and Sign-In Mode "Small"
         //   """
@@ -37,7 +37,7 @@ test.describe('SET-001 Setup service: wizard', () => {
             // Tags: @card:SET-001 @api @op:Setup.getSetupStatus @negative @security
             // Given a coordinator
             //   """
-            //   User with the PW_Coordinator permission set and not PW_Admin
+            //   User with the PW_Coordinator permission set group and not PW_Admin
             //   """
             // When the coordinator opens Set up Portwood
             // Then the call is refused with "PW_Error_Set_Not_Admin"
@@ -89,6 +89,9 @@ test.describe('SET-001 Setup service: wizard', () => {
             //   PW_Settings__mdt.Default: PW_Org_Display_Name__c, PW_Identity_Mode__c, PW_Default_Time_Zone__c
             //   """
             // And emails Portwood sends come from "volunteer@example.org"
+            //   """
+            //   PW_Settings__mdt.Default.PW_Sender_Email__c = volunteer@example.org; PW_Logo_File__c = the new ContentVersion Id
+            //   """
         }
     );
 
@@ -161,25 +164,38 @@ test.describe('SET-001 Setup service: wizard', () => {
         // Tags: @card:SET-001 @api @op:Setup.assignPermissions
         // Given an admin
         // And staff users "Cara Diaz" and "Dev Shah" with no Portwood permission set group
-        // When the admin gives Cara the "Portwood Coordinator" group and Dev the "Portwood Shift Lead" group
+        // When the admin gives Cara the "PW_Coordinator" group and Dev the "PW_Shift_Lead" group
         //   """
         //   { "assignments": [
-        //       { "userId": "{Cara Diaz}", "groupName": "Portwood Coordinator" },
-        //       { "userId": "{Dev Shah}", "groupName": "Portwood Shift Lead" } ] }
+        //       { "userId": "{Cara Diaz}", "groupName": "PW_Coordinator" },
+        //       { "userId": "{Dev Shah}", "groupName": "PW_Shift_Lead" } ] }
         //   """
-        // Then Cara has a PermissionSetAssignment for the "Portwood Coordinator" permission set group
-        // And Dev has a PermissionSetAssignment for the "Portwood Shift Lead" permission set group
+        // Then Cara has a PermissionSetAssignment for the "PW_Coordinator" permission set group (label "Portwood Coordinator")
+        // And Dev has a PermissionSetAssignment for the "PW_Shift_Lead" permission set group
         // And the answer has 2 RecordResults with success true
     });
 
-    test.fixme('One unknown group does not stop the other assignments @card:SET-001', { tag: '@api' }, async () => {
+    test.fixme(
+        'One user who cannot be found does not stop the other assignments @card:SET-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:SET-001 @api @op:Setup.assignPermissions @negative
+            // Given an admin
+            // And a staff user "Cara Diaz" and an inactive user "Dev Shah"
+            // When the admin gives Cara and Dev the "PW_Coordinator" group in one call
+            // Then Cara has a PermissionSetAssignment for the "PW_Coordinator" permission set group
+            // And the answer has 2 RecordResults: Cara's with success true, and Dev's with success false and errorKey "PW_Error_Not_Found"
+            // And Dev has no new PermissionSetAssignment
+        }
+    );
+
+    test.fixme('A group outside the Portwood groups is refused @card:SET-001', { tag: '@api' }, async () => {
         // Tags: @card:SET-001 @api @op:Setup.assignPermissions @negative
         // Given an admin
-        // And staff users "Cara Diaz" and "Dev Shah"
-        // When the admin gives Cara the "Portwood Coordinator" group and Dev a group named "No Such Group"
-        // Then Cara has a PermissionSetAssignment for the "Portwood Coordinator" permission set group
-        // And the answer has 2 RecordResults: Cara's with success true, and Dev's with success false and errorKey "PW_Error_Not_Found"
-        // And Dev has no new PermissionSetAssignment
+        // And a staff user "Cara Diaz"
+        // When the admin gives Cara a group named "System_Admin_Everything"
+        // Then the call is refused with status 400, because groupName must be one of PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Chapter_Coordinator, or PW_Safety_Officer
+        // And Cara has no new PermissionSetAssignment
     });
 
     test.fixme(
@@ -189,7 +205,7 @@ test.describe('SET-001 Setup service: wizard', () => {
             // Tags: @card:SET-001 @api @op:Setup.assignPermissions @negative
             // Given an admin
             // And 201 staff users
-            // When the admin gives all 201 users the "Portwood Coordinator" group in one call
+            // When the admin gives all 201 users the "PW_Coordinator" group in one call
             // Then the call is refused with "PW_Error_Too_Many"
             // And no PermissionSetAssignment is created
         }
@@ -199,7 +215,7 @@ test.describe('SET-001 Setup service: wizard', () => {
         // Tags: @card:SET-001 @api @op:Setup.assignPermissions @negative @security
         // Given a coordinator
         // And a staff user "Dev Shah"
-        // When the coordinator gives Dev the "Portwood Admin" group
+        // When the coordinator gives Dev the "PW_Admin" group
         // Then the call is refused with "PW_Error_Set_Not_Admin"
         // And Dev has no new PermissionSetAssignment
     });
@@ -208,8 +224,8 @@ test.describe('SET-001 Setup service: wizard', () => {
         // Tags: @card:SET-001 @api @op:Setup.assignPermissions @bulk
         // Given an admin
         // And 200 staff users with no Portwood permission set group
-        // When the admin gives all 200 users the "Portwood Coordinator" group in one call
-        // Then each of the 200 users has a PermissionSetAssignment for the "Portwood Coordinator" group
+        // When the admin gives all 200 users the "PW_Coordinator" group in one call
+        // Then each of the 200 users has a PermissionSetAssignment for the "PW_Coordinator" group
         // And the answer has 200 RecordResults with success true
         // And the call stays within 3 SOQL queries, 1 DML statement, and 800 ms of CPU
     });
@@ -222,8 +238,9 @@ test.describe('SET-001 Setup service: wizard', () => {
             // Given an admin
             // And the org has no Portwood programs
             // When the admin loads the "Small" sample data
-            // Then the answer is the number of records loaded, greater than 0
-            // And the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
+            // Then the answer is the number of records that will be loaded, greater than 0
+            // And PW_SampleDataJob is queued
+            // And when the job finishes, the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
             // And every sample record follows the sample-data plan
             //   """
             //   score/model/generated/sample-data-plan.json

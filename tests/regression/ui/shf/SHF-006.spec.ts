@@ -26,7 +26,7 @@ test.describe('SHF-006 Manage shifts on the calendar', () => {
         // When the coordinator opens "Sat Sort", clicks Cancel shift, types the reason "The truck broke down.", and confirms
         // Then the screen says the shift was cancelled and 2 people were told
         // And "Sat Sort" shows as Cancelled on the Calendar, in words and not only by color
-        // And a "Shift cancelled" email is queued for Ana and for Ben
+        // And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben
     });
 
     test.fixme('Closing a location for a day cancels its shifts @card:SHF-006', { tag: '@ui' }, async () => {
@@ -36,7 +36,7 @@ test.describe('SHF-006 Manage shifts on the calendar', () => {
         // When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, types "Ice storm", and confirms
         // Then the screen says 2 shifts were cancelled and 3 people were told
         // And both shifts show as Cancelled on the Calendar
-        // And a "Shift cancelled" email is queued for each of the 3 people
+        // And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people
     });
 
     test.fixme(
@@ -48,7 +48,7 @@ test.describe('SHF-006 Manage shifts on the calendar', () => {
             // And a coordinator has the Console open on the Calendar on this week
             // When the coordinator opens "Sat Sort", moves it to 10:00 to 13:00, sets 8 spots, and saves
             // Then "Sat Sort" shows from 10:00 to 13:00 with 2 of 8 filled
-            // And a "Shift changed" email is queued for the 2 people on it
+            // And a "Shift changed" email (PW_Shift_Changed) is queued for the 2 people on it
         }
     );
 

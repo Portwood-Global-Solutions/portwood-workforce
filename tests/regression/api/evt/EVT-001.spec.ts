@@ -87,12 +87,12 @@ test.describe('EVT-001 Event registration service: setup', () => {
         async () => {
             // Tags: @card:EVT-001 @api @op:EventRegistration.saveEventDraft @negative @security
             // Given a Program "Community Meals"
-            // And a user with none of the Coordinator, EventStaff, or ChapterCoordinator permission sets
+            // And a user with none of the Coordinator, EventStaff, or ChapterCoordinator permission set groups
             // And a valid event draft "Spring Fun Run" with one free ticket type
             // When that user saves the draft
-            // Then the call is refused
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And no Event, Event Session, or Ticket Type is created
-            // And listing events as that user returns no rows
+            // And listing events as that user is refused the same way
         }
     );
 
@@ -107,10 +107,10 @@ test.describe('EVT-001 Event registration service: setup', () => {
         // And a coordinator
         // When the coordinator publishes the event
         // Then the Event has Status "Published"
-        // And the Campaign "Spring Fun Run 2027" is Active
+        // And the Campaign "Spring Fun Run 2027" is Active, with Campaign Member Statuses Registered, Waitlisted, Attended (responded), No Show, and Cancelled
         // And the answer is an EventView with status "Published" and a publicUrl ending in "#/events/" followed by the Event Id
         // And a guest with no session can open the event with getPublicEvent
-        // And the call stays within 3 SOQL queries and 2 DML statements
+        // And the call stays within 5 SOQL queries and 3 DML statements
     });
 
     test.fixme(
@@ -124,6 +124,20 @@ test.describe('EVT-001 Event registration service: setup', () => {
             // Then the call is refused with "PW_Error_Evt_No_Tickets"
             // And the Event still has Status "Draft"
             // And getPublicEvent for the Event is refused with "PW_Error_Evt_Not_Published"
+        }
+    );
+
+    test.fixme(
+        'Publish event with a paid ticket is refused while the payments slot is not ready @card:EVT-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:EVT-001 @api @op:EventRegistration.publishEvent @op:ProviderSlots.getSlotStatuses @negative
+            // Given a Draft Event "Spring Fun Run" 21 days from today with a Ticket Type "Supporter" at price 25.00
+            // And the payments provider slot is not ready
+            // And a coordinator
+            // When the coordinator publishes the event
+            // Then the call is refused with "PW_Error_Prv_Slot_Not_Ready"
+            // And the Event still has Status "Draft"
         }
     );
 
@@ -172,7 +186,8 @@ test.describe('EVT-001 Event registration service: setup', () => {
             //   Campaign Member = CampaignMember (CampaignId, ContactId, Status)
             //   """
             // When the system syncs Campaign Members for all four Registrations
-            // Then Ana, Ben, and Cara each have one Campaign Member on "Spring Fun Run 2027" whose Status matches their Registration Status
+            // Then Ana, Ben, and Cara each have one Campaign Member on "Spring Fun Run 2027" with Status "Registered", "Attended", and "Cancelled"
+            // And the Campaign has the Campaign Member Statuses Registered, Waitlisted, Attended (responded), No Show, and Cancelled, set when the event was published
             // And Dev has no Campaign Member
             // And the answer is 3
             // And running the sync again creates no duplicate Campaign Members and answers 3

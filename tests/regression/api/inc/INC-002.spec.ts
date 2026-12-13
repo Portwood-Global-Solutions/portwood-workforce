@@ -14,8 +14,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And a volunteer "Ava Reed"
         // And "Ava Reed" has an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
         // And "Ava Reed" has an Assignment on a Shift "Thursday Pack" that ended 2 days ago with Status "Completed" and a Survey Response already saved
@@ -35,8 +35,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // And a volunteer "Ava Reed"
             // And "Ava Reed" has an Assignment on a Shift "Friday Pack" in Program "Food Bank" that ended yesterday with Status "Completed"
             // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -66,8 +66,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // And a volunteer "Ava Reed"
             // And "Ava Reed" has an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
             // And "Ava Reed" already saved a Survey Response with Rating 4 for Shift "Friday Pack"
@@ -85,8 +85,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And a volunteer "Ava Reed"
         // And "Ava Reed" has an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -107,8 +107,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And a volunteer "Ava Reed"
         // And a Shift "Other Team Pack" that ended yesterday with no Assignment for "Ava Reed"
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -127,8 +127,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // And a volunteer "Ava Reed"
             // And these cases, each tried on its own:
             //   | operation     | session                                                                |
@@ -155,8 +155,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Tutoring" with Status "Active"
         // And 12 Survey Responses for Program "Food Bank" with Ratings averaging 4.5 submitted this month
@@ -178,8 +178,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // When "Casey Coordinator" calls Incidents.getSatisfaction with no range and groupBy "Program"
         // Then the call is refused with "PW_Error_Validation"
     });
@@ -191,8 +191,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // And 12 Survey Responses for Program "Food Bank" submitted this month
         // When "Una Unlisted" calls Incidents.getSatisfaction for this month grouped by "Program"
@@ -209,8 +209,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
             // And a Role "Sorter" in Program "Food Bank"
             // And a Location "North Warehouse" with Time Zone "America/Chicago"
             // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
             // And a volunteer "Ava Reed" with an Assignment on Shift "Saturday Sort" with Status "Completed"
             // And a volunteer "Ben Ortiz" with an Assignment on Shift "Saturday Sort" with Status "No Show"
             // And a volunteer "Cy Lane" with an Assignment on Shift "Saturday Sort" with Status "Cancelled"
@@ -229,14 +229,15 @@ test.describe('INC-002 Incidents service: surveys', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And a volunteer "Ava Reed" with an Assignment on Shift "Saturday Sort" with Status "Completed"
         // And Shift "Saturday Sort" ended 1 hour ago
         // And the system already called Incidents.sendSurveyInvites with asOf now
         // When the system calls Incidents.sendSurveyInvites again an hour later
         // Then the call returns 0
-        // And "Ava Reed" has exactly one survey invite Message for Shift "Saturday Sort"
+        // And "Ava Reed" has exactly one Message with template "PW_Survey_Invite" for Shift "Saturday Sort"
+        // And her Assignment on Shift "Saturday Sort" has Survey Sent On set
     });
 
     test.fixme('The survey invite job handles 200 people in one batch @card:INC-002', { tag: '@api' }, async () => {
@@ -246,8 +247,8 @@ test.describe('INC-002 Incidents service: surveys', () => {
         // And a Role "Sorter" in Program "Food Bank"
         // And a Location "North Warehouse" with Time Zone "America/Chicago"
         // And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
         // And 200 volunteers each with an Assignment with Status "Completed" on Shifts that ended in the last hour
         // When PW_SurveyInviteJob runs one batch of 200
         // Then the batch uses at most 4 SOQL queries, 1 DML statement, and 5000 ms of CPU

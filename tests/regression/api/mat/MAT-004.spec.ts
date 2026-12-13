@@ -16,7 +16,7 @@ test.describe('MAT-004 Tell us your skills and when you are free', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an active volunteer "Ava Reed" with no skills and no Availability
         // And "Ava Reed" is signed in to the portal by magic link
         // When "Ava Reed" opens the portal at "#/my-skills", picks "Forklift" and "Spanish", picks Saturday and Sunday from 08:00 to 12:00, and clicks the blue button
@@ -34,7 +34,7 @@ test.describe('MAT-004 Tell us your skills and when you are free', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And an active volunteer "Ava Reed" with no skills and Availability only on Monday from 18:00 to 21:00
         // And "Ava Reed" is signed in to the portal by magic link
         // When "Ava Reed" adds Skill "Forklift" and Saturday 08:00 to 13:00 on "#/my-skills", saves, and opens her suggested shifts
@@ -51,7 +51,7 @@ test.describe('MAT-004 Tell us your skills and when you are free', () => {
         // And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
         // And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
         // And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Shift "Saturday Delivery" has 2 Confirmed Assignments and People Needed 3
         // And "Ava Reed" was invited to Shift "Saturday Delivery" and is eligible
         // When "Ava Reed" opens the invite link from her email in the portal with no session

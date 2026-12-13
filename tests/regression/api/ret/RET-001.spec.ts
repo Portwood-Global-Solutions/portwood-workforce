@@ -160,9 +160,9 @@ test.describe('RET-001 Retention service: scores', () => {
         // And volunteers "Ana Ruiz" and "Ben Cole", both with Lapse Risk "High", an email address, and News Email Opt-In true
         // When the coordinator sends Ana and Ben the "We miss you" nudge with the personal note "We have new Saturday shifts. Hope to see you!"
         //   """
-        //   { "request": { "contactIds": ["{Ana Ruiz}", "{Ben Cole}"], "templateKey": "WeMissYou", "personalNote": "We have new Saturday shifts. Hope to see you!" } }
+        //   { "request": { "contactIds": ["{Ana Ruiz}", "{Ben Cole}"], "templateKey": "PW_We_Miss_You", "personalNote": "We have new Saturday shifts. Hope to see you!" } }
         //   """
-        // Then a "We miss you" email is queued for Ana and for Ben, each carrying the personal note
+        // Then a "We miss you" email (PW_We_Miss_You) is queued for Ana and for Ben, each carrying the personal note
         // And the answer has 2 RecordResults, both with success true
     });
 
@@ -172,7 +172,7 @@ test.describe('RET-001 Retention service: scores', () => {
         // And a volunteer "Ana Ruiz" who allows messages
         // And a volunteer "Ben Cole" who opted out of email
         // When the coordinator sends Ana and Ben the "We miss you" nudge
-        // Then a "We miss you" email is queued for Ana
+        // Then a "We miss you" email (PW_We_Miss_You) is queued for Ana
         // And no email is queued for Ben
         // And the answer has 2 RecordResults: Ana's with success true, and Ben's with success false
     });
@@ -219,7 +219,7 @@ test.describe('RET-001 Retention service: scores', () => {
     );
 
     test.fixme('Gifts recorded in NPSP flag a volunteer as a donor @card:RET-001', { tag: '@api' }, async () => {
-        // Tags: @card:RET-001 @api @op:Retention.refreshDonorFlags @system
+        // Tags: @card:RET-001 @api @op:Retention.refreshDonorFlags @system @rehearsal
         // Given an org where NPSP is installed beside Portwood (the nightly rehearsal's NPSP org)
         // And a volunteer "Ana Ruiz" with a closed-won NPSP donation of 25 dollars dated 10 days ago and no Portwood Gift
         // When the system refreshes donor flags for Ana

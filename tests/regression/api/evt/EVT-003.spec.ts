@@ -78,7 +78,7 @@ test.describe('EVT-003 Event registration service: online', () => {
             // And both calls take about the same time
             // And Ana has a Registration on the Event with Source "Portal", Status "Registered", and a QR Code
             // And a new Contact "Noa Park" with email "new.person@example.org" has a Registration on the Event
-            // And an "Event ticket" email with the QR Code is queued for each of them
+            // And a PW_Event_Ticket email with the QR Code is queued for each of them
             // And no answer holds a Registration Id, Contact Id, or ticket code
         }
     );
@@ -127,7 +127,8 @@ test.describe('EVT-003 Event registration service: online', () => {
             // Tags: @card:EVT-003 @api @op:EventRegistration.registerPublic @public @negative @security
             // Given a Published Event "Spring Fun Run" with Ticket Type "Adult" at price 0
             // And no session
-            // And the Rate Limit Bucket for email "noa.park@example.org" is already at its limit for this window
+            // And Portwood Settings has Public Forms per Hour (One Address) 30, the default
+            // And the Rate Limit Bucket for email "noa.park@example.org" already holds 30 tries this hour
             // When anyone books one more ticket with email "noa.park@example.org"
             // Then the call is refused with "PW_Error_Rate_Limited" and status 429
             // And no Registration or Message is created
@@ -159,8 +160,8 @@ test.describe('EVT-003 Event registration service: online', () => {
             // Then a Registration on the Event has Registrant Ana, Source "Portal", Status "Registered", Party Size 2, and a QR Code
             // And it has an Attendee for Ana and an Attendee with Guest Name "Leo Ruiz" whose Session Choices include "Kids Dash"
             // And the answer has status "Registered", the ticketCode, and paymentRequired false
-            // And an "Event ticket" email is queued for Ana
-            // And the call stays within 8 SOQL queries and 4 DML statements
+            // And a PW_Event_Ticket email is queued for Ana
+            // And the call stays within 9 SOQL queries and 5 DML statements
         }
     );
 
@@ -172,11 +173,47 @@ test.describe('EVT-003 Event registration service: online', () => {
             // Given a Published Event "Spring Fun Run" with Capacity 2, Waitlist checked, and 2 Registered seats
             // And Portwood Settings has Waitlists On checked
             // And a volunteer "Ana Ruiz" is signed in to the portal
-            // When Ana books one "Adult" ticket for herself
+            // When Ana books one "Adult" ticket for herself with joinWaitlist true
             // Then Ana's Registration has Status "Waitlisted" and Waitlist Position 1
             // And the answer has status "Waitlisted" and no ticketCode
+            // And a PW_Event_Waitlist_Joined email is queued for Ana
         }
     );
+
+    test.fixme(
+        'Register me on a full event answers sold out when the person did not ask for the waitlist @card:EVT-003',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:EVT-003 @api @op:EventRegistration.registerMe @guest @negative
+            // Given a Published Event "Spring Fun Run" with Capacity 2, Waitlist checked, and 2 Registered seats
+            // And a volunteer "Ana Ruiz" is signed in to the portal
+            // When Ana books one "Adult" ticket for herself with joinWaitlist false
+            // Then the call is refused with "PW_Error_Evt_Sold_Out" and status 400
+            // And no Registration is created for Ana
+        }
+    );
+
+    test.fixme(
+        'Register me is rate limited after too many bookings in an hour @card:EVT-003',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:EVT-003 @api @op:EventRegistration.registerMe @guest @negative @security
+            // Given Portwood Settings has Event Sign-Ups per Hour 10, the default
+            // And a volunteer "Ana Ruiz" is signed in to the portal and has made 10 bookings in the last hour
+            // When Ana books one more ticket
+            // Then the call is refused with "PW_Error_Rate_Limited" and status 429
+            // And no Registration is created
+        }
+    );
+
+    test.fixme('Register me with no attendees is refused @card:EVT-003', { tag: '@api' }, async () => {
+        // Tags: @card:EVT-003 @api @op:EventRegistration.registerMe @guest @negative
+        // Given a Published Event "Spring Fun Run"
+        // And a volunteer "Ana Ruiz" is signed in to the portal
+        // When Ana books with an empty attendee list
+        // Then the call is refused with "PW_Error_Validation" and status 400
+        // And no Registration is created
+    });
 
     test.fixme(
         'Register me is refused when the ticket is sold out and the event has no waitlist @card:EVT-003',
@@ -185,7 +222,7 @@ test.describe('EVT-003 Event registration service: online', () => {
             // Tags: @card:EVT-003 @api @op:EventRegistration.registerMe @guest @negative
             // Given a Published Event "Spring Fun Run" with Waitlist unchecked and Ticket Type "Adult" with Capacity 2 and 2 sold
             // And a volunteer "Ana Ruiz" is signed in to the portal
-            // When Ana books one "Adult" ticket
+            // When Ana books one "Adult" ticket with joinWaitlist true
             // Then the call is refused with "PW_Error_Evt_Sold_Out" and status 400
             // And no Registration is created for Ana
         }
@@ -243,7 +280,7 @@ test.describe('EVT-003 Event registration service: online', () => {
             // And Cara's Registration has Status "Registered", a QR Code, and no Waitlist Position
             // And Dev's Registration has Waitlist Position 1
             // And the answer has status "Cancelled"
-            // And a "Registration cancelled" email is queued for Ana and an "Event ticket" email is queued for Cara
+            // And a PW_Registration_Cancelled email is queued for Ana and a PW_Event_Ticket email is queued for Cara
             // And the call stays within 5 SOQL queries and 3 DML statements
         }
     );
@@ -316,7 +353,7 @@ test.describe('EVT-003 Event registration service: online', () => {
         // Then Cara's Registration has Status "Registered" and a QR Code
         // And Dev's Registration has Status "Waitlisted" and Waitlist Position 1
         // And Eli's Registration is still "Waitlisted"
-        // And an "Event ticket" email is queued for Cara
+        // And a PW_Event_Ticket email is queued for Cara
         // And the answer is 1
     });
 

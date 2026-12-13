@@ -22,7 +22,7 @@ test.describe('GRP-003 Groups service: requirements', () => {
             //                         PW_Due_Date__c, PW_Supervisor_Name__c, PW_Supervisor_Email__c, PW_Status__c)
             //   """
             // Then a Service Requirement exists for Jordan with Type "School", Target Hours 40, the Due Date 60 days from today, Supervisor Name "Ms. Grant", and Status "Active"
-            // And the answer has contactName "Jordan Lee", kind "School", targetHours 40, hoursDone 0, status "Open", and no letter
+            // And the answer has contactName "Jordan Lee", kind "School", targetHours 40, hoursDone 0, status "Active", pace "On Track", letterReady false, and no letter
             // And the call stays within 3 SOQL queries and 1 DML statement
         }
     );
@@ -34,7 +34,7 @@ test.describe('GRP-003 Groups service: requirements', () => {
             // Tags: @card:GRP-003 @api @op:Groups.saveServiceRequirement @negative
             // Given a coordinator
             // And a volunteer "Jordan Lee"
-            // When the coordinator saves a "Court" requirement for Jordan of 0 hours due 30 days from today
+            // When the coordinator saves a "Court Ordered" requirement for Jordan of 0 hours due 30 days from today
             // Then the call is refused with "PW_Error_Validation"
             // And no Service Requirement is created
         }
@@ -45,10 +45,10 @@ test.describe('GRP-003 Groups service: requirements', () => {
         { tag: '@api' },
         async () => {
             // Tags: @card:GRP-003 @api @op:Groups.saveServiceRequirement @negative @security
-            // Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
+            // Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission set groups
             // And a volunteer "Jordan Lee"
             // When that user saves a "School" requirement for Jordan of 40 hours
-            // Then the call is refused, because the user may not create Service Requirements
+            // Then the call is refused with "PW_Error_Not_Authorized" before the service runs
             // And no Service Requirement is created
         }
     );
@@ -57,12 +57,28 @@ test.describe('GRP-003 Groups service: requirements', () => {
         // Tags: @card:GRP-003 @api @op:Groups.listServiceRequirements
         // Given a coordinator
         // And "Jordan Lee" has a "School" requirement of 40 hours with Approved Time Entries of 10 and 20 hours and a Pending Time Entry of 5 hours tied to it
-        // And "Sam Patel" has a "Court" requirement of 20 hours with no hours yet
+        // And "Sam Patel" has a "Court Ordered" requirement of 20 hours with no hours yet
         // When the coordinator lists the service requirements of Jordan and Sam
         // Then Jordan's row has targetHours 40 and hoursDone 30
         // And Sam's row has targetHours 20 and hoursDone 0
-        // And each row has contactName, kind, dueDate, and status
+        // And each row has contactName, kind, dueDate, status, and pace
     });
+
+    test.fixme(
+        "A requirement's pace says whether the hours keep up with the time used @card:GRP-003",
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:GRP-003 @api @op:Groups.listServiceRequirements
+            // Given a coordinator
+            // And "Jordan Lee" has a "School" requirement of 40 hours made 30 days ago and due 30 days from today, with 25 Approved hours
+            // And "Sam Patel" has a "Court Ordered" requirement of 40 hours made 30 days ago and due 30 days from today, with 10 Approved hours
+            // And "Ana Ruiz" has a "Scholarship" requirement of 20 hours with no due date and no hours
+            // When the coordinator lists the service requirements of Jordan, Sam, and Ana
+            // Then Jordan's pace is "On Track", because 25 is at least 40 times 30 / 60
+            // And Sam's pace is "Behind"
+            // And Ana's pace is "On Track", because there is no due date
+        }
+    );
 
     test.fixme(
         'Listing service requirements for more than 200 people is refused @card:GRP-003',
@@ -91,7 +107,7 @@ test.describe('GRP-003 Groups service: requirements', () => {
         async () => {
             // Tags: @card:GRP-003 @api @op:Groups.listMyServiceRequirements @guest
             // Given "Jordan Lee" has a "School" requirement of 40 hours with 30 Approved hours tied to it
-            // And "Sam Patel" has a "Court" requirement of 20 hours
+            // And "Sam Patel" has a "Court Ordered" requirement of 20 hours
             // And Jordan is signed in to the portal
             // When Jordan opens his required hours
             // Then the answer lists one requirement: kind "School", targetHours 40, and hoursDone 30
@@ -106,13 +122,15 @@ test.describe('GRP-003 Groups service: requirements', () => {
         async () => {
             // Tags: @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest
             // Given "Jordan Lee" has a "School" requirement of 40 hours with 40 Approved hours tied to it
-            // And a document provider is installed (a test PW_DocumentProvider that returns a PDF)
+            // And a document provider is installed (a test PW_DocumentProvider that returns a PDF) and named in Portwood Settings, Document Provider
             // And Jordan is signed in to the portal
             // When Jordan asks for the verification letter for that requirement
             // Then a ContentVersion file with the letter exists, linked to the requirement
             // And the requirement's Letter File ID is that file and its Status is "Met"
-            // And the answer has status "Met" and a letter with contentVersionId, fileName, and downloadUrl
-            // And the call stays within 4 SOQL queries and 2 DML statements
+            // And the answer's requirement has status "Met", letterReady true, and no letter link
+            // And the answer's letter has a fileName ending in ".pdf", mimeType "application/pdf", and the PDF as contentBase64
+            // And asking again returns the same file without making a new one
+            // And the call stays within 5 SOQL queries and 2 DML statements
         }
     );
 
@@ -137,7 +155,7 @@ test.describe('GRP-003 Groups service: requirements', () => {
         async () => {
             // Tags: @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative
             // Given "Jordan Lee" has a "School" requirement of 40 hours with 40 Approved hours tied to it
-            // And no document provider is installed
+            // And Portwood Settings has a blank Document Provider, so letters are off
             // And Jordan is signed in to the portal
             // When Jordan asks for the verification letter for that requirement
             // Then the call is refused with "PW_Error_Rec_No_Document_Provider" and status 400
@@ -162,7 +180,7 @@ test.describe('GRP-003 Groups service: requirements', () => {
         { tag: '@api' },
         async () => {
             // Tags: @card:GRP-003 @api @op:Groups.requestVerificationLetter @guest @negative @security
-            // Given "Sam Patel" has a "Court" requirement of 20 hours with 20 Approved hours
+            // Given "Sam Patel" has a "Court Ordered" requirement of 20 hours with 20 Approved hours
             // And a document provider is installed
             // And "Jordan Lee" is signed in to the portal
             // When Jordan asks for the verification letter for Sam's requirement

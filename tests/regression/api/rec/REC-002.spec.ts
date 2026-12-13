@@ -76,6 +76,21 @@ test.describe('REC-002 Recognition service: views', () => {
         // Then the call is refused with "PW_Error_Validation"
     });
 
+    test.fixme('Milestones reached in one year, for certificates @card:REC-002', { tag: '@api' }, async () => {
+        // Tags: @card:REC-002 @api @op:Recognition.listReachedMilestones
+        // Given a coordinator
+        // And volunteers "Ana Ruiz" and "Ben Cole" who each reached "100 Hours" this year, Ana with a certificate and Ben without
+        // And a volunteer "Dev Shah" who reached "100 Hours" last year
+        // When the coordinator lists the milestones reached this year without a certificate
+        //   """
+        //   { "query": { "year": <this year>, "withoutCertificateOnly": true } }
+        //   """
+        // Then the answer has one ReachedMilestone, for Ben, with his Volunteer Milestone Id and no certificate
+        // And the same call with withoutCertificateOnly false answers Ana and Ben, and Ana's has a certificate link
+        // And Dev is in neither answer
+        // And the call stays within 3 SOQL queries, 0 DML statements, and 800 ms of CPU
+    });
+
     test.fixme(
         "The signed-in volunteer's milestones and badges (My Badges, My Dashboard) @card:REC-002",
         { tag: '@api' },

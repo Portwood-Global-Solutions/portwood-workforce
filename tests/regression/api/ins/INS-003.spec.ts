@@ -16,7 +16,7 @@ test.describe('INS-003 Insights service: snapshots', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a Chapter "North"
             // And Program "Food Bank" has Chapter "North"
             // And 3 volunteers each with an Assignment with Status "Completed" and Hours 2 on a Shift in Program "Food Bank" yesterday
@@ -43,7 +43,7 @@ test.describe('INS-003 Insights service: snapshots', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And the system already called Insights.takeSnapshots with snapshotDate yesterday
             // When the system calls Insights.takeSnapshots with snapshotDate yesterday again
             // Then there is still exactly one Metric Snapshot per Snapshot Key for yesterday
@@ -59,10 +59,10 @@ test.describe('INS-003 Insights service: snapshots', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Metric Snapshots "Hours" for Program "Food Bank" for each day of last week with Value 0
             // And 5 Time Entries with Status "Approved" and Hours 4 in Program "Food Bank" dated last Tuesday were imported afterward
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // When "Andy Admin" calls Insights.rebuildSnapshots with a range from last Monday to last Sunday
             // Then the call returns 7
             // And after the queued work finishes, the "Hours" Metric Snapshot for Program "Food Bank" last Tuesday has Value 20
@@ -78,12 +78,25 @@ test.describe('INS-003 Insights service: snapshots', () => {
             // And the Portwood Settings Small Group Size is 10
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // When "Casey Coordinator" calls Insights.rebuildSnapshots with a range from 6 years ago to today
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
+            // When "Andy Admin" calls Insights.rebuildSnapshots with a range from 6 years ago to today
             // Then the call is refused with "PW_Error_Ins_Range_Too_Long"
             // And no Metric Snapshot changes
         }
     );
+
+    test.fixme('Only an admin can rebuild snapshots @card:INS-003', { tag: '@api' }, async () => {
+        // Tags: @card:INS-003 @api @op:Insights.rebuildSnapshots @negative @security
+        // Given the default Portwood Settings
+        // And the Portwood Settings Small Group Size is 10
+        // And a Program "Food Bank" with Status "Active"
+        // And a Role "Sorter" in Program "Food Bank"
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // When "Casey Coordinator" calls Insights.rebuildSnapshots for last week
+        // Then the call is refused with "PW_Error_Not_Authorized"
+        // And no snapshot job is queued
+    });
 
     test.fixme('Rebuild snapshots runs in user mode @card:INS-003', { tag: '@api' }, async () => {
         // Tags: @card:INS-003 @api @op:Insights.rebuildSnapshots @negative @security
@@ -91,7 +104,7 @@ test.describe('INS-003 Insights service: snapshots', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // When "Una Unlisted" calls Insights.rebuildSnapshots for last week
         // Then the call is refused
@@ -104,7 +117,7 @@ test.describe('INS-003 Insights service: snapshots', () => {
         // And the Portwood Settings Small Group Size is 10
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 200 Assignments with Status "Completed" yesterday across 10 Programs
         // When PW_MetricSnapshotJob runs one batch of 200 for yesterday
         // Then the batch uses at most 12 SOQL queries, 2 DML statements, 9000 ms of CPU, and 45000 rows

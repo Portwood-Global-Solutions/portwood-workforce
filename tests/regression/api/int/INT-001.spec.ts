@@ -25,8 +25,8 @@ test.describe('INT-001 Intake service: forms', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And nobody is signed in to the portal
             // When the visitor posts to portwood/v1/intake/getPublicForm with:
             //   """json
@@ -56,8 +56,8 @@ test.describe('INT-001 Intake service: forms', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And an Intake Form "Old Form" with Public URL Slug "old-form" and Active false
             // When the visitor posts to portwood/v1/intake/getPublicForm with slug "old-form"
             // Then the answer is HTTP 400 with label key "PW_Error_Int_Form_Closed"
@@ -79,8 +79,8 @@ test.describe('INT-001 Intake service: forms', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // When the visitor posts to portwood/v1/intake/getPublicForm with slug "no-such-form"
         // Then the answer is HTTP 400 with label key "PW_Error_Int_Form_Closed"
     });
@@ -103,8 +103,8 @@ test.describe('INT-001 Intake service: forms', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // And Intake Form "Volunteer With Us" has 200 Form Questions
             // When the visitor posts to portwood/v1/intake/getPublicForm with slug "volunteer-with-us"
             // Then the call uses at most 2 SOQL queries, 0 DML statements, and 300 ms of CPU
@@ -127,8 +127,8 @@ test.describe('INT-001 Intake service: forms', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And an Intake Form "Event Helpers" with Public URL Slug "event-helpers" and Active false
         // When "Andy Admin" calls Intake.listForms
         // Then the call succeeds and returns IntakeFormViews for "Volunteer With Us" and "Event Helpers"
@@ -150,8 +150,8 @@ test.describe('INT-001 Intake service: forms', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // When "Una Unlisted" calls Intake.listForms
         // Then the call returns no forms, or is refused
@@ -172,8 +172,8 @@ test.describe('INT-001 Intake service: forms', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // When "Andy Admin" calls Intake.saveFormDraft with:
         //   """json
         //   {
@@ -183,7 +183,7 @@ test.describe('INT-001 Intake service: forms', () => {
         //       "programId": "{Program Food Bank}",
         //       "autoApprove": false,
         //       "questions": [
-        //         { "label": "Subjects you can teach", "questionType": "MultiPicklist", "required": true, "sortOrder": 1, "options": ["Math", "Reading", "Science"] },
+        //         { "label": "Subjects you can teach", "questionType": "Multi-Select", "required": true, "sortOrder": 1, "options": ["Math", "Reading", "Science"] },
         //         { "label": "Your phone", "questionType": "Phone", "required": false, "sortOrder": 2, "options": [], "mapsToField": "MobilePhone" }
         //       ]
         //     }
@@ -212,8 +212,8 @@ test.describe('INT-001 Intake service: forms', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // When "Andy Admin" calls Intake.saveFormDraft with a new form named "Copy Form" and slug "volunteer-with-us"
             // Then the call is refused with "PW_Error_Int_Slug_Taken"
             // And no Intake Form "Copy Form" is saved
@@ -238,8 +238,8 @@ test.describe('INT-001 Intake service: forms', () => {
             //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
             //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
             //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
             // When "Andy Admin" calls Intake.saveFormDraft with a new form whose question maps to field "OwnerId"
             // Then the call is refused with "PW_Error_Int_Bad_Field_Map"
             // And no Intake Form is saved
@@ -261,8 +261,8 @@ test.describe('INT-001 Intake service: forms', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And these cases, each tried on its own:
         //   | problem                                      |
         //   | the name is blank                            |
@@ -287,8 +287,8 @@ test.describe('INT-001 Intake service: forms', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // And an Intake Form "Event Helpers" with Public URL Slug "event-helpers", Active false, and 2 Form Questions
         // When "Andy Admin" calls Intake.publishForm with the Id of Intake Form "Event Helpers"
         // Then the call succeeds and returns an IntakeFormView with active true
@@ -311,8 +311,8 @@ test.describe('INT-001 Intake service: forms', () => {
         //   | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
         //   | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
         //   | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-        // And a staff user "Andy Admin" with the "Portwood Admin" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
         // When "Andy Admin" calls Intake.publishForm with the Id of a deleted Intake Form
         // Then the call is refused with "PW_Error_Not_Found"
     });

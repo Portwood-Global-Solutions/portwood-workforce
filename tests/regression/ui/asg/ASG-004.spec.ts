@@ -14,7 +14,7 @@ test.describe('ASG-004 Sign up for a shift', () => {
         // When Ana opens Sign Up for Shifts and presses Sign up on "Saturday Food Sort"
         // Then the page says she is signed up and shows the shift time and place
         // And Ana has an Assignment on the shift with Status "Confirmed" and Source "Portal"
-        // And a "Shift confirmed" email is queued for Ana
+        // And a PW_Shift_Confirmation email is queued for Ana
     });
 
     test.fixme('A full shift offers the waitlist and shows the place @card:ASG-004', { tag: '@ui' }, async () => {

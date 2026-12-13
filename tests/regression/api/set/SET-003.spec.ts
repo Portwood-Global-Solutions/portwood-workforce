@@ -20,7 +20,7 @@ test.describe('SET-003 Setup service: drafts', () => {
         //   """
         // Then a Wizard Draft exists with Wizard "setup-wizard", Title "Finish setting up Portwood", and the answers saved
         //   """
-        //   PW_Wizard_Draft__c (PW_Wizard_Name__c, PW_Title__c, PW_Step__c, PW_State_Json__c), owned by the admin
+        //   PW_Wizard_Draft__c (PW_Wizard_Name__c, PW_Title__c, PW_Step__c = Sender, PW_State_Json__c), owned by the admin
         //   """
         // And the answer is a WizardDraftView with a draftId, stepKey "Sender", the same payloadJson, an updatedAt of now, and ownerName the admin's name
     });

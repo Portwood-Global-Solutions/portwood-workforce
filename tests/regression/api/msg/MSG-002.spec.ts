@@ -13,7 +13,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" sent an Inbound Message "Can I bring my son?" 1 hour ago that nobody has read
         // And "Ben Ortiz" sent an Inbound Message "Thanks!" 2 days ago that "Casey Coordinator" has read
         // When "Casey Coordinator" calls Messaging.listThreads with:
@@ -29,7 +29,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" has an unread Inbound Message and "Ben Ortiz" has only read Messages
         // When "Casey Coordinator" calls Messaging.listThreads with unreadOnly true and limitCount 50
         // Then the call returns only the thread for "Ava Reed"
@@ -41,7 +41,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" calls Messaging.listThreads with unreadOnly false and limitCount 0
         // Then the call is refused with "PW_Error_Validation"
     });
@@ -52,7 +52,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // And "Ava Reed" has an unread Inbound Message
         // When "Una Unlisted" calls Messaging.listThreads with unreadOnly false and limitCount 50
@@ -65,7 +65,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 200 volunteers who each sent an Inbound Message
         // When "Casey Coordinator" calls Messaging.listThreads with unreadOnly false and limitCount 200
         // Then the call returns 200 ThreadViews
@@ -81,7 +81,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Ava Reed" sent an Inbound Message "Can I bring my son?" with Thread Key "T-1"
             // When "Casey Coordinator" calls Messaging.replyToVolunteer with:
             //   """json
@@ -101,7 +101,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Salesforce's daily single-email limit for the org is used up
             // And "Ava Reed" sent an Inbound Message "Can I bring my son?"
             // When "Casey Coordinator" calls Messaging.replyToVolunteer for "Ava Reed" with bodyText "Yes."
@@ -115,7 +115,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" calls Messaging.replyToVolunteer for "Ava Reed" with a blank bodyText
         // Then the call is refused with "PW_Error_Validation"
         // And no Message is logged
@@ -127,7 +127,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" sent an Inbound Message "Can I bring my son?" and "Casey Coordinator" answered "Yes."
         // And "Ben Ortiz" has his own Messages with the org
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -142,7 +142,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with:
         //   """json
@@ -158,7 +158,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ben Ortiz" has a Message "Private note to Ben"
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with bodyText "Hi" and inReplyToId the Id of "Private note to Ben"
@@ -172,7 +172,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with a blank bodyText
         // Then the answer is HTTP 400 with label key "PW_Error_Validation"
@@ -184,7 +184,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
         // And "Ava Reed" already sent messages up to the limit from one IP address in this window
         // When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with bodyText "One more"
@@ -201,7 +201,7 @@ test.describe('MSG-002 Messaging service: inbox', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And a volunteer "Ava Reed"
             // And these cases, each tried on its own:
             //   | operation        | session                                                                   |

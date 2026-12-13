@@ -28,7 +28,7 @@ test.describe('HRS-011 See a volunteer at a glance', () => {
         // Tags: @card:HRS-011 @ui
         // Given pwVolunteerSummary is on Ana Ruiz's Contact record page
         // When a coordinator clicks Open in Console
-        // Then the Console opens on Ana's schedule, at the Console route for her Contact Id
+        // Then the Console opens on Ana's schedule at #/people/<Ana's Contact Id>/schedule
     });
 
     test.fixme('The volunteer summary works by keyboard alone @card:HRS-011', { tag: '@ui' }, async () => {

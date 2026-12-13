@@ -12,7 +12,7 @@ test.describe('HRS-006 Log hours for someone', () => {
         // Given volunteers "Ana Ruiz", "Ben Cole", and "Dee Shah"
         // And a coordinator clicks Log hours on the Approve Hours screen
         // When the coordinator picks the three people, picks yesterday and 2 hours, checks the answers, and clicks Save
-        // Then each of the three has a Time Entry for yesterday with Hours 2.00
+        // Then one logHours call with contactIds for the three people gives each of them a Time Entry for yesterday with Hours 2.00
         // And the wizard ends on a done step that names the three people
     });
 
@@ -45,7 +45,7 @@ test.describe('HRS-006 Log hours for someone', () => {
     );
 
     test.fixme('Stop saves a Log hours draft and reopening resumes it @card:HRS-006', { tag: '@ui' }, async () => {
-        // Tags: @card:HRS-006 @ui
+        // Tags: @card:HRS-006 @ui @op:Setup.saveWizardDraft @op:Setup.listWizardDrafts
         // Given a coordinator is on the date step of Log hours with Ana picked
         // When the coordinator clicks the red Stop button
         // Then a draft is saved, and reopening Log hours resumes at the date step with Ana picked

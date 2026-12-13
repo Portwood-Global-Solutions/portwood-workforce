@@ -16,7 +16,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Shift "Saturday Sort" has Confirmed Assignments for these volunteers:
             //   | name       | Email            | Email Opt Out (HasOptedOutOfEmail) |
             //   | Ava Reed   | ava@example.org  | false                              |
@@ -42,7 +42,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // When "Casey Coordinator" calls Messaging.previewAudience with kind "Shift" and no recordId
             // Then the call is refused with "PW_Error_Validation"
         }
@@ -54,7 +54,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a staff user "Una Unlisted" with no Portwood permission set
         // And Shift "Saturday Sort" has 3 Confirmed Assignments
         // When "Una Unlisted" calls Messaging.previewAudience for Shift "Saturday Sort"
@@ -70,7 +70,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And the Portwood Settings Bulk Send Wait (Minutes) is 5
             // And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", and "Cy Lane", and "Cy Lane" has Email Opt Out checked
             // When "Casey Coordinator" calls Messaging.sendMessage with:
@@ -105,7 +105,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Shift "Saturday Sort" has Confirmed Assignments only for "Cy Lane", who has Email Opt Out checked, and "Ned Nomail", who has no email
             // When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with subject "Hello" and a body
             // Then the call is refused with "PW_Error_Msg_No_Recipients"
@@ -119,7 +119,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
         // And these cases, each tried on its own:
         //   | subject | body          |
@@ -137,7 +137,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
         // When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with sendAt yesterday
         // Then the call is refused with "PW_Error_Validation"
@@ -152,7 +152,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And "Casey Coordinator" queued a Bulk Send "Parking has moved" to 2 people 1 minute ago
             // When "Casey Coordinator" calls Messaging.stopSend with:
             //   """json
@@ -171,7 +171,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Bulk Send "Parking has moved" with Status "Sent" whose Messages have Status "Sent"
         // When "Casey Coordinator" calls Messaging.stopSend for Bulk Send "Parking has moved"
         // Then the call is refused with "PW_Error_Msg_Too_Late_To_Stop"
@@ -183,7 +183,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" calls Messaging.stopSend with the Id of a deleted Bulk Send
         // Then the call is refused with "PW_Error_Not_Found"
     });
@@ -194,7 +194,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Bulk Send "Parking has moved" queued 1 minute ago to 2 people by "Casey Coordinator"
         // And a Bulk Send "Old news" with Status "Sent"
         // And a Bulk Send "Never mind" with Status "Stopped"
@@ -211,7 +211,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And the Portwood Settings Quiet Hours Start is 21 and Quiet Hours End is 8
             // And the time in the org's Default Time Zone is 22:30
             // And these volunteers:
@@ -243,7 +243,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a volunteer "Cy Lane" with Email Opt Out checked
         // When the system calls Messaging.sendTemplated with one send to "Cy Lane" for template "PW_Shift_Confirmation"
         // Then the call returns one RecordResult with success false and an errorKey
@@ -259,7 +259,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
             // And a Program "Food Bank" with Status "Active"
             // And a Role "Sorter" in Program "Food Bank"
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And Salesforce's daily single-email limit for the org is used up
             // When the system calls Messaging.sendTemplated with one send to "Ava Reed" for template "PW_Shift_Confirmation"
             // Then the call is refused with "PW_Error_Msg_Daily_Limit"
@@ -273,7 +273,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 201 volunteers with email addresses
         // When the system calls Messaging.sendTemplated with one send to each of the 201 volunteers
         // Then the call is refused with "PW_Error_Too_Many"
@@ -286,7 +286,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 200 volunteers with email addresses
         // When the system calls Messaging.sendTemplated with one send to each of the 200 volunteers
         // Then the call returns 200 RecordResults with success true
@@ -299,7 +299,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Bulk Send "Parking has moved" queued 6 minutes ago to "Ava Reed" and "Ben Ortiz"
         // And a Bulk Send "Still held" queued 1 minute ago to "Ava Reed"
         // When the system calls Messaging.releaseHeldSends with asOf now
@@ -314,34 +314,31 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Bulk Send queued 6 minutes ago to 200 volunteers with email addresses
         // When PW_HeldSendJob runs one batch of 200
         // Then the batch stays within 3 SOQL queries, 2 DML statements, and 8000 ms of CPU
         // And all 200 Messages have Status "Sent"
     });
 
-    test.fixme(
-        'Send shift and event reminders whose lead time (24 hours and 2 hours by default) has come @card:MSG-001',
-        { tag: '@api' },
-        async () => {
-            // Tags: @card:MSG-001 @api @op:Messaging.sendReminders @system
-            // Given the default Portwood Settings
-            // And a Program "Food Bank" with Status "Active"
-            // And a Role "Sorter" in Program "Food Bank"
-            // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-            // And the Portwood Settings First Reminder (Hours Before) is 24 and Second Reminder (Hours Before) is 2
-            // And a Shift "Tomorrow Sort" for Role "Sorter" that starts 23 hours from now
-            // And "Ava Reed" has a Confirmed Assignment on "Tomorrow Sort" with Shift Reminders checked
-            // And "Ben Ortiz" has a Confirmed Assignment on "Tomorrow Sort" with Shift Reminders unchecked
-            // And "Cy Lane" has a Cancelled Assignment on "Tomorrow Sort"
-            // When the system calls Messaging.sendReminders with asOf now
-            // Then the call returns 1
-            // And a reminder Message with Related Record ID set to "Ava Reed"'s Assignment is logged for "Ava Reed"
-            // And no reminder Message is logged for "Ben Ortiz" or "Cy Lane"
-        }
-    );
+    test.fixme('Send shift and event reminders whose lead time has come @card:MSG-001', { tag: '@api' }, async () => {
+        // Tags: @card:MSG-001 @api @op:Messaging.sendReminders @system
+        // Given the default Portwood Settings
+        // And a Program "Food Bank" with Status "Active"
+        // And a Role "Sorter" in Program "Food Bank"
+        // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And the Portwood Settings First Reminder (Hours Before) is 24 and Second Reminder (Hours Before) is 2
+        // And a Shift "Tomorrow Sort" for Role "Sorter" that starts 23 hours from now
+        // And "Ava Reed" has a Confirmed Assignment on "Tomorrow Sort" with Shift Reminders checked
+        // And "Ben Ortiz" has a Confirmed Assignment on "Tomorrow Sort" with Shift Reminders unchecked
+        // And "Cy Lane" has a Cancelled Assignment on "Tomorrow Sort"
+        // When the system calls Messaging.sendReminders with asOf now
+        // Then the call returns 1
+        // And a reminder Message with template PW_Shift_Reminder and Related Record ID set to "Ava Reed"'s Assignment is logged for "Ava Reed"
+        // And "Ava Reed"'s Assignment has Reminders Sent (PW_Reminders_Sent__c) 1
+        // And no reminder Message is logged for "Ben Ortiz" or "Cy Lane"
+    });
 
     test.fixme('Each reminder is sent only once per lead time @card:MSG-001', { tag: '@api' }, async () => {
         // Tags: @card:MSG-001 @api @op:Messaging.sendReminders @system
@@ -349,7 +346,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And the Portwood Settings First Reminder (Hours Before) is 24 and Second Reminder (Hours Before) is 2
         // And "Ava Reed" has a Confirmed Assignment on a Shift that starts 23 hours from now
         // And the system already called Messaging.sendReminders with asOf now
@@ -364,7 +361,7 @@ test.describe('MSG-001 Messaging service: sends', () => {
         // And a Program "Food Bank" with Status "Active"
         // And a Role "Sorter" in Program "Food Bank"
         // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And 200 Confirmed Assignments on Shifts that start 23 hours from now, each person with Shift Reminders checked
         // When PW_ReminderJob runs one batch of 200
         // Then the batch stays within 5 SOQL queries, 2 DML statements, and 8000 ms of CPU

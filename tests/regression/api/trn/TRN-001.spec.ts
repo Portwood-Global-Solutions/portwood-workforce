@@ -47,11 +47,49 @@ test.describe('TRN-001 Training service: courses', () => {
         async () => {
             // Tags: @card:TRN-001 @api @op:Training.saveCourse @negative
             // Given a coordinator
-            // When the coordinator saves a course "Food Safety Quiz" with Delivery "Quiz", Passing Score 80, and no questions
+            // When the coordinator saves a course "Food Safety Quiz" with Delivery "Quiz Only", Passing Score 80, and no questions
             // Then the call is refused with "PW_Error_Trn_No_Questions"
             // And no Course is saved
         }
     );
+
+    test.fixme(
+        'Save course is refused when quiz questions have no passing score @card:TRN-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:TRN-001 @api @op:Training.saveCourse @negative
+            // Given a coordinator
+            // When the coordinator saves a course "Safe Lifting" with Delivery "Video", 3 quiz questions, and no Passing Score
+            // Then the call is refused with "PW_Error_Trn_No_Min_Score"
+            // And no Course is saved
+        }
+    );
+
+    test.fixme('The quiz closes after the last allowed try @card:TRN-001', { tag: '@api' }, async () => {
+        // Tags: @card:TRN-001 @api @op:Training.submitQuiz @guest @negative
+        // Given Portwood Settings has Quiz Tries 3
+        //   """
+        //   PW_Settings__mdt.PW_Quiz_Attempts__c = 3
+        //   """
+        // And a volunteer "Ana Ruiz" whose "Safe Lifting" enrollment has Status "Failed" and Attempts 3
+        // And Ana is signed in to the portal
+        // When Ana submits answers to all questions for that enrollment
+        // Then the call is refused with "PW_Error_Trn_Quiz_Closed" with status 400
+        // And her enrollment still has Attempts 3
+    });
+
+    test.fixme('A coordinator gives more quiz tries @card:TRN-001', { tag: '@api' }, async () => {
+        // Tags: @card:TRN-001 @api @op:Training.grantQuizTries
+        // Given a coordinator
+        // And a volunteer "Ana Ruiz" whose "Safe Lifting" enrollment has Status "Failed" and Attempts 3
+        // When the coordinator gives Ana more tries
+        //   """
+        //   { "enrollmentIds": ["{Ana's Safe Lifting enrollment}"] }
+        //   """
+        // Then Ana's enrollment has Status "Enrolled" and Attempts 0
+        // And the answer has 1 RecordResult with success true
+        // And Ana can open the quiz again
+    });
 
     test.fixme('Save course is refused when the name is blank @card:TRN-001', { tag: '@api' }, async () => {
         // Tags: @card:TRN-001 @api @op:Training.saveCourse @negative
@@ -109,7 +147,7 @@ test.describe('TRN-001 Training service: courses', () => {
         //   """
         //   Course Enrollment = PW_Course_Enrollment__c (PW_Contact__c, PW_Course__c, PW_Status__c = Enrolled, PW_Attempts__c = 0)
         //   """
-        // And a "Course enrollment" email with a link to the course is queued for Ana and for Ben
+        // And a "Course enrollment" email (PW_Course_Enrollment) with a link to the course is queued for Ana and for Ben
         // And the answer has 2 RecordResults with success true
     });
 
@@ -154,7 +192,7 @@ test.describe('TRN-001 Training service: courses', () => {
         // And 200 volunteers
         // When the coordinator enrolls all 200 in "Safe Lifting"
         // Then each of the 200 volunteers has a Course Enrollment with Status "Enrolled"
-        // And 200 "Course enrollment" emails are queued
+        // And 200 "Course enrollment" emails (PW_Course_Enrollment) are queued
         // And the call stays within 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
     });
 

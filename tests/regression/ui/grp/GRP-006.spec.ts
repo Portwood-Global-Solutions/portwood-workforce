@@ -28,7 +28,7 @@ test.describe('GRP-006 Track required service hours', () => {
     test.fixme('A finished requirement shows as met @card:GRP-006', { tag: '@ui' }, async () => {
         // Tags: @card:GRP-006 @api @ui @op:Groups.listServiceRequirements
         // Given a coordinator in the Console
-        // And "Sam Patel" has a "Court" requirement of 20 hours with 22 Approved hours tied to it
+        // And "Sam Patel" has a "Court Ordered" requirement of 20 hours with 22 Approved hours tied to it
         // When the coordinator opens the Required hours list
         // Then Sam's row shows status "Met" in words and with an icon
     });

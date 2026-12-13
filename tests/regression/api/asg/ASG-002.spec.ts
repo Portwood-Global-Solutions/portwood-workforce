@@ -19,7 +19,7 @@ test.describe('ASG-002 Assignment service: portal', () => {
             // When Ana claims "Saturday Food Sort"
             // Then the answer has Status "Confirmed" and an assignmentId
             // And Ana has an Assignment on the shift with Status "Confirmed" and Source "Portal"
-            // And a "Shift confirmed" email is queued for Ana
+            // And a PW_Shift_Confirmation email is queued for Ana
             // And a PW_Assignment_Changed__e event is published for the new Assignment
             // And when Ana claims "Sunday Pantry" the answer has Status "Waitlisted" and waitlistPosition 1
             // And each call stays within 12 SOQL queries and 2 DML statements
@@ -76,6 +76,8 @@ test.describe('ASG-002 Assignment service: portal', () => {
         // Then the answer has Status "Cancelled"
         // And Ana's Assignment has Status "Cancelled", Cancelled On today, and Cancel Reason "Family event"
         // And a PW_Assignment_Changed__e event is published with Old Status "Confirmed"
+        // And a PW_Booking_Cancelled email is queued for Ana
+        // And Waitlist.promoteNext is queued for "Saturday Food Sort"
         // And the call stays within 5 SOQL queries and 1 DML statement
     });
 
@@ -85,7 +87,8 @@ test.describe('ASG-002 Assignment service: portal', () => {
         async () => {
             // Tags: @card:ASG-002 @api @op:Assignment.cancelMyAssignment @guest @negative
             // Given a volunteer "Ana Ruiz" signed in to the portal
-            // And a Confirmed Assignment for Ana on a Shift "Saturday Food Sort" that starts in 2 hours
+            // And Portwood Settings has Cancel Cutoff (Hours Before) 2, the default
+            // And a Confirmed Assignment for Ana on a Shift "Saturday Food Sort" that starts in 90 minutes
             // When Ana cancels that Assignment
             // Then the call is refused with "PW_Error_Asg_Too_Late_To_Cancel" and status 400
             // And Ana's Assignment still has Status "Confirmed"
