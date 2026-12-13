@@ -337,8 +337,7 @@ operations:
         PW_Error_Validation
       ]
     reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
-    writes: [Contact, Registration, Attendee, Message, RateLimitBucket]
-    publishes: [ProviderRequest]
+    writes: [Contact, Registration, Attendee, Payment, Message, RateLimitBucket]
     budget: { soql: 12, dml: 7, cpuMs: 2000 }
   registerMe:
     part: Online
@@ -364,7 +363,6 @@ operations:
       ]
     reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
     writes: [Registration, Attendee, Payment, Message, RateLimitBucket]
-    publishes: [ProviderRequest]
     budget: { soql: 9, dml: 5, cpuMs: 2000 }
   cancelMyRegistration:
     part: Online

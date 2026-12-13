@@ -38,10 +38,15 @@ public interface PW_IKioskOfflineService {
     /**
      * Replay check-ins made without signal, once each, in the order they happened. A lead replays
      * for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in
-     * the Assignment's Offline Actions Applied is skipped and reported as done.
+     * the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline
+     * check-out sets hours from its times with the same rules as an online check-out: Hours Status
+     * follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), and a row that
+     * would take the person past dailyHoursLimit on that day fails with
+     * PW_Error_Hrs_Hours_Too_High.
      *
      * Callers: leadToken, kioskToken. Budget: 4 SOQL, 2 DML, 3000 ms CPU. Errors:
-     * PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Too_Many.
+     * PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Too_Many,
+     * PW_Error_Hrs_Hours_Too_High.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param actions Actions. At most 200 items.
      * @return one entry per item: the assignment after a roster action.

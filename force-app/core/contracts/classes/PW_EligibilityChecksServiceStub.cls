@@ -30,7 +30,9 @@ public inherited sharing class PW_EligibilityChecksServiceStub implements PW_IEl
 
     /**
      * Not built yet: tell the signed-in person which of these shifts they can take, and what to do
-     * about the rest.
+     * about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem
+     * (system mode), because the site guest can read no Screening Progress; staff paths call
+     * Screening.getClearance.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param shiftIds Shift ids. At most 50 items.
      * @return never returns; throws PW_Error_Not_Implemented
