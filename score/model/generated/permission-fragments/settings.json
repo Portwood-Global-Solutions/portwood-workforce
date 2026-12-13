@@ -5,7 +5,6 @@
     "PW_Admin": {
       "customMetadataTypes": [
         "PW_Eligibility_Check__mdt",
-        "PW_Scheduled_Job__mdt",
         "PW_Settings__mdt"
       ],
       "customSettings": [],

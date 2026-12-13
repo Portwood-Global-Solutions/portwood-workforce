@@ -29,7 +29,8 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
     /**
      * Not built yet: change time, place, capacity, role, or visibility for many shifts at once
      * (also drag to reschedule). People booked on a shift whose time or place changed get
-     * PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext for that shift.
+     * PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a
+     * Queueable after the save commits, at most 50 shifts a call.
      * @param change Change.
      * @return never returns; throws PW_Error_Not_Implemented
      */

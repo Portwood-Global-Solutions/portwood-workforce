@@ -433,10 +433,14 @@ function emitStaffController(contract: Contract, set: ContractSet): string {
     return fileText(lines);
 }
 
-/** The JSON body a portal operation reads: the session key for signed-in calls, then its inputs. */
+/**
+ * The JSON body a portal operation reads: the session key, then its inputs. A public operation reads
+ * no session, but its body still accepts one and ignores it (A21): signed-in portal pages send the
+ * session with every call, and the strict reader would otherwise refuse the field.
+ */
 function restFields(op: Operation): { type: string; name: string }[] {
     const fields = op.inputs.map((field) => ({ type: apexType(field.type), name: field.name }));
-    if (isPortal(op)) {
+    if (isPortal(op) || op.audience === 'public') {
         fields.unshift({ type: 'String', name: SESSION_FIELD });
     }
     return fields;
@@ -451,7 +455,8 @@ function emitGuestResource(contract: Contract): string {
             header(contract.file),
             `Portal endpoints for the ${contract.service} service: POST ` +
                 `/services/apexrest/portwood/v1/${restSegment(contract)}/<operation> with the inputs as one JSON ` +
-                `object, plus "${SESSION_FIELD}" (the portal session key) for signed-in calls. ` +
+                `object, plus "${SESSION_FIELD}" (the portal session key) for signed-in calls; a public call ` +
+                `accepts "${SESSION_FIELD}" and ignores it. ` +
                 `${REST_SUPPORT} reads the body, runs the operation, and writes the JSON answer or a ` +
                 'labeled error with its HTTP status.',
             'Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the ' +

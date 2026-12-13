@@ -29,7 +29,8 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
      * Not built yet: book an event with only an email address; the ticket arrives by email
      * (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the
      * answer is the same for known and unknown emails. Limited per email and per internet address
-     * (setting formsPerHour).
+     * (setting formsPerHour). With Make Households on, inserting a Contact adds the household
+     * step's 4 SOQL and 2 DML, counted here (A21).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

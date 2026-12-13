@@ -109,7 +109,7 @@ cards:
         - 'acceptInvite: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
         - 'recommendShifts: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "recommendShifts: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "recommendShifts: takes no record Id; it answers only the signed-in person's own records"
       blue_button: []
       regression:
         api: tests/regression/api/mat/MAT-001.spec.ts
@@ -195,8 +195,7 @@ cards:
           without the self scope answers 401 before any query'
         - 'saveMySkillsAndAvailability: no session, a blank, expired, revoked, or forged session, or one
           without the self scope answers 401 before any query'
-        - "saveMySkillsAndAvailability: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "saveMySkillsAndAvailability: a record Id outside the signed-in identity's scope answers PW_Error_Validation; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/mat/MAT-002.spec.ts

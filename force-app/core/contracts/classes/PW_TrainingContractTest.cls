@@ -53,6 +53,19 @@ private class PW_TrainingContractTest {
     }
 
     @IsTest
+    static void listCourseRosterReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_TrainingServices.courses().listCourseRoster(null);
+                Assert.fail('listCourseRoster should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Training.listCourseRoster', PW_ContractSupport.lastNotImplemented, 'The Courses part should answer listCourseRoster');
+            }
+        }
+    }
+
+    @IsTest
     static void enrollInCourseReachesItsPart() {
         useStub();
         System.runAs(runner()) {

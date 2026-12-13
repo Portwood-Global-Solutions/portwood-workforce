@@ -208,7 +208,7 @@ Feature: Chapters
     And another volunteer "Ben Cole"
     And Ana is signed in to the portal
     When Ana sets the chapters she follows to Ben's Contact Id
-    Then the call is refused with "PW_Error_Not_Authorized" and status 400
+    Then the call is refused with "PW_Error_Validation" and status 400
     And Ana still follows "North Chapter" only
 
   @card:CHP-001 @api @op:Chapters.followChapters @guest @negative
