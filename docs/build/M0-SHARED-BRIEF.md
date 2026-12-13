@@ -14,6 +14,10 @@ Repo: this repository's root; `main` is protected by the pull request workflow. 
 6. Never commit secrets, auth URLs, org usernames, local machine paths (such as a home folder), or anything from the private planning folder.
 7. Finish with a hand-off: what you built, how you verified it (commands and results), what is not done, and anything other tracks must know.
 
+## Regression scripts (Dave's standing rule)
+
+Every feature is testable through a script so later work cannot break it: a Playwright flow through its screens and an API-level script against its services, written with the test plan before the code, tagged `@card:<ID>`, living under `tests/regression/`. See CLAUDE.md standing rule 13.
+
 ## Names fixed now so tracks can work in parallel
 
 Platform objects (the data architect writes them into the score; the platform track codes against them):

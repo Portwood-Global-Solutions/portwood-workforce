@@ -17,23 +17,26 @@ Portwood Volunteers is a free, open-source volunteer and event management app fo
 11. **Tests planned with each feature.** Every task card carries its test plan, written before its code, by a different agent than the builder.
 12. **Every feature ships with a how-to knowledge article** in `docs/how-to/`, using `docs/how-to/_TEMPLATE.md`: each step in order, a screenshot of every step taken from the scratch org, and click-through links that open the exact screen in the org and link to the next article. Articles ship inside the package as in-app help (no outside connection) and publish to the docs site. The Playwright journey runs retake the screenshots so they never go stale. A feature is not done until its article is merged and the in-app help panel links to it.
 
-## The 15 build rules
+13. **Every feature is testable through a script, to catch regressions.** Beyond the scratch org testing environment, each feature gets regression scripts, written with its test plan before its code: a Playwright flow through its React or LWC screens and an API-level script against its services, both tagged with the task card ID (`@card:<ID>`). `npm run regression -- --card <ID>` runs one feature and `npm run regression` runs the whole suite, against a fresh scratch org seeded through `PW_TestDataFactory` and the sample data generator. CI runs the scripts for the features a pull request touches; the merge queue runs the full suite; a red script blocks the merge. The same Playwright runs capture the how-to article screenshots.
+
+## The 16 build rules
 
 1. Contracts before code. No builder starts until the contracts it uses are merged; consumers code against interfaces and generated mocks.
 2. Tests before code, by a different agent. Builders may add tests, never weaken one.
 3. One test data factory (above).
-4. Every file has one owner: the task card lists the files it may change; CI rejects a PR that touches others.
-5. Small tasks: one module slice, about 400 changed lines at most, with its own tests.
-6. CI is the only judge: deploy to a scratch org, Apex tests with 90%+ coverage on changed classes, Vitest and Jest, Code Analyzer at zero, drift check, guest security suite when guest code changes.
-7. Code Analyzer stays at zero (above).
-8. Merge queue re-validates combined changes in a fresh org.
-9. Stop the line: if main goes red, merges pause until it is fixed or reverted.
-10. No skipped tests. Fix flaky tests; never skip, disable, or delete them.
-11. Bounded retries: three CI attempts per card, then the conductor splits or reassigns.
-12. Fresh eyes: reviewers and the red team get the code and the score, never the builder's reasoning.
-13. Nightly rehearsal: build beta versions from main, install into fresh orgs (plain, with NPSP, with DocGen), run every golden journey.
-14. Upgrades from day one: each rehearsal upgrades the previous install.
-15. Every feature ships with its how-to article (above).
+4. Every feature testable through a script (standing rule 13): a UI flow and an API script per feature, tagged with its card ID, run on every PR that touches it and in full in the merge queue.
+5. Every file has one owner: the task card lists the files it may change; CI rejects a PR that touches others.
+6. Small tasks: one module slice, about 400 changed lines at most, with its own tests.
+7. CI is the only judge: deploy to a scratch org, Apex tests with 90%+ coverage on changed classes, Vitest and Jest, Code Analyzer at zero, drift check, guest security suite when guest code changes.
+8. Code Analyzer stays at zero (above).
+9. Merge queue re-validates combined changes in a fresh org.
+10. Stop the line: if main goes red, merges pause until it is fixed or reverted.
+11. No skipped tests. Fix flaky tests; never skip, disable, or delete them.
+12. Bounded retries: three CI attempts per card, then the conductor splits or reassigns.
+13. Fresh eyes: reviewers and the red team get the code and the score, never the builder's reasoning.
+14. Nightly rehearsal: build beta versions from main, install into fresh orgs (plain, with NPSP, with DocGen), run every golden journey.
+15. Upgrades from day one: each rehearsal upgrades the previous install.
+16. Every feature ships with its how-to article (above).
 
 ## Models and effort for agents
 
@@ -104,4 +107,4 @@ Every agent runs on Claude Opus 5.5 with effort set explicitly:
 
 ## Definition of done (every task card)
 
-Acceptance scenarios pass in a scratch org; 90%+ coverage on changed Apex with 200-record bulk tests; every test uses the factory or fixtures; Code Analyzer at zero with nothing suppressed; Prettier and ESLint clean; a fresh generator run changes nothing; every string is a label; every task screen is a wizard that passes the blue-button, keyboard-only, and plain-language checks; the how-to article with step screenshots and click-through links is merged and linked from in-app help; a reviewer approves (and the red team for portal-facing code); the merge queue passes.
+Acceptance scenarios pass in a scratch org; the feature's regression scripts (UI flow and API script, tagged with the card ID) exist, were written before the code, and pass; 90%+ coverage on changed Apex with 200-record bulk tests; every test uses the factory or fixtures; Code Analyzer at zero with nothing suppressed; Prettier and ESLint clean; a fresh generator run changes nothing; every string is a label; every task screen is a wizard that passes the blue-button, keyboard-only, and plain-language checks; the how-to article with step screenshots and click-through links is merged and linked from in-app help; a reviewer approves (and the red team for portal-facing code); the merge queue passes.
