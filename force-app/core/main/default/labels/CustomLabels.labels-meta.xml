@@ -1674,6 +1674,14 @@
         <value>Portwood can't find that Flow or Apex class. Check the name.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Prv_Bad_Status_Change</fullName>
+        <categories>errors-provider-slots</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A provider result tried a status change the record cannot take.</shortDescription>
+        <value>That status change isn't allowed for this record.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Prv_Consent_Missing</fullName>
         <categories>errors-provider-slots</categories>
         <language>en_US</language>

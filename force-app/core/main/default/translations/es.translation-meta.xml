@@ -838,6 +838,10 @@
         <name>PW_Error_Prv_Bad_Adapter</name>
     </customLabels>
     <customLabels>
+        <label>Ese cambio de estado no está permitido para este registro.</label>
+        <name>PW_Error_Prv_Bad_Status_Change</name>
+    </customLabels>
+    <customLabels>
         <label>El voluntario debe firmar primero el formulario de consentimiento.</label>
         <name>PW_Error_Prv_Consent_Missing</name>
     </customLabels>
