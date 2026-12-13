@@ -94,8 +94,8 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
     /**
      * Shares each record with its chapter's group and removes Portwood's shares with any other
      * chapter.
-     * @param recordIds up to 200 Programs, Contacts, Time Entries, Applications, Placements, or Team
-     * Day Requests
+     * @param recordIds up to 200 Programs, Time Entries, Applications, Placements, or Team Day Requests;
+     * Contacts are accepted and left to CHP-008
      * @return how many shares were written or removed
      */
     public Integer shareChapterRecords(List<Id> recordIds) {
@@ -104,10 +104,9 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
             return 0;
         }
         Map<Id, Id> groupByChapter = selector.groupByChapter();
-        Set<Id> groupIds = new Set<Id>(groupByChapter.values());
         PW_ChaptersSharingPlan plan = new PW_ChaptersSharingPlan(groupByChapter);
         for (Schema.SObjectType recordType : byType.keySet()) {
-            plan.plan(PW_ChaptersSharingSystem.recordsWithShares(recordType, byType.get(recordType), groupIds));
+            plan.plan(PW_ChaptersSharingSystem.recordsWithShares(recordType, byType.get(recordType)));
         }
         return PW_ChaptersSharingSystem.replaceShares(plan.stale, plan.added);
     }

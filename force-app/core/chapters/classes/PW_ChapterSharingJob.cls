@@ -1,6 +1,6 @@
 /**
- * Chapter sharing in the background. Nightly (scheduled, 02:30) it walks every Program, volunteer
- * Contact, Time Entry, Application, Placement, and Team Day Request that names a chapter, 200 at a
+ * Chapter sharing in the background. Nightly (scheduled, 02:30) it walks every Program,
+ * Time Entry, Application, Placement, and Team Day Request that names a chapter, 200 at a
  * time, and calls Chapters.shareChapterRecords so shares follow each record's Chapter field. As a
  * queued job it brings chapter group members in step after Chapters.recalculateSharing, in its own
  * transaction, because group members may not change in a transaction that changed other records.
@@ -10,7 +10,7 @@
  */
 public with sharing class PW_ChapterSharingJob implements Database.Batchable<SObject>, Queueable, Schedulable, Finalizer {
     private static final Integer BATCH_SIZE = 200;
-    private static final Integer LAST_STEP = 5;
+    private static final Integer LAST_STEP = 4;
     private final Integer step;
     private final List<Id> chapterIds;
 
@@ -62,7 +62,11 @@ public with sharing class PW_ChapterSharingJob implements Database.Batchable<SOb
      */
     public void execute(FinalizerContext context) {
         if (context.getResult() == ParentJobResult.UNHANDLED_EXCEPTION) {
-            PW_ErrorLog.log('PW_ChapterSharingJob', context.getException(), String.valueOf(context.getAsyncApexJobId()));
+            PW_ErrorLog.log(
+                'PW_ChapterSharingJob',
+                context.getException(),
+                String.valueOf(context.getAsyncApexJobId())
+            );
         }
     }
 
@@ -79,19 +83,16 @@ public with sharing class PW_ChapterSharingJob implements Database.Batchable<SOb
                 );
             }
             when 1 {
-                return Database.getQueryLocator([SELECT Id FROM Contact WHERE PW_Chapter__c != NULL WITH SYSTEM_MODE]);
-            }
-            when 2 {
                 return Database.getQueryLocator(
                     [SELECT Id FROM PW_Time_Entry__c WHERE PW_Chapter__c != NULL WITH SYSTEM_MODE]
                 );
             }
-            when 3 {
+            when 2 {
                 return Database.getQueryLocator(
                     [SELECT Id FROM PW_Application__c WHERE PW_Chapter__c != NULL WITH SYSTEM_MODE]
                 );
             }
-            when 4 {
+            when 3 {
                 return Database.getQueryLocator(
                     [SELECT Id FROM PW_Placement__c WHERE PW_Chapter__c != NULL WITH SYSTEM_MODE]
                 );
@@ -114,7 +115,7 @@ public with sharing class PW_ChapterSharingJob implements Database.Batchable<SOb
     }
 
     /**
-     * Moves on to the next object until all six are done.
+     * Moves on to the next object until all five are done.
      * @param context the batch
      */
     public void finish(Database.BatchableContext context) {

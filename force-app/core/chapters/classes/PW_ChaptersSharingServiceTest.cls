@@ -25,12 +25,6 @@ private class PW_ChaptersSharingServiceTest {
         return (Id) [SELECT PW_Sharing_Group_Id__c FROM PW_Chapter__c WHERE Id = :chapterId].PW_Sharing_Group_Id__c;
     }
 
-    // Contact shares can be written only where the org's Contact default is Private or Read.
-    private static Boolean contactSharesWork() {
-        String contactAccess = [SELECT DefaultContactAccess FROM Organization LIMIT 1].DefaultContactAccess;
-        return contactAccess == 'None' || contactAccess == 'Read';
-    }
-
     private static String refusal(String operation, List<Id> ids) {
         try {
             if (operation == 'recalculate') {
@@ -184,7 +178,7 @@ private class PW_ChaptersSharingServiceTest {
             Assert.isTrue(Limits.getQueries() <= 8, 'shareChapterRecords should stay within 8 SOQL queries');
             Assert.isTrue(Limits.getDmlStatements() <= 2, 'shareChapterRecords should stay within 2 DML statements');
             Test.stopTest();
-            Assert.areEqual(contactSharesWork() ? 4 : 3, changed, 'One old share removed and the new ones written');
+            Assert.areEqual(3, changed, 'One old share removed and two new ones written; Ana is left to CHP-008');
         }
         Id riverGroup = groupOf(riverCity.Id);
         Id northGroup = groupOf(north.Id);
@@ -208,19 +202,10 @@ private class PW_ChaptersSharingServiceTest {
             [SELECT COUNT() FROM PW_Time_Entry__Share WHERE ParentId = :entry.Id AND UserOrGroupId = :riverGroup],
             'River City shares the time entry'
         );
-        Assert.areEqual(
-            contactSharesWork() ? 1 : 0,
-            [
-                SELECT COUNT()
-                FROM ContactShare
-                WHERE ContactId = :ana.Id AND UserOrGroupId = :riverGroup AND RowCause = 'Manual'
-            ],
-            'River City shares Ana where the org allows Contact shares'
-        );
     }
 
     @IsTest
-    static void twoHundredVolunteersAreSharedInOneCall() {
+    static void twoHundredRecordsAreSharedInOneCall() {
         User runner = admin();
         PW_Chapter__c riverCity;
         System.runAs(runner) {
@@ -228,21 +213,28 @@ private class PW_ChaptersSharingServiceTest {
             SERVICE.recalculateSharing(new List<Id>{ riverCity.Id });
         }
         System.runAs(runner) {
-            List<Id> people = new List<Id>(
-                new Map<Id, Contact>(PW_TestDataFactory.contact().put('PW_Chapter__c', riverCity.Id).insertMany(200))
+            List<Id> records = new List<Id>(
+                new Map<Id, PW_Program__c>(
+                        PW_TestDataFactoryPrograms.program().put('PW_Chapter__c', riverCity.Id).insertMany(150)
+                    )
+                    .keySet()
+            );
+            records.addAll(
+                new Map<Id, Contact>(PW_TestDataFactory.contact().put('PW_Chapter__c', riverCity.Id).insertMany(50))
                     .keySet()
             );
             Test.startTest();
-            Integer changed = SERVICE.shareChapterRecords(people);
+            Integer changed = SERVICE.shareChapterRecords(records);
             Assert.isTrue(Limits.getQueries() <= 8, 'shareChapterRecords should stay within 8 SOQL queries');
             Assert.isTrue(Limits.getDmlStatements() <= 2, 'shareChapterRecords should stay within 2 DML statements');
             Assert.isTrue(Limits.getCpuTime() <= 3000, 'shareChapterRecords should stay within 3000 ms of CPU');
             Test.stopTest();
-            Assert.areEqual(
-                contactSharesWork() ? 200 : 0,
-                changed,
-                'One share per volunteer where the org allows Contact shares'
-            );
+            Assert.areEqual(150, changed, 'One share per program; volunteers are left to CHP-008');
         }
+        Assert.areEqual(
+            150,
+            [SELECT COUNT() FROM PW_Program__Share WHERE RowCause = 'PW_Chapter_Member__c'],
+            'Each program is shared'
+        );
     }
 }

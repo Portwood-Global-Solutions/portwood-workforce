@@ -2,12 +2,12 @@
  * Works out which chapter shares to write and which to remove. A record whose Chapter field names a
  * chapter with a group gets one Edit share with that group; every other Portwood share on it is
  * removed. Programs, Time Entries, Applications, Placements, and Team Day Requests get Apex shares
- * with reason PW_Chapter_Member__c; volunteer Contacts get a Manual ContactShare.
+ * with reason PW_Chapter_Member__c. Volunteer Contacts are accepted but left to CHP-008, which shares
+ * them through their Contact or Account depending on the org's Contact sharing.
  */
 public inherited sharing class PW_ChaptersSharingPlan {
     private static final String EDIT = 'Edit';
     private static final Map<Schema.SObjectType, Schema.SObjectType> SHARE_TYPES = new Map<Schema.SObjectType, Schema.SObjectType>{
-        Contact.SObjectType => ContactShare.SObjectType,
         PW_Program__c.SObjectType => PW_Program__Share.SObjectType,
         PW_Time_Entry__c.SObjectType => PW_Time_Entry__Share.SObjectType,
         PW_Application__c.SObjectType => PW_Application__Share.SObjectType,
@@ -30,7 +30,8 @@ public inherited sharing class PW_ChaptersSharingPlan {
     }
 
     /**
-     * Sorts record Ids by object, refusing any that cannot belong to a chapter.
+     * Sorts record Ids by object, refusing any that cannot belong to a chapter. Contacts are skipped
+     * (CHP-008 shares volunteers).
      * @param recordIds the record Ids
      * @return the Ids by object
      */
@@ -38,6 +39,9 @@ public inherited sharing class PW_ChaptersSharingPlan {
         Map<Schema.SObjectType, Set<Id>> sorted = new Map<Schema.SObjectType, Set<Id>>();
         for (Id recordId : recordIds) {
             Schema.SObjectType recordType = recordId?.getSObjectType();
+            if (recordType == Contact.SObjectType) {
+                continue;
+            }
             if (!SHARE_TYPES.containsKey(recordType)) {
                 throw new PW_Exception('Only chapter records can be shared').withLabelKey('PW_Error_Chp_Wrong_Object');
             }
@@ -75,14 +79,6 @@ public inherited sharing class PW_ChaptersSharingPlan {
     }
 
     private static SObject newShare(SObject record, Id groupId) {
-        if (record instanceof Contact) {
-            return new ContactShare(
-                ContactId = record.Id,
-                UserOrGroupId = groupId,
-                ContactAccessLevel = EDIT,
-                RowCause = 'Manual'
-            );
-        }
         SObject share = SHARE_TYPES.get(record.getSObjectType()).newSObject();
         share.put('ParentId', record.Id);
         share.put('UserOrGroupId', groupId);

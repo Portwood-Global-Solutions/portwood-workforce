@@ -20,10 +20,10 @@ private class PW_ChapterSharingJobTest {
     @IsTest
     static void everyStepFindsItsRecordsAndTheScheduleStartsThePass() {
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
-            for (Integer step = 0; step <= 5; step++) {
+            for (Integer step = 0; step <= 4; step++) {
                 Assert.isNotNull(new PW_ChapterSharingJob(step, null).start(null), 'Step ' + step + ' has a query');
             }
-            new PW_ChapterSharingJob(5, null).finish(null);
+            new PW_ChapterSharingJob(4, null).finish(null);
             Test.startTest();
             String jobId = System.schedule('PW Chapter Sharing Test', '0 30 2 * * ?', new PW_ChapterSharingJob());
             Test.stopTest();

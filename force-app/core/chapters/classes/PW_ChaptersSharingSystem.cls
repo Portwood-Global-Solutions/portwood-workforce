@@ -7,13 +7,12 @@
  * Portwood permission set grants edit on Group, GroupMember, or the share objects. Only
  * PW_ChaptersSharingService and PW_ChapterSharingJob call this class, with Ids they have checked:
  * records whose own Chapter field names the chapter, and groups named after Portwood chapters. It
- * only touches shares with Portwood's row cause (PW_Chapter_Member__c, or Manual ContactShares that
- * point at a chapter group) and groups named PW_Chapter_<chapter Id>.
+ * only touches shares with Portwood's row cause (PW_Chapter_Member__c) and groups named
+ * PW_Chapter_<chapter Id>.
  */
 public without sharing class PW_ChaptersSharingSystem {
     /** The Apex sharing reason on every chapter-shared object. */
     public static final String REASON = 'PW_Chapter_Member__c';
-    private static final String MANUAL = 'Manual';
 
     /**
      * Reads chapter groups by developer name.
@@ -39,24 +38,12 @@ public without sharing class PW_ChaptersSharingSystem {
 
     /**
      * Reads chapter-shared records with Portwood's shares on them.
-     * @param recordType the object, one of the six chapter-shared objects
+     * @param recordType the object, one of the five chapter-shared objects with an Apex sharing reason
      * @param recordIds the record Ids
-     * @param groupIds every chapter group, to tell Portwood's Manual ContactShares from others
      * @return the records with PW_Chapter__c and their Portwood shares
      */
-    public static List<SObject> recordsWithShares(Schema.SObjectType recordType, Set<Id> recordIds, Set<Id> groupIds) {
+    public static List<SObject> recordsWithShares(Schema.SObjectType recordType, Set<Id> recordIds) {
         switch on recordType.getDescribe(SObjectDescribeOptions.DEFERRED).getName() {
-            when 'Contact' {
-                return [
-                    SELECT
-                        Id,
-                        PW_Chapter__c,
-                        (SELECT Id, UserOrGroupId FROM Shares WHERE RowCause = :MANUAL AND UserOrGroupId IN :groupIds)
-                    FROM Contact
-                    WHERE Id IN :recordIds
-                    WITH SYSTEM_MODE
-                ];
-            }
             when 'PW_Program__c' {
                 return [
                     SELECT Id, PW_Chapter__c, (SELECT Id, UserOrGroupId FROM Shares WHERE RowCause = :REASON)
@@ -130,8 +117,7 @@ public without sharing class PW_ChaptersSharingSystem {
     }
 
     /**
-     * Removes old Portwood shares and writes new ones. A share the org refuses (for example a
-     * ContactShare where Contact sharing is controlled by the Account) is skipped, not fatal.
+     * Removes old Portwood shares and writes new ones. A share the org refuses is skipped, not fatal.
      * @param stale shares to remove
      * @param added shares to write
      * @return how many shares were removed or written

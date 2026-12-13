@@ -31,9 +31,7 @@ private class PW_ChaptersSharingSystemTest {
                 new List<PW_Chapter__c>{ new PW_Chapter__c(Id = north.Id, PW_Sharing_Group_Id__c = made.Id) }
             );
             PW_Program__c program = PW_TestDataFactoryPrograms.program().put('PW_Chapter__c', north.Id).insertOne();
-            Set<Id> groupIds = new Set<Id>{ made.Id };
             List<SObject> records = new List<SObject>{
-                PW_TestDataFactory.contact().insertMany(1)[0],
                 program,
                 PW_TestDataFactoryScheduling.timeEntry().insertMany(1)[0],
                 PW_TestDataFactoryIntake.application().insertMany(1)[0],
@@ -43,8 +41,7 @@ private class PW_ChaptersSharingSystemTest {
             for (SObject record : records) {
                 List<SObject> found = PW_ChaptersSharingSystem.recordsWithShares(
                     record.getSObjectType(),
-                    new Set<Id>{ record.Id },
-                    groupIds
+                    new Set<Id>{ record.Id }
                 );
                 Assert.areEqual(1, found.size(), 'Each kind of chapter record is read: ' + record.getSObjectType());
             }
