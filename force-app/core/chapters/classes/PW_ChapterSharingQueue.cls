@@ -4,7 +4,7 @@
  * them 200 at a time. A failure is logged to PW_ErrorLog and the nightly PW_ChapterSharingJob repairs it.
  */
 public with sharing class PW_ChapterSharingQueue implements Queueable {
-    private static final Integer CHUNK = 200;
+    private static final Integer PER_CALL = 200;
     private static PW_ChapterSharingQueue pending;
     private final Set<Id> recordIds = new Set<Id>();
 
@@ -36,7 +36,7 @@ public with sharing class PW_ChapterSharingQueue implements Queueable {
         List<Id> chunk = new List<Id>();
         for (Id recordId : recordIds) {
             chunk.add(recordId);
-            if (chunk.size() == CHUNK) {
+            if (chunk.size() == PER_CALL) {
                 share(chunk);
                 chunk = new List<Id>();
             }
