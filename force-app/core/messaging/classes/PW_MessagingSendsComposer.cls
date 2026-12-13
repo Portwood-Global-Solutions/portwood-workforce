@@ -9,6 +9,8 @@
  * - every template: nobody with Email Opt Out checked gets email, except the sign-in link they
  *   asked for;
  * - news: only people with News Email Opt-In checked and Preferred Channel Email;
+ * - operational (a coordinator's bulk message to a roster): everyone with Preferred Channel
+ *   Email; the Broadcasts part checks News Email Opt-In itself for a bulk send that is news;
  * - reminder: only people with Shift Reminders on;
  * - quiet hours: email to a person (a Contact) waits while it is quiet hours for them (their own
  *   hours, else Portwood Settings, in the Default Time Zone), except the sign-in link. Staff
@@ -21,10 +23,10 @@ public inherited sharing class PW_MessagingSendsComposer {
     private static final Set<String> URGENT_TEMPLATES = new Set<String>{ 'PW_Login_Link' };
     private static final Set<String> NEWS_TEMPLATES = new Set<String>{
         'PW_Shift_Invite',
-        'PW_Bulk_Message',
         'PW_We_Miss_You',
         'PW_New_Shifts_Nudge'
     };
+    private static final Set<String> OPERATIONAL_TEMPLATES = new Set<String>{ 'PW_Bulk_Message' };
     private static final Set<String> REMINDER_TEMPLATES = new Set<String>{
         'PW_Survey_Invite',
         'PW_Shift_Reminder',
@@ -227,8 +229,8 @@ public inherited sharing class PW_MessagingSendsComposer {
         }
 
         /**
-         * The held Messages that may go out now: every Bulk Send Message, and templated email
-         * whose person is past their quiet hours.
+         * The held Messages that may go out now: those whose person is past their quiet hours
+         * (Bulk Send Messages included).
          * @param held the held Messages
          * @param people the quiet hours of their Contacts, by Id
          * @return the Messages to send
@@ -236,8 +238,7 @@ public inherited sharing class PW_MessagingSendsComposer {
         public List<PW_Message__c> readyToSend(List<PW_Message__c> held, Map<Id, Contact> people) {
             List<PW_Message__c> ready = new List<PW_Message__c>();
             for (PW_Message__c message : held) {
-                Boolean isBulk = message.PW_Broadcast__c != null;
-                if (isBulk || !holds(message.PW_Template_Name__c, people.get(message.PW_Contact__c))) {
+                if (!holds(message.PW_Template_Name__c, people.get(message.PW_Contact__c))) {
                     ready.add(message);
                 }
             }
@@ -298,8 +299,12 @@ public inherited sharing class PW_MessagingSendsComposer {
             if (toContact.HasOptedOutOfEmail) {
                 return URGENT_TEMPLATES.contains(templateKey);
             }
+            Boolean byEmail = toContact.PW_Preferred_Channel__c != 'Portal Only';
             if (NEWS_TEMPLATES.contains(templateKey)) {
-                return toContact.PW_Email_Opt_In__c && toContact.PW_Preferred_Channel__c != 'Portal Only';
+                return toContact.PW_Email_Opt_In__c && byEmail;
+            }
+            if (OPERATIONAL_TEMPLATES.contains(templateKey)) {
+                return byEmail;
             }
             return !REMINDER_TEMPLATES.contains(templateKey) || toContact.PW_Reminders_Enabled__c;
         }

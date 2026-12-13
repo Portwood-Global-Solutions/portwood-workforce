@@ -8,7 +8,8 @@ public inherited sharing class PW_MessagingSendsSelector extends PW_Selector {
     public static final String STATUS_QUEUED = 'Queued';
     private static final String DIRECTION_OUTBOUND = 'Outbound';
     private static final String CHANNEL_EMAIL = 'Email';
-    private static final String BULK_SCHEDULED = 'Scheduled';
+    // A Bulk Send keeps releasing Messages held for quiet hours after its first ones went out.
+    private static final Set<String> BULK_RELEASING = new Set<String>{ 'Scheduled', 'Sending', 'Sent' };
 
     /**
      * The Message object.
@@ -57,12 +58,12 @@ public inherited sharing class PW_MessagingSendsSelector extends PW_Selector {
         return (List<PW_Message__c>) queryWhere(
             'PW_Status__c = :queued AND PW_Direction__c = :outbound AND PW_Channel__c = :email AND (' +
                 '(PW_Broadcast__c = NULL AND PW_Template_Name__c != NULL AND CreatedDate <= :createdBefore)' +
-                ' OR (PW_Broadcast__r.PW_Status__c = :scheduled AND PW_Broadcast__r.PW_Send_At__c <= :asOf))',
+                ' OR (PW_Broadcast__r.PW_Status__c IN :releasing AND PW_Broadcast__r.PW_Send_At__c <= :asOf))',
             new Map<String, Object>{
                 'queued' => STATUS_QUEUED,
                 'outbound' => DIRECTION_OUTBOUND,
                 'email' => CHANNEL_EMAIL,
-                'scheduled' => BULK_SCHEDULED,
+                'releasing' => BULK_RELEASING,
                 'createdBefore' => createdBefore,
                 'asOf' => asOf
             },
