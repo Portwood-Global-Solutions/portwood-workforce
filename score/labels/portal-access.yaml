@@ -17,31 +17,31 @@ portalAccess.people.label:
   en: Who
   es: Quién
   es_review: true
-  description: Label of the box where staff list the people.
+  description: Heading over the people search and the people picked.
 
 portalAccess.people.hint:
-  en: Paste each person's Contact Id, one a line. You find it in the address of their record.
-  es: Pega el Id de Contacto de cada persona, uno por línea. Lo ves en la dirección de su registro.
+  en: Find each person by name or email, then tick them. You can pick up to 200.
+  es: Busca a cada persona por nombre o correo y márcala. Puedes elegir hasta 200.
   es_review: true
-  description: Hint under the Who box.
+  description: Hint under the Who heading, above the people search.
 
 portalAccess.people.blank:
-  en: Add at least one person.
-  es: Agrega al menos una persona.
+  en: Pick at least one person.
+  es: Elige al menos una persona.
   es_review: true
-  description: Error when the Who box is empty.
+  description: Error when no one is picked.
 
 portalAccess.people.badId:
   en: 'This is not a Contact Id: {value}'
   es: 'Esto no es un Id de Contacto: {value}'
   es_review: true
-  description: Error when a line in the Who box is not a Contact Id.
+  description: Error when a link from a record carries something that is not a Contact Id.
 
 portalAccess.people.tooMany:
   en: Pick 200 people or fewer.
   es: Elige 200 personas o menos.
   es_review: true
-  description: Error when more than 200 people are listed.
+  description: Error when staff try to pick more than 200 people.
 
 portalAccess.end.button:
   en: End sessions
@@ -87,10 +87,10 @@ portalAccess.results.caption:
   description: Caption of the results table.
 
 portalAccess.results.person:
-  en: Contact Id
-  es: Id de Contacto
+  en: Person
+  es: Persona
   es_review: true
-  description: Column with the person's Contact Id.
+  description: Column with the person's name.
 
 portalAccess.results.outcome:
   en: Result
@@ -151,3 +151,82 @@ portalAccess.results.page:
   es: 'Página {page} de {pages}'
   es_review: true
   description: Which page of results is shown.
+
+portalAccess.search.label:
+  en: Find a person
+  es: Buscar a una persona
+  es_review: true
+  description: Label of the search box that finds people by name or email (IDN-010).
+
+portalAccess.search.hint:
+  en: Type at least 2 letters of a name or an email.
+  es: Escribe al menos 2 letras de un nombre o un correo.
+  es_review: true
+  description: Hint under the Find a person box.
+
+portalAccess.search.busy:
+  en: Looking for people
+  es: Buscando personas
+  es_review: true
+  description: Said while the search runs.
+
+portalAccess.search.none:
+  en: No one matches. Try fewer letters.
+  es: Nadie coincide. Prueba con menos letras.
+  es_review: true
+  description: Shown when the search finds no one.
+
+portalAccess.search.caption:
+  en: People who match
+  es: Personas que coinciden
+  es_review: true
+  description: Name of the list of people the search found.
+
+portalAccess.search.page:
+  en: 'Page {page}'
+  es: 'Página {page}'
+  es_review: true
+  description: Which page of search answers is shown.
+
+portalAccess.search.previous:
+  en: Previous matches
+  es: Coincidencias anteriores
+  es_review: true
+  description: Button to the previous page of search answers.
+
+portalAccess.search.next:
+  en: More matches
+  es: Más coincidencias
+  es_review: true
+  description: Button to the next page of search answers.
+
+portalAccess.search.pickPage:
+  en: Pick everyone on this page
+  es: Elegir a todos en esta página
+  es_review: true
+  description: Button that picks every person the search shows on this page.
+
+portalAccess.picked.title:
+  plural:
+    one: { en: 1 person picked, es: 1 persona elegida }
+    other: { en: '{count} people picked', es: '{count} personas elegidas' }
+  es_review: true
+  description: Heading over the people picked so far.
+
+portalAccess.picked.none:
+  en: No one picked yet.
+  es: Todavía no elegiste a nadie.
+  es_review: true
+  description: Shown when no one is picked.
+
+portalAccess.picked.remove:
+  en: 'Remove {name}'
+  es: 'Quitar a {name}'
+  es_review: true
+  description: Button that takes one person off the picked list.
+
+portalAccess.picked.fromRecord:
+  en: 'Person from the record ({id})'
+  es: 'Persona del registro ({id})'
+  es_review: true
+  description: Name shown for a person a record page sent, before their name is known.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import type {
   ConsoleClient,
@@ -12,7 +12,6 @@ import {
   Page,
   StatusBadge,
   Table,
-  TextAreaField,
   usePageHelp,
   type StatusTone,
   type TableColumn,
@@ -20,11 +19,13 @@ import {
 import {
   labelKeyOf,
   messageKeyFor,
+  peopleFromLink,
   PORTAL_ACCESS_HELP,
-  readContactIds,
   RESULTS_PAGE_SIZE,
   sortResults,
+  type PickedPerson,
 } from './portalAccess';
+import { PeoplePicker } from './PeoplePicker';
 import './portalAccess.css';
 
 type Busy = 'end' | 'create' | null;
@@ -36,14 +37,15 @@ interface Message {
 
 /**
  * Portal access (#/portal-access): end every portal session for the people
- * listed, and in large org mode make their portal users.
+ * picked, and in large org mode make their portal users. People are found by
+ * name or email (IDN-010); a record page can send them with ?contact=<id>.
  */
 export function PortalAccessScreen({ client }: { client: ConsoleClient }) {
   const { t, plural } = useI18n();
   usePageHelp(PORTAL_ACCESS_HELP);
   const [params] = useSearchParams();
-  const [people, setPeople] = useState(() =>
-    params.getAll('contact').join('\n')
+  const [people, setPeople] = useState<PickedPerson[]>(() =>
+    peopleFromLink(params.getAll('contact'))
   );
   const [peopleError, setPeopleError] = useState<string>();
   const [message, setMessage] = useState<Message>();
@@ -65,14 +67,28 @@ export function PortalAccessScreen({ client }: { client: ConsoleClient }) {
     };
   }, [client]);
 
+  const names = useMemo(
+    () =>
+      new Map(
+        people.flatMap(person =>
+          person.name ? [[person.contactId, person.name] as const] : []
+        )
+      ),
+    [people]
+  );
+
+  const pickPeople = (next: PickedPerson[]) => {
+    setPeople(next);
+    setPeopleError(undefined);
+  };
+
   const checkedPeople = (): string[] | undefined => {
-    const check = readContactIds(people);
-    if (!check.ok) {
-      setPeopleError(t(check.key, check.value ? { value: check.value } : {}));
+    if (people.length === 0) {
+      setPeopleError(t('portalAccess.people.blank'));
       return undefined;
     }
     setPeopleError(undefined);
-    return check.contactIds;
+    return people.map(person => person.contactId);
   };
 
   const showFailure = (error: unknown) => {
@@ -111,7 +127,7 @@ export function PortalAccessScreen({ client }: { client: ConsoleClient }) {
       const made = await client.portalIdentity.createPortalUsers({
         contactIds,
       });
-      setResults(sortResults(made));
+      setResults(sortResults(made, names));
       setPage(0);
     } catch (error) {
       showFailure(error);
@@ -131,7 +147,7 @@ export function PortalAccessScreen({ client }: { client: ConsoleClient }) {
     {
       id: 'person',
       header: t('portalAccess.results.person'),
-      cell: row => row.recordId ?? '',
+      cell: row => names.get(row.recordId ?? '') ?? row.recordId ?? '',
       rowHeader: true,
     },
     {
@@ -164,15 +180,11 @@ export function PortalAccessScreen({ client }: { client: ConsoleClient }) {
       width="measure"
     >
       <div className="pw-portal-access">
-        <TextAreaField
-          name="people"
-          label={t('portalAccess.people.label')}
-          hint={t('portalAccess.people.hint')}
+        <PeoplePicker
+          client={client}
+          picked={people}
+          onChange={pickPeople}
           error={peopleError}
-          required
-          rows={5}
-          value={people}
-          onChange={setPeople}
         />
         <div className="pw-portal-access__actions">
           <Button
