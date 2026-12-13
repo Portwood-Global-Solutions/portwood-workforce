@@ -10,7 +10,7 @@ Feature: Console shell
 
   @card:CON-000 @ui
   Scenario: A coordinator sets up a shift schedule with the blue button alone
-    Given a scratch org with the Portwood Console deployed and an admin with the PW_Admin permission set
+    Given a scratch org with the Portwood Console deployed and an admin with the PW_Admin permission set group
     And the demo "New shift schedule" wizard runs on its mock data
     When the admin opens "{{org}}/app/c__PW_Console#/demo/new-shift-schedule"
     And presses only the blue button on every step, typing "G-1042" for the one required Grant number

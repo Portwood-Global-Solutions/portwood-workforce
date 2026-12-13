@@ -22,10 +22,11 @@ npm run regression -- --org my-org --project api    # only the API scripts (or u
 
 `--fresh` creates a scratch org from `config/project-scratch-def.json` for one day, using the Dev Hub
 named by `--dev-hub`, `PW_DEV_HUB`, or the Salesforce CLI's default Dev Hub. It builds the Console,
-deploys `force-app/core` and `force-app/portal`, assigns `PW_Admin` and `PW_Demographics`, loads the
-sample data at the regression size (`npm run seed -- --target-org <alias> --size regression`), runs
+deploys `force-app/core` and `force-app/portal`, runs every local Apex test with the coverage gate
+(`scripts/ci/apex-tests.ts`; skip it with `--no-apex`), assigns the `PW_Admin` permission set group
+and the `PW_Demographics` permission set, loads the sample data at the regression size (`npm run seed -- --target-org <alias> --size regression`), runs
 the scripts, and deletes the org unless you add `--keep`. Without `--fresh` the runner uses `--org`
-(or `PW_TARGET_ORG`), assigns the permission sets if they are missing, and reloads the sample data
+(or `PW_TARGET_ORG`), runs the Apex tests only when you add `--apex`, assigns the admin access if it is missing, and reloads the sample data
 with `--reset`. Add `--no-seed` to skip the load.
 
 The runner prints a summary per project (passed, failed, fixme) and how long each phase took. The

@@ -16,9 +16,11 @@
 //   --no-seed               do not load sample data
 //   --project api|ui        run only regression-api or regression-ui
 //   --workers <n>           Playwright workers (default 2)
+//   --apex / --no-apex      run every local Apex test with the coverage gate (scripts/ci/apex-tests.ts)
+//                           after the deploy; on by default with --fresh, off by default with --org
 //
-// Every run assigns the admin permission sets (PW_Admin, PW_Demographics) to the org's user when they
-// are missing, loads the sample data at the regression size, then runs the Playwright projects
+// Every run assigns the admin access (the PW_Admin permission set group and the PW_Demographics
+// permission set) to the org's user when it is missing, loads the sample data at the regression size, then runs the Playwright projects
 // regression-api and regression-ui over tests/regression/**, filtered by the @card:<ID> tags in the
 // test titles. The HTML report is written to reports/regression/html (git ignores reports/). The
 // summary counts passed, failed, and fixme tests (fixme marks a scenario not built yet;
@@ -35,7 +37,10 @@ const CONSOLE = 'force-app/core/main/default/uiBundles/PW_Console';
 const CONFIG = 'tests/regression/playwright.config.ts';
 const RESULTS = join(REPO_ROOT, 'reports', 'regression', 'results.json');
 const DEFINITION = 'config/project-scratch-def.json';
-const ADMIN_SETS = ['PW_Admin', 'PW_Demographics'];
+/** Admin access: PW_Admin ships as a permission set group, PW_Demographics as a plain set added on top. */
+const ADMIN_GROUPS = ['PW_Admin'];
+const ADMIN_SETS = ['PW_Demographics'];
+const GROUP_READY_TRIES = 30;
 const ALIAS = /^[A-Za-z0-9._@-]+$/;
 const CARD_ID = /^[A-Z][A-Z0-9]*-\d{3}$/;
 const PROJECTS: Record<string, string> = { api: 'regression-api', ui: 'regression-ui' };
@@ -51,6 +56,7 @@ interface Options {
     seed: boolean;
     project?: string;
     workers?: string;
+    apex?: boolean;
 }
 
 class UsageError extends Error {}
@@ -107,6 +113,12 @@ function readOptions(argv: string[]): Options {
                 break;
             case '--no-seed':
                 options.seed = false;
+                break;
+            case '--apex':
+                options.apex = true;
+                break;
+            case '--no-apex':
+                options.apex = false;
                 break;
             default:
                 throw new UsageError(`Unknown option "${arg}".`);
@@ -260,7 +272,71 @@ function deploy(alias: string): void {
     process.stdout.write(`Deployed ${result.result?.numberComponentsDeployed ?? 0} components.\n`);
 }
 
+interface Records<T> {
+    records?: T[];
+}
+
+function query<T>(alias: string, soql: string): T[] {
+    const result = sf<Records<T>>(['data', 'query', '--target-org', alias, '--query', soql]);
+    if (result.status !== 0) {
+        throw new Error(`A query in ${alias} failed: ${result.message}`);
+    }
+    return result.result?.records ?? [];
+}
+
+/** Waits until every group has finished recalculating after the deploy; a group is assignable only then. */
+function readyGroups(alias: string): Map<string, string> {
+    const names = ADMIN_GROUPS.map((name) => `'${name}'`).join(',');
+    for (let attempt = 1; attempt <= GROUP_READY_TRIES; attempt += 1) {
+        const groups = query<{ Id: string; DeveloperName: string; Status: string }>(
+            alias,
+            `SELECT Id, DeveloperName, Status FROM PermissionSetGroup WHERE DeveloperName IN (${names})`
+        );
+        const missing = ADMIN_GROUPS.filter((name) => !groups.some((group) => group.DeveloperName === name));
+        if (missing.length > 0) {
+            throw new Error(`${missing.join(' and ')} is not in ${alias}. Deploy force-app/core first.`);
+        }
+        if (groups.every((group) => group.Status === 'Updated')) {
+            return new Map(groups.map((group) => [group.DeveloperName, group.Id]));
+        }
+        process.stdout.write(`Waiting for the permission set groups to finish recalculating (${attempt})...\n`);
+        spawnSync('sleep', ['10']);
+    }
+    throw new Error(`The permission set groups in ${alias} did not finish recalculating.`);
+}
+
 function assignAdmin(alias: string): void {
+    const user = sf<{ id?: string }>(['org', 'display', 'user', '--target-org', alias]);
+    const userId = user.result?.id;
+    if (!userId || !/^005\w{12,15}$/.test(userId)) {
+        throw new Error(`Could not read the user of ${alias}.`);
+    }
+    const groups = readyGroups(alias);
+    const held = new Set(
+        query<{ PermissionSetGroupId?: string }>(
+            alias,
+            `SELECT PermissionSetGroupId FROM PermissionSetAssignment WHERE AssigneeId = '${userId}' AND PermissionSetGroupId != null`
+        ).map((row) => row.PermissionSetGroupId)
+    );
+    for (const [name, groupId] of groups) {
+        if (held.has(groupId)) {
+            continue;
+        }
+        const created = sf([
+            'data',
+            'create',
+            'record',
+            '--sobject',
+            'PermissionSetAssignment',
+            '--values',
+            `AssigneeId=${userId} PermissionSetGroupId=${groupId}`,
+            '--target-org',
+            alias
+        ]);
+        if (created.status !== 0) {
+            throw new Error(`Could not assign the ${name} permission set group in ${alias}: ${created.message}`);
+        }
+    }
     const result = sf<{ successes?: unknown[]; failures?: Array<{ message?: string }> }>([
         'org',
         'assign',
@@ -274,7 +350,14 @@ function assignAdmin(alias: string): void {
     if (!result.result || failures.length > 0) {
         throw new Error(`Could not assign ${ADMIN_SETS.join(' and ')} in ${alias}.`);
     }
-    process.stdout.write(`${ADMIN_SETS.join(' and ')} assigned.\n`);
+    process.stdout.write(
+        `${ADMIN_GROUPS.join(', ')} (permission set group) and ${ADMIN_SETS.join(', ')} (permission set) assigned.\n`
+    );
+}
+
+/** Every local Apex test, with the coverage gate on every class that has lines to cover. */
+function apexTests(alias: string): void {
+    must(run(process.execPath, ['scripts/ci/apex-tests.ts', '--org', alias]), 'The Apex tests and coverage gate');
 }
 
 function seed(alias: string, reset: boolean): void {
@@ -376,6 +459,9 @@ function main(argv: string[]): number {
             created = true;
             phase('Build the Console', buildConsole);
             phase('Deploy core and portal', () => deploy(alias));
+        }
+        if (options.apex ?? options.fresh) {
+            phase('Apex tests and coverage gate', () => apexTests(alias));
         }
         phase('Assign admin access', () => assignAdmin(alias));
         if (options.seed) {
