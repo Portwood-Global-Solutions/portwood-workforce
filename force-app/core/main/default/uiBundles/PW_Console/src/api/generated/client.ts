@@ -36,7 +36,7 @@ export class AssignmentClient {
   }
 }
 
-/** Chapters: Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their program. Chapter coordinators see their own chapter through Apex-managed sharing (reason PW_Chapter_Member__c, and Manual ContactShares for volunteers) to the chapter's public group, while national staff see all Portwood records through View All and volunteers through the org's own Contact sharing (Portwood never grants View All on Contact); volunteers can follow several chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off. */
+/** Chapters: Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their program. Chapter coordinators see their own chapter through Apex-managed sharing (reason PW_Chapter_Member__c) to the chapter's public group, while national staff see all Portwood records through View All. Volunteers are Contacts, which Portwood never opens with View All: each volunteer is shared with the all-staff group and with their chapter's group, through a Manual ContactShare or, when Contact sharing is Controlled by Parent, a Manual AccountShare on their household Account (A15); volunteers can follow several chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off, except the Sharing part's all-staff work. Staff edit by chapter (sharing decision, option A): each chapter's group holds its Chapter Coordinator and the users on its Chapter Staff list, so they can change the chapter's programs and everything under them. Records with no chapter, and every record while the chapters feature is off, are shared with the packaged all-staff group PW_All_Staff (reason PW_All_Staff__c), whose members are the users with an org-wide staff group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Safety_Officer), never a Chapter Coordinator alone. */
 export class ChaptersClient {
   private readonly transport: PwTransport;
 
@@ -126,7 +126,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.publishEvent', input);
   }
 
-  /** Events for staff, with registration counts. */
+  /** Events for staff, with registration counts and each ticket type with the seats it has left. */
   listEvents(input: InputOf<'EventRegistration.listEvents'>): Promise<OutputOf<'EventRegistration.listEvents'>> {
     return this.transport.invoke('EventRegistration.listEvents', input);
   }
@@ -486,7 +486,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.previewAudience', input);
   }
 
-  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message. */
+  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message (optOut operational). The Bulk Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a Shift, Event, Role, or Program audience (a roster) and News for NoShiftInDays and Contacts. Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News Email Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both. Operational is refused with PW_Error_Validation for an audience that is not a roster, so news never skips the opt-in. The Tag audience has no tag model yet (MSG-010), so it is refused with PW_Error_Validation. */
   sendMessage(input: InputOf<'Messaging.sendMessage'>): Promise<OutputOf<'Messaging.sendMessage'>> {
     return this.transport.invoke('Messaging.sendMessage', input);
   }
@@ -509,6 +509,20 @@ export class MessagingClient {
   /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. */
   replyToVolunteer(input: InputOf<'Messaging.replyToVolunteer'>): Promise<OutputOf<'Messaging.replyToVolunteer'>> {
     return this.transport.invoke('Messaging.replyToVolunteer', input);
+  }
+}
+
+/** People: Finds people for staff screens. Many staff wizards start by picking who: log hours for someone, add people to a shift, send a message, record a training. They all search the same way, by part of a name or an email, a page at a time, and see only the people their access lets them see (user mode, so a Chapter Coordinator finds only their own chapter's people). Every volunteer has an Account (A15). Salesforce makes a Contact with no Account private: only its owner and users with View All on Contact see it, and no share reaches it. A15 checked this in a scratch org: with Contact sharing Private, a Manual ContactShare on such a Contact is saved but gives no access; with Contact sharing Controlled by Parent it cannot be written at all. So assignHouseholds gives each volunteer with no Account a household Account of their own, and Chapters.shareChapterRecords shares volunteers through it. */
+export class PeopleClient {
+  private readonly transport: PwTransport;
+
+  constructor(transport: PwTransport) {
+    this.transport = transport;
+  }
+
+  /** Search people by part of a name or an email, a page at a time, sorted by last name and then first name. Runs in user mode, so each person sees only the people they may see. */
+  listPeople(input: InputOf<'People.listPeople'>): Promise<OutputOf<'People.listPeople'>> {
+    return this.transport.invoke('People.listPeople', input);
   }
 }
 
@@ -536,7 +550,7 @@ export class PlacementsClient {
   }
 }
 
-/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
+/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, an email change approved from the current address and verified at the new one, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
 export class PortalIdentityClient {
   private readonly transport: PwTransport;
 
@@ -555,7 +569,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. Requests are published from each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
@@ -877,6 +891,11 @@ export class ShiftGenerationClient {
   cancelLocationDay(input: InputOf<'ShiftGeneration.cancelLocationDay'>): Promise<OutputOf<'ShiftGeneration.cancelLocationDay'>> {
     return this.transport.invoke('ShiftGeneration.cancelLocationDay', input);
   }
+
+  /** Locations for staff to pick from, active ones first and then by name. Inactive locations stay in the list, marked, so an old program or shift still shows its place. */
+  listLocations(input: InputOf<'ShiftGeneration.listLocations'>): Promise<OutputOf<'ShiftGeneration.listLocations'>> {
+    return this.transport.invoke('ShiftGeneration.listLocations', input);
+  }
 }
 
 /** Swaps: Self-service scheduling: a volunteer offers a shift, an eligible volunteer claims it, and the coordinator approves (or it auto-approves by setting); leads and coordinators flag coverage gaps that email the best-fit volunteers in waves until filled; and a nightly auto-fill offers open shifts within 72 hours in ranked waves. Rules (each a Portwood Setting): a shift can be offered or claimed until Swap Cutoff (Hours Before) (PW_Swap_Cutoff_Hours__c, 12 by default) before it starts. Approving a swap, by a coordinator or automatically when Approve Swaps Automatically is on, cancels the offered Assignment (Cancel Reason "Swapped") and makes a Confirmed Assignment for the claimant with Source Swap, so the shift's filled count does not change. Declining leaves the shift with the person who offered it; they may offer it again. Coverage waves email People per Coverage Round (PW_Coverage_Wave_Size__c, 10) of the best-fit eligible volunteers (Matching.scoreForShift), and the next wave goes out after Minutes Between Coverage Rounds (PW_Coverage_Wave_Minutes__c, 60) while spots stay open. When Fill Coverage Automatically (PW_Coverage_Auto_Fill__c) is on, the first person who says yes gets the spot; when off, a coordinator confirms. The nightly auto-fill runs only when Nightly Auto-Fill On (PW_Auto_Fill_Enabled__c, feature key autoFill) is on, for shifts in the next Auto-Fill Window (Hours) (PW_Auto_Fill_Hours__c, 72). */
@@ -1032,6 +1051,7 @@ export interface ConsoleClient {
   readonly kiosk: KioskClient;
   readonly matching: MatchingClient;
   readonly messaging: MessagingClient;
+  readonly people: PeopleClient;
   readonly placements: PlacementsClient;
   readonly portalIdentity: PortalIdentityClient;
   readonly providerSlots: ProviderSlotsClient;
@@ -1064,6 +1084,7 @@ export function createConsoleClient(transport: PwTransport): ConsoleClient {
     kiosk: new KioskClient(transport),
     matching: new MatchingClient(transport),
     messaging: new MessagingClient(transport),
+    people: new PeopleClient(transport),
     placements: new PlacementsClient(transport),
     portalIdentity: new PortalIdentityClient(transport),
     providerSlots: new ProviderSlotsClient(transport),

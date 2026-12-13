@@ -37,4 +37,10 @@ public inherited sharing class PW_RegistrationResultDto {
      */
     @AuraEnabled
     public String checkoutRequestId;
+
+    /**
+     * The place in line when the status is Waitlisted. Optional.
+     */
+    @AuraEnabled
+    public Integer waitlistPosition;
 }

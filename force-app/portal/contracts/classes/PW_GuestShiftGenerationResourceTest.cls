@@ -19,6 +19,7 @@ private class PW_GuestShiftGenerationResourceTest {
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationPatternsService', new PW_ShiftGenerationPatternsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationCalendarService', new PW_ShiftGenerationCalendarServiceStub());
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationOpeningsService', new PW_ShiftGenerationOpeningsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ShiftGenerationLocationsService', new PW_ShiftGenerationLocationsServiceStub());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

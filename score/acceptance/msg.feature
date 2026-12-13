@@ -55,6 +55,15 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then the call returns one RecordResult with success false and an errorKey
     And no email is handed to Salesforce for "Cy Lane"
 
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system @security
+  Scenario: Merge values are HTML-escaped, and links are removed from a person's note
+    Given an Active volunteer "Dev Shah" with Email "dev.shah@example.org" and Preferred Language "en_US"
+    When the system calls Messaging.sendTemplated with templateKey "PW_Friend_Invite" for Dev, senderName "Ana <b>Ruiz</b>", and note "Join me! <a href='https://evil.example.com'>here</a> https://evil.example.com/x www.evil.example.com mailto:x@evil.example.com"
+    Then the queued Message's HTML body shows "Ana &lt;b&gt;Ruiz&lt;/b&gt;" as text, never as markup
+    And the note keeps "Join me!" and holds no http, https, www, or mailto link, and no anchor
+    And the plain-text body holds no link from the note either
+    And the template's own joinLink is still in the body
+
   @card:MSG-001 @api @op:Messaging.sendTemplated @system @negative
   Scenario: Send templated is refused when Salesforce's daily email limit is reached
     Given the default Portwood Settings
@@ -172,7 +181,8 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the Portwood Settings Bulk Send Wait (Minutes) is 5
-    And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", and "Cy Lane", and "Cy Lane" has Email Opt Out checked
+    And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", "Cy Lane", and "Dee Diaz"
+    And "Cy Lane" has Email Opt Out checked, "Dee Diaz" has Preferred Channel "Portal Only", and "Ava Reed" has News Email Opt-In unchecked
     When "Casey Coordinator" calls Messaging.sendMessage with:
       """json
       {
@@ -183,10 +193,11 @@ Feature: Messages, reminders, and how volunteers want to hear from us
         }
       }
       """
-    Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 1, and stopUntil 5 minutes from now
+    Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 2, and stopUntil 5 minutes from now
     And one Bulk Send (PW_Broadcast__c) is saved with:
       | field                          | value               |
       | Subject (PW_Subject__c)        | Parking has moved   |
+      | Kind (PW_Kind__c)              | Operational         |
       | Status (PW_Status__c)          | Scheduled           |
       | Send At (PW_Send_At__c)        | 5 minutes from now  |
       | Recipients (PW_Recipient_Count__c) | 2               |
@@ -233,6 +244,30 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
     When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with sendAt yesterday
     Then the call is refused with "PW_Error_Validation"
+
+  @card:MSG-007 @api @op:Messaging.sendMessage
+  Scenario: A News bulk send goes only to people who opted in to news email
+    Given the default Portwood Settings
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And volunteers "Ava Reed" with News Email Opt-In checked, "Ben Ortiz" with it unchecked, and "Dee Diaz" with it checked and Preferred Channel "Portal Only", none with a shift in 90 days
+    When "Casey Coordinator" calls Messaging.sendMessage to the NoShiftInDays audience with days 90, subject "We miss you", a body, and no kind
+    Then the call succeeds and returns a SendResult with queued 1 and skippedOptOut 2
+    And the Bulk Send has Kind "News", and only "Ava Reed" has a Queued Message
+    And the same send with kind "News" to Shift "Saturday Sort" also skips everyone without News Email Opt-In
+
+  @card:MSG-007 @api @op:Messaging.sendMessage @negative
+  Scenario: Operational is only for a roster, and the Tag audience waits for tags
+    Given the default Portwood Settings
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a volunteer "Ava Reed" with no shift in 90 days
+    And these cases, each tried on its own:
+      | audience kind  | kind        |
+      | NoShiftInDays  | Operational |
+      | Contacts       | Operational |
+      | Tag            |             |
+    When "Casey Coordinator" calls Messaging.sendMessage with the case's audience kind and kind, a subject, and a body
+    Then the call is refused with "PW_Error_Validation"
+    And no Bulk Send is saved
 
   @card:MSG-007 @api @op:Messaging.stopSend
   Scenario: Stop a held bulk send (the red Stop sending button on Home)
@@ -283,7 +318,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Bulk Send "Old news" with Status "Sent"
     And a Bulk Send "Never mind" with Status "Stopped"
     When "Casey Coordinator" calls Messaging.listPendingSends
-    Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", and sendsAt 4 minutes from now
+    Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", sendsAt 4 minutes from now, and kind "Operational"
 
   @card:MSG-007 @api @op:Messaging.sendReminders @system
   Scenario: Send shift and event reminders whose lead time has come
@@ -1036,3 +1071,29 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/my-messages"
     Then the conversation is paged, newest at the bottom, and every message is reachable by keyboard
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-009 Email greeting and footer labels
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-009 @api @op:Messaging.sendTemplated @system
+  Scenario: Every email has a greeting and a footer in the person's language
+    Given volunteers "Ava Reed" with Preferred Language "en_US" and "Eva Ruiz" with Preferred Language "es"
+    When the system sends PW_Shift_Reminder to both
+    Then Ava's email starts with the English greeting with "Ava" and ends with the English footer and its unsubscribe link
+    And Eva's email has the Spanish greeting and footer
+    And no greeting or footer text is written in Apex; each comes from a custom label
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-010 Tags for message audiences (later card)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-010 @api @op:Messaging.sendMessage
+  Scenario: Send news to everyone with a tag
+    Given the tag model from the score's tag amendment
+    And volunteers "Ava Reed" and "Ben Ortiz" tagged "Spanish speakers", both with News Email Opt-In checked, and "Cy Lane" not tagged
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Messaging.sendMessage to the Tag audience "Spanish speakers" with a subject, a body, and no kind
+    Then the call succeeds and returns a SendResult with queued 2
+    And the Bulk Send has Kind "News"
+

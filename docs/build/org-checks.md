@@ -47,7 +47,7 @@ Every step runs, and the summary lists what failed. The run prints no session, l
 ## The Movement 1 fast lane
 
 The maintainer approved a fast lane for Movement 1: it lasts until the app works end to end (every
-golden journey clickable in the preview org), and then the full rules come back. Card `CON-004` ends it.
+golden journey clickable in the preview org), and then the full rules come back. Card `CON-005` ends it.
 
 **Each card, before it asks to merge**, runs:
 

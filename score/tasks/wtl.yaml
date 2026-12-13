@@ -232,6 +232,7 @@ cards:
       - score/acceptance/wtl.feature
     depends_on:
       - WTL-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/wtl.feature
       scenarios:

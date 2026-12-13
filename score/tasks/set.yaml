@@ -9,10 +9,19 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_SetupWizardService, implementing PW_ISetupWizardService from score/contracts/setup.yaml: the
+    goal: "Build PW_SetupWizardService, implementing PW_ISetupWizardService from score/contracts/setup.yaml: the
       set up portwood wizard, with status, organization, checks, permissions, and sample data. Queries go in
       PW_SetupWizardSelector with bind variables and WITH USER_MODE. Calls ShiftGeneration.saveProgramDraft
-      through the generated PW_*Services accessors.'
+      through the generated PW_*Services accessors. Who counts as a Portwood admin is the new custom permission
+      PW_Manage_Setup: add it, and grant it, with the AssignPermissionSets, ViewSetup, and ViewRoles user
+      permissions (Salesforce requires ViewRoles with ViewSetup), to the admin persona in score/permissions/setup.yaml so the model generator puts them in PW_Grants_Admin.
+      saveOrgProfile''s background metadata deployment goes in PW_SetupOrgProfile. In a subscriber org,
+      deploying metadata from Apex needs the admin to have Customize Application, or the org to turn on
+      Deploy Metadata from Non-Certified Package Versions via Apex; the step says so in plain words when
+      the deployment is refused, and the Set up Portwood how-to (SET-004) says so too. The wizard's step names and check words go in
+      score/labels/setup-wizard.yaml. loadSampleData checks the admin here; the sample data loader (SET-007
+      to SET-010) makes it queue PW_SampleDataJob and answer the planned count, and until then it answers
+      PW_Error_Not_Implemented to an admin."
     score_slices:
       - score/contracts/setup.yaml#Wizard
       - score/model/intake.yaml#PW_Intake_Form__c
@@ -30,9 +39,14 @@ cards:
     files:
       - force-app/core/setup/classes/PW_SetupWizardService.cls
       - force-app/core/setup/classes/PW_SetupWizardSelector.cls
+      - force-app/core/setup/classes/PW_SetupOrgProfile.cls
+      - score/labels/setup-wizard.yaml
+      - score/permissions/setup.yaml
+      - force-app/core/setup/customPermissions/PW_Manage_Setup.customPermission-meta.xml
     test_files:
       - force-app/core/setup/classes/PW_SetupWizardServiceTest.cls
       - force-app/core/setup/classes/PW_SetupWizardSelectorTest.cls
+      - force-app/core/setup/classes/PW_SetupOrgProfileTest.cls
       - tests/regression/api/set/SET-001.spec.ts
     read_only:
       - score/contracts/setup.yaml
@@ -50,8 +64,8 @@ cards:
         - Save the organization, logo, sign-in mode, sender, and time zone
         - Check that a Salesforce click (for example turning on Digital Experiences) worked
         - Give users Portwood permission set groups
-        - Load realistic sample programs, shifts, volunteers, and hours through the sample data generator
         - 'Get setup status is refused: Only a Portwood admin can change setup'
+        - Load sample data is refused for a coordinator
     test_plan:
       unit:
         - 'getSetupStatus: Where Set up Portwood stands; budget 7 SOQL, 0 DML, 1000 ms CPU'
@@ -64,8 +78,10 @@ cards:
           data generator; budget 4 SOQL, 2 DML, 1000 ms CPU'
         - 'saveOrgProfile deploys PW_Org_Display_Name__c, PW_Identity_Mode__c, PW_Sender_Email__c,
           PW_Default_Time_Zone__c, and PW_Logo_File__c (the new file Id) in one background deployment'
-        - 'loadSampleData only queues PW_SampleDataJob and answers the planned record count; the job inserts the
-          records in steps, each step within normal limits'
+        - every admin check is FeatureManagement.checkPermission('PW_Manage_Setup'); anyone without it gets
+          PW_Error_Set_Not_Admin
+        - loadSampleData refuses anyone without PW_Manage_Setup; queuing PW_SampleDataJob and the planned count
+          come with SET-010
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -241,7 +257,7 @@ cards:
     screens:
       - setup-wizard
     goal: 'The first-run wizard: org profile, sign-in mode, permission sets for staff, a check of each setup step,
-      and optional sample data.'
+      and optional sample data. The how-to says that saving the organization step deploys settings from Apex, which in a subscriber org needs the admin to have Customize Application or the org to turn on Deploy Metadata from Non-Certified Package Versions via Apex.'
     score_slices:
       - score/contracts/setup.yaml#getSetupStatus
       - score/contracts/setup.yaml#saveOrgProfile
@@ -251,7 +267,7 @@ cards:
       - score/contracts/setup.yaml#saveWizardDraft
       - score/contracts/setup.yaml#listWizardDrafts
       - score/contracts/setup.yaml#discardWizardDraft
-      - score/labels/setup-wizard.yaml
+      - score/labels/setup-screen.yaml
     implements: []
     consumes:
       - Setup.getSetupStatus
@@ -269,7 +285,7 @@ cards:
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/setup-wizard/
       - score/screens/setup-wizard.yaml
-      - score/labels/setup-wizard.yaml
+      - score/labels/setup-screen.yaml
       - docs/how-to/set-up-portwood.md
       - docs/how-to/images/set-up-portwood/
     test_files:
@@ -278,6 +294,7 @@ cards:
       - tests/regression/api/set/SET-004.spec.ts
       - tests/journeys/docs/set-up-portwood.docs.ts
     read_only:
+      - score/labels/setup-wizard.yaml
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
       - force-app/core/main/default/uiBundles/PW_Console/src/ui/
@@ -437,6 +454,221 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SET-007
+    title: 'Sample data loader: the plan as a static resource'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "First of four cards that load sample data in Apex (SET-007 to SET-010). Change the model generator so it also writes the sample-data plan (score/model/generated/sample-data-plan.json) and the word lists the rules draw from (tools/sample-data/words.ts) as the static resource PW_SampleDataPlan, generated and committed like the rest of its output, so an org can load sample data with no outside connection. Then build PW_SampleDataPlanReader, which reads the resource once and hands the job the objects in parent-first order with each field's rule. Add one .prettierignore line for the generated PW_SampleDataPlan.* files. POR-002 owns .prettierignore; this card follows it for that one line, and any later generator card that needs a line does the same (or takes the file over once POR-002 is done)."
+    score_slices:
+      - score/model/README.md
+      - tools/generators/model/samples.ts
+      - tools/sample-data/plan.ts
+      - tools/sample-data/words.ts
+    implements: []
+    consumes: []
+    follows:
+      - POR-002
+    files:
+      - tools/generators/model/samples.ts
+      - tools/generators/model/sampleResource.ts
+      - force-app/core/setup/classes/PW_SampleDataPlanReader.cls
+      - .prettierignore
+    test_files:
+      - tools/generators/model/sampleResource.test.ts
+      - force-app/core/setup/classes/PW_SampleDataPlanReaderTest.cls
+      - tests/regression/api/set/SET-007.spec.ts
+    read_only:
+      - score/model/generated/sample-data-plan.json
+      - tools/sample-data/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - POR-002
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - The sample-data plan ships inside the package
+        - The plan reader gives the objects parents first
+    test_plan:
+      unit:
+        - 'the generator writes PW_SampleDataPlan from the same plan as sample-data-plan.json, and a second run changes nothing'
+        - 'PW_SampleDataPlanReader reads the resource once per transaction and gives each object its count and field rules'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)
+      bulk:
+        - 'reading the plan for every object and field stays within 1 SOQL query and 2000 ms of CPU'
+      negative:
+        - 'a plan with an unknown rule kind or an object missing from the org fails with a PW_Exception that names it, before any insert'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SET-008
+    title: 'Sample data loader: the job and the basic rules'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. PW_SampleDataRandom, PW_SampleDataChoices, PW_SampleDataTimes, and PW_SampleDataRecords are split out of the job and the rules to keep each class under the Code Analyzer complexity limit. The same seed gives the same records."
+    score_slices:
+      - score/model/generated/sample-data-plan.json
+      - tools/sample-data/generate.ts
+      - tools/sample-data/load.ts
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/setup/classes/PW_SampleDataJob.cls
+      - force-app/core/setup/classes/PW_SampleDataRules.cls
+      - force-app/core/setup/classes/PW_SampleDataRandom.cls
+      - force-app/core/setup/classes/PW_SampleDataChoices.cls
+      - force-app/core/setup/classes/PW_SampleDataTimes.cls
+      - force-app/core/setup/classes/PW_SampleDataRecords.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SampleDataJobTest.cls
+      - force-app/core/setup/classes/PW_SampleDataRulesTest.cls
+      - tests/regression/api/set/SET-008.spec.ts
+    read_only:
+      - score/model/generated/sample-data-plan.json
+      - tools/sample-data/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - SET-007
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - The sample data job loads the plan in steps
+        - A failed step stops the job and is logged
+    test_plan:
+      unit:
+        - 'each of the 17 basic rule kinds gives the value the plan asks for, and the same seed gives the same value'
+        - 'each run of PW_SampleDataJob inserts one step and queues the next until the plan is done; parents are inserted before their children'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)
+      bulk:
+        - 'a step of 200 records of one object stays within normal limits'
+      negative:
+        - 'a step that fails stops the chain, writes PW_ErrorLog, and inserts nothing more'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SET-009
+    title: 'Sample data loader: people, places, and words'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "Build the rest of the plan's rule kinds, which PW_SampleDataRules (SET-008) hands to them: PW_SampleDataPeople (firstName, lastName, fullName, email, phone, company, byAge, guardian, household), PW_SampleDataPlaces (street, city, state, postalCode, geo, timeZone, ip, userAgent), and PW_SampleDataWords (sentence, paragraph, code, digest), drawing from the word lists in PW_SampleDataPlan. Emails use example.org only, phone numbers use the 555-01xx range, and a household shares one last name and street. The same seed gives the same records. The household kind follows the plan's solo option (A15): everyone not in a family household gets a household Account of their own, named from their own name (repeats allowed, unlike family households), and manages it, as tools/sample-data/households.ts does. Only family households shape ages, and sample birthdates outside them are adults, so every minor's guardian manages the minor's household."
+    score_slices:
+      - score/model/generated/sample-data-plan.json
+      - tools/sample-data/households.ts
+      - tools/sample-data/story.ts
+      - tools/sample-data/words.ts
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/setup/classes/PW_SampleDataPeople.cls
+      - force-app/core/setup/classes/PW_SampleDataPlaces.cls
+      - force-app/core/setup/classes/PW_SampleDataWords.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SampleDataPeopleTest.cls
+      - force-app/core/setup/classes/PW_SampleDataPlacesTest.cls
+      - force-app/core/setup/classes/PW_SampleDataWordsTest.cls
+      - tests/regression/api/set/SET-009.spec.ts
+    read_only:
+      - score/model/generated/sample-data-plan.json
+      - tools/sample-data/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-007
+      - SET-008
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - Sample people look real and are safe to email
+        - Sample households and guardians hang together
+    test_plan:
+      unit:
+        - 'each of the 21 people, place, and word rule kinds gives the value the plan asks for, and the same seed gives the same value'
+        - 'every sample email ends in @example.org and every phone number is in the 555-01xx range'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)
+      bulk:
+        - 'making 200 people with households and guardians stays within 2000 ms of CPU'
+      negative:
+        - 'a byAge or guardian rule for a person under 18 always gives a guardian who is an adult in the same household'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SET-010
+    title: 'Sample data loader: planned counts and the Load button'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "Build PW_SampleDataPlanner: how many records of each object each size loads (Small about 500, Medium about 2,000, Large about 10,000), scaled from the plan's counts the way tools/sample-data/sizes.ts scales them, with fixed-count objects kept. Then finish Setup.loadSampleData in PW_SetupWizardService (a follow-up of SET-001): for an admin it answers the planned total and queues PW_SampleDataJob for that size, so the Load sample data button works end to end."
+    score_slices:
+      - score/contracts/setup.yaml#loadSampleData
+      - tools/sample-data/sizes.ts
+      - score/model/generated/sample-data-plan.json
+    implements: []
+    consumes: []
+    follows:
+      - SET-001
+    files:
+      - force-app/core/setup/classes/PW_SampleDataPlanner.cls
+      - force-app/core/setup/classes/PW_SetupWizardService.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SampleDataPlannerTest.cls
+      - tests/regression/api/set/SET-010.spec.ts
+    read_only:
+      - score/model/generated/sample-data-plan.json
+      - tools/sample-data/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - SET-007
+      - SET-008
+      - SET-009
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - Load realistic sample programs, shifts, volunteers, and hours through the sample data generator
+        - The planned count matches what the job loads
+    test_plan:
+      unit:
+        - 'PW_SampleDataPlanner gives each object its count for Small, Medium, and Large, keeping fixed-count objects at the plan count'
+        - 'loadSampleData answers the planned total and queues PW_SampleDataJob once; budget 4 SOQL, 2 DML, 1000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)
+      bulk:
+        - 'loading Small in a fresh org finishes with the planned number of records, give or take records a rule leaves blank'
+      negative:
+        - 'loadSampleData while a sample data job is already running refuses with PW_Error_Validation and queues nothing'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-010.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: SET-006
     title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -454,6 +686,10 @@ cards:
       - SET-003
       - SET-004
       - SET-005
+      - SET-007
+      - SET-008
+      - SET-009
+      - SET-010
     files: []
     test_files: []
     read_only:
@@ -464,6 +700,10 @@ cards:
       - SET-003
       - SET-004
       - SET-005
+      - SET-007
+      - SET-008
+      - SET-009
+      - SET-010
     acceptance:
       feature: score/acceptance/set.feature
       scenarios: []
@@ -474,6 +714,10 @@ cards:
         - 'SET-003: tests written apart from the code (PW_SetupDraftsServiceTest.cls, PW_SetupDraftsSelectorTest.cls); regression scripts tests/regression/api/set/SET-003.spec.ts pass every scenario, with no fixme'
         - 'SET-004: tests written apart from the code (SetupWizardScreen.test.tsx); regression scripts tests/regression/ui/set/SET-004.spec.ts and tests/regression/api/set/SET-004.spec.ts pass every scenario, with no fixme; the article set-up-portwood with a screenshot of every step'
         - 'SET-005: tests written apart from the code (SettingsScreen.test.tsx); regression scripts tests/regression/ui/set/SET-005.spec.ts and tests/regression/api/set/SET-005.spec.ts pass every scenario, with no fixme; the article change-portwood-settings with a screenshot of every step'
+        - 'SET-007: tests written apart from the code (PW_SampleDataPlanReaderTest.cls, sampleResource.test.ts); regression scripts tests/regression/api/set/SET-007.spec.ts pass every scenario, with no fixme'
+        - 'SET-008: tests written apart from the code (PW_SampleDataJobTest.cls, PW_SampleDataRulesTest.cls); regression scripts tests/regression/api/set/SET-008.spec.ts pass every scenario, with no fixme'
+        - 'SET-009: tests written apart from the code (PW_SampleDataPeopleTest.cls, PW_SampleDataPlacesTest.cls, PW_SampleDataWordsTest.cls); regression scripts tests/regression/api/set/SET-009.spec.ts pass every scenario, with no fixme'
+        - 'SET-010: tests written apart from the code (PW_SampleDataPlannerTest.cls); regression scripts tests/regression/api/set/SET-010.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -482,4 +726,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2000
+      changed_lines: 3600

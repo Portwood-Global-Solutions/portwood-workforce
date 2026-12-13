@@ -340,4 +340,19 @@ test.describe('PRV-002 Provider slots service: checks', () => {
             // Then the call is refused with "PW_Error_Not_Found"
         }
     );
+
+    test.fixme(
+        'A background check result needs the provider intake permission and an allowed status change @card:PRV-002',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults @negative @security
+            // Given "Ben Ortiz" has a Background Check "BC-1" with Status "Clear" and requestKey "{request key 1}"
+            // And a Flow runs the Record Background Check Result action as a user without the custom permission PW_Provider_Intake
+            // When it sends a result for "{request key 1}" with status "Clear"
+            // Then the result fails with "PW_Error_Not_Authorized" before any query
+            // When the same result is sent by a user who holds PW_Provider_Intake, with status "Requested"
+            // Then that result fails with "PW_Error_Prv_Bad_Status_Change"
+            // And Background Check "BC-1" still has Status "Clear"
+        }
+    );
 });
