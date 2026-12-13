@@ -38,4 +38,4 @@ Core Apex names (platform track builds them; everyone else codes against them):
 
 UI bundles: the Console is `PW_Console` (target CustomApplication) in `force-app/core/main/default/uiBundles/PW_Console`; the portal is `PW_Portal` (target Experience) in `force-app/portal/main/default/uiBundles/PW_Portal`. Experience site name `PW_Volunteer_Portal`, URL prefix `volunteer`.
 
-Generators are Node scripts (ESM, Node 22+) under `tools/generators/<name>/`, run with `npm run generate` from the repo root (the platform track owns the root `package.json`; other tracks add their generator entry as `tools/generators/<name>/index.mjs` and the root script runs every `index.mjs` it finds). YAML parsing uses the `yaml` npm package.
+Generators under `tools/generators/<name>/` are TypeScript (`tools/generators/<name>/index.ts`, run with plain `node`, Node 22.18 or later), run together with `npm run generate` from the repo root (the platform track owns the root `package.json`; the root script runs every `index.ts` it finds). Never write Node tooling as .js or .mjs: the Code Analyzer ESLint defaults treat those as LWC. YAML parsing uses the `yaml` npm package.
