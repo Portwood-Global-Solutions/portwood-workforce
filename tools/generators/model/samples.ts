@@ -7,6 +7,7 @@ import { generatedHeader } from './metadata.ts';
 import { autoParentFields } from './validate.ts';
 import { fieldLevel, permissionFieldName } from './access.ts';
 import { Random, fnv } from './random.ts';
+import { sampleResourceFiles } from './sampleResource.ts';
 
 export const SAMPLE_PLAN_FILE = 'score/model/generated/sample-data-plan.json';
 export const FIXTURE_TODAY = '2027-01-15';
@@ -698,5 +699,5 @@ export function sampleFiles(model: Model): Map<string, string> {
                 .map((field) => planField(field, writable(object, field)))
         }))
     };
-    return new Map([[SAMPLE_PLAN_FILE, `${JSON.stringify(plan, null, 2)}\n`]]);
+    return new Map([[SAMPLE_PLAN_FILE, `${JSON.stringify(plan, null, 2)}\n`], ...sampleResourceFiles(plan)]);
 }

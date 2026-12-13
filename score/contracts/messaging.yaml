@@ -168,6 +168,13 @@ types:
           the person's own). Blank is English. A Contact or User always gets their own language.
       templateKey: { type: String, maxLength: 80 }
       relatedRecordId: Id?
+      threadRef:
+        type: String
+        optional: true
+        maxLength: 80
+        description: >-
+          The Thread Ref (PW_Message__c.PW_Thread_Ref__c) of the conversation this email answers, so the logged
+          Message joins it. Used with a conversation template (A21).
       mergeValues: Map<String,String>
   CalendarFeedLink:
     description: The volunteer's private calendar link.
@@ -252,7 +259,11 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
   replyToVolunteer:
     part: Inbox
-    summary: A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
+    summary: >-
+      A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
+      A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a
+      conversation template, so the logged Message holds only the reply text, it is never held, and at the
+      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 2 DML, the sendTemplated insert and marking the thread's unread Inbound Messages Read, only when there are any.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -261,7 +272,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Msg_Daily_Limit]
     reads: [Contact, Message]
     writes: [Message]
-    budget: { soql: 3, dml: 1, cpuMs: 800 }
+    budget: { soql: 3, dml: 2, cpuMs: 800 }
   listMyMessages:
     part: Inbox
     summary: The signed-in volunteer's conversation with the org.
@@ -282,7 +293,7 @@ operations:
       bodyText: { type: String, maxLength: 32768 }
       inReplyToId: Id?
     output: MessageView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Not_Found]
     reads: [Message]
     writes: [Message]
     budget: { soql: 2, dml: 1, cpuMs: 500 }
@@ -324,7 +335,13 @@ operations:
     part: Preferences
     summary: >-
       Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the
-      Message's Link Digest, expires at Link Expires On, and works once (Link Used On).
+      Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with
+      PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22:
+      the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go
+      through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the
+      system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist
+      (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within this
+      budget of 3 DML.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -360,7 +377,7 @@ operations:
       get the label email.hiddenValue in their place (RT-18). Secret values live only in memory, so a send
       that carries one is never held to send later from its Message: it goes now, or its row fails (with
       PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its language
-      (blank is English).
+      (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own message.
     callers: [system]
     exposure: [internal]
     inputs:

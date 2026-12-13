@@ -80,7 +80,7 @@ export type DuplicateAction = 'Update Existing' | 'Skip' | 'Create New';
 export type EligibilityReasonCode = 'CapacityFull' | 'Overlap' | 'MissingWaiver' | 'ExpiredWaiver' | 'MissingTraining' | 'ExpiredCredential' | 'BelowMinimumAge' | 'GuardianRequired' | 'MissingSkill' | 'ScreeningIncomplete' | 'BackgroundCheckNotClear' | 'DoNotPlace' | 'ShiftClosed' | 'CustomRule';
 
 /** embed kind (from score/contracts/setup.yaml). */
-export type EmbedKind = 'Frame' | 'Script';
+export type EmbedKind = 'Frame';
 
 /** enrollment status (from score/contracts/training.yaml). */
 export type EnrollmentStatus = 'Enrolled' | 'In Progress' | 'Passed' | 'Failed' | 'Expired';
@@ -243,6 +243,9 @@ export type ServiceRequirementPace = 'On Track' | 'Behind';
 
 /** service requirement status (from score/contracts/groups.yaml). */
 export type ServiceRequirementStatus = 'Active' | 'Met' | 'Overdue' | 'Closed';
+
+/** settings save state (from score/contracts/setup.yaml). */
+export type SettingsSaveState = 'Saving' | 'Saved' | 'Failed';
 
 /** setup step key (from score/contracts/setup.yaml). */
 export type SetupStepKey = 'Organization' | 'SignIn' | 'Features' | 'Sender' | 'FirstProgram' | 'FirstWaiver' | 'Portal' | 'Permissions' | 'SampleData' | 'Documents';
@@ -796,6 +799,24 @@ export interface CourseDraft {
   questions: QuizQuestionDraft[];
 }
 
+/** One person enrolled in a course, for the course roster staff see. */
+export interface CourseEnrollmentView {
+  /** enrollment id */
+  enrollmentId: RecordId;
+  /** contact id */
+  contactId: RecordId;
+  /** name */
+  name: string;
+  /** status */
+  status: EnrollmentStatus;
+  /** score */
+  score?: number | null;
+  /** attempts */
+  attempts: number;
+  /** passed on */
+  passedOn?: IsoDate | null;
+}
+
 /** An in-person result recorded by staff. */
 export interface CourseResultInput {
   /** enrollment id */
@@ -1204,7 +1225,7 @@ export interface FeatureToggle {
 export interface FileInput {
   /** file name (at most 255 characters) */
   fileName: string;
-  /** Base64 file content of a file up to 3 MB (at most 4194304 characters) */
+  /** Base64 file content of a file up to 2 MB. The base64 text and the decoded file are both in the heap, and a request has 6 MB, so 2 MB is the most that fits. (at most 2796204 characters) */
   fileBase64: string;
 }
 
@@ -1346,7 +1367,7 @@ export interface HoursApprovalItem {
   expectedHours?: number | null;
   /** flagged */
   flagged: boolean;
-  /** flag reason */
+  /** The label key that says why, such as PW_Hrs_Flag_Longer_Than_Shift */
   flagReason?: string | null;
 }
 
@@ -2186,8 +2207,8 @@ export interface OpenShiftView {
   locationName?: string | null;
   /** event name */
   eventName?: string | null;
-  /** spots left */
-  spotsLeft: number;
+  /** Blank for an Open-Ended (drop-in) shift */
+  spotsLeft?: number | null;
 }
 
 /** The first steps of Set up Portwood. */
@@ -2368,7 +2389,7 @@ export interface PlacementView {
 export interface PortalBranding {
   /** Organization Name (PW_Org_Display_Name__c) */
   organizationName: string;
-  /** A link to the file in Logo File (PW_Logo_File__c) */
+  /** A link a guest can open to the file in Logo File (PW_Logo_File__c); saveOrgProfile shares the file with the portal site */
   logoUrl?: string | null;
   /** Brand Color (PW_Brand_Color__c) */
   primaryColor: string;
@@ -3098,6 +3119,14 @@ export interface SettingsSaveResult {
   deploymentId: string;
   /** pending */
   pending: boolean;
+}
+
+/** How a settings save (one background deployment) is going. */
+export interface SettingsSaveStatus {
+  /** state */
+  state: SettingsSaveState;
+  /** When Failed */
+  messageKey?: string | null;
 }
 
 /** Portwood Settings. */
@@ -3986,6 +4015,7 @@ export interface ContractTypes {
   ConvertTeamDay: ConvertTeamDay;
   CopyShiftsRequest: CopyShiftsRequest;
   CourseDraft: CourseDraft;
+  CourseEnrollmentView: CourseEnrollmentView;
   CourseResultInput: CourseResultInput;
   CourseView: CourseView;
   CoverageFilter: CoverageFilter;
@@ -4144,6 +4174,7 @@ export interface ContractTypes {
   SettingChange: SettingChange;
   SettingValue: SettingValue;
   SettingsSaveResult: SettingsSaveResult;
+  SettingsSaveStatus: SettingsSaveStatus;
   SettingsView: SettingsView;
   SetupCheckResult: SetupCheckResult;
   SetupStatus: SetupStatus;

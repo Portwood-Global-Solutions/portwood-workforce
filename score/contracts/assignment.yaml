@@ -114,7 +114,8 @@ operations:
     part: Staff
     summary: >-
       Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the
-      waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
+      waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a
+      call.
     callers: [staff, system, lwc]
     exposure: [aura, invocable]
     invocable: PW_CancelAssignmentAction
@@ -202,7 +203,7 @@ operations:
       The signed-in person cancels one of their own shifts until the cancel cutoff (setting
       cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel.
       Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a
-      Queueable after the cancel commits.
+      Queueable after the cancel commits, at most 50 shifts a call.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -213,7 +214,7 @@ operations:
     reads: [Assignment, Shift, Settings]
     writes: [Assignment]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 1, cpuMs: 800 }
+    budget: { soql: 5, dml: 2, cpuMs: 800 }
   listMySchedule:
     part: Portal
     summary: The signed-in person's shifts in a date range (My Schedule, My Dashboard).
@@ -244,13 +245,16 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 500 }
   listLedRoster:
     part: Portal
-    summary: The roster of a shift the signed-in lead leads today, first-timers flagged.
+    summary: >-
+      The roster of a shift the signed-in lead leads today, first-timers flagged. A shift led by someone else
+      answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers
+      PW_Error_Not_Authorized, which the portal treats as signed out (A21).
     callers: [leadToken]
     exposure: [rest]
     inputs:
       shiftId: Id
     output: List<AssignmentView>
-    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found]
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Hrs_Not_Your_Shift]
     reads: [Assignment, Shift, Role, Location, Contact]
     writes: []
     budget: { soql: 4, dml: 0, cpuMs: 500 }
