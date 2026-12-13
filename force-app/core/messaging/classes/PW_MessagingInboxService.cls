@@ -64,7 +64,8 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
                 'The Contact is not visible or has no email address'
             );
         }
-        String threadRef = PW_MessagingInboxSystem.threadRefFor(staffOriginal(reply));
+        List<PW_Message__c> earlier = new PW_MessagingInboxSelector().selectReplyContext(reply.inReplyToId, person.Id);
+        String threadRef = PW_MessagingInboxSystem.threadRefFor(staffOriginal(reply, earlier));
         StaffReplyEmail email = new StaffReplyEmail();
         email.reserve();
         PW_Message__c message = new PW_Message__c(
@@ -82,8 +83,10 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
         email.send(message, person);
         // One save logs the reply and marks what the volunteer wrote as read.
         List<PW_Message__c> saves = new List<PW_Message__c>{ message };
-        for (PW_Message__c unread : new PW_MessagingInboxSelector().selectUnreadInbound(person.Id)) {
-            saves.add(new PW_Message__c(Id = unread.Id, PW_Status__c = READ, PW_Read_At__c = message.PW_Sent_At__c));
+        for (PW_Message__c seen : earlier) {
+            if (seen.PW_Direction__c == INBOUND && seen.PW_Status__c != READ) {
+                saves.add(new PW_Message__c(Id = seen.Id, PW_Status__c = READ, PW_Read_At__c = message.PW_Sent_At__c));
+            }
         }
         Database.upsert(saves, AccessLevel.USER_MODE);
         return toView(message, person.Name);
@@ -156,15 +159,19 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
         }
     }
 
-    private static PW_Message__c staffOriginal(PW_StaffReplyDto reply) {
-        PW_Message__c original = new PW_MessagingInboxSelector().selectOfContact(reply.inReplyToId, reply.contactId);
-        if (reply.inReplyToId != null && original == null) {
+    private static PW_Message__c staffOriginal(PW_StaffReplyDto reply, List<PW_Message__c> earlier) {
+        for (PW_Message__c message : earlier) {
+            if (message.Id == reply.inReplyToId) {
+                return message;
+            }
+        }
+        if (reply.inReplyToId != null) {
             throw PW_Exception.validation(
                 PW_Exception.LABEL_VALIDATION,
                 'inReplyToId is not a message of this Contact'
             );
         }
-        return original;
+        return null;
     }
 
     private static Id requireSelf(PW_Identity identity) {

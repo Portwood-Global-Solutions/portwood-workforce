@@ -106,18 +106,24 @@ public inherited sharing class PW_MessagingInboxSelector extends PW_Selector {
     }
 
     /**
-     * Reads a volunteer's messages to the org that nobody has read yet.
+     * Reads what a staff reply needs in one query: the message it answers, if any, and the
+     * volunteer's messages to the org that nobody has read yet.
+     * @param messageId the message the reply answers, or null
      * @param contactId the volunteer
-     * @return up to 200 unread Inbound messages
+     * @return the answered message and up to 200 unread Inbound messages, newest first
      */
-    public List<PW_Message__c> selectUnreadInbound(Id contactId) {
-        return [
-            SELECT Id
-            FROM PW_Message__c
-            WHERE PW_Contact__c = :contactId AND PW_Direction__c = 'Inbound' AND PW_Status__c != 'Read'
-            WITH USER_MODE
-            LIMIT 200
-        ];
+    public List<PW_Message__c> selectReplyContext(Id messageId, Id contactId) {
+        Id answered = messageId?.getSObjectType() == PW_Message__c.SObjectType ? messageId : null;
+        return (List<PW_Message__c>) queryWhere(
+            'PW_Contact__c = :contactId AND (Id = :answered OR (PW_Direction__c = :inbound AND PW_Status__c != :read))',
+            new Map<String, Object>{
+                'contactId' => contactId,
+                'answered' => answered,
+                'inbound' => 'Inbound',
+                'read' => 'Read'
+            },
+            201
+        );
     }
 
     /**
