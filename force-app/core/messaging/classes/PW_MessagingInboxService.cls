@@ -80,7 +80,12 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
             PW_Sent_At__c = Datetime.now()
         );
         email.send(message, person);
-        Database.insert(message, AccessLevel.USER_MODE);
+        // One save logs the reply and marks what the volunteer wrote as read.
+        List<PW_Message__c> saves = new List<PW_Message__c>{ message };
+        for (PW_Message__c unread : new PW_MessagingInboxSelector().selectUnreadInbound(person.Id)) {
+            saves.add(new PW_Message__c(Id = unread.Id, PW_Status__c = READ, PW_Read_At__c = message.PW_Sent_At__c));
+        }
+        Database.upsert(saves, AccessLevel.USER_MODE);
         return toView(message, person.Name);
     }
 

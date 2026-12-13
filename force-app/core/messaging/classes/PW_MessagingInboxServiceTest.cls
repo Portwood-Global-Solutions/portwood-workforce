@@ -204,10 +204,19 @@ private class PW_MessagingInboxServiceTest {
             Test.startTest();
             view = new PW_MessagingInboxService().replyToVolunteer(reply);
             Assert.isTrue(Limits.getDmlStatements() <= 1, 'replyToVolunteer saves once');
+            Assert.isTrue(Limits.getQueries() <= 3, 'replyToVolunteer uses at most 3 queries');
             Test.stopTest();
         }
         Assert.areEqual('Outbound', view.direction, 'The reply goes out');
         Assert.areEqual(ava.Id, view.contactId, 'The reply is for Ava');
+        PW_Message__c answered = [
+            SELECT PW_Status__c, PW_Read_At__c
+            FROM PW_Message__c
+            WHERE Id = :question.Id
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual('Read', answered.PW_Status__c, 'Answering marks the question read');
+        Assert.isNotNull(answered.PW_Read_At__c, 'Read At is set');
         Assert.areEqual('Test Reed', view.contactName, 'The view names Ava');
         PW_Message__c logged = [
             SELECT PW_Thread_Ref__c, PW_Sent_By__c, PW_Body__c, PW_Template_Name__c, PW_Direction__c
@@ -226,7 +235,8 @@ private class PW_MessagingInboxServiceTest {
         User casey = coordinator();
         Contact ava;
         System.runAs(casey) {
-            ava = volunteer('Reed');
+            // An opted-out person may still get a direct answer.
+            ava = PW_TestDataFactory.contact().put('LastName', 'Lane').put('HasOptedOutOfEmail', true).insertOne();
         }
         PW_StaffReplyDto reply = new PW_StaffReplyDto();
         reply.contactId = ava.Id;

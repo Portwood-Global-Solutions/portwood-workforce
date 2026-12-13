@@ -106,6 +106,21 @@ public inherited sharing class PW_MessagingInboxSelector extends PW_Selector {
     }
 
     /**
+     * Reads a volunteer's messages to the org that nobody has read yet.
+     * @param contactId the volunteer
+     * @return up to 200 unread Inbound messages
+     */
+    public List<PW_Message__c> selectUnreadInbound(Id contactId) {
+        return [
+            SELECT Id
+            FROM PW_Message__c
+            WHERE PW_Contact__c = :contactId AND PW_Direction__c = 'Inbound' AND PW_Status__c != 'Read'
+            WITH USER_MODE
+            LIMIT 200
+        ];
+    }
+
+    /**
      * Reads the Contacts a coordinator writes to.
      */
     public inherited sharing class Contacts extends PW_Selector {
