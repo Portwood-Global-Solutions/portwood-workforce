@@ -323,7 +323,7 @@ export class ImportClient {
   }
 }
 
-/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. A23: the Safety Officer set has Modify All on Incidents, so the safety officer follows up every incident whoever reported it; Incidents get no sharing, so everyone else sees only the ones they reported. */
+/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. A23: Incidents get no sharing and no new Modify All, so everyone sees only the ones they reported; updateIncident reaches the rest through a system path. */
 export class IncidentsClient {
   private readonly transport: PwTransport;
 
@@ -341,7 +341,7 @@ export class IncidentsClient {
     return this.transport.invoke('Incidents.listIncidents', input);
   }
 
-  /** The safety officer records follow-up and moves an incident toward closed. */
+  /** The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. */
   updateIncident(input: InputOf<'Incidents.updateIncident'>): Promise<OutputOf<'Incidents.updateIncident'>> {
     return this.transport.invoke('Incidents.updateIncident', input);
   }
@@ -501,7 +501,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.sendMessage', input);
   }
 
-  /** Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit the Bulk Send in user mode (Bulk Sends are shared with PW_All_Staff and the chapter, CHP-011); its held Messages, which others may own, are then stopped in system mode. */
+  /** Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit Bulk Sends (a describe check) and read this one in user mode (coordinators have View All; others only their own); its held Messages, which others may own, are then stopped in system mode. */
   stopSend(input: InputOf<'Messaging.stopSend'>): Promise<OutputOf<'Messaging.stopSend'>> {
     return this.transport.invoke('Messaging.stopSend', input);
   }

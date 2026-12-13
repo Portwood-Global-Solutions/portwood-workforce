@@ -168,7 +168,6 @@ objects:
     description: A message to many people. It waits five minutes after Send so a mistake can be stopped before anyone reads it.
     name: { type: Text, label: Bulk Send Name }
     sharing: Private
-    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

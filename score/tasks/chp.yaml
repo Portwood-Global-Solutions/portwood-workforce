@@ -601,75 +601,6 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 300
-  - id: CHP-009
-    title: 'Chapters service: share Impact Metrics with staff'
-    section: service
-    effort: high
-    user_facing: false
-    goal: "A20: Impact Metrics are Public Read Only, and an Impact Entry is master-detail to its metric, so a
-      coordinator could not log entries on a metric another coordinator made. Under sharing option A, share each
-      Impact Metric Read/Edit like a Program: with its Program's chapter group (reason PW_Chapter_Member__c), or
-      with PW_All_Staff (reason PW_All_Staff__c) when it has no Program, the Program has no chapter, or Chapters
-      is off. Extend shareChapterRecords and the nightly PW_ChapterSharingJob to take Impact Metrics (both
-      sharing reasons are in score/model/operations.yaml), and call Chapters.queueSharing from IMP-001's
-      saveMetric after it inserts a metric or changes its Program, so the share lands in seconds. A follow-up of
-      CHP-008, in its sharing files, and of IMP-001, in PW_ImpactOutcomesService only."
-    score_slices:
-      - score/contracts/chapters.yaml#shareChapterRecords
-      - score/model/operations.yaml#PW_Impact_Metric__c
-    implements: []
-    consumes:
-      - Chapters.queueSharing
-    follows:
-      - CHP-005
-      - CHP-007
-      - CHP-008
-      - IMP-001
-    files:
-      - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
-      - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
-      - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
-      - force-app/core/impact/classes/PW_ImpactOutcomesService.cls
-    test_files:
-      - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
-      - force-app/core/impact/classes/PW_ImpactOutcomesServiceTest.cls
-      - tests/regression/api/chp/CHP-009.spec.ts
-    read_only:
-      - score/contracts/chapters.yaml
-      - score/contracts/impact.yaml
-      - force-app/core/contracts/classes/
-      - force-app/core/main/default/classes/PW_Exception.cls
-      - force-app/core/main/default/classes/PW_ErrorLog.cls
-      - force-app/core/main/default/classes/PW_TestDataFactory.cls
-      - score/acceptance/chp.feature
-    depends_on:
-      - CHP-005
-      - CHP-007
-      - CHP-008
-      - IMP-001
-      - PLT-002
-    acceptance:
-      feature: score/acceptance/chp.feature
-      scenarios:
-        - Any coordinator can log entries on a metric another coordinator made
-    test_plan:
-      unit:
-        - shareChapterRecords shares an Impact Metric with its Program's chapter group, or with PW_All_Staff when
-          it has no chapter, and moves the share when the Program changes
-        - saveMetric calls Chapters.queueSharing once for the metrics it made or moved
-        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
-          @IsTest(testFor=...)
-      bulk:
-        - 200 Impact Metrics are shared in one shareChapterRecords call within its budget
-      negative:
-        - a metric whose Program moves to another chapter loses the old chapter's share
-      guest: []
-      blue_button: []
-      regression:
-        api: tests/regression/api/chp/CHP-009.spec.ts
-    budget:
-      ci_attempts: 3
-      changed_lines: 200
   - id: CHP-010
     title: 'Chapters sharing: share screening and training records with staff'
     section: service
@@ -692,8 +623,8 @@ cards:
       chapter changed since then, never every row. In a scratch org, check that a portal call as the site guest
       (Screening.submitReference) queues its share, and record the answer in the pull request; if the guest cannot
       enqueue, tell the conductor (the nightly run still shares). Tests elsewhere that count queued jobs may now see
-      PW_ChapterSharingQueue: filter by class name. A follow-up of CHP-005, CHP-007, CHP-008, and CHP-009, in their
-      sharing files."
+      PW_ChapterSharingQueue: filter by class name. A follow-up of CHP-005, CHP-007, and CHP-008, in their sharing files;
+      build it right after queueSharing (CHP-008), before CHP-009."
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
       - score/contracts/chapters.yaml#queueSharing
@@ -706,7 +637,6 @@ cards:
       - CHP-005
       - CHP-007
       - CHP-008
-      - CHP-009
     files:
       - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
@@ -735,7 +665,6 @@ cards:
       - CHP-005
       - CHP-007
       - CHP-008
-      - CHP-009
       - PLT-002
     acceptance:
       feature: score/acceptance/chp.feature
@@ -765,6 +694,77 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: CHP-009
+    title: 'Chapters service: share Impact Metrics with staff'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A20: Impact Metrics are Public Read Only, and an Impact Entry is master-detail to its metric, so a
+      coordinator could not log entries on a metric another coordinator made. Under sharing option A, share each
+      Impact Metric Read/Edit like a Program: with its Program's chapter group (reason PW_Chapter_Member__c), or
+      with PW_All_Staff (reason PW_All_Staff__c) when it has no Program, the Program has no chapter, or Chapters
+      is off. Extend shareChapterRecords and the nightly PW_ChapterSharingJob to take Impact Metrics (both
+      sharing reasons are in score/model/operations.yaml), and call Chapters.queueSharing from IMP-001's
+      saveMetric after it inserts a metric or changes its Program, so the share lands in seconds. A follow-up of
+      CHP-008, in its sharing files, and of IMP-001, in PW_ImpactOutcomesService only. A23: CHP-010 now comes first; add Impact Metrics as a row in its table-driven shareChapterRecords."
+    score_slices:
+      - score/contracts/chapters.yaml#shareChapterRecords
+      - score/model/operations.yaml#PW_Impact_Metric__c
+    implements: []
+    consumes:
+      - Chapters.queueSharing
+    follows:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - IMP-001
+      - CHP-010
+    files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
+      - force-app/core/impact/classes/PW_ImpactOutcomesService.cls
+    test_files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
+      - force-app/core/impact/classes/PW_ImpactOutcomesServiceTest.cls
+      - tests/regression/api/chp/CHP-009.spec.ts
+    read_only:
+      - score/contracts/chapters.yaml
+      - score/contracts/impact.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/chp.feature
+    depends_on:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - IMP-001
+      - PLT-002
+      - CHP-010
+    acceptance:
+      feature: score/acceptance/chp.feature
+      scenarios:
+        - Any coordinator can log entries on a metric another coordinator made
+    test_plan:
+      unit:
+        - shareChapterRecords shares an Impact Metric with its Program's chapter group, or with PW_All_Staff when
+          it has no chapter, and moves the share when the Program changes
+        - saveMetric calls Chapters.queueSharing once for the metrics it made or moved
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 Impact Metrics are shared in one shareChapterRecords call within its budget
+      negative:
+        - a metric whose Program moves to another chapter loses the old chapter's share
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/chp/CHP-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
   - id: CHP-011
     title: 'Chapters sharing: share the other records staff change'
     section: service
@@ -772,13 +772,12 @@ cards:
     user_facing: false
     goal: "A23 audit: the gap CHP-010 fixes is on every Private or Public Read Only object staff change. Add table rows
       and triggers (with PW_SharingTriggerSupport) for these, as score/contracts/chapters.yaml says: by the chapter of
-      their Person: Staff Note, Service Requirement, Data Request, Volunteer Badge, Volunteer Milestone, Volunteer
+      their Person: Staff Note, Service Requirement, Volunteer Badge, Volunteer Milestone, Volunteer
       Skill, Availability; Survey Response by its Program's chapter, else its Person's; Shift Swap by the Program of
-      its offered booking's shift; Broadcast by the Program of its Shift or Event; Kiosk Device by its Location's
-      chapter; Volunteer Group by its Leader's; Intake Form by its own Chapter, else its Program''s. CHP-012 takes the setup records. Not shared, on purpose: Incident (the safety officer has Modify All; others see what
+      its offered booking's shift; Volunteer Group by its Leader's; Intake Form by its own Chapter, else its Program''s. CHP-012 takes the setup records. Not shared, on purpose: Incident (the safety officer has Modify All; others see what
       they reported), Message (shift leads, event staff, and safety officers see only what they sent; MSG-002 and
       MSG-007 reach other messages through system paths), Wizard Draft (each user's own), and objects no staff
-      operation changes (Waiver Acceptance, Payment, Gift, Equipment Loan, Invite). A follow-up of CHP-010."
+      operation changes (Waiver Acceptance, Payment, Gift, Equipment Loan, Invite). Data Request, Bulk Send, and Kiosk Device wait for the maintainer: sharing them would let safety officers read every data request, shift leads and event staff every bulk send, and event staff every kiosk. A follow-up of CHP-010."
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
     implements: []
@@ -796,16 +795,13 @@ cards:
       - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
       - force-app/core/chapters/triggers/PW_StaffNoteSharing.trigger
       - force-app/core/chapters/triggers/PW_ServiceRequirementSharing.trigger
-      - force-app/core/chapters/triggers/PW_DataRequestSharing.trigger
       - force-app/core/chapters/triggers/PW_VolunteerBadgeSharing.trigger
       - force-app/core/chapters/triggers/PW_VolunteerMilestoneSharing.trigger
       - force-app/core/chapters/triggers/PW_VolunteerSkillSharing.trigger
       - force-app/core/chapters/triggers/PW_AvailabilitySharing.trigger
       - force-app/core/chapters/triggers/PW_SurveyResponseSharing.trigger
       - force-app/core/chapters/triggers/PW_ShiftSwapSharing.trigger
-      - force-app/core/chapters/triggers/PW_KioskDeviceSharing.trigger
       - force-app/core/chapters/triggers/PW_VolunteerGroupSharing.trigger
-      - force-app/core/chapters/triggers/PW_BroadcastSharing.trigger
       - force-app/core/chapters/triggers/PW_IntakeFormSharing.trigger
     test_files:
       - force-app/core/chapters/classes/PW_ChaptersSharingMoreTest.cls
@@ -833,7 +829,7 @@ cards:
         - Save 200 Volunteer Skills and they are shared in one queued job
     test_plan:
       unit:
-        - shareChapterRecords shares each of the thirteen objects by its path, or with PW_All_Staff only
+        - shareChapterRecords shares each of the ten objects by its path, or with PW_All_Staff only
         - Incidents and Messages get no Portwood share
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)

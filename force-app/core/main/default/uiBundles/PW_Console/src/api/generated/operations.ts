@@ -259,7 +259,7 @@ export type OperationMap = {
     input: { filter: T.IncidentFilter; };
     output: T.IncidentView[];
   };
-  /** The safety officer records follow-up and moves an incident toward closed. */
+  /** The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing. */
   'Incidents.updateIncident': {
     input: { followUp: T.IncidentUpdate; };
     output: T.IncidentView;
@@ -374,7 +374,7 @@ export type OperationMap = {
     input: { draft: T.MessageDraft; };
     output: T.SendResult;
   };
-  /** Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit the Bulk Send in user mode (Bulk Sends are shared with PW_All_Staff and the chapter, CHP-011); its held Messages, which others may own, are then stopped in system mode. */
+  /** Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit Bulk Sends (a describe check) and read this one in user mode (coordinators have View All; others only their own); its held Messages, which others may own, are then stopped in system mode. */
   'Messaging.stopSend': {
     input: { batchId: T.RecordId; };
     output: number;

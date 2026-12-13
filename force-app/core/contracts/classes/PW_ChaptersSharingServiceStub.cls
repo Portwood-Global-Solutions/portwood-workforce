@@ -48,15 +48,15 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * PW_Background_Check__Share, PW_Expense_Claim__Share, and PW_Impact_Metric__Share (the
      * contract rules do not take __Share names under objects). A23: it also takes every other
      * record staff change through Portwood, by the chapter of: their Person (Volunteer Screening,
-     * Reference, Qualification, Course Enrollment, Staff Note, Service Requirement, Data Request,
-     * Volunteer Badge, Volunteer Milestone, Volunteer Skill, Availability), their Program
-     * (Screening Plan, through its Role when it has no Program; Survey Response, else its Person;
-     * Shift Swap, through its offered booking's shift; Broadcast, through its Shift or Event),
-     * their Location (Kiosk Device), their Leader (Volunteer Group), or their own Chapter (Intake
-     * Form, else its Program); and always with PW_All_Staff only: Course, Waiver Template,
+     * Reference, Qualification, Course Enrollment, Staff Note, Service Requirement, Volunteer
+     * Badge, Volunteer Milestone, Volunteer Skill, Availability), their Program (Screening Plan,
+     * through its Role when it has no Program; Survey Response, else its Person; Shift Swap,
+     * through its offered booking's shift), their Leader (Volunteer Group), or their own Chapter
+     * (Intake Form, else its Program); and always with PW_All_Staff only: Course, Waiver Template,
      * Requirement, Tag, Chapter, Milestone, Payout Batch, Import Batch. Incidents and Messages are
-     * never shared (see the plan's A23 audit). Pass one object type per call when you can; the
-     * triggers and the nightly job do.
+     * never shared, and Data Requests, Bulk Sends, and Kiosk Devices wait for the maintainer (see
+     * the plan's A23 audit). Pass one object type per call when you can; the triggers and the
+     * nightly job do.
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

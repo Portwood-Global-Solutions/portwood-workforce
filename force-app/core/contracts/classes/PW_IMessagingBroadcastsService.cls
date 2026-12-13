@@ -39,8 +39,9 @@ public interface PW_IMessagingBroadcastsService {
 
     /**
      * Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to
-     * edit the Bulk Send in user mode (Bulk Sends are shared with PW_All_Staff and the chapter,
-     * CHP-011); its held Messages, which others may own, are then stopped in system mode.
+     * edit Bulk Sends (a describe check) and read this one in user mode (coordinators have View
+     * All; others only their own); its held Messages, which others may own, are then stopped in
+     * system mode.
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Msg_Too_Late_To_Stop.

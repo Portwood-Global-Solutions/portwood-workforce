@@ -138,7 +138,6 @@
         <allowDelete>true</allowDelete>
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
-        <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Incident__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>

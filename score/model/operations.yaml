@@ -15,7 +15,7 @@ objects:
       chapterCoordinator: CR
       shiftLead: CR
       eventStaff: CR
-      safetyOfficer: CREDVM
+      safetyOfficer: CREDV
       portal: CR
     sample: { count: 12, fixtures: 2 }
     factory: { with: [PW_Status__c, PW_Severity__c] }
@@ -280,7 +280,6 @@ objects:
     description: A shared tablet paired to a location for check-in and walk-up sign-up. The device and its unlock code are stored only as digests.
     name: { type: Text, label: Device Name }
     sharing: Private
-    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -534,7 +533,6 @@ objects:
     description: A person asking for a copy of their data, a correction, or deletion. Deletion anonymizes the Contact and keeps the hours totals.
     name: { type: AutoNumber, label: Request Number, format: 'DR-{000000}' }
     sharing: Private
-    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREV
       safetyOfficer: R

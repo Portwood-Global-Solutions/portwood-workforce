@@ -1691,7 +1691,7 @@
           "allowEdit": true,
           "allowDelete": true,
           "viewAllRecords": true,
-          "modifyAllRecords": true
+          "modifyAllRecords": false
         },
         {
           "object": "PW_Metric_Snapshot__c",

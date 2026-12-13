@@ -41,7 +41,6 @@ objects:
   ImpactMetric: PW_Impact_Metric__c
   Role: PW_Role__c
   Shift: PW_Shift__c
-  Location: PW_Location__c
   VolunteerScreening: PW_Volunteer_Screening__c
   Reference: PW_Reference__c
   ScreeningPlan: PW_Screening_Plan__c
@@ -50,16 +49,13 @@ objects:
   Course: PW_Course__c
   StaffNote: PW_Staff_Note__c
   ServiceRequirement: PW_Service_Requirement__c
-  DataRequest: PW_Data_Request__c
   VolunteerBadge: PW_Volunteer_Badge__c
   VolunteerMilestone: PW_Volunteer_Milestone__c
   VolunteerSkill: PW_Volunteer_Skill__c
   Availability: PW_Availability__c
   SurveyResponse: PW_Survey_Response__c
   ShiftSwap: PW_Shift_Swap__c
-  KioskDevice: PW_Kiosk_Device__c
   VolunteerGroup: PW_Volunteer_Group__c
-  Broadcast: PW_Broadcast__c
   IntakeForm: PW_Intake_Form__c
   WaiverTemplate: PW_Waiver_Template__c
   Requirement: PW_Requirement__c
@@ -195,7 +191,7 @@ operations:
       any coordinator can log entries on a metric someone else made; answers the number of shares written or removed. Besides ContactShare and AccountShare it writes the share
       objects PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share,
       PW_Team_Day_Request__Share, PW_Background_Check__Share, PW_Expense_Claim__Share, and PW_Impact_Metric__Share (the contract rules
-      do not take __Share names under objects). A23: it also takes every other record staff change through Portwood, by the chapter of: their Person (Volunteer Screening, Reference, Qualification, Course Enrollment, Staff Note, Service Requirement, Data Request, Volunteer Badge, Volunteer Milestone, Volunteer Skill, Availability), their Program (Screening Plan, through its Role when it has no Program; Survey Response, else its Person; Shift Swap, through its offered booking's shift; Broadcast, through its Shift or Event), their Location (Kiosk Device), their Leader (Volunteer Group), or their own Chapter (Intake Form, else its Program); and always with PW_All_Staff only: Course, Waiver Template, Requirement, Tag, Chapter, Milestone, Payout Batch, Import Batch. Incidents and Messages are never shared (see the plan's A23 audit). Pass one object type per call when you can; the triggers and the nightly job do.
+      do not take __Share names under objects). A23: it also takes every other record staff change through Portwood, by the chapter of: their Person (Volunteer Screening, Reference, Qualification, Course Enrollment, Staff Note, Service Requirement, Volunteer Badge, Volunteer Milestone, Volunteer Skill, Availability), their Program (Screening Plan, through its Role when it has no Program; Survey Response, else its Person; Shift Swap, through its offered booking's shift), their Leader (Volunteer Group), or their own Chapter (Intake Form, else its Program); and always with PW_All_Staff only: Course, Waiver Template, Requirement, Tag, Chapter, Milestone, Payout Batch, Import Batch. Incidents and Messages are never shared, and Data Requests, Bulk Sends, and Kiosk Devices wait for the maintainer (see the plan's A23 audit). Pass one object type per call when you can; the triggers and the nightly job do.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -218,7 +214,6 @@ operations:
         ImpactMetric,
         Role,
         Shift,
-        Location,
         VolunteerScreening,
         Reference,
         ScreeningPlan,
@@ -227,16 +222,13 @@ operations:
         Course,
         StaffNote,
         ServiceRequirement,
-        DataRequest,
         VolunteerBadge,
         VolunteerMilestone,
         VolunteerSkill,
         Availability,
         SurveyResponse,
         ShiftSwap,
-        KioskDevice,
         VolunteerGroup,
-        Broadcast,
         IntakeForm,
         WaiverTemplate,
         Requirement,
