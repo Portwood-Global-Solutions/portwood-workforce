@@ -1,6 +1,7 @@
 /**
  * The emails the Online part of the EventRegistration service asks Messaging to send: the ticket,
- * the waitlist place, and the cancel notice (score/templates/event-registration.yaml).
+ * the waitlist place, the cancel notice, and a paid seat's hold and its end
+ * (score/templates/event-registration.yaml).
  */
 public inherited sharing class PW_EventRegistrationOnlineNotices {
     private static final String SOURCE = 'PW_EventRegistrationOnlineNotices';
@@ -63,6 +64,38 @@ public inherited sharing class PW_EventRegistrationOnlineNotices {
                 'eventStart' => registration.PW_Event__r.PW_Start__c?.format(),
                 'eventsLink' => base() + '#/events'
             }
+        );
+    }
+
+    /**
+     * Queues the email for a paid seat held from the waitlist, with the payment deadline.
+     * @param registration the held registration with its Hold Expires
+     * @param event the event
+     * @return this, to queue more
+     */
+    public PW_EventRegistrationOnlineNotices seatHeld(PW_Registration__c registration, PW_Event__c event) {
+        return add(
+            'PW_Event_Seat_Held',
+            registration,
+            new Map<String, String>{
+                'eventName' => event.Name,
+                'eventStart' => event.PW_Start__c?.format(),
+                'holdUntil' => registration.PW_Hold_Expires__c?.format()
+            }
+        );
+    }
+
+    /**
+     * Queues the email for a held seat that was not paid in time and went to the next person.
+     * @param registration the released registration
+     * @param event the event
+     * @return this, to queue more
+     */
+    public PW_EventRegistrationOnlineNotices holdExpired(PW_Registration__c registration, PW_Event__c event) {
+        return add(
+            'PW_Event_Hold_Expired',
+            registration,
+            new Map<String, String>{ 'eventName' => event.Name, 'eventStart' => event.PW_Start__c?.format() }
         );
     }
 

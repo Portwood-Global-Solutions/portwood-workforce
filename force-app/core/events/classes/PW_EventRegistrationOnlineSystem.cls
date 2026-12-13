@@ -93,6 +93,9 @@ public without sharing class PW_EventRegistrationOnlineSystem {
                 PW_Party_Size__c,
                 PW_Waitlist_Position__c,
                 PW_Check_In_Ref__c,
+                PW_Amount_Due__c,
+                PW_Payment_Status__c,
+                PW_Hold_Expires__c,
                 (SELECT PW_Ticket_Type__c, PW_Session_Choices__c FROM PW_Attendees__r)
             FROM PW_Registration__c
             WHERE PW_Event__c IN :eventIds AND PW_Status__c IN :LIVE

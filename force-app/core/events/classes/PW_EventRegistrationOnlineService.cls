@@ -7,7 +7,8 @@
  * identity's Contact (or to the Contact a public booking's email names). Filling freed spots for
  * staff and system jobs reads through PW_EventRegistrationOnlineSelector in user mode. The rules
  * live in PW_EventRegistrationOnlineInputs, PW_EventRegistrationOnlineRules, and
- * PW_EventRegistrationOnlineWaitlist; answers are built by PW_EventRegistrationOnlineViews.
+ * PW_EventRegistrationOnlineWaitlist, and paid seats from the waitlist are held by
+ * PW_EventRegistrationOnlineHolds; answers are built by PW_EventRegistrationOnlineViews.
  */
 public with sharing class PW_EventRegistrationOnlineService implements PW_IEventRegistrationOnlineService {
     /** The answer every public booking gets, so it never shows whether an email is known. */
@@ -91,7 +92,9 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
     }
 
     /**
-     * The signed-in volunteer cancels a booking; the event's waitlist moves up.
+     * The signed-in volunteer cancels a booking. The event's waitlist then moves up in a Queueable
+     * (PW_EventRegistrationOnlinePromotion) that runs the same fill as promoteEventWaitlists, so a
+     * paid seat is held rather than booked; PW_EventHoldJob is the safety net.
      * @param identity the resolved portal identity
      * @param registrationId the volunteer's registration
      * @return the cancelled registration
@@ -114,21 +117,14 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
         ) {
             return answer(mine, null);
         }
-        Set<Id> eventIds = new Set<Id>{ mine.PW_Event__c };
-        PW_EventRegistrationOnlineWaitlist line = new PW_EventRegistrationOnlineWaitlist(
-            PW_EventRegistrationOnlineSystem.eventsById(eventIds),
-            PW_EventRegistrationOnlineSystem.liveRegistrations(eventIds),
-            new Set<Id>{ mine.Id }
-        );
         mine.PW_Status__c = PW_EventRegistrationOnlineRules.CANCELLED;
-        List<PW_Registration__c> changed = new List<PW_Registration__c>{
-            new PW_Registration__c(Id = mine.Id, PW_Status__c = mine.PW_Status__c, PW_Waitlist_Position__c = null)
-        };
-        changed.addAll(line.changed);
-        PW_EventRegistrationOnlineSystem.updateRegistrations(changed);
-        PW_EventRegistrationOnlineNotices notices = new PW_EventRegistrationOnlineNotices().cancelled(mine);
-        line.addTickets(notices);
-        notices.send();
+        PW_EventRegistrationOnlineSystem.updateRegistrations(
+            new List<PW_Registration__c>{
+                new PW_Registration__c(Id = mine.Id, PW_Status__c = mine.PW_Status__c, PW_Waitlist_Position__c = null)
+            }
+        );
+        new PW_EventRegistrationOnlineNotices().cancelled(mine).send();
+        PW_EventRegistrationOnlinePromotion.enqueueFor(mine.PW_Event__c);
         return answer(mine, null);
     }
 
@@ -147,8 +143,10 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
 
     /**
      * Fills freed spots on events from their waitlists, oldest place first, and renumbers the rest.
+     * Held paid seats whose hold ran out are released first; a free ticket is booked and a paid one
+     * is held for payment (PW_EventRegistrationOnlineHolds).
      * @param eventIds the events, at most 200
-     * @return how many registrations moved up
+     * @return how many registrations were booked or held
      */
     public Integer promoteEventWaitlists(List<Id> eventIds) {
         if (eventIds == null || eventIds.isEmpty()) {
@@ -159,18 +157,13 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
         }
         Set<Id> ids = new Set<Id>(eventIds);
         PW_EventRegistrationOnlineSelector selector = new PW_EventRegistrationOnlineSelector();
-        PW_EventRegistrationOnlineWaitlist line = new PW_EventRegistrationOnlineWaitlist(
-            selector.selectPublishedEvents(ids),
-            selector.selectLiveRegistrations(ids),
-            new Set<Id>()
-        );
-        // Waitlist Position is system managed, so no permission set may edit it: save in system mode
-        // after the user-mode reads above have shown the caller may see these registrations.
-        PW_EventRegistrationOnlineSystem.updateRegistrations(line.changed);
-        PW_EventRegistrationOnlineNotices notices = new PW_EventRegistrationOnlineNotices();
-        line.addTickets(notices);
-        notices.send();
-        return line.promoted.size();
+        // Waitlist Position, Hold Expires, and Payment Status are system managed, so the fill saves
+        // in system mode after these user-mode reads have shown the caller may see the registrations.
+        return new PW_EventRegistrationOnlineHolds(
+                selector.selectPublishedEvents(ids),
+                selector.selectLiveRegistrations(ids)
+            )
+            .fill();
     }
 
     // The answer for a booking: the ticket, or the place in line when the person is waitlisted.
