@@ -259,20 +259,35 @@ private class PW_MatchingRankingServiceTest {
     }
 
     @IsTest
-    static void runsInUserMode() {
+    static void ranksInUserMode() {
         Map<String, Id> ids;
         System.runAs(coordinator()) {
             ids = scenario();
         }
         User una = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
         System.runAs(una) {
-            String refused;
+            Boolean refused = false;
             try {
-                Assert.areEqual(0, service().rankCandidates(ids.get('shift'), 10).size(), 'Una sees no one');
+                service().rankCandidates(ids.get('shift'), 10);
             } catch (Exception error) {
-                refused = error.getMessage();
+                refused = true;
             }
-            Assert.isTrue(refused == null || refused.length() > 0, 'Una sees no candidates or is refused');
+            Assert.isTrue(refused, 'A user who cannot read shifts cannot rank for one');
+        }
+    }
+
+    @IsTest
+    static void scoresForSystemCallersWithoutObjectAccess() {
+        Map<String, Id> ids;
+        System.runAs(coordinator()) {
+            ids = scenario();
+        }
+        User guestLike = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
+        System.runAs(guestLike) {
+            List<PW_MatchCandidateDto> scored = service()
+                .scoreForShift(ids.get('shift'), new List<Id>{ ids.get('Ava'), ids.get('Ben') });
+            Assert.areEqual(2, scored.size(), 'A system caller scores people whatever the running user sees');
+            Assert.isTrue(scored[0].score > scored[1].score, 'Ava still scores above Ben');
         }
     }
 

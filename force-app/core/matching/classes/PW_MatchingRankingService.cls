@@ -3,14 +3,15 @@
  * runs in user mode, so the running user's object, field, and sharing access apply. The scoring
  * rules are in PW_MatchingRankingScorer.
  *
+ * scoreForShift has system callers only (coverage waves, the nightly auto-fill, and a lead's cover
+ * request that runs as the portal guest user), so it reads through PW_MatchingRankingSystem.
+ *
  * Eligible here means the person is an Active volunteer whose time is free. The full requirement
  * check (Eligibility.checkEligibility) runs when a spot is taken, because it does not fit this
  * operation's query budget.
  */
 public with sharing class PW_MatchingRankingService implements PW_IMatchingRankingService {
     private static final Integer MAX_ITEMS = 200;
-
-    private final PW_MatchingRankingSelector selector = new PW_MatchingRankingSelector();
 
     /**
      * Ranks eligible, free volunteers for a shift, best first (the Fill a shift panel).
@@ -22,7 +23,8 @@ public with sharing class PW_MatchingRankingService implements PW_IMatchingRanki
         if (limitCount == null || limitCount < 1 || limitCount > MAX_ITEMS) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'limitCount must be 1 to ' + MAX_ITEMS);
         }
-        PW_Shift__c shift = findShift(shiftId);
+        PW_MatchingRankingSelector selector = new PW_MatchingRankingSelector();
+        PW_Shift__c shift = findShift(selector, shiftId);
         PW_MatchingRankingScorer scorer = new PW_MatchingRankingScorer(
             shift,
             selector.selectRoleSkills(shift.PW_Role__c)
@@ -57,7 +59,8 @@ public with sharing class PW_MatchingRankingService implements PW_IMatchingRanki
         if (ids.size() > MAX_ITEMS) {
             throw PW_Exception.validation('PW_Error_Too_Many', 'At most ' + MAX_ITEMS + ' people a call');
         }
-        PW_Shift__c shift = findShift(shiftId);
+        PW_MatchingRankingSelector selector = new PW_MatchingRankingSystem();
+        PW_Shift__c shift = findShift(selector, shiftId);
         if (ids.isEmpty()) {
             return new List<PW_MatchCandidateDto>();
         }
@@ -108,7 +111,7 @@ public with sharing class PW_MatchingRankingService implements PW_IMatchingRanki
         throw PW_ContractSupport.notImplemented('Matching.recommendShifts');
     }
 
-    private PW_Shift__c findShift(Id shiftId) {
+    private static PW_Shift__c findShift(PW_MatchingRankingSelector selector, Id shiftId) {
         PW_Shift__c shift = shiftId == null ? null : selector.selectShift(shiftId);
         if (shift == null) {
             throw PW_Exception.validation('PW_Error_Not_Found', 'No shift ' + shiftId);
