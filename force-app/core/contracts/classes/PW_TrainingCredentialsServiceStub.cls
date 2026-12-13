@@ -18,7 +18,8 @@ public inherited sharing class PW_TrainingCredentialsServiceStub implements PW_I
     /**
      * Not built yet: approve (Valid) or decline (Failed) uploaded credentials. Declining needs a
      * note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends
-     * PW_Proof_Declined with the note. Eligibility sees the new status at once.
+     * PW_Proof_Declined with the note, which needs a third query for the portal address it links
+     * to. Eligibility sees the new status at once.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -138,6 +138,8 @@ export interface ContactRecord {
   Email: string | null;
   /** Phone. Best phone number. */
   Phone: string | null;
+  /** Mobile. Mobile phone number. Coordinators read it to match a walk-in to the right person. */
+  MobilePhone: string | null;
   /** Birthdate. Date of birth. Used for minimum ages and the minor check. */
   Birthdate: string | null;
   /** Mailing City. City for mail and distance matching. */
@@ -303,6 +305,8 @@ export interface ApplicationRecord {
   PW_Submitted_On__c: string | null;
   /** Source. Where the application came in. Console means staff typed in a paper application. */
   PW_Source__c: ApplicationSource | null;
+  /** Matched an Existing Person. Checked when the email matched a Contact already in the org, so no new Contact was made. */
+  PW_Matched_Existing__c: boolean;
   /** Program. The program applied for, copied from the form. */
   PW_Program__c: SalesforceId | null;
   /** Chapter. The chapter that reviews this application. Chapter coordinators see only their chapter. */
@@ -1931,6 +1935,8 @@ export interface PaymentRecord {
   PW_Provider_Ref__c: string | null;
   /** Request ID. The Correlation ID Portwood sent in the checkout request. A result must bring it back, and is stored once. */
   PW_Request_Id__c: string | null;
+  /** Request Sent On. When the checkout request went to the payment app. Blank means it has not gone yet. */
+  PW_Request_Sent_On__c: string | null;
   /** Paid On. When the payment went through. */
   PW_Paid_On__c: string | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
@@ -2609,24 +2615,6 @@ export interface RoleRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Scheduled Job (PW_Scheduled_Job__mdt). The job catalog. The Setup Assistant schedules every active job here; each class is a PW_*Job. */
-export interface ScheduledJobMetadata {
-  /** Record name. */
-  DeveloperName: string;
-  /** Record label. */
-  MasterLabel: string;
-  /** Job Class. The PW_*Job Apex class to schedule. */
-  PW_Job_Class__c: string;
-  /** Schedule. When it runs, as a Salesforce cron expression such as 0 0 2 * * ?. */
-  PW_Cron__c: string;
-  /** Batch Size. Records per batch, for batch jobs. */
-  PW_Batch_Size__c: number | null;
-  /** Description. What the job does, in plain words. */
-  PW_Description__c: string | null;
-  /** Active. Clear this to stop scheduling the job. */
-  PW_Active__c: boolean;
-}
-
 /** Screening Plan (PW_Screening_Plan__c). The ordered steps a program or role needs before someone is cleared, like a hiring pipeline. */
 export interface ScreeningPlanRecord {
   /** Record Id. */
@@ -2892,7 +2880,7 @@ export interface SettingsMetadata {
   PW_Logo_File__c: string | null;
   /** Portal User Profile. In large org mode, the profile new portal logins get. Blank means the site's default. */
   PW_Portal_Profile__c: string | null;
-  /** Document Provider. The Apex class that makes documents, such as group agreements. Blank means documents are off. */
+  /** Document Provider. The Apex class that makes PDFs (it implements PW_DocumentProvider). Portwood's own is PW_PdfDocumentProvider. Blank means documents are off. */
   PW_Document_Provider__c: string | null;
   /** Most Shifts per Pattern Run. A shift pattern makes at most this many shifts at once. */
   PW_Shift_Limit__c: number | null;
@@ -3660,6 +3648,8 @@ export interface WaiverTemplateRecord {
   PW_Body__c: string | null;
   /** Text Hash. SHA-256 fingerprint of the waiver text, set when the version is activated. */
   PW_Body_Digest__c: string | null;
+  /** Picked Programs and Roles. The programs and roles picked in the waiver wizard, saved by the wizard. Activating the waiver turns them into requirements. */
+  PW_Scope_Json__c: string | null;
   /** Valid For (Months). How long a signature lasts before the person must sign again. Leave blank for no end date. */
   PW_Validity_Months__c: number | null;
   /** Guardian Signs for Minors. When checked, a parent or guardian must sign for anyone under 18. */
@@ -3761,7 +3751,6 @@ export const OBJECT_API_NAMES = {
   roleRequirement: "PW_Role_Requirement__c",
   roleSkill: "PW_Role_Skill__c",
   role: "PW_Role__c",
-  scheduledJob: "PW_Scheduled_Job__mdt",
   screeningPlan: "PW_Screening_Plan__c",
   screeningStep: "PW_Screening_Step__c",
   serviceRequirement: "PW_Service_Requirement__c",

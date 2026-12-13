@@ -164,6 +164,15 @@
           }
         },
         {
+          "apiName": "MobilePhone",
+          "type": "Phone",
+          "required": false,
+          "rule": {
+            "kind": "phone",
+            "blank": 0.5
+          }
+        },
+        {
           "apiName": "Birthdate",
           "type": "Date",
           "required": false,
@@ -1400,6 +1409,16 @@
               5,
               5
             ]
+          }
+        },
+        {
+          "apiName": "PW_Matched_Existing__c",
+          "type": "Checkbox",
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
           }
         },
         {
@@ -3093,6 +3112,15 @@
           "required": false,
           "systemManaged": true,
           "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Scope_Json__c",
+          "type": "LongText",
+          "length": 32768,
+          "required": false,
           "rule": {
             "kind": "blank"
           }
@@ -7240,6 +7268,16 @@
           "length": 64,
           "required": false,
           "unique": true,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Request_Sent_On__c",
+          "type": "DateTime",
+          "required": false,
           "systemManaged": true,
           "writable": false,
           "rule": {

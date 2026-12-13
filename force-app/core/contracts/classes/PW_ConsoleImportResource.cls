@@ -70,9 +70,11 @@ global with sharing class PW_ConsoleImportResource {
     }
 
     /**
-     * The JSON body of Import.runTrial: import the first 10 rows so the admin can check them.
+     * The JSON body of Import.runTrial: import the first 10 rows so the admin can check them. With
+     * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
+     * here (A21).
      *
-     * Callers: staff. Budget: 8 SOQL, 6 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff. Budget: 12 SOQL, 8 DML, 4000 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class RunTrialCall implements PW_ContractSupport.Call {
         public Id batchId;
@@ -143,10 +145,11 @@ global with sharing class PW_ConsoleImportResource {
 
     /**
      * The JSON body of Import.stageV4sMigration: stage a migration of V4S jobs, shifts, and hours
-     * to Portwood objects.
+     * to Portwood objects. More than 3,000 records of one kind (jobs, shifts, or hours) is refused
+     * with PW_Error_Too_Many before anything is staged.
      *
      * Callers: staff. Budget: 6 SOQL, 2 DML, 9000 ms CPU, 10000 KB heap. Errors:
-     * PW_Error_Mig_No_V4s.
+     * PW_Error_Mig_No_V4s, PW_Error_Too_Many.
      */
     public class StageV4sMigrationCall implements PW_ContractSupport.Call {
         /**

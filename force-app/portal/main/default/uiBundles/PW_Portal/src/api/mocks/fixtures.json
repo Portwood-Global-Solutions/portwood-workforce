@@ -889,6 +889,22 @@
         "downloadUrl": "/sample"
       }
     },
+    "ShiftView": {
+      "shiftId": "a0PPW0000441304205",
+      "roleId": "a0PPW0000681786721",
+      "roleName": "Sample role name",
+      "programName": "Sample program name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "capacity": 3,
+      "filled": 3,
+      "openSpots": 3,
+      "status": "Open",
+      "visibility": "Same as Role",
+      "locationId": "a0PPW0001813698846",
+      "locationName": "Sample location name",
+      "leadName": "Sample lead name"
+    },
     "SignInAck": {
       "messageKey": "sample.key",
       "codeLength": 3
@@ -1135,6 +1151,24 @@
         "checkedInAt": "2027-03-06T15:00:00.000Z",
         "checkedOutAt": "2027-03-06T18:00:00.000Z",
         "firstShift": true
+      }
+    ],
+    "Assignment.listMyLedShifts": [
+      {
+        "shiftId": "a0PPW0000441304205",
+        "roleId": "a0PPW0000681786721",
+        "roleName": "Sample role name",
+        "programName": "Sample program name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "capacity": 3,
+        "filled": 3,
+        "openSpots": 3,
+        "status": "Open",
+        "visibility": "Same as Role",
+        "locationId": "a0PPW0001813698846",
+        "locationName": "Sample location name",
+        "leadName": "Sample lead name"
       }
     ],
     "Assignment.listLedRoster": [

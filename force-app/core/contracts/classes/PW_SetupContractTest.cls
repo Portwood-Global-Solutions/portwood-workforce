@@ -81,6 +81,19 @@ private class PW_SetupContractTest {
     }
 
     @IsTest
+    static void getSettingsSaveStatusReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_SetupServices.settings().getSettingsSaveStatus(null);
+                Assert.fail('getSettingsSaveStatus should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Setup.getSettingsSaveStatus', PW_ContractSupport.lastNotImplemented, 'The Settings part should answer getSettingsSaveStatus');
+            }
+        }
+    }
+
+    @IsTest
     static void setFeaturesReachesItsPart() {
         useStub();
         System.runAs(runner()) {
@@ -102,6 +115,19 @@ private class PW_SetupContractTest {
                 Assert.fail('verifySetupStep should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Setup.verifySetupStep', PW_ContractSupport.lastNotImplemented, 'The Wizard part should answer verifySetupStep');
+            }
+        }
+    }
+
+    @IsTest
+    static void listStaffUsersReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_SetupServices.wizard().listStaffUsers();
+                Assert.fail('listStaffUsers should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Setup.listStaffUsers', PW_ContractSupport.lastNotImplemented, 'The Wizard part should answer listStaffUsers');
             }
         }
     }

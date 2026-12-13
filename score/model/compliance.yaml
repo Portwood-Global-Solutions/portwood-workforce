@@ -66,6 +66,14 @@ objects:
         systemManaged: true
         help: SHA-256 fingerprint of the waiver text, set when the version is activated.
         sample: { kind: digest }
+      # A21: the programs and roles picked in the waiver wizard, saved with the draft so activation can
+      # write the Waiver Requirement and Role Requirements. Staff only; the portal never reads it.
+      PW_Scope_Json__c:
+        type: LongText(32768)
+        label: Picked Programs and Roles
+        access: { '*': none, admin: edit, coordinator: edit, chapterCoordinator: read, safetyOfficer: read }
+        help: The programs and roles picked in the waiver wizard, saved by the wizard. Activating the waiver turns them into requirements.
+        sample: { kind: blank }
       PW_Validity_Months__c:
         type: Number(3,0)
         label: Valid For (Months)
