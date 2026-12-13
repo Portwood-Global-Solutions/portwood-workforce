@@ -2,9 +2,9 @@
  * Handles Chapter Staff (option A). Before a save it refuses, row by row and in bulk, a record with no
  * user (PW_Error_Chp_Staff_No_User) and a second record for the same chapter and user, in the same
  * save or already saved (PW_Error_Chp_Staff_Duplicate); the field cannot be required in metadata, so
- * the handler enforces it. After any change it queues PW_ChapterStaffSyncJob once per transaction
- * for the chapters touched, because group members are setup records that change in their own
- * transaction; later saves in the same transaction wait for the nightly run.
+ * the handler enforces it. After any change it queues a PW_ChapterStaffSyncJob for the chapters
+ * touched, because group members are setup records that change in their own transaction; with no
+ * Queueable left the save goes on and the nightly run brings them in step.
  */
 public with sharing class PW_ChapterStaffTriggerHandler extends PW_TriggerHandler {
     /**

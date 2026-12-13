@@ -26,11 +26,11 @@ private class PW_ChapterStaffSyncJobTest {
             Test.startTest();
             Assert.areEqual(200, PW_ChapterStaffSyncJob.queue(new Set<Id>(firstBatch)), 'Queued');
             Assert.areEqual(
-                0,
+                1,
                 PW_ChapterStaffSyncJob.queue(new Set<Id>{ chapterIds[200] }),
-                'A later save waits for the nightly run'
+                'A second save queues its own sync'
             );
-            Assert.areEqual(1, Limits.getQueueableJobs(), 'One job per transaction');
+            Assert.areEqual(2, Limits.getQueueableJobs(), 'One job per save');
             Test.stopTest();
         }
         Assert.areEqual(

@@ -30,21 +30,25 @@ private class PW_ChapterStaffTriggerHandlerTest {
                 'Sam is already on North\'s staff'
             );
             Assert.isNull(refusal(north.Id, lee.Id), 'Lee can join');
-            saved.PW_User__c = lee.Id;
-            Database.SaveResult moved = Database.update(saved, false);
+            Database.SaveResult moved = Database.update(
+                new PW_Chapter_Staff__c(Id = saved.Id, PW_User__c = lee.Id),
+                false
+            );
             Assert.areEqual(
                 System.Label.PW_Error_Chp_Staff_Duplicate,
                 moved.getErrors()[0].getMessage(),
                 'Sam\'s record cannot become a second record for Lee'
             );
-            saved.PW_User__c = null;
             Assert.areEqual(
                 System.Label.PW_Error_Chp_Staff_No_User,
-                Database.update(saved, false).getErrors()[0].getMessage(),
+                Database.update(new PW_Chapter_Staff__c(Id = saved.Id, PW_User__c = null), false).getErrors()[0]
+                    .getMessage(),
                 'The user cannot be cleared'
             );
-            saved.PW_User__c = sam.Id;
-            Assert.isTrue(Database.update(saved, false).isSuccess(), 'Saving Sam\'s own record again is fine');
+            Assert.isTrue(
+                Database.update(new PW_Chapter_Staff__c(Id = saved.Id, PW_User__c = sam.Id), false).isSuccess(),
+                'Saving Sam\'s own record again is fine'
+            );
         }
     }
 
@@ -73,7 +77,7 @@ private class PW_ChapterStaffTriggerHandlerTest {
     }
 
     @IsTest
-    static void twoHundredStaffQueueOneSyncAndChangesQueueItToo() {
+    static void eachStaffSaveQueuesItsOwnSync() {
         List<User> staff = new List<User>{ userWith('PW_Shift_Lead'), userWith('PW_Event_Staff') };
         System.runAs(userWith('PW_Admin')) {
             List<PW_Chapter__c> chapters = PW_TestDataFactoryPrograms.chapter().insertMany(100);
@@ -93,10 +97,26 @@ private class PW_ChapterStaffTriggerHandlerTest {
             Assert.areEqual(1, Limits.getQueueableJobs(), 'Two hundred new staff queue one sync');
             delete saved[0];
             undelete saved[0];
-            update saved[1];
-            Assert.areEqual(1, Limits.getQueueableJobs(), 'Later changes queue no second sync');
+            update new PW_Chapter_Staff__c(Id = saved[1].Id, PW_User__c = saved[1].PW_User__c);
+            Assert.areEqual(4, Limits.getQueueableJobs(), 'The delete, undelete, and update each queue their own sync');
             Test.stopTest();
             Assert.areEqual(200, [SELECT COUNT() FROM PW_Chapter_Staff__c], 'Every staff record is saved');
+        }
+    }
+
+    @IsTest
+    static void withNoQueueableLeftTheSaveStillWorks() {
+        User sam = userWith('PW_Shift_Lead');
+        System.runAs(userWith('PW_Admin')) {
+            PW_Chapter__c north = PW_TestDataFactoryPrograms.chapter().insertOne();
+            Integer calls = 0;
+            while (Limits.getQueueableJobs() < Limits.getLimitQueueableJobs() && calls < 100) {
+                PW_ChapterStaffSyncJob.queue(new Set<Id>{ north.Id });
+                calls++;
+            }
+            Assert.areEqual(0, PW_ChapterStaffSyncJob.queue(new Set<Id>{ north.Id }), 'No Queueable is left');
+            PW_TestDataFactoryPrograms.chapterStaff().withChapter(north.Id).withUser(sam.Id).insertOne();
+            Assert.areEqual(1, [SELECT COUNT() FROM PW_Chapter_Staff__c], 'The save goes on without a sync');
         }
     }
 }
