@@ -1,0 +1,158 @@
+# Strings for the Swap a shift portal page (score/screens/swap-a-shift.yaml). Owner: SWP-004.
+
+swaps.portal.title:
+  en: Swap a shift
+  es: Cambiar un turno
+  es_review: true
+  description: Page heading of the swap page in the portal.
+swaps.portal.intro:
+  en: Give away a shift you can't make, or take one someone else gave away.
+  es: Deja un turno al que no puedes ir, o toma uno que otra persona dejó.
+  es_review: true
+  description: One line under the page heading.
+swaps.portal.offer.heading:
+  en: Give away your shift
+  es: Dejar tu turno
+  es_review: true
+  description: Heading of the box for offering the person's own shift.
+swaps.portal.offer.hint:
+  en: Someone else can take it. You stay on the shift until they do.
+  es: Otra persona puede tomarlo. Sigues en el turno hasta que lo tomen.
+  es_review: true
+  description: One line in the offer box.
+swaps.portal.offer.note:
+  en: Note for the person who takes it (optional)
+  es: Nota para quien lo tome (opcional)
+  es_review: true
+  description: Optional note saved with the offer.
+swaps.portal.offer.noteHint:
+  en: Up to 255 letters.
+  es: Hasta 255 letras.
+  es_review: true
+  description: Hint under the note box.
+swaps.portal.offer.send:
+  en: Offer this shift
+  es: Ofrecer este turno
+  es_review: true
+  description: Blue button that offers the shift.
+swaps.portal.offer.done:
+  en: Your shift is on offer. We'll tell you when someone takes it.
+  es: Tu turno está ofrecido. Te avisaremos cuando alguien lo tome.
+  es_review: true
+  description: Shown after the shift is offered.
+swaps.portal.offer.withdraw:
+  en: Take it back
+  es: Retirarlo
+  es_review: true
+  description: Button that takes the offer back.
+swaps.portal.offer.withdrawn:
+  en: You took your offer back. The shift is still yours.
+  es: Retiraste tu oferta. El turno sigue siendo tuyo.
+  es_review: true
+  description: Shown after the offer is taken back.
+swaps.portal.list.heading:
+  en: Shifts you can take
+  es: Turnos que puedes tomar
+  es_review: true
+  description: Heading of the list of offered shifts.
+swaps.portal.list.empty:
+  en: No one is giving away a shift you can take right now.
+  es: Ahora nadie deja un turno que puedas tomar.
+  es_review: true
+  description: Shown when no offer can be claimed.
+swaps.portal.list.loading:
+  en: Loading shifts…
+  es: Cargando turnos…
+  es_review: true
+  description: Shown while the list loads.
+swaps.portal.list.retry:
+  en: Try again
+  es: Intentar de nuevo
+  es_review: true
+  description: Button that loads the list again after it failed.
+swaps.portal.sort:
+  en: Sort by
+  es: Ordenar por
+  es_review: true
+  description: Sort control above the list.
+swaps.portal.sort.soonest:
+  en: Soonest first
+  es: Más próximo primero
+  es_review: true
+  description: Sort option.
+swaps.portal.sort.latest:
+  en: Latest first
+  es: Más lejano primero
+  es_review: true
+  description: Sort option.
+swaps.portal.whenAt:
+  en: '{date} at {time}'
+  es: '{date} a las {time}'
+  es_review: true
+  description: When a shift starts, as a date and a time.
+swaps.portal.offeredBy:
+  en: 'Given away by {name}'
+  es: 'Lo deja {name}'
+  es_review: true
+  description: Who offered the shift.
+swaps.portal.claim:
+  en: Take this shift
+  es: Tomar este turno
+  es_review: true
+  description: Blue button on an offered shift.
+swaps.portal.claimFor:
+  en: 'Take {shift} on {when}'
+  es: 'Tomar {shift} el {when}'
+  es_review: true
+  description: Screen reader name of the take button.
+swaps.portal.claimed:
+  en: 'You asked for {shift}. A coordinator will check it and let you know.'
+  es: 'Pediste {shift}. Un coordinador lo revisará y te avisará.'
+  es_review: true
+  description: Shown after claiming when a coordinator must approve.
+swaps.portal.approved:
+  en: '{shift} is yours now. It is on your schedule.'
+  es: '{shift} ahora es tuyo. Está en tu horario.'
+  es_review: true
+  description: Shown after claiming when swaps approve themselves.
+swaps.portal.saving:
+  en: Saving…
+  es: Guardando…
+  es_review: true
+  description: Busy label on a button while it saves.
+swaps.portal.pages:
+  en: Pages of shifts
+  es: Páginas de turnos
+  es_review: true
+  description: Name of the page controls under the list.
+swaps.portal.pageStatus:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: Where you are in the list.
+swaps.portal.pagePrevious:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Button to the previous page.
+swaps.portal.pageNext:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Button to the next page.
+swaps.portal.signIn.needed:
+  en: Sign in to swap a shift.
+  es: Inicia sesión para cambiar un turno.
+  es_review: true
+  description: Shown when the person is not signed in.
+swaps.portal.signIn.go:
+  en: Sign in
+  es: Iniciar sesión
+  es_review: true
+  description: Button that goes to Sign in.
+swaps.portal.count:
+  plural:
+    one: { en: 1 shift you can take., es: 1 turno que puedes tomar. }
+    other: { en: '{count} shifts you can take.', es: '{count} turnos que puedes tomar.' }
+  es_review: true
+  description: Count above the list.

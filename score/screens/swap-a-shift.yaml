@@ -1,0 +1,41 @@
+# The Swap a shift page in the volunteer portal. Owner: SWP-004.
+# Built in force-app/portal/main/default/uiBundles/PW_Portal/src/screens/swap-a-shift/.
+key: swap-a-shift
+card: SWP-004
+app: portal
+route: swaps
+deep_link: '{{site}}/#/swaps'
+title: swaps.portal.title
+help: swap-a-shift
+kind: page # each visit offers or takes a different shift, in one or two clicks: not a wizard
+signed_in: true # with no session the page sends the person to Sign in and calls nothing
+loads:
+  - Swaps.listSwapOffers # on open, and after each claim
+actions:
+  - Swaps.offerMyShift # when the link names the person's own booking: {{site}}/#/swaps?offer=<assignment Id>, from My schedule
+  - Swaps.withdrawMyOffer # Take it back, on the offer just made
+  - Swaps.claimSwap # Take this shift, on an offered shift
+regions:
+  offer:
+    rules:
+      - Shows only when the link names a booking; the note is optional, at most 255 characters.
+      - After offering, the box says the shift is on offer and offers Take it back.
+  list:
+    page_size: 10
+    rules:
+      - Offered shifts the person can take, soonest first by default; latest first is the other sort.
+      - Each shows the shift, when it starts, who gave it away, and their note, with a Take this shift button.
+      - A taken shift leaves the list and the page says whether a coordinator must check it or it is already the person's.
+  session:
+    rules:
+      - With no session the page keeps the booking from the link in this tab only (sessionStorage) and goes to Sign in.
+      - A 401 (PW_Error_Not_Authorized) clears the stored session and shows Sign in.
+      - The session goes only in the POST body, never in a URL or a log line.
+errors:
+  - PW_Error_Not_Authorized
+  - PW_Error_Swp_Not_Yours
+  - PW_Error_Swp_Too_Late
+  - PW_Error_Swp_Already_Claimed
+  - PW_Error_Swp_Own_Offer
+  - PW_Error_Asg_Not_Eligible
+  - PW_Error_Asg_Overlap
