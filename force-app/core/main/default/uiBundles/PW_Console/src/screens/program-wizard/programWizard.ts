@@ -14,6 +14,7 @@ import type {
   ReviewSentence,
   WizardDefinition,
   WizardDraft,
+  WizardErrorTarget,
 } from '@/wizard';
 
 export const PROGRAM_WIZARD_ID = 'shf-program-wizard';
@@ -91,6 +92,27 @@ export function stepForError(labelKey: string): string {
 }
 
 /**
+ * A refused Publish in plain words, on the step that fixes it (CON-003 error
+ * mapper). A program someone deleted cannot be published, so the next try
+ * makes a new one. Errors that are not service answers keep the generic message.
+ */
+export function programPublishError(
+  error: unknown
+): WizardErrorTarget<ProgramAnswers> | null {
+  if (!(error instanceof PwApiError)) return null;
+  const stepId = stepForError(error.labelKey);
+  return {
+    key: errorMessageKey(error),
+    stepId: stepId === 'review' ? undefined : stepId,
+    field: stepId === 'review' ? undefined : stepId,
+    answers:
+      error.labelKey === 'PW_Error_Not_Found'
+        ? { programId: undefined }
+        : undefined,
+  };
+}
+
+/**
  * Stop saves the program itself as a Draft (with its roles), then keeps the
  * wizard draft with the program's id, so opening it again picks up the same
  * program.
@@ -119,18 +141,11 @@ export interface ProgramWizardOptions {
   client: ConsoleClient;
   /** The org's programs, to catch a name already in use. */
   programs: ProgramView[];
-  /** Called with the answers when Publish fails, before the engine sees it. */
-  onPublishError?: (
-    error: unknown,
-    answers: ProgramAnswers,
-    draftId?: string
-  ) => void;
 }
 
 export function createProgramWizard({
   client,
   programs,
-  onPublishError,
 }: ProgramWizardOptions): WizardDefinition<ProgramAnswers> {
   const help = { helpSlug: PROGRAM_WIZARD_HELP };
   return {
@@ -247,26 +262,23 @@ export function createProgramWizard({
       },
     },
     draftTitle: (a, i18n) => a.name?.trim() || i18n.t('programs.wizard.title'),
-    async publish(a, context) {
-      try {
-        const saved = await client.shiftGeneration.saveProgramDraft({
-          draft: toProgramDraft(a),
-        });
-        const published = await client.shiftGeneration.publishProgram({
-          programId: saved.programId,
-        });
-        return {
-          message: {
-            key: 'programs.wizard.done',
-            params: { name: published.name },
-          },
-          recordId: published.programId,
-        };
-      } catch (error) {
-        onPublishError?.(error, a, context.draftId);
-        throw error;
-      }
+    async publish(a) {
+      const saved = await client.shiftGeneration.saveProgramDraft({
+        draft: toProgramDraft(a),
+      });
+      const published = await client.shiftGeneration.publishProgram({
+        programId: saved.programId,
+      });
+      return {
+        message: {
+          key: 'programs.wizard.done',
+          params: { name: published.name },
+        },
+        recordId: published.programId,
+      };
     },
+    errorKey: (error, { phase }) =>
+      phase === 'publish' ? programPublishError(error) : null,
     whatsNext: result => [
       {
         id: 'schedule',
