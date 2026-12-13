@@ -20,7 +20,7 @@ cards:
       merge fields) goes in PW_MessagingSendsComposer, kept apart to hold cognitive complexity under the
       Code Analyzer threshold. releaseHeldSends sends the Bulk Sends (PW_Broadcast__c) with Status
       Scheduled whose Send At (PW_Send_At__c) has passed, as MSG-007's sendMessage leaves them. Also build
-      the every 5 minutes job PW_HeldSendJob. Bulk messages, audiences, Stop, and reminders are MSG-007."
+      the hourly job PW_HeldSendJob (it runs hourly, not every 5 minutes). Bulk messages, audiences, Stop, and reminders are MSG-007."
     score_slices:
       - score/contracts/messaging.yaml#Sends
       - score/model/people.yaml#Contact
@@ -643,6 +643,59 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: MSG-009
+    title: 'Messaging service: email greeting and footer labels'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Every email Portwood builds has a greeting and a footer, and their words are labels:
+      email.greeting (with {firstName}, and a version for no first name) and email.footer (the organization's
+      name, why the person gets the email, and the unsubscribe link text) in score/labels/email-messaging.yaml,
+      each with a custom label Apex reads, in English and Spanish. PW_MessagingSendsComposer uses them in the
+      person's language. A follow-up of MSG-001."
+    score_slices:
+      - score/templates/README.md
+      - score/contracts/messaging.yaml#sendTemplated
+    implements: []
+    consumes: []
+    follows:
+      - MSG-001
+    files:
+      - force-app/core/messaging/classes/PW_MessagingSendsComposer.cls
+      - score/labels/email-messaging.yaml
+    test_files:
+      - force-app/core/messaging/classes/PW_MessagingSendsComposerTest.cls
+      - tests/regression/api/msg/MSG-009.spec.ts
+    read_only:
+      - score/contracts/messaging.yaml
+      - score/templates/README.md
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/msg.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - Every email has a greeting and a footer in the person's language
+    test_plan:
+      unit:
+        - the greeting uses the first name, and the no-name version when there is none
+        - the footer names the organization and carries the unsubscribe link for every opt-out kind but
+          transactional
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 emails in one sendTemplated call each get the greeting and footer within its budget
+      negative:
+        - a label missing in Spanish falls back to English and an Error Log names the label
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
   - id: MSG-008
     title: 'Catch up the MSG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -662,6 +715,7 @@ cards:
       - MSG-005
       - MSG-006
       - MSG-007
+      - MSG-009
     files: []
     test_files: []
     read_only:
@@ -674,6 +728,7 @@ cards:
       - MSG-005
       - MSG-006
       - MSG-007
+      - MSG-009
     acceptance:
       feature: score/acceptance/msg.feature
       scenarios: []
@@ -686,6 +741,7 @@ cards:
         - 'MSG-005: tests written apart from the code (InboxScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-005.spec.ts and tests/regression/api/msg/MSG-005.spec.ts pass every scenario, with no fixme; the article answer-volunteer-replies with a screenshot of every step'
         - 'MSG-006: tests written apart from the code (MyMessagesScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-006.spec.ts and tests/regression/api/msg/MSG-006.spec.ts pass every scenario, with no fixme; the article read-messages-and-choose-how-we-reach-you with a screenshot of every step; a red team pass over its guest and public paths'
         - 'MSG-007: tests written apart from the code (PW_MessagingBroadcastsServiceTest.cls, PW_MessagingBroadcastsSelectorTest.cls, PW_ReminderJobTest.cls); regression scripts tests/regression/api/msg/MSG-007.spec.ts pass every scenario, with no fixme'
+        - 'MSG-009: tests written apart from the code (PW_MessagingSendsComposerTest.cls); regression scripts tests/regression/api/msg/MSG-009.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -694,4 +750,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 3200

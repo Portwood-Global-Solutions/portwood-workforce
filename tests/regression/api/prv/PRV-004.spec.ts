@@ -408,4 +408,24 @@ test.describe('PRV-004 Provider slots service: stipends', () => {
         // Then the call returns 200 RecordResults with success true
         // And the call uses at most 2 SOQL queries, 3 DML statements, and 1500 ms of CPU
     });
+
+    test.fixme("Mileage uses the rule of the assignment's program @card:PRV-004", { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest
+        // Given Portwood Settings Stipends On is checked
+        // And active Per Mile Stipend Rules "Food Bank mileage" at 0.50 for Program "Food Bank" and "Default mileage" at 0.67, the newest
+        // And "Ava Reed" has an Assignment "A-7" on a "Food Bank" Shift that ended yesterday
+        // And "Ava Reed" has a portal session
+        // When Ava claims 10 miles for Assignment "A-7" with description "Drove to the warehouse"
+        // Then the Expense Claim has Amount 5.00 and names Assignment "A-7"
+        // And a claim of 10 miles with no assignment has Amount 6.70
+        // And the answer's contactName is blank
+    });
+
+    test.fixme('A payout result needs the provider intake permission @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @negative @security
+        // Given a Payout "PO-1" with Status "Sent" and request key "{request key 3}"
+        // When a user without PW_Provider_Intake records a Paid result for "{request key 3}"
+        // Then the result fails with "PW_Error_Not_Authorized"
+        // And Payout "PO-1" still has Status "Sent"
+    });
 });

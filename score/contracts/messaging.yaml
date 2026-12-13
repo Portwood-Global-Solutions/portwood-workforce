@@ -372,5 +372,5 @@ operations:
     budget: { soql: 5, dml: 2, cpuMs: 8000 }
 
 jobs:
-  PW_HeldSendJob: { schedule: 'every 5 minutes', calls: releaseHeldSends, batchSize: 200 }
+  PW_HeldSendJob: { schedule: 'hourly', calls: releaseHeldSends, batchSize: 200 }
   PW_ReminderJob: { schedule: 'hourly', calls: sendReminders, batchSize: 200 }

@@ -163,6 +163,7 @@
       "PW_Error_Rate_Limited",
       "PW_Error_Evt_Registration_Closed",
       "PW_Error_Evt_Too_Young",
+      "PW_Error_Evt_Sold_Out",
       "PW_Error_Validation"
     ]
   },

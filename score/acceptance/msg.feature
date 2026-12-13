@@ -1045,3 +1045,16 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/my-messages"
     Then the conversation is paged, newest at the bottom, and every message is reachable by keyboard
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-009 Email greeting and footer labels
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-009 @api @op:Messaging.sendTemplated @system
+  Scenario: Every email has a greeting and a footer in the person's language
+    Given volunteers "Ava Reed" with Preferred Language "en_US" and "Eva Ruiz" with Preferred Language "es"
+    When the system sends PW_Shift_Reminder to both
+    Then Ava's email starts with the English greeting with "Ava" and ends with the English footer and its unsubscribe link
+    And Eva's email has the Spanish greeting and footer
+    And no greeting or footer text is written in Apex; each comes from a custom label
+
