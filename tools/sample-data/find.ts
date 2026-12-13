@@ -17,7 +17,7 @@ import { writeFileSync } from 'node:fs';
 import { SAMPLE_DIGEST_MARK } from './generate.ts';
 import { API_VERSION } from './org.ts';
 import type { OrgInfo } from './org.ts';
-import type { Plan, PlanObject } from './plan.ts';
+import type { Plan, PlanField, PlanObject } from './plan.ts';
 import { isReference, sampleKeyField } from './plan.ts';
 import { sf } from './sf.ts';
 
