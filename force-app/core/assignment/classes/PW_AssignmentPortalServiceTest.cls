@@ -9,6 +9,7 @@ private class PW_AssignmentPortalServiceTest {
 
     private static PW_IAssignmentPortalService service() {
         PW_ServiceRegistry.setOverride('PW_EligibilityChecksService', fake);
+        PW_AssignmentPortalSystem.checks = fake;
         PW_ServiceRegistry.setOverride('PW_MessagingSendsService', fake);
         return PW_AssignmentServices.portal();
     }
@@ -350,12 +351,22 @@ private class PW_AssignmentPortalServiceTest {
     /**
      * Stands in for Eligibility and Messaging: everyone may go unless blocked; emails are kept.
      */
-    private class Fake implements PW_IEligibilityChecksService, PW_IMessagingSendsService {
+    private class Fake implements PW_IEligibilityChecksService, PW_IMessagingSendsService, PW_AssignmentPortalSystem.Checks {
         final Map<Id, String> blocked = new Map<Id, String>();
         final List<PW_TemplatedSendDto> sent = new List<PW_TemplatedSendDto>();
 
         /**
-         * Answers for each person on the first shift.
+         * Answers one person on the first shift.
+         * @param contactId the person
+         * @param shiftIds the shifts
+         * @return the answer
+         */
+        public List<PW_EligibilityResultDto> forContact(Id contactId, List<Id> shiftIds) {
+            return checkEligibility(new List<Id>{ contactId }, shiftIds);
+        }
+
+        /**
+         * Answers each person from the blocked map.
          * @param contactIds the people
          * @param shiftIds the shifts
          * @return one answer per person

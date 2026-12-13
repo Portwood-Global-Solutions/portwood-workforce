@@ -99,7 +99,7 @@ public with sharing class PW_AssignmentPortalService implements PW_IAssignmentPo
         plan.noteBookings(onShift, asked);
         Set<Id> toCheck = plan.unbooked(asked);
         toCheck.removeAll(busy);
-        Map<Id, PW_EligibilityResultDto> checks = PW_AssignmentBooking.eligibility(toCheck, shift.Id);
+        Map<Id, PW_EligibilityResultDto> checks = data.eligibility(toCheck, shift.Id);
         List<PW_AssignmentResultDto> results = new List<PW_AssignmentResultDto>();
         for (Id contactId : people) {
             PW_EligibilityResultDto check = busy.contains(contactId)
