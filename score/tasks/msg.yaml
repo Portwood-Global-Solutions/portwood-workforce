@@ -20,7 +20,12 @@ cards:
       merge fields) goes in PW_MessagingSendsComposer, kept apart to hold cognitive complexity under the
       Code Analyzer threshold. releaseHeldSends sends the Bulk Sends (PW_Broadcast__c) with Status
       Scheduled whose Send At (PW_Send_At__c) has passed, as MSG-007's sendMessage leaves them. Also build
-      the hourly job PW_HeldSendJob (it runs hourly, not every 5 minutes). Bulk messages, audiences, Stop, and reminders are MSG-007."
+      the hourly job PW_HeldSendJob (it runs hourly, not every 5 minutes). Bulk messages, audiences, Stop, and reminders are MSG-007.
+      RT-18 (docs/security/m0-red-team.md): urgent templates (optOut urgent in score/templates) go at once to
+      anyone with an address; merge values marked secret go only into the email handed to Salesforce, and the
+      Message body, PW_ErrorLog, and debug output get the label email.hiddenValue instead; a send with a
+      secret value is never held to send later (it goes now or fails its row). Keep the secret names in step with SECRET_MERGE_NAMES (score/templates/README.md) and the urgent templates with optOut urgent: today PW_Login_Link, PW_Address_Change_Approve, PW_Address_Change_Verify, and PW_Address_Changed. An emailAddress send uses
+      TemplatedSend.language (blank is English). A21: one-click links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret), never by hand; Messaging's secret names gain confirmLink and cancelLink. The composer sets PW_Sent_By__c to the running user and saves TemplatedSend.threadRef on the Message. A conversation template (PW_Staff_Reply, conversation: true) logs only the message merge value as the body, is never held, and fails its row with PW_Error_Msg_Daily_Limit at the daily limit. A22: a conversation template is never skipped for Email Opt Out or Preferred Channel (score/templates/README.md). A23: add formLink (PW_Reference_Request) and inviteLink (PW_Shift_Invite) to PW_MessagingHiddenLinks, to match SECRET_MERGE_NAMES; both carry single-use keys."
     score_slices:
       - score/contracts/messaging.yaml#Sends
       - score/model/people.yaml#Contact
@@ -58,6 +63,8 @@ cards:
         - Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit
         - Send bulk batches whose five-minute hold has passed
         - Merge values are HTML-escaped, and links are removed from a person's note
+        - Sign-in and email-change mail goes at once, and its secrets reach only the email
+        - Mail to a plain address is written in the language the sender names
     test_plan:
       unit:
         - 'sendTemplated: Send templated emails for other services, honoring opt-in, quiet hours, language,
@@ -66,6 +73,8 @@ cards:
           more than one fails its row with PW_Error_Validation'
         - 'sendTemplated from a guest or portal context goes through PW_MessagingSendsSystem and still honors
           opt-in, quiet hours, and the daily limit'
+        - 'RT-18: for every template with a secret merge value, the logged Message body, the Error Log, and
+          debug output hold the placeholder and never the value; urgent templates are never held or skipped'
         - 'releaseHeldSends: Send bulk batches whose five-minute hold has passed; budget 3 SOQL, 2 DML, 8000
           ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -97,7 +106,7 @@ cards:
       PW_MessagingInboxSelector with bind variables and WITH USER_MODE. Portal and public operations read and
       write through PW_MessagingInboxSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestMessagingResource already resolves the
-      session."
+      session. A23: Messages are never shared. In listThreads, a caller with View All on Message reads every thread; a caller who may edit Messages without View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode, read through PW_MessagingInboxSystem filtered to those Contact Ids; anyone else only the threads they wrote in."
     score_slices:
       - score/contracts/messaging.yaml#Inbox
       - score/model/people.yaml#Contact
@@ -113,7 +122,6 @@ cards:
       - force-app/core/messaging/classes/PW_MessagingInboxSelector.cls
       - force-app/core/messaging/classes/PW_MessagingInboxSystem.cls
     test_files:
-      - force-app/core/messaging/classes/PW_MessagingInboxServiceTest.cls
       - force-app/core/messaging/classes/PW_MessagingInboxSelectorTest.cls
       - force-app/core/messaging/classes/PW_MessagingInboxSystemTest.cls
       - tests/regression/api/msg/MSG-002.spec.ts
@@ -141,8 +149,8 @@ cards:
     test_plan:
       unit:
         - 'listThreads: Conversations for the Messages screen; budget 3 SOQL, 0 DML, 1500 ms CPU'
-        - 'replyToVolunteer: A coordinator answers a volunteer; the reply is logged on the thread; budget 3
-          SOQL, 1 DML, 800 ms CPU'
+        - 'replyToVolunteer: A coordinator answers a volunteer; the reply is logged on the thread; budget 4
+          SOQL, 2 DML, 800 ms CPU'
         - "listMyMessages: The signed-in volunteer's conversation with the org; budget 1 SOQL, 0 DML, 300 ms
           CPU"
         - 'replyAsVolunteer: The signed-in volunteer writes to the org from the portal; budget 2 SOQL, 1 DML,
@@ -165,8 +173,7 @@ cards:
           scope answers 401 before any query'
         - 'replyAsVolunteer: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "replyAsVolunteer: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "replyAsVolunteer: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'replyAsVolunteer: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
@@ -261,8 +268,7 @@ cards:
           scope answers 401 before any query'
         - 'saveMyPreferences: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "saveMyPreferences: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "saveMyPreferences: takes no record Id; it answers only the signed-in person's own records"
         - 'getMyCalendarFeed: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
         - 'applyOneClick: works with no session and returns only allow-listed fields of published records'
@@ -458,7 +464,7 @@ cards:
     screens:
       - my-messages
     goal: 'My messages: read and reply, set email preferences (email only; there is no text messaging), and the
-      one-click links from emails (confirm, cancel, unsubscribe).'
+      one-click links from emails (confirm, cancel, unsubscribe). A21: score/labels/my-messages.yaml carries myMessages.oneClick.confirm.done, myMessages.oneClick.cancel.done, myMessages.oneClick.unsubscribe.done, and the same three with .notPossible, the words the one-click page shows for each OneClickResult.'
     score_slices:
       - score/contracts/messaging.yaml#listMyMessages
       - score/contracts/messaging.yaml#replyAsVolunteer
@@ -559,7 +565,7 @@ cards:
       through the generated PW_MessagingServices accessor. sendMessage saves the Bulk Send (PW_Broadcast__c)
       with Status Scheduled and Send At (PW_Send_At__c) set to now plus Bulk Send Wait (Minutes), or to the
       chosen send time; MSG-001's releaseHeldSends and PW_HeldSendJob send it once Send At passes, and stopSend
-      sets Status Stopped before then. Also build the hourly job PW_ReminderJob. Each Bulk Send has a Kind (A16): Operational for roster audiences, News for wider ones, which also needs News Email Opt-In; the Tag audience is refused until a later tag card (MSG-010, written with the tag amendment after Movement 1)."
+      sets Status Stopped before then. Also build the hourly job PW_ReminderJob. Each Bulk Send has a Kind (A16): Operational for roster audiences, News for wider ones, which also needs News Email Opt-In; the Tag audience is refused until a later tag card (MSG-010, written with the tag amendment after Movement 1). A21: replyToVolunteer (MSG-002) moves to MSG-001's send path here: it sends PW_Staff_Reply through Messaging.sendTemplated with the thread's threadRef, within 1 DML, so this card follows MSG-002 for PW_MessagingInboxService. A23: stopSend checks the caller may edit Bulk Sends (a describe check) and can read this one in user mode (coordinators have View All; others only their own), then stops its held Messages, which others may own, in system mode (PW_MessagingBroadcastsSystem)."
     score_slices:
       - score/contracts/messaging.yaml#Broadcasts
       - score/model/people.yaml#Contact
@@ -580,15 +586,19 @@ cards:
       - Messaging.sendReminders
     consumes:
       - Messaging.sendTemplated
+    follows:
+      - MSG-002
     files:
       - force-app/core/messaging/classes/PW_MessagingBroadcastsService.cls
       - force-app/core/messaging/classes/PW_MessagingBroadcastsSelector.cls
       - force-app/core/messaging/classes/PW_ReminderJob.cls
+      - force-app/core/messaging/classes/PW_MessagingInboxService.cls
     test_files:
       - force-app/core/messaging/classes/PW_MessagingBroadcastsServiceTest.cls
       - force-app/core/messaging/classes/PW_MessagingBroadcastsSelectorTest.cls
       - force-app/core/messaging/classes/PW_ReminderJobTest.cls
       - tests/regression/api/msg/MSG-007.spec.ts
+      - force-app/core/messaging/classes/PW_MessagingInboxServiceTest.cls
     read_only:
       - score/contracts/messaging.yaml
       - force-app/core/contracts/classes/
@@ -599,6 +609,7 @@ cards:
       - score/acceptance/msg.feature
     depends_on:
       - MSG-001
+      - MSG-002
     acceptance:
       feature: score/acceptance/msg.feature
       scenarios:
@@ -627,6 +638,8 @@ cards:
         - 'listPendingSends: Held bulk sends that can still be stopped; budget 1 SOQL, 0 DML, 300 ms CPU'
         - "sendReminders: Send shift and event reminders whose lead time has come (Portwood Settings: 48 and 3
           hours by default; a volunteer's own lead time wins); budget 5 SOQL, 2 DML, 8000 ms CPU"
+        - "replyToVolunteer sends through Messaging.sendTemplated with templateKey PW_Staff_Reply and the thread's
+          threadRef, and its budget is 4 SOQL, 2 DML (A22: the second DML marks unread messages Read, only when there are any)"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -703,6 +716,134 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 150
+  - id: MSG-011
+    title: 'Messaging service: one-click links in reminders'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A21: shift and event reminders carry one-click Confirm and Cancel links. PW_ReminderJob (sendReminders)
+      mints one secret per booking, builds confirmLink and cancelLink with
+      PW_MessagingPreferencesService.oneClickKey(secret, action), passes them as secret merge values, and
+      stores linkDigest(secret) and Link Expires On (the shift or event start) on the reminder's Message. A
+      one-click Cancel of a shift (applyOneClick) checks the digest first, then calls
+      PW_AssignmentSystem.cancelAsSystem (ASG-001, A22), so the spot goes to the waitlist and the cancel
+      notice is the same as any other cancel. A follow-up of
+      MSG-003 and MSG-007."
+    score_slices:
+      - score/contracts/messaging.yaml#sendReminders
+      - score/contracts/messaging.yaml#applyOneClick
+      - score/templates/messaging.yaml
+    implements: []
+    consumes:
+      - Messaging.sendTemplated
+      - Assignment.cancelAssignments
+    follows:
+      - MSG-003
+      - MSG-007
+    files:
+      - force-app/core/messaging/classes/PW_MessagingBroadcastsService.cls
+      - force-app/core/messaging/classes/PW_ReminderJob.cls
+      - force-app/core/messaging/classes/PW_MessagingPreferencesService.cls
+      - force-app/core/messaging/classes/PW_MessagingPreferencesSystem.cls
+    test_files:
+      - force-app/core/messaging/classes/PW_ReminderOneClickTest.cls
+      - tests/regression/api/msg/MSG-011.spec.ts
+    read_only:
+      - score/contracts/messaging.yaml
+      - score/templates/messaging.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/msg.feature
+      - force-app/core/assignment/classes/PW_AssignmentSystem.cls
+    depends_on:
+      - MSG-003
+      - MSG-007
+      - ASG-001
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - A shift reminder carries one-click Confirm and Cancel links
+        - A one-click Cancel from a reminder hands the spot to the waitlist
+        - A forged or expired one-click Cancel key cancels nothing
+    test_plan:
+      unit:
+        - each reminder's Message stores linkDigest(secret) and Link Expires On, and its body shows the hidden-value
+          label in place of both links
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - PW_ReminderJob over 200 bookings in one batch mints 200 secrets and stays within the budget of
+          sendReminders
+      negative:
+        - a used or expired reminder link answers PW_Error_Msg_Link_Used and changes nothing
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 250
+  - id: MSG-012
+    title: 'Messaging service: a calendar file on a templated email'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A23: TemplatedSend had no attachment, so the interview booking email (Screening.scheduleInterview) went
+      without its calendar file. Build TemplatedSend.calendarInvite: when a send carries one, attach invite.ics
+      (text/calendar; one VEVENT with UID from eventKey, so a new time replaces the old event, DTSTART and DTEND in
+      UTC from startsAt and durationMinutes, SUMMARY from title, LOCATION from place, all escaped as ICS text) to
+      the email. Write the ICS in a new PW_MessagingCalendarInvite; if MSG-003 already has an ICS writer for the
+      calendar feed, ask the conductor to move it into a shared class rather than copy it. A send with a
+      calendarInvite is never held (the invite is not stored on the Message): it goes now, or its row fails like a
+      secret send. A follow-up of MSG-001 and MSG-009, in PW_MessagingSendsComposer and PW_MessagingSendsService only.'
+    score_slices:
+      - score/contracts/messaging.yaml#sendTemplated
+    implements: []
+    consumes: []
+    follows:
+      - MSG-001
+      - MSG-009
+    files:
+      - force-app/core/messaging/classes/PW_MessagingSendsComposer.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsService.cls
+      - force-app/core/messaging/classes/PW_MessagingCalendarInvite.cls
+    test_files:
+      - force-app/core/messaging/classes/PW_MessagingCalendarInviteTest.cls
+      - tests/regression/api/msg/MSG-012.spec.ts
+    read_only:
+      - score/contracts/messaging.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/msg.feature
+    depends_on:
+      - MSG-001
+      - MSG-009
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - An interview email carries a calendar file
+        - A send with a calendar file in quiet hours goes now
+        - Send 200 emails with calendar files in one call
+    test_plan:
+      unit:
+        - 'sendTemplated: a send with a calendarInvite attaches invite.ics with the event in UTC; budget 4 SOQL, 1
+          DML, 5000 ms CPU'
+        - a comma, semicolon, or new line in the title or place is escaped in the ICS
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 sends with calendar files in one call stay within the sendTemplated budget
+      negative:
+        - at the daily limit a send with a calendar file fails its own row with PW_Error_Msg_Daily_Limit and is not held
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: MSG-008
     title: 'Catch up the MSG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -723,6 +864,8 @@ cards:
       - MSG-006
       - MSG-007
       - MSG-009
+      - MSG-011
+      - MSG-012
     files: []
     test_files: []
     read_only:
@@ -736,6 +879,8 @@ cards:
       - MSG-006
       - MSG-007
       - MSG-009
+      - MSG-011
+      - MSG-012
     acceptance:
       feature: score/acceptance/msg.feature
       scenarios: []
@@ -749,6 +894,8 @@ cards:
         - 'MSG-006: tests written apart from the code (MyMessagesScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-006.spec.ts and tests/regression/api/msg/MSG-006.spec.ts pass every scenario, with no fixme; the article read-messages-and-choose-how-we-reach-you with a screenshot of every step; a red team pass over its guest and public paths'
         - 'MSG-007: tests written apart from the code (PW_MessagingBroadcastsServiceTest.cls, PW_MessagingBroadcastsSelectorTest.cls, PW_ReminderJobTest.cls); regression scripts tests/regression/api/msg/MSG-007.spec.ts pass every scenario, with no fixme'
         - 'MSG-009: tests written apart from the code (PW_MessagingSendsComposerTest.cls); regression scripts tests/regression/api/msg/MSG-009.spec.ts pass every scenario, with no fixme'
+        - 'MSG-011: tests written apart from the code (PW_ReminderOneClickTest.cls); regression scripts tests/regression/api/msg/MSG-011.spec.ts pass every scenario, with no fixme'
+        - 'MSG-012: tests written apart from the code (PW_MessagingCalendarInviteTest.cls); regression scripts tests/regression/api/msg/MSG-012.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -757,4 +904,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3200
+      changed_lines: 4000

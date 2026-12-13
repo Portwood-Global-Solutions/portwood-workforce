@@ -11,10 +11,10 @@ hours.error.notCheckedIn:
 
 hours.error.shiftNotToday:
   customLabel: PW_Error_Hrs_Shift_Not_Today
-  en: You can only check people in on the day of the shift.
-  es: Solo puedes registrar la entrada el día del turno.
+  en: This shift isn't today.
+  es: Este turno no es hoy.
   es_review: true
-  description: Check-in was tried on a day other than the shift's day.
+  description: Check-in, a walk-in, or close-out was tried on a day other than the shift's day.
 
 hours.error.badCode:
   customLabel: PW_Error_Hrs_Bad_Code
@@ -64,3 +64,10 @@ hours.error.reasonNeeded:
   es: Di por qué no se aprueban estas horas.
   es_review: true
   description: Hours were rejected without a reason.
+
+hours.flag.longerThanShift:
+  customLabel: PW_Hrs_Flag_Longer_Than_Shift
+  en: More hours than the shift is long.
+  es: Más horas de las que dura el turno.
+  es_review: true
+  description: Why an hours line is flagged for approval (HRS-003 flagReason).

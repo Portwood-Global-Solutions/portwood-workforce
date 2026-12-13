@@ -39,6 +39,17 @@ public interface PW_ISetupWizardService {
     PW_SetupCheckResultDto verifySetupStep(String stepKey);
 
     /**
+     * The active Standard users (internal staff, never portal, guest, or integration users), at
+     * most 200, sorted by name, each with the Portwood permission set groups they have, for the
+     * Your team step.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Set_Not_Admin.
+     * @return one entry per item: one active staff user the admin can give Portwood groups to, with
+     *     the groups they have.
+     */
+    List<PW_StaffUserViewDto> listStaffUsers();
+
+    /**
      * Give users Portwood permission set groups. A user who is inactive or cannot be found fails
      * alone (PW_Error_Not_Found in its RecordResult); the other rows still save.
      *
