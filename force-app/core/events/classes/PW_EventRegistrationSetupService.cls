@@ -75,12 +75,12 @@ public with sharing class PW_EventRegistrationSetupService implements PW_IEventR
     }
 
     /**
-     * Not built in the first slice: mirroring registrations to Campaign Members.
-     * @param registrationIds the registrations
-     * @return never returns; throws PW_Error_Not_Implemented
+     * Mirrors registrations to Campaign Members when the event has a Campaign (PW_EventCampaignMemberSync).
+     * @param registrationIds the registrations, at most 200
+     * @return how many registrants are mirrored
      */
     public Integer syncCampaignMembers(List<Id> registrationIds) {
-        throw PW_ContractSupport.notImplemented('EventRegistration.syncCampaignMembers');
+        return new PW_EventCampaignMemberSync().sync(registrationIds);
     }
 
     private static void requireAccess() {

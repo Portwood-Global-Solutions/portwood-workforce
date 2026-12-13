@@ -397,14 +397,9 @@ private class PW_EventRegistrationSetupServiceTest {
     }
 
     @IsTest
-    static void campaignMemberSyncIsNotBuiltYet() {
+    static void campaignMemberSyncAnswersZeroForNoRegistrations() {
         System.runAs(admin()) {
-            try {
-                service().syncCampaignMembers(new List<Id>());
-                Assert.fail('The sync is not built in the first slice');
-            } catch (PW_Exception error) {
-                Assert.areEqual('PW_Error_Not_Implemented', error.getLabelKey(), 'It answers not built yet');
-            }
+            Assert.areEqual(0, service().syncCampaignMembers(new List<Id>()), 'Nothing to sync');
         }
     }
 

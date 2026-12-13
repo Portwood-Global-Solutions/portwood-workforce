@@ -118,4 +118,34 @@ public inherited sharing class PW_EventRegistrationSetupSelector {
             ORDER BY SortOrder ASC
         ];
     }
+
+    /**
+     * Registrations on events that have a Campaign, with what a Campaign Member needs.
+     * @param registrationIds the registrations
+     * @return the registrations the running user can see whose event has a Campaign
+     */
+    public List<PW_Registration__c> selectRegistrationsWithCampaign(Set<Id> registrationIds) {
+        return [
+            SELECT Id, PW_Registrant__c, PW_Status__c, PW_Event__r.PW_Campaign__c
+            FROM PW_Registration__c
+            WHERE Id IN :registrationIds AND PW_Event__r.PW_Campaign__c != NULL
+            WITH USER_MODE
+            ORDER BY CreatedDate ASC, Id ASC
+        ];
+    }
+
+    /**
+     * Campaign Members for some contacts on some campaigns.
+     * @param campaignIds the campaigns
+     * @param contactIds the contacts
+     * @return the members the running user can see
+     */
+    public List<CampaignMember> selectCampaignMembers(Set<Id> campaignIds, Set<Id> contactIds) {
+        return [
+            SELECT Id, CampaignId, ContactId, Status
+            FROM CampaignMember
+            WHERE CampaignId IN :campaignIds AND ContactId IN :contactIds
+            WITH USER_MODE
+        ];
+    }
 }
