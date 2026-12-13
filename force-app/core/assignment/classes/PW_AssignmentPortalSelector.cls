@@ -82,17 +82,21 @@ public inherited sharing class PW_AssignmentPortalSelector {
      * Checks that the signed-in person leads this shift and that it runs today where it happens.
      * @param leadId the signed-in person's Contact
      * @param shiftId the shift the client sent
-     * @throws PW_Exception Not_Found for no shift or a missing one, Not_Authorized for an Id that is
-     *   not a shift, a shift someone else leads, or a shift on another day
+     * @throws PW_Exception Not_Found for no shift, an Id that is not a shift, or a missing one;
+     *   Hrs_Not_Your_Shift for a shift someone else leads or one on another day. Not_Authorized is
+     *   kept for the session itself, as the portal signs the person out on it.
      */
     public void ledToday(Id leadId, Id shiftId) {
-        checked(shiftId, PW_Shift__c.SObjectType);
+        // An Id that is not a shift, or none, matches no shift.
         PW_Shift__c shift = data.shiftToLead(shiftId);
         if (shift == null) {
             throw PW_AssignmentBooking.notFound('The shift is missing');
         }
         if (shift.PW_Lead_Contact__c != leadId || !runsToday(shift)) {
-            throw PW_Exception.notAuthorized('The shift is not one this person leads today');
+            throw PW_Exception.validation(
+                'PW_Error_Hrs_Not_Your_Shift',
+                'The shift is not one this person leads today'
+            );
         }
     }
 

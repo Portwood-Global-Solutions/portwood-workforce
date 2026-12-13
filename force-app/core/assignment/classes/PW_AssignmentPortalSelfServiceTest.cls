@@ -211,9 +211,9 @@ private class PW_AssignmentPortalSelfServiceTest {
         Assert.isTrue(lines[1].firstShift, 'Ben has done none');
         Assert.isTrue(queries <= 4, 'within 4 SOQL: ' + queries);
         Assert.areEqual(
-            new List<String>{ 'PW_Error_Not_Authorized', 'PW_Error_Not_Authorized', 'PW_Error_Not_Authorized' },
+            new List<String>{ 'PW_Error_Hrs_Not_Your_Shift', 'PW_Error_Hrs_Not_Your_Shift', 'PW_Error_Not_Found' },
             labels,
-            'someone else\'s shift, a shift next week, and an Id that is not a shift'
+            'someone else\'s shift and a shift next week are not the lead\'s; an Id that is not a shift is not found'
         );
     }
 

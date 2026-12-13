@@ -280,6 +280,68 @@ public without sharing class PW_AssignmentPortalSystem {
     }
 
     /**
+     * Reads the shifts a lead leads that start on the days asked, in the running user's time zone,
+     * soonest first, at most 50.
+     * @param leadId the signed-in lead's Contact
+     * @param fromDate the first day
+     * @param toDate the last day
+     * @return the shifts as ShiftViews
+     */
+    public List<PW_ShiftViewDto> shiftsLedBy(Id leadId, Date fromDate, Date toDate) {
+        List<PW_ShiftViewDto> views = new List<PW_ShiftViewDto>();
+        for (PW_Shift__c shift : [
+            SELECT
+                Id,
+                PW_Role__c,
+                PW_Role__r.Name,
+                PW_Role__r.PW_Program__r.Name,
+                PW_Start__c,
+                PW_End__c,
+                PW_Capacity__c,
+                PW_Filled__c,
+                PW_Open_Spots__c,
+                PW_Status__c,
+                PW_Visibility__c,
+                PW_Location__c,
+                PW_Location__r.Name,
+                PW_Role__r.PW_Location__c,
+                PW_Role__r.PW_Location__r.Name,
+                PW_Lead_Contact__r.Name
+            FROM PW_Shift__c
+            WHERE
+                PW_Lead_Contact__c = :leadId
+                AND DAY_ONLY(convertTimezone(PW_Start__c)) >= :fromDate
+                AND DAY_ONLY(convertTimezone(PW_Start__c)) <= :toDate
+            WITH SYSTEM_MODE
+            ORDER BY PW_Start__c ASC
+            LIMIT 50
+        ]) {
+            views.add(shiftView(shift));
+        }
+        return views;
+    }
+
+    // One shift as a ShiftView; the shift's own place, else its role's.
+    private static PW_ShiftViewDto shiftView(PW_Shift__c shift) {
+        PW_ShiftViewDto view = new PW_ShiftViewDto();
+        view.shiftId = shift.Id;
+        view.roleId = shift.PW_Role__c;
+        view.roleName = shift.PW_Role__r?.Name;
+        view.programName = shift.PW_Role__r?.PW_Program__r?.Name;
+        view.startsAt = shift.PW_Start__c;
+        view.endsAt = shift.PW_End__c;
+        view.capacity = shift.PW_Capacity__c?.intValue();
+        view.filled = shift.PW_Filled__c?.intValue();
+        view.openSpots = shift.PW_Open_Spots__c?.intValue();
+        view.status = shift.PW_Status__c;
+        view.visibility = shift.PW_Visibility__c;
+        view.locationId = shift.PW_Location__c ?? shift.PW_Role__r?.PW_Location__c;
+        view.locationName = shift.PW_Location__r?.Name ?? shift.PW_Role__r?.PW_Location__r?.Name;
+        view.leadName = shift.PW_Lead_Contact__r?.Name;
+        return view;
+    }
+
+    /**
      * Reads everyone on a shift the signed-in lead leads, cancelled bookings left out.
      * @param shiftId the shift, already checked to be led by the signed-in person
      * @return the bookings, by name

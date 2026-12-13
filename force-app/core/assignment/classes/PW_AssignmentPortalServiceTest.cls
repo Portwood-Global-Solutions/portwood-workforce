@@ -1,6 +1,7 @@
 /**
- * Tests for PW_AssignmentPortalService (card ASG-002): a signed-in person claims a shift for
- * themselves or for the members of their group or household. Eligibility and Messaging are swapped
+ * Tests for PW_AssignmentPortalService (cards ASG-002 and ASG-014): a signed-in person claims a
+ * shift for themselves or for the members of their group or household, and a lead lists the shifts
+ * they lead. Eligibility and Messaging are swapped
  * for a double. The guest cases run as a user with no object access, as the site guest user has.
  */
 @IsTest(testFor='ApexClass:PW_AssignmentPortalService, ApexClass:PW_AssignmentPortalSystem')
@@ -346,5 +347,134 @@ private class PW_AssignmentPortalServiceTest {
                 'no booking, no range, and a lead roster without the lead scope are refused'
             );
         }
+    }
+
+    @IsTest
+    static void theShiftsALeadLeadsSoonestFirst() {
+        Contact lee = PW_AssignmentPortalTestKit.person('Lee');
+        Contact kim = PW_AssignmentPortalTestKit.person('Kim');
+        PW_Shift__c saturday = ledShift(lee.Id, 3);
+        PW_Shift__c tuesday = ledShift(lee.Id, 1);
+        PW_Shift__c sunday = ledShift(kim.Id, 1);
+        PW_Shift__c later = ledShift(lee.Id, 20);
+        List<PW_ShiftViewDto> views;
+        List<PW_ShiftViewDto> wide;
+        Integer queries;
+        Integer statements;
+
+        System.runAs(PW_AssignmentPortalTestKit.guestLike()) {
+            PW_IAssignmentPortalService portal = PW_AssignmentPortalTestKit.service();
+            Test.startTest();
+            views = portal.listMyLedShifts(lead(lee.Id), Date.today(), Date.today().addDays(7));
+            queries = Limits.getQueries();
+            statements = Limits.getDmlStatements();
+            Test.stopTest();
+            wide = portal.listMyLedShifts(lead(lee.Id), Date.today().addDays(-10), Date.today().addDays(21));
+        }
+
+        Assert.areEqual(2, views.size(), 'Tuesday Pantry and Saturday Food Sort');
+        Assert.areEqual(tuesday.Id, views[0].shiftId, 'tomorrow first');
+        Assert.areEqual(saturday.Id, views[1].shiftId, 'then in three days');
+        Assert.areEqual('Lee', views[0].leadName, 'Lee leads it');
+        Assert.isNotNull(views[0].roleName, 'with its role');
+        Assert.areEqual(3, wide.size(), 'a wider range finds the later one too');
+        Assert.areEqual(later.Id, wide[2].shiftId, 'last');
+        for (PW_ShiftViewDto view : wide) {
+            Assert.areNotEqual(sunday.Id, view.shiftId, 'never Kim\'s shift');
+        }
+        Assert.isTrue(queries <= 2, 'within 2 SOQL: ' + queries);
+        Assert.areEqual(0, statements, 'no DML');
+    }
+
+    @IsTest
+    static void twoHundredLedShiftsAnswerTheFiftySoonest() {
+        Contact lee = PW_AssignmentPortalTestKit.person('Lee');
+        PW_Shift__c first = ledShift(lee.Id, 1);
+        Datetime noon = first.PW_Start__c;
+        List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+        for (Integer i = 1; i < 200; i++) {
+            Datetime starts = noon.addDays(Math.mod(i, 28)).addMinutes(i);
+            rows.add(
+                new Map<SObjectField, Object>{
+                    PW_Shift__c.PW_Role__c => first.PW_Role__c,
+                    PW_Shift__c.PW_Start__c => starts,
+                    PW_Shift__c.PW_End__c => starts.addHours(2),
+                    PW_Shift__c.PW_Lead_Contact__c => lee.Id
+                }
+            );
+        }
+        PW_TestDataFactoryScheduling.shift().insertRows(rows);
+        List<PW_ShiftViewDto> views;
+        Integer queries;
+        Integer cpu;
+
+        System.runAs(PW_AssignmentPortalTestKit.guestLike()) {
+            Test.startTest();
+            views = PW_AssignmentPortalTestKit.service()
+                .listMyLedShifts(lead(lee.Id), Date.today(), Date.today().addDays(31));
+            queries = Limits.getQueries();
+            cpu = Limits.getCpuTime();
+            Test.stopTest();
+        }
+
+        Assert.areEqual(50, views.size(), 'the 50 soonest');
+        Assert.areEqual(first.Id, views[0].shiftId, 'soonest first');
+        for (Integer i = 1; i < views.size(); i++) {
+            Assert.isTrue(views[i - 1].startsAt <= views[i].startsAt, 'in start order');
+        }
+        Assert.isTrue(queries <= 2, 'within 2 SOQL: ' + queries);
+        Assert.isTrue(cpu <= 500, 'within 500 ms CPU: ' + cpu);
+    }
+
+    @IsTest
+    static void shiftsILeadRefusesABadRangeOrNoLeadSession() {
+        Contact lee = PW_AssignmentPortalTestKit.person('Lee');
+        Date today = Date.today();
+        List<String> labels = new List<String>();
+
+        System.runAs(PW_AssignmentPortalTestKit.guestLike()) {
+            List<List<Object>> asks = new List<List<Object>>{
+                new List<Object>{ lead(lee.Id), today, today.addDays(32) },
+                new List<Object>{ lead(lee.Id), today, today.addDays(-1) },
+                new List<Object>{ lead(lee.Id), null, today },
+                new List<Object>{ PW_AssignmentPortalTestKit.signedIn(lee.Id), today, today },
+                new List<Object>{ null, today, today }
+            };
+            for (List<Object> ask : asks) {
+                try {
+                    PW_AssignmentPortalTestKit.service()
+                        .listMyLedShifts((PW_Identity) ask[0], (Date) ask[1], (Date) ask[2]);
+                    labels.add(null);
+                } catch (PW_Exception error) {
+                    labels.add(error.getLabelKey());
+                }
+            }
+        }
+
+        Assert.areEqual(
+            new List<String>{
+                'PW_Error_Validation',
+                'PW_Error_Validation',
+                'PW_Error_Validation',
+                'PW_Error_Not_Authorized',
+                'PW_Error_Not_Authorized'
+            },
+            labels,
+            '32 days, a range that runs backward, no start, a session without lead tools, and none'
+        );
+    }
+
+    private static PW_Identity lead(Id contactId) {
+        return new PW_Identity(contactId, PW_Identity.MODE_LEAD, null);
+    }
+
+    // A shift at noon this many days from today, led by this person.
+    private static PW_Shift__c ledShift(Id leadId, Integer days) {
+        Datetime noon = Datetime.newInstance(Date.today().addDays(days), Time.newInstance(12, 0, 0, 0));
+        return PW_TestDataFactoryScheduling.shift()
+            .withStart(noon)
+            .withEnd(noon.addHours(3))
+            .put('PW_Lead_Contact__c', leadId)
+            .insertOne();
     }
 }

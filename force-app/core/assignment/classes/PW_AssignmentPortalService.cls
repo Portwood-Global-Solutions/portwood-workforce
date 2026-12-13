@@ -7,11 +7,13 @@
  * then join the waitlist, and each gets PW_Shift_Confirmation or PW_Waitlist_Joined.
  *
  * The person can also cancel one of their own bookings until the cancel cutoff, list their own
- * schedule, and, as a shift lead, see the roster of a shift they lead today.
+ * schedule, and, as a shift lead, list the shifts they lead and see the roster of one they lead
+ * today.
  */
 public with sharing class PW_AssignmentPortalService implements PW_IAssignmentPortalService {
     private static final String OVERLAP = 'Overlap';
     private static final Integer MAX_REASON = 255;
+    private static final Integer MAX_LED_DAYS = 31;
     private static final Decimal DEFAULT_CUTOFF_HOURS = 2;
     private static final Set<String> CANCELLABLE = new Set<String>{ 'Requested', 'Confirmed', 'Waitlisted' };
     private static final Set<String> CLOSED = new Set<String>{ 'Cancelled', 'Completed' };
@@ -113,11 +115,27 @@ public with sharing class PW_AssignmentPortalService implements PW_IAssignmentPo
      * @return one line per booking, cancelled ones left out
      */
     public List<PW_AssignmentViewDto> listLedRoster(PW_Identity identity, Id shiftId) {
-        if (identity == null || !identity.hasScope(PW_Identity.SCOPE_LEAD)) {
-            throw PW_Exception.notAuthorized('The session lacks the lead scope');
-        }
-        selector.ledToday(identity.contactId, shiftId);
+        selector.ledToday(leading(identity), shiftId);
         return PW_AssignmentViews.of(data.rosterOfLed(shiftId));
+    }
+
+    /**
+     * The shifts the signed-in lead leads from one day to another, soonest first, at most 50.
+     * @param identity the resolved portal identity, with the lead scope
+     * @param fromDate the first day
+     * @param toDate the last day, at most 31 days after fromDate
+     * @return the shifts
+     */
+    public List<PW_ShiftViewDto> listMyLedShifts(PW_Identity identity, Date fromDate, Date toDate) {
+        Id me = leading(identity);
+        PW_DateRangeDto range = new PW_DateRangeDto();
+        range.startDate = fromDate;
+        range.endDate = toDate;
+        PW_AssignmentChecks.schedule(me, range);
+        if (fromDate.daysBetween(toDate) > MAX_LED_DAYS) {
+            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'The range is over 31 days');
+        }
+        return data.shiftsLedBy(me, fromDate, toDate);
     }
 
     // The latest time a booking on a shift that starts then can be cancelled here.
@@ -188,9 +206,18 @@ public with sharing class PW_AssignmentPortalService implements PW_IAssignmentPo
         return PW_Exception.validation('PW_Error_Asg_Not_Eligible', 'The person cannot take the shift');
     }
 
+    private static Id leading(PW_Identity identity) {
+        return scoped(identity, PW_Identity.SCOPE_LEAD);
+    }
+
     private static Id signedIn(PW_Identity identity) {
-        if (identity == null || !identity.hasScope(PW_Identity.SCOPE_SELF)) {
-            throw PW_Exception.notAuthorized('The session lacks the self scope');
+        return scoped(identity, PW_Identity.SCOPE_SELF);
+    }
+
+    // The session's Contact, when the session has the scope; Not_Authorized otherwise.
+    private static Id scoped(PW_Identity identity, String scope) {
+        if (identity?.hasScope(scope) != true) {
+            throw PW_Exception.notAuthorized('The session lacks the ' + scope + ' scope');
         }
         return identity.contactId;
     }
