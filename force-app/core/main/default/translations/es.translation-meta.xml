@@ -170,7 +170,7 @@
         <name>PW_Email_Event_Hold_Expired_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Te recordamos {event} el {when} en {place}. Tu boleto y los detalles están aquí: {link}</label>
+        <label>Te recordamos {event} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Tu boleto: {link}</label>
         <name>PW_Email_Event_Reminder_Body</name>
     </customLabels>
     <customLabels>
@@ -438,7 +438,7 @@
         <name>PW_Email_Shift_Invite_Taken_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Te recordamos {shift} el {when} en {place}. ¿No puedes venir? Avísanos aquí: {link}</label>
+        <label>Te recordamos {shift} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Detalles: {link}</label>
         <name>PW_Email_Shift_Reminder_Body</name>
     </customLabels>
     <customLabels>
@@ -682,7 +682,7 @@
         <name>PW_Error_Hrs_Reason_Needed</name>
     </customLabels>
     <customLabels>
-        <label>Solo puedes registrar la entrada el día del turno.</label>
+        <label>Este turno no es hoy.</label>
         <name>PW_Error_Hrs_Shift_Not_Today</name>
     </customLabels>
     <customLabels>
@@ -926,6 +926,10 @@
         <name>PW_Error_Set_Not_Admin</name>
     </customLabels>
     <customLabels>
+        <label>No se guardó la configuración. Pide a tu administrador de Salesforce que revise la configuración de Apex y vuelve a intentarlo.</label>
+        <name>PW_Error_Set_Save_Failed</name>
+    </customLabels>
+    <customLabels>
         <label>El sitio del portal todavía no existe. Sigue los pasos para activar Digital Experiences.</label>
         <name>PW_Error_Set_Site_Missing</name>
     </customLabels>
@@ -982,7 +986,7 @@
         <name>PW_Error_Trn_Answers_Missing</name>
     </customLabels>
     <customLabels>
-        <label>Ese archivo es muy grande. Elige uno de menos de 3 MB.</label>
+        <label>Ese archivo es muy grande. Elige uno de menos de 2 MB.</label>
         <name>PW_Error_Trn_File_Too_Big</name>
     </customLabels>
     <customLabels>
@@ -1056,5 +1060,9 @@
     <customLabels>
         <label>Este boleto es para otro evento.</label>
         <name>PW_Evt_Scan_Wrong_Event</name>
+    </customLabels>
+    <customLabels>
+        <label>Más horas de las que dura el turno.</label>
+        <name>PW_Hrs_Flag_Longer_Than_Shift</name>
     </customLabels>
 </Translations>

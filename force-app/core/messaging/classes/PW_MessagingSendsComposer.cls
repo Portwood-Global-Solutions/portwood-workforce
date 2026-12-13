@@ -69,6 +69,7 @@ public inherited sharing class PW_MessagingSendsComposer {
     private static final Integer DEFAULT_QUIET_START = 21;
     private static final Integer DEFAULT_QUIET_END = 8;
     private static final Integer KEY_MAX_LENGTH = 80;
+    private static final Integer THREAD_REF_MAX_LENGTH = 80;
     private static final Integer ADDRESS_MAX_LENGTH = 80;
     private static final Integer SUBJECT_MAX_LENGTH = 255;
     private static final Integer BODY_MAX_LENGTH = 32768;
@@ -136,6 +137,8 @@ public inherited sharing class PW_MessagingSendsComposer {
             PW_Email_Address__c = person.address,
             PW_Template_Name__c = send.templateKey,
             PW_Related_Record_Id__c = send.relatedRecordId,
+            PW_Thread_Ref__c = send.threadRef?.left(THREAD_REF_MAX_LENGTH),
+            PW_Sent_By__c = PW_MessagingHiddenLinks.sentBy(send.templateKey),
             PW_Subject__c = words.text(labelName(send, 'Subject'), person.language, stored ?? send.mergeValues)
                 .replaceAll('[\\r\\n]+', ' ')
                 .abbreviate(SUBJECT_MAX_LENGTH),
@@ -406,7 +409,12 @@ public inherited sharing class PW_MessagingSendsComposer {
             if (String.isBlank(address)) {
                 throw PW_Exception.validation(LABEL_NO_RECIPIENT, 'The recipient has no email address');
             }
-            if (toContact != null && !isUrgent(templateKey) && !takes(templateKey)) {
+            if (
+                toContact != null &&
+                !isUrgent(templateKey) &&
+                !PW_MessagingHiddenLinks.isConversation(templateKey) &&
+                !takes(templateKey)
+            ) {
                 throw PW_Exception.validation(LABEL_NO_RECIPIENT, 'The recipient does not take this kind of email');
             }
         }

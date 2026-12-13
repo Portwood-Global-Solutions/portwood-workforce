@@ -79,7 +79,7 @@ public without sharing class PW_MessagingSendsSystem {
             return new List<PW_Message__c>();
         }
         return [
-            SELECT Id, PW_Email_Address__c, PW_Subject__c, PW_Body__c, PW_Related_Record_Id__c
+            SELECT Id, PW_Status__c, PW_Email_Address__c, PW_Subject__c, PW_Body__c, PW_Related_Record_Id__c
             FROM PW_Message__c
             WHERE Id IN :messageIds AND PW_Status__c = 'Queued'
             WITH SYSTEM_MODE

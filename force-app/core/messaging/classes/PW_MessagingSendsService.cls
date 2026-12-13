@@ -95,16 +95,14 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
     }
 
     private static void queueForDelivery(Set<Id> messageIds, Map<Id, String> hiddenBodies) {
-        // When no Queueable slot is left in this transaction, the Messages stay Queued and the
-        // next release sends them (those with a hidden link were already failed). Bodies with
-        // their hidden links travel only in the queued job, never in a record.
-        if (!messageIds.isEmpty() && canQueue()) {
-            System.enqueueJob(new PW_HeldSendJob.Run(messageIds).withHiddenBodies(hiddenBodies));
-        }
+        // When no job can be queued in this transaction, the Messages stay Queued and the next
+        // release sends them (those with a hidden link were already failed). Bodies with their
+        // hidden links travel only in the job, never in a record.
+        PW_HeldSendJob.send(messageIds, hiddenBodies);
     }
 
     private static Boolean canQueue() {
-        return Limits.getQueueableJobs() < Limits.getLimitQueueableJobs();
+        return PW_HeldSendJob.canSend();
     }
 
     private static Datetime now() {

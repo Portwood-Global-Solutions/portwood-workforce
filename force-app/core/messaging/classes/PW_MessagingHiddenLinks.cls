@@ -1,6 +1,7 @@
 /**
  * Merge values that let someone act as the person: sign-in links and codes, invite, approve, and
- * verify links, the data request link, the manage link, and one-click action keys. They are
+ * verify links, the data request link, the manage link, one-click action keys, and the confirm and
+ * cancel links in reminders. They are
  * rendered only into the email that goes out; a stored Message shows the `PW_Email_Hidden_Value`
  * label instead. The names are the ones score/templates marks `secret: true` (SECRET_MERGE_NAMES
  * in the contracts generator); the template check keeps the two lists the same.
@@ -21,7 +22,9 @@ public inherited sharing class PW_MessagingHiddenLinks {
         'verifyLink',
         'myDataLink',
         'manageLink',
-        'actionKey'
+        'actionKey',
+        'confirmLink',
+        'cancelLink'
     };
 
     /**
@@ -60,7 +63,27 @@ public inherited sharing class PW_MessagingHiddenLinks {
      * @return true when the full body is kept apart from the record
      */
     public static Boolean keepsApart(String templateKey, Map<String, String> stored) {
-        return stored != null || CONVERSATION_TEMPLATES.contains(templateKey);
+        return stored != null || isConversation(templateKey);
+    }
+
+    /**
+     * Whether a template is a conversation (score/templates `conversation: true`): a direct answer
+     * to someone who wrote, so it reaches them even with Email Opt Out, and its record stores only
+     * the words.
+     * @param templateKey the template
+     * @return true for PW_Staff_Reply
+     */
+    public static Boolean isConversation(String templateKey) {
+        return CONVERSATION_TEMPLATES.contains(templateKey);
+    }
+
+    /**
+     * Who sent an email, for its Message: the staff user who wrote a conversation reply.
+     * @param templateKey the template
+     * @return the running user for a conversation template; null for any other
+     */
+    public static Id sentBy(String templateKey) {
+        return isConversation(templateKey) ? UserInfo.getUserId() : null;
     }
 
     /**
@@ -71,7 +94,7 @@ public inherited sharing class PW_MessagingHiddenLinks {
      * @return the words for a conversation template; null for any other
      */
     public static String storedBody(String templateKey, Map<String, String> mergeValues) {
-        if (!CONVERSATION_TEMPLATES.contains(templateKey)) {
+        if (!isConversation(templateKey)) {
             return null;
         }
         return mergeValues?.get(WORDS) ?? '';

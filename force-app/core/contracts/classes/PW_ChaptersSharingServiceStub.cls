@@ -39,11 +39,13 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * Accounts only). A volunteer with no Account is never shared, because Salesforce takes the
      * share and gives no access; People.assignHouseholds gives them an Account first. Manual shares
      * go when a record changes owner, and the nightly job writes them again. Takes Programs,
-     * Contacts, Time Entries, Applications, Placements, Team Day Requests, Background Checks, and
-     * Expense Claims (the last two take the chapter of their Person); answers the number of shares
-     * written or removed. Besides ContactShare and AccountShare it writes the share objects
-     * PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share,
-     * PW_Team_Day_Request__Share, PW_Background_Check__Share, and PW_Expense_Claim__Share (the
+     * Contacts, Time Entries, Applications, Placements, Team Day Requests, Background Checks,
+     * Expense Claims (these two take the chapter of their Person), and Impact Metrics (A20; the
+     * chapter of their Program, or all staff when they have none), so any coordinator can log
+     * entries on a metric someone else made; answers the number of shares written or removed.
+     * Besides ContactShare and AccountShare it writes the share objects PW_Program__Share,
+     * PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share, PW_Team_Day_Request__Share,
+     * PW_Background_Check__Share, PW_Expense_Claim__Share, and PW_Impact_Metric__Share (the
      * contract rules do not take __Share names under objects).
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -55,10 +57,10 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
     /**
      * Not built yet: share the given records soon instead of at the nightly run: queue one
      * PW_ChapterSharingQueue run per transaction that calls shareChapterRecords for them, so a
-     * Program, Time Entry, Application, Placement, Team Day Request, Background Check, or Expense
-     * Claim that was just made or moved to another chapter reaches its chapter group or
-     * PW_All_Staff in seconds. Services that make or move those records call it after their DML.
-     * Answers how many records were queued.
+     * Program, Time Entry, Application, Placement, Team Day Request, Background Check, Expense
+     * Claim, or Impact Metric that was just made or moved to another chapter reaches its chapter
+     * group or PW_All_Staff in seconds. Services that make or move those records call it after
+     * their DML. Answers how many records were queued.
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

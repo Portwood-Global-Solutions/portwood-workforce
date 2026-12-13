@@ -54,6 +54,13 @@ objects:
         help: Best phone number.
         sample: { kind: phone, blank: 0.2 }
         sensitive: { level: Confidential, compliance: [PII] }
+      MobilePhone:
+        type: Phone
+        label: Mobile
+        help: Mobile phone number. Coordinators read it to match a walk-in to the right person.
+        sample: { kind: phone, blank: 0.5 }
+        access: { '*': none, admin: edit, coordinator: read, chapterCoordinator: read }
+        sensitive: { level: Confidential, compliance: [PII] }
       Birthdate:
         type: Date
         label: Birthdate

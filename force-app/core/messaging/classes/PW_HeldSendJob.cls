@@ -46,6 +46,34 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
     }
 
     /**
+     * Whether Messages saved now can be handed over in this transaction: inside a job they are
+     * sent at once, otherwise a job is queued for them.
+     * @return false when no job can be queued
+     */
+    public static Boolean canSend() {
+        return System.isQueueable() || Limits.getQueueableJobs() < Limits.getLimitQueueableJobs();
+    }
+
+    /**
+     * Hands saved Queued Messages over once the caller's work commits: through a queued job, or at
+     * once when this already runs in a job (a job cannot queue another in a test, and the email
+     * still goes out only when the job's work commits).
+     * @param messageIds the Messages
+     * @param hiddenBodies the full bodies kept apart from their records, by Message Id
+     */
+    public static void send(Set<Id> messageIds, Map<Id, String> hiddenBodies) {
+        if (messageIds.isEmpty() || !canSend()) {
+            return;
+        }
+        Run work = new Run(messageIds).withHiddenBodies(hiddenBodies);
+        if (System.isQueueable()) {
+            work.deliverQueued();
+        } else {
+            System.enqueueJob(work);
+        }
+    }
+
+    /**
      * Hands Messages to Salesforce email in one call and saves each outcome: Sent with Sent At, or
      * Failed with Error Detail. Each Message's Status is also set on the record passed in. When
      * the org's daily allowance is used up, or Salesforce refuses the call (for example when email
@@ -188,13 +216,21 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
             if (messageIds == null) {
                 PW_MessagingServices.sends().releaseHeldSends(Datetime.now());
             } else {
-                List<PW_Message__c> messages = PW_MessagingSendsSystem.queuedMessages(messageIds);
-                for (PW_Message__c message : messages) {
-                    message.PW_Body__c = hiddenBodies.get(message.Id) ?? message.PW_Body__c;
-                }
-                deliver(messages);
-                failUnsentHiddenLinks(messages);
+                deliverQueued();
             }
+        }
+
+        /**
+         * Sends this job's Messages, with their kept-apart bodies, and fails a Message with a
+         * hidden link that did not go out.
+         */
+        public void deliverQueued() {
+            List<PW_Message__c> messages = PW_MessagingSendsSystem.queuedMessages(messageIds);
+            for (PW_Message__c message : messages) {
+                message.PW_Body__c = hiddenBodies.get(message.Id) ?? message.PW_Body__c;
+            }
+            deliver(messages);
+            failUnsentHiddenLinks(messages);
         }
 
         // A Message whose hidden link could not go out now fails: a later release has only the
