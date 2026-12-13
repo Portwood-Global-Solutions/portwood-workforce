@@ -800,6 +800,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Shift_Pattern__c.PW_Event__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Shift_Pattern__c.PW_Generate_Weeks_Ahead__c</field>
         <readable>true</readable>
     </fieldPermissions>

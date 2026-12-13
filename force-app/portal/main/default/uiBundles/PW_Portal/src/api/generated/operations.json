@@ -918,6 +918,15 @@
     "inputs": [],
     "errors": []
   },
+  "ShiftGeneration.listOpenShifts": {
+    "service": "ShiftGeneration",
+    "operation": "listOpenShifts",
+    "path": "/portwood/v1/shift-generation/listOpenShifts",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
   "Swaps.offerMyShift": {
     "service": "Swaps",
     "operation": "offerMyShift",

@@ -57,6 +57,8 @@ cards:
         - 'publishProgram: Make a program active, ready for shifts; budget 3 SOQL, 1 DML, 500 ms CPU'
         - "listPrograms: Programs with their staffing at a glance (Programs list, wizards' first step); budget
           3 SOQL, 0 DML, 1000 ms CPU"
+        - 'listPrograms: each ProgramView carries its roles (roleId, name, visibility) sorted by name, read in
+          the same query as the program; a program with no roles has an empty list'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -82,10 +84,11 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_ShiftGenerationPatternsService, implementing PW_IShiftGenerationPatternsService from
+    goal: "Build PW_ShiftGenerationPatternsService, implementing PW_IShiftGenerationPatternsService from
       score/contracts/shift-generation.yaml: recurring schedules and the generator that makes shifts ahead.
-      Queries go in PW_ShiftGenerationPatternsSelector with bind variables and WITH USER_MODE. Also build the
-      nightly 00:30 job PW_ShiftGenerationJob.'
+      Queries go in PW_ShiftGenerationPatternsSelector with bind variables and WITH USER_MODE. The draft's
+      optional eventId is saved as the pattern's Event and copied to every shift the pattern makes, now and
+      in the nightly run. Also build the nightly 00:30 job PW_ShiftGenerationJob."
     score_slices:
       - score/contracts/shift-generation.yaml#Patterns
       - score/model/programs.yaml#PW_Closed_Date__c
@@ -93,6 +96,7 @@ cards:
       - score/model/programs.yaml#PW_Role__c
       - score/model/scheduling.yaml#PW_Shift_Pattern__c
       - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/events.yaml#PW_Event__c
     implements:
       - ShiftGeneration.previewPattern
       - ShiftGeneration.publishPattern
@@ -121,15 +125,18 @@ cards:
       scenarios:
         - Show the shifts a schedule would make, with skipped closed dates, before Publish
         - Save a schedule and generate its shifts for the weeks ahead
+        - A schedule for an event puts the event on the pattern and on every shift it makes
         - Nightly, extend each active pattern so it always has shifts the set number of weeks ahead
         - "Preview pattern is refused: We couldn't read that repeat pattern. Pick the days again"
         - 'Preview pattern is refused: That schedule makes too many shifts at once. Pick fewer weeks'
     test_plan:
       unit:
         - 'previewPattern: Show the shifts a schedule would make, with skipped closed dates, before Publish;
-          budget 3 SOQL, 0 DML, 2000 ms CPU'
-        - 'publishPattern: Save a schedule and generate its shifts for the weeks ahead; budget 4 SOQL, 2 DML,
+          budget 4 SOQL, 0 DML, 2000 ms CPU'
+        - 'publishPattern: Save a schedule and generate its shifts for the weeks ahead; budget 5 SOQL, 2 DML,
           4000 ms CPU'
+        - "publishPattern and generateShifts: the pattern's Event (from the draft's eventId) is copied to every
+          shift made; a pattern with no Event makes shifts with no Event"
         - 'generateShifts: Nightly, extend each active pattern so it always has shifts the set number of weeks
           ahead; budget 4 SOQL, 1 DML, 8000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -140,6 +147,8 @@ cards:
       negative:
         - previewPattern refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
           red.")
+        - previewPattern and publishPattern refuse an eventId that is not an Event with PW_Error_Validation, and
+          save nothing
         - previewPattern refuses with PW_Error_Shf_Bad_Rule ("We couldn't read that repeat pattern. Pick the
           days again.")
         - previewPattern refuses with PW_Error_Shf_Too_Many_Shifts ("That schedule makes too many shifts at
@@ -343,25 +352,29 @@ cards:
       changed_lines: 400
   - id: SHF-005
     slice: first
-    priority: 2
+    priority: 3
     title: Plan a recurring schedule
     section: screen
     effort: high
     user_facing: true
     screens:
       - schedule-wizard
-    goal: 'The recurring schedule wizard: pick a role, days, times, and how far ahead to make shifts; preview the
-      dates (closed dates skipped) and publish.'
+    goal: "The recurring schedule wizard: pick a program, then one of its roles (from listPrograms, each
+      program's roles), an optional event the shifts staff (from EventRegistration.listEvents; skipped means no
+      event), days, times, and how far ahead to make shifts; preview the dates (closed dates skipped) and
+      publish."
     score_slices:
       - score/contracts/shift-generation.yaml#previewPattern
       - score/contracts/shift-generation.yaml#publishPattern
       - score/contracts/shift-generation.yaml#listPrograms
+      - score/contracts/event-registration.yaml#listEvents
       - score/labels/schedule-wizard.yaml
     implements: []
     consumes:
       - ShiftGeneration.previewPattern
       - ShiftGeneration.publishPattern
       - ShiftGeneration.listPrograms
+      - EventRegistration.listEvents
       - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/schedule-wizard/
@@ -387,6 +400,7 @@ cards:
       feature: score/acceptance/shf.feature
       scenarios:
         - A coordinator publishes a weekly schedule and sees its first shifts
+        - A schedule made for an event puts its shifts on the event
         - Closed dates are skipped in the preview
         - A schedule with no days cannot be published
     test_plan:
@@ -395,6 +409,9 @@ cards:
         - calls ShiftGeneration.previewPattern through the generated client and shows its answer
         - calls ShiftGeneration.publishPattern through the generated client and shows its answer
         - calls ShiftGeneration.listPrograms through the generated client and shows its answer
+        - the Role step offers only the roles of the picked program, from its ProgramView
+        - calls EventRegistration.listEvents through the generated client for the optional Which event step,
+          and sends the picked event as eventId
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from previewPattern stays usable: paged, sorted, and reachable by keyboard'
@@ -425,6 +442,9 @@ cards:
           link: '{{org}}/app/c__PW_Console#/schedules/new'
         - do: Pick the program and role.
           screen: The Role step
+          link: '{{org}}/app/c__PW_Console#/schedules/new'
+        - do: If the shifts staff an event, pick it. Otherwise skip this step.
+          screen: The Which event step
           link: '{{org}}/app/c__PW_Console#/schedules/new'
         - do: Pick the days and the start and end times.
           screen: The When step with Saturday 9 to 12
@@ -536,6 +556,89 @@ cards:
         - do: Click Close for a day to cancel all shifts at a place.
           screen: The Close for a day box
           link: '{{org}}/app/c__PW_Console#/calendar'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SHF-007
+    slice: first
+    priority: 1
+    title: 'Shift generation service: open shifts'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_ShiftGenerationOpeningsService, implementing PW_IShiftGenerationOpeningsService from
+      score/contracts/shift-generation.yaml: the open shifts anyone can see on the portal's Sign Up for Shifts
+      page. A shift is listed only when its Status is Open with spots left, it starts in the future, it is in
+      an Active program, and its visibility resolves to Public (Same as Role follows the role; the role's Same
+      as Program follows the program). Queries go in PW_ShiftGenerationOpeningsSelector with bind variables;
+      the public read goes through PW_ShiftGenerationOpeningsSystem (without sharing, with a header comment
+      saying why), which selects only the OpenShiftView fields and never a Contact, Assignment, or lead. The
+      generated PW_GuestShiftGenerationResource already serves the operation. Blank range means the next 60
+      days; at most 200 rows, soonest first."
+    score_slices:
+      - score/contracts/shift-generation.yaml#Openings
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/programs.yaml#PW_Role__c
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/programs.yaml#PW_Location__c
+      - score/model/events.yaml#PW_Event__c
+    implements:
+      - ShiftGeneration.listOpenShifts
+    consumes: []
+    files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationOpeningsService.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationOpeningsSelector.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationOpeningsSystem.cls
+    test_files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationOpeningsServiceTest.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationOpeningsSelectorTest.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationOpeningsSystemTest.cls
+      - tests/regression/api/shf/SHF-007.spec.ts
+    read_only:
+      - score/contracts/shift-generation.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/shf.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/shf.feature
+      scenarios:
+        - Open shifts for the portal's Sign Up for Shifts page
+        - A shift set to Same as Role follows its role, and its role follows the program
+        - Open shifts filtered by program, chapter, and dates
+        - List open shifts is refused for a range that ends before it starts
+        - Open shifts with 250 public shifts ahead stays within budget
+    test_plan:
+      unit:
+        - "listOpenShifts: Open shifts for the portal's Sign Up for Shifts page; budget 2 SOQL, 0 DML, 1500 ms
+          CPU"
+        - 'listOpenShifts: Full, Cancelled, Completed, past, Volunteers Only, Invite Only, and Draft, Paused,
+          or Closed program shifts are left out; spotsLeft is People Needed less Confirmed'
+        - 'listOpenShifts: Same as Role resolves through the role, and Same as Program through the program'
+        - 'listOpenShifts: programIds and chapterIds narrow the list; a blank range means the next 60 days'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listOpenShifts with 250 open public shifts in the org returns the first 200, soonest first, within
+          2 SOQL and 1500 ms CPU
+      negative:
+        - listOpenShifts refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.") for a range that ends before it starts, a range over 366 days, or more than 50 program or
+          chapter Ids
+      guest:
+        - 'listOpenShifts: works with no session and returns only the allow-listed OpenShiftView fields of
+          open, public shifts in Active programs'
+        - 'listOpenShifts: no answer names or counts the people booked on a shift beyond spotsLeft, and none
+          names the shift lead'
+        - 'listOpenShifts: a forged or expired session in the body changes nothing; the answer is the same as
+          with no session'
+      blue_button: []
+      regression:
+        api: tests/regression/api/shf/SHF-007.spec.ts
     budget:
       ci_attempts: 3
       changed_lines: 400

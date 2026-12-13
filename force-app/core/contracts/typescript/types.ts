@@ -2115,6 +2115,36 @@ export interface OneClickResult {
   messageKey: string;
 }
 
+/** Which open shifts the portal lists. Empty lists mean every program or chapter. */
+export interface OpenShiftQuery {
+  /** Blank means the next 60 days */
+  range?: DateRange | null;
+  /** program ids (at most 50 items) */
+  programIds: RecordId[];
+  /** chapter ids (at most 50 items) */
+  chapterIds: RecordId[];
+}
+
+/** One open shift on the portal, with allow-listed fields only. It never names the people booked on the shift or its lead, and gives no count of them beyond the spots left. */
+export interface OpenShiftView {
+  /** shift id */
+  shiftId: RecordId;
+  /** role name */
+  roleName: string;
+  /** program name */
+  programName: string;
+  /** starts at */
+  startsAt: IsoDateTime;
+  /** ends at */
+  endsAt: IsoDateTime;
+  /** location name */
+  locationName?: string | null;
+  /** event name */
+  eventName?: string | null;
+  /** spots left */
+  spotsLeft: number;
+}
+
 /** The first steps of Set up Portwood. */
 export interface OrgProfileInput {
   /** organization name (at most 120 characters) */
@@ -2327,6 +2357,8 @@ export interface ProgramView {
   openSpots: number;
   /** hours to date */
   hoursToDate: number;
+  /** The program's roles, by name (at most 200 items) */
+  roles: RoleSummary[];
 }
 
 /** What a promotion pass did on one shift. */
@@ -2711,6 +2743,16 @@ export interface RoleDraft {
   requirementIds: RecordId[];
   /** Skills the role asks for; saved as Role Skills (at most 20 items) */
   skillIds: RecordId[];
+}
+
+/** One role of a program, for the wizards that pick a role after a program. */
+export interface RoleSummary {
+  /** role id */
+  roleId: RecordId;
+  /** name */
+  name: string;
+  /** visibility */
+  visibility: RoleVisibility;
 }
 
 /** One tap on the roster. */
@@ -3101,6 +3143,8 @@ export interface ShiftPatternDraft {
   skipDates: IsoDate[];
   /** Saved on the pattern and copied to every shift it makes */
   visibility: ShiftVisibility;
+  /** Saved as the pattern's Event and copied to every shift it makes; blank for shifts of no event */
+  eventId?: RecordId | null;
 }
 
 /** One shift the pattern would make, or skip, shown before Publish. */
@@ -3932,6 +3976,8 @@ export interface ContractTypes {
   OfflineRoster: OfflineRoster;
   OfflineRosterAction: OfflineRosterAction;
   OneClickResult: OneClickResult;
+  OpenShiftQuery: OpenShiftQuery;
+  OpenShiftView: OpenShiftView;
   OrgProfileInput: OrgProfileInput;
   PartnerReportRow: PartnerReportRow;
   PayoutBatchView: PayoutBatchView;
@@ -3974,6 +4020,7 @@ export interface ContractTypes {
   ReviewQueueFilter: ReviewQueueFilter;
   RiskFilter: RiskFilter;
   RoleDraft: RoleDraft;
+  RoleSummary: RoleSummary;
   RosterAction: RosterAction;
   RosterActionResult: RosterActionResult;
   SatisfactionQuery: SatisfactionQuery;

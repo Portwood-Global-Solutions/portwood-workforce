@@ -514,3 +514,93 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: IDN-006
+    title: 'Portal identity service: large org mode login'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: "Build PW_PortalIdentityLoginService, implementing PW_IPortalIdentityLoginService from
+      score/contracts/portal-identity.yaml, and the hand-built PW_GuestLoginResource that serves it: the
+      large org mode password sign-in through Site.login, under the rules F1 of
+      docs/decisions/0001-portal-framework.md (red team finding RT-06). (1) Count every attempt before
+      Site.login through PW_RateLimiter: per username, as the SHA-256 digest of the trimmed, lowercased
+      username, 5 per 15 minutes and 20 per day; per network, PW_SourceNetwork.subject from
+      RestContext.request.remoteAddress (IPv6 by /64, never X-Forwarded-For), 30 per 15 minutes; over either
+      limit answer 429 and never call Site.login. (2) Give the same answer for every failure; log no username
+      or password, only the digest. (3) Never hand the frontdoor address to page script: the portal posts a
+      plain HTML form, and on success the resource answers 303 See Other with Location set to it. If the
+      site's proxy cannot pass a 303, stop and go back to the conductor. (4) Send Cache-Control no-store on
+      every answer. (5) Take username and password only from the POST body; username at most 80 characters,
+      password at most 128. Sign-In Mode Small answers PW_Error_Feature_Off. The red team scripts for RT-06
+      in tests/security/api/identity.security.test.ts are read-only here: the red team retags them from
+      POR-001 to this card and turns them on."
+    score_slices:
+      - score/contracts/portal-identity.yaml#Login
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements:
+      - PortalIdentity.loginLargeOrg
+    consumes: []
+    files:
+      - force-app/core/identity/classes/PW_PortalIdentityLoginService.cls
+      - force-app/portal/identity/classes/PW_GuestLoginResource.cls
+    test_files:
+      - force-app/core/identity/classes/PW_PortalIdentityLoginServiceTest.cls
+      - force-app/portal/identity/classes/PW_GuestLoginResourceTest.cls
+      - tests/regression/api/idn/IDN-006.spec.ts
+    read_only:
+      - score/contracts/portal-identity.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - force-app/core/main/default/classes/PW_SourceNetwork.cls
+      - docs/decisions/0001-portal-framework.md
+      - tests/security/api/identity.security.test.ts
+      - score/acceptance/idn.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - A large org mode volunteer signs in with a username and password
+        - Every failed password sign-in gets the same answer
+        - Too many tries for one username answers 429 before Site.login
+        - Too many tries from one network answers 429, and X-Forwarded-For changes nothing
+        - The password sign-in takes its answers only from the POST body
+        - Small org mode refuses the password sign-in
+    test_plan:
+      unit:
+        - 'loginLargeOrg: The large org mode password sign-in; budget 3 SOQL, 1 DML, 1500 ms CPU'
+        - 'the username limit counts the SHA-256 digest of the trimmed, lowercased username: 5 per 15 minutes,
+          20 per day'
+        - 'the network limit counts PW_SourceNetwork.subject of RestContext.request.remoteAddress, an IPv6
+          address by its /64: 30 per 15 minutes; an X-Forwarded-For header changes nothing'
+        - 'over either limit the answer is 429 and Site.login is not called (a test seam records each call)'
+        - 'success answers 303 See Other with Location set; no answer body holds an address, session, or token'
+        - every answer, success or failure, carries Cache-Control no-store
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 different usernames from one network are stopped by the network limit at the 31st, and each
+          username's own count stays within its limit
+      negative:
+        - a wrong password, an unknown username, and a deactivated user get the same status, body, and
+          headers
+        - loginLargeOrg refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - loginLargeOrg refuses with PW_Error_Validation for a username over 80 or a password over 128
+          characters, or either in the query string
+        - loginLargeOrg refuses with PW_Error_Feature_Off when Sign-In Mode is Small
+        - no Error Log, debug line, or Rate Limit Bucket holds a username or password
+      guest:
+        - 'loginLargeOrg: works with no session; the answer reveals nothing about whether the username
+          exists'
+        - 'loginLargeOrg: the RT-06 red team scripts ("must rate-limit repeated failures" and "must not
+          hand a frontdoor URL to page script") pass once retagged to IDN-006'
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-006.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

@@ -94,7 +94,7 @@ global with sharing class PW_ConsoleShiftGenerationResource {
      * The JSON body of ShiftGeneration.previewPattern: show the shifts a schedule would make, with
      * skipped closed dates, before Publish (up to the shift limit).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
      */
     public class PreviewPatternCall implements PW_ContractSupport.Call {
@@ -113,7 +113,7 @@ global with sharing class PW_ConsoleShiftGenerationResource {
      * The JSON body of ShiftGeneration.publishPattern: save a schedule and generate its shifts for
      * the weeks ahead.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
      */
     public class PublishPatternCall implements PW_ContractSupport.Call {

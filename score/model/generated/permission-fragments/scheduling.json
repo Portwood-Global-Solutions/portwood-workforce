@@ -237,6 +237,11 @@
           "editable": true
         },
         {
+          "field": "PW_Shift_Pattern__c.PW_Event__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Shift_Pattern__c.PW_Generate_Weeks_Ahead__c",
           "readable": true,
           "editable": true
@@ -722,6 +727,11 @@
           "editable": true
         },
         {
+          "field": "PW_Shift_Pattern__c.PW_Event__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Shift_Pattern__c.PW_Generate_Weeks_Ahead__c",
           "readable": true,
           "editable": true
@@ -1157,6 +1167,11 @@
           "editable": false
         },
         {
+          "field": "PW_Shift_Pattern__c.PW_Event__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Shift_Pattern__c.PW_Generate_Weeks_Ahead__c",
           "readable": true,
           "editable": false
@@ -1543,6 +1558,11 @@
           "editable": false
         },
         {
+          "field": "PW_Shift_Pattern__c.PW_Event__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Shift_Pattern__c.PW_Generate_Weeks_Ahead__c",
           "readable": true,
           "editable": false
@@ -1893,6 +1913,11 @@
         },
         {
           "field": "PW_Shift_Pattern__c.PW_Ends_On__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Shift_Pattern__c.PW_Event__c",
           "readable": true,
           "editable": true
         },

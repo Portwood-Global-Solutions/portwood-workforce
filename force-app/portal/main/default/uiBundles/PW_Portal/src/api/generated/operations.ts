@@ -424,6 +424,11 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.PortalBranding;
   };
+  /** Open shifts for the portal's Sign Up for Shifts page, soonest first: only shifts with Status Open and spots left, starting in the future, whose visibility resolves to Public (Same as Role follows the role, and the role's Same as Program follows the program), in Active programs. Volunteers Only and Invite Only shifts never appear here. At most 200 rows. */
+  'ShiftGeneration.listOpenShifts': {
+    input: { query: T.OpenShiftQuery; };
+    output: T.OpenShiftView[];
+  };
   /** The signed-in volunteer offers one of their shifts to others. An Assignment that is not theirs answers PW_Error_Swp_Not_Yours; PW_Error_Not_Authorized means the session itself failed. */
   'Swaps.offerMyShift': {
     input: { assignmentId: T.RecordId; note?: string | null; };

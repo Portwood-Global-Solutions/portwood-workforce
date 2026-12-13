@@ -150,3 +150,33 @@ Feature: Get around the volunteer portal
     When the visitor opens "#/" at 320 px wide with the browser zoomed to 200% and uses only the keyboard to open the menu and follow each entry
     Then every control is reachable with visible focus and nothing is cut off
     And axe finds no WCAG 2.1 AA violations
+
+  # ---------------------------------------------------------------------------
+  # POR-002: Portal scaffold (site, Network, bundle, entry point, test harness)
+  # ---------------------------------------------------------------------------
+
+  @card:POR-002 @ui @public
+  Scenario: The volunteer portal site is on and loads the portal app
+    Given core and portal are deployed to a fresh scratch org
+    And the admin has turned on the "PW Volunteer Portal" site as the article says
+    When a visitor with no session opens the site's address
+      """
+      {{site}}/#/
+      """
+    Then the page loads the PW_Portal app and shows the org name from Portwood Settings
+    And the page loads no script, style, font, or image from any host but the site's own
+    And the browser console shows no error
+
+  @card:POR-002 @api @public @security
+  Scenario: The portal site answers an unknown guest operation with a plain 404
+    Given core and portal are deployed to a fresh scratch org and the site is on
+    When a visitor with no session posts an empty JSON body to the site's Apex REST path portwood/v1/setup/noSuchOperation
+    Then the answer is HTTP 404 with labelKey "PW_Error_Not_Found" and no stack trace or class name
+    And the answer has Cache-Control "no-store"
+
+  @card:POR-002 @ui @public @a11y
+  Scenario: The portal scaffold uses the Console's UI kit
+    Given the portal app is built with npm run build in its bundle folder
+    When the "portal is on" page renders at 320 px wide
+    Then its buttons and headings are the Console kit's components, themed with the portal tokens
+    And axe finds no WCAG 2.1 AA violations

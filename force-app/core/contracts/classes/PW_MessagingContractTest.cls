@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_MessagingServices, ApexClass:PW_MessagingSendsServiceStub, ApexClass:PW_MessagingInboxServiceStub, ApexClass:PW_MessagingPreferencesServiceStub')
+@IsTest(testFor='ApexClass:PW_MessagingServices, ApexClass:PW_MessagingSendsServiceStub, ApexClass:PW_MessagingBroadcastsServiceStub, ApexClass:PW_MessagingInboxServiceStub, ApexClass:PW_MessagingPreferencesServiceStub')
 private class PW_MessagingContractTest {
 
     private static User runner() {
@@ -15,6 +15,7 @@ private class PW_MessagingContractTest {
 
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_MessagingSendsService', new PW_MessagingSendsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_MessagingBroadcastsService', new PW_MessagingBroadcastsServiceStub());
         PW_ServiceRegistry.setOverride('PW_MessagingInboxService', new PW_MessagingInboxServiceStub());
         PW_ServiceRegistry.setOverride('PW_MessagingPreferencesService', new PW_MessagingPreferencesServiceStub());
     }
@@ -23,6 +24,7 @@ private class PW_MessagingContractTest {
     static void registryHandsOutEveryPart() {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_MessagingServices.sends(), PW_IMessagingSendsService.class, 'The registry should hand out the Sends part');
+            Assert.isInstanceOfType(PW_MessagingServices.broadcasts(), PW_IMessagingBroadcastsService.class, 'The registry should hand out the Broadcasts part');
             Assert.isInstanceOfType(PW_MessagingServices.inbox(), PW_IMessagingInboxService.class, 'The registry should hand out the Inbox part');
             Assert.isInstanceOfType(PW_MessagingServices.preferences(), PW_IMessagingPreferencesService.class, 'The registry should hand out the Preferences part');
         }
@@ -33,10 +35,10 @@ private class PW_MessagingContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_MessagingServices.sends().previewAudience(null);
+                PW_MessagingServices.broadcasts().previewAudience(null);
                 Assert.fail('previewAudience should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('Messaging.previewAudience', PW_ContractSupport.lastNotImplemented, 'The Sends part should answer previewAudience');
+                Assert.areEqual('Messaging.previewAudience', PW_ContractSupport.lastNotImplemented, 'The Broadcasts part should answer previewAudience');
             }
         }
     }
@@ -46,10 +48,10 @@ private class PW_MessagingContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_MessagingServices.sends().sendMessage(null);
+                PW_MessagingServices.broadcasts().sendMessage(null);
                 Assert.fail('sendMessage should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('Messaging.sendMessage', PW_ContractSupport.lastNotImplemented, 'The Sends part should answer sendMessage');
+                Assert.areEqual('Messaging.sendMessage', PW_ContractSupport.lastNotImplemented, 'The Broadcasts part should answer sendMessage');
             }
         }
     }
@@ -59,10 +61,10 @@ private class PW_MessagingContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_MessagingServices.sends().stopSend(null);
+                PW_MessagingServices.broadcasts().stopSend(null);
                 Assert.fail('stopSend should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('Messaging.stopSend', PW_ContractSupport.lastNotImplemented, 'The Sends part should answer stopSend');
+                Assert.areEqual('Messaging.stopSend', PW_ContractSupport.lastNotImplemented, 'The Broadcasts part should answer stopSend');
             }
         }
     }
@@ -72,10 +74,10 @@ private class PW_MessagingContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_MessagingServices.sends().listPendingSends();
+                PW_MessagingServices.broadcasts().listPendingSends();
                 Assert.fail('listPendingSends should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('Messaging.listPendingSends', PW_ContractSupport.lastNotImplemented, 'The Sends part should answer listPendingSends');
+                Assert.areEqual('Messaging.listPendingSends', PW_ContractSupport.lastNotImplemented, 'The Broadcasts part should answer listPendingSends');
             }
         }
     }
@@ -215,10 +217,10 @@ private class PW_MessagingContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_MessagingServices.sends().sendReminders(null);
+                PW_MessagingServices.broadcasts().sendReminders(null);
                 Assert.fail('sendReminders should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('Messaging.sendReminders', PW_ContractSupport.lastNotImplemented, 'The Sends part should answer sendReminders');
+                Assert.areEqual('Messaging.sendReminders', PW_ContractSupport.lastNotImplemented, 'The Broadcasts part should answer sendReminders');
             }
         }
     }

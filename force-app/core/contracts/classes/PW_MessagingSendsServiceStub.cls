@@ -8,42 +8,6 @@
  */
 public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessagingSendsService {
     /**
-     * Not built yet: count who a message would reach, and who is skipped for opt-out or no email.
-     * @param query Query.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public PW_AudiencePreviewDto previewAudience(PW_AudienceQueryDto query) {
-        throw PW_ContractSupport.notImplemented('Messaging.previewAudience');
-    }
-
-    /**
-     * Not built yet: queue a bulk message, held for Bulk Send Wait (five minutes by default) so it
-     * can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message.
-     * @param draft Draft.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public PW_SendResultDto sendMessage(PW_MessageDraftDto draft) {
-        throw PW_ContractSupport.notImplemented('Messaging.sendMessage');
-    }
-
-    /**
-     * Not built yet: stop a held bulk send (the red Stop sending button on Home).
-     * @param batchId Batch id.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public Integer stopSend(Id batchId) {
-        throw PW_ContractSupport.notImplemented('Messaging.stopSend');
-    }
-
-    /**
-     * Not built yet: held bulk sends that can still be stopped.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public List<PW_PendingSendDto> listPendingSends() {
-        throw PW_ContractSupport.notImplemented('Messaging.listPendingSends');
-    }
-
-    /**
      * Not built yet: send templated emails for other services, honoring opt-in, quiet hours,
      * language, and the daily limit. Each send names exactly one recipient (Contact, User, or email
      * address) or its row fails with PW_Error_Validation; a Message is logged with the Contact or
@@ -62,18 +26,5 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
      */
     public Integer releaseHeldSends(Datetime asOf) {
         throw PW_ContractSupport.notImplemented('Messaging.releaseHeldSends');
-    }
-
-    /**
-     * Not built yet: send shift and event reminders whose lead time has come: First Reminder (48
-     * hours by default, or the volunteer's own lead time) and Second Reminder (3 hours by default)
-     * in Portwood Settings, with templates PW_Shift_Reminder and PW_Event_Reminder. Reminders Sent
-     * on each Assignment and Registration keeps each reminder to once; volunteers with Shift
-     * Reminders off get none.
-     * @param asOf As of.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public Integer sendReminders(Datetime asOf) {
-        throw PW_ContractSupport.notImplemented('Messaging.sendReminders');
     }
 }

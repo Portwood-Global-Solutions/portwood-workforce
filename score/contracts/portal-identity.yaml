@@ -12,6 +12,7 @@ access: [Admin, Coordinator]
 parts:
   SignIn: Sign-in, sign-out, who am I, and sessions.
   Profile: My profile, referrals, and portal users for large org mode.
+  Login: The large org mode password sign-in, through Site.login (decision record 0001, F1).
 
 objects:
   Contact: Contact
@@ -272,3 +273,26 @@ operations:
     reads: [Contact, User, Settings]
     writes: [User]
     budget: { soql: 3, dml: 1, cpuMs: 3000 }
+  loginLargeOrg:
+    part: Login
+    summary: >-
+      Large org mode sign-in for volunteers with Experience Cloud users, served by the hand-built
+      PW_GuestLoginResource from a plain HTML form POST (RT-06; decision record 0001, F1). Every attempt
+      is counted through PW_RateLimiter before Site.login, by the username's SHA-256 digest (5 per 15
+      minutes, 20 per day) and by network (PW_SourceNetwork from the connection, IPv6 by /64, never
+      X-Forwarded-For; 30 per 15 minutes); over either limit answers 429 without calling Site.login.
+      Every failure gets the same answer, and no log holds the username or password. On success the
+      resource answers 303 See Other with the frontdoor address in Location, never in a body page
+      script can read. Every answer carries Cache-Control no-store. Sign-In Mode Small answers
+      PW_Error_Feature_Off.
+    callers: [public]
+    exposure: [rest]
+    rest: PW_GuestLoginResource
+    inputs:
+      username: { type: String, maxLength: 80 }
+      credential: { type: String, maxLength: 128, description: The password, read from the POST body only }
+    output: String
+    errors: [PW_Error_Not_Authorized, PW_Error_Rate_Limited, PW_Error_Validation, PW_Error_Feature_Off]
+    reads: [User, RateLimitBucket, Settings]
+    writes: [RateLimitBucket]
+    budget: { soql: 3, dml: 1, cpuMs: 1500 }

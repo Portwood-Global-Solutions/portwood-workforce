@@ -115,7 +115,8 @@ Feature: Shift generation
     When the coordinator lists the programs
     Then the answer has 2 ProgramViews
     And "Food Rescue" has status "Active", roleCount 2, upcomingShifts 3, openSpots 8, and hoursToDate 42
-    And "Garden Days" has status "Draft", roleCount 0, upcomingShifts 0, and openSpots 0
+    And "Food Rescue" lists its roles "Driver" and "Sorter" by name, each with its Who Can See It
+    And "Garden Days" has status "Draft", roleCount 0, upcomingShifts 0, openSpots 0, and no roles
 
   @card:SHF-001 @api @op:ShiftGeneration.listPrograms
   Scenario: Programs filtered to one chapter
@@ -213,6 +214,21 @@ Feature: Shift generation
     And no Shift is made on the closed date
     And the pattern's Shifts Made Through is the last of the 4 Saturdays
     And the answer is a GenerationResult with created 3, skipped 1, and firstShiftId the next Saturday's shift
+
+  @card:SHF-002 @api @op:ShiftGeneration.publishPattern
+  Scenario: A schedule for an event puts the event on the pattern and on every shift it makes
+    Given a coordinator
+    And a Role "Sorter" and a Published Event "Spring Food Drive" on the next two Saturdays
+    When the coordinator publishes a schedule for "Spring Food Drive" every Saturday from 9:00 for 180 minutes, 6 people, starting next Saturday, 2 weeks ahead
+    Then the Shift Pattern for "Sorter" has Event "Spring Food Drive"
+      """
+      PW_Shift_Pattern__c.PW_Event__c -> PW_Event__c by Name
+      """
+    And both Shifts it made have Event "Spring Food Drive"
+      """
+      PW_Shift__c.PW_Event__c -> PW_Event__c by Name
+      """
+    And a schedule published with no event leaves Event blank on the pattern and its shifts
 
   @card:SHF-002 @api @op:ShiftGeneration.publishPattern @negative
   Scenario: Publish pattern is refused for an unreadable rule and saves nothing
@@ -612,11 +628,22 @@ Feature: Shift generation
       {{org}}/lightning/n/PW_Console#/schedules/new
       """
     When the coordinator picks "Food Rescue" and "Sorter", picks Saturday from 9:00 to 12:00 with 6 people for 8 weeks, and presses only the blue button through to Publish
-    Then the Preview step listed the first eight Saturdays before Publish
+    Then the Role step offered only the roles of "Food Rescue", from the program list
+    And the Preview step listed the first eight Saturdays before Publish
     And the review step read back "Every Saturday, 9 a.m. to noon, 6 people each" before Publish
     And a Shift Pattern for "Sorter" exists with Weeks Ahead 8
     And 8 Open Shifts exist for "Sorter" on the next 8 Saturdays
     And the screen shows the first shifts, with a link to the calendar
+
+  @card:SHF-005 @api @ui @op:EventRegistration.listEvents @op:ShiftGeneration.publishPattern
+  Scenario: A schedule made for an event puts its shifts on the event
+    Given an Active program "Food Rescue" with Role "Sorter"
+    And a Published Event "Spring Food Drive" on the next two Saturdays
+    And a coordinator has the Console open on New Schedule
+    When the coordinator picks "Food Rescue" and "Sorter", picks "Spring Food Drive" on the optional Which event step, picks Saturday from 9:00 to 12:00 with 6 people for 2 weeks, and publishes
+    Then the review step read back the event's name before Publish
+    And 2 Open Shifts exist for "Sorter", each with Event "Spring Food Drive"
+    And skipping the Which event step makes shifts with no event
 
   @card:SHF-005 @api @ui @op:ShiftGeneration.previewPattern
   Scenario: Closed dates are skipped in the preview
@@ -772,3 +799,54 @@ Feature: Shift generation
     Then every control is reachable with Tab and shows a visible focus ring
     And moving a shift to another day works without dragging
     And axe finds no WCAG 2.1 AA violations on the calendar, the side panel, or the Close for a day box
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-007 Shift generation service: open shifts
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest
+  Scenario: Open shifts for the portal's Sign Up for Shifts page
+    Given an Active program "Food Rescue" with a Public Role "Sorter" at "Main Warehouse"
+    And "Sorter" has these shifts:
+      | Shift      | Starts       | Status    | People Needed | Confirmed | Who Can See It  |
+      | Sat Sort   | next Sat 9am | Open      | 6             | 2         | Same as Role    |
+      | Sun Sort   | next Sun 9am | Open      | 6             | 0         | Public          |
+      | Full Sort  | next Sat 1pm | Full      | 2             | 2         | Public          |
+      | Gone Sort  | next Mon 9am | Cancelled | 6             | 0         | Public          |
+      | Past Sort  | yesterday    | Open      | 6             | 1         | Public          |
+      | Team Sort  | next Tue 9am | Open      | 6             | 0         | Volunteers Only |
+      | Quiet Sort | next Wed 9am | Open      | 6             | 0         | Invite Only     |
+    And a Draft program "Garden Days" with a Public Role "Weeder" and an Open shift next Saturday
+    When a person with no session lists open shifts
+    Then the answer has 2 OpenShiftViews, "Sat Sort" then "Sun Sort", soonest first
+    And "Sat Sort" has roleName "Sorter", programName "Food Rescue", locationName "Main Warehouse", and spotsLeft 4
+    And no answer names a person booked on a shift or a shift lead
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest @security
+  Scenario: A shift set to Same as Role follows its role, and its role follows the program
+    Given an Active program "Food Rescue" with Who Can See It "Volunteers Only"
+    And a Role "Sorter" in it with Who Can See It "Same as Program"
+    And an Open shift next Saturday for "Sorter" with Who Can See It "Same as Role"
+    When a person with no session lists open shifts
+    Then the answer has no OpenShiftViews
+    And after the program is set to "Public", the same call lists the shift
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest
+  Scenario: Open shifts filtered by program, chapter, and dates
+    Given Active programs "North Pantry" in chapter "North" and "South Pantry" in chapter "South", each with a Public Role and an Open shift next Saturday and in five weeks
+    When a person with no session lists open shifts for program "North Pantry" from today to two weeks ahead
+    Then the answer has 1 OpenShiftView, the "North Pantry" shift next Saturday
+    And listing for chapter "South" with no dates gives both "South Pantry" shifts, the next 60 days by default
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest @negative
+  Scenario: List open shifts is refused for a range that ends before it starts
+    When a person with no session lists open shifts from next Monday to last Monday
+    Then the call is refused with "PW_Error_Validation"
+    And the answer gives the labelKey and plain words, and no stack trace or field names
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest @bulk
+  Scenario: Open shifts with 250 public shifts ahead stays within budget
+    Given an Active program "Food Rescue" with a Public Role and 250 Open shifts over the next 60 days
+    When a person with no session lists open shifts
+    Then the answer has the first 200 OpenShiftViews, soonest first
+    And the call uses at most 2 SOQL queries and 1500 ms of CPU

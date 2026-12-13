@@ -155,6 +155,7 @@ grants:
       - PW_GuestRecognitionResource
       - PW_GuestScreeningResource
       - PW_GuestSetupResource
+      - PW_GuestShiftGenerationResource
       - PW_GuestSwapsResource
       - PW_GuestTrainingResource
       - PW_GuestWaitlistResource

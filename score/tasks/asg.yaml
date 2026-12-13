@@ -327,10 +327,11 @@ cards:
     user_facing: true
     screens:
       - sign-up-for-shifts
-    goal: Find open shifts that fit you and sign up in one click; a full shift offers the waitlist; a group leader
-      can sign up members.
+    goal: Find open shifts (ShiftGeneration.listOpenShifts) and sign up in one click; a full shift offers the
+      waitlist; a group leader can sign up members. Shifts picked for you (Matching.recommendShifts) come later,
+      with MAT-001.
     score_slices:
-      - score/contracts/matching.yaml#recommendShifts
+      - score/contracts/shift-generation.yaml#listOpenShifts
       - score/contracts/assignment.yaml#claimShift
       - score/contracts/assignment.yaml#claimShiftForMembers
       - score/contracts/eligibility.yaml#checkMyEligibility
@@ -338,7 +339,7 @@ cards:
       - score/labels/sign-up-for-shifts.yaml
     implements: []
     consumes:
-      - Matching.recommendShifts
+      - ShiftGeneration.listOpenShifts
       - Assignment.claimShift
       - Assignment.claimShiftForMembers
       - Eligibility.checkMyEligibility
@@ -372,14 +373,14 @@ cards:
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
-        - calls Matching.recommendShifts through the generated client and shows its answer
+        - calls ShiftGeneration.listOpenShifts through the generated client and shows its answer
         - calls Assignment.claimShift through the generated client and shows its answer
         - calls Assignment.claimShiftForMembers through the generated client and shows its answer
         - calls Eligibility.checkMyEligibility through the generated client and shows its answer
         - calls Waitlist.getMyWaitlistPlace through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - 'a list of 200 rows from recommendShifts stays usable: paged, sorted, and reachable by keyboard'
+        - 'a list of 200 rows from listOpenShifts stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it

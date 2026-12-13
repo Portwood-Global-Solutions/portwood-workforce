@@ -2905,6 +2905,8 @@ export interface ShiftPatternRecord {
   PW_Skip_Dates__c: string | null;
   /** Location. Where the shifts happen. Leave blank to use the role's location. */
   PW_Location__c: SalesforceId | null;
+  /** Event. The event these shifts staff, if any. Each new shift gets it. */
+  PW_Event__c: SalesforceId | null;
   /** Usual Lead. The lead volunteer who usually runs these shifts. */
   PW_Lead_Contact__c: SalesforceId | null;
   /** Shifts Made Through. The last date the nightly job has made shifts for. */
