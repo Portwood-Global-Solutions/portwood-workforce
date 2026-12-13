@@ -139,6 +139,15 @@ public with sharing class PW_SetupWizardService implements PW_ISetupWizardServic
     }
 
     /**
+     * Lists active staff users, at most 200 by name, with the Portwood groups each holds.
+     * @return one view per user
+     */
+    public List<PW_StaffUserViewDto> listStaffUsers() {
+        requireAdmin();
+        return new StaffList(selector).views();
+    }
+
+    /**
      * Gives users Portwood permission set groups. A user who is inactive or cannot be found fails
      * alone; the other rows still save. A user who already has the group counts as a success.
      * @param assignments the users and groups, at most 200
@@ -334,6 +343,33 @@ public with sharing class PW_SetupWizardService implements PW_ISetupWizardServic
      * which cannot be saved in the same transaction as a permission set assignment. Until the
      * Chapters sharing service (CHP-005) is built, its Not Implemented answer is ignored.
      */
+    /**
+     * The staff users the Your team step offers, each with the Portwood groups they hold.
+     */
+    private inherited sharing class StaffList {
+        private final PW_SetupWizardSelector selector;
+
+        StaffList(PW_SetupWizardSelector selector) {
+            this.selector = selector;
+        }
+
+        List<PW_StaffUserViewDto> views() {
+            Map<Id, PW_StaffUserViewDto> byUser = new Map<Id, PW_StaffUserViewDto>();
+            for (User staff : selector.staffUsers()) {
+                PW_StaffUserViewDto view = new PW_StaffUserViewDto();
+                view.userId = staff.Id;
+                view.name = staff.Name;
+                view.email = staff.Email;
+                view.groups = new List<String>();
+                byUser.put(staff.Id, view);
+            }
+            for (PermissionSetAssignment held : selector.groupsHeldBy(byUser.keySet(), GROUPS)) {
+                byUser.get(held.AssigneeId).groups.add(held.PermissionSetGroup.DeveloperName);
+            }
+            return byUser.values();
+        }
+    }
+
     @TestVisible
     private inherited sharing class SharingRecalc implements Queueable {
         private final Set<Id> userIds;

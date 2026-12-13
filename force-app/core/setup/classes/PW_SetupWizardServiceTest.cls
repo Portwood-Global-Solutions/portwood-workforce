@@ -162,6 +162,9 @@ private class PW_SetupWizardServiceTest {
                 when 'verifySetupStep' {
                     service.verifySetupStep((String) input);
                 }
+                when 'listStaffUsers' {
+                    service.listStaffUsers();
+                }
                 when 'assignPermissions' {
                     service.assignPermissions((List<PW_PermissionAssignmentDto>) input);
                 }
@@ -294,6 +297,7 @@ private class PW_SetupWizardServiceTest {
                 )
             );
             assertRefused(PW_SetupWizardService.LABEL_NOT_ADMIN, attempt(service, 'loadSampleData', 'Small'));
+            assertRefused(PW_SetupWizardService.LABEL_NOT_ADMIN, attempt(service, 'listStaffUsers', null));
         }
         Assert.isNull(deployer.container, 'No deployment should start');
         Assert.areEqual(0, [SELECT COUNT() FROM ContentVersion WITH SYSTEM_MODE LIMIT 1000], 'No file should be saved');
@@ -457,6 +461,41 @@ private class PW_SetupWizardServiceTest {
             Assert.isNotNull(noStep, 'A blank step should be refused');
             assertRefused(PW_Exception.LABEL_VALIDATION, noStep);
         }
+    }
+
+    @IsTest
+    static void listStaffUsersShowsEachPersonsPortwoodGroups() {
+        User devUser = user(null);
+        User caraUser = user('PW_Coordinator');
+        User inaUser = user(null);
+        devUser.FirstName = 'Dev';
+        devUser.LastName = 'Shah';
+        caraUser.FirstName = 'Cara';
+        caraUser.LastName = 'Diaz';
+        inaUser.IsActive = false;
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            update new List<User>{ devUser, caraUser, inaUser };
+        }
+        List<PW_StaffUserViewDto> staff;
+        Integer queries;
+        System.runAs(user('PW_Admin')) {
+            Test.startTest();
+            staff = new PW_SetupWizardService().listStaffUsers();
+            queries = Limits.getQueries();
+            Test.stopTest();
+        }
+        Assert.isTrue(queries <= 2, 'listStaffUsers should stay within 2 SOQL queries, used ' + queries);
+        Assert.isTrue(staff.size() <= 200, 'At most 200 people should come back');
+        String cara = JSON.serialize(staff).substringAfter('"userId":"' + caraUser.Id + '"').substringBefore('}');
+        Assert.isTrue(cara.contains('"groups":["PW_Coordinator"]'), 'Cara should be listed with her group: ' + cara);
+        Assert.isTrue(cara.contains('"email":"'), 'Cara should show her email: ' + cara);
+        String json = JSON.serialize(staff);
+        Assert.isTrue(json.indexOf(caraUser.Id) < json.indexOf(devUser.Id), 'Cara Diaz should come before Dev Shah');
+        Assert.isTrue(
+            json.substringAfter('"userId":"' + devUser.Id + '"').substringBefore('}').contains('"groups":[]'),
+            'Dev should have no Portwood group'
+        );
+        Assert.isFalse(json.contains(inaUser.Id), 'An inactive user should not be listed');
     }
 
     @IsTest
