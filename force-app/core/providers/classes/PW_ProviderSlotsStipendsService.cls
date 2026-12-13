@@ -28,8 +28,8 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
         'webp',
         'pdf'
     };
-    /** Base64 of a 3 MB file. */
-    private static final Integer MAX_RECEIPT_CHARS = 4194304;
+    /** Base64 of a 2 MB file. */
+    private static final Integer MAX_RECEIPT_CHARS = 2796204;
     private static final String SUBMITTED = 'Submitted';
     private static final String APPROVED = 'Approved';
     private static final String PENDING = 'Pending';
