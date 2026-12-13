@@ -46,7 +46,17 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * Besides ContactShare and AccountShare it writes the share objects PW_Program__Share,
      * PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share, PW_Team_Day_Request__Share,
      * PW_Background_Check__Share, PW_Expense_Claim__Share, and PW_Impact_Metric__Share (the
-     * contract rules do not take __Share names under objects).
+     * contract rules do not take __Share names under objects). A23: it also takes every other
+     * record staff change through Portwood, by the chapter of: their Person (Volunteer Screening,
+     * Reference, Qualification, Course Enrollment, Staff Note, Service Requirement, Volunteer
+     * Badge, Volunteer Milestone, Volunteer Skill, Availability), their Program (Screening Plan,
+     * through its Role when it has no Program; Survey Response, else its Person; Shift Swap,
+     * through its offered booking's shift), their Leader (Volunteer Group), or their own Chapter
+     * (Intake Form, else its Program); and always with PW_All_Staff only: Course, Waiver Template,
+     * Requirement, Tag, Chapter, Milestone, Payout Batch, Import Batch. Incidents and Messages are
+     * never shared, and neither are Data Requests, Bulk Sends, or Kiosk Devices, whose operations
+     * take a checked system path (see the plan's A23 audit). Pass one object type per call when you
+     * can; the triggers and the nightly job do.
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -60,7 +70,12 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * Program, Time Entry, Application, Placement, Team Day Request, Background Check, Expense
      * Claim, or Impact Metric that was just made or moved to another chapter reaches its chapter
      * group or PW_All_Staff in seconds. Services that make or move those records call it after
-     * their DML. Answers how many records were queued.
+     * their DML. Answers how many records were queued. A23: one-line after insert and after update
+     * triggers on each shared object (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport,
+     * so a new record is queued whoever saved it, portal and imports included. When no Queueable is
+     * left in the transaction (inside a Queueable or a batch) it queues nothing and leaves the
+     * records to the nightly run; it checks Limits.getQueueableJobs() first, because a
+     * LimitException cannot be caught.
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

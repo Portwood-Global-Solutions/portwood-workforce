@@ -6,7 +6,6 @@
  * PW_AssignmentViews, and the emails and waitlist fills in PW_AssignmentNotices.
  */
 public with sharing class PW_AssignmentStaffService implements PW_IAssignmentStaffService {
-    private static final Set<String> ACTIVE = new Set<String>{ 'Requested', 'Confirmed', 'Waitlisted', 'Checked In' };
     private static final Set<String> FINISHED = new Set<String>{ 'Checked In', 'Completed', 'No Show' };
 
     private final PW_AssignmentStaffSelector selector = new PW_AssignmentStaffSelector();
@@ -50,24 +49,9 @@ public with sharing class PW_AssignmentStaffService implements PW_IAssignmentSta
         if (rows.size() != ids.size()) {
             throw PW_AssignmentBooking.notFound('An assignment in the request is missing or hidden');
         }
-        PW_AssignmentNotices notices = new PW_AssignmentNotices();
-        List<PW_Assignment__c> changes = new List<PW_Assignment__c>();
-        List<PW_Assignment_Changed__e> events = new List<PW_Assignment_Changed__e>();
-        List<PW_AssignmentResultDto> results = new List<PW_AssignmentResultDto>();
-        for (PW_Assignment__c row : rows) {
-            String oldStatus = row.PW_Status__c;
-            if (ACTIVE.contains(oldStatus)) {
-                changes.add(cancelled(row.Id, request.reason));
-                notices.cancelled(row, request.notify, oldStatus);
-                row.PW_Status__c = PW_AssignmentBooking.CANCELLED;
-                events.add(PW_AssignmentBooking.changeEvent(PW_AssignmentBooking.resultOf(row), oldStatus));
-            }
-            results.add(PW_AssignmentBooking.resultOf(row));
-        }
-        Database.update(changes, AccessLevel.USER_MODE);
-        PW_AssignmentBooking.publish(events);
-        notices.enqueue();
-        return results;
+        PW_AssignmentBooking.Cancellation cancel = new PW_AssignmentBooking.Cancellation(rows, request);
+        Database.update(cancel.changes, AccessLevel.USER_MODE);
+        return cancel.finish();
     }
 
     /**
@@ -103,16 +87,6 @@ public with sharing class PW_AssignmentStaffService implements PW_IAssignmentSta
      */
     public List<PW_RecordResultDto> rateAssignments(List<PW_AssignmentRatingDto> ratings) {
         return new Ratings(ratings).save(selector);
-    }
-
-    private static PW_Assignment__c cancelled(Id assignmentId, String reason) {
-        return new PW_Assignment__c(
-            Id = assignmentId,
-            PW_Status__c = PW_AssignmentBooking.CANCELLED,
-            PW_Cancelled_On__c = Datetime.now(),
-            PW_Cancel_Reason__c = reason,
-            PW_Waitlist_Position__c = null
-        );
     }
 
     private static PW_Shift__c firstOrNotFound(List<PW_Shift__c> shifts) {

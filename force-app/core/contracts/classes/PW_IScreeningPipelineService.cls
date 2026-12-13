@@ -40,10 +40,16 @@ public interface PW_IScreeningPipelineService {
 
     /**
      * Put volunteers on a plan (by hand, or on application approval): one Not Started Screening
-     * Progress per step. It never starts a background check.
+     * Progress per step. It never starts a background check. A23: each person gets their own
+     * RecordResult and the call never fails as a whole for one of them:
+     * PW_Error_Scr_Already_Enrolled for someone already on the plan, while the rest enroll; a
+     * missing plan gives every row PW_Error_Not_Found and an inactive plan PW_Error_Validation.
+     * Each new Screening Progress links Application to the person's newest Approved application for
+     * the plan's program (for a role plan, the role's program); there is no role field on
+     * applications.
      *
      * Callers: staff, system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Scr_Already_Enrolled.
+     * PW_Error_Scr_Already_Enrolled, PW_Error_Not_Found, PW_Error_Validation.
      * @param planId Plan id.
      * @param contactIds Contact ids. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
@@ -53,10 +59,14 @@ public interface PW_IScreeningPipelineService {
 
     /**
      * Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check
-     * step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety Officer or an
-     * admin. A person who has now passed every required step for a role gets PW_Screening_Cleared.
+     * step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c
+     * (a describe check, A23). A person who has now passed every required step for a role gets
+     * PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from
+     * PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after
+     * the decisions are saved; decideSteps' budget covers its own reads, clearance, and course
+     * enrollments.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 6 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation, PW_Error_Scr_Check_Step_Locked.
      * @param decision Decision.
      * @return one entry per item: one volunteer on one step of the board.
@@ -77,6 +87,9 @@ public interface PW_IScreeningPipelineService {
 
     /**
      * Whether each volunteer has passed every required step for each role (Eligibility calls this).
+     * It reads in user mode, so a staff caller sees only what they may; a portal path uses
+     * getClearanceAsSystem. A Training step counts as done for a current Passed Course Enrollment
+     * in its course (A23).
      *
      * Callers: staff, system. Budget: 5 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
@@ -86,8 +99,25 @@ public interface PW_IScreeningPipelineService {
     List<PW_ClearanceViewDto> getClearance(List<Id> contactIds, List<Id> roleIds);
 
     /**
+     * A23: getClearance in system mode, for portal paths, where the site guest can read no
+     * Screening Progress. Eligibility calls it from checkMyEligibility and every other portal path,
+     * with Contact Ids it already resolved from the signed-in PW_Identity; staff paths keep
+     * getClearance. It answers only for the contactIds given and reads through
+     * PW_ScreeningPipelineSystem.
+     *
+     * Callers: system. Budget: 5 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Too_Many.
+     * @param contactIds Contact ids. At most 200 items.
+     * @param roleIds Role ids. At most 50 items.
+     * @return one entry per item: whether a volunteer has passed every required step for a role.
+     */
+    List<PW_ClearanceViewDto> getClearanceAsSystem(List<Id> contactIds, List<Id> roleIds);
+
+    /**
      * The signed-in volunteer's progress through screening. It takes no record Id; it reads only
-     * their own Screening Progress.
+     * their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey:
+     * Interview attendInterview, Reference shareReferences, Background Check
+     * waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload
+     * uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it

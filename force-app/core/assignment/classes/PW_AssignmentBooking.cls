@@ -15,6 +15,7 @@ public inherited sharing class PW_AssignmentBooking {
     public static final String FIND_LINK = 'findShiftsLink';
     private static final String CAPACITY_FULL = 'CapacityFull';
     public static final Set<String> HOLDS_A_SPOT = new Set<String>{ CONFIRMED, 'Checked In' };
+    private static final Set<String> CAN_CANCEL = new Set<String>{ REQUESTED, CONFIRMED, WAITLISTED, 'Checked In' };
 
     @TestVisible
     private static Boolean waitlistsOnOverride;
@@ -265,6 +266,55 @@ public inherited sharing class PW_AssignmentBooking {
                 PW_Worker_Type__c = workerType == null ? 'Volunteer' : workerType,
                 PW_Waitlist_Position__c = answer.waitlistPosition
             );
+        }
+    }
+
+    /**
+     * The cancel steps every way of cancelling shares, staff and system alike. It reads and writes
+     * nothing: the caller saves changes in its own access mode and then calls finish, which
+     * publishes the Assignment Changed events and queues PW_Booking_Cancelled and the waitlist fill.
+     * Bookings already cancelled or finished are left as they are.
+     */
+    public inherited sharing class Cancellation {
+        public final List<PW_Assignment__c> changes = new List<PW_Assignment__c>();
+        private final List<PW_AssignmentResultDto> results = new List<PW_AssignmentResultDto>();
+        private final List<PW_Assignment_Changed__e> events = new List<PW_Assignment_Changed__e>();
+        private final PW_AssignmentNotices notices = new PW_AssignmentNotices();
+
+        /**
+         * Plans the cancel of bookings read with their shift's name, start, and place.
+         * @param rows the bookings
+         * @param request the reason, and whether to email
+         */
+        public Cancellation(List<PW_Assignment__c> rows, PW_CancelRequestDto request) {
+            for (PW_Assignment__c row : rows) {
+                String oldStatus = row.PW_Status__c;
+                if (CAN_CANCEL.contains(oldStatus)) {
+                    changes.add(
+                        new PW_Assignment__c(
+                            Id = row.Id,
+                            PW_Status__c = CANCELLED,
+                            PW_Cancelled_On__c = Datetime.now(),
+                            PW_Cancel_Reason__c = request.reason,
+                            PW_Waitlist_Position__c = null
+                        )
+                    );
+                    notices.cancelled(row, request.notify, oldStatus);
+                    row.PW_Status__c = CANCELLED;
+                    events.add(changeEvent(resultOf(row), oldStatus));
+                }
+                results.add(resultOf(row));
+            }
+        }
+
+        /**
+         * After changes are saved: publishes the events and queues the emails and the waitlist fill.
+         * @return one result per booking, in the order read
+         */
+        public List<PW_AssignmentResultDto> finish() {
+            publish(events);
+            notices.enqueue();
+            return results;
         }
     }
 }
