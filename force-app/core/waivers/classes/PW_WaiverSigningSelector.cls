@@ -38,17 +38,6 @@ public inherited sharing class PW_WaiverSigningSelector {
     }
 
     /**
-     * The signed PDF files the running user may see.
-     * @param versionIds ContentVersion Ids
-     * @return the files by Id
-     */
-    public Map<Id, ContentVersion> selectFiles(Set<Id> versionIds) {
-        return new Map<Id, ContentVersion>(
-            [SELECT Id, Title, FileExtension FROM ContentVersion WHERE Id IN :versionIds WITH USER_MODE]
-        );
-    }
-
-    /**
      * One waiver version's series.
      * @param templateId the version
      * @return the version, or null when the user cannot see it
@@ -81,7 +70,12 @@ public inherited sharing class PW_WaiverSigningSelector {
      */
     public List<PW_Assignment__c> selectBookingsOnShift(Id shiftId) {
         return [
-            SELECT PW_Contact__c, PW_Contact__r.Name, PW_Shift__r.PW_Role__c, PW_Shift__r.PW_Start__c
+            SELECT
+                PW_Contact__c,
+                PW_Contact__r.Name,
+                PW_Contact__r.Birthdate,
+                PW_Shift__r.PW_Role__c,
+                PW_Shift__r.PW_Start__c
             FROM PW_Assignment__c
             WHERE PW_Shift__c = :shiftId AND PW_Status__c = :CONFIRMED
             WITH USER_MODE
@@ -98,7 +92,12 @@ public inherited sharing class PW_WaiverSigningSelector {
      */
     public List<PW_Assignment__c> selectBookingsBetween(Datetime fromTime, Datetime toTime) {
         return [
-            SELECT PW_Contact__c, PW_Contact__r.Name, PW_Shift__r.PW_Role__c, PW_Shift__r.PW_Start__c
+            SELECT
+                PW_Contact__c,
+                PW_Contact__r.Name,
+                PW_Contact__r.Birthdate,
+                PW_Shift__r.PW_Role__c,
+                PW_Shift__r.PW_Start__c
             FROM PW_Assignment__c
             WHERE
                 PW_Status__c = :CONFIRMED

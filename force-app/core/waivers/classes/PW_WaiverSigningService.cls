@@ -42,9 +42,11 @@ public with sharing class PW_WaiverSigningService implements PW_IWaiverSigningSe
         }
         List<PW_Waiver_Acceptance__c> signatures = selector.selectSignatures(new Set<Id>(contactIds));
         Set<Id> fileIds = PW_WaiverSigningViews.pdfIdsOf(signatures);
+        // The PDFs of signatures the user can read, by their own file Ids. A staff user may not have
+        // sharing on the file itself, so its name is read in system mode; the download still follows file sharing.
         Map<Id, ContentVersion> files = fileIds.isEmpty()
             ? new Map<Id, ContentVersion>()
-            : selector.selectFiles(fileIds);
+            : PW_WaiverSigningSystem.files(fileIds);
         return PW_WaiverSigningViews.views(signatures, files);
     }
 

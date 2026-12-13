@@ -48,7 +48,6 @@ private class PW_WaiverSigningSelectorTest {
                 selector.selectSignaturesInSeries(new Set<Id>{ ana.Id }, series).size(),
                 'In the series'
             );
-            Assert.areEqual(0, selector.selectFiles(new Set<Id>()).size(), 'No files asked');
         }
     }
 
