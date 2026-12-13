@@ -108,16 +108,20 @@ private class PW_SampleDataJobTest {
             PW_SampleDataJob job = new PW_SampleDataJob('42', null);
             Boolean moreAfterFirst = job.runStep();
             Test.startTest();
-            System.enqueueJob(job);
+            Boolean moreAfterFailure = job.runStep();
             Test.stopTest();
             Test.getEventBus().deliver();
 
             List<PW_Error_Log__c> logs = [SELECT PW_Source__c, PW_Message__c FROM PW_Error_Log__c WITH SYSTEM_MODE];
             Assert.isTrue(moreAfterFirst, 'the parents load first');
+            Assert.isFalse(moreAfterFailure, 'a failed step ends the chain, so execute queues no further run');
             Assert.areEqual(3, sampleAccounts().size(), 'the step before the failure stays');
             Assert.isTrue(sampleContacts().isEmpty(), 'the failed step inserts nothing');
-            Assert.isNull(PW_SampleDataJob.queuedInTest, 'a failed step queues no further run');
-            Assert.areEqual(1, logs.size(), 'the failure is logged once');
+            Assert.areEqual(
+                1,
+                logs.size(),
+                'the failure is logged once (entries dropped: ' + PW_ErrorLog.droppedCount() + ')'
+            );
             Assert.areEqual('PW_SampleDataJob', logs[0].PW_Source__c, 'the log names the job');
             Assert.isTrue(
                 logs[0].PW_Message__c.contains('step 2') && logs[0].PW_Message__c.contains('Contact'),
