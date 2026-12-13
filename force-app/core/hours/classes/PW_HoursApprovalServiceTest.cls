@@ -137,7 +137,11 @@ public class PW_HoursApprovalServiceTest {
             Assert.areEqual(3, byPerson.get(ana.Id).expectedHours, 'The shift is 3 hours long');
             Assert.isFalse(byPerson.get(ana.Id).flagged, 'Ana\'s 3 hours look right');
             Assert.isTrue(byPerson.get(ben.Id).flagged, 'Ben\'s 9 hours look wrong');
-            Assert.isNotNull(byPerson.get(ben.Id).flagReason, 'Ben\'s line says why');
+            Assert.areEqual(
+                'PW_Hrs_Flag_Longer_Than_Shift',
+                byPerson.get(ben.Id).flagReason,
+                'Ben\'s line says why: longer than the shift (A21)'
+            );
             Assert.areEqual('TimeEntry', byPerson.get(dee.PW_Contact__c).source, 'Dee\'s line is a Time Entry');
             Assert.isNull(byPerson.get(dee.PW_Contact__c).expectedHours, 'A Time Entry has no expected hours');
             Assert.isFalse(byPerson.containsKey(eli.PW_Contact__c), 'Eli\'s approved entry is not listed');
