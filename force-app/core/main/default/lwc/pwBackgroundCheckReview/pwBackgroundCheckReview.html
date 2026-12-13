@@ -1,0 +1,62 @@
+<template>
+    <lightning-card title={labels.title} icon-name="custom:custom77">
+        <a slot="actions" href={consoleUrl} class="slds-text-link">{labels.openInConsole}</a>
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={loaded}>
+                <dl class="slds-list_horizontal slds-wrap slds-var-m-bottom_small">
+                    <dt class="slds-item_label slds-text-color_weak">{labels.statusLabel}</dt>
+                    <dd class="slds-item_detail">{status}</dd>
+                    <template lwc:if={showResultDate}>
+                        <dt class="slds-item_label slds-text-color_weak">{labels.completedOn}</dt>
+                        <dd class="slds-item_detail">
+                            <lightning-formatted-date-time value={resultCameIn}></lightning-formatted-date-time>
+                        </dd>
+                    </template>
+                    <template lwc:if={showNoticeDate}>
+                        <dt class="slds-item_label slds-text-color_weak">{labels.noticeSentOn}</dt>
+                        <dd class="slds-item_detail">
+                            <lightning-formatted-date-time value={firstNoticeSent}></lightning-formatted-date-time>
+                        </dd>
+                    </template>
+                </dl>
+                <p lwc:if={notice} role="status" class="slds-text-color_success slds-var-m-bottom_small">{notice}</p>
+                <p lwc:if={errorMessage} role="alert" class="slds-text-color_error slds-var-m-bottom_small">
+                    {errorMessage}
+                </p>
+                <template lwc:if={canReview}>
+                    <lightning-radio-group
+                        name="decision"
+                        label={labels.decision}
+                        options={options}
+                        value={choice}
+                        required
+                        onchange={handleChoice}
+                    ></lightning-radio-group>
+                    <p class="slds-text-body_small slds-text-color_weak slds-var-m-vertical_x-small">{hint}</p>
+                    <template lwc:if={needsReason}>
+                        <lightning-textarea
+                            label={labels.reason}
+                            value={note}
+                            max-length="2000"
+                            required
+                            onchange={handleNote}
+                        ></lightning-textarea>
+                        <p lwc:if={reasonMissing} role="alert" class="slds-form-element__help slds-text-color_error">
+                            {labels.reasonNeeded}
+                        </p>
+                    </template>
+                    <lightning-button
+                        class="slds-var-m-top_small"
+                        variant="brand"
+                        icon-name="utility:check"
+                        label={labels.save}
+                        disabled={saveDisabled}
+                        onclick={handleSave}
+                    ></lightning-button>
+                </template>
+                <p lwc:else class="slds-text-color_weak">{labels.nothingToReview}</p>
+            </template>
+            <p lwc:else role="status">{labels.loading}</p>
+        </div>
+    </lightning-card>
+</template>

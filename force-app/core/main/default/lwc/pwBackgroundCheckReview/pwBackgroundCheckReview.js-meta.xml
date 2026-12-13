@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Portwood Background Check Review</masterLabel>
+    <description>Clears a background check that needs review, or marks it not cleared.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>PW_Background_Check__c</object>
+            </objects>
+            <property
+                name="showDates"
+                type="Boolean"
+                label="Show the result and notice dates"
+                description="Shows when the result came in and when the first notice went out."
+                default="true"
+            />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

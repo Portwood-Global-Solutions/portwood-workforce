@@ -1,0 +1,114 @@
+# Words for the Background Check record page component pwBackgroundCheckReview, card PRV-009.
+# Format: score/labels/README.md.
+
+checkReviewCard.title:
+  customLabel: PW_Check_Review_Title
+  en: Review the result
+  es: Revisa el resultado
+  es_review: true
+  description: Title of the review card on a Background Check record page.
+
+checkReviewCard.status:
+  customLabel: PW_Check_Review_Status
+  en: Status
+  es: Estado
+  es_review: true
+  description: Label for the check's status on the review card.
+
+checkReviewCard.completedOn:
+  customLabel: PW_Check_Review_Completed_On
+  en: Result came in
+  es: Llegó el resultado
+  es_review: true
+  description: Label for the date the provider sent the result.
+
+checkReviewCard.noticeSentOn:
+  customLabel: PW_Check_Review_Notice_Sent_On
+  en: First notice sent
+  es: Primer aviso enviado
+  es_review: true
+  description: Label for the date the pre-adverse notice went out.
+
+checkReviewCard.loading:
+  customLabel: PW_Check_Review_Loading
+  en: Loading the check...
+  es: Cargando la verificación...
+  es_review: true
+  description: Shown while the card loads the check.
+
+checkReviewCard.nothingToReview:
+  customLabel: PW_Check_Review_Nothing_To_Review
+  en: This check has nothing for you to review.
+  es: Esta verificación no tiene nada que revisar.
+  es_review: true
+  description: Shown when the check is not waiting for review or the user cannot review it.
+
+checkReviewCard.decision:
+  customLabel: PW_Check_Review_Decision
+  en: What did you decide?
+  es: ¿Qué decidiste?
+  es_review: true
+  description: Question above the Cleared and Not cleared choices.
+
+checkReviewCard.cleared:
+  customLabel: PW_Check_Review_Cleared
+  en: Cleared
+  es: Aprobado
+  es_review: true
+  description: Choice that clears the check.
+
+checkReviewCard.notCleared:
+  customLabel: PW_Check_Review_Not_Cleared
+  en: Not cleared
+  es: No aprobado
+  es_review: true
+  description: Choice that starts or finishes the adverse-action steps.
+
+checkReviewCard.notClearedHint:
+  customLabel: PW_Check_Review_Not_Cleared_Hint
+  en: We email the person a first notice. You make the final choice after the waiting period.
+  es: Enviamos un primer aviso a la persona. Tomas la decisión final después del tiempo de espera.
+  es_review: true
+  description: Hint under the choices before the first notice is sent.
+
+checkReviewCard.finalHint:
+  customLabel: PW_Check_Review_Final_Hint
+  en: The first notice went out. Not cleared now sends the final notice.
+  es: El primer aviso ya salió. No aprobado ahora envía el aviso final.
+  es_review: true
+  description: Hint under the choices after the first notice is sent.
+
+checkReviewCard.reason:
+  customLabel: PW_Check_Review_Reason
+  en: Reason
+  es: Motivo
+  es_review: true
+  description: Label of the reason box.
+
+checkReviewCard.reasonNeeded:
+  customLabel: PW_Check_Review_Reason_Needed
+  en: Tell us why the check is not cleared.
+  es: Dinos por qué la verificación no está aprobada.
+  es_review: true
+  description: Shown next to the reason box when Not cleared has no reason.
+
+checkReviewCard.save:
+  customLabel: PW_Check_Review_Save
+  en: Save
+  es: Guardar
+  es_review: true
+  description: The blue button that saves the review.
+
+checkReviewCard.saved:
+  customLabel: PW_Check_Review_Saved
+  en: 'Saved: {0} on {1}'
+  es: 'Guardado: {0} el {1}'
+  es_review: true
+  description: Shown after a review is saved, with the status and the date.
+
+checkReviewCard.openInConsole:
+  customLabel: PW_Check_Review_Open_In_Console
+  en: Open in Console
+  es: Abrir en la consola
+  es_review: true
+  description: Link from the review card to the Background Checks screen.
