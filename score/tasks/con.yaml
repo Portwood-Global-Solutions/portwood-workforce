@@ -235,3 +235,105 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: CON-003
+    title: 'Catch up the CON cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the CON cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/con.yaml
+      - score/acceptance/con.feature
+    implements: []
+    consumes: []
+    covers:
+      - CON-001
+      - CON-002
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/con.feature
+    depends_on:
+      - CON-001
+      - CON-002
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'CON-001: tests written apart from the code (routes.test.tsx, ConsoleLayout.test.tsx, navigation.test.ts, console.test.tsx, ApiProvider.test.tsx); regression scripts tests/regression/ui/con/CON-001.spec.ts and tests/regression/api/con/CON-001.spec.ts pass every scenario, with no fixme; the article find-your-way-around-the-console with a screenshot of every step'
+        - 'CON-002: tests written apart from the code (services.test.ts, draftAdapter.test.ts); regression scripts tests/regression/ui/con/CON-002.spec.ts and tests/regression/api/con/CON-002.spec.ts pass every scenario, with no fixme; the article pick-up-a-wizard-where-you-stopped with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 800
+  - id: CON-004
+    title: 'Restore the full rules: --full is the default for every merge'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'End the Movement 1 fast lane once every golden journey is clickable and every catch-up card is done. Make npm run ci:local run --full by default (a fresh scratch org, every static check, the scan at zero, every Apex test with the coverage gate, the guest security suite, and the whole regression suite) for every merge to main; keep --fast only for local iteration, never as the gate. Update docs/build/org-checks.md and the pull request template to match, and say in docs/build/m1-first-slice.md that the fast lane is over.'
+    score_slices:
+      - score/tasks/README.md
+    implements: []
+    consumes: []
+    covers: []
+    files:
+      - scripts/ci-local.sh
+      - docs/build/org-checks.md
+      - .github/pull_request_template.md
+    test_files: []
+    read_only:
+      - docs/build/m1-first-slice.md
+    depends_on:
+      - ASG-010
+      - CHP-006
+      - CON-003
+      - DRQ-005
+      - ELG-004
+      - EVT-008
+      - GRP-010
+      - HRS-013
+      - IDN-007
+      - IMP-006
+      - INC-007
+      - INS-007
+      - INT-007
+      - KSK-007
+      - MAT-006
+      - MIG-005
+      - MSG-008
+      - PLC-005
+      - POR-003
+      - PRV-010
+      - REC-005
+      - RET-006
+      - SCR-007
+      - SET-006
+      - SHF-008
+      - SWP-005
+      - TRN-006
+      - WTL-004
+      - WVR-007
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'npm run ci:local with no flag runs what --full runs, on a fresh scratch org'
+        - 'npm run ci:local -- --fast prints that it is not the merge gate'
+        - 'every Movement 1 card is done, and npm run ci:local passes on main'
+      bulk: []
+      negative:
+        - 'a regression script with a test.fixme or test.skip left fails the run'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

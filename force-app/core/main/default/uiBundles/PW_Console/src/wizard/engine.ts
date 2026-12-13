@@ -8,6 +8,9 @@ import type {
   ReviewSentence,
   ValidationIssue,
   WizardDefinition,
+  WizardErrorContext,
+  WizardErrorMapper,
+  WizardErrorTarget,
   WizardStep,
 } from './types';
 
@@ -254,4 +257,28 @@ export function customFieldSentences<A extends Answers>(
       },
       stepId: CUSTOM_FIELDS_STEP_ID,
     }));
+}
+
+/**
+ * Asks each error mapper in turn (the wizard's, the page's, the app's) for the
+ * plain message of a failed Publish or Stop. Null when none knows the error;
+ * the engine then shows its generic message. A mapper that throws is skipped.
+ */
+export function mapWizardError<A extends Answers>(
+  error: unknown,
+  context: WizardErrorContext<A>,
+  mappers: (WizardErrorMapper<A> | undefined)[]
+): WizardErrorTarget<A> | null {
+  for (const mapper of mappers) {
+    if (!mapper) continue;
+    let found: ReturnType<WizardErrorMapper<A>>;
+    try {
+      found = mapper(error, context);
+    } catch {
+      continue;
+    }
+    if (typeof found === 'string') return { key: found };
+    if (found) return found;
+  }
+  return null;
 }

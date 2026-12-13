@@ -44,6 +44,9 @@ standing sign-in to it exists outside the maintainer's machine. So the org-backe
   touches; the run then calls `npm run regression -- --card <those IDs> --org <that org>`. The pull
   request template has a box for it.
 - **The full suite**: `npm run ci:local -- --full`, or `npm run regression -- --fresh`.
+- **During the Movement 1 fast lane**: cards merge without running their scripts; each merge round's
+  `npm run ci:local -- --full` runs the whole suite, and each module's catch-up card fills in the
+  scripts (`docs/build/org-checks.md`, "The Movement 1 fast lane").
 - **Static checks, in GitHub CI on every pull request and in the merge queue**: `node tools/generators/regression/index.ts --check` fails when a spec a
   card names is missing, when a `@card:<ID>` scenario has no test with the same title in that card's
   spec, when a card marked `status: done` still has a `test.fixme` or `test.skip`, or when a spec under
