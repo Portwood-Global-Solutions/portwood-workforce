@@ -359,7 +359,7 @@ objects:
       PW_State_Json__c:
         type: LongText(131072)
         label: Answers
-        apexOnly: true
+        staffOnly: true
         help: The answers so far, as JSON.
         sample: { kind: const, value: '{}' }
       PW_Record_Id__c:

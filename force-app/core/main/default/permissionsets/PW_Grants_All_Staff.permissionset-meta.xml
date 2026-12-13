@@ -74,6 +74,11 @@
         <field>PW_Shift__c.PW_Check_In_Ref__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Wizard_Draft__c.PW_State_Json__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Portwood Grants: All Staff</label>
 </PermissionSet>
