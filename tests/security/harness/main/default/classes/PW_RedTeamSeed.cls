@@ -16,7 +16,7 @@ public without sharing class PW_RedTeamSeed {
      * PW_LoginChallengeDomain.issue stores one.
      * @param contactId the volunteer
      * @param email the address the challenge is for
-     * @param code the 6-digit code
+     * @param code the 8-digit code
      * @return the raw link value
      */
     public static String challenge(Id contactId, String email, String code) {
