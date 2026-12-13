@@ -58,6 +58,7 @@ private class PW_MessagingPreferencesPortalSpecTest {
         };
     }
 
+    // The calendar digest is a secret no Portwood set can read, so the test reads it in system mode.
     private static Contact reread(Id contactId) {
         return [
             SELECT
@@ -70,6 +71,7 @@ private class PW_MessagingPreferencesPortalSpecTest {
                 PW_Calendar_Feed_Digest__c
             FROM Contact
             WHERE Id = :contactId
+            WITH SYSTEM_MODE
         ];
     }
 
