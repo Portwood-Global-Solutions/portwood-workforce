@@ -150,13 +150,14 @@ private class PW_DataRequestsRequestsSystemTest {
                 refusalOf(signedIn(ana.Id), ask(CORRECT, '   ')),
                 'A correction says what is wrong'
             );
-            Assert.areEqual(0, requestsOf(ana.Id).size(), 'Nothing is filed');
+            Assert.isTrue(box.sent.isEmpty(), 'Nothing is filed, so nothing is sent');
             PW_SubmitResultDto result = service()
                 .requestMyDataAction(signedIn(ana.Id), ask(CORRECT, ' My last name is Ruiz-Soto '));
             Test.stopTest();
             Assert.isTrue(result.accepted, 'Accepted');
         }
         List<PW_Data_Request__c> filed = requestsOf(ana.Id);
+        Assert.areEqual(1, filed.size(), 'Only the correction that says what to fix is filed');
         Assert.areEqual(CORRECT, filed[0].PW_Request_Type__c, 'For a correction');
         Assert.areEqual('Received', filed[0].PW_Status__c, 'Received');
         Assert.areEqual('My last name is Ruiz-Soto', filed[0].PW_Notes__c, 'What to fix is in Notes');
