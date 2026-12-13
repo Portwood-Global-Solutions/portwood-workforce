@@ -6,7 +6,7 @@
  * scenario test uses the real service.
  */
 @IsTest(testFor='ApexClass:PW_ShiftGenerationProgramsService')
-private class PW_ShiftGenerationProgramsSharingSpecTest {
+private class PW_ShiftGenerationProgramsShareSpecTest {
     private static final String SHARING = 'PW_ChaptersSharingService';
 
     // Stands in for the Chapters sharing service and records each queueSharing call.
