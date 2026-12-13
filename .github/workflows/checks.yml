@@ -89,21 +89,31 @@ jobs:
       - name: Docs lint
         run: npm run docs:lint
 
-      - name: Vitest for the UI bundles
+      - name: Generator tests
+        run: npm run test:tokens
+
+      - name: Vitest and build for the UI bundles
+        # Code Analyzer's uibundle engine scans the built bundle, so every bundle is built here.
         env:
           CI: 'true'
         run: |
           found=0
           for manifest in $(git ls-files 'force-app/*/main/default/uiBundles/*/package.json'); do
             bundle="$(dirname "$manifest")"
+            found=1
+            echo "::group::Install: $bundle"
+            (cd "$bundle" && npm ci)
+            echo "::endgroup::"
             if node -e "process.exit(require('./$manifest').scripts?.test ? 0 : 1)"; then
-              found=1
               echo "::group::Vitest: $bundle"
-              (cd "$bundle" && npm ci && npm test)
+              (cd "$bundle" && npm test)
               echo "::endgroup::"
             fi
+            echo "::group::Build: $bundle"
+            (cd "$bundle" && npm run build)
+            echo "::endgroup::"
           done
-          if [ "$found" = 0 ]; then echo "No UI bundles with tests yet."; fi
+          if [ "$found" = 0 ]; then echo "No UI bundles yet."; fi
 
       - name: Set up Java for Code Analyzer (PMD, CPD, Graph Engine)
         uses: actions/setup-java@v4
@@ -117,9 +127,10 @@ jobs:
           python-version: '3.12'
 
       - name: Install the Salesforce CLI and Code Analyzer
+        # Pinned: 5.17.0 is the first release with the uibundle engine. Raise it on purpose, then rescan.
         run: |
           npm install --global @salesforce/cli@2
-          sf plugins install @salesforce/plugin-code-analyzer@5
+          sf plugins install @salesforce/plugin-code-analyzer@5.17.0
           sf --version
           sf plugins
 
@@ -136,7 +147,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: code-analyzer-${{ github.run_id }}-${{ github.run_attempt }}
-          path: code-analyzer-*.*
+          path: reports/code-analyzer/
           if-no-files-found: ignore
 
       - name: Find the task cards this change touches

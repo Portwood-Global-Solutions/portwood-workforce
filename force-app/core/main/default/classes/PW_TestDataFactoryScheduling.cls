@@ -4,7 +4,7 @@
  * booked on each shift, hours, swaps, coverage requests, ongoing placements, and service-hour
  * targets. Example: PW_TestDataFactoryScheduling.assignment().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryScheduling {
     /**
      * @description Starts an Assignment builder.

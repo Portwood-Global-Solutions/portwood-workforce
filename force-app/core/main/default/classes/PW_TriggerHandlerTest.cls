@@ -1,7 +1,7 @@
 /**
  * Tests for PW_TriggerHandler: dispatch, the base no-op behavior, and every bypass path.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_TriggerHandler')
 private class PW_TriggerHandlerTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

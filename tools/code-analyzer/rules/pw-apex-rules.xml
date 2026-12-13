@@ -17,8 +17,9 @@
         <description>
             CLAUDE.md standing rule 10: every Apex test class gets its records from PW_TestDataFactory.
             Flags insert and upsert statements, Database.insert, Database.upsert (and their async and
-            immediate forms), and Test.loadData in any class annotated @IsTest, except PW_TestDataFactory.
-            Updates and deletes in tests are allowed.
+            immediate forms), and Test.loadData in any class annotated @IsTest, except the generated factory
+            classes that save records: PW_TestDataFactory and PW_TestDataFactoryEngine (the engine every
+            per-area builder saves through). Updates and deletes in tests are allowed.
         </description>
         <priority>2</priority>
         <properties>
@@ -42,7 +43,7 @@
     ]
 )
 [ancestor::UserClass[ModifierNode/Annotation[lower-case(@Name) = 'istest']]]
-[not(ancestor::UserClass[lower-case(@SimpleName) = 'pw_testdatafactory'])]
+[not(ancestor::UserClass[lower-case(@SimpleName) = ('pw_testdatafactory', 'pw_testdatafactoryengine')])]
 ]]>
                 </value>
             </property>

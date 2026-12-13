@@ -6,7 +6,7 @@
  * Builders fill required fields and make missing parents. Each area has a PW_TestDataFactory<Area>
  * class with one builder per object.
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactory {
     /**
      * @description Starts a Contact builder.

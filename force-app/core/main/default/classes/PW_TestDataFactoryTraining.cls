@@ -4,7 +4,7 @@
  * and optional portal quizzes, and each person's enrollment. Example:
  * PW_TestDataFactoryTraining.courseEnrollment().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryTraining {
     /**
      * @description Starts a Course Enrollment builder.

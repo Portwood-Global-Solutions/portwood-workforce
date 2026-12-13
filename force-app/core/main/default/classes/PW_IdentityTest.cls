@@ -1,7 +1,7 @@
 /**
  * Tests for PW_Identity.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_Identity')
 private class PW_IdentityTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

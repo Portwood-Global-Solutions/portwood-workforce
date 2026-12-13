@@ -2,7 +2,7 @@
  * Tests for PW_IdentityResolver and the session reads in PW_IdentitySystem, in both identity
  * modes. Every failure must fail closed with NotAuthorizedException.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_IdentityResolver, ApexClass:PW_IdentitySystem')
 private class PW_IdentityResolverTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

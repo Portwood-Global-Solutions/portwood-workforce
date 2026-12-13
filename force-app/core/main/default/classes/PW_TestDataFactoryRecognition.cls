@@ -4,7 +4,7 @@
  * staff-awarded badges, and each person's milestones and badges. Example:
  * PW_TestDataFactoryRecognition.badge().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryRecognition {
     /**
      * @description Starts a Badge builder.

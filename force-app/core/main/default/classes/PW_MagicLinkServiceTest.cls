@@ -2,7 +2,9 @@
  * Tests for PW_MagicLinkService: identical requests for known and unknown addresses, link and code
  * exchange, the attempt cap, rate limits, and revocation by the volunteer and by staff.
  */
-@IsTest
+@IsTest(
+    testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_IdentitySystem, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_PortalSessionSelector'
+)
 private class PW_MagicLinkServiceTest {
     private static final String CODE = '123456';
 

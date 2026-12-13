@@ -4,7 +4,7 @@
  * their sessions, ticket types, registrations, and the people in each registration. Example:
  * PW_TestDataFactoryEvents.attendee().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryEvents {
     /**
      * @description Starts an Attendee builder.

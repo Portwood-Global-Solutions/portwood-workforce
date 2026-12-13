@@ -1,7 +1,7 @@
 /**
  * Tests for PW_MagicLinkEmailJob.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_MagicLinkEmailJob')
 private class PW_MagicLinkEmailJobTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

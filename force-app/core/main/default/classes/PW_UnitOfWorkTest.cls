@@ -1,7 +1,7 @@
 /**
  * Tests for PW_UnitOfWork.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_UnitOfWork')
 private class PW_UnitOfWorkTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

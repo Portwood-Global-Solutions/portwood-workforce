@@ -1,7 +1,7 @@
 /**
  * Tests for PW_JobCatalog and PW_JobFinalizer.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_JobCatalog, ApexClass:PW_JobFinalizer')
 private class PW_JobCatalogTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

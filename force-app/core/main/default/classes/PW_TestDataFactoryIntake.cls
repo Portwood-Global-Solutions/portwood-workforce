@@ -4,7 +4,7 @@
  * and every submission with its answers. Example:
  * PW_TestDataFactoryIntake.applicationAnswer().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryIntake {
     /**
      * @description Starts an Application Answer builder.

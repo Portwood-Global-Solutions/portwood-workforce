@@ -35,7 +35,8 @@ const EXPECTED_BAD: Expected = {
     'bad/PW_BadInsertTest.cls': { [FACTORY_RULE]: [5, 11, 12, 13, 14, 20] },
     'bad/PW_BadSuppression.cls': { [MARKERS_RULE]: [2, 4] },
     'bad/badSuppression.ts': { [MARKERS_RULE]: [1, 3] },
-    'bad/PW_BadCallout.cls': { [CONNECTIONS_RULE]: [3, 3, 4, 5] }
+    'bad/PW_BadCallout.cls': { [CONNECTIONS_RULE]: [3, 3, 4, 5] },
+    'bad/PW_TestDataFactoryLookalikeTest.cls': { [FACTORY_RULE]: [5] }
 };
 
 /** With the Email Connectors folder left in, the connections rule must fire there. */

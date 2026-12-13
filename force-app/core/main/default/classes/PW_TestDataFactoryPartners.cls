@@ -4,7 +4,7 @@
  * standard Account, and team day requests from companies. Example:
  * PW_TestDataFactoryPartners.account().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryPartners {
     /**
      * @description Starts an Account builder.

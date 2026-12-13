@@ -2,18 +2,23 @@
 // Runs Code Analyzer the way CI does and fails on any finding.
 //
 //   node tools/code-analyzer/scan.ts                 scan the whole repo
-//   node tools/code-analyzer/scan.ts --out <folder>  where to write the reports (default: the repo root,
-//                                                    as code-analyzer-*.json and .html, which git ignores)
+//   node tools/code-analyzer/scan.ts --out <folder>  where to write the reports (default: reports/code-analyzer,
+//                                                    which git ignores)
 //
-// Two passes, both with code-analyzer.yml:
-//   1. Every engine through MAIN_SELECTORS (lib.ts), on the whole repo.
+// Build every UI bundle first (npm run build in the bundle): the uibundle engine scans the built bundle.
+//
+// Two passes, both with code-analyzer.yml, each writing JSON, HTML, and CSV reports:
+//   1. Every engine through MAIN_SELECTORS (lib.ts), on the whole repo: the AppExchange security
+//      review bar (CLAUDE.md standing rule 9).
 //   2. The no-connections rule on every path except force-app/email-connectors, the one
 //      package allowed to reach the network. Regex rules cannot be limited to a folder in the
 //      config, so this pass picks its targets.
-// A scan fails when either pass reports a violation, or when Code Analyzer says it could not
-// parse a file: it skips such a file and still reports zero, so a skipped file never passes.
+// A scan fails when either pass reports a violation; when Code Analyzer says it could not parse a
+// file (it skips such a file and still reports zero, so a skipped file never passes); when an
+// engine did not run, warned, or failed (engine-checks.ts); when Graph Engine printed no summary or
+// found no entry point in Apex that has one; or when a UI bundle has no build.
 
-import { mkdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -23,15 +28,30 @@ import {
     FIXTURES_DIR,
     MAIN_SELECTORS,
     REPO_ROOT,
+    REPORTS_DIR,
+    REQUIRED_ENGINES,
     scanEntries,
     describe,
     runCodeAnalyzer,
     type RunResult
 } from './lib.ts';
+import {
+    apexWithEntryPoints,
+    engineProblems,
+    enginesThatRan,
+    noFlowsTargeted,
+    sfgeLogErrors,
+    sfgeLogPath,
+    sfgeSummary,
+    uiBundles
+} from './engine-checks.ts';
+
+/** Package folders the engine checks look in. */
+const PACKAGE_FOLDERS = ['force-app'];
 
 function readOutFolder(argv: string[]): string {
     const index = argv.indexOf('--out');
-    return resolve(REPO_ROOT, index >= 0 && argv[index + 1] ? argv[index + 1] : '.');
+    return resolve(REPO_ROOT, index >= 0 && argv[index + 1] ? argv[index + 1] : REPORTS_DIR);
 }
 
 function report(name: string, result: RunResult): number {
@@ -58,12 +78,78 @@ function report(name: string, result: RunResult): number {
     return problems;
 }
 
+/** Proves every engine really ran: see engine-checks.ts. Returns the number of problems. */
+function checkEngines(result: RunResult): number {
+    const problems: string[] = [];
+    const ran = enginesThatRan(result.log);
+    for (const engine of REQUIRED_ENGINES) {
+        if (engine === 'flow' && !ran.has(engine) && noFlowsTargeted(result.log)) {
+            process.stdout.write('Flow engine: no Flow files in the repository yet, so it had nothing to scan.\n');
+            continue;
+        }
+        if (!ran.has(engine)) {
+            problems.push(
+                `Engine ${engine} did not run. Install what it needs (Java 11+, Python 3.10+) and check the log.`
+            );
+        }
+    }
+    problems.push(...engineProblems(result.log, REQUIRED_ENGINES));
+
+    const sfge = sfgeSummary(result.output);
+    const withEntryPoints = apexWithEntryPoints(REPO_ROOT, PACKAGE_FOLDERS);
+    if (sfge === null) {
+        problems.push('Graph Engine (sfge) printed no summary, so it did not finish its path analysis.');
+    } else {
+        process.stdout.write(
+            `Graph Engine: compiled ${sfge.compiledFiles ?? '?'} Apex file(s); analyzed ${sfge.paths} path(s) from ` +
+                `${sfge.entryPoints} entry point(s); ${sfge.violations} violation(s).\n`
+        );
+        if (withEntryPoints.length > 0 && sfge.entryPoints === 0) {
+            problems.push(
+                `Graph Engine found no entry point, but these classes have one: ${withEntryPoints.join(', ')}`
+            );
+        }
+        if (withEntryPoints.length === 0) {
+            process.stdout.write(
+                'Graph Engine: no Apex yet has an entry point it starts paths from (@AuraEnabled, @InvocableMethod, ' +
+                    '@RemoteAction, @NamespaceAccessible, global, Visualforce controllers, inbound email handlers).\n'
+            );
+        }
+    }
+    const sfgeLog = sfgeLogPath(result.log);
+    if (sfgeLog && existsSync(sfgeLog)) {
+        problems.push(...sfgeLogErrors(readFileSync(sfgeLog, 'utf8')).map((line) => `Graph Engine log: ${line}`));
+    }
+
+    const bundles = uiBundles(REPO_ROOT, PACKAGE_FOLDERS);
+    for (const { bundle } of bundles.filter((entry) => !entry.built)) {
+        problems.push(`UI bundle ${bundle} has no build to scan. Run npm run build in it first.`);
+    }
+    if (bundles.length > 0) {
+        process.stdout.write(`UI bundles scanned: ${bundles.map((entry) => entry.bundle).join(', ')}\n`);
+    }
+
+    if (problems.length > 0) {
+        process.stdout.write(
+            `\nEngine checks: ${problems.length} problem(s)\n${problems.map((p) => `  ${p}`).join('\n')}\n`
+        );
+    } else {
+        process.stdout.write(`Engine checks: all ${REQUIRED_ENGINES.length} engines ran clean.\n`);
+    }
+    return problems.length;
+}
+
 export function main(argv: string[]): number {
     const outFolder = readOutFolder(argv);
     mkdirSync(outFolder, { recursive: true });
-    const outputs = ['main.json', 'main.html', 'connections.json', 'connections.html'].map((name) =>
-        join(outFolder, `code-analyzer-${name}`)
-    );
+    const outputs = [
+        'main.json',
+        'main.html',
+        'main.csv',
+        'connections.json',
+        'connections.html',
+        'connections.csv'
+    ].map((name) => join(outFolder, `code-analyzer-${name}`));
     for (const output of outputs) {
         rmSync(output, { force: true });
     }
@@ -76,7 +162,7 @@ export function main(argv: string[]): number {
         selectors: MAIN_SELECTORS,
         config: CONFIG_FILE,
         jsonPath: outputs[0],
-        extraOutputs: [outputs[1]]
+        extraOutputs: [outputs[1], outputs[2]]
     });
 
     process.stdout.write(`Code Analyzer, ${CONNECTIONS_RULE} on everything except ${CONNECTORS_DIR}\n`);
@@ -85,11 +171,13 @@ export function main(argv: string[]): number {
         targets: connectionTargets,
         selectors: [CONNECTIONS_RULE],
         config: CONFIG_FILE,
-        jsonPath: outputs[2],
-        extraOutputs: [outputs[3]]
+        jsonPath: outputs[3],
+        extraOutputs: [outputs[4], outputs[5]]
     });
 
-    const problems = report('Main pass', mainPass) + report('Connections pass', connectionsPass);
+    const problems =
+        report('Main pass', mainPass) + checkEngines(mainPass) + report('Connections pass', connectionsPass);
+    process.stdout.write(`Reports: ${outFolder}\n`);
     process.stdout.write(
         problems === 0
             ? 'Code Analyzer: zero.\n'

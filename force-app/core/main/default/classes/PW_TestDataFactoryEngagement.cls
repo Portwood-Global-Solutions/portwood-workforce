@@ -4,7 +4,7 @@
  * sends with a five-minute stop window, survey answers, private staff notes, and staff tags.
  * Example: PW_TestDataFactoryEngagement.broadcast().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryEngagement {
     /**
      * @description Starts a Bulk Send builder.

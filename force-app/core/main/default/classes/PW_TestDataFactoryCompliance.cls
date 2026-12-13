@@ -4,7 +4,7 @@
  * its evidence, the requirements a role demands, and the credentials that meet them. Example:
  * PW_TestDataFactoryCompliance.qualification().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryCompliance {
     /**
      * @description Starts a Credential builder.

@@ -4,7 +4,7 @@
  * makes missing parent records, and saves in system mode so a test can run as any user. Without
  * sharing because a factory must add child records under parents the running user cannot see.
  */
-@IsTest
+@IsTest(critical=true)
 public without sharing class PW_TestDataFactoryEngine {
     private static Integer sequence = 0;
     private static String runKey;

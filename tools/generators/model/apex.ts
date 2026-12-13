@@ -10,6 +10,13 @@ const CLASSES = `${METADATA_ROOT}/classes`;
 const ENTRY = 'PW_TestDataFactory';
 const ENGINE = 'PW_TestDataFactoryEngine';
 const TEST = 'PW_TestDataFactoryTest';
+
+/**
+ * The factory classes hold no test methods, but Salesforce requires @IsTest on test-only code, and
+ * PMD's ApexUnitTestClassShouldHaveRunRelevantTestsAnnotation asks every @IsTest class to say when
+ * it runs under the RunRelevantTests test level. Every test depends on the factory, so it is critical.
+ */
+const FACTORY_ANNOTATION = '@IsTest(critical=true)';
 const DOC_WIDTH = 100;
 const BULK_OBJECTS: readonly string[] = [
     'Contact',
@@ -296,7 +303,7 @@ function areaFile(model: Model, area: AreaDef): string {
             '',
             `Test data builders for ${area.label}: ${area.description} Example: ${areaClass(area.area)}.${camel(objects[0]?.apiName ?? '')}().insertOne().`
         ),
-        '@IsTest',
+        FACTORY_ANNOTATION,
         `public class ${areaClass(area.area)} {`
     ];
     objects.forEach((object, index) => {
@@ -329,7 +336,7 @@ function engineFile(): string {
             '',
             'Builds and saves test records for PW_TestDataFactory. It fills required fields, makes missing parent records, and saves in system mode so a test can run as any user. Without sharing because a factory must add child records under parents the running user cannot see.'
         ),
-        '@IsTest',
+        FACTORY_ANNOTATION,
         `public without sharing class ${ENGINE} {`,
         `${i1}private static Integer sequence = 0;`,
         `${i1}private static String runKey;`,
@@ -620,7 +627,7 @@ function entryFile(model: Model): string {
             '',
             'The one place Apex tests get records. Examples: PW_TestDataFactory.contact().withAge(15).insertOne(); PW_TestDataFactoryScheduling.shift().insertMany(200); PW_TestDataFactory.createContacts(5). Builders fill required fields and make missing parents. Each area has a PW_TestDataFactory<Area> class with one builder per object.'
         ),
-        '@IsTest',
+        FACTORY_ANNOTATION,
         `public class ${ENTRY} {`,
         ...doc(i1, 'Starts a Contact builder.', [], 'A new builder.'),
         `${i1}public static ${areaClass(contact.area)}.${builderClass(contact)} contact() {`,
@@ -799,11 +806,19 @@ function fixedTests(): string[] {
     ];
 }
 
+/** Every factory class, for the factory test's testFor list. */
+function factoryClasses(model: Model): string[] {
+    const areas = model.areas.filter((area) => areaObjects(area).length > 0).map((area) => areaClass(area.area));
+    return [ENTRY, ENGINE, ...areas].sort();
+}
+
 function testFile(model: Model): string {
     const lines = [
         `// ${generatedHeader('score/model/*.yaml')}`,
         ...doc('', 'Proves every PW_TestDataFactory builder saves records, including 200-record bulk saves.'),
-        '@IsTest',
+        `@IsTest(testFor='${factoryClasses(model)
+            .map((name) => `ApexClass:${name}`)
+            .join(', ')}')`,
         `private class ${TEST} {`
     ];
     for (const area of model.areas.filter((item) => areaObjects(item).length > 0)) {

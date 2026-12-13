@@ -2,11 +2,21 @@
 
 `npm run scan` runs Salesforce Code Analyzer with `code-analyzer.yml` and fails on any violation, at any severity, or on any "Parsing error" (a file the scanner skipped is not a pass). No rule is switched off and suppression comments are ignored (`suppressions.disable_suppressions: true`).
 
+## What a scan runs
+
+`npm run scan` holds the code to the AppExchange security review bar (CLAUDE.md standing rule 9). It selects the Recommended, Security, and AppExchange rule sets plus every rule of PMD, CPD, Graph Engine (`sfge`), Flow, RetireJS, and `uibundle`; ESLint and regex rules come in through their Recommended, Security, and AppExchange tags. It needs Salesforce CLI with `@salesforce/plugin-code-analyzer` 5.17.0 (the first release with the `uibundle` engine; CI pins it), Java 11 or later, and Python 3.10 or later.
+
+Build every UI bundle first (`npm run build` in the bundle): the `uibundle` engine checks the built bundle's source maps against its source, and the scan fails when a bundle has no build.
+
+A zero is only trusted when every engine really ran (`engine-checks.ts`). The scan also fails when an engine did not run (the Flow engine may sit idle only while the repo has no Flow files), when the log has a Warn or Error line for an engine, when Graph Engine prints no path summary or writes an ERROR line in its own log, or when Apex has an `@AuraEnabled`, `@InvocableMethod`, `@RemoteAction`, `@NamespaceAccessible`, or `global` method but Graph Engine found no entry point. The scan prints Graph Engine's counts (files compiled, paths, entry points).
+
+Each run writes JSON, HTML, and CSV reports for both passes to `reports/code-analyzer/` (git ignores `reports/`); CI uploads that folder, and each release attaches it, as a security review submission would.
+
 ## Portwood's own rules
 
 | Rule | Engine | What it stops |
 | --- | --- | --- |
-| `PW_TestRecordsComeFromTheFactory` | PMD XPath (`rules/pw-apex-rules.xml`) | `insert`/`upsert`, `Database.insert*`/`upsert`, `Test.loadData` in any `@IsTest` class other than `PW_TestDataFactory` |
+| `PW_TestRecordsComeFromTheFactory` | PMD XPath (`rules/pw-apex-rules.xml`) | `insert`/`upsert`, `Database.insert*`/`upsert`, `Test.loadData` in any `@IsTest` class other than the generated `PW_TestDataFactory` and `PW_TestDataFactoryEngine` |
 | `PW_NoSuppressionMarkers` | regex | `NOPMD`, `code-analyzer-suppress`, `eslint-disable`, `@SuppressWarnings` |
 | `PW_NoCalloutsOutsideEmailConnectors` | regex, second pass | `HttpRequest`, `HttpResponse`, `HttpCalloutMock`, `new Http(`, `callout:`, Named and External Credentials, remote sites, CSP trusted sites, anywhere except `force-app/email-connectors/` |
 

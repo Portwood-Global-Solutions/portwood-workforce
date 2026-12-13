@@ -1,7 +1,7 @@
 /**
  * Tests for PW_Selector through a small Contact selector.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_Selector')
 private class PW_SelectorTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

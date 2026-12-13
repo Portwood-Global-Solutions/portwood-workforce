@@ -10,12 +10,30 @@ export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..
 export const CONFIG_FILE = join(REPO_ROOT, 'code-analyzer.yml');
 
 /**
- * Rule selectors for the main pass: every engine, at default severities. The selectors are
- * OR-ed. `pmd`, `cpd`, `sfge`, `flow`, and `retire-js` select every rule of those engines.
- * ESLint and regex are selected through their Recommended, Security, and AppExchange tags,
- * because ESLint's full rule list contains rules that contradict each other.
+ * Rule selectors for the main pass: every engine, at default severities, held to the AppExchange
+ * security review bar (CLAUDE.md standing rule 9). The selectors are OR-ed. `pmd`, `cpd`, `sfge`,
+ * `flow`, `retire-js`, and `uibundle` select every rule of those engines. ESLint and regex are
+ * selected through their Recommended, Security, and AppExchange tags, because ESLint's full rule
+ * list contains rules that contradict each other, and the full regex list includes the
+ * connections rule, which runs in its own pass with Email Connectors left out.
  */
-export const MAIN_SELECTORS = ['Recommended', 'Security', 'AppExchange', 'pmd', 'cpd', 'sfge', 'flow', 'retire-js'];
+export const MAIN_SELECTORS = [
+    'Recommended',
+    'Security',
+    'AppExchange',
+    'pmd',
+    'cpd',
+    'sfge',
+    'flow',
+    'retire-js',
+    'uibundle'
+];
+
+/** Engines the main pass must actually run; a scan where one of them did not run fails. */
+export const REQUIRED_ENGINES = ['pmd', 'cpd', 'sfge', 'flow', 'eslint', 'retire-js', 'regex', 'uibundle'];
+
+/** Where scan.ts writes its reports by default (git ignores reports/). */
+export const REPORTS_DIR = 'reports/code-analyzer';
 
 /** The rule that keeps network access inside the Email Connectors package. */
 export const CONNECTIONS_RULE = 'PW_NoCalloutsOutsideEmailConnectors';
@@ -33,7 +51,8 @@ const SKIPPED_ROOT_ENTRIES = new Set([
     'coverage',
     'dist',
     'playwright-report',
-    'test-results'
+    'test-results',
+    'reports'
 ]);
 
 /** Reports a scan writes at the repo root (git ignores them). */
@@ -52,7 +71,10 @@ export interface RunResult {
     violations: Violation[];
     parsingErrors: string[];
     exitCode: number;
+    /** Console output (progress messages included). */
     output: string;
+    /** The Code Analyzer log file's text, or '' when it names none. */
+    log: string;
 }
 
 interface RawLocation {
@@ -147,7 +169,8 @@ export function runCodeAnalyzer(options: {
         // The log has each error on one line; the console wraps long lines, so it is the fallback.
         parsingErrors: fromLog.length > 0 ? fromLog : findParsingErrors(output),
         exitCode: run.status ?? 1,
-        output
+        output,
+        log: logText
     };
 }
 
@@ -161,7 +184,7 @@ export function findParsingErrors(text: string): string[] {
 }
 
 /** Reads the log file Code Analyzer names at the end of its output, if any. */
-function readLogFile(output: string): string {
+export function readLogFile(output: string): string {
     const match = /log information written to:\s*\n?\s*(\S+\.log)/i.exec(output);
     if (!match || !existsSync(match[1])) {
         return '';

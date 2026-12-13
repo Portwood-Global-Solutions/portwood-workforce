@@ -1,7 +1,7 @@
 /**
  * Tests for PW_RateLimiter and PW_RateLimitSystem.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_RateLimiter, ApexClass:PW_RateLimitSystem')
 private class PW_RateLimiterTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

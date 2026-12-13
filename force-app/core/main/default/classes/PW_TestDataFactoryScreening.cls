@@ -4,7 +4,7 @@
  * progress through them, and reference checks answered on a portal form. Example:
  * PW_TestDataFactoryScreening.reference().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryScreening {
     /**
      * @description Starts a Reference builder.

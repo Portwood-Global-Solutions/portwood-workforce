@@ -4,7 +4,7 @@
  * fill, with the skills, closed dates, and invite lists around them. Example:
  * PW_TestDataFactoryPrograms.chapterFollow().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryPrograms {
     /**
      * @description Starts a Chapter Follow builder.

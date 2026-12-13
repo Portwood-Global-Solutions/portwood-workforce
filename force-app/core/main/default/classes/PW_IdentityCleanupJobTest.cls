@@ -1,7 +1,7 @@
 /**
  * Tests for PW_IdentityCleanupJob: each stage removes only what has aged out.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_IdentityCleanupJob')
 private class PW_IdentityCleanupJobTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

@@ -4,7 +4,7 @@
  * donation, and stipend slots, the adapter catalog, and the request event an outside adapter
  * listens to. Example: PW_TestDataFactoryProviderSlots.backgroundCheck().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryProviderSlots {
     /**
      * @description Starts a Background Check builder.

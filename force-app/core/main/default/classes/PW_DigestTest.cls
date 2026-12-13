@@ -1,7 +1,7 @@
 /**
  * Tests for PW_Digest.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_Digest')
 private class PW_DigestTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

@@ -1,7 +1,7 @@
 /**
  * Tests for PW_LoginChallengeDomain. These rules work on unsaved records, so no data is needed.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_LoginChallengeDomain')
 private class PW_LoginChallengeDomainTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

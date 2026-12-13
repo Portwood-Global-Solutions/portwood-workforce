@@ -4,7 +4,7 @@
  * sessions, sign-in challenges, rate limits, wizard drafts, and domain events. Example:
  * PW_TestDataFactoryPlatform.errorLog().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryPlatform {
     /**
      * @description Starts a Portwood Error Log builder.

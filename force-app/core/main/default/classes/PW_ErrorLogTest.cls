@@ -2,7 +2,9 @@
  * Tests for PW_ErrorLog, the PW_Error_Log_Event__e subscriber trigger, its handler, and
  * PW_ErrorLogSystem.
  */
-@IsTest
+@IsTest(
+    testFor='ApexClass:PW_ErrorLog, ApexClass:PW_ErrorLogSystem, ApexClass:PW_ErrorLogEventTriggerHandler, ApexTrigger:PW_ErrorLogEventTrigger'
+)
 private class PW_ErrorLogTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

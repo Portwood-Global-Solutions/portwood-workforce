@@ -3,7 +3,7 @@
  * @description Proves every PW_TestDataFactory builder saves records, including 200-record bulk
  * saves.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_TestDataFactory, ApexClass:PW_TestDataFactoryCompliance, ApexClass:PW_TestDataFactoryEngagement, ApexClass:PW_TestDataFactoryEngine, ApexClass:PW_TestDataFactoryEvents, ApexClass:PW_TestDataFactoryIntake, ApexClass:PW_TestDataFactoryOperations, ApexClass:PW_TestDataFactoryPartners, ApexClass:PW_TestDataFactoryPeople, ApexClass:PW_TestDataFactoryPlatform, ApexClass:PW_TestDataFactoryPrograms, ApexClass:PW_TestDataFactoryProviderSlots, ApexClass:PW_TestDataFactoryRecognition, ApexClass:PW_TestDataFactoryScheduling, ApexClass:PW_TestDataFactoryScreening, ApexClass:PW_TestDataFactoryTraining')
 private class PW_TestDataFactoryTest {
 
     @IsTest

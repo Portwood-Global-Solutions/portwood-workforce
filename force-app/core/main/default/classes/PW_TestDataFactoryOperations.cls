@@ -4,7 +4,7 @@
  * impact metrics and nightly snapshots, privacy data requests, and import batches. Example:
  * PW_TestDataFactoryOperations.dataRequest().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryOperations {
     /**
      * @description Starts a Data Request builder.

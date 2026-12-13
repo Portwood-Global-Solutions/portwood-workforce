@@ -1,7 +1,7 @@
 /**
  * Tests for PW_Exception and its subtypes.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_Exception')
 private class PW_ExceptionTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

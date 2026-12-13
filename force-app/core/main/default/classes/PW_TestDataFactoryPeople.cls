@@ -4,7 +4,7 @@
  * packaged fields to it and keeps groups, skills, and availability around it. Example:
  * PW_TestDataFactoryPeople.contact().insertOne().
  */
-@IsTest
+@IsTest(critical=true)
 public class PW_TestDataFactoryPeople {
     /**
      * @description Starts a Contact builder.
