@@ -141,14 +141,14 @@ public inherited sharing class PW_HoursRosterSelector extends PW_Selector {
      * The person a walk-in may already be, by name and phone number. The oldest record wins.
      * @param firstName the first name
      * @param lastName the last name
-     * @param phone the phone number, matched against Phone and Mobile
+     * @param phone the phone number, matched against Phone (Mobile is not readable to coordinators)
      * @return the Contact, or null when there is none
      */
     public Contact selectContactByNameAndPhone(String firstName, String lastName, String phone) {
         List<Contact> people = [
             SELECT Id
             FROM Contact
-            WHERE FirstName = :firstName AND LastName = :lastName AND (Phone = :phone OR MobilePhone = :phone)
+            WHERE FirstName = :firstName AND LastName = :lastName AND Phone = :phone
             WITH USER_MODE
             ORDER BY CreatedDate ASC, Id ASC
             LIMIT :MATCH_ROWS

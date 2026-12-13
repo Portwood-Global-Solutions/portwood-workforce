@@ -66,7 +66,7 @@ private class PW_HoursRosterSelectorTest {
             .withEmail('rosa.diaz@example.org')
             .put('FirstName', 'Rosa')
             .put('LastName', 'Diaz')
-            .put('MobilePhone', '555-0199')
+            .put('Phone', '555-0199')
             .insertOne();
         Contact sam = PW_TestDataFactory.contact().insertOne();
         PW_TestDataFactoryCompliance.waiverAcceptance()
@@ -90,7 +90,7 @@ private class PW_HoursRosterSelectorTest {
         Assert.areEqual(
             rosa.Id,
             selector.selectContactByNameAndPhone('Rosa', 'Diaz', '555-0199').Id,
-            'Found by mobile'
+            'Found by name and phone'
         );
         Assert.isTrue(selector.hasCurrentWaiver(rosa.Id), 'A waiver with no end date counts');
         Assert.isFalse(selector.hasCurrentWaiver(sam.Id), 'An expired waiver does not count');

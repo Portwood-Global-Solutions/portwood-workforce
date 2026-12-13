@@ -8,13 +8,13 @@
 private class PW_HoursRosterServiceTest {
     private static final String ZONE = 'America/Chicago';
 
-    private static PW_IHoursRosterService service() {
-        return PW_HoursServices.roster();
-    }
-
     // The coordinator the next shift belongs to. Programs are private and their shifts and
     // bookings follow them, so staff run the day of the shifts in programs they own.
     private static User staffOwner;
+
+    private static PW_IHoursRosterService service() {
+        return PW_HoursServices.roster();
+    }
 
     private static User coordinator() {
         staffOwner = PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne();
