@@ -10,6 +10,7 @@ import { apiErrorMessage } from '@/api/ApiProvider';
 import { useI18n } from '@/i18n';
 import {
   Button,
+  ButtonLink,
   DateField,
   Notice,
   Page,
@@ -18,11 +19,21 @@ import {
 } from '@/ui';
 import { useWizardAdapters, Wizard, type WizardDraft } from '@/wizard';
 import { createCloseOutWizard } from './closeOutWizard';
-import { localDay, localTime, rowErrorKey } from './dayOfRoster';
+import {
+  localDay,
+  localTime,
+  rosterCounts,
+  rowErrorKey,
+  TODAY_THEME,
+} from './dayOfRoster';
+import { RosterSummary } from './RosterSummary';
 import { RosterTable } from './RosterTable';
+import { TodayGuide } from './TodayGuide';
 import { useRoster, useShifts } from './useDayData';
+import { useScreenTheme } from './useScreenTheme';
 import { WalkInDialog } from './WalkInDialog';
 import './dayOfRoster.css';
+import './todayTheme.css';
 
 interface Message {
   tone: StatusTone;
@@ -38,7 +49,8 @@ interface CloseOut {
 
 /** Today (#/today): pick a shift, check people in and out, add walk-ins, close out. */
 export function DayOfRosterScreen({ client }: { client: ConsoleClient }) {
-  const { t, formatTimeRange } = useI18n();
+  const { t, formatDate, formatTimeRange } = useI18n();
+  useScreenTheme(TODAY_THEME);
   const drafts = useWizardAdapters().drafts;
   const [params, setParams] = useSearchParams();
   const draftId = params.get('draft');
@@ -194,6 +206,7 @@ export function DayOfRosterScreen({ client }: { client: ConsoleClient }) {
   return (
     <Page
       title={t('dayOfRoster.title')}
+      eyebrow={formatDate(day, 'full')}
       intro={t('dayOfRoster.intro')}
       actions={
         shift && (
@@ -215,42 +228,63 @@ export function DayOfRosterScreen({ client }: { client: ConsoleClient }) {
         )
       }
     >
-      <div className="pw-roster__pickers">
-        <DateField
-          name="day"
-          label={t('dayOfRoster.day.label')}
-          value={day}
-          onChange={next => {
-            if (!next) return;
-            setDay(next);
-            setParams({}, { replace: true });
-          }}
-        />
-        {shiftOptions.length > 0 && (
-          <SelectField
-            name="shift"
-            label={t('dayOfRoster.shift.label')}
-            value={shiftId}
-            onChange={pickShift}
-            options={shiftOptions}
+      <TodayGuide />
+      <div className="pw-roster__top">
+        <div className="pw-roster__pickers">
+          <DateField
+            name="day"
+            label={t('dayOfRoster.day.label')}
+            required
+            value={day}
+            onChange={next => {
+              if (!next) return;
+              setDay(next);
+              setParams({}, { replace: true });
+            }}
           />
+          {shiftOptions.length > 0 && (
+            <SelectField
+              name="shift"
+              label={t('dayOfRoster.shift.label')}
+              required
+              value={shiftId}
+              onChange={pickShift}
+              options={shiftOptions}
+            />
+          )}
+        </div>
+        {shift && roster.state === 'ready' && rows.length > 0 && (
+          <RosterSummary counts={rosterCounts(rows)} />
         )}
       </div>
       {shifts.state === 'error' && (
         <Notice tone="danger" title={t('dayOfRoster.shift.loadFailed')} />
       )}
       {shifts.state === 'ready' && !shift && (
-        <Notice tone="info" title={t('dayOfRoster.shift.none')} />
+        <div className="pw-roster__none">
+          <Notice tone="info" title={t('dayOfRoster.shift.none')}>
+            {t('dayOfRoster.shift.noneNext')}
+          </Notice>
+          <ButtonLink
+            to="/calendar"
+            icon="calendar"
+            label={t('dayOfRoster.shift.openCalendar')}
+          />
+        </div>
       )}
-      <div role="alert">
-        {message?.tone === 'danger' && (
-          <Notice tone="danger" title={message.text} />
-        )}
-      </div>
-      <div role="status">
-        {message && message.tone !== 'danger' && (
-          <Notice tone={message.tone} title={message.text} />
-        )}
+      {/* The live regions stay in the page so messages are read aloud, but
+          take no room until a message arrives (see dayOfRoster.css). */}
+      <div className="pw-roster__live">
+        <div role="alert">
+          {message?.tone === 'danger' && (
+            <Notice tone="danger" title={message.text} />
+          )}
+        </div>
+        <div role="status">
+          {message && message.tone !== 'danger' && (
+            <Notice tone={message.tone} title={message.text} />
+          )}
+        </div>
       </div>
       {shift && (
         <RosterTable
@@ -260,6 +294,13 @@ export function DayOfRosterScreen({ client }: { client: ConsoleClient }) {
           busyId={busyId}
           onAction={act}
           onRetry={roster.reload}
+          emptyAction={
+            <Button
+              icon="add"
+              label={t('dayOfRoster.walkIn.open')}
+              onClick={() => setWalkInOpen(true)}
+            />
+          }
         />
       )}
       {shift && (

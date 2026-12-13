@@ -459,6 +459,84 @@ describe('Today, the day-of roster (HRS-004)', () => {
     ).toBeInTheDocument();
   });
 
+  it('says what to do next when a day has no shifts', async () => {
+    setup({ shifts: [] });
+    expect(
+      await screen.findByText(en['dayOfRoster.shift.noneNext'])
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: en['dayOfRoster.shift.openCalendar'] })
+    ).toHaveAttribute('href', expect.stringContaining('calendar'));
+  });
+
+  it('offers Add walk-in when nobody is on the shift', async () => {
+    const user = userEvent.setup();
+    setup({ roster: [] });
+    await screen.findByText(en['dayOfRoster.roster.empty']);
+    const table = screen.getByRole('table');
+    await user.click(
+      within(table).getByRole('button', { name: en['dayOfRoster.walkIn.open'] })
+    );
+    expect(await screen.findByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('keeps one blue button: row buttons are plain, short, and name the person aloud', async () => {
+    setup();
+    const checkIn = await screen.findByRole('button', {
+      name: 'Check in Ana Ruiz',
+    });
+    expect(checkIn).toHaveTextContent(/^Check in$/);
+    expect(checkIn).toHaveAttribute('data-pw-action', 'plain');
+    expect(document.querySelectorAll('[data-pw-action="go"]')).toHaveLength(1);
+  });
+
+  it('shows How Today works as three steps, in order', async () => {
+    setup();
+    const guide = await screen.findByRole('region', {
+      name: en['dayOfRoster.guide.title'],
+    });
+    expect(
+      within(guide)
+        .getAllByRole('listitem')
+        .map(item => item.textContent)
+    ).toEqual([
+      en['dayOfRoster.guide.pick'],
+      en['dayOfRoster.guide.checkIn'],
+      en['dayOfRoster.guide.closeOut'],
+    ]);
+  });
+
+  it('turns on its trial look only while open', () => {
+    const { view } = setup();
+    expect(document.documentElement.dataset.pwTheme).toBe('portwood');
+    view.unmount();
+    expect(document.documentElement.dataset.pwTheme).toBeUndefined();
+  });
+
+  it('counts who is expected, here, done, and missed', async () => {
+    setup({
+      roster: [
+        person(1, 'Ana Ruiz', 'Checked In'),
+        person(2, 'Ben Okafor'),
+        person(3, 'Dee Park', 'No Show'),
+        person(4, 'Eve Long', 'Completed'),
+        person(5, 'Fay Moss'),
+      ],
+    });
+    const summary = await screen.findByRole('list', {
+      name: en['dayOfRoster.summary.label'],
+    });
+    const counts = within(summary)
+      .getAllByRole('listitem')
+      .map(item => item.textContent);
+    expect(counts).toEqual([
+      `2${en['dayOfRoster.summary.expected']}`,
+      `1${en['dayOfRoster.summary.here']}`,
+      `1${en['dayOfRoster.summary.done']}`,
+      `1${en['dayOfRoster.summary.missed']}`,
+    ]);
+  });
+
   it('shows a load failure for the shifts', async () => {
     setup({
       failures: { 'ShiftGeneration.listCalendar': 'PW_Error_Not_Found' },
