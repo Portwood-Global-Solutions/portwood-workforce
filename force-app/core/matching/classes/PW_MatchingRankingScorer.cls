@@ -25,6 +25,7 @@ public inherited sharing class PW_MatchingRankingScorer {
         'Advanced' => 0.75,
         'Expert' => 1
     };
+    private static final Date MONDAY = Date.newInstance(1900, 1, 1);
     private static final String BLOCKED_BUSY = 'PW_Error_Asg_Overlap';
     private static final String BLOCKED_STATUS = 'PW_Error_Asg_Not_Eligible';
 
@@ -52,10 +53,8 @@ public inherited sharing class PW_MatchingRankingScorer {
         endTime = localDate == Date.valueOf(endsAt.format('yyyy-MM-dd', zone))
             ? PW_MatchingRankingPoints.clock(endsAt, zone)
             : Time.newInstance(23, 59, 59, 0);
-        Integer weekday = Integer.valueOf(
-            Datetime.newInstanceGmt(localDate, Time.newInstance(12, 0, 0, 0)).formatGmt('u')
-        );
-        day = DAYS[weekday - 1];
+        // 1 January 1900 was a Monday, so this needs no locale.
+        day = DAYS[Math.mod(MONDAY.daysBetween(localDate), 7)];
         place = site?.PW_Geolocation__Latitude__s == null
             ? null
             : Location.newInstance(site.PW_Geolocation__Latitude__s, site.PW_Geolocation__Longitude__s);

@@ -70,8 +70,8 @@ public with sharing class PW_MatchingRankingService implements PW_IMatchingRanki
         );
         Set<Id> busy = selector.selectBusy(ids, shift);
         List<PW_MatchCandidateDto> answer = new List<PW_MatchCandidateDto>();
-        for (Id contactId : ids) {
-            Contact person = people.get(contactId);
+        for (Id contactId : contactIds) {
+            Contact person = people.remove(contactId);
             if (person != null) {
                 answer.add(scorer.score(person, busy));
             }

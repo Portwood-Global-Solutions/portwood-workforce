@@ -15,8 +15,9 @@ private class PW_MatchingRankingServiceTest {
     // Next Saturday at the given hour, North Warehouse time.
     private static Datetime saturdayAt(Integer hour) {
         Date today = Date.today();
-        Date saturday = today.toStartOfWeek().addDays(6);
-        saturday = saturday <= today ? saturday.addDays(7) : saturday;
+        // 1 January 1900 was a Monday, so Saturday is 5 days after any Monday, whatever the locale.
+        Integer weekday = Math.mod(Date.newInstance(1900, 1, 1).daysBetween(today), 7);
+        Date saturday = today.addDays(Math.mod(11 - weekday, 7) + 1);
         Datetime wallClock = Datetime.newInstanceGmt(saturday, Time.newInstance(hour, 0, 0, 0));
         return wallClock.addSeconds(-TimeZone.getTimeZone(CHICAGO).getOffset(wallClock) / 1000);
     }
