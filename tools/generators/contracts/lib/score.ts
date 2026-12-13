@@ -106,7 +106,9 @@ export const SECRET_MERGE_NAMES = [
     'manageLink',
     'actionKey',
     'confirmLink',
-    'cancelLink'
+    'cancelLink',
+    'formLink',
+    'inviteLink'
 ];
 
 /** A merge value named like a key or code is always secret. */

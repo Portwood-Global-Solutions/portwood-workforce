@@ -61,9 +61,12 @@ public interface PW_IScreeningPipelineService {
      * Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check
      * step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c
      * (a describe check, A23). A person who has now passed every required step for a role gets
-     * PW_Screening_Cleared.
+     * PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from
+     * PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after
+     * the decisions are saved; decideSteps' budget covers its own reads, clearance, and course
+     * enrollments.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 6 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation, PW_Error_Scr_Check_Step_Locked.
      * @param decision Decision.
      * @return one entry per item: one volunteer on one step of the board.

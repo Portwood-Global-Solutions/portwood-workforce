@@ -1597,6 +1597,8 @@ export interface IncidentDraft {
   shiftId?: RecordId | null;
   /** event id */
   eventId?: RecordId | null;
+  /** A23: where it happened, for an incident at no shift or event; otherwise the Location is the Shift's or Event's */
+  locationId?: RecordId | null;
   /** occurred at */
   occurredAt: IsoDateTime;
   /** kind */
@@ -3225,6 +3227,8 @@ export interface ShiftChange {
   newDurationMinutes?: number | null;
   /** capacity */
   capacity?: number | null;
+  /** A23: make the shifts drop-ins (true) or give them a limit again (false) */
+  openEnded?: boolean | null;
   /** location id */
   locationId?: RecordId | null;
   /** role id */
@@ -3245,6 +3249,8 @@ export interface ShiftDraft {
   endsAt: IsoDateTime;
   /** capacity */
   capacity: number;
+  /** A23: a drop-in shift with no limit on people; capacity is then ignored (send 0). Blank means false */
+  openEnded?: boolean | null;
   /** location id */
   locationId?: RecordId | null;
   /** visibility */
@@ -3277,6 +3283,8 @@ export interface ShiftPatternDraft {
   weeksAhead: number;
   /** skip dates (at most 200 items) */
   skipDates: IsoDate[];
+  /** A23: saved on the pattern and copied to every shift it makes: drop-in shifts with no limit on people; capacity is then ignored (send 0). Blank means false */
+  openEnded?: boolean | null;
   /** Saved on the pattern and copied to every shift it makes */
   visibility: ShiftVisibility;
   /** Saved as the pattern's Event and copied to every shift it makes; blank for shifts of no event */
@@ -3315,8 +3323,10 @@ export interface ShiftView {
   capacity: number;
   /** filled */
   filled: number;
-  /** open spots */
+  /** 0 for an Open-Ended shift; show it as a drop-in with no limit */
   openSpots: number;
+  /** A23: a drop-in shift with no limit on people */
+  openEnded: boolean;
   /** status */
   status: ShiftStatus;
   /** visibility */

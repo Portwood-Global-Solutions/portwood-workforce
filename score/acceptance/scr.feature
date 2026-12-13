@@ -209,7 +209,7 @@ Feature: Screening
     When the coordinator passes all 200 on "Orientation" in one decision
     Then all 200 have "Orientation" with Status "Passed" and Completed On today
     And the answer has 200 ScreeningCards
-    And the call stays within 4 SOQL queries, 2 DML statements, and 1500 ms of CPU
+    And the call stays within 6 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:SCR-001 @api @op:Screening.scheduleInterview
   Scenario: Book an interview and email the volunteer with a calendar file

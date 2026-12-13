@@ -2924,6 +2924,8 @@ export interface ShiftPatternRecord {
   PW_Duration_Minutes__c: number;
   /** People Needed. How many people each shift needs. */
   PW_Capacity__c: number;
+  /** Open-Ended. Checked for a drop-in schedule. Its shifts have no limit on people. Copied to every shift it makes. */
+  PW_Open_Ended__c: boolean;
   /** Starts On. The first day the pattern makes shifts. */
   PW_Starts_On__c: string;
   /** Ends On. The last day the pattern makes shifts. Leave blank to keep going. */

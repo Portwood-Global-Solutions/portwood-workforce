@@ -115,9 +115,12 @@ global with sharing class PW_ConsoleScreeningResource {
      * The JSON body of Screening.decideSteps: pass, fail, or waive volunteers on a step. A Failed
      * status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless
      * the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now
-     * passed every required step for a role gets PW_Screening_Cleared.
+     * passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared
+     * carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable
+     * (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own
+     * reads, clearance, and course enrollments.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 6 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation, PW_Error_Scr_Check_Step_Locked.
      */
     public class DecideStepsCall implements PW_ContractSupport.Call {
@@ -135,7 +138,9 @@ global with sharing class PW_ConsoleScreeningResource {
     /**
      * The JSON body of Screening.requestReferences: email referees a single-use link to the
      * reference form (PW_Reference_Request, sent to the referee's address). The link expires after
-     * Reference Link Lifetime (Days).
+     * Reference Link Lifetime (Days). A23: the link is {portal}/#/reference/<key> and formLink is
+     * secret. Building it reads PW_PortalAddress.baseUrl (2 SOQL), so the emails go from a
+     * Queueable after the References are saved, and requestReferences itself sends nothing.
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation.

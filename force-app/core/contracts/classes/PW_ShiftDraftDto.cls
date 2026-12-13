@@ -38,6 +38,13 @@ public inherited sharing class PW_ShiftDraftDto {
     public Integer capacity;
 
     /**
+     * A23: a drop-in shift with no limit on people; capacity is then ignored (send 0). Blank means
+     * false. Optional.
+     */
+    @AuraEnabled
+    public Boolean openEnded;
+
+    /**
      * Location id. Optional.
      */
     @AuraEnabled

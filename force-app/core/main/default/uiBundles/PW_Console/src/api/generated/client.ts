@@ -2,7 +2,7 @@
 
 import type { InputOf, OutputOf, PwTransport } from './operations.ts';
 
-/** Assignment: Puts people on shifts and takes them off (volunteers today; the model has no volunteer-only assumptions, so other workers can be added later): staff assignment, self sign-up in the portal, group sign-up, cancellations, rosters, and each person's schedule. Every sign-up goes through Eligibility first. */
+/** Assignment: Puts people on shifts and takes them off (volunteers today; the model has no volunteer-only assumptions, so other workers can be added later): staff assignment, self sign-up in the portal, group sign-up, cancellations, rosters, and each person's schedule. Every sign-up goes through Eligibility first. A23: an Open-Ended (drop-in) shift is never full: claims and assignments on it are confirmed, never waitlisted, whatever People Needed says. */
 export class AssignmentClient {
   private readonly transport: PwTransport;
 
@@ -331,7 +331,7 @@ export class IncidentsClient {
     this.transport = transport;
   }
 
-  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. */
+  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. */
   reportIncident(input: InputOf<'Incidents.reportIncident'>): Promise<OutputOf<'Incidents.reportIncident'>> {
     return this.transport.invoke('Incidents.reportIncident', input);
   }
@@ -346,7 +346,7 @@ export class IncidentsClient {
     return this.transport.invoke('Incidents.updateIncident', input);
   }
 
-  /** Average ratings per program or lead, small groups hidden. */
+  /** Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. */
   getSatisfaction(input: InputOf<'Incidents.getSatisfaction'>): Promise<OutputOf<'Incidents.getSatisfaction'>> {
     return this.transport.invoke('Incidents.getSatisfaction', input);
   }
@@ -749,12 +749,12 @@ export class ScreeningClient {
     return this.transport.invoke('Screening.enrollVolunteers', input);
   }
 
-  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. */
   decideSteps(input: InputOf<'Screening.decideSteps'>): Promise<OutputOf<'Screening.decideSteps'>> {
     return this.transport.invoke('Screening.decideSteps', input);
   }
 
-  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). */
+  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). A23: the link is {portal}/#/reference/<key> and formLink is secret. Building it reads PW_PortalAddress.baseUrl (2 SOQL), so the emails go from a Queueable after the References are saved, and requestReferences itself sends nothing. */
   requestReferences(input: InputOf<'Screening.requestReferences'>): Promise<OutputOf<'Screening.requestReferences'>> {
     return this.transport.invoke('Screening.requestReferences', input);
   }
@@ -877,12 +877,12 @@ export class ShiftGenerationClient {
     return this.transport.invoke('ShiftGeneration.previewPattern', input);
   }
 
-  /** Save a schedule and generate its shifts for the weeks ahead. */
+  /** Save a schedule and generate its shifts for the weeks ahead. A23: openEnded is saved on the pattern (PW_Open_Ended__c) and copied to every shift it makes. */
   publishPattern(input: InputOf<'ShiftGeneration.publishPattern'>): Promise<OutputOf<'ShiftGeneration.publishPattern'>> {
     return this.transport.invoke('ShiftGeneration.publishPattern', input);
   }
 
-  /** Make one shift by hand. */
+  /** Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. */
   createShift(input: InputOf<'ShiftGeneration.createShift'>): Promise<OutputOf<'ShiftGeneration.createShift'>> {
     return this.transport.invoke('ShiftGeneration.createShift', input);
   }
@@ -892,7 +892,7 @@ export class ShiftGenerationClient {
     return this.transport.invoke('ShiftGeneration.listCalendar', input);
   }
 
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). */
   updateShifts(input: InputOf<'ShiftGeneration.updateShifts'>): Promise<OutputOf<'ShiftGeneration.updateShifts'>> {
     return this.transport.invoke('ShiftGeneration.updateShifts', input);
   }

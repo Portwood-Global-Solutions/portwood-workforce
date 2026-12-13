@@ -13,9 +13,11 @@ public interface PW_IIncidentsSafetyService {
     /**
      * File an incident from the Console and tell the safety contacts. The service checks the caller
      * may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write
-     * the private details but cannot read them back.
+     * the private details but cannot read them back. A23: Location is filled from the Shift's
+     * Location, else the Event's, else the draft's locationId. Its budget counts
+     * notifySafetyContacts, which it calls.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 10 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Authorized.
      * @param draft Draft.
      * @return an incident for staff and the safety officer. The private details (what happened,
@@ -25,9 +27,10 @@ public interface PW_IIncidentsSafetyService {
     PW_IncidentViewDto reportIncident(PW_IncidentDraftDto draft);
 
     /**
-     * A shift lead files an incident for a shift they lead.
+     * A shift lead files an incident for a shift they lead. A23: Location is the shift's Location.
+     * Its budget counts notifySafetyContacts.
      *
-     * Callers: leadToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 12 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param draft Draft.
@@ -67,9 +70,10 @@ public interface PW_IIncidentsSafetyService {
     /**
      * Tell the safety contacts about new or escalated incidents, by email (template
      * PW_Incident_Alert) and in-app notification (custom notification type PW_Safety_Alert).
-     * Returns how many people were told.
+     * Returns how many people were told. A23: its budget counts Messaging.sendTemplated (4 SOQL, 1
+     * DML) and the notification type lookup.
      *
-     * Callers: system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Inc_No_Safety_Contact.
+     * Callers: system. Budget: 7 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Inc_No_Safety_Contact.
      * @param incidentIds Incident ids. At most 200 items.
      * @return the integer result
      */
