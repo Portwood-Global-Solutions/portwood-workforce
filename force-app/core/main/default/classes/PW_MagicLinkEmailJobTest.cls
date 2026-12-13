@@ -58,6 +58,34 @@ private class PW_MagicLinkEmailJobTest {
     }
 
     @IsTest
+    static void aLabelThatIsGoneSendsNothingAndLogsOneError() {
+        System.runAs(runner()) {
+            Contact person = PW_TestDataFactory.createContacts(1)[0];
+            PW_MagicLinkEmailJob job = new PW_MagicLinkEmailJob(
+                new List<PW_MagicLinkEmailJob.Delivery>{
+                    new PW_MagicLinkEmailJob.Delivery(person.Id, '123456', 'https://example.org')
+                }
+            );
+            job.subjectLabel = 'PW_No_Such_Label_For_This_Test';
+            Test.startTest();
+            System.enqueueJob(job);
+            Test.stopTest();
+            Assert.areEqual(0, Limits.getEmailInvocations(), 'No email is sent when a label is gone');
+            Test.getEventBus().deliver();
+            Assert.areEqual(
+                1,
+                [
+                    SELECT COUNT()
+                    FROM PW_Error_Log__c
+                    WHERE PW_Source__c = 'PW_MagicLinkEmailJob.execute' AND PW_Severity__c = :PW_ErrorLog.SEVERITY_ERROR
+                    WITH SYSTEM_MODE
+                ],
+                'The missing label is logged once, as an error'
+            );
+        }
+    }
+
+    @IsTest
     static void emptyJobDoesNothing() {
         System.runAs(runner()) {
             Test.startTest();

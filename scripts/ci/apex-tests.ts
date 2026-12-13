@@ -6,24 +6,24 @@
 // Fails when any test fails, or when a changed Apex class or trigger has less than --min
 // percent coverage (default 90). With --base, "changed" means changed since the merge base
 // with that ref (the pull request's target branch); without it, every class and trigger in
-// force-app is held to the gate. Test classes are not gated: they are not covered themselves.
+// force-app is held to the gate. Test classes (@IsTest on the class declaration, read with comments
+// and strings removed) are not gated: they are not covered themselves. A class with no line to cover
+// (an interface, an enum, a DTO of plain fields and { get; set; } properties) passes: the platform
+// reports it as 0 of 0 lines, or not at all. The pure rules live in apex-coverage.ts, tested by
+// apex-coverage.test.ts.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { REPO_ROOT, changedFiles, fail, readArgs, sf, stringArg } from '../lib/common.ts';
+import { hasCoverableLines, isTestSource, judge } from './apex-coverage.ts';
+import type { CoverageRow } from './apex-coverage.ts';
 
 interface TestRow {
     FullName: string;
     Outcome: string;
     Message?: string | null;
     StackTrace?: string | null;
-}
-
-interface CoverageRow {
-    name: string;
-    coveredPercent: number;
-    totalLines: number;
-    totalCovered: number;
 }
 
 interface TestRunResult {
@@ -51,9 +51,48 @@ function listApexFiles(folder: string): string[] {
 }
 
 function isTestClass(file: string): boolean {
-    const source = readFileSync(join(REPO_ROOT, file), 'utf8');
-    const beforeClass = source.split(/\bclass\s+\w+/i)[0] ?? '';
-    return /@IsTest\b/i.test(beforeClass);
+    return isTestSource(file, readFileSync(join(REPO_ROOT, file), 'utf8'));
+}
+
+interface AggregateRow {
+    ApexClassOrTrigger?: { Name?: string };
+    NumLinesCovered?: number;
+    NumLinesUncovered?: number;
+}
+
+/** Org-wide coverage rows for classes the test run did not report, so a class with lines is never missed. */
+function aggregateCoverage(org: string, names: string[]): Map<string, CoverageRow> {
+    const rows = new Map<string, CoverageRow>();
+    for (let i = 0; i < names.length; i += 200) {
+        const list = names
+            .slice(i, i + 200)
+            .map((name) => `'${name}'`)
+            .join(',');
+        const query = sf<{ records?: AggregateRow[] }>([
+            'data',
+            'query',
+            '--use-tooling-api',
+            '--target-org',
+            org,
+            '--query',
+            `SELECT ApexClassOrTrigger.Name, NumLinesCovered, NumLinesUncovered FROM ApexCodeCoverageAggregate WHERE ApexClassOrTrigger.Name IN (${list})`
+        ]);
+        for (const record of query.result?.records ?? []) {
+            const name = record.ApexClassOrTrigger?.Name;
+            if (!name) {
+                continue;
+            }
+            const covered = record.NumLinesCovered ?? 0;
+            const total = covered + (record.NumLinesUncovered ?? 0);
+            rows.set(name, {
+                name,
+                totalCovered: covered,
+                totalLines: total,
+                coveredPercent: total === 0 ? 0 : Math.floor((covered * 100) / total)
+            });
+        }
+    }
+    return rows;
 }
 
 export function main(argv: string[]): number {
@@ -93,6 +132,10 @@ export function main(argv: string[]): number {
         : listApexFiles(join(REPO_ROOT, 'force-app'));
     const gated = candidates.filter((file) => existsSync(join(REPO_ROOT, file)) && !isTestClass(file));
     const coverage = new Map((run.result.coverage?.coverage ?? []).map((row) => [row.name, row]));
+    const unreported = gated.map((file) => basename(file).replace(APEX_FILE, '')).filter((name) => !coverage.has(name));
+    for (const [name, row] of aggregateCoverage(org, unreported)) {
+        coverage.set(name, row);
+    }
 
     let belowGate = 0;
     if (gated.length === 0) {
@@ -102,16 +145,22 @@ export function main(argv: string[]): number {
             `Coverage gate (${minimum}%) on ${gated.length} ${base ? 'changed ' : ''}class(es) and trigger(s):\n`
         );
     }
+    let noLines = 0;
     for (const file of gated.sort()) {
         const name = basename(file).replace(APEX_FILE, '');
-        const row = coverage.get(name);
-        const percent = row ? row.coveredPercent : 0;
-        const passed = row !== undefined && percent >= minimum;
-        if (!passed) {
+        const coverable = hasCoverableLines(file, readFileSync(join(REPO_ROOT, file), 'utf8'));
+        const verdict = judge(coverage.get(name), coverable, minimum);
+        if (!verdict.passed) {
             belowGate++;
+        } else if (verdict.detail.startsWith('no lines')) {
+            noLines++;
         }
-        const detail = row ? `${percent}% (${row.totalCovered}/${row.totalLines} lines)` : 'no coverage reported';
-        process.stdout.write(`  ${passed ? 'ok  ' : 'LOW '} ${name}: ${detail}\n`);
+        process.stdout.write(`  ${verdict.passed ? 'ok  ' : 'LOW '} ${name}: ${verdict.detail}\n`);
+    }
+    if (gated.length > 0) {
+        process.stdout.write(
+            `Coverage gate: ${gated.length - belowGate - noLines} at or above ${minimum}%, ${noLines} with no lines to cover, ${belowGate} below.\n`
+        );
     }
 
     if (failures.length > 0 || belowGate > 0) {
@@ -124,4 +173,6 @@ export function main(argv: string[]): number {
     return 0;
 }
 
-process.exitCode = main(process.argv.slice(2));
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+    process.exitCode = main(process.argv.slice(2));
+}

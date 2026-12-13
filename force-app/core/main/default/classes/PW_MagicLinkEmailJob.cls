@@ -14,6 +14,12 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
     public static final String BODY_LABEL = 'PW_Email_Magic_Link_Body';
 
     private final List<Delivery> deliveries;
+    /** The subject label this job reads; a test points it at a missing label to prove the fallback. */
+    @TestVisible
+    private String subjectLabel = SUBJECT_LABEL;
+    /** The body label this job reads. */
+    @TestVisible
+    private String bodyLabel = BODY_LABEL;
 
     /**
      * Builds the job.
@@ -32,8 +38,8 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
         if (deliveries.isEmpty()) {
             return;
         }
-        String subject = PW_Exception.labelOrNull(SUBJECT_LABEL);
-        String body = PW_Exception.labelOrNull(BODY_LABEL);
+        String subject = PW_Exception.labelOrNull(subjectLabel);
+        String body = PW_Exception.labelOrNull(bodyLabel);
         if (subject == null || body == null) {
             PW_ErrorLog.log(
                 'PW_MagicLinkEmailJob.execute',
