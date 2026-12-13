@@ -604,3 +604,52 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: IDN-007
+    title: 'Catch up the IDN cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the IDN cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/idn.yaml
+      - score/acceptance/idn.feature
+    implements: []
+    consumes: []
+    covers:
+      - IDN-001
+      - IDN-002
+      - IDN-003
+      - IDN-004
+      - IDN-005
+      - IDN-006
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-001
+      - IDN-002
+      - IDN-003
+      - IDN-004
+      - IDN-005
+      - IDN-006
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'IDN-001: tests written apart from the code (PW_PortalIdentitySignInServiceTest.cls, PW_PortalIdentitySignInSelectorTest.cls, PW_PortalIdentitySignInSystemTest.cls); regression scripts tests/regression/api/idn/IDN-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'IDN-002: tests written apart from the code (PW_PortalIdentityProfileServiceTest.cls, PW_PortalIdentityProfileSelectorTest.cls, PW_PortalIdentityProfileSystemTest.cls); regression scripts tests/regression/api/idn/IDN-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'IDN-003: tests written apart from the code (PortalAccessScreen.test.tsx); regression scripts tests/regression/ui/idn/IDN-003.spec.ts and tests/regression/api/idn/IDN-003.spec.ts pass every scenario, with no fixme; the article manage-portal-sign-ins with a screenshot of every step'
+        - 'IDN-004: tests written apart from the code (SignInScreen.test.tsx); regression scripts tests/regression/ui/idn/IDN-004.spec.ts and tests/regression/api/idn/IDN-004.spec.ts pass every scenario, with no fixme; the article sign-in-to-the-volunteer-portal with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'IDN-005: tests written apart from the code (MyProfileScreen.test.tsx); regression scripts tests/regression/ui/idn/IDN-005.spec.ts and tests/regression/api/idn/IDN-005.spec.ts pass every scenario, with no fixme; the article update-your-profile with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'IDN-006: tests written apart from the code (PW_PortalIdentityLoginServiceTest.cls, PW_GuestLoginResourceTest.cls); regression scripts tests/regression/api/idn/IDN-006.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2400
