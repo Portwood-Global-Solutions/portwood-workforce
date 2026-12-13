@@ -16,7 +16,8 @@
  * allowance would run out (red team RT-07); each skip is logged as a warning.
  *
  * The subject and body come from custom labels `PW_Email_Magic_Link_Subject` and
- * `PW_Email_Magic_Link_Body` (body placeholders: {0} code, {1} sign-in link, {2} minutes valid).
+ * `PW_Email_Magic_Link_Body` (body placeholders: {0} code, in two groups of 4 digits, {1} sign-in link,
+ * {2} minutes valid).
  * If a label is missing, or the portal's address is unknown, nothing is sent and the problem is
  * logged.
  */
@@ -96,7 +97,7 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
                 String.format(
                     bodyTemplate,
                     new List<Object>{
-                        delivery.code,
+                        PW_LoginChallengeDomain.readableCode(delivery.code),
                         PW_MagicLinkService.signInUrl(delivery.linkValue),
                         String.valueOf(PW_MagicLinkService.CHALLENGE_MINUTES)
                     }
@@ -183,7 +184,7 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
         public Id contactId { get; private set; }
         /** Digest of the normalized address the volunteer typed. */
         public String emailDigest { get; private set; }
-        /** The 6-digit code. */
+        /** The 8-digit code. */
         public String code { get; private set; }
         /** The one-time link value, put in the sign-in URL's fragment. */
         public String linkValue { get; private set; }

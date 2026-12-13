@@ -1,7 +1,8 @@
 /**
  * M0 red team findings against magic-link sign-in requests and codes (RT-01, RT-07, RT-08,
  * RT-10, from the first re-test RT-11 and RT-12, and from the second RT-13 in
- * docs/security/m0-red-team.md). Each rt method asserts the secure behavior, so it FAILS until its
+ * docs/security/m0-red-team.md). Codes are 8 digits since IDN-009, whose guess-rate and code-length
+ * checks are in PW_SignInLimitsTest. Each rt method asserts the secure behavior, so it FAILS until its
  * finding is fixed; after that it stays as a regression test (move it into the owning package
  * with the fix). The r2 and r3 methods are guards for re-test notes R2 and R3: attacks that were
  * tried and held.
@@ -11,7 +12,7 @@
 @IsTest(testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_RateLimiter')
 private class PW_RedTeamSignInTest {
     private static final String SOURCE_IP = '203.0.113.5';
-    private static final String LOCKED_CODE = '777777';
+    private static final String LOCKED_CODE = '77777777';
     private static final User ADMIN = new User(Id = UserInfo.getUserId());
     // Portal Address values an admin might type or be tricked into: {0} is one of the org's site
     // hosts, {1} its first label, {2} the shared domain after it.
@@ -38,7 +39,7 @@ private class PW_RedTeamSignInTest {
     /**
      * Saves an open challenge whose code the test knows, stored the way requestLink stores one.
      * @param person the volunteer
-     * @param code the 6-digit code
+     * @param code the 8-digit code
      */
     private static void openChallenge(Contact person, String code) {
         String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));
@@ -93,7 +94,7 @@ private class PW_RedTeamSignInTest {
                     try {
                         PW_MagicLinkService.exchangeCode(
                             'nobody' + address + '@example.org',
-                            String.valueOf(100000 + i),
+                            String.valueOf(10000000 + i),
                             null
                         );
                         evaluated++;
@@ -142,9 +143,9 @@ private class PW_RedTeamSignInTest {
         System.runAs(ADMIN) {
             Test.startTest();
             for (Integer window = 0; window < 3; window++) {
-                openChallenge(person, String.valueOf(900000 + window));
+                openChallenge(person, String.valueOf(90000000 + window));
                 for (Integer i = 0; i < PW_MagicLinkService.CODE_CHECKS_PER_WINDOW; i++) {
-                    signsIn(person.Email, String.valueOf(100000 + window * 100 + i));
+                    signsIn(person.Email, String.valueOf(10000000 + window * 100 + i));
                 }
                 ageRateLimitWindows();
             }
