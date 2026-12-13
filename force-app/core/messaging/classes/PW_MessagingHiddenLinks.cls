@@ -24,7 +24,8 @@ public inherited sharing class PW_MessagingHiddenLinks {
         'actionKey',
         'confirmLink',
         'cancelLink',
-        'formLink'
+        'formLink',
+        'inviteLink'
     };
 
     /**
