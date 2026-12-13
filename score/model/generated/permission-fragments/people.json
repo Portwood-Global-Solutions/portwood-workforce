@@ -27,6 +27,11 @@
           "editable": true
         },
         {
+          "field": "Contact.MobilePhone",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Anonymized_On__c",
           "readable": true,
           "editable": false
@@ -123,6 +128,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -404,6 +414,11 @@
           "editable": true
         },
         {
+          "field": "Contact.MobilePhone",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.PW_Anonymized_On__c",
           "readable": true,
           "editable": false
@@ -500,6 +515,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -846,6 +866,11 @@
           "editable": true
         },
         {
+          "field": "Contact.PW_Max_Distance_Km__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_No_Show_Count__c",
           "readable": true,
           "editable": false
@@ -1173,6 +1198,11 @@
           "editable": true
         },
         {
+          "field": "Contact.PW_Max_Distance_Km__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_No_Show_Count__c",
           "readable": true,
           "editable": false
@@ -1372,6 +1402,11 @@
           "editable": true
         },
         {
+          "field": "Contact.MobilePhone",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.PW_Anonymized_On__c",
           "readable": true,
           "editable": false
@@ -1468,6 +1503,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },
@@ -1819,6 +1859,11 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Max_Distance_Km__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.PW_No_Show_Count__c",
           "readable": true,
           "editable": false
@@ -2026,6 +2071,11 @@
         },
         {
           "field": "Contact.PW_Manages_Household__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Max_Distance_Km__c",
           "readable": true,
           "editable": true
         },

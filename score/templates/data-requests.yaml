@@ -13,7 +13,7 @@ templates:
     when: 'An admin approves a request for a copy of the person’s data.'
     sentBy: [DataRequests.decideDataRequests]
     optOut: transactional
-    merge: [myDataLink]
+    merge: [{ name: myDataLink, secret: true }]
     subject: email.dataReady.subject
     body: email.dataReady.body
   PW_Data_Corrected:

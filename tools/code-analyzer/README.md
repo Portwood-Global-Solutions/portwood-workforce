@@ -10,7 +10,7 @@ Build every UI bundle first (`npm run build` in the bundle): the `uibundle` engi
 
 A zero is only trusted when every engine really ran (`engine-checks.ts`). The scan also fails when an engine did not run (the Flow engine may sit idle only while the repo has no Flow files), when the log has a Warn or Error line for an engine, when Graph Engine prints no path summary or writes an ERROR line in its own log, or when Apex has an `@AuraEnabled`, `@InvocableMethod`, `@RemoteAction`, `@NamespaceAccessible`, or `global` method but Graph Engine found no entry point. The scan prints Graph Engine's counts (files compiled, paths, entry points).
 
-Each run writes JSON, HTML, and CSV reports for both passes to `reports/code-analyzer/` (git ignores `reports/`); CI uploads that folder, and each release attaches it, as a security review submission would.
+Each run writes JSON, HTML, and CSV reports for both passes to `reports/code-analyzer/` (git ignores `/reports/code-analyzer/`); CI uploads that folder, and each release attaches it, as a security review submission would.
 
 ## Portwood's own rules
 

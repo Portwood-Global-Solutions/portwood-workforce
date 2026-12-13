@@ -24,6 +24,7 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-11 | Medium | Account takeover | Re-test: nothing caps wrong codes across the org, so guesses spread over many volunteers and networks still add up (the org-wide part of RT-01's fix) | `PW_MagicLinkService.cls` L141-174 (fixed branch) | Apex | Fixed, verified (Apex): capped at 4,800 code checks a day for the org; trade-off in note R8 |
 | RT-12 | Medium | Availability | Re-test: every anonymous sign-in request, even for a made-up address, uses one of the org's daily async Apex executions | `PW_MagicLinkService.cls` L103-107; `PW_MagicLinkEmailJob.cls` L48-52 (fixed branch) | Apex | Fixed, verified (live + Apex) |
 | RT-13 | Low | Account enumeration | Re-test 2: a sign-in request for a volunteer's address locks and writes a row that one for a made-up address does not, so overlapping requests tell the two apart, and single requests still differ by about 8 ms | `PW_SignInLimits.cls` L57-66; `PW_MagicLinkService.cls` L63-68, L91-113 (`106e81b`) | Live + Apex | Open |
+| RT-18 | Medium | Insider impersonation | Planned identity mail would log its secrets: sign-in codes and links, and email-change links, would be stored in the Message log staff can read, and a held send would keep them until it went out; the address-change mail could wait for quiet hours or be skipped for an opt-out | `score/templates/portal-identity.yaml`; `PW_MessagingSendsComposer.cls` (MSG-001 branch, before merge) | Review | Open: owner MSG-001. Secret merge values and the `urgent` class are in the score, and the template validator checks them |
 
 **Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. Nothing here blocks merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2).
 
@@ -304,6 +305,30 @@ The test, harness, and script files scan at zero with the project's Code Analyze
 **Failing test.** Apex: `rt13KnownAndUnknownAddressesDoTheSameDatabaseWork`.
 
 **Remediation.** Make both paths take the same locks and writes. For example, put the org's daily email rule in every request and count it 0 for an address that belongs to no one (lock and save the row either way). Alternatively, read the org count without a lock in the request and leave the counting to the job's own cap. Then calibrate the wait against end-to-end time, not Apex time, and re-run the timing check in Re-test 2.
+
+### RT-18 (Medium, Movement 1 review): identity mail would log its secrets
+
+**What is wrong.** Messaging logs every templated email as a Message (`PW_Message__c.PW_Body__c`), and
+holds some sends to go out later from that record (quiet hours, the daily limit). The sign-in email
+carries the 8-digit code and the sign-in link, and the email-change emails carry the approve and verify
+links. Anyone who can read Messages, or the error log when a send fails, could use them to sign in as a
+volunteer or approve a change of their email. The address-change emails were also `transactional`, so
+quiet hours could hold the approve link past its 30 minutes, an Email Opt Out could skip it, and the
+"your address changed" notice could arrive too late to warn the person. Mail to the new address, which is
+on no Contact yet, always went in English.
+
+**Found by.** Review of the planned contract and the MSG-001 branch before it merged; no live attack.
+
+**Remediation (in the score).** Merge values can be marked `secret: true` in `score/templates`. A
+secret value goes only into the email handed to Salesforce; the Message, the error log, and debug output
+get the label `email.hiddenValue`. An email that carries one is never held: it is sent at once, or its
+row fails. The secret names are `loginLink`, `loginDigits`, `joinLink`, `approveLink`, `verifyLink`,
+`myDataLink`, `manageLink`, and `actionKey`. A new `urgent` class (sign-in and email-change mail, sent only
+by PortalIdentity) ignores opt-outs and quiet hours. `TemplatedSend.language` writes mail to a plain
+address in the person's language. `npm run contracts:validate` checks each template's secret names and
+who may send urgent mail. MSG-001 builds it; IDN-008 sends the address-change mail this way. Its
+scenarios are in `score/acceptance/msg.feature` ("Sign-in and email-change mail goes at once, and its
+secrets reach only the email").
 
 ## Attacks that held
 

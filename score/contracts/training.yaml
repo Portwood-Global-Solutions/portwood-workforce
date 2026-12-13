@@ -75,6 +75,16 @@ types:
       enrolled: Integer
       passed: Integer
       active: Boolean
+  CourseEnrollmentView:
+    description: One person enrolled in a course, for the course roster staff see.
+    fields:
+      enrollmentId: Id
+      contactId: Id
+      name: String
+      status: EnrollmentStatus
+      score: Integer?
+      attempts: Integer
+      passedOn: Date?
   CourseResultInput:
     description: An in-person result recorded by staff.
     fields:
@@ -144,7 +154,7 @@ types:
 errors:
   PW_Error_Trn_Quiz_Closed: This quiz is not open for you right now.
   PW_Error_Trn_Answers_Missing: Answer every question before you finish.
-  PW_Error_Trn_File_Too_Big: That file is too big. Pick one under 3 MB.
+  PW_Error_Trn_File_Too_Big: That file is too big. Pick one under 2 MB.
   PW_Error_Trn_No_Questions: A quiz needs at least one question.
   PW_Error_Trn_No_Min_Score: Set a passing score for the quiz.
 
@@ -173,6 +183,21 @@ operations:
     reads: [Course, CourseEnrollment]
     writes: []
     budget: { soql: 2, dml: 0, cpuMs: 800 }
+  listCourseRoster:
+    part: Courses
+    summary: >-
+      Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by
+      name, at most 2,000, for the course page where staff enroll people, record in-person results, and give
+      more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      courseId: Id
+    output: List<CourseEnrollmentView>
+    errors: [PW_Error_Not_Found]
+    reads: [Course, CourseEnrollment, Contact]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 1500 }
   enrollInCourse:
     part: Courses
     summary: Enroll volunteers in a course and email them the link.
@@ -215,16 +240,16 @@ operations:
     summary: >-
       Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may
       set Expires On, and the person gets PW_Proof_Approved; a decline sends
-      PW_Proof_Declined with the note. Eligibility sees the new status at once.
+      PW_Proof_Declined with the note, which needs a third query for the portal address it links to. Eligibility sees the new status at once.
     callers: [staff]
     exposure: [aura]
     inputs:
       decision: CredentialDecision
     output: List<RecordResult>
     errors: [PW_Error_Too_Many, PW_Error_Validation]
-    reads: [Credential]
+    reads: [Credential, Contact]
     writes: [Credential, Message]
-    budget: { soql: 2, dml: 2, cpuMs: 1000 }
+    budget: { soql: 3, dml: 2, cpuMs: 1000 }
   grantQuizTries:
     part: Courses
     summary: Give people whose quiz closed after Quiz Tries another set of tries (Attempts back to 0, Status Enrolled).
@@ -256,7 +281,7 @@ operations:
     inputs:
       enrollmentId: Id
     output: List<PortalQuizQuestion>
-    errors: [PW_Error_Not_Authorized, PW_Error_Trn_Quiz_Closed]
+    errors: [PW_Error_Not_Authorized, PW_Error_Trn_Quiz_Closed, PW_Error_Not_Found]
     reads: [CourseEnrollment, CourseQuestion]
     writes: []
     budget: { soql: 2, dml: 0, cpuMs: 300 }
@@ -270,7 +295,7 @@ operations:
     inputs:
       submission: QuizSubmission
     output: QuizResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing]
+    errors: [PW_Error_Not_Authorized, PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing, PW_Error_Not_Found]
     reads: [CourseEnrollment, CourseQuestion, Course, Settings]
     writes: [CourseEnrollment, Credential]
     budget: { soql: 3, dml: 2, cpuMs: 800 }
@@ -287,7 +312,7 @@ operations:
     errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Trn_File_Too_Big]
     reads: []
     writes: [Credential, ContentVersion]
-    budget: { soql: 2, dml: 3, cpuMs: 1500, heapKb: 8000 }
+    budget: { soql: 2, dml: 3, cpuMs: 1500, heapKb: 6000 }
   listMyCredentials:
     part: Credentials
     summary: The signed-in volunteer's credentials and their status.

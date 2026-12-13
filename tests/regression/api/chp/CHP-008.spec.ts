@@ -54,4 +54,16 @@ test.describe('CHP-008 Chapters sharing: share volunteers through their Account'
             // And when Eli gets a household Account and PW_ChapterSharingJob runs, Eli's Contact has an Edit share with PW_All_Staff
         }
     );
+
+    test.fixme(
+        'A new program is shared with staff in seconds, not at night @card:CHP-008',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:CHP-008 @api @op:Chapters.queueSharing @system
+            // Given Chapters is off, and a coordinator "Kim Diaz" and a coordinator "Lee Park", both in PW_All_Staff
+            // When "Kim Diaz" saves a new Program "Book Drive" and the service calls Chapters.queueSharing for it
+            // Then one PW_ChapterSharingQueue job is queued
+            // And when the job runs, "Book Drive" has an Edit share with PW_All_Staff and "Lee Park" can edit it
+        }
+    );
 });
