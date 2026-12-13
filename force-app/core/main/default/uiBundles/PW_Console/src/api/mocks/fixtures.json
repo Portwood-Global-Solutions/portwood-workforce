@@ -575,6 +575,27 @@
       "skipped": 3,
       "firstShiftId": "a0PPW0003097705171"
     },
+    "GroupDetail": {
+      "details": {
+        "groupId": "a0PPW0003218373445",
+        "name": "Sample name",
+        "kind": "Family",
+        "leaderName": "Sample leader name",
+        "memberCount": 3,
+        "hoursThisYear": 12.5,
+        "accountId": "a0PPW0003689165949"
+      },
+      "members": [
+        {
+          "memberId": "a0PPW0002294281876",
+          "contactId": "003PW0000928071824",
+          "name": "Sample name",
+          "role": "Leader",
+          "minor": true,
+          "waiverCurrent": true
+        }
+      ]
+    },
     "GroupDraft": {
       "groupId": "a0PPW0000053944599",
       "name": "Sample name",
@@ -2154,6 +2175,38 @@
         "waiverCurrent": true
       }
     ],
+    "Groups.listGroups": [
+      {
+        "groupId": "a0PPW0003218373445",
+        "name": "Sample name",
+        "kind": "Family",
+        "leaderName": "Sample leader name",
+        "memberCount": 3,
+        "hoursThisYear": 12.5,
+        "accountId": "a0PPW0003689165949"
+      }
+    ],
+    "Groups.getGroup": {
+      "details": {
+        "groupId": "a0PPW0003218373445",
+        "name": "Sample name",
+        "kind": "Family",
+        "leaderName": "Sample leader name",
+        "memberCount": 3,
+        "hoursThisYear": 12.5,
+        "accountId": "a0PPW0003689165949"
+      },
+      "members": [
+        {
+          "memberId": "a0PPW0002294281876",
+          "contactId": "003PW0000928071824",
+          "name": "Sample name",
+          "role": "Leader",
+          "minor": true,
+          "waiverCurrent": true
+        }
+      ]
+    },
     "Groups.listTeamDayRequests": [
       {
         "requestId": "a0PPW0004075901385",

@@ -106,6 +106,9 @@ export type GroupKind = 'Family' | 'Company Team' | 'School' | 'Faith Group' | '
 /** group role (from score/contracts/groups.yaml). */
 export type GroupRole = 'Leader' | 'Member' | 'Minor';
 
+/** group sort (from score/contracts/groups.yaml). */
+export type GroupSort = 'Name' | 'Newest' | 'Largest';
+
 /** hours approval mode (from score/contracts/setup.yaml). */
 export type HoursApprovalMode = 'Automatic' | 'Coordinator' | 'Shift Lead';
 
@@ -1281,6 +1284,14 @@ export interface GenerationResult {
   firstShiftId?: RecordId | null;
 }
 
+/** One group with its members, for staff (A22). */
+export interface GroupDetail {
+  /** details */
+  details: GroupView;
+  /** members (at most 200 items) */
+  members: GroupMemberView[];
+}
+
 /** A group or household. */
 export interface GroupDraft {
   /** group id */
@@ -1289,8 +1300,8 @@ export interface GroupDraft {
   name: string;
   /** kind */
   kind: GroupKind;
-  /** leader contact id */
-  leaderContactId: RecordId;
+  /** A22: optional; a group can be saved before it has a leader */
+  leaderContactId?: RecordId | null;
   /** account id */
   accountId?: RecordId | null;
 }
@@ -4049,6 +4060,7 @@ export interface ContractTypes {
   FillShiftInvite: FillShiftInvite;
   FormQuestionView: FormQuestionView;
   GenerationResult: GenerationResult;
+  GroupDetail: GroupDetail;
   GroupDraft: GroupDraft;
   GroupMemberView: GroupMemberView;
   GroupView: GroupView;

@@ -160,6 +160,16 @@ export class GroupsClient {
     return this.transport.invoke('Groups.addMembers', input);
   }
 
+  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). */
+  listGroups(input: InputOf<'Groups.listGroups'>): Promise<OutputOf<'Groups.listGroups'>> {
+    return this.transport.invoke('Groups.listGroups', input);
+  }
+
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. */
+  getGroup(input: InputOf<'Groups.getGroup'>): Promise<OutputOf<'Groups.getGroup'>> {
+    return this.transport.invoke('Groups.getGroup', input);
+  }
+
   /** Team day requests for staff, each flagged with the closed dates inside its dates. */
   listTeamDayRequests(input: InputOf<'Groups.listTeamDayRequests'>): Promise<OutputOf<'Groups.listTeamDayRequests'>> {
     return this.transport.invoke('Groups.listTeamDayRequests', input);
@@ -506,7 +516,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.listThreads', input);
   }
 
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 2 DML, the sendTemplated insert and marking the thread's unread Inbound Messages Read, only when there are any. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). */
   replyToVolunteer(input: InputOf<'Messaging.replyToVolunteer'>): Promise<OutputOf<'Messaging.replyToVolunteer'>> {
     return this.transport.invoke('Messaging.replyToVolunteer', input);
   }
