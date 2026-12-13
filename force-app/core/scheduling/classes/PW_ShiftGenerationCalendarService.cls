@@ -244,7 +244,7 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
     }
 
     private static Id placeOf(PW_Shift__c shift) {
-        return shift.PW_Location__c ?? shift.PW_Role__r?.PW_Location__c;
+        return shift.PW_Location__c ?? shift.PW_Shift_Pattern__r?.PW_Location__c ?? shift.PW_Role__r?.PW_Location__c;
     }
 
     private static void insertAll(List<SObject> records) {
@@ -289,7 +289,9 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
             view.openSpots = shift.PW_Open_Spots__c?.intValue() ?? Math.max(0, view.capacity - view.filled);
             view.status = shift.PW_Status__c;
             view.visibility = shift.PW_Visibility__c;
-            view.locationName = shift.PW_Location__r?.Name ?? shift.PW_Role__r?.PW_Location__r?.Name;
+            view.locationId = placeOf(shift);
+            view.locationName = shift.PW_Location__r?.Name ?? shift.PW_Shift_Pattern__r?.PW_Location__r?.Name ??
+                shift.PW_Role__r?.PW_Location__r?.Name;
             view.leadName = shift.PW_Lead_Contact__r?.Name ?? shift.PW_Lead_User__r?.Name;
             views.add(view);
         }

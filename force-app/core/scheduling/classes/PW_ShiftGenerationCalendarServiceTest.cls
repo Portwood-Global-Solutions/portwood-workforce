@@ -87,7 +87,37 @@ private class PW_ShiftGenerationCalendarServiceTest {
             Assert.areEqual(0, view.filled, 'Nobody is booked yet');
             Assert.areEqual(5, view.openSpots, 'Every spot is open');
             Assert.areEqual('Main Warehouse', view.locationName, 'The view names the location');
+            Assert.areEqual(warehouse.Id, view.locationId, 'The view carries the location');
             Assert.areEqual('Ben Cole', view.leadName, 'The view names the lead');
+        }
+    }
+
+    @IsTest
+    static void aShiftFromAPatternTakesThePatternLocation() {
+        User runner = coordinator();
+        System.runAs(runner) {
+            PW_Location__c roleWarehouse = PW_TestDataFactoryPrograms.location().insertOne();
+            PW_Location__c dock = PW_TestDataFactoryPrograms.location().put('Name', 'Back Dock').insertOne();
+            PW_Role__c role = PW_TestDataFactoryPrograms.role().put('PW_Location__c', roleWarehouse.Id).insertOne();
+            PW_Shift_Pattern__c pattern = PW_TestDataFactoryScheduling.shiftPattern()
+                .put('PW_Role__c', role.Id)
+                .put('PW_Location__c', dock.Id)
+                .insertOne();
+            Date day = Date.today().addDays(5);
+            PW_TestDataFactoryScheduling.shift()
+                .withRole(role.Id)
+                .withStart(Datetime.newInstance(day, Time.newInstance(9, 0, 0, 0)))
+                .withEnd(Datetime.newInstance(day, Time.newInstance(12, 0, 0, 0)))
+                .put('PW_Shift_Pattern__c', pattern.Id)
+                .insertOne();
+            PW_CalendarQueryDto atDock = calendarQuery(day, day);
+            atDock.locationIds = new List<Id>{ dock.Id };
+
+            List<PW_ShiftViewDto> views = service().listCalendar(atDock);
+
+            Assert.areEqual(1, views.size(), 'The shift is found at its pattern\'s place');
+            Assert.areEqual(dock.Id, views[0].locationId, 'The view carries the pattern location');
+            Assert.areEqual('Back Dock', views[0].locationName, 'The view names the pattern location');
         }
     }
 
@@ -102,6 +132,7 @@ private class PW_ShiftGenerationCalendarServiceTest {
 
             Assert.areEqual('Same as Role', view.visibility, 'Blank visibility follows the role');
             Assert.areEqual('Role Warehouse', view.locationName, 'A shift with no place shows the role location');
+            Assert.areEqual(warehouse.Id, view.locationId, 'A shift with no place carries the role location');
             Assert.isNull(view.leadName, 'Nobody leads the shift');
         }
     }

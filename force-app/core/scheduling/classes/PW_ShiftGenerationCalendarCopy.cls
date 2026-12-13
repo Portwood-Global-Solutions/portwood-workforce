@@ -25,7 +25,8 @@ public with sharing class PW_ShiftGenerationCalendarCopy {
      */
     public List<PW_Shift__c> copiesOf(PW_Shift__c source, PW_CopyShiftsRequestDto request) {
         List<PW_Shift__c> copies = new List<PW_Shift__c>();
-        Id locationId = source.PW_Location__c ?? source.PW_Role__r?.PW_Location__c;
+        Id locationId = source.PW_Location__c ?? source.PW_Shift_Pattern__r?.PW_Location__c ??
+            source.PW_Role__r?.PW_Location__c;
         Id programId = source.PW_Role__r.PW_Program__c;
         for (Integer copy = 1; copy <= request.copies; copy++) {
             Integer days = request.offsetDays * copy;

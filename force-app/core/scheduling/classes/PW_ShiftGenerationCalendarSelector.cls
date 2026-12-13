@@ -15,9 +15,9 @@ public with sharing class PW_ShiftGenerationCalendarSelector {
         'PW_Role__r.PW_Location__c, PW_Role__r.PW_Location__r.Name, PW_Start__c, PW_End__c, PW_Capacity__c, ' +
         'PW_Filled__c, PW_Open_Spots__c, PW_Open_Ended__c, PW_Status__c, PW_Visibility__c, PW_Location__c, ' +
         'PW_Location__r.Name, PW_Event__c, PW_Lead_Contact__c, PW_Lead_Contact__r.Name, PW_Lead_User__c, ' +
-        'PW_Lead_User__r.Name, PW_Notes__c';
+        'PW_Lead_User__r.Name, PW_Notes__c, PW_Shift_Pattern__r.PW_Location__c, PW_Shift_Pattern__r.PW_Location__r.Name';
     private static final String BOOKINGS = ', (SELECT Id, PW_Contact__c, PW_Status__c FROM PW_Assignments__r WHERE PW_Status__c IN :activeBookings)';
-    private static final String AT_LOCATION = '(PW_Location__c IN :locationIds OR (PW_Location__c = NULL AND PW_Role__r.PW_Location__c IN :locationIds))';
+    private static final String AT_LOCATION = '(PW_Location__c IN :locationIds OR (PW_Location__c = NULL AND (PW_Shift_Pattern__r.PW_Location__c IN :locationIds OR (PW_Shift_Pattern__r.PW_Location__c = NULL AND PW_Role__r.PW_Location__c IN :locationIds))))';
     private static final String NOT_CANCELLED = 'PW_Status__c != \'Cancelled\'';
     private static final String ORDER_BY = ' ORDER BY PW_Start__c ASC, Id ASC';
 
