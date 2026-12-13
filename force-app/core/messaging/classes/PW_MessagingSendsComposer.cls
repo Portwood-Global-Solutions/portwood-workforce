@@ -124,7 +124,8 @@ public inherited sharing class PW_MessagingSendsComposer {
             send.mergeValues,
             words.label(HIDDEN_VALUE_LABEL, person.language)
         );
-        item.sendNow = stored != null || !quiet.holds(send.templateKey, person.toContact);
+        Boolean keptApart = PW_MessagingHiddenLinks.keepsApart(send.templateKey, stored);
+        item.sendNow = keptApart || !quiet.holds(send.templateKey, person.toContact);
         item.message = new PW_Message__c(
             PW_Contact__c = person.toContact?.Id,
             PW_User__c = person.userId,
@@ -138,9 +139,12 @@ public inherited sharing class PW_MessagingSendsComposer {
             PW_Subject__c = words.text(labelName(send, 'Subject'), person.language, stored ?? send.mergeValues)
                 .replaceAll('[\\r\\n]+', ' ')
                 .abbreviate(SUBJECT_MAX_LENGTH),
-            PW_Body__c = words.framed(send, person.language, stored ?? send.mergeValues).abbreviate(BODY_MAX_LENGTH)
+            // A conversation template stores only the words written; every other email stores its framed text.
+            PW_Body__c = (PW_MessagingHiddenLinks.storedBody(send.templateKey, send.mergeValues) ??
+                    words.framed(send, person.language, stored ?? send.mergeValues))
+                .abbreviate(BODY_MAX_LENGTH)
         );
-        if (stored != null) {
+        if (keptApart) {
             item.hiddenBody = words.framed(send, person.language, send.mergeValues).abbreviate(BODY_MAX_LENGTH);
         }
         if (send.relatedRecordId?.getSObjectType() == PW_Broadcast__c.SObjectType) {

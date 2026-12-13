@@ -203,7 +203,7 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
             List<PW_Message__c> unsent = new List<PW_Message__c>();
             for (PW_Message__c message : messages) {
                 if (
-                    hiddenBodies.containsKey(message.Id) &&
+                    hiddenBodies.get(message.Id) != null &&
                     message.PW_Status__c != STATUS_SENT &&
                     message.PW_Status__c != STATUS_FAILED
                 ) {

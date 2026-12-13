@@ -215,4 +215,36 @@ private class PW_MessagingSendsHiddenLinksTest {
             }
         }
     }
+
+    @IsTest
+    static void aStaffReplyStoresOnlyTheWordsAndGoesAtOnce() {
+        System.runAs(runner()) {
+            PW_MessagingSendsService.nowOverride = Datetime.now();
+            Integer hour = hourNow();
+            Contact ava = PW_TestDataFactory.createContacts(
+                new List<Map<SObjectField, Object>>{
+                    new Map<SObjectField, Object>{
+                        Contact.Email => 'ava@example.org',
+                        Contact.PW_Quiet_Start_Hour__c => hour,
+                        Contact.PW_Quiet_End_Hour__c => Math.mod(hour + 1, 24)
+                    }
+                }
+            )[0];
+            PW_TemplatedSendDto reply = mail(
+                ava.Id,
+                'PW_Staff_Reply',
+                new Map<String, String>{ 'message' => 'Yes, if he is 12 or older.', 'link' => 'https://x.example.org' }
+            );
+            PW_MessagingSendsComposer.Composed composed = new PW_MessagingSendsComposer(
+                    new List<PW_TemplatedSendDto>{ reply },
+                    PW_MessagingSendsService.nowOverride
+                )
+                .compose(reply);
+            Assert.isTrue(composed.sendNow, 'A reply is not held for quiet hours');
+            Assert.areEqual('Yes, if he is 12 or older.', composed.message.PW_Body__c, 'Only the words are stored');
+            Assert.isTrue(composed.hiddenBody.contains('Yes, if he is 12 or older.'), 'The email has the words');
+            Assert.isTrue(composed.hiddenBody.contains('https://x.example.org'), 'and the link to the conversation');
+            Assert.isNull(PW_MessagingHiddenLinks.storedBody('PW_Shift_Confirmation', null), 'Others store the email');
+        }
+    }
 }
