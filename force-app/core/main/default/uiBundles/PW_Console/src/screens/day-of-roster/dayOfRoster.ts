@@ -14,8 +14,6 @@ export const TODAY_ROUTE = '/today';
 export const CLOSE_OUT_WIZARD_ID = 'hrs-close-out';
 export const ROSTER_PAGE_SIZE = 25;
 export const HELP_SLUG = 'check-people-in-on-the-day';
-/** The look Today tries on (DES-002 option B): see themes in score/design/tokens.json. */
-export const TODAY_THEME = 'portwood';
 
 /** The words and color of each status on the roster. */
 export const STATUS: Record<

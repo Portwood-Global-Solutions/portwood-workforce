@@ -66,7 +66,7 @@ describe('PageShell', () => {
       screen.getByRole('navigation', { name: 'Main menu' })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Home' })).toHaveClass(
-      'pw-nav-link--active'
+      'pw-tab--active'
     );
     await expectNoAxeViolations();
   });

@@ -506,11 +506,14 @@ describe('Today, the day-of roster (HRS-004)', () => {
     ]);
   });
 
-  it('turns on its trial look only while open', () => {
-    const { view } = setup();
-    expect(document.documentElement.dataset.pwTheme).toBe('portwood');
-    view.unmount();
-    expect(document.documentElement.dataset.pwTheme).toBeUndefined();
+  it('shows the day above the title', async () => {
+    setup();
+    const title = await screen.findByRole('heading', {
+      level: 1,
+      name: en['dayOfRoster.title'],
+    });
+    expect(title.previousElementSibling).toHaveClass('pw-page__eyebrow');
+    expect(title.previousElementSibling?.textContent).toMatch(/\d{4}/);
   });
 
   it('counts who is expected, here, done, and missed', async () => {

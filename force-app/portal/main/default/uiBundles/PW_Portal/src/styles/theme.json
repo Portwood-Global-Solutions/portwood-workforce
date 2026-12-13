@@ -14,7 +14,7 @@
     {
       "token": "color.brand.accent",
       "cssVar": "--pw-color-brand-accent",
-      "default": "#174EA6"
+      "default": "#1D5FC4"
     },
     {
       "token": "color.brand.on-accent",
