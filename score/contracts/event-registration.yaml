@@ -1,0 +1,349 @@
+service: EventRegistration
+module: EVT
+folder: events
+summary: >-
+  Events with sessions and ticket types, public event pages, registration (free, or paid through the
+  payments slot), party bookings, waitlists, QR tickets, door scanning, walk-up registration, and
+  syncing registrations to Campaign Members for orgs that report on Campaigns.
+access: [Admin, Coordinator, EventStaff, ChapterCoordinator]
+
+parts:
+  Setup: Build, publish, and list events; keep campaign members in step.
+  Door: Door check-in by ticket scan and walk-up registration.
+  Online: Public event pages, registration, tickets, cancelling, and the event waitlist.
+
+objects:
+  Contact: Contact
+  Program: PW_Program__c
+  Location: PW_Location__c
+  Event: PW_Event__c
+  EventSession: PW_Event_Session__c
+  TicketType: PW_Ticket_Type__c
+  Registration: PW_Registration__c
+  Attendee: PW_Attendee__c
+  Payment: PW_Payment__c
+  Campaign: Campaign
+  CampaignMember: CampaignMember
+  Message: PW_Message__c
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+  ProviderRequest: PW_Provider_Request__e
+
+enums:
+  EventType: [Volunteer, Attendee, Both]
+  EventStatus: [Draft, Published, Cancelled, Completed]
+  RegistrationStatus: [Registered, Waitlisted, Cancelled, Attended, No Show]
+  ScanOutcome: [Admitted, AlreadyAdmitted, WrongEvent, Cancelled, NotFound]
+
+types:
+  SessionDraft:
+    description: One block of the agenda.
+    fields:
+      sessionId: Id?
+      name: { type: String, maxLength: 80 }
+      startsAt: Datetime
+      endsAt: Datetime
+      room: { type: String, optional: true, maxLength: 80 }
+      capacity: Integer?
+      speaker: { type: String, optional: true, maxLength: 120 }
+  TicketTypeDraft:
+    description: One kind of ticket. A price of 0 is free.
+    fields:
+      ticketTypeId: Id?
+      name: { type: String, maxLength: 80 }
+      price: Decimal
+      capacity: Integer?
+      salesStart: Datetime?
+      salesEnd: Datetime?
+      requiresWaiver: Boolean
+      minimumAge: Integer?
+  EventDraft:
+    description: The New event wizard's answers.
+    fields:
+      eventId: Id?
+      programId: Id
+      name: { type: String, maxLength: 80 }
+      eventType: EventType
+      startsAt: Datetime
+      endsAt: Datetime
+      locationId: Id?
+      virtualLink: { type: String, optional: true, maxLength: 255, format: url }
+      capacity: Integer?
+      registrationOpens: Datetime?
+      registrationCloses: Datetime?
+      waiverTemplateId: Id?
+      sessions: List<SessionDraft>
+      ticketTypes: List<TicketTypeDraft>
+  EventView:
+    description: An event for staff.
+    fields:
+      eventId: Id
+      name: String
+      eventType: EventType
+      status: EventStatus
+      startsAt: Datetime
+      endsAt: Datetime
+      locationName: String?
+      capacity: Integer?
+      registered: Integer
+      waitlisted: Integer
+      checkedIn: Integer
+      publicUrl: String?
+  EventQuery:
+    description: Which events a list shows.
+    fields:
+      range: DateRange
+      programIds: List<Id>
+      statuses: List<EventStatus>
+      chapterId: Id?
+  PublicEventQuery:
+    description: Filters on the public Events page.
+    fields:
+      range: DateRange?
+      programIds: List<Id>
+      chapterIds: List<Id>
+      searchText: { type: String, optional: true, maxLength: 80 }
+  PublicTicketType:
+    description: A ticket type as the public sees it.
+    fields:
+      ticketTypeId: Id
+      name: String
+      price: Decimal
+      spotsLeft: Integer?
+      requiresWaiver: Boolean
+      minimumAge: Integer?
+  PublicSession:
+    description: An agenda block as the public sees it.
+    fields:
+      sessionId: Id
+      name: String
+      startsAt: Datetime
+      endsAt: Datetime
+      room: String?
+      spotsLeft: Integer?
+  PublicEventView:
+    description: A published event page. Only allow-listed fields.
+    fields:
+      eventId: Id
+      name: String
+      descriptionHtml: String?
+      startsAt: Datetime
+      endsAt: Datetime
+      locationName: String?
+      virtualEvent: Boolean
+      spotsLeft: Integer?
+      ticketTypes: List<PublicTicketType>
+      sessions: List<PublicSession>
+      shareUrl: String
+  AttendeeInput:
+    description: One person in a booking.
+    fields:
+      firstName: { type: String, maxLength: 40 }
+      lastName: { type: String, maxLength: 80 }
+      ticketTypeId: Id
+      minor: Boolean
+      sessionIds: List<Id>
+  RegistrationRequest:
+    description: One booking, possibly for a party.
+    fields:
+      eventId: Id
+      attendees: { type: List<AttendeeInput>, maxItems: 20 }
+      answers: { type: List<AnswerInput>, maxItems: 50 }
+      email: { type: String, optional: true, maxLength: 80, format: email, description: Required for public bookings; ignored when signed in }
+      firstName: { type: String, optional: true, maxLength: 40 }
+      lastName: { type: String, optional: true, maxLength: 80 }
+  RegistrationResult:
+    description: The booking, or the waitlist place, and whether payment is still needed.
+    fields:
+      registrationId: Id?
+      status: RegistrationStatus
+      ticketCode: String?
+      paymentRequired: Boolean
+      checkoutRequestId: String?
+  TicketView:
+    description: A ticket in My Tickets, with the QR payload.
+    fields:
+      registrationId: Id
+      eventName: String
+      startsAt: Datetime
+      locationName: String?
+      ticketCode: String
+      partySize: Integer
+      status: RegistrationStatus
+      attendeeNames: List<String>
+  ScanResult:
+    description: What the door scanner shows.
+    fields:
+      outcome: ScanOutcome
+      registrationId: Id?
+      partyName: String?
+      partySize: Integer?
+      messageKey: String
+
+errors:
+  PW_Error_Evt_Sold_Out: This ticket is sold out. You can join the waitlist.
+  PW_Error_Evt_Registration_Closed: Sign-ups for this event are closed.
+  PW_Error_Evt_Too_Young: Someone in your party is too young for this ticket.
+  PW_Error_Evt_Not_Published: This event is not published yet.
+  PW_Error_Evt_Session_Full: One of the sessions you picked is full.
+  PW_Error_Evt_No_Tickets: Add at least one ticket type before you publish.
+
+operations:
+  saveEventDraft:
+    part: Setup
+    summary: Save the New event wizard's answers with sessions and ticket types.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: EventDraft
+    output: EventView
+    errors: [PW_Error_Validation, PW_Error_Shf_Ends_Before_Start]
+    reads: [Event, EventSession, TicketType, Program, Location]
+    writes: [Event, EventSession, TicketType]
+    budget: { soql: 5, dml: 3, cpuMs: 1500 }
+  publishEvent:
+    part: Setup
+    summary: Publish an event and its public page.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      eventId: Id
+    output: EventView
+    errors: [PW_Error_Not_Found, PW_Error_Evt_No_Tickets]
+    reads: [Event, TicketType]
+    writes: [Event, Campaign]
+    budget: { soql: 3, dml: 2, cpuMs: 800 }
+  listEvents:
+    part: Setup
+    summary: Events for staff, with registration counts.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: EventQuery
+    output: List<EventView>
+    errors: [PW_Error_Validation]
+    reads: [Event, Registration, Location]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+  scanTicket:
+    part: Door
+    summary: Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      eventId: Id
+      ticketCode: { type: String, maxLength: 64 }
+    output: ScanResult
+    errors: [PW_Error_Validation]
+    reads: [Registration, Attendee, Event]
+    writes: [Registration, Attendee]
+    budget: { soql: 3, dml: 2, cpuMs: 500 }
+  registerWalkUp:
+    part: Door
+    summary: Staff register someone at the door.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: RegistrationRequest
+    output: RegistrationResult
+    errors: [PW_Error_Validation, PW_Error_Evt_Sold_Out]
+    reads: [Event, TicketType, Contact]
+    writes: [Contact, Registration, Attendee]
+    budget: { soql: 6, dml: 3, cpuMs: 1500 }
+  listPublicEvents:
+    part: Online
+    summary: Published events for the public Events page and the website embed.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      query: PublicEventQuery
+    output: List<PublicEventView>
+    errors: [PW_Error_Validation]
+    reads: [Event, EventSession, TicketType, Location, Registration]
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 1000, rows: 2000 }
+  getPublicEvent:
+    part: Online
+    summary: One published event page.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      eventId: Id
+    output: PublicEventView
+    errors: [PW_Error_Evt_Not_Published]
+    reads: [Event, EventSession, TicketType, Location, Registration]
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 500 }
+  registerPublic:
+    part: Online
+    summary: Book an event with only an email address; the ticket arrives by email, and the answer is the same for known and unknown emails.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      request: RegistrationRequest
+    output: SubmitResult
+    errors: [PW_Error_Rate_Limited, PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Validation]
+    reads: [Event, TicketType, EventSession, Contact, RateLimitBucket]
+    writes: [Contact, Registration, Attendee, Message, RateLimitBucket]
+    publishes: [ProviderRequest]
+    budget: { soql: 8, dml: 5, cpuMs: 2000 }
+  registerMe:
+    part: Online
+    summary: The signed-in volunteer books an event for themselves and their party.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      request: RegistrationRequest
+    output: RegistrationResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Evt_Sold_Out, PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Session_Full]
+    reads: [Event, TicketType, EventSession, Contact]
+    writes: [Registration, Attendee, Payment, Message]
+    publishes: [ProviderRequest]
+    budget: { soql: 8, dml: 4, cpuMs: 2000 }
+  cancelMyRegistration:
+    part: Online
+    summary: The signed-in volunteer cancels a booking; the event's waitlist moves up.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      registrationId: Id
+    output: RegistrationResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found]
+    reads: [Registration]
+    writes: [Registration, Attendee, Message]
+    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+  listMyTickets:
+    part: Online
+    summary: The signed-in volunteer's tickets with QR codes.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<TicketView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [Registration, Attendee, Event, Location]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
+  promoteEventWaitlists:
+    part: Online
+    summary: Fill freed spots on events from their waitlists.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      eventIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Event, TicketType, Registration]
+    writes: [Registration, Message]
+    budget: { soql: 5, dml: 2, cpuMs: 3000 }
+  syncCampaignMembers:
+    part: Setup
+    summary: Mirror registrations to Campaign Members when the event has a Campaign.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      registrationIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Registration, Event, CampaignMember]
+    writes: [CampaignMember]
+    budget: { soql: 3, dml: 2, cpuMs: 1500 }

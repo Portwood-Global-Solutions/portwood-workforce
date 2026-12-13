@@ -1,0 +1,104 @@
+# Movement 1 task cards
+
+Each card is one small, testable slice of Portwood Workforce: one service part, one Console screen, one portal page, one record-page component or flow, or one set of reports. A builder agent gets one card, changes only the files the card lists, and is done when the card's tests, regression scripts, and how-to article pass.
+
+One file per module holds that module's cards. `docs/build/task-board.md` is generated from them: cards per module and the dependency waves.
+
+```bash
+node tools/generators/contracts/validate.ts       # check the contracts and every card
+node tools/generators/contracts/index.ts          # regenerate code and the task board
+node tools/generators/contracts/index.ts --check  # fail if anything generated is out of date
+```
+
+## A card file
+
+```yaml
+module: HRS                    # the module prefix; matches the contract's module
+service: Hours                 # the contract the module builds, when there is one
+cards:
+  - id: HRS-005                # module prefix, dash, three digits
+    title: Approve hours       # for user-facing cards, the article title: a task that starts with a verb
+    section: screen            # service | screen | portal | lwc | report | data
+    effort: high               # the agent effort (CLAUDE.md, "Models and effort")
+    user_facing: true          # true for anything a person sees; the docs lint needs an article
+    screens: [hours-approval]  # screen keys (score/screens/<key>.yaml, src/screens/<key>/)
+    goal: The hours approval queue ...
+    score_slices:              # the parts of the score to read first; # points inside a file
+      - score/contracts/hours.yaml#decideHours
+    implements: []             # Service.operation keys this card builds (service and data cards)
+    consumes:                  # Service.operation keys it calls
+      - Hours.listHoursForApproval
+      - Hours.decideHours
+    files:                     # the only paths it may change; a path ending in / owns the folder
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/hours-approval/
+      - score/screens/hours-approval.yaml
+      - score/labels/hours-approval.yaml
+      - docs/how-to/approve-hours.md
+      - docs/how-to/images/approve-hours/
+    test_files:                # tests, written first by the test writer; also owned by this card
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/hours-approval/HoursApprovalScreen.test.tsx
+      - tests/regression/ui/hrs/HRS-005.spec.ts
+      - tests/regression/api/hrs/HRS-005.spec.ts
+    read_only:                 # inputs it uses but never changes
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+    depends_on: [CON-001]      # cards that must merge first
+    acceptance:
+      feature: score/acceptance/hrs.feature
+      scenarios:               # scenario names in that feature file
+        - A coordinator approves ten entries at once
+    test_plan:
+      unit: [...]              # what the unit tests prove
+      bulk: [...]              # 200-record cases (required on service and data cards)
+      negative: [...]          # errors, permissions, accessibility
+      guest: [...]             # session and scope cases (required when portal or public operations are involved)
+      blue_button: [...]       # for a wizard: required answers only, blue button only, reaches the end
+      regression:              # standing rule 13; both tagged @card:HRS-005
+        ui: tests/regression/ui/hrs/HRS-005.spec.ts
+        api: tests/regression/api/hrs/HRS-005.spec.ts
+    article:                   # the how-to article outline (docs/how-to/_TEMPLATE.md)
+      slug: approve-hours
+      title: Approve hours
+      audience: coordinator    # coordinator | lead | admin | volunteer | group-leader | contributor
+      module: hours
+      prerequisites: []
+      next: log-hours-for-someone   # another slug, or index
+      steps:
+        - do: Open Approve Hours from the Console menu.
+          screen: The Approve Hours list        # what the step's screenshot shows
+          link: "{{org}}/app/c__PW_Console#/hours/approve"
+    budget:
+      ci_attempts: 3           # build rule 12
+      changed_lines: 400       # build rule 6
+```
+
+## Sections
+
+| Section | What the card builds | Where its files live |
+| --- | --- | --- |
+| `service` | One part of a service contract: `PW_<Service><Part>Service`, its selector, its `System` class when portal or public operations are in it, and the Flow actions, jobs, and REST resources the contract names for those operations | `force-app/core/<folder>/classes/` |
+| `data` | A service part that is mainly a nightly job over data (the metric snapshot job, the retention purge) | `force-app/core/<folder>/classes/` |
+| `screen` | One Console screen or wizard, on the generated mocks | `PW_Console/src/screens/<key>/` |
+| `portal` | One portal page, on the generated mocks | `PW_Portal/src/screens/<key>/` |
+| `lwc` | One record-page component, quick action, or screen flow | `force-app/core/main/default/lwc/<name>/`, `flows/` |
+| `report` | Report types, a report folder, and a dashboard | `reportTypes/`, `reports/`, `dashboards/` |
+
+`CON-001` and `POR-001` build the Console and portal shells: each screen folder brings its own `route.tsx`, and the shell finds it, so no two screen cards touch the same route table or menu file.
+
+## Rules the validator enforces
+
+- **Ids**: `<MODULE>-NNN`, the prefix equal to the card's module, unique across every file.
+- **Contracts**: every `implements` and `consumes` key is a real operation; every operation in `score/contracts` is implemented by exactly one card; only service and data cards implement; Console screens and LWCs consume staff operations; portal pages consume portal and public operations.
+- **One owner per file**: no path in `files` or `test_files` is owned by two cards (a folder owns everything under it; a `.cls` also owns its `-meta.xml`). No card owns generator output (`force-app/*/contracts/`, `src/api/generated/`, `src/api/mocks/`, the task board, the contracts, or these cards). Every path is repo-relative.
+- **Dependencies**: every `depends_on` names a card, and the graph has no cycle. Screens and portal pages wait only for their shell; they build on mocks. Service cards and LWCs wait for the service parts they call.
+- **Acceptance**: the feature is `score/acceptance/<module>.feature`, with at least one scenario; scenario names are unique within a feature.
+- **Test plan**: unit and negative cases on every card; 200-record bulk cases on service and data cards; guest cases wherever portal or public operations are involved.
+- **Regression scripts** (standing rule 13): every card names `regression.api` at `tests/regression/api/<module>/<ID>.spec.ts`; screen, portal, LWC, and report cards also name `regression.ui` at `tests/regression/ui/<module>/<ID>.spec.ts`. Both are in `test_files`, are written before the code, and carry the tag `@card:<ID>`. The UI script also takes the article's screenshots.
+- **Articles** (standing rule 12): a screen, portal, LWC, or report card is user-facing (`user_facing: true` or `screens`). A user-facing card has an article outline with a valid, unique slug, an audience from the list above, and steps that each say what to do, what the screenshot shows, and a link starting with `{{org}}/` (the org's Lightning host) or `{{site}}/` (the portal site). `next` is `index` or another article. The card owns `docs/how-to/<slug>.md`.
+- **Budget**: `ci_attempts` is 3 and `changed_lines` is at most 400.
+
+## Deep links
+
+- Console screens: `{{org}}/app/c__PW_Console#/<route>` (the Console's hash routes).
+- Portal pages: `{{site}}/#/<route>`, where `{{site}}` is the portal site address including its `volunteer` path.
+- Record-page components: the object's list view, `{{org}}/lightning/o/<Object>/list`, then a record.
+- Reports and dashboards: `{{org}}/lightning/o/Report/home` and `{{org}}/lightning/o/Dashboard/home`.

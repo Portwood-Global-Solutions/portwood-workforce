@@ -1,0 +1,444 @@
+# Movement 1 task cards for the Matching service (score/contracts/matching.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: MAT
+service: Matching
+cards:
+  - id: MAT-001
+    title: "Matching service: ranking"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_MatchingRankingService, implementing PW_IMatchingRankingService from
+      score/contracts/matching.yaml: ranking people for shifts, invitations, and recommendations. Queries go
+      in PW_MatchingRankingSelector with bind variables and WITH USER_MODE. Portal and public operations read
+      and write through PW_MatchingRankingSystem (without sharing, with a header comment), filtered to the
+      resolved identity's Contact or what it may act for; the generated PW_GuestMatchingResource already
+      resolves the session. Calls Eligibility.checkEligibility, Messaging.sendTemplated through the generated
+      PW_*Services accessors."
+    score_slices:
+      - score/contracts/matching.yaml#Ranking
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/people.yaml#PW_Availability__c
+      - score/model/programs.yaml#PW_Location__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/programs.yaml#PW_Role__c
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/people.yaml#PW_Volunteer_Skill__c
+    implements:
+      - Matching.rankCandidates
+      - Matching.scoreForShift
+      - Matching.inviteCandidates
+      - Matching.acceptInvite
+      - Matching.recommendShifts
+    consumes:
+      - Eligibility.checkEligibility
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/matching/classes/PW_MatchingRankingService.cls
+      - force-app/core/matching/classes/PW_MatchingRankingSelector.cls
+      - force-app/core/matching/classes/PW_MatchingRankingSystem.cls
+    test_files:
+      - force-app/core/matching/classes/PW_MatchingRankingServiceTest.cls
+      - force-app/core/matching/classes/PW_MatchingRankingSelectorTest.cls
+      - force-app/core/matching/classes/PW_MatchingRankingSystemTest.cls
+      - tests/regression/api/mat/MAT-001.spec.ts
+    read_only:
+      - score/contracts/matching.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/mat.feature
+    depends_on:
+      - ELG-001
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/mat.feature
+      scenarios:
+        - Rank eligible, free volunteers for a shift (the Fill a shift panel)
+        - Score given volunteers for a shift, for coverage waves and auto-fill
+        - Email chosen volunteers a one-click invite; the first yes takes the spot
+        - Take the spot from an invite link; later yeses get a thank-you and other shifts
+        - Shifts suggested to the signed-in volunteer from the same scoring
+        - "Accept invite is refused: Thanks! Someone else took this spot first. Here are other shifts that
+          need you"
+        - "Accept invite is refused: This invite has expired"
+        - Matching ranking refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "rankCandidates: Rank eligible, free volunteers for a shift (the Fill a shift panel); budget 8 SOQL,
+          0 DML, 6000 ms CPU"
+        - "scoreForShift: Score given volunteers for a shift, for coverage waves and auto-fill; budget 7 SOQL,
+          0 DML, 4000 ms CPU"
+        - "inviteCandidates: Email chosen volunteers a one-click invite; the first yes takes the spot; budget
+          4 SOQL, 2 DML, 3000 ms CPU"
+        - "acceptInvite: Take the spot from an invite link; later yeses get a thank-you and other shifts;
+          budget 14 SOQL, 3 DML, 1500 ms CPU"
+        - "recommendShifts: Shifts suggested to the signed-in volunteer from the same scoring; budget 7 SOQL,
+          0 DML, 3000 ms CPU"
+      bulk:
+        - scoreForShift with 200 items in one call stays within its budget
+      negative:
+        - rankCandidates refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - rankCandidates refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - scoreForShift refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+        - inviteCandidates refuses with PW_Error_Asg_Shift_Full ("This shift is full. You can join the
+          waitlist instead.")
+        - acceptInvite refuses with PW_Error_Mat_Invite_Taken ("Thanks! Someone else took this spot first.
+          Here are other shifts that need you.")
+        - acceptInvite refuses with PW_Error_Mat_Invite_Expired ("This invite has expired.")
+        - acceptInvite refuses with PW_Error_Asg_Not_Eligible ("You can't take this shift yet. See what's
+          missing below.")
+        - acceptInvite refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - "rankCandidates runs in user mode: a user with none of the Coordinator, ShiftLead,
+          ChapterCoordinator permission sets sees no records and changes none"
+      guest:
+        - "acceptInvite: works with no session and returns only allow-listed fields of published records"
+        - "acceptInvite: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+        - "recommendShifts: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query"
+        - "recommendShifts: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/mat/MAT-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MAT-002
+    title: "Matching service: skills"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_MatchingSkillsService, implementing PW_IMatchingSkillsService from
+      score/contracts/matching.yaml: skills and availability. Queries go in PW_MatchingSkillsSelector with
+      bind variables and WITH USER_MODE. Portal and public operations read and write through
+      PW_MatchingSkillsSystem (without sharing, with a header comment), filtered to the resolved identity's
+      Contact or what it may act for; the generated PW_GuestMatchingResource already resolves the session."
+    score_slices:
+      - score/contracts/matching.yaml#Skills
+      - score/model/people.yaml#Contact
+      - score/model/people.yaml#PW_Availability__c
+      - score/model/people.yaml#PW_Skill__c
+      - score/model/people.yaml#PW_Volunteer_Skill__c
+    implements:
+      - Matching.listSkills
+      - Matching.getMySkillsAndAvailability
+      - Matching.saveMySkillsAndAvailability
+      - Matching.getSkillsAndAvailability
+    consumes: []
+    files:
+      - force-app/core/matching/classes/PW_MatchingSkillsService.cls
+      - force-app/core/matching/classes/PW_MatchingSkillsSelector.cls
+      - force-app/core/matching/classes/PW_MatchingSkillsSystem.cls
+    test_files:
+      - force-app/core/matching/classes/PW_MatchingSkillsServiceTest.cls
+      - force-app/core/matching/classes/PW_MatchingSkillsSelectorTest.cls
+      - force-app/core/matching/classes/PW_MatchingSkillsSystemTest.cls
+      - tests/regression/api/mat/MAT-002.spec.ts
+    read_only:
+      - score/contracts/matching.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/mat.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/mat.feature
+      scenarios:
+        - The skill catalog, for filters on public pages and the profile
+        - The signed-in volunteer's skills and weekly availability
+        - Replace the signed-in volunteer's skills and weekly availability
+        - One volunteer's skills and availability (Volunteer 360 Skills and Availability tab)
+        - "Save my skills and availability is refused: The end time must be after the start time"
+        - Matching skills refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "listSkills: The skill catalog, for filters on public pages and the profile; budget 1 SOQL, 0 DML,
+          200 ms CPU"
+        - "getMySkillsAndAvailability: The signed-in volunteer's skills and weekly availability; budget 3
+          SOQL, 0 DML, 300 ms CPU"
+        - "saveMySkillsAndAvailability: Replace the signed-in volunteer's skills and weekly availability;
+          budget 3 SOQL, 5 DML, 800 ms CPU"
+        - "getSkillsAndAvailability: One volunteer's skills and availability (Volunteer 360 Skills and
+          Availability tab); budget 3 SOQL, 0 DML, 300 ms CPU"
+      bulk:
+        - listSkills with 200 related records in the org stays within its budget
+      negative:
+        - saveMySkillsAndAvailability refuses with PW_Error_Validation ("Something needs a fix. Check the
+          answers marked in red.")
+        - saveMySkillsAndAvailability refuses with PW_Error_Mat_Bad_Time ("The end time must be after the
+          start time.")
+        - getSkillsAndAvailability refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
+          removed.")
+        - "getSkillsAndAvailability runs in user mode: a user with none of the Coordinator, ShiftLead,
+          ChapterCoordinator permission sets sees no records and changes none"
+      guest:
+        - "listSkills: works with no session and returns only allow-listed fields of published records"
+        - "getMySkillsAndAvailability: no session, a blank, expired, revoked, or forged session, or one
+          without the self scope answers 401 before any query"
+        - "saveMySkillsAndAvailability: no session, a blank, expired, revoked, or forged session, or one
+          without the self scope answers 401 before any query"
+        - "saveMySkillsAndAvailability: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/mat/MAT-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MAT-003
+    title: Find the right people for a shift
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - find-people
+    goal: Ranked candidates for a shift by skills, availability, distance, and reliability, with reasons; invite
+      the best ones.
+    score_slices:
+      - score/contracts/matching.yaml#rankCandidates
+      - score/contracts/matching.yaml#inviteCandidates
+      - score/contracts/matching.yaml#getSkillsAndAvailability
+      - score/labels/find-people.yaml
+    implements: []
+    consumes:
+      - Matching.rankCandidates
+      - Matching.inviteCandidates
+      - Matching.getSkillsAndAvailability
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/find-people/
+      - score/screens/find-people.yaml
+      - score/labels/find-people.yaml
+      - docs/how-to/find-the-right-people-for-a-shift.md
+      - docs/how-to/images/find-the-right-people-for-a-shift/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/find-people/FindPeopleScreen.test.tsx
+      - tests/regression/ui/mat/MAT-003.spec.ts
+      - tests/regression/api/mat/MAT-003.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/mat.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/mat.feature
+      scenarios:
+        - A coordinator invites the top five people for a shift
+        - Each candidate shows why they ranked where they did
+        - People who cannot take the shift are not listed
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Matching.rankCandidates through the generated client and shows its answer
+        - calls Matching.inviteCandidates through the generated client and shows its answer
+        - calls Matching.getSkillsAndAvailability through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from rankCandidates stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Asg_Shift_Full message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/mat/MAT-003.spec.ts
+        api: tests/regression/api/mat/MAT-003.spec.ts
+    article:
+      slug: find-the-right-people-for-a-shift
+      title: Find the right people for a shift
+      audience: coordinator
+      module: matching
+      prerequisites:
+        - fill-a-shift
+      next: tell-us-your-skills-and-when-you-are-free
+      steps:
+        - do: Open a shift and click Find people.
+          screen: A shift with Find people outlined
+          link: "{{org}}/app/c__PW_Console#/shifts/match"
+        - do: Look at the list and the reasons for each person.
+          screen: The ranked list with reasons
+          link: "{{org}}/app/c__PW_Console#/shifts/match"
+        - do: Check the people to ask and click Invite.
+          screen: Five people checked with Invite outlined
+          link: "{{org}}/app/c__PW_Console#/shifts/match"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MAT-004
+    title: Tell us your skills and when you are free
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-skills
+    goal: Skills and availability, so shift picks fit you; accept an invite to a shift.
+    score_slices:
+      - score/contracts/matching.yaml#listSkills
+      - score/contracts/matching.yaml#getMySkillsAndAvailability
+      - score/contracts/matching.yaml#saveMySkillsAndAvailability
+      - score/contracts/matching.yaml#acceptInvite
+      - score/labels/my-skills.yaml
+    implements: []
+    consumes:
+      - Matching.listSkills
+      - Matching.getMySkillsAndAvailability
+      - Matching.saveMySkillsAndAvailability
+      - Matching.acceptInvite
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-skills/
+      - score/screens/my-skills.yaml
+      - score/labels/my-skills.yaml
+      - docs/how-to/tell-us-your-skills-and-when-you-are-free.md
+      - docs/how-to/images/tell-us-your-skills-and-when-you-are-free/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-skills/MySkillsScreen.test.tsx
+      - tests/regression/ui/mat/MAT-004.spec.ts
+      - tests/regression/api/mat/MAT-004.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/mat.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/mat.feature
+      scenarios:
+        - A volunteer adds two skills and weekend mornings
+        - Shift picks change after saving
+        - An invite accepted signs the volunteer up
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Matching.listSkills through the generated client and shows its answer
+        - calls Matching.getMySkillsAndAvailability through the generated client and shows its answer
+        - calls Matching.saveMySkillsAndAvailability through the generated client and shows its answer
+        - calls Matching.acceptInvite through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listSkills stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Mat_Bad_Time message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Mat_Invite_Taken message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Mat_Invite_Expired message in plain words on the step when an operation fails
+          with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - works for a guest with no session and sends no session field on public operations
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/mat/MAT-004.spec.ts
+        api: tests/regression/api/mat/MAT-004.spec.ts
+    article:
+      slug: tell-us-your-skills-and-when-you-are-free
+      title: Tell us your skills and when you are free
+      audience: volunteer
+      module: matching
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: see-skills-and-free-times-on-a-record
+      steps:
+        - do: Click Skills and times.
+          screen: The Skills and times page
+          link: "{{site}}/#/skills"
+        - do: Pick your skills.
+          screen: The skills list
+          link: "{{site}}/#/skills"
+        - do: Pick the times you are free and click Save.
+          screen: The week grid
+          link: "{{site}}/#/skills"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MAT-005
+    title: See skills and free times on a record
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - skills-card
+    goal: A Contact record component with the person skills and weekly free times.
+    score_slices:
+      - score/contracts/matching.yaml#getSkillsAndAvailability
+      - score/labels/skills-card.yaml
+    implements: []
+    consumes:
+      - Matching.getSkillsAndAvailability
+    files:
+      - force-app/core/main/default/lwc/pwSkillsAvailability/
+      - score/labels/skills-card.yaml
+      - docs/how-to/see-skills-and-free-times-on-a-record.md
+      - docs/how-to/images/see-skills-and-free-times-on-a-record/
+    test_files:
+      - force-app/core/main/default/lwc/pwSkillsAvailability/__tests__/pwSkillsAvailability.test.js
+      - tests/regression/ui/mat/MAT-005.spec.ts
+      - tests/regression/api/mat/MAT-005.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/mat.feature
+    depends_on:
+      - MAT-002
+    acceptance:
+      feature: score/acceptance/mat.feature
+      scenarios:
+        - Skills show with their level
+        - Free times show as a week grid
+        - A person with none says so
+    test_plan:
+      unit:
+        - pwSkillsAvailability renders from mocked Apex (getSkillsAndAvailability) with data from the shared
+          fixtures
+        - every string comes from a custom label; the component has design properties for App Builder
+        - the Open in Console link points at the right Console route
+      bulk: []
+      negative:
+        - shows the PW_Error_Not_Found message when the Apex call fails with it
+        - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/mat/MAT-005.spec.ts
+        api: tests/regression/api/mat/MAT-005.spec.ts
+    article:
+      slug: see-skills-and-free-times-on-a-record
+      title: See skills and free times on a record
+      audience: coordinator
+      module: matching
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open a Contact.
+          screen: The Skills and times card
+          link: "{{org}}/lightning/o/Contact/list"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

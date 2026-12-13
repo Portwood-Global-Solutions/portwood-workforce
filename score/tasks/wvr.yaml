@@ -1,0 +1,528 @@
+# Movement 1 task cards for the Waiver service (score/contracts/waiver.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: WVR
+service: Waiver
+cards:
+  - id: WVR-001
+    title: "Waiver service: templates"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_WaiverTemplatesService, implementing PW_IWaiverTemplatesService from
+      score/contracts/waiver.yaml: waiver templates and sending waiver requests. Queries go in
+      PW_WaiverTemplatesSelector with bind variables and WITH USER_MODE. Calls Messaging.sendTemplated through
+      the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/waiver.yaml#Templates
+      - score/model/people.yaml#Contact
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/compliance.yaml#PW_Waiver_Acceptance__c
+      - score/model/compliance.yaml#PW_Waiver_Template__c
+    implements:
+      - Waiver.saveTemplateDraft
+      - Waiver.activateTemplate
+      - Waiver.listTemplates
+      - Waiver.sendWaiverRequests
+    consumes:
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/waivers/classes/PW_WaiverTemplatesService.cls
+      - force-app/core/waivers/classes/PW_WaiverTemplatesSelector.cls
+    test_files:
+      - force-app/core/waivers/classes/PW_WaiverTemplatesServiceTest.cls
+      - force-app/core/waivers/classes/PW_WaiverTemplatesSelectorTest.cls
+      - tests/regression/api/wvr/WVR-001.spec.ts
+    read_only:
+      - score/contracts/waiver.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/wvr.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - Save the waiver wizard's draft (a new waiver, or a new version of a live one)
+        - Publish a waiver version; the old version retires and its acceptances keep pointing at it
+        - List waivers and their versions for the Waiver Editor
+        - Email volunteers a link to sign a waiver (the Send Waiver Request quick action)
+        - "Save template draft is refused: Add the waiver text before you publish"
+        - "Send waiver requests is refused: This waiver is not live yet. Publish it first"
+    test_plan:
+      unit:
+        - "saveTemplateDraft: Save the waiver wizard's draft (a new waiver, or a new version of a live one);
+          budget 2 SOQL, 1 DML, 600 ms CPU"
+        - "activateTemplate: Publish a waiver version; the old version retires and its acceptances keep
+          pointing at it; budget 2 SOQL, 1 DML, 600 ms CPU"
+        - "listTemplates: List waivers and their versions for the Waiver Editor; budget 2 SOQL, 0 DML, 500 ms
+          CPU"
+        - "sendWaiverRequests: Email volunteers a link to sign a waiver (the Send Waiver Request quick
+          action); budget 4 SOQL, 1 DML, 1500 ms CPU"
+      bulk:
+        - sendWaiverRequests with 200 items in one call stays within its budget
+      negative:
+        - saveTemplateDraft refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - saveTemplateDraft refuses with PW_Error_Wvr_Empty_Body ("Add the waiver text before you publish.")
+        - activateTemplate refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - sendWaiverRequests refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+        - sendWaiverRequests refuses with PW_Error_Wvr_Not_Active ("This waiver is not live yet. Publish it
+          first.")
+        - "saveTemplateDraft runs in user mode: a user with none of the Coordinator, SafetyOfficer permission
+          sets sees no records and changes none"
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/wvr/WVR-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: WVR-002
+    title: "Waiver service: signing"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_WaiverSigningService, implementing PW_IWaiverSigningService from score/contracts/waiver.yaml:
+      signing, signed waivers, outside acceptances, and expiry. Queries go in PW_WaiverSigningSelector with
+      bind variables and WITH USER_MODE. Portal and public operations read and write through
+      PW_WaiverSigningSystem (without sharing, with a header comment), filtered to the resolved identity's
+      Contact or what it may act for; the generated PW_GuestWaiverResource already resolves the session. Also
+      build the Flow action PW_RecordSignatureAction, the nightly 02:00 job PW_WaiverExpiryJob."
+    score_slices:
+      - score/contracts/waiver.yaml#Signing
+      - score/model/people.yaml#Contact
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/compliance.yaml#PW_Requirement__c
+      - score/model/compliance.yaml#PW_Waiver_Acceptance__c
+      - score/model/platform.yaml#PW_Waiver_Accepted__e
+      - score/model/compliance.yaml#PW_Waiver_Template__c
+    implements:
+      - Waiver.listSignedWaivers
+      - Waiver.listWaiversToSign
+      - Waiver.signWaiver
+      - Waiver.listMySignedWaivers
+      - Waiver.recordExternalAcceptances
+      - Waiver.expireAcceptances
+    consumes: []
+    files:
+      - force-app/core/waivers/classes/PW_WaiverSigningService.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningSelector.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningSystem.cls
+      - force-app/core/waivers/classes/PW_RecordSignatureAction.cls
+      - force-app/core/waivers/classes/PW_WaiverExpiryJob.cls
+    test_files:
+      - force-app/core/waivers/classes/PW_WaiverSigningServiceTest.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningSelectorTest.cls
+      - force-app/core/waivers/classes/PW_WaiverSigningSystemTest.cls
+      - force-app/core/waivers/classes/PW_RecordSignatureActionTest.cls
+      - force-app/core/waivers/classes/PW_WaiverExpiryJobTest.cls
+      - tests/regression/api/wvr/WVR-002.spec.ts
+    read_only:
+      - score/contracts/waiver.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/wvr.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - List signed waivers for volunteers (Volunteer 360 Waivers tab)
+        - The waivers the signed-in volunteer (or the minors they sign for) must sign now
+        - Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the volunteer at the
+          counter
+        - The signed-in volunteer's signed waivers, with PDF links
+        - Record acceptances signed outside the portal (DocGen, paper), from Flow
+        - Nightly, mark acceptances past their validity as expired and email re-sign links 30 days ahead
+        - "Sign waiver is refused: This waiver changed while you were reading it. Read the new version and
+          sign again"
+        - "Sign waiver is refused: Check the box that says you agree to sign online"
+        - Waiver signing refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "listSignedWaivers: List signed waivers for volunteers (Volunteer 360 Waivers tab); budget 3 SOQL, 0
+          DML, 800 ms CPU"
+        - "listWaiversToSign: The waivers the signed-in volunteer (or the minors they sign for) must sign now;
+          budget 5 SOQL, 0 DML, 800 ms CPU"
+        - "signWaiver: Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the
+          volunteer at the counter; budget 5 SOQL, 4 DML, 3000 ms CPU"
+        - "listMySignedWaivers: The signed-in volunteer's signed waivers, with PDF links; budget 3 SOQL, 0
+          DML, 500 ms CPU"
+        - "recordExternalAcceptances: Record acceptances signed outside the portal (DocGen, paper), from Flow;
+          budget 3 SOQL, 1 DML, 1500 ms CPU"
+        - "expireAcceptances: Nightly, mark acceptances past their validity as expired and email re-sign links
+          30 days ahead; budget 3 SOQL, 2 DML, 8000 ms CPU"
+      bulk:
+        - listSignedWaivers with 200 items in one call stays within its budget
+        - recordExternalAcceptances with 200 items in one call stays within its budget
+        - PW_WaiverExpiryJob over 200 records in one batch stays within the budget of expireAcceptances
+      negative:
+        - listSignedWaivers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+        - signWaiver refuses with PW_Error_Wvr_Text_Changed ("This waiver changed while you were reading it.
+          Read the new version and sign again.")
+        - signWaiver refuses with PW_Error_Wvr_Consent_Missing ("Check the box that says you agree to sign
+          online.")
+        - signWaiver refuses with PW_Error_Wvr_Not_Scrolled ("Read to the end of the waiver before you sign.")
+        - signWaiver refuses with PW_Error_Wvr_Guardian_Required ("A parent or guardian must sign for this
+          person.")
+        - recordExternalAcceptances refuses with PW_Error_Validation ("Something needs a fix. Check the
+          answers marked in red.")
+        - "listSignedWaivers runs in user mode: a user with none of the Coordinator, SafetyOfficer permission
+          sets sees no records and changes none"
+      guest:
+        - "listWaiversToSign: no session, a blank, expired, revoked, or forged session, or one without the
+          self or kiosk scope answers 401 before any query"
+        - "listWaiversToSign: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - "signWaiver: no session, a blank, expired, revoked, or forged session, or one without the self or
+          kiosk scope answers 401 before any query"
+        - "signWaiver: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "listMySignedWaivers: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query"
+      blue_button: []
+      regression:
+        api: tests/regression/api/wvr/WVR-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: WVR-003
+    title: Create a waiver
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - waiver-templates
+    goal: A wizard to write a waiver template, pick who must sign it and how often, preview it, and activate it.
+    score_slices:
+      - score/contracts/waiver.yaml#saveTemplateDraft
+      - score/contracts/waiver.yaml#activateTemplate
+      - score/contracts/waiver.yaml#listTemplates
+      - score/labels/waiver-templates.yaml
+    implements: []
+    consumes:
+      - Waiver.saveTemplateDraft
+      - Waiver.activateTemplate
+      - Waiver.listTemplates
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/waiver-templates/
+      - score/screens/waiver-templates.yaml
+      - score/labels/waiver-templates.yaml
+      - docs/how-to/create-a-waiver.md
+      - docs/how-to/images/create-a-waiver/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/waiver-templates/WaiverTemplatesScreen.test.tsx
+      - tests/regression/ui/wvr/WVR-003.spec.ts
+      - tests/regression/api/wvr/WVR-003.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/wvr.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - An admin activates a yearly waiver for one program
+        - A new version keeps the old signatures for the old version
+        - A waiver with no text cannot be activated
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Waiver.saveTemplateDraft through the generated client and shows its answer
+        - calls Waiver.activateTemplate through the generated client and shows its answer
+        - calls Waiver.listTemplates through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listTemplates stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Wvr_Empty_Body message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button:
+        - required answers only, blue button only, reaches Activate and calls Waiver.saveTemplateDraft
+        - Stop saves a draft and reopening the wizard resumes it; Back is a plain link
+      regression:
+        ui: tests/regression/ui/wvr/WVR-003.spec.ts
+        api: tests/regression/api/wvr/WVR-003.spec.ts
+    article:
+      slug: create-a-waiver
+      title: Create a waiver
+      audience: admin
+      module: waiver
+      prerequisites: []
+      next: see-who-signed-a-waiver
+      steps:
+        - do: Open Waivers and click New Waiver.
+          screen: The Waivers screen with New Waiver outlined
+          link: "{{org}}/app/c__PW_Console#/waivers/new"
+        - do: Type or paste the waiver text.
+          screen: The Text step
+          link: "{{org}}/app/c__PW_Console#/waivers/new"
+        - do: Pick the programs and how often people sign.
+          screen: The Who and how often step
+          link: "{{org}}/app/c__PW_Console#/waivers/new"
+        - do: Preview the waiver and click Activate.
+          screen: The Review step with Activate outlined
+          link: "{{org}}/app/c__PW_Console#/waivers/new"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: WVR-004
+    title: See who signed a waiver
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - signed-waivers
+    goal: Signed waivers by person, program, and date, with the signed copy; send waiver requests to people who
+      still need to sign.
+    score_slices:
+      - score/contracts/waiver.yaml#listSignedWaivers
+      - score/contracts/waiver.yaml#sendWaiverRequests
+      - score/labels/signed-waivers.yaml
+    implements: []
+    consumes:
+      - Waiver.listSignedWaivers
+      - Waiver.sendWaiverRequests
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/signed-waivers/
+      - score/screens/signed-waivers.yaml
+      - score/labels/signed-waivers.yaml
+      - docs/how-to/see-who-signed-a-waiver.md
+      - docs/how-to/images/see-who-signed-a-waiver/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/signed-waivers/SignedWaiversScreen.test.tsx
+      - tests/regression/ui/wvr/WVR-004.spec.ts
+      - tests/regression/api/wvr/WVR-004.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/wvr.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - A coordinator sees who has not signed for Saturday
+        - A coordinator sends a reminder to everyone who has not signed
+        - An expired signature shows as expired
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Waiver.listSignedWaivers through the generated client and shows its answer
+        - calls Waiver.sendWaiverRequests through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listSignedWaivers stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Wvr_Not_Active message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/wvr/WVR-004.spec.ts
+        api: tests/regression/api/wvr/WVR-004.spec.ts
+    article:
+      slug: see-who-signed-a-waiver
+      title: See who signed a waiver
+      audience: coordinator
+      module: waiver
+      prerequisites:
+        - create-a-waiver
+      next: sign-a-waiver
+      steps:
+        - do: Open Waivers and click Signed.
+          screen: The Signed tab
+          link: "{{org}}/app/c__PW_Console#/waivers/signed"
+        - do: Filter to people who still need to sign.
+          screen: The Not signed filter
+          link: "{{org}}/app/c__PW_Console#/waivers/signed"
+        - do: Check people and click Send request.
+          screen: Three people checked with Send request outlined
+          link: "{{org}}/app/c__PW_Console#/waivers/signed"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: WVR-005
+    title: Sign a waiver
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - sign-waivers
+    goal: Waivers to sign, read and sign by typing your name or drawing, and see the waivers you signed.
+    score_slices:
+      - score/contracts/waiver.yaml#listWaiversToSign
+      - score/contracts/waiver.yaml#signWaiver
+      - score/contracts/waiver.yaml#listMySignedWaivers
+      - score/labels/sign-waivers.yaml
+    implements: []
+    consumes:
+      - Waiver.listWaiversToSign
+      - Waiver.signWaiver
+      - Waiver.listMySignedWaivers
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-waivers/
+      - score/screens/sign-waivers.yaml
+      - score/labels/sign-waivers.yaml
+      - docs/how-to/sign-a-waiver.md
+      - docs/how-to/images/sign-a-waiver/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-waivers/SignWaiversScreen.test.tsx
+      - tests/regression/ui/wvr/WVR-005.spec.ts
+      - tests/regression/api/wvr/WVR-005.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/wvr.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - A volunteer signs a waiver by typing their name
+        - A minor waiver asks for a parent
+        - A signed waiver shows with its date
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Waiver.listWaiversToSign through the generated client and shows its answer
+        - calls Waiver.signWaiver through the generated client and shows its answer
+        - calls Waiver.listMySignedWaivers through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listWaiversToSign stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Wvr_Text_Changed message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Wvr_Consent_Missing message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Wvr_Not_Scrolled message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Wvr_Guardian_Required message in plain words on the step when an operation fails
+          with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/wvr/WVR-005.spec.ts
+        api: tests/regression/api/wvr/WVR-005.spec.ts
+    article:
+      slug: sign-a-waiver
+      title: Sign a waiver
+      audience: volunteer
+      module: waiver
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: report-on-waivers-training-and-checks
+      steps:
+        - do: Click Waivers.
+          screen: The Waivers to sign list
+          link: "{{site}}/#/waivers"
+        - do: Read the waiver and type your full name.
+          screen: The signing page
+          link: "{{site}}/#/waivers"
+        - do: Tap Sign.
+          screen: The Sign button outlined
+          link: "{{site}}/#/waivers"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: WVR-006
+    title: Report on waivers, training, and checks
+    section: report
+    effort: high
+    user_facing: true
+    screens:
+      - compliance-reports
+    goal: Who signed which waiver, training done and due, and background checks by status, and the Compliance
+      dashboard.
+    score_slices:
+      - score/model/compliance.yaml#PW_Waiver_Acceptance__c
+      - score/model/compliance.yaml#PW_Waiver_Template__c
+      - score/model/training.yaml#PW_Course_Enrollment__c
+      - score/model/provider-slots.yaml#PW_Background_Check__c
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/reportTypes/PW_Waiver_Acceptances.reportType-meta.xml
+      - force-app/core/main/default/reportTypes/PW_Course_Enrollments.reportType-meta.xml
+      - force-app/core/main/default/reportTypes/PW_Background_Checks.reportType-meta.xml
+      - force-app/core/main/default/reports/PW_Compliance_Reports.reportFolder-meta.xml
+      - force-app/core/main/default/reports/PW_Compliance_Reports/
+      - force-app/core/main/default/dashboards/PW_Compliance_Dashboards.dashboardFolder-meta.xml
+      - force-app/core/main/default/dashboards/PW_Compliance_Dashboards/
+      - docs/how-to/report-on-waivers-training-and-checks.md
+      - docs/how-to/images/report-on-waivers-training-and-checks/
+    test_files:
+      - tests/regression/ui/wvr/WVR-006.spec.ts
+      - tests/regression/api/wvr/WVR-006.spec.ts
+    read_only:
+      - force-app/core/main/default/objects/
+      - score/acceptance/wvr.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - Waivers expiring in 30 days are listed
+        - Training due this month shows
+        - Background checks to review show for the safety officer
+    test_plan:
+      unit:
+        - each report and report type deploys and runs in a scratch org seeded by PW_TestDataFactory and the
+          sample data
+        - each dashboard component shows the numbers its source report shows
+        - report and dashboard names, descriptions, and folder names use the PW_ prefix and plain words
+      bulk:
+        - with 2,000 source records each report runs inside the standard report limits
+      negative:
+        - a user without the Portwood permission sets cannot open the folders
+        - no report depends on a field a permission set hides
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/wvr/WVR-006.spec.ts
+        api: tests/regression/api/wvr/WVR-006.spec.ts
+    article:
+      slug: report-on-waivers-training-and-checks
+      title: Report on waivers, training, and checks
+      audience: admin
+      module: waiver
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open the Portwood Compliance dashboard.
+          screen: The dashboard
+          link: "{{org}}/lightning/o/Dashboard/home"
+        - do: Open Waivers expiring soon.
+          screen: The report
+          link: "{{org}}/lightning/o/Report/home"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

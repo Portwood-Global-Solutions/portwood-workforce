@@ -1,0 +1,338 @@
+service: Messaging
+module: MSG
+folder: messaging
+summary: >-
+  The one messaging service: Salesforce email behind PW_EmailProvider, a Message log of everything
+  sent and received, opt-ins and quiet hours, bulk sends held five minutes with a Stop button,
+  one-click confirm and cancel links, two-way replies through an Apex email service, reminders, and
+  each volunteer's private ICS calendar feed. No SMS, no outside connections in core.
+access: [Admin, Coordinator, ShiftLead, EventStaff, ChapterCoordinator]
+
+parts:
+  Sends: Audiences, sends, held sends, templated sends, and reminders.
+  Inbox: Two-way messages between staff and volunteers.
+  Preferences: Message preferences, one-click links, and the calendar feed.
+
+objects:
+  Contact: Contact
+  Shift: PW_Shift__c
+  Event: PW_Event__c
+  Role: PW_Role__c
+  Program: PW_Program__c
+  Assignment: PW_Assignment__c
+  Registration: PW_Registration__c
+  Message: PW_Message__c
+  Broadcast: PW_Broadcast__c
+  EmailTemplate: EmailTemplate
+  OrgWideEmailAddress: OrgWideEmailAddress
+  PortalSession: PW_Portal_Session__c
+  Settings: PW_Settings__mdt
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+
+enums:
+  AudienceKind: [Shift, Event, Role, Program, NoShiftInDays, Contacts, Tag]
+  MessageStatus: [Queued, Held, Sent, Failed, Bounced, Cancelled, Received]
+  MessageDirection: [Inbound, Outbound]
+  OneClickAction: [Confirm, Cancel, Unsubscribe]
+  PreferredChannel: [Email, Portal Only]
+
+types:
+  AudienceQuery:
+    description: Who a message goes to.
+    fields:
+      kind: AudienceKind
+      recordId: Id?
+      days: Integer?
+      contactIds: { type: List<Id>, maxItems: 2000 }
+      tagName: { type: String, optional: true, maxLength: 80 }
+  AudiencePreview:
+    description: How many people a message reaches, and how many are skipped.
+    fields:
+      count: Integer
+      optedOut: Integer
+      noEmail: Integer
+      sampleNames: List<String>
+  MessageDraft:
+    description: The Message volunteers wizard's answers.
+    fields:
+      audience: AudienceQuery
+      templateKey: { type: String, optional: true, maxLength: 80 }
+      subject: { type: String, maxLength: 255 }
+      bodyHtml: { type: String, maxLength: 32768 }
+      sendAt: Datetime?
+  SendResult:
+    description: A held bulk send and when it can no longer be stopped.
+    fields:
+      batchId: Id
+      queued: Integer
+      skippedOptOut: Integer
+      stopUntil: Datetime
+  PendingSend:
+    description: A bulk send that is still held and can be stopped.
+    fields:
+      batchId: Id
+      subject: String
+      recipients: Integer
+      createdByName: String
+      sendsAt: Datetime
+  MessageView:
+    description: One logged message.
+    fields:
+      messageId: Id
+      contactId: Id
+      contactName: String
+      direction: MessageDirection
+      subject: String?
+      preview: String
+      status: MessageStatus
+      sentAt: Datetime
+      relatedRecordId: Id?
+  ThreadView:
+    description: The conversation with one volunteer.
+    fields:
+      contactId: Id
+      contactName: String
+      unread: Integer
+      messages: List<MessageView>
+  ThreadQuery:
+    description: Which conversations the Messages screen shows.
+    fields:
+      unreadOnly: Boolean
+      searchText: { type: String, optional: true, maxLength: 80 }
+      limitCount: Integer
+  StaffReply:
+    description: A coordinator's answer to a volunteer.
+    fields:
+      contactId: Id
+      inReplyToId: Id?
+      bodyText: { type: String, maxLength: 32768 }
+  OneClickResult:
+    description: What a one-click email link did.
+    fields:
+      action: OneClickAction
+      done: Boolean
+      messageKey: String
+  NotificationPreferences:
+    description: How a volunteer wants to hear from the org.
+    fields:
+      emailOptIn: Boolean
+      preferredChannel: PreferredChannel
+      preferredLanguage: { type: String, maxLength: 10 }
+      quietHoursStart: { type: String, optional: true, maxLength: 5, format: time }
+      quietHoursEnd: { type: String, optional: true, maxLength: 5, format: time }
+      reminderLeadHours: Integer?
+  TemplatedSend:
+    description: One email another service asks Messaging to send.
+    fields:
+      contactId: Id
+      templateKey: { type: String, maxLength: 80 }
+      relatedRecordId: Id?
+      mergeValues: Map<String,String>
+  CalendarFeedLink:
+    description: The volunteer's private calendar link.
+    fields:
+      feedUrl: String
+      createdOn: Date
+
+errors:
+  PW_Error_Msg_No_Recipients: Nobody in that group can get email right now.
+  PW_Error_Msg_Too_Late_To_Stop: Those messages already went out.
+  PW_Error_Msg_Link_Used: This link was already used or has expired.
+  PW_Error_Msg_Daily_Limit: Salesforce's daily email limit is reached. The rest will send tomorrow.
+  PW_Error_Msg_Empty_Message: Add a subject and a message.
+
+operations:
+  previewAudience:
+    part: Sends
+    summary: Count who a message would reach, and who is skipped for opt-out or no email.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      query: AudienceQuery
+    output: AudiencePreview
+    errors: [PW_Error_Validation]
+    reads: [Contact, Assignment, Registration, Shift, Event, Role, Program]
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 1500, rows: 20000 }
+  sendMessage:
+    part: Sends
+    summary: Queue a bulk message, held five minutes so it can be stopped.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: MessageDraft
+    output: SendResult
+    errors: [PW_Error_Msg_No_Recipients, PW_Error_Msg_Empty_Message, PW_Error_Validation]
+    reads: [Contact, Assignment, Registration, EmailTemplate]
+    writes: [Broadcast, Message]
+    budget: { soql: 5, dml: 2, cpuMs: 4000 }
+  stopSend:
+    part: Sends
+    summary: Stop a held bulk send (the red Stop sending button on Home).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      batchId: Id
+    output: Integer
+    errors: [PW_Error_Not_Found, PW_Error_Msg_Too_Late_To_Stop]
+    reads: [Broadcast, Message]
+    writes: [Broadcast, Message]
+    budget: { soql: 2, dml: 2, cpuMs: 1500 }
+  listPendingSends:
+    part: Sends
+    summary: Held bulk sends that can still be stopped.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: List<PendingSend>
+    errors: []
+    reads: [Broadcast]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  listThreads:
+    part: Inbox
+    summary: Conversations for the Messages screen.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      query: ThreadQuery
+    output: List<ThreadView>
+    errors: [PW_Error_Validation]
+    reads: [Message, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
+  replyToVolunteer:
+    part: Inbox
+    summary: A coordinator answers a volunteer; the reply is logged on the thread.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      reply: StaffReply
+    output: MessageView
+    errors: [PW_Error_Validation, PW_Error_Msg_Daily_Limit]
+    reads: [Contact, Message]
+    writes: [Message]
+    budget: { soql: 3, dml: 1, cpuMs: 800 }
+  listMyMessages:
+    part: Inbox
+    summary: The signed-in volunteer's conversation with the org.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<MessageView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [Message]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  replyAsVolunteer:
+    part: Inbox
+    summary: The signed-in volunteer writes to the org from the portal.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      bodyText: { type: String, maxLength: 32768 }
+      inReplyToId: Id?
+    output: MessageView
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited]
+    reads: [Message]
+    writes: [Message]
+    budget: { soql: 2, dml: 1, cpuMs: 500 }
+  getMyPreferences:
+    part: Preferences
+    summary: The signed-in volunteer's notification preferences.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: NotificationPreferences
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  saveMyPreferences:
+    part: Preferences
+    summary: Save the signed-in volunteer's notification preferences.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      preferences: NotificationPreferences
+    output: NotificationPreferences
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Contact]
+    writes: [Contact]
+    budget: { soql: 1, dml: 1, cpuMs: 300 }
+  getMyCalendarFeed:
+    part: Preferences
+    summary: The signed-in volunteer's private calendar link, made on first ask.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: CalendarFeedLink
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact]
+    writes: [Contact]
+    budget: { soql: 1, dml: 1, cpuMs: 300 }
+  applyOneClick:
+    part: Preferences
+    summary: Confirm, cancel, or unsubscribe from a single-use link in an email.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      actionKey: { type: String, maxLength: 64 }
+    output: OneClickResult
+    errors: [PW_Error_Msg_Link_Used, PW_Error_Rate_Limited]
+    reads: [Message, Assignment, Registration, RateLimitBucket]
+    writes: [Message, Assignment, Registration, Contact, RateLimitBucket]
+    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+  renderCalendarFeed:
+    part: Preferences
+    summary: The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key.
+    callers: [public]
+    exposure: [rest]
+    rest: PW_GuestCalendarFeedResource
+    inputs:
+      feedKey: { type: String, maxLength: 64 }
+    output: String
+    errors: [PW_Error_Not_Found, PW_Error_Rate_Limited]
+    reads: [Contact, Assignment, Shift, RateLimitBucket]
+    writes: [RateLimitBucket]
+    budget: { soql: 4, dml: 1, cpuMs: 1500 }
+  sendTemplated:
+    part: Sends
+    summary: Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      sends: List<TemplatedSend>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Msg_Daily_Limit]
+    reads: [Contact, EmailTemplate, OrgWideEmailAddress, Settings]
+    writes: [Message]
+    budget: { soql: 4, dml: 1, cpuMs: 5000 }
+  releaseHeldSends:
+    part: Sends
+    summary: Send bulk batches whose five-minute hold has passed.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      asOf: Datetime
+    output: Integer
+    errors: []
+    reads: [Broadcast, Message]
+    writes: [Broadcast, Message]
+    budget: { soql: 3, dml: 2, cpuMs: 8000 }
+  sendReminders:
+    part: Sends
+    summary: Send shift and event reminders whose lead time (24 hours and 2 hours by default) has come.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      asOf: Datetime
+    output: Integer
+    errors: []
+    reads: [Assignment, Registration, Shift, Event, Settings]
+    writes: [Message, Assignment]
+    budget: { soql: 5, dml: 2, cpuMs: 8000 }
+
+jobs:
+  PW_HeldSendJob: { schedule: "every 5 minutes", calls: releaseHeldSends, batchSize: 200 }
+  PW_ReminderJob: { schedule: "hourly", calls: sendReminders, batchSize: 200 }

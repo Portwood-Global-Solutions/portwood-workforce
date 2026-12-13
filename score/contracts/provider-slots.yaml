@@ -1,0 +1,374 @@
+service: ProviderSlots
+module: PRV
+folder: providers
+summary: >-
+  The wiring for outside services with no callout: background checks, payments for paid tickets,
+  donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event
+  Only), publishes PW_Provider_Request__e when work is needed, and takes results back through one
+  invocable action per slot or an inbound REST endpoint that is off by default and checks a signed
+  timestamp. Each slot ships a demo adapter so the whole flow runs with no outside service.
+access: [Admin, Coordinator, SafetyOfficer, EventStaff]
+
+parts:
+  Slots: Slot setup, the test request, the Give link, and gifts.
+  Checks: Request background checks, take results, and review them.
+  Payments: Checkout requests and payment results for paid registrations.
+  Stipends: Expense claims, payout batches, and payout results.
+
+objects:
+  Contact: Contact
+  ProviderAdapter: PW_Provider_Adapter__mdt
+  BackgroundCheck: PW_Background_Check__c
+  Payment: PW_Payment__c
+  Gift: PW_Gift__c
+  Registration: PW_Registration__c
+  StipendRule: PW_Stipend_Rule__c
+  ExpenseClaim: PW_Expense_Claim__c
+  PayoutBatch: PW_Payout_Batch__c
+  Payout: PW_Payout__c
+  ContentVersion: ContentVersion
+  ProviderRequest: PW_Provider_Request__e
+  Message: PW_Message__c
+
+enums:
+  ProviderSlot: [Background Checks, Payments, Donations, Stipends]
+  AdapterKind: [Manual, Flow, Apex, Event Only, Demo]
+  BackgroundCheckStatus: [Requested, Consent Pending, In Progress, Needs Review, Clear, Consider, Expired]
+  CheckReviewOutcome: [Clear, Consider, Pre-Adverse Notice, Adverse Action]
+  PaymentStatus: [Pending, Paid, Failed, Refunded]
+  PayoutStatus: [Draft, Sent, Paid, Failed]
+  ClaimKind: [Mileage, Expense]
+  ClaimStatus: [Submitted, Approved, Rejected, Paid]
+
+types:
+  SlotStatus:
+    description: Whether a slot is ready, and the reason in plain words when it isn't.
+    fields:
+      slot: ProviderSlot
+      adapterKind: AdapterKind
+      adapterName: String?
+      ready: Boolean
+      reasonKey: String?
+      lastTestAt: Datetime?
+  SlotConfigInput:
+    description: The Plug in a provider wizard's answers.
+    fields:
+      slot: ProviderSlot
+      adapterKind: AdapterKind
+      adapterName: { type: String, optional: true, maxLength: 80, description: The Flow API name or Apex class name }
+  ProviderRequestResult:
+    description: A published request and its id for matching the result.
+    fields:
+      requestKey: String
+      slot: ProviderSlot
+      recordId: Id
+      action: String
+      published: Boolean
+  BackgroundCheckRequest:
+    description: Order checks for volunteers. Consent comes first.
+    fields:
+      contactIds: { type: List<Id>, maxItems: 200 }
+      packageName: { type: String, maxLength: 80 }
+  BackgroundCheckResult:
+    description: A result back from a provider. Status, dates, and a reference only; never the report.
+    fields:
+      requestKey: { type: String, maxLength: 64 }
+      checkId: Id
+      status: BackgroundCheckStatus
+      completedOn: Date?
+      expiresOn: Date?
+      providerReference: { type: String, maxLength: 255 }
+  BackgroundCheckView:
+    description: A check for the Safety Officer.
+    fields:
+      checkId: Id
+      contactId: Id
+      contactName: String
+      packageName: String
+      status: BackgroundCheckStatus
+      requestedOn: Date
+      completedOn: Date?
+      expiresOn: Date?
+      nextStepDue: Date?
+  CheckReview:
+    description: The Safety Officer's decision, with the adverse-action waiting period when it applies.
+    fields:
+      checkId: Id
+      outcome: CheckReviewOutcome
+      note: { type: String, optional: true, maxLength: 2000 }
+  PaymentResult:
+    description: A payment result from the org's payment app or Flow.
+    fields:
+      requestKey: { type: String, maxLength: 64 }
+      registrationId: Id
+      status: PaymentStatus
+      amount: Decimal
+      providerReference: { type: String, maxLength: 255 }
+  GiftInput:
+    description: A gift from the donation slot (used only when neither NPSP nor Nonprofit Cloud is installed).
+    fields:
+      contactId: Id
+      amount: Decimal
+      giftDate: Date
+      providerReference: { type: String, maxLength: 255 }
+  ExpenseClaimInput:
+    description: Mileage or an out-of-pocket cost with a receipt photo.
+    fields:
+      kind: ClaimKind
+      claimDate: Date
+      amount: Decimal?
+      miles: Decimal?
+      description: { type: String, maxLength: 1000 }
+      receipt: FileInput?
+  ExpenseClaimView:
+    description: A claim and its status.
+    fields:
+      claimId: Id
+      contactName: String
+      kind: ClaimKind
+      claimDate: Date
+      amount: Decimal
+      status: ClaimStatus
+  PayoutBatchView:
+    description: A batch of payouts for a period.
+    fields:
+      batchId: Id
+      range: DateRange
+      payouts: Integer
+      total: Decimal
+      status: PayoutStatus
+  PayoutResult:
+    description: A payout result from the org's payment tool.
+    fields:
+      requestKey: { type: String, maxLength: 64 }
+      payoutId: Id
+      status: PayoutStatus
+      providerReference: { type: String, maxLength: 255 }
+
+errors:
+  PW_Error_Prv_Slot_Not_Ready: This provider isn't set up yet. Finish the Plug in a provider steps.
+  PW_Error_Prv_Unknown_Request: That result doesn't match any request Portwood sent.
+  PW_Error_Prv_Replayed_Result: That result was already recorded.
+  PW_Error_Prv_Bad_Adapter: Portwood can't find that Flow or Apex class. Check the name.
+  PW_Error_Prv_Consent_Missing: The volunteer must sign the consent form first.
+  PW_Error_Prv_Waiting_Period: The waiting period isn't over yet.
+
+operations:
+  getSlotStatuses:
+    part: Slots
+    summary: Each slot's adapter and whether it is ready.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<SlotStatus>
+    errors: []
+    reads: [ProviderAdapter]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 500 }
+  configureSlot:
+    part: Slots
+    summary: Pick a slot's adapter; saving checks that the Flow or class exists.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      input: SlotConfigInput
+    output: SlotStatus
+    errors: [PW_Error_Validation, PW_Error_Prv_Bad_Adapter]
+    reads: [ProviderAdapter]
+    writes: [ProviderAdapter]
+    budget: { soql: 2, dml: 0, cpuMs: 1500 }
+  sendTestRequest:
+    part: Slots
+    summary: Send a test request through a slot and report whether a result came back.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      slot: ProviderSlot
+    output: SlotStatus
+    errors: [PW_Error_Prv_Slot_Not_Ready]
+    reads: [ProviderAdapter]
+    writes: []
+    publishes: [ProviderRequest]
+    budget: { soql: 2, dml: 0, cpuMs: 1500 }
+  requestBackgroundChecks:
+    part: Checks
+    summary: Start checks; volunteers without consent get the consent form first.
+    callers: [staff, system]
+    exposure: [aura, internal]
+    inputs:
+      request: BackgroundCheckRequest
+    output: List<ProviderRequestResult>
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Slot_Not_Ready]
+    reads: [Contact, BackgroundCheck, ProviderAdapter]
+    writes: [BackgroundCheck, Message]
+    publishes: [ProviderRequest]
+    budget: { soql: 4, dml: 2, cpuMs: 2000 }
+  recordBackgroundCheckResults:
+    part: Checks
+    summary: Store background check results from Flow, an adapter, or the signed endpoint.
+    callers: [system]
+    exposure: [invocable, rest]
+    invocable: PW_RecordBackgroundCheckResultAction
+    rest: PW_ProviderResultResource
+    inputs:
+      results: List<BackgroundCheckResult>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Prv_Consent_Missing]
+    reads: [BackgroundCheck]
+    writes: [BackgroundCheck, Message]
+    budget: { soql: 2, dml: 2, cpuMs: 1500 }
+  listBackgroundChecks:
+    part: Checks
+    summary: Checks for the Safety Officer, the ones needing review first.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      statuses: List<BackgroundCheckStatus>
+    output: List<BackgroundCheckView>
+    errors: []
+    reads: [BackgroundCheck, Contact]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 500 }
+  reviewBackgroundCheck:
+    part: Checks
+    summary: The Safety Officer clears a check or starts the adverse-action steps with their waiting period.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      review: CheckReview
+    output: BackgroundCheckView
+    errors: [PW_Error_Not_Found, PW_Error_Prv_Waiting_Period]
+    reads: [BackgroundCheck]
+    writes: [BackgroundCheck, Message]
+    budget: { soql: 2, dml: 2, cpuMs: 800 }
+  requestCheckout:
+    part: Payments
+    summary: Publish a checkout request for paid registrations.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      registrationIds: List<Id>
+    output: List<ProviderRequestResult>
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Slot_Not_Ready]
+    reads: [Registration, ProviderAdapter]
+    writes: [Payment]
+    publishes: [ProviderRequest]
+    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+  recordPaymentResults:
+    part: Payments
+    summary: Store payment results and confirm or release the registrations.
+    callers: [system]
+    exposure: [invocable, rest]
+    invocable: PW_RecordPaymentAction
+    rest: PW_ProviderResultResource
+    inputs:
+      results: List<PaymentResult>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result]
+    reads: [Payment, Registration]
+    writes: [Payment, Registration, Message]
+    budget: { soql: 3, dml: 3, cpuMs: 1500 }
+  recordGifts:
+    part: Slots
+    summary: Store gifts from the donation slot.
+    callers: [system]
+    exposure: [invocable, rest]
+    invocable: PW_RecordGiftAction
+    rest: PW_ProviderResultResource
+    inputs:
+      gifts: List<GiftInput>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Replayed_Result]
+    reads: [Contact, Gift]
+    writes: [Gift]
+    budget: { soql: 2, dml: 1, cpuMs: 1000 }
+  getGiveLink:
+    part: Slots
+    summary: The org's donation link for the Give button, or none when the slot is off.
+    callers: [public]
+    exposure: [rest]
+    inputs: {}
+    output: String
+    errors: []
+    reads: [ProviderAdapter]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  submitMyExpenseClaim:
+    part: Stipends
+    summary: The signed-in volunteer claims mileage or an expense with a receipt photo.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      claim: ExpenseClaimInput
+    output: ExpenseClaimView
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off]
+    reads: [StipendRule]
+    writes: [ExpenseClaim, ContentVersion]
+    budget: { soql: 2, dml: 3, cpuMs: 1500, heapKb: 6000 }
+  listExpenseClaims:
+    part: Stipends
+    summary: Claims waiting for approval.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      statuses: List<ClaimStatus>
+    output: List<ExpenseClaimView>
+    errors: []
+    reads: [ExpenseClaim, Contact]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  decideExpenseClaims:
+    part: Stipends
+    summary: Approve or reject claims.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      claimIds: List<Id>
+      outcome: Decision
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many]
+    reads: [ExpenseClaim]
+    writes: [ExpenseClaim, Message]
+    budget: { soql: 2, dml: 2, cpuMs: 1000 }
+  buildPayoutBatch:
+    part: Stipends
+    summary: Gather approved stipends and claims for a period into payouts, checking year-to-date thresholds.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      range: DateRange
+    output: PayoutBatchView
+    errors: [PW_Error_Validation, PW_Error_Prv_Slot_Not_Ready]
+    reads: [StipendRule, ExpenseClaim, Contact]
+    writes: [PayoutBatch, Payout, ExpenseClaim]
+    publishes: [ProviderRequest]
+    budget: { soql: 5, dml: 3, cpuMs: 6000 }
+  exportPayoutCsv:
+    part: Stipends
+    summary: A CSV of a payout batch for the org's accounts payable tool.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      batchId: Id
+    output: FileLink
+    errors: [PW_Error_Not_Found]
+    reads: [PayoutBatch, Payout, Contact]
+    writes: [ContentVersion]
+    budget: { soql: 2, dml: 1, cpuMs: 3000 }
+  recordPayoutResults:
+    part: Stipends
+    summary: Store payout results from the org's payment tool.
+    callers: [system]
+    exposure: [invocable, rest]
+    invocable: PW_RecordPayoutAction
+    rest: PW_ProviderResultResource
+    inputs:
+      results: List<PayoutResult>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result]
+    reads: [Payout, PayoutBatch]
+    writes: [Payout, PayoutBatch, Message]
+    budget: { soql: 2, dml: 3, cpuMs: 1500 }

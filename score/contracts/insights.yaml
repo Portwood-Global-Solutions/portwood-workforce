@@ -1,0 +1,215 @@
+service: Insights
+module: INS
+folder: insights
+summary: >-
+  The numbers: the Console Home to-do list, the Insights page (tiles, trends, filters by date,
+  program, and chapter, with a table view and CSV for every chart), the Ask a question wizard, the
+  lead's team summary in the portal, and the nightly Metric Snapshot job that keeps trends fast at
+  any data size. Totals match the packaged reports for the same filters, and groups smaller than the
+  privacy threshold are hidden.
+access: [Admin, Coordinator, ChapterCoordinator, EventStaff, SafetyOfficer]
+
+parts:
+  Home: The Console Home to-do list.
+  Metrics: The Insights page, its CSV, Ask a question, and the lead team summary.
+  Snapshots: The nightly Metric Snapshot job and rebuilding past days.
+
+objects:
+  Contact: Contact
+  Program: PW_Program__c
+  Chapter: PW_Chapter__c
+  Shift: PW_Shift__c
+  Assignment: PW_Assignment__c
+  TimeEntry: PW_Time_Entry__c
+  Application: PW_Application__c
+  Registration: PW_Registration__c
+  WaiverSignature: PW_Waiver_Acceptance__c
+  Incident: PW_Incident__c
+  MetricSnapshot: PW_Metric_Snapshot__c
+  ContentVersion: ContentVersion
+  Report: Report
+  Settings: PW_Settings__mdt
+
+enums:
+  MetricUnit: [Count, Hours, Currency, Percent]
+  TodoKind: [ApplicationsToReview, ShiftsShort, HoursToApprove, WaiversExpiring, HeldMessages, UnfinishedWizards, IncidentsOpen, ChecksToReview]
+  Granularity: [Day, Week, Month]
+
+types:
+  InsightsQuery:
+    description: The Insights page filters.
+    fields:
+      range: DateRange
+      programIds: List<Id>
+      chapterId: Id?
+      metricKeys: List<String>
+      granularity: Granularity
+  MetricTile:
+    description: One number on the Insights page, with last period's number and the report behind it.
+    fields:
+      metricKey: String
+      labelKey: String
+      value: Decimal
+      previousValue: Decimal?
+      unit: MetricUnit
+      suppressed: Boolean
+      reportDeveloperName: String?
+  TrendPoint:
+    description: One point on a trend line.
+    fields:
+      metricKey: String
+      periodStart: Date
+      value: Decimal
+      suppressed: Boolean
+  InsightsResult:
+    description: Tiles and trends for the chosen filters.
+    fields:
+      tiles: List<MetricTile>
+      trend: List<TrendPoint>
+      snapshotDate: Date?
+      suppressedCount: Integer
+  QuestionItem:
+    description: A question in the Ask a question list.
+    fields:
+      questionKey: String
+      labelKey: String
+      metricKeys: List<String>
+      defaultDays: Integer
+  AnswerResult:
+    description: The answer as a number and a chart, with the report behind it.
+    fields:
+      questionKey: String
+      value: Decimal
+      unit: MetricUnit
+      points: List<TrendPoint>
+      reportDeveloperName: String?
+      suppressed: Boolean
+  HomeTodo:
+    description: One line on the Console Home to-do list, with the wizard its blue button starts.
+    fields:
+      kind: TodoKind
+      count: Integer
+      labelKey: String
+      route: String
+      priority: Integer
+  TeamSummary:
+    description: A lead's view of the shifts they lead.
+    fields:
+      shiftsLed: Integer
+      fillRate: Decimal
+      hoursThisMonth: Decimal
+      noShowsThisMonth: Integer
+  SnapshotResult:
+    description: What one nightly snapshot run wrote.
+    fields:
+      snapshotDate: Date
+      rowsWritten: Integer
+      metrics: Integer
+
+errors:
+  PW_Error_Ins_Unknown_Metric: We don't know that number. Pick one from the list.
+  PW_Error_Ins_Range_Too_Long: Pick a range of five years or less.
+  PW_Error_Ins_Unknown_Question: We don't know that question. Pick one from the list.
+
+operations:
+  getHomeTodos:
+    part: Home
+    summary: What needs doing today, each with the wizard that does it.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: List<HomeTodo>
+    errors: []
+    reads: [Application, Shift, Assignment, TimeEntry, WaiverSignature, Incident]
+    writes: []
+    budget: { soql: 9, dml: 0, cpuMs: 2000 }
+  getInsights:
+    part: Metrics
+    summary: Tiles and trends for the Insights page, read from snapshots for past days.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: InsightsQuery
+    output: InsightsResult
+    errors: [PW_Error_Validation, PW_Error_Ins_Unknown_Metric, PW_Error_Ins_Range_Too_Long]
+    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Program, Chapter, Settings]
+    writes: []
+    budget: { soql: 8, dml: 0, cpuMs: 4000, rows: 40000 }
+  exportInsightsCsv:
+    part: Metrics
+    summary: The numbers behind the Insights page as CSV. Counts and totals only, never names.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      query: InsightsQuery
+    output: FileLink
+    errors: [PW_Error_Validation, PW_Error_Ins_Unknown_Metric]
+    reads: [MetricSnapshot, Settings]
+    writes: [ContentVersion]
+    budget: { soql: 4, dml: 1, cpuMs: 4000 }
+  listQuestions:
+    part: Metrics
+    summary: The Ask a question list.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<QuestionItem>
+    errors: []
+    reads: [Report]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  answerQuestion:
+    part: Metrics
+    summary: Answer one question for a range and programs.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      questionKey: { type: String, maxLength: 80 }
+      query: InsightsQuery
+    output: AnswerResult
+    errors: [PW_Error_Ins_Unknown_Question, PW_Error_Validation]
+    reads: [MetricSnapshot, Assignment, TimeEntry, Contact, Application, Registration, Settings]
+    writes: []
+    budget: { soql: 6, dml: 0, cpuMs: 4000, rows: 40000 }
+  getLedTeamSummary:
+    part: Metrics
+    summary: The signed-in lead's fill rate and hours for the shifts they lead.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      range: DateRange
+    output: TeamSummary
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Shift, Assignment]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 800 }
+  takeSnapshots:
+    part: Snapshots
+    summary: Nightly, write Metric Snapshot rows (date, metric, program, chapter, value) for one day.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      snapshotDate: Date
+    output: SnapshotResult
+    errors: []
+    reads: [Assignment, TimeEntry, Contact, Application, Registration, Shift, Program, Chapter, Settings]
+    writes: [MetricSnapshot]
+    budget: { soql: 12, dml: 2, cpuMs: 9000, rows: 45000 }
+  rebuildSnapshots:
+    part: Snapshots
+    summary: Rebuild snapshots for a past range, after an import or a merge.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      range: DateRange
+    output: Integer
+    errors: [PW_Error_Ins_Range_Too_Long]
+    reads: [MetricSnapshot]
+    writes: [MetricSnapshot]
+    budget: { soql: 2, dml: 1, cpuMs: 1000 }
+
+jobs:
+  PW_MetricSnapshotJob: { schedule: "nightly 03:30", calls: takeSnapshots, batchSize: 200 }

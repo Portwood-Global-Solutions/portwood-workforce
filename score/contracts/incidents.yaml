@@ -1,0 +1,217 @@
+service: Incidents
+module: INC
+folder: incidents
+summary: >-
+  Feedback, safety, and incidents: injuries, conduct issues, and near misses reported from the
+  Console or the lead roster, the safety contact told, follow-up tracked to closure; and post-shift
+  and post-event surveys that feed a satisfaction score per program and per lead.
+access: [Admin, Coordinator, SafetyOfficer, ShiftLead, EventStaff, ChapterCoordinator]
+
+parts:
+  Safety: Incident reports, follow-up, and telling the safety contact.
+  Surveys: Post-shift and post-event surveys and satisfaction scores.
+
+objects:
+  Contact: Contact
+  User: User
+  Shift: PW_Shift__c
+  Event: PW_Event__c
+  Program: PW_Program__c
+  Assignment: PW_Assignment__c
+  Registration: PW_Registration__c
+  Incident: PW_Incident__c
+  SurveyResponse: PW_Survey_Response__c
+  Message: PW_Message__c
+
+enums:
+  IncidentKind: [Injury, Conduct, Near Miss, Property, Other]
+  IncidentSeverity: [Low, Medium, High, Critical]
+  IncidentStatus: [Open, Investigating, Closed]
+  YesNoUnsure: [Yes, No, Unsure]
+  SurveySubject: [Shift, Event]
+  SatisfactionGrouping: [Program, Lead]
+
+types:
+  IncidentDraft:
+    description: The Report an incident wizard's answers.
+    fields:
+      shiftId: Id?
+      eventId: Id?
+      occurredAt: Datetime
+      kind: IncidentKind
+      severity: IncidentSeverity
+      anyoneHurt: YesNoUnsure
+      description: { type: String, maxLength: 32768 }
+      involvedContactIds: { type: List<Id>, maxItems: 20 }
+      nextSteps: { type: String, optional: true, maxLength: 32768 }
+  IncidentView:
+    description: An incident for staff and the safety officer.
+    fields:
+      incidentId: Id
+      name: String
+      kind: IncidentKind
+      severity: IncidentSeverity
+      status: IncidentStatus
+      occurredAt: Datetime
+      shiftName: String?
+      eventName: String?
+      reportedByName: String
+      followUpDue: Date?
+  IncidentFilter:
+    description: Which incidents the Incidents screen shows.
+    fields:
+      statuses: List<IncidentStatus>
+      severities: List<IncidentSeverity>
+      range: DateRange?
+  IncidentUpdate:
+    description: Follow-up on an incident.
+    fields:
+      incidentId: Id
+      status: IncidentStatus
+      followUpNote: { type: String, maxLength: 32768 }
+      followUpDue: Date?
+  SurveyPrompt:
+    description: A survey waiting for the volunteer.
+    fields:
+      subjectId: Id
+      subjectKind: SurveySubject
+      subjectName: String
+      servedOn: Date
+  SurveyInput:
+    description: A rating from 1 to 5 and an optional comment.
+    fields:
+      subjectId: Id
+      rating: Integer
+      comment: { type: String, optional: true, maxLength: 2000 }
+  SatisfactionQuery:
+    description: How to group survey results.
+    fields:
+      range: DateRange
+      groupBy: SatisfactionGrouping
+      programIds: List<Id>
+  SatisfactionRow:
+    description: The average rating for one program or lead.
+    fields:
+      groupName: String
+      responses: Integer
+      averageRating: Decimal
+      suppressed: Boolean
+
+errors:
+  PW_Error_Inc_No_Safety_Contact: No safety contact is set. An admin can add one in Portwood Settings.
+  PW_Error_Inc_Already_Answered: You already answered this survey. Thank you!
+  PW_Error_Inc_Bad_Rating: Pick a rating from 1 to 5.
+
+operations:
+  reportIncident:
+    part: Safety
+    summary: File an incident from the Console and tell the safety contact.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: IncidentDraft
+    output: IncidentView
+    errors: [PW_Error_Validation]
+    reads: [Shift, Event, Contact, User]
+    writes: [Incident, Message]
+    budget: { soql: 4, dml: 2, cpuMs: 800 }
+  reportLedIncident:
+    part: Safety
+    summary: A shift lead files an incident for a shift they lead.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      draft: IncidentDraft
+    output: IncidentView
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation]
+    reads: [Shift, Contact, Assignment]
+    writes: [Incident, Message]
+    budget: { soql: 5, dml: 2, cpuMs: 800 }
+  listIncidents:
+    part: Safety
+    summary: Incidents for staff and the safety officer.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      filter: IncidentFilter
+    output: List<IncidentView>
+    errors: [PW_Error_Validation]
+    reads: [Incident, Shift, Event]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  updateIncident:
+    part: Safety
+    summary: Record follow-up and move an incident toward closed.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      followUp: IncidentUpdate
+    output: IncidentView
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [Incident]
+    writes: [Incident]
+    budget: { soql: 2, dml: 1, cpuMs: 300 }
+  notifySafetyContacts:
+    part: Safety
+    summary: Tell the safety contacts about new or escalated incidents, by email and in-app notification.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      incidentIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Inc_No_Safety_Contact]
+    reads: [Incident, User]
+    writes: [Message]
+    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+  listMySurveys:
+    part: Surveys
+    summary: Surveys waiting for the signed-in volunteer.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<SurveyPrompt>
+    errors: [PW_Error_Not_Authorized]
+    reads: [Assignment, Registration, SurveyResponse]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 300 }
+  submitSurvey:
+    part: Surveys
+    summary: Store the signed-in volunteer's rating for a shift or event they served.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      input: SurveyInput
+    output: SubmitResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating]
+    reads: [Assignment, Registration, SurveyResponse]
+    writes: [SurveyResponse]
+    budget: { soql: 3, dml: 1, cpuMs: 300 }
+  getSatisfaction:
+    part: Surveys
+    summary: Average ratings per program or lead, small groups hidden.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: SatisfactionQuery
+    output: List<SatisfactionRow>
+    errors: [PW_Error_Validation]
+    reads: [SurveyResponse, Program, Shift]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1500 }
+  sendSurveyInvites:
+    part: Surveys
+    summary: After shifts and events end, email the survey link to people who came.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      asOf: Datetime
+    output: Integer
+    errors: []
+    reads: [Assignment, Registration, Shift, Event]
+    writes: [Message]
+    budget: { soql: 4, dml: 1, cpuMs: 5000 }
+
+jobs:
+  PW_SurveyInviteJob: { schedule: "hourly", calls: sendSurveyInvites, batchSize: 200 }

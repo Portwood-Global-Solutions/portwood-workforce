@@ -1,0 +1,522 @@
+# Movement 1 task cards for the Intake service (score/contracts/intake.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: INT
+service: Intake
+cards:
+  - id: INT-001
+    title: "Intake service: forms"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_IntakeFormsService, implementing PW_IIntakeFormsService from score/contracts/intake.yaml:
+      build, publish, and list intake forms, and serve the public form. Queries go in PW_IntakeFormsSelector
+      with bind variables and WITH USER_MODE. Portal and public operations read and write through
+      PW_IntakeFormsSystem (without sharing, with a header comment), filtered to the resolved identity's
+      Contact or what it may act for; the generated PW_GuestIntakeResource already resolves the session."
+    score_slices:
+      - score/contracts/intake.yaml#Forms
+      - score/model/intake.yaml#PW_Form_Question__c
+      - score/model/intake.yaml#PW_Intake_Form__c
+    implements:
+      - Intake.getPublicForm
+      - Intake.listForms
+      - Intake.saveFormDraft
+      - Intake.publishForm
+    consumes: []
+    files:
+      - force-app/core/intake/classes/PW_IntakeFormsService.cls
+      - force-app/core/intake/classes/PW_IntakeFormsSelector.cls
+      - force-app/core/intake/classes/PW_IntakeFormsSystem.cls
+    test_files:
+      - force-app/core/intake/classes/PW_IntakeFormsServiceTest.cls
+      - force-app/core/intake/classes/PW_IntakeFormsSelectorTest.cls
+      - force-app/core/intake/classes/PW_IntakeFormsSystemTest.cls
+      - tests/regression/api/int/INT-001.spec.ts
+    read_only:
+      - score/contracts/intake.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/int.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - Read an active form by its web address, for the public Apply page
+        - List forms for the Form Builder
+        - Save a form and its questions from the Form Builder
+        - Make a form live at its public web address
+        - "Get public form is refused: This form is not taking applications right now"
+        - "Save form draft is refused: Another form already uses that web address. Pick a different one"
+    test_plan:
+      unit:
+        - "getPublicForm: Read an active form by its web address, for the public Apply page; budget 2 SOQL, 0
+          DML, 300 ms CPU"
+        - "listForms: List forms for the Form Builder; budget 2 SOQL, 0 DML, 500 ms CPU"
+        - "saveFormDraft: Save a form and its questions from the Form Builder; budget 3 SOQL, 3 DML, 1000 ms
+          CPU"
+        - "publishForm: Make a form live at its public web address; budget 2 SOQL, 1 DML, 500 ms CPU"
+      bulk:
+        - getPublicForm with 200 related records in the org stays within its budget
+      negative:
+        - getPublicForm refuses with PW_Error_Int_Form_Closed ("This form is not taking applications right
+          now.")
+        - saveFormDraft refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - saveFormDraft refuses with PW_Error_Int_Slug_Taken ("Another form already uses that web address.
+          Pick a different one.")
+        - saveFormDraft refuses with PW_Error_Int_Bad_Field_Map ("That question points at a field Portwood
+          can't fill. Pick another field.")
+        - publishForm refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - "listForms runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no records and changes none"
+      guest:
+        - "getPublicForm: works with no session and returns only allow-listed fields of published records"
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INT-002
+    title: "Intake service: applications"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_IntakeApplicationsService, implementing PW_IIntakeApplicationsService from
+      score/contracts/intake.yaml: applications in, the review queue, and decisions. Queries go in
+      PW_IntakeApplicationsSelector with bind variables and WITH USER_MODE. Portal and public operations read
+      and write through PW_IntakeApplicationsSystem (without sharing, with a header comment), filtered to the
+      resolved identity's Contact or what it may act for; the generated PW_GuestIntakeResource already
+      resolves the session. Calls Screening.enrollVolunteers, Messaging.sendTemplated through the generated
+      PW_*Services accessors."
+    score_slices:
+      - score/contracts/intake.yaml#Applications
+      - score/model/people.yaml#Contact
+      - score/model/intake.yaml#PW_Application_Answer__c
+      - score/model/platform.yaml#PW_Application_Submitted__e
+      - score/model/intake.yaml#PW_Application__c
+      - score/model/intake.yaml#PW_Form_Question__c
+      - score/model/intake.yaml#PW_Intake_Form__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+    implements:
+      - Intake.submitApplication
+      - Intake.submitPaperApplication
+      - Intake.listReviewQueue
+      - Intake.getApplicationDetail
+      - Intake.decideApplications
+    consumes:
+      - Screening.enrollVolunteers
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/intake/classes/PW_IntakeApplicationsService.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSelector.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSystem.cls
+    test_files:
+      - force-app/core/intake/classes/PW_IntakeApplicationsServiceTest.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSelectorTest.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsSystemTest.cls
+      - tests/regression/api/int/INT-002.spec.ts
+    read_only:
+      - score/contracts/intake.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/int.feature
+    depends_on:
+      - MSG-001
+      - SCR-001
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - Take a public application; match or create the Contact; the answer is the same for known and unknown
+          emails
+        - Staff type in a paper application; same matching rules, but staff see the duplicates
+        - List applications waiting for a decision
+        - Read one application with its answers and possible duplicate Contacts
+        - Approve, waitlist, or decline applications; approval queues the welcome email with a magic link
+        - "Submit application is refused: Answer every question marked Required"
+        - "Decide applications is refused: Someone already decided this application"
+    test_plan:
+      unit:
+        - "submitApplication: Take a public application; match or create the Contact; the answer is the same
+          for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU"
+        - "submitPaperApplication: Staff type in a paper application; same matching rules, but staff see the
+          duplicates; budget 8 SOQL, 4 DML, 2000 ms CPU"
+        - "listReviewQueue: List applications waiting for a decision; budget 3 SOQL, 0 DML, 1000 ms CPU"
+        - "getApplicationDetail: Read one application with its answers and possible duplicate Contacts; budget
+          5 SOQL, 0 DML, 800 ms CPU"
+        - "decideApplications: Approve, waitlist, or decline applications; approval queues the welcome email
+          with a magic link; budget 6 SOQL, 3 DML, 3000 ms CPU"
+      bulk:
+        - submitApplication with 200 related records in the org stays within its budget
+      negative:
+        - submitApplication refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - submitApplication refuses with PW_Error_Int_Form_Closed ("This form is not taking applications right
+          now.")
+        - submitApplication refuses with PW_Error_Int_Required_Answer ("Answer every question marked
+          Required.")
+        - submitApplication refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - getApplicationDetail refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
+          removed.")
+        - decideApplications refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+        - decideApplications refuses with PW_Error_Int_Already_Decided ("Someone already decided this
+          application.")
+        - "submitPaperApplication runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none"
+      guest:
+        - "submitApplication: works with no session and returns only allow-listed fields of published records"
+        - "submitApplication: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+      blue_button: []
+      regression:
+        api: tests/regression/api/int/INT-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INT-003
+    title: Build a sign-up form
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - form-builder
+    goal: "A wizard to build the public application form: questions, which are required, which map to Contact
+      fields, then publish."
+    score_slices:
+      - score/contracts/intake.yaml#listForms
+      - score/contracts/intake.yaml#saveFormDraft
+      - score/contracts/intake.yaml#publishForm
+      - score/labels/form-builder.yaml
+    implements: []
+    consumes:
+      - Intake.listForms
+      - Intake.saveFormDraft
+      - Intake.publishForm
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/form-builder/
+      - score/screens/form-builder.yaml
+      - score/labels/form-builder.yaml
+      - docs/how-to/build-a-sign-up-form.md
+      - docs/how-to/images/build-a-sign-up-form/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/form-builder/FormBuilderScreen.test.tsx
+      - tests/regression/ui/int/INT-003.spec.ts
+      - tests/regression/api/int/INT-003.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/int.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - An admin publishes a form with five questions
+        - A form question mapped to email is required
+        - The published form shows on the portal
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Intake.listForms through the generated client and shows its answer
+        - calls Intake.saveFormDraft through the generated client and shows its answer
+        - calls Intake.publishForm through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listForms stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Int_Slug_Taken message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Int_Bad_Field_Map message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button:
+        - required answers only, blue button only, reaches Publish and calls Intake.saveFormDraft
+        - Stop saves a draft and reopening the wizard resumes it; Back is a plain link
+      regression:
+        ui: tests/regression/ui/int/INT-003.spec.ts
+        api: tests/regression/api/int/INT-003.spec.ts
+    article:
+      slug: build-a-sign-up-form
+      title: Build a sign-up form
+      audience: admin
+      module: intake
+      prerequisites: []
+      next: review-new-applications
+      steps:
+        - do: Open Forms and click New Form.
+          screen: The Forms screen with New Form outlined
+          link: "{{org}}/app/c__PW_Console#/forms/new"
+        - do: Add questions one at a time.
+          screen: The Questions step with a question being added
+          link: "{{org}}/app/c__PW_Console#/forms/new"
+        - do: Pick which answers fill in Contact fields.
+          screen: The Mapping step
+          link: "{{org}}/app/c__PW_Console#/forms/new"
+        - do: Click Publish.
+          screen: The Review step with Publish outlined
+          link: "{{org}}/app/c__PW_Console#/forms/new"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INT-004
+    title: Review new applications
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - review-queue
+    goal: "The application review queue: read answers, approve or decline many at once, enter a paper application,
+      and start screening for approved people."
+    score_slices:
+      - score/contracts/intake.yaml#listReviewQueue
+      - score/contracts/intake.yaml#getApplicationDetail
+      - score/contracts/intake.yaml#decideApplications
+      - score/contracts/intake.yaml#submitPaperApplication
+      - score/labels/review-queue.yaml
+    implements: []
+    consumes:
+      - Intake.listReviewQueue
+      - Intake.getApplicationDetail
+      - Intake.decideApplications
+      - Intake.submitPaperApplication
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/review-queue/
+      - score/screens/review-queue.yaml
+      - score/labels/review-queue.yaml
+      - docs/how-to/review-new-applications.md
+      - docs/how-to/images/review-new-applications/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/review-queue/ReviewQueueScreen.test.tsx
+      - tests/regression/ui/int/INT-004.spec.ts
+      - tests/regression/api/int/INT-004.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/int.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - A coordinator approves three applications and screening starts
+        - A declined application needs a reason
+        - A paper application is entered and matched to an existing Contact
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Intake.listReviewQueue through the generated client and shows its answer
+        - calls Intake.getApplicationDetail through the generated client and shows its answer
+        - calls Intake.decideApplications through the generated client and shows its answer
+        - calls Intake.submitPaperApplication through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listReviewQueue stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Int_Already_Decided message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Int_Required_Answer message in plain words on the step when an operation fails
+          with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/int/INT-004.spec.ts
+        api: tests/regression/api/int/INT-004.spec.ts
+    article:
+      slug: review-new-applications
+      title: Review new applications
+      audience: coordinator
+      module: intake
+      prerequisites:
+        - build-a-sign-up-form
+      next: apply-to-volunteer
+      steps:
+        - do: Open Applications from the Console menu.
+          screen: The review queue
+          link: "{{org}}/app/c__PW_Console#/applications"
+        - do: Click an application to read the answers.
+          screen: The answers beside the list
+          link: "{{org}}/app/c__PW_Console#/applications"
+        - do: Check applications and click Approve.
+          screen: Three rows checked with Approve outlined
+          link: "{{org}}/app/c__PW_Console#/applications"
+        - do: Click Enter paper application for forms on paper.
+          screen: The paper application wizard
+          link: "{{org}}/app/c__PW_Console#/applications"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INT-005
+    title: Apply to volunteer
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - apply
+    goal: The public application form from the published intake form, with the same answer whether or not the
+      email is known.
+    score_slices:
+      - score/contracts/intake.yaml#getPublicForm
+      - score/contracts/intake.yaml#submitApplication
+      - score/labels/apply.yaml
+    implements: []
+    consumes:
+      - Intake.getPublicForm
+      - Intake.submitApplication
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/apply/
+      - score/screens/apply.yaml
+      - score/labels/apply.yaml
+      - docs/how-to/apply-to-volunteer.md
+      - docs/how-to/images/apply-to-volunteer/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/apply/ApplyScreen.test.tsx
+      - tests/regression/ui/int/INT-005.spec.ts
+      - tests/regression/api/int/INT-005.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/int.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - A new person applies and gets a thank-you
+        - A missing required answer is shown on the step
+        - Too many tries from one place are slowed down
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Intake.getPublicForm through the generated client and shows its answer
+        - calls Intake.submitApplication through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - shows the PW_Error_Int_Form_Closed message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Int_Required_Answer message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - works for a guest with no session and sends no session field on public operations
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/int/INT-005.spec.ts
+        api: tests/regression/api/int/INT-005.spec.ts
+    article:
+      slug: apply-to-volunteer
+      title: Apply to volunteer
+      audience: volunteer
+      module: intake
+      prerequisites: []
+      next: decide-an-application-from-its-record
+      steps:
+        - do: Click Apply on the portal home page.
+          screen: The Apply page
+          link: "{{site}}/#/apply"
+        - do: Answer each question.
+          screen: A question step
+          link: "{{site}}/#/apply"
+        - do: Check your answers and click Send.
+          screen: The Review step with Send outlined
+          link: "{{site}}/#/apply"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INT-006
+    title: Decide an application from its record
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - application-card
+    goal: "An Application record component: the answers and Approve or Decline."
+    score_slices:
+      - score/contracts/intake.yaml#getApplicationDetail
+      - score/contracts/intake.yaml#decideApplications
+      - score/labels/application-card.yaml
+    implements: []
+    consumes:
+      - Intake.getApplicationDetail
+      - Intake.decideApplications
+    files:
+      - force-app/core/main/default/lwc/pwApplicationReview/
+      - score/labels/application-card.yaml
+      - docs/how-to/decide-an-application-from-its-record.md
+      - docs/how-to/images/decide-an-application-from-its-record/
+    test_files:
+      - force-app/core/main/default/lwc/pwApplicationReview/__tests__/pwApplicationReview.test.js
+      - tests/regression/ui/int/INT-006.spec.ts
+      - tests/regression/api/int/INT-006.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-002
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios:
+        - A coordinator approves from the record page
+        - Decline needs a reason
+        - Answers show in form order
+    test_plan:
+      unit:
+        - pwApplicationReview renders from mocked Apex (getApplicationDetail, decideApplications) with data
+          from the shared fixtures
+        - every string comes from a custom label; the component has design properties for App Builder
+        - the Open in Console link points at the right Console route
+      bulk:
+        - a list of 200 rows from decideApplications renders and pages
+      negative:
+        - shows the PW_Error_Not_Found message when the Apex call fails with it
+        - shows the PW_Error_Too_Many message when the Apex call fails with it
+        - shows the PW_Error_Int_Already_Decided message when the Apex call fails with it
+        - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/int/INT-006.spec.ts
+        api: tests/regression/api/int/INT-006.spec.ts
+    article:
+      slug: decide-an-application-from-its-record
+      title: Decide an application from its record
+      audience: coordinator
+      module: intake
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open an Application record.
+          screen: The Review card
+          link: "{{org}}/lightning/o/PW_Application__c/list"
+        - do: Click Approve or Decline.
+          screen: The two buttons
+          link: "{{org}}/lightning/o/PW_Application__c/list"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

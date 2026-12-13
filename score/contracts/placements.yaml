@@ -1,0 +1,133 @@
+service: Placements
+module: PLC
+folder: placements
+summary: >-
+  Ongoing commitments (mentoring, tutoring, board service) with a schedule, a supervisor, and a
+  term. Hours are Time Entries against the Placement, approved by the supervisor.
+access: [Admin, Coordinator, ChapterCoordinator]
+
+objects:
+  Contact: Contact
+  User: User
+  Role: PW_Role__c
+  Placement: PW_Placement__c
+  TimeEntry: PW_Time_Entry__c
+  Message: PW_Message__c
+
+enums:
+  PlacementStatus: [Proposed, Active, Paused, Ended]
+
+types:
+  PlacementDraft:
+    description: A commitment, its schedule, and its term.
+    fields:
+      placementId: Id?
+      contactId: Id
+      roleId: Id
+      supervisorUserId: Id?
+      scheduleText: { type: String, maxLength: 255, description: "Plain words, for example Tuesdays 4 to 6 pm" }
+      startDate: Date
+      endDate: Date?
+      expectedHoursPerMonth: Decimal?
+  PlacementView:
+    description: A placement at a glance.
+    fields:
+      placementId: Id
+      contactId: Id
+      contactName: String
+      roleName: String
+      supervisorName: String?
+      scheduleText: String
+      startDate: Date
+      endDate: Date?
+      status: PlacementStatus
+      hoursThisTerm: Decimal
+  PlacementFilter:
+    description: Which placements a list shows.
+    fields:
+      statuses: List<PlacementStatus>
+      roleIds: List<Id>
+      supervisorUserId: Id?
+  PlacementHoursInput:
+    description: Hours a volunteer logs against their placement.
+    fields:
+      placementId: Id
+      entryDate: Date
+      hours: Decimal
+      description: { type: String, maxLength: 1000 }
+
+errors:
+  PW_Error_Plc_Ended: This commitment has ended. Ask your coordinator to renew it.
+  PW_Error_Plc_Overlap: This volunteer already has this commitment for those dates.
+
+operations:
+  savePlacement:
+    summary: Save a placement.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: PlacementDraft
+    output: PlacementView
+    errors: [PW_Error_Validation, PW_Error_Plc_Overlap]
+    reads: [Placement, Contact, Role, User]
+    writes: [Placement]
+    budget: { soql: 3, dml: 1, cpuMs: 500 }
+  listPlacements:
+    summary: Placements for staff.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      filter: PlacementFilter
+    output: List<PlacementView>
+    errors: [PW_Error_Validation]
+    reads: [Placement, Contact, Role, TimeEntry]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+  endPlacement:
+    summary: End a placement on a date.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      placementId: Id
+      endDate: Date
+    output: PlacementView
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [Placement]
+    writes: [Placement]
+    budget: { soql: 2, dml: 1, cpuMs: 300 }
+  listMyCommitments:
+    summary: The signed-in volunteer's placements (My Commitments).
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<PlacementView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [Placement, Role, TimeEntry]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+  logMyPlacementHours:
+    summary: The signed-in volunteer logs hours against their own placement, for the supervisor to approve.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      entry: PlacementHoursInput
+    output: TimeEntryView
+    errors: [PW_Error_Not_Authorized, PW_Error_Plc_Ended, PW_Error_Hrs_Hours_Too_High]
+    reads: [Placement]
+    writes: [TimeEntry]
+    budget: { soql: 2, dml: 1, cpuMs: 300 }
+  remindEndingPlacements:
+    summary: Weekly, tell coordinators about placements ending in the next 30 days.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      asOf: Date
+    output: Integer
+    errors: []
+    reads: [Placement]
+    writes: [Message]
+    budget: { soql: 2, dml: 1, cpuMs: 2000 }
+
+jobs:
+  PW_PlacementReminderJob: { schedule: "weekly Monday 06:00", calls: remindEndingPlacements, batchSize: 200 }

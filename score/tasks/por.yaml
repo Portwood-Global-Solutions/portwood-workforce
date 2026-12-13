@@ -1,0 +1,95 @@
+# Movement 1 task cards for the portal shell.
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: POR
+cards:
+  - id: POR-001
+    title: Get around the volunteer portal
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - portal-shell
+    goal: "Make every portal page pluggable: routes and menu entries come from each page folder
+      (src/screens/<key>/route.tsx); the portal keeps the magic-link session (read from #, then removed from
+      the address bar), applies the org branding, and hands pages the generated Portal client on the mock
+      transport or the generated fetch transport."
+    score_slices:
+      - score/contracts/setup.yaml#getPortalBranding
+      - score/contracts/portal-identity.yaml#whoAmI
+      - score/labels/portal-shell.yaml
+    implements: []
+    consumes:
+      - Setup.getPortalBranding
+      - PortalIdentity.whoAmI
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/routes.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/PortalLayout.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/navigation.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/session.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/ApiProvider.tsx
+      - score/labels/portal-shell.yaml
+      - docs/how-to/get-around-the-volunteer-portal.md
+      - docs/how-to/images/get-around-the-volunteer-portal/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/routes.test.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/PortalLayout.test.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/navigation.test.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/session.test.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/ApiProvider.test.tsx
+      - tests/regression/ui/por/POR-001.spec.ts
+      - tests/regression/api/por/POR-001.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/i18n/
+      - score/design/tokens.json
+      - score/acceptance/por.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/por.feature
+      scenarios:
+        - The portal shows the org name, logo, and colors
+        - A magic link key is kept for the tab and removed from the address bar
+        - A signed-out person sees only public pages
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Setup.getPortalBranding through the generated client and shows its answer
+        - calls PortalIdentity.whoAmI through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - works for a guest with no session and sends no session field on public operations
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/por/POR-001.spec.ts
+        api: tests/regression/api/por/POR-001.spec.ts
+    article:
+      slug: get-around-the-volunteer-portal
+      title: Get around the volunteer portal
+      audience: volunteer
+      module: portal
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open the link your group sent you.
+          screen: The portal home page with the org logo
+          link: "{{site}}/#/"
+        - do: Use the menu at the top to find shifts, events, and your schedule.
+          screen: The portal menu open
+          link: "{{site}}/#/"
+        - do: Click Sign out when you are done on a shared computer.
+          screen: The Sign out button in the menu
+          link: "{{site}}/#/"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

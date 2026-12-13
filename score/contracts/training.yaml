@@ -1,0 +1,276 @@
+service: Training
+module: TRN
+folder: training
+summary: >-
+  Courses (video, reading, in person, quiz), enrollments, quizzes taken in the portal, credentials
+  with expiry created by a pass, outside certifications uploaded by volunteers and verified by
+  staff, and nightly expiry that blocks sign-ups when a credential lapses.
+access: [Admin, Coordinator, SafetyOfficer, ChapterCoordinator]
+
+parts:
+  Courses: Courses, enrollment, quizzes, and results.
+  Credentials: Upload, verify, list, and expire credentials.
+
+objects:
+  Contact: Contact
+  Course: PW_Course__c
+  CourseQuestion: PW_Quiz_Question__c
+  CourseEnrollment: PW_Course_Enrollment__c
+  Credential: PW_Qualification__c
+  ContentVersion: ContentVersion
+  Message: PW_Message__c
+
+enums:
+  CourseDelivery: [Video, Reading, In Person, Quiz]
+  EnrollmentStatus: [Enrolled, In Progress, Passed, Failed, Expired]
+  CredentialStatus: [Pending, Valid, Expired, Failed]
+
+types:
+  QuizQuestionDraft:
+    description: A quiz question as staff write it, with the right answer. Never sent to the portal.
+    fields:
+      questionId: Id?
+      prompt: { type: String, maxLength: 1000 }
+      options: List<String>
+      correctIndex: Integer
+  CourseDraft:
+    description: What the Training screen saves.
+    fields:
+      courseId: Id?
+      name: { type: String, maxLength: 80 }
+      description: { type: String, optional: true, maxLength: 32768 }
+      delivery: CourseDelivery
+      contentUrl: { type: String, optional: true, maxLength: 255, format: url }
+      passingScore: Integer?
+      validForMonths: Integer?
+      questions: List<QuizQuestionDraft>
+  CourseView:
+    description: A course for staff.
+    fields:
+      courseId: Id
+      name: String
+      delivery: CourseDelivery
+      contentUrl: String?
+      passingScore: Integer?
+      validForMonths: Integer?
+      questionCount: Integer
+      enrolled: Integer
+      passed: Integer
+  CourseResultInput:
+    description: An in-person result recorded by staff.
+    fields:
+      enrollmentId: Id
+      status: EnrollmentStatus
+      score: Integer?
+      completedOn: Date
+  MyCourse:
+    description: A course as the volunteer sees it.
+    fields:
+      enrollmentId: Id
+      courseId: Id
+      name: String
+      delivery: CourseDelivery
+      status: EnrollmentStatus
+      score: Integer?
+      completedOn: Date?
+      expiresOn: Date?
+      contentUrl: String?
+  PortalQuizQuestion:
+    description: A quiz question as the portal sees it, without the answer.
+    fields:
+      questionId: Id
+      prompt: String
+      options: List<String>
+  QuizSubmission:
+    description: A volunteer's answers, one option index per question.
+    fields:
+      enrollmentId: Id
+      questionIds: List<Id>
+      answerIndexes: List<Integer>
+  QuizResult:
+    description: The score and, on a pass, the credential.
+    fields:
+      passed: Boolean
+      score: Integer
+      credentialId: Id?
+      expiresOn: Date?
+  CredentialUpload:
+    description: An outside certificate (CPR, food handler) uploaded by the volunteer for staff to verify.
+    fields:
+      credentialType: { type: String, maxLength: 80 }
+      name: { type: String, maxLength: 120 }
+      issuedOn: Date
+      expiresOn: Date?
+      file: FileInput
+  CredentialView:
+    description: One credential.
+    fields:
+      credentialId: Id
+      contactId: Id
+      contactName: String
+      credentialType: String
+      name: String
+      status: CredentialStatus
+      issuedOn: Date?
+      expiresOn: Date?
+      file: FileLink?
+  CredentialDecision:
+    description: Staff verify or fail uploaded credentials.
+    fields:
+      credentialIds: { type: List<Id>, maxItems: 200 }
+      status: CredentialStatus
+      note: { type: String, optional: true, maxLength: 1000 }
+
+errors:
+  PW_Error_Trn_Quiz_Closed: This quiz is not open for you right now.
+  PW_Error_Trn_Answers_Missing: Answer every question before you finish.
+  PW_Error_Trn_File_Too_Big: That file is too big. Pick one under 3 MB.
+  PW_Error_Trn_No_Questions: A quiz needs at least one question.
+
+operations:
+  saveCourse:
+    part: Courses
+    summary: Save a course and its quiz questions.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: CourseDraft
+    output: CourseView
+    errors: [PW_Error_Validation, PW_Error_Trn_No_Questions]
+    reads: [Course, CourseQuestion]
+    writes: [Course, CourseQuestion]
+    budget: { soql: 3, dml: 3, cpuMs: 800 }
+  listCourses:
+    part: Courses
+    summary: Courses with enrollment counts.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<CourseView>
+    errors: []
+    reads: [Course, CourseEnrollment]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 800 }
+  enrollInCourse:
+    part: Courses
+    summary: Enroll volunteers in a course and email them the link.
+    callers: [staff, system]
+    exposure: [aura, internal]
+    inputs:
+      courseId: Id
+      contactIds: List<Id>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Not_Found]
+    reads: [Course, CourseEnrollment, Contact]
+    writes: [CourseEnrollment, Message]
+    budget: { soql: 3, dml: 2, cpuMs: 1500 }
+  recordCourseResults:
+    part: Courses
+    summary: Record in-person results; a pass creates the credential.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      results: List<CourseResultInput>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Validation]
+    reads: [CourseEnrollment, Course]
+    writes: [CourseEnrollment, Credential]
+    budget: { soql: 3, dml: 2, cpuMs: 1500 }
+  listCredentialsToVerify:
+    part: Credentials
+    summary: Uploaded credentials waiting for staff.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<CredentialView>
+    errors: []
+    reads: [Credential, Contact, ContentVersion]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 800 }
+  decideCredentials:
+    part: Credentials
+    summary: Verify or fail uploaded credentials.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      decision: CredentialDecision
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Validation]
+    reads: [Credential]
+    writes: [Credential, Message]
+    budget: { soql: 2, dml: 2, cpuMs: 1000 }
+  listMyCourses:
+    part: Courses
+    summary: The signed-in volunteer's courses.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<MyCourse>
+    errors: [PW_Error_Not_Authorized]
+    reads: [CourseEnrollment, Course]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+  getQuiz:
+    part: Courses
+    summary: The quiz for one of the signed-in volunteer's enrollments, without answers.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      enrollmentId: Id
+    output: List<PortalQuizQuestion>
+    errors: [PW_Error_Not_Authorized, PW_Error_Trn_Quiz_Closed]
+    reads: [CourseEnrollment, CourseQuestion]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+  submitQuiz:
+    part: Courses
+    summary: Score the signed-in volunteer's quiz; a pass creates a credential with its expiry.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      submission: QuizSubmission
+    output: QuizResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing]
+    reads: [CourseEnrollment, CourseQuestion, Course]
+    writes: [CourseEnrollment, Credential]
+    budget: { soql: 3, dml: 2, cpuMs: 800 }
+  uploadCredential:
+    part: Credentials
+    summary: The signed-in volunteer uploads an outside certificate for staff to verify.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      upload: CredentialUpload
+    output: CredentialView
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Trn_File_Too_Big]
+    reads: []
+    writes: [Credential, ContentVersion]
+    budget: { soql: 2, dml: 3, cpuMs: 1500, heapKb: 8000 }
+  listMyCredentials:
+    part: Credentials
+    summary: The signed-in volunteer's credentials and their status.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<CredentialView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [Credential, ContentVersion]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+  expireCredentials:
+    part: Credentials
+    summary: Nightly, expire lapsed credentials and enrollments and send reminders ahead of expiry.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      asOf: Date
+    output: Integer
+    errors: []
+    reads: [Credential, CourseEnrollment, Contact]
+    writes: [Credential, CourseEnrollment, Message]
+    budget: { soql: 3, dml: 3, cpuMs: 8000 }
+
+jobs:
+  PW_CredentialExpiryJob: { schedule: "nightly 02:30", calls: expireCredentials, batchSize: 200 }

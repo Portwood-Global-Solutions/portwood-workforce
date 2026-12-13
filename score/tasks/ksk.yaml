@@ -1,0 +1,540 @@
+# Movement 1 task cards for the Kiosk service (score/contracts/kiosk.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: KSK
+service: Kiosk
+cards:
+  - id: KSK-001
+    title: "Kiosk service: devices"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_KioskDevicesService, implementing PW_IKioskDevicesService from score/contracts/kiosk.yaml:
+      register, list, retire, and unlock kiosk devices. Queries go in PW_KioskDevicesSelector with bind
+      variables and WITH USER_MODE. Portal and public operations read and write through PW_KioskDevicesSystem
+      (without sharing, with a header comment), filtered to the resolved identity's Contact or what it may act
+      for; the generated PW_GuestKioskResource already resolves the session."
+    score_slices:
+      - score/contracts/kiosk.yaml#Devices
+      - score/model/events.yaml#PW_Event__c
+      - score/model/operations.yaml#PW_Kiosk_Device__c
+      - score/model/programs.yaml#PW_Location__c
+      - score/model/platform.yaml#PW_Portal_Session__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+    implements:
+      - Kiosk.registerDevice
+      - Kiosk.listDevices
+      - Kiosk.retireDevice
+      - Kiosk.unlockKiosk
+    consumes: []
+    files:
+      - force-app/core/kiosk/classes/PW_KioskDevicesService.cls
+      - force-app/core/kiosk/classes/PW_KioskDevicesSelector.cls
+      - force-app/core/kiosk/classes/PW_KioskDevicesSystem.cls
+    test_files:
+      - force-app/core/kiosk/classes/PW_KioskDevicesServiceTest.cls
+      - force-app/core/kiosk/classes/PW_KioskDevicesSelectorTest.cls
+      - force-app/core/kiosk/classes/PW_KioskDevicesSystemTest.cls
+      - tests/regression/api/ksk/KSK-001.spec.ts
+    read_only:
+      - score/contracts/kiosk.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/ksk.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/ksk.feature
+      scenarios:
+        - Register a kiosk and make its link and one-time unlock code
+        - Registered kiosks
+        - Turn a kiosk off and revoke its sessions
+        - Turn a tablet into a kiosk with its device key and unlock code; rate-limited
+        - "Unlock kiosk is refused: This kiosk is locked. Enter the unlock code"
+        - "Unlock kiosk is refused: This kiosk was turned off. Ask a coordinator to set it up again"
+    test_plan:
+      unit:
+        - "registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 1 DML,
+          500 ms CPU"
+        - "listDevices: Registered kiosks; budget 1 SOQL, 0 DML, 300 ms CPU"
+        - "retireDevice: Turn a kiosk off and revoke its sessions; budget 2 SOQL, 2 DML, 500 ms CPU"
+        - "unlockKiosk: Turn a tablet into a kiosk with its device key and unlock code; rate-limited; budget 3
+          SOQL, 3 DML, 800 ms CPU"
+      bulk:
+        - registerDevice with 200 related records in the org stays within its budget
+      negative:
+        - registerDevice refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - retireDevice refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - unlockKiosk refuses with PW_Error_Ksk_Locked ("This kiosk is locked. Enter the unlock code.")
+        - unlockKiosk refuses with PW_Error_Ksk_Retired ("This kiosk was turned off. Ask a coordinator to set
+          it up again.")
+        - unlockKiosk refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - "registerDevice runs in user mode: a user with none of the Coordinator, EventStaff permission sets
+          sees no records and changes none"
+      guest:
+        - "unlockKiosk: works with no session and returns only allow-listed fields of published records"
+        - "unlockKiosk: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+      blue_button: []
+      regression:
+        api: tests/regression/api/ksk/KSK-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: KSK-002
+    title: "Kiosk service: check in"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_KioskCheckInService, implementing PW_IKioskCheckInService from score/contracts/kiosk.yaml:
+      kiosk search, check-in, check-out, walk-ins, tickets, and equipment. Queries go in
+      PW_KioskCheckInSelector with bind variables and WITH USER_MODE. Portal and public operations read and
+      write through PW_KioskCheckInSystem (without sharing, with a header comment), filtered to the resolved
+      identity's Contact or what it may act for; the generated PW_GuestKioskResource already resolves the
+      session. Calls Hours.addWalkIn through the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/kiosk.yaml#CheckIn
+      - score/model/people.yaml#Contact
+      - score/model/platform.yaml#PW_Assignment_Changed__e
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/operations.yaml#PW_Equipment_Loan__c
+      - score/model/operations.yaml#PW_Equipment__c
+      - score/model/events.yaml#PW_Event__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/compliance.yaml#PW_Waiver_Acceptance__c
+    implements:
+      - Kiosk.searchRoster
+      - Kiosk.kioskCheckIn
+      - Kiosk.kioskCheckOut
+      - Kiosk.kioskWalkIn
+      - Kiosk.kioskScanTicket
+      - Kiosk.kioskEquipment
+    consumes:
+      - Hours.addWalkIn
+    files:
+      - force-app/core/kiosk/classes/PW_KioskCheckInService.cls
+      - force-app/core/kiosk/classes/PW_KioskCheckInSelector.cls
+      - force-app/core/kiosk/classes/PW_KioskCheckInSystem.cls
+    test_files:
+      - force-app/core/kiosk/classes/PW_KioskCheckInServiceTest.cls
+      - force-app/core/kiosk/classes/PW_KioskCheckInSelectorTest.cls
+      - force-app/core/kiosk/classes/PW_KioskCheckInSystemTest.cls
+      - tests/regression/api/ksk/KSK-002.spec.ts
+    read_only:
+      - score/contracts/kiosk.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/ksk.feature
+    depends_on:
+      - HRS-001
+    acceptance:
+      feature: score/acceptance/ksk.feature
+      scenarios:
+        - Find people on today's roster at this kiosk by name or QR code
+        - Check someone in at the kiosk and list any waivers they must sign first
+        - Check someone out at the kiosk; hours come from the times
+        - Register a walk-up at the kiosk; they sign the waiver next
+        - Scan an event ticket at a kiosk in Tickets mode
+        - Hand out or take back equipment
+        - "Kiosk check in is refused: That person isn't on today's list at this kiosk"
+        - "Kiosk equipment is refused: That item is already checked out"
+        - Kiosk check in refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "searchRoster: Find people on today's roster at this kiosk by name or QR code; budget 4 SOQL, 0 DML,
+          800 ms CPU"
+        - "kioskCheckIn: Check someone in at the kiosk and list any waivers they must sign first; budget 5
+          SOQL, 1 DML, 800 ms CPU"
+        - "kioskCheckOut: Check someone out at the kiosk; hours come from the times; budget 4 SOQL, 1 DML, 800
+          ms CPU"
+        - "kioskWalkIn: Register a walk-up at the kiosk; they sign the waiver next; budget 6 SOQL, 2 DML, 1000
+          ms CPU"
+        - "kioskScanTicket: Scan an event ticket at a kiosk in Tickets mode; budget 3 SOQL, 1 DML, 500 ms CPU"
+        - "kioskEquipment: Hand out or take back equipment; budget 3 SOQL, 2 DML, 500 ms CPU"
+      bulk:
+        - searchRoster with 200 related records in the org stays within its budget
+      negative:
+        - searchRoster refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - kioskCheckIn refuses with PW_Error_Ksk_Not_Here ("That person isn't on today's list at this kiosk.")
+        - kioskCheckOut refuses with PW_Error_Hrs_Not_Checked_In ("Check this person in before you check them
+          out.")
+        - kioskEquipment refuses with PW_Error_Ksk_Equipment_Out ("That item is already checked out.")
+      guest:
+        - "searchRoster: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query"
+        - "searchRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskCheckIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query"
+        - "kioskCheckIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskCheckOut: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query"
+        - "kioskCheckOut: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskWalkIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query"
+        - "kioskWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskScanTicket: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query"
+        - "kioskScanTicket: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskEquipment: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query"
+        - "kioskEquipment: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/ksk/KSK-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: KSK-003
+    title: "Kiosk service: offline"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_KioskOfflineService, implementing PW_IKioskOfflineService from score/contracts/kiosk.yaml: the
+      offline roster and syncing actions taken offline. Queries go in PW_KioskOfflineSelector with bind
+      variables and WITH USER_MODE. Portal and public operations read and write through PW_KioskOfflineSystem
+      (without sharing, with a header comment), filtered to the resolved identity's Contact or what it may act
+      for; the generated PW_GuestKioskResource already resolves the session."
+    score_slices:
+      - score/contracts/kiosk.yaml#Offline
+      - score/model/people.yaml#Contact
+      - score/model/platform.yaml#PW_Assignment_Changed__e
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements:
+      - Kiosk.getOfflineRoster
+      - Kiosk.syncOfflineActions
+    consumes: []
+    files:
+      - force-app/core/kiosk/classes/PW_KioskOfflineService.cls
+      - force-app/core/kiosk/classes/PW_KioskOfflineSelector.cls
+      - force-app/core/kiosk/classes/PW_KioskOfflineSystem.cls
+    test_files:
+      - force-app/core/kiosk/classes/PW_KioskOfflineServiceTest.cls
+      - force-app/core/kiosk/classes/PW_KioskOfflineSelectorTest.cls
+      - force-app/core/kiosk/classes/PW_KioskOfflineSystemTest.cls
+      - tests/regression/api/ksk/KSK-003.spec.ts
+    read_only:
+      - score/contracts/kiosk.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/ksk.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/ksk.feature
+      scenarios:
+        - Today's roster for a lead's device to cache, with emergency contacts
+        - Replay check-ins made without signal, once each, in the order they happened
+        - Kiosk offline refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "getOfflineRoster: Today's roster for a lead's device to cache, with emergency contacts; budget 3
+          SOQL, 0 DML, 800 ms CPU"
+        - "syncOfflineActions: Replay check-ins made without signal, once each, in the order they happened;
+          budget 4 SOQL, 2 DML, 3000 ms CPU"
+      bulk:
+        - syncOfflineActions with 200 items in one call stays within its budget
+      negative:
+        - getOfflineRoster refuses with PW_Error_Hrs_Not_Your_Shift ("You can only do this for shifts you
+          lead.")
+        - syncOfflineActions refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+      guest:
+        - "getOfflineRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query"
+        - "getOfflineRoster: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - "syncOfflineActions: no session, a blank, expired, revoked, or forged session, or one without the
+          lead or kiosk scope answers 401 before any query"
+        - "syncOfflineActions: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/ksk/KSK-003.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: KSK-004
+    title: Set up a check-in kiosk
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - kiosk-devices
+    goal: Register a tablet as a kiosk for one location, show its unlock code once, list devices, and retire a
+      lost one.
+    score_slices:
+      - score/contracts/kiosk.yaml#registerDevice
+      - score/contracts/kiosk.yaml#listDevices
+      - score/contracts/kiosk.yaml#retireDevice
+      - score/labels/kiosk-devices.yaml
+    implements: []
+    consumes:
+      - Kiosk.registerDevice
+      - Kiosk.listDevices
+      - Kiosk.retireDevice
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/kiosk-devices/
+      - score/screens/kiosk-devices.yaml
+      - score/labels/kiosk-devices.yaml
+      - docs/how-to/set-up-a-check-in-kiosk.md
+      - docs/how-to/images/set-up-a-check-in-kiosk/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/kiosk-devices/KioskDevicesScreen.test.tsx
+      - tests/regression/ui/ksk/KSK-004.spec.ts
+      - tests/regression/api/ksk/KSK-004.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/ksk.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/ksk.feature
+      scenarios:
+        - An admin registers a tablet and sees its code once
+        - A retired kiosk can no longer check people in
+        - Each kiosk shows when it was last used
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Kiosk.registerDevice through the generated client and shows its answer
+        - calls Kiosk.listDevices through the generated client and shows its answer
+        - calls Kiosk.retireDevice through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listDevices stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/ksk/KSK-004.spec.ts
+        api: tests/regression/api/ksk/KSK-004.spec.ts
+    article:
+      slug: set-up-a-check-in-kiosk
+      title: Set up a check-in kiosk
+      audience: admin
+      module: kiosk
+      prerequisites: []
+      next: check-in-at-the-kiosk
+      steps:
+        - do: Open Kiosks and click New Kiosk.
+          screen: The Kiosks screen with New Kiosk outlined
+          link: "{{org}}/app/c__PW_Console#/kiosks"
+        - do: Name it and pick its location.
+          screen: The kiosk form
+          link: "{{org}}/app/c__PW_Console#/kiosks"
+        - do: Write down the unlock code. It shows only once.
+          screen: The unlock code box
+          link: "{{org}}/app/c__PW_Console#/kiosks"
+        - do: Open the portal kiosk page on the tablet and type the code.
+          screen: The kiosk unlock page
+          link: "{{org}}/app/c__PW_Console#/kiosks"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: KSK-005
+    title: Check in at the kiosk
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - kiosk-check-in
+    goal: "The kiosk app on a shared tablet: unlock with the device code, search by name, check in or out, add
+      walk-ins, scan tickets, and lend equipment."
+    score_slices:
+      - score/contracts/kiosk.yaml#unlockKiosk
+      - score/contracts/kiosk.yaml#searchRoster
+      - score/contracts/kiosk.yaml#kioskCheckIn
+      - score/contracts/kiosk.yaml#kioskCheckOut
+      - score/contracts/kiosk.yaml#kioskWalkIn
+      - score/contracts/kiosk.yaml#kioskScanTicket
+      - score/contracts/kiosk.yaml#kioskEquipment
+      - score/labels/kiosk-check-in.yaml
+    implements: []
+    consumes:
+      - Kiosk.unlockKiosk
+      - Kiosk.searchRoster
+      - Kiosk.kioskCheckIn
+      - Kiosk.kioskCheckOut
+      - Kiosk.kioskWalkIn
+      - Kiosk.kioskScanTicket
+      - Kiosk.kioskEquipment
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/kiosk-check-in/
+      - score/screens/kiosk-check-in.yaml
+      - score/labels/kiosk-check-in.yaml
+      - docs/how-to/check-in-at-the-kiosk.md
+      - docs/how-to/images/check-in-at-the-kiosk/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/kiosk-check-in/KioskCheckInScreen.test.tsx
+      - tests/regression/ui/ksk/KSK-005.spec.ts
+      - tests/regression/api/ksk/KSK-005.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/ksk.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/ksk.feature
+      scenarios:
+        - A volunteer finds their name and checks in
+        - A walk-in signs the waiver and is added
+        - A retired kiosk cannot be unlocked
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Kiosk.unlockKiosk through the generated client and shows its answer
+        - calls Kiosk.searchRoster through the generated client and shows its answer
+        - calls Kiosk.kioskCheckIn through the generated client and shows its answer
+        - calls Kiosk.kioskCheckOut through the generated client and shows its answer
+        - calls Kiosk.kioskWalkIn through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from searchRoster stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Ksk_Locked message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Ksk_Retired message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - works for a guest with no session and sends no session field on public operations
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/ksk/KSK-005.spec.ts
+        api: tests/regression/api/ksk/KSK-005.spec.ts
+    article:
+      slug: check-in-at-the-kiosk
+      title: Check in at the kiosk
+      audience: volunteer
+      module: kiosk
+      prerequisites:
+        - set-up-a-check-in-kiosk
+      next: keep-checking-in-when-the-internet-drops
+      steps:
+        - do: Type the first letters of your name.
+          screen: The kiosk search
+          link: "{{site}}/#/kiosk"
+        - do: Tap your name.
+          screen: Your shift today
+          link: "{{site}}/#/kiosk"
+        - do: Tap Check in.
+          screen: The Check in button outlined
+          link: "{{site}}/#/kiosk"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: KSK-006
+    title: Keep checking in when the internet drops
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - kiosk-offline
+    goal: "Offline kiosk: keep today's roster on the device and send check-ins made offline when it is back
+      online."
+    score_slices:
+      - score/contracts/kiosk.yaml#getOfflineRoster
+      - score/contracts/kiosk.yaml#syncOfflineActions
+      - score/labels/kiosk-offline.yaml
+    implements: []
+    consumes:
+      - Kiosk.getOfflineRoster
+      - Kiosk.syncOfflineActions
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/kiosk-offline/
+      - score/screens/kiosk-offline.yaml
+      - score/labels/kiosk-offline.yaml
+      - docs/how-to/keep-checking-in-when-the-internet-drops.md
+      - docs/how-to/images/keep-checking-in-when-the-internet-drops/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/kiosk-offline/KioskOfflineScreen.test.tsx
+      - tests/regression/ui/ksk/KSK-006.spec.ts
+      - tests/regression/api/ksk/KSK-006.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/ksk.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/ksk.feature
+      scenarios:
+        - Check-ins made offline are sent when back online
+        - A check-in sent twice is counted once
+        - The offline roster expires at the end of the day
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Kiosk.getOfflineRoster through the generated client and shows its answer
+        - calls Kiosk.syncOfflineActions through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from syncOfflineActions stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Hrs_Not_Your_Shift message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/ksk/KSK-006.spec.ts
+        api: tests/regression/api/ksk/KSK-006.spec.ts
+    article:
+      slug: keep-checking-in-when-the-internet-drops
+      title: Keep checking in when the internet drops
+      audience: lead
+      module: kiosk
+      prerequisites:
+        - check-in-at-the-kiosk
+      next: index
+      steps:
+        - do: Before the shift, tap Get ready for offline.
+          screen: The Get ready button
+          link: "{{site}}/#/kiosk/offline"
+        - do: If the internet drops, keep checking people in.
+          screen: The Offline banner
+          link: "{{site}}/#/kiosk/offline"
+        - do: When it is back, tap Send now.
+          screen: The Send now button
+          link: "{{site}}/#/kiosk/offline"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

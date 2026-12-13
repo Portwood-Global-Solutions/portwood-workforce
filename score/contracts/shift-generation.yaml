@@ -1,0 +1,324 @@
+service: ShiftGeneration
+module: SHF
+folder: scheduling
+summary: >-
+  Programs, roles, and shifts: the New program and New shift schedule wizards, repeating patterns
+  that generate shifts weeks ahead (skipping closed dates), the calendar, bulk edit and copy,
+  cancelling shifts, and the one-click bad-weather cancel for a location and day.
+access: [Admin, Coordinator, ChapterCoordinator]
+
+parts:
+  Programs: Programs and roles.
+  Patterns: Recurring schedules and the generator that makes shifts ahead.
+  Calendar: One-off shifts, the calendar, bulk edit, copy, and cancel.
+
+objects:
+  Program: PW_Program__c
+  Role: PW_Role__c
+  RoleRequirement: PW_Role_Requirement__c
+  Requirement: PW_Requirement__c
+  Location: PW_Location__c
+  Chapter: PW_Chapter__c
+  ShiftPattern: PW_Shift_Pattern__c
+  Shift: PW_Shift__c
+  ClosedDate: PW_Closed_Date__c
+  Event: PW_Event__c
+  Assignment: PW_Assignment__c
+  Message: PW_Message__c
+
+enums:
+  ShiftStatus: [Open, Full, Cancelled, Completed]
+  Visibility: [Public, Volunteers Only, Invite Only]
+  HoursApprover: [Auto, Coordinator, Shift Lead]
+  ProgramStatus: [Draft, Active, Paused, Closed]
+
+types:
+  RoleDraft:
+    description: One role in the New program wizard.
+    fields:
+      roleId: Id?
+      name: { type: String, maxLength: 80 }
+      description: { type: String, optional: true, maxLength: 32768 }
+      locationId: Id?
+      minimumAge: Integer?
+      visibility: Visibility
+      requirementIds: List<Id>
+      skillIds: List<Id>
+  ProgramDraft:
+    description: The New program wizard's answers.
+    fields:
+      programId: Id?
+      name: { type: String, maxLength: 80 }
+      description: { type: String, optional: true, maxLength: 32768 }
+      chapterId: Id?
+      startDate: Date?
+      endDate: Date?
+      hoursApprover: HoursApprover
+      roles: List<RoleDraft>
+  ProgramView:
+    description: A program at a glance.
+    fields:
+      programId: Id
+      name: String
+      status: ProgramStatus
+      roleCount: Integer
+      upcomingShifts: Integer
+      openSpots: Integer
+      hoursToDate: Decimal
+  ShiftPatternDraft:
+    description: The New shift schedule wizard's answers. The rule is RRULE-style, for example FREQ=WEEKLY;BYDAY=SA.
+    fields:
+      patternId: Id?
+      roleId: Id
+      rule: { type: String, maxLength: 255 }
+      startTime: { type: String, maxLength: 5, format: time, description: "Local start time, HH:mm" }
+      durationMinutes: Integer
+      capacity: Integer
+      locationId: Id?
+      startsOn: Date
+      endsOn: Date?
+      weeksAhead: Integer
+      skipDates: List<Date>
+      visibility: Visibility
+  ShiftPreview:
+    description: One shift the pattern would make, or skip, shown before Publish.
+    fields:
+      startsAt: Datetime
+      endsAt: Datetime
+      capacity: Integer
+      skipped: Boolean
+      skipReason: String?
+  GenerationResult:
+    description: What generating from one pattern did.
+    fields:
+      patternId: Id
+      created: Integer
+      skipped: Integer
+      firstShiftId: Id?
+  ShiftDraft:
+    description: One shift made by hand.
+    fields:
+      roleId: Id
+      eventId: Id?
+      startsAt: Datetime
+      endsAt: Datetime
+      capacity: Integer
+      locationId: Id?
+      visibility: Visibility
+      leadContactId: Id?
+  ShiftView:
+    description: One shift on the calendar or a list.
+    fields:
+      shiftId: Id
+      roleId: Id
+      roleName: String
+      programName: String
+      startsAt: Datetime
+      endsAt: Datetime
+      capacity: Integer
+      filled: Integer
+      openSpots: Integer
+      status: ShiftStatus
+      visibility: Visibility
+      locationName: String?
+      leadName: String?
+  CalendarQuery:
+    description: Which shifts the calendar shows.
+    fields:
+      range: DateRange
+      programIds: List<Id>
+      locationIds: List<Id>
+      chapterId: Id?
+  ShiftChange:
+    description: One bulk change to many shifts. Empty fields stay as they are.
+    fields:
+      shiftIds: { type: List<Id>, maxItems: 200 }
+      moveMinutes: Integer?
+      newDurationMinutes: Integer?
+      capacity: Integer?
+      locationId: Id?
+      roleId: Id?
+      visibility: Visibility?
+  CopyShiftsRequest:
+    description: Copy shifts to new dates, a day, a week, or a whole event at a time.
+    fields:
+      sourceShiftIds: { type: List<Id>, maxItems: 200 }
+      offsetDays: Integer
+      copies: Integer
+  CancelShiftsRequest:
+    description: Cancel shifts and tell everyone on them.
+    fields:
+      shiftIds: { type: List<Id>, maxItems: 200 }
+      reason: { type: String, maxLength: 1000 }
+      offerAlternatives: Boolean
+  CancelDayRequest:
+    description: Bad weather - cancel every shift and event at a location for one day.
+    fields:
+      locationId: Id
+      day: Date
+      reason: { type: String, maxLength: 1000 }
+  CancelOutcome:
+    description: What a cancel did.
+    fields:
+      shiftsCancelled: Integer
+      eventsCancelled: Integer
+      peopleNotified: Integer
+      attendeesNotified: Integer
+
+errors:
+  PW_Error_Shf_Ends_Before_Start: This shift ends before it starts.
+  PW_Error_Shf_Bad_Rule: We couldn't read that repeat pattern. Pick the days again.
+  PW_Error_Shf_Too_Many_Shifts: That schedule makes too many shifts at once. Pick fewer weeks.
+  PW_Error_Shf_Capacity_Below_Filled: More people are already signed up than that. Raise the number or move people first.
+  PW_Error_Shf_No_Roles: Add at least one role before you publish.
+
+operations:
+  saveProgramDraft:
+    part: Programs
+    summary: Save the New program wizard's answers as a draft program with its roles and requirements.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: ProgramDraft
+    output: ProgramView
+    errors: [PW_Error_Validation]
+    reads: [Program, Role, RoleRequirement, Requirement, Location, Chapter]
+    writes: [Program, Role, RoleRequirement]
+    budget: { soql: 5, dml: 4, cpuMs: 1500 }
+  publishProgram:
+    part: Programs
+    summary: Make a program active, ready for shifts.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      programId: Id
+    output: ProgramView
+    errors: [PW_Error_Not_Found, PW_Error_Shf_No_Roles]
+    reads: [Program, Role]
+    writes: [Program]
+    budget: { soql: 3, dml: 1, cpuMs: 500 }
+  listPrograms:
+    part: Programs
+    summary: Programs with their staffing at a glance (Programs list, wizards' first step).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      chapterId: Id?
+    output: List<ProgramView>
+    errors: []
+    reads: [Program, Role, Shift]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+  previewPattern:
+    part: Patterns
+    summary: Show the shifts a schedule would make, with skipped closed dates, before Publish.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: ShiftPatternDraft
+    output: List<ShiftPreview>
+    errors: [PW_Error_Validation, PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts]
+    reads: [Role, Location, ClosedDate]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 2000 }
+  publishPattern:
+    part: Patterns
+    summary: Save a schedule and generate its shifts for the weeks ahead.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: ShiftPatternDraft
+    output: GenerationResult
+    errors: [PW_Error_Validation, PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts]
+    reads: [Role, Location, ClosedDate, ShiftPattern]
+    writes: [ShiftPattern, Shift]
+    budget: { soql: 4, dml: 2, cpuMs: 4000 }
+  generateShifts:
+    part: Patterns
+    summary: Nightly, extend each active pattern so it always has shifts the set number of weeks ahead.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      patternIds: List<Id>
+    output: List<GenerationResult>
+    errors: [PW_Error_Too_Many]
+    reads: [ShiftPattern, Shift, ClosedDate, Location]
+    writes: [Shift]
+    budget: { soql: 4, dml: 1, cpuMs: 8000, rows: 20000 }
+  createShift:
+    part: Calendar
+    summary: Make one shift by hand.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: ShiftDraft
+    output: ShiftView
+    errors: [PW_Error_Validation, PW_Error_Shf_Ends_Before_Start]
+    reads: [Role, Location, Event]
+    writes: [Shift]
+    budget: { soql: 3, dml: 1, cpuMs: 500 }
+  listCalendar:
+    part: Calendar
+    summary: Shifts for the calendar, colored by fill rate on the screen.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: CalendarQuery
+    output: List<ShiftView>
+    errors: [PW_Error_Validation]
+    reads: [Shift, Role, Program, Location]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 1500, rows: 5000 }
+  updateShifts:
+    part: Calendar
+    summary: Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      change: ShiftChange
+    output: List<ShiftView>
+    errors: [PW_Error_Too_Many, PW_Error_Shf_Ends_Before_Start, PW_Error_Shf_Capacity_Below_Filled]
+    reads: [Shift, Assignment]
+    writes: [Shift, Message]
+    budget: { soql: 4, dml: 2, cpuMs: 2500 }
+  copyShifts:
+    part: Calendar
+    summary: Copy shifts to new dates.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: CopyShiftsRequest
+    output: List<ShiftView>
+    errors: [PW_Error_Too_Many, PW_Error_Shf_Too_Many_Shifts]
+    reads: [Shift, ClosedDate]
+    writes: [Shift]
+    budget: { soql: 3, dml: 1, cpuMs: 2500 }
+  cancelShifts:
+    part: Calendar
+    summary: Cancel shifts, tell everyone on them, and offer open shifts in the same role.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: CancelShiftsRequest
+    output: CancelOutcome
+    errors: [PW_Error_Too_Many]
+    reads: [Shift, Assignment]
+    writes: [Shift, Assignment, Message]
+    budget: { soql: 6, dml: 3, cpuMs: 4000 }
+  cancelLocationDay:
+    part: Calendar
+    summary: Cancel every shift and event at a location for one day and notify everyone affected.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: CancelDayRequest
+    output: CancelOutcome
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [Location, Shift, Event, Assignment]
+    writes: [Shift, Event, Assignment, Message]
+    budget: { soql: 8, dml: 4, cpuMs: 6000 }
+
+jobs:
+  PW_ShiftGenerationJob: { schedule: "nightly 00:30", calls: generateShifts, batchSize: 50 }

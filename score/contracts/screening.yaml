@@ -1,0 +1,241 @@
+service: Screening
+module: SCR
+folder: screening
+summary: >-
+  Screening plans and the onboarding pipeline: ordered steps per program or role, a board of
+  volunteers by step, references answered on a public single-use form, interview scheduling, and
+  clearance that Eligibility checks before any sign-up.
+access: [Admin, Coordinator, SafetyOfficer, ChapterCoordinator]
+
+parts:
+  Pipeline: Screening plans, the board, steps, interviews, and clearance.
+  References: Reference requests and the reference form.
+
+objects:
+  Contact: Contact
+  Program: PW_Program__c
+  Role: PW_Role__c
+  ScreeningPlan: PW_Screening_Plan__c
+  ScreeningStep: PW_Screening_Step__c
+  VolunteerScreening: PW_Volunteer_Screening__c
+  Reference: PW_Reference__c
+  BackgroundCheck: PW_Background_Check__c
+  CourseEnrollment: PW_Course_Enrollment__c
+  Message: PW_Message__c
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+
+enums:
+  ScreeningStatus: [Not Started, In Progress, Passed, Failed, Waived]
+  ScreeningStepType: [Interview, Reference, Background Check, Training, Orientation, Document Upload]
+
+types:
+  ScreeningStepDraft:
+    description: One step in a plan.
+    fields:
+      stepId: Id?
+      name: { type: String, maxLength: 80 }
+      stepType: ScreeningStepType
+      sortOrder: Integer
+      required: Boolean
+  ScreeningPlanDraft:
+    description: A plan for a program or a role.
+    fields:
+      planId: Id?
+      name: { type: String, maxLength: 80 }
+      programId: Id?
+      roleId: Id?
+      steps: List<ScreeningStepDraft>
+  ScreeningCard:
+    description: One volunteer on one step of the board.
+    fields:
+      volunteerScreeningId: Id
+      contactId: Id
+      contactName: String
+      stepId: Id
+      status: ScreeningStatus
+      daysInStep: Integer
+      reviewerName: String?
+  ScreeningBoardColumn:
+    description: One column of the Screening Board.
+    fields:
+      stepId: Id
+      stepName: String
+      stepType: ScreeningStepType
+      sortOrder: Integer
+      cards: List<ScreeningCard>
+  StepDecision:
+    description: Move volunteers on a step to a new status.
+    fields:
+      volunteerScreeningIds: { type: List<Id>, maxItems: 200 }
+      status: ScreeningStatus
+      note: { type: String, optional: true, maxLength: 1000 }
+  ReferenceRequest:
+    description: Ask one person for a reference.
+    fields:
+      contactId: Id
+      refereeName: { type: String, maxLength: 120 }
+      refereeEmail: { type: String, maxLength: 80, format: email }
+  ReferenceFormView:
+    description: The public reference form behind a single-use link. Shows only the volunteer's first name.
+    fields:
+      volunteerFirstName: String
+      organizationName: String
+      questions: List<FormQuestionView>
+      expiresOn: Date
+  ReferenceResponse:
+    description: A referee's answers.
+    fields:
+      referenceKey: { type: String, maxLength: 64 }
+      refereeName: { type: String, maxLength: 120 }
+      answers: { type: List<AnswerInput>, maxItems: 30 }
+  InterviewRequest:
+    description: Book an interview with a volunteer; they get an email with a calendar file.
+    fields:
+      volunteerScreeningId: Id
+      startsAt: Datetime
+      durationMinutes: Integer
+      place: { type: String, maxLength: 255 }
+  ClearanceView:
+    description: Whether a volunteer has passed every required step for a role.
+    fields:
+      contactId: Id
+      roleId: Id
+      cleared: Boolean
+      missingSteps: List<String>
+  MyScreeningStep:
+    description: A step as the volunteer sees it.
+    fields:
+      stepName: String
+      stepType: ScreeningStepType
+      status: ScreeningStatus
+      actionKey: String?
+
+errors:
+  PW_Error_Scr_Link_Used: This reference link was already used or has expired.
+  PW_Error_Scr_Plan_Has_No_Steps: Add at least one step to the plan.
+  PW_Error_Scr_Already_Enrolled: This person is already on this plan.
+
+operations:
+  savePlan:
+    part: Pipeline
+    summary: Save a screening plan and its ordered steps.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: ScreeningPlanDraft
+    output: ScreeningPlanDraft
+    errors: [PW_Error_Validation, PW_Error_Scr_Plan_Has_No_Steps]
+    reads: [ScreeningPlan, ScreeningStep, Program, Role]
+    writes: [ScreeningPlan, ScreeningStep]
+    budget: { soql: 3, dml: 3, cpuMs: 800 }
+  getBoard:
+    part: Pipeline
+    summary: The Screening Board for one plan, volunteers grouped by step.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      planId: Id
+    output: List<ScreeningBoardColumn>
+    errors: [PW_Error_Not_Found]
+    reads: [ScreeningPlan, ScreeningStep, VolunteerScreening, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
+  enrollVolunteers:
+    part: Pipeline
+    summary: Put volunteers on a plan (by hand, or on application approval).
+    callers: [staff, system]
+    exposure: [aura, internal]
+    inputs:
+      planId: Id
+      contactIds: List<Id>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Scr_Already_Enrolled]
+    reads: [ScreeningPlan, ScreeningStep, VolunteerScreening]
+    writes: [VolunteerScreening]
+    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+  decideSteps:
+    part: Pipeline
+    summary: Pass, fail, or waive volunteers on a step.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      decision: StepDecision
+    output: List<ScreeningCard>
+    errors: [PW_Error_Too_Many, PW_Error_Validation]
+    reads: [VolunteerScreening, ScreeningStep]
+    writes: [VolunteerScreening, Message]
+    budget: { soql: 4, dml: 2, cpuMs: 1500 }
+  requestReferences:
+    part: References
+    summary: Email referees a single-use link to the reference form.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      requests: List<ReferenceRequest>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Validation]
+    reads: [Contact]
+    writes: [Reference, Message]
+    budget: { soql: 2, dml: 2, cpuMs: 1500 }
+  scheduleInterview:
+    part: Pipeline
+    summary: Book an interview and email the volunteer with a calendar file.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: InterviewRequest
+    output: ScreeningCard
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [VolunteerScreening, Contact]
+    writes: [VolunteerScreening, Message]
+    budget: { soql: 3, dml: 2, cpuMs: 800 }
+  getReferenceForm:
+    part: References
+    summary: Open the public reference form behind a single-use link.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      referenceKey: { type: String, maxLength: 64 }
+    output: ReferenceFormView
+    errors: [PW_Error_Scr_Link_Used, PW_Error_Rate_Limited]
+    reads: [Reference, Contact, RateLimitBucket]
+    writes: [RateLimitBucket]
+    budget: { soql: 3, dml: 1, cpuMs: 500 }
+  submitReference:
+    part: References
+    summary: Store a referee's answers and use up the link.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      response: ReferenceResponse
+    output: SubmitResult
+    errors: [PW_Error_Scr_Link_Used, PW_Error_Validation, PW_Error_Rate_Limited]
+    reads: [Reference, RateLimitBucket]
+    writes: [Reference, VolunteerScreening, RateLimitBucket]
+    budget: { soql: 3, dml: 3, cpuMs: 800 }
+  getClearance:
+    part: Pipeline
+    summary: Whether each volunteer has passed every required step for each role (Eligibility calls this).
+    callers: [staff, system]
+    exposure: [aura, internal]
+    cacheable: true
+    inputs:
+      contactIds: List<Id>
+      roleIds: { type: List<Id>, maxItems: 50 }
+    output: List<ClearanceView>
+    errors: [PW_Error_Too_Many]
+    reads: [ScreeningPlan, ScreeningStep, VolunteerScreening, BackgroundCheck, CourseEnrollment]
+    writes: []
+    budget: { soql: 5, dml: 0, cpuMs: 1500 }
+  listMyScreeningSteps:
+    part: Pipeline
+    summary: The signed-in volunteer's progress through screening.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<MyScreeningStep>
+    errors: [PW_Error_Not_Authorized]
+    reads: [VolunteerScreening, ScreeningStep]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }

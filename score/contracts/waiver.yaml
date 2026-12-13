@@ -1,0 +1,233 @@
+service: Waiver
+module: WVR
+folder: waivers
+summary: >-
+  Versioned waiver text and free native e-signature: full text shown, scroll to the end, consent,
+  typed name, and a drawn mark. Stores the ink image, IP address, user agent, time, and a SHA-256
+  digest of the exact text, renders a signed PDF, handles guardians for minors, and expires old
+  acceptances. DocGen signing plugs in through PW_DocumentProvider.
+access: [Admin, Coordinator, SafetyOfficer]
+
+parts:
+  Templates: Waiver templates and sending waiver requests.
+  Signing: Signing, signed waivers, outside acceptances, and expiry.
+
+objects:
+  Contact: Contact
+  WaiverTemplate: PW_Waiver_Template__c
+  WaiverSignature: PW_Waiver_Acceptance__c
+  Requirement: PW_Requirement__c
+  ContentVersion: ContentVersion
+  ContentDocumentLink: ContentDocumentLink
+  Message: PW_Message__c
+  WaiverAccepted: PW_Waiver_Accepted__e
+
+enums:
+  WaiverStatus: [Draft, Active, Retired]
+  AcceptanceStatus: [Valid, Expiring, Expired, Pending]
+
+types:
+  WaiverTemplateView:
+    description: One version of a waiver.
+    fields:
+      templateId: Id
+      name: String
+      version: Integer
+      status: WaiverStatus
+      bodyHtml: String
+      validityMonths: Integer?
+      guardianForMinors: Boolean
+      activeSince: Date?
+      acceptedCount: Integer
+  WaiverDraft:
+    description: What the waiver wizard saves before Publish.
+    fields:
+      templateId: Id?
+      name: { type: String, maxLength: 80 }
+      bodyHtml: { type: String, maxLength: 131072 }
+      validityMonths: Integer?
+      guardianForMinors: Boolean
+  WaiverToSign:
+    description: A waiver someone must sign now, with the exact text and its digest.
+    fields:
+      templateId: Id
+      name: String
+      version: Integer
+      bodyHtml: String
+      textDigest: String
+      forContactId: Id
+      forContactName: String
+      guardianSigning: Boolean
+  SignWaiverRequest:
+    description: One acceptance, signed by the volunteer or by a guardian for a minor.
+    fields:
+      templateId: Id
+      forContactId: Id?
+      typedName: { type: String, maxLength: 120 }
+      inkImage: { type: String, maxLength: 400000, description: Base64 PNG of the drawn mark }
+      consentGiven: Boolean
+      scrolledToEnd: Boolean
+      textDigestShown: { type: String, maxLength: 64 }
+  SignWaiverResult:
+    description: The stored acceptance.
+    fields:
+      acceptanceId: Id
+      signedPdf: FileLink?
+      expiresOn: Date?
+  ExternalAcceptance:
+    description: An acceptance signed elsewhere (DocGen, paper) and recorded through Flow.
+    fields:
+      contactId: Id
+      templateId: Id
+      signedOn: Datetime
+      signedPdfId: Id?
+      providerReference: { type: String, optional: true, maxLength: 255 }
+  SignedWaiverView:
+    description: One signed waiver, for the volunteer or for staff.
+    fields:
+      acceptanceId: Id
+      templateName: String
+      version: Integer
+      signedOn: Datetime
+      signedByName: String
+      forContactName: String
+      status: AcceptanceStatus
+      expiresOn: Date?
+      signedPdf: FileLink?
+
+errors:
+  PW_Error_Wvr_Text_Changed: This waiver changed while you were reading it. Read the new version and sign again.
+  PW_Error_Wvr_Consent_Missing: Check the box that says you agree to sign online.
+  PW_Error_Wvr_Not_Scrolled: Read to the end of the waiver before you sign.
+  PW_Error_Wvr_Guardian_Required: A parent or guardian must sign for this person.
+  PW_Error_Wvr_Not_Active: This waiver is not live yet. Publish it first.
+  PW_Error_Wvr_Empty_Body: Add the waiver text before you publish.
+
+operations:
+  saveTemplateDraft:
+    part: Templates
+    summary: Save the waiver wizard's draft (a new waiver, or a new version of a live one).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: WaiverDraft
+    output: WaiverTemplateView
+    errors: [PW_Error_Validation, PW_Error_Wvr_Empty_Body]
+    reads: [WaiverTemplate]
+    writes: [WaiverTemplate]
+    budget: { soql: 2, dml: 1, cpuMs: 600 }
+  activateTemplate:
+    part: Templates
+    summary: Publish a waiver version; the old version retires and its acceptances keep pointing at it.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      templateId: Id
+    output: WaiverTemplateView
+    errors: [PW_Error_Not_Found, PW_Error_Wvr_Empty_Body]
+    reads: [WaiverTemplate]
+    writes: [WaiverTemplate]
+    budget: { soql: 2, dml: 1, cpuMs: 600 }
+  listTemplates:
+    part: Templates
+    summary: List waivers and their versions for the Waiver Editor.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<WaiverTemplateView>
+    errors: []
+    reads: [WaiverTemplate, WaiverSignature]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  listSignedWaivers:
+    part: Signing
+    summary: List signed waivers for volunteers (Volunteer 360 Waivers tab).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      contactIds: List<Id>
+    output: List<SignedWaiverView>
+    errors: [PW_Error_Too_Many]
+    reads: [WaiverSignature, WaiverTemplate, ContentVersion]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 800 }
+  sendWaiverRequests:
+    part: Templates
+    summary: Email volunteers a link to sign a waiver (the Send Waiver Request quick action).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      contactIds: List<Id>
+      templateId: Id
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Wvr_Not_Active]
+    reads: [Contact, WaiverTemplate]
+    writes: [Message]
+    budget: { soql: 4, dml: 1, cpuMs: 1500 }
+  listWaiversToSign:
+    part: Signing
+    summary: The waivers the signed-in volunteer (or the minors they sign for) must sign now.
+    callers: [guestToken, kioskToken]
+    exposure: [rest]
+    inputs:
+      forContactId: Id?
+    output: List<WaiverToSign>
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact, WaiverTemplate, WaiverSignature, Requirement]
+    writes: []
+    budget: { soql: 5, dml: 0, cpuMs: 800 }
+  signWaiver:
+    part: Signing
+    summary: Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the volunteer at the counter.
+    callers: [guestToken, kioskToken]
+    exposure: [rest]
+    inputs:
+      request: SignWaiverRequest
+    output: SignWaiverResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Wvr_Text_Changed, PW_Error_Wvr_Consent_Missing, PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required]
+    reads: [Contact, WaiverTemplate]
+    writes: [WaiverSignature, ContentVersion, ContentDocumentLink]
+    publishes: [WaiverAccepted]
+    budget: { soql: 5, dml: 4, cpuMs: 3000, heapKb: 4000 }
+  listMySignedWaivers:
+    part: Signing
+    summary: The signed-in volunteer's signed waivers, with PDF links.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<SignedWaiverView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [WaiverSignature, WaiverTemplate, ContentVersion]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
+  recordExternalAcceptances:
+    part: Signing
+    summary: Record acceptances signed outside the portal (DocGen, paper), from Flow.
+    callers: [system]
+    exposure: [invocable]
+    invocable: PW_RecordSignatureAction
+    inputs:
+      acceptances: List<ExternalAcceptance>
+    output: List<RecordResult>
+    errors: [PW_Error_Validation, PW_Error_Too_Many]
+    reads: [Contact, WaiverTemplate]
+    writes: [WaiverSignature]
+    publishes: [WaiverAccepted]
+    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+  expireAcceptances:
+    part: Signing
+    summary: Nightly, mark acceptances past their validity as expired and email re-sign links 30 days ahead.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      asOf: Date
+    output: Integer
+    errors: []
+    reads: [WaiverSignature, WaiverTemplate, Contact]
+    writes: [WaiverSignature, Message]
+    budget: { soql: 3, dml: 2, cpuMs: 8000 }
+
+jobs:
+  PW_WaiverExpiryJob: { schedule: "nightly 02:00", calls: expireAcceptances, batchSize: 200 }

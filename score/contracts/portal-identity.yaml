@@ -1,0 +1,236 @@
+service: PortalIdentity
+module: IDN
+folder: identity
+summary: >-
+  The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and
+  PW_IdentityResolver from the platform track: request a link and code (same answer for every
+  email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer
+  a friend, and portal users for large org mode.
+access: [Admin, Coordinator]
+
+parts:
+  SignIn: Sign-in, sign-out, who am I, and sessions.
+  Profile: My profile, referrals, and portal users for large org mode.
+
+objects:
+  Contact: Contact
+  User: User
+  PortalSession: PW_Portal_Session__c
+  LoginChallenge: PW_Login_Challenge__c
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+  Message: PW_Message__c
+
+enums:
+  SessionMode: [Magic Link, Kiosk, Lead]
+
+types:
+  SignInRequest:
+    description: An email address asking for a sign-in link and code.
+    fields:
+      email: { type: String, maxLength: 80, format: email }
+      returnPath: { type: String, optional: true, maxLength: 255, description: A portal path only; anything else is dropped }
+  SignInAck:
+    description: The same answer for every email, known or not.
+    fields:
+      messageKey: String
+      codeLength: Integer
+  CodeExchange:
+    description: The email and the 6-digit code from the sign-in email.
+    fields:
+      email: { type: String, maxLength: 80, format: email }
+      code: { type: String, maxLength: 6 }
+  PortalSessionInfo:
+    description: A new session. The key is shown once; the org stores only its digest.
+    fields:
+      sessionKey: String
+      expiresAt: Datetime
+      firstName: String
+      lead: Boolean
+      groupLeader: Boolean
+      returnPath: String?
+  WhoAmI:
+    description: Who the session belongs to, for the portal's header and menus.
+    fields:
+      firstName: String
+      lastName: String
+      email: String
+      lead: Boolean
+      groupLeader: Boolean
+      householdManager: Boolean
+      preferredLanguage: String
+      minor: Boolean
+  MyProfile:
+    description: Contact details the volunteer may see and change. Date of birth is never sent back.
+    fields:
+      firstName: { type: String, maxLength: 40 }
+      lastName: { type: String, maxLength: 80 }
+      email: { type: String, maxLength: 80, format: email }
+      phone: { type: String, optional: true, maxLength: 40 }
+      mailingCity: { type: String, optional: true, maxLength: 40 }
+      mailingPostalCode: { type: String, optional: true, maxLength: 20 }
+      emergencyContactName: { type: String, optional: true, maxLength: 120 }
+      emergencyContactPhone: { type: String, optional: true, maxLength: 40 }
+      preferredLanguage: { type: String, maxLength: 10 }
+  DeviceSessionView:
+    description: One signed-in device.
+    fields:
+      sessionId: Id
+      deviceLabel: String
+      lastUsedAt: Datetime?
+      expiresAt: Datetime
+      current: Boolean
+  ReferralInput:
+    description: Invite a friend to volunteer.
+    fields:
+      friendName: { type: String, maxLength: 120 }
+      friendEmail: { type: String, maxLength: 80, format: email }
+      note: { type: String, optional: true, maxLength: 500 }
+
+errors:
+  PW_Error_Idn_Code_Wrong: That code didn't work. Check the email and try again.
+  PW_Error_Idn_Link_Expired: This sign-in link has expired or was used. Ask for a new one.
+  PW_Error_Idn_Email_Taken: Another volunteer already uses that email. Ask a coordinator for help.
+
+operations:
+  requestSignIn:
+    part: SignIn
+    summary: Email a one-time link and 6-digit code; identical answer and timing for every email; rate-limited by email and IP.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      request: SignInRequest
+    output: SignInAck
+    errors: [PW_Error_Rate_Limited, PW_Error_Validation]
+    reads: [Contact, RateLimitBucket]
+    writes: [LoginChallenge, Message, RateLimitBucket]
+    budget: { soql: 4, dml: 3, cpuMs: 800 }
+  exchangeLink:
+    part: SignIn
+    summary: Trade the emailed link for a 30-day session on this device.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      linkKey: { type: String, maxLength: 64 }
+      deviceLabel: { type: String, maxLength: 80 }
+    output: PortalSessionInfo
+    errors: [PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited]
+    reads: [LoginChallenge, Contact, RateLimitBucket]
+    writes: [LoginChallenge, PortalSession, RateLimitBucket]
+    budget: { soql: 4, dml: 3, cpuMs: 800 }
+  exchangeCode:
+    part: SignIn
+    summary: Trade the email and 6-digit code for a session; attempts are counted and limited.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      exchange: CodeExchange
+      deviceLabel: { type: String, maxLength: 80 }
+    output: PortalSessionInfo
+    errors: [PW_Error_Idn_Code_Wrong, PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited]
+    reads: [LoginChallenge, Contact, RateLimitBucket]
+    writes: [LoginChallenge, PortalSession, RateLimitBucket]
+    budget: { soql: 4, dml: 3, cpuMs: 800 }
+  signOut:
+    part: SignIn
+    summary: End this device's session.
+    callers: [guestToken, leadToken]
+    exposure: [rest]
+    inputs: {}
+    output: SubmitResult
+    errors: [PW_Error_Not_Authorized]
+    reads: [PortalSession]
+    writes: [PortalSession]
+    budget: { soql: 1, dml: 1, cpuMs: 200 }
+  whoAmI:
+    part: SignIn
+    summary: Who this session belongs to.
+    callers: [guestToken, leadToken]
+    exposure: [rest]
+    inputs: {}
+    output: WhoAmI
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 300 }
+  listMySessions:
+    part: SignIn
+    summary: The signed-in volunteer's devices.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<DeviceSessionView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [PortalSession]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  revokeMySession:
+    part: SignIn
+    summary: Sign out one of the signed-in volunteer's devices.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      sessionId: Id
+    output: List<DeviceSessionView>
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found]
+    reads: [PortalSession]
+    writes: [PortalSession]
+    budget: { soql: 2, dml: 1, cpuMs: 300 }
+  revokeSessions:
+    part: SignIn
+    summary: Staff sign volunteers out of every device.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      contactIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [PortalSession]
+    writes: [PortalSession]
+    budget: { soql: 1, dml: 1, cpuMs: 800 }
+  getMyProfile:
+    part: Profile
+    summary: The signed-in volunteer's contact details.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: MyProfile
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  saveMyProfile:
+    part: Profile
+    summary: Save the signed-in volunteer's contact details; a new email must not belong to someone else.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      profile: MyProfile
+    output: MyProfile
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Idn_Email_Taken]
+    reads: [Contact]
+    writes: [Contact]
+    budget: { soql: 2, dml: 1, cpuMs: 300 }
+  referFriend:
+    part: Profile
+    summary: Send a friend an invitation to volunteer; rate-limited.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      referral: ReferralInput
+    output: SubmitResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited]
+    reads: [Contact, RateLimitBucket]
+    writes: [Message, RateLimitBucket]
+    budget: { soql: 2, dml: 2, cpuMs: 500 }
+  createPortalUsers:
+    part: Profile
+    summary: In large org mode, make Experience Cloud users for approved volunteers with the profile the org picked.
+    callers: [staff, system]
+    exposure: [aura, internal]
+    inputs:
+      contactIds: List<Id>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Feature_Off]
+    reads: [Contact, User]
+    writes: [User]
+    budget: { soql: 3, dml: 1, cpuMs: 3000 }

@@ -1,0 +1,284 @@
+service: Setup
+module: SET
+folder: setup
+summary: >-
+  Setup and settings: the Set up Portwood wizard (organization, sign-in mode, which parts are on,
+  sender address, first program and waiver, portal), Portwood Settings, feature switches, checks
+  that confirm a Salesforce click worked, permission set assignment, wizard drafts that Stop saves,
+  sample data, the website embed snippet, and portal branding.
+access: [Admin]
+
+parts:
+  Wizard: The Set up Portwood wizard, with status, organization, checks, permissions, and sample data.
+  Settings: Portwood Settings, feature switches, the embed snippet, and portal branding.
+  Drafts: Wizard drafts that Stop saves.
+
+objects:
+  User: User
+  PermissionSetGroup: PermissionSetGroup
+  PermissionSetAssignment: PermissionSetAssignment
+  Network: Network
+  OrgWideEmailAddress: OrgWideEmailAddress
+  Settings: PW_Settings__mdt
+  WizardDraft: PW_Wizard_Draft__c
+  ContentVersion: ContentVersion
+  Program: PW_Program__c
+  IntakeForm: PW_Intake_Form__c
+  WaiverTemplate: PW_Waiver_Template__c
+
+enums:
+  IdentityMode: [Small, Large, Both]
+  SetupStepKey: [Organization, SignIn, Features, Sender, FirstProgram, FirstWaiver, Portal, Permissions, SampleData, Documents]
+  HoursApprovalMode: [Auto, Coordinator, Shift Lead]
+  SampleSize: [Small, Medium, Large]
+  EmbedKind: [Frame, Script]
+
+types:
+  SetupStepStatus:
+    description: One step of Set up Portwood, and the Setup page to open when Salesforce needs a click.
+    fields:
+      stepKey: SetupStepKey
+      labelKey: String
+      done: Boolean
+      setupUrl: String?
+      checkedAt: Datetime?
+  SetupStatus:
+    description: Where setup stands.
+    fields:
+      steps: List<SetupStepStatus>
+      percentComplete: Integer
+      identityMode: IdentityMode
+      portalUrl: String?
+  OrgProfileInput:
+    description: The first steps of Set up Portwood.
+    fields:
+      organizationName: { type: String, maxLength: 120 }
+      logo: FileInput?
+      identityMode: IdentityMode
+      senderAddressId: Id?
+      timeZone: { type: String, maxLength: 40 }
+  FeatureToggle:
+    description: One part of Portwood switched on or off.
+    fields:
+      featureKey: { type: String, maxLength: 40 }
+      enabled: Boolean
+  SettingsView:
+    description: Portwood Settings.
+    fields:
+      identityMode: IdentityMode
+      hoursApprovalMode: HoursApprovalMode
+      waitlistEnabled: Boolean
+      smallGroupThreshold: Integer
+      volunteerHourValue: Decimal
+      reminderLeadHours: List<Integer>
+      inactiveAfterMonths: Integer
+      features: List<FeatureToggle>
+  SettingChange:
+    description: One setting to change. Values travel as text and are checked against the setting's type.
+    fields:
+      settingKey: { type: String, maxLength: 60 }
+      value: { type: String, maxLength: 255 }
+  SettingsSaveResult:
+    description: Settings are custom metadata, so saving is a short background deployment.
+    fields:
+      deploymentId: String
+      pending: Boolean
+  SetupCheckResult:
+    description: Whether a Salesforce click the admin made worked.
+    fields:
+      stepKey: SetupStepKey
+      passed: Boolean
+      messageKey: String
+  PermissionAssignment:
+    description: Give a user a Portwood permission set group.
+    fields:
+      userId: Id
+      groupName: { type: String, maxLength: 80 }
+  WizardDraftInput:
+    description: What Stop saves so anyone can pick up where it stopped.
+    fields:
+      draftId: Id?
+      wizardKey: { type: String, maxLength: 60 }
+      title: { type: String, maxLength: 120 }
+      stepKey: { type: String, maxLength: 60 }
+      payloadJson: { type: String, maxLength: 131072 }
+  WizardDraftView:
+    description: An unfinished wizard on Home.
+    fields:
+      draftId: Id
+      wizardKey: String
+      title: String
+      stepKey: String
+      payloadJson: String
+      updatedAt: Datetime
+      ownerName: String
+  PortalBranding:
+    description: The portal's logo, colors, and name.
+    fields:
+      organizationName: String
+      logoUrl: String?
+      primaryColor: String
+      accentColor: String
+      giveEnabled: Boolean
+
+errors:
+  PW_Error_Set_Unknown_Setting: We don't know that setting.
+  PW_Error_Set_Bad_Value: That value doesn't fit this setting.
+  PW_Error_Set_Not_Admin: Only a Portwood admin can change setup.
+  PW_Error_Set_Draft_Gone: Someone finished or deleted this draft.
+  PW_Error_Set_Site_Missing: The portal site isn't there yet. Follow the steps to turn on Digital Experiences.
+
+operations:
+  getSetupStatus:
+    part: Wizard
+    summary: Where Set up Portwood stands.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: SetupStatus
+    errors: [PW_Error_Set_Not_Admin]
+    reads: [Settings, Network, Program, IntakeForm, WaiverTemplate, PermissionSetAssignment]
+    writes: []
+    budget: { soql: 7, dml: 0, cpuMs: 1000 }
+  saveOrgProfile:
+    part: Wizard
+    summary: Save the organization, logo, sign-in mode, sender, and time zone.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      input: OrgProfileInput
+    output: SettingsSaveResult
+    errors: [PW_Error_Set_Not_Admin, PW_Error_Validation]
+    reads: [OrgWideEmailAddress, Settings]
+    writes: [ContentVersion]
+    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+  getSettings:
+    part: Settings
+    summary: Portwood Settings and feature switches.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: SettingsView
+    errors: []
+    reads: [Settings]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+  saveSettings:
+    part: Settings
+    summary: Change settings (deployed in the background, since they are custom metadata).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      changes: { type: List<SettingChange>, maxItems: 50 }
+    output: SettingsSaveResult
+    errors: [PW_Error_Set_Not_Admin, PW_Error_Set_Unknown_Setting, PW_Error_Set_Bad_Value]
+    reads: [Settings]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 1500 }
+  setFeatures:
+    part: Settings
+    summary: Switch parts of Portwood on or off; menus show only what is on.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      toggles: List<FeatureToggle>
+    output: SettingsSaveResult
+    errors: [PW_Error_Set_Not_Admin, PW_Error_Set_Unknown_Setting]
+    reads: [Settings]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 1000 }
+  verifySetupStep:
+    part: Wizard
+    summary: Check that a Salesforce click (for example turning on Digital Experiences) worked.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      stepKey: SetupStepKey
+    output: SetupCheckResult
+    errors: [PW_Error_Validation]
+    reads: [Network, OrgWideEmailAddress, PermissionSetAssignment]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
+  assignPermissions:
+    part: Wizard
+    summary: Give users Portwood permission set groups.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      assignments: List<PermissionAssignment>
+    output: List<RecordResult>
+    errors: [PW_Error_Set_Not_Admin, PW_Error_Too_Many]
+    reads: [User, PermissionSetGroup, PermissionSetAssignment]
+    writes: [PermissionSetAssignment]
+    budget: { soql: 3, dml: 1, cpuMs: 800 }
+  saveWizardDraft:
+    part: Drafts
+    summary: Save a wizard's place when someone presses Stop.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      input: WizardDraftInput
+    output: WizardDraftView
+    errors: [PW_Error_Validation, PW_Error_Set_Draft_Gone]
+    reads: [WizardDraft]
+    writes: [WizardDraft]
+    budget: { soql: 1, dml: 1, cpuMs: 300 }
+  listWizardDrafts:
+    part: Drafts
+    summary: Unfinished wizards, for Home.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: List<WizardDraftView>
+    errors: []
+    reads: [WizardDraft]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  discardWizardDraft:
+    part: Drafts
+    summary: Throw away an unfinished wizard.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draftId: Id
+    output: List<WizardDraftView>
+    errors: [PW_Error_Set_Draft_Gone]
+    reads: [WizardDraft]
+    writes: [WizardDraft]
+    budget: { soql: 2, dml: 1, cpuMs: 300 }
+  loadSampleData:
+    part: Wizard
+    summary: Load realistic sample programs, shifts, volunteers, and hours through the sample data generator.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      size: SampleSize
+    output: Integer
+    errors: [PW_Error_Set_Not_Admin]
+    reads: [Program]
+    writes: [Program]
+    budget: { soql: 4, dml: 2, cpuMs: 1000 }
+  buildEmbedSnippet:
+    part: Settings
+    summary: Write the website sign-up snippet the admin pastes into their own site.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      kind: EmbedKind
+    output: String
+    errors: [PW_Error_Set_Site_Missing]
+    reads: [Network]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  getPortalBranding:
+    part: Settings
+    summary: The portal's logo, colors, and name.
+    callers: [public]
+    exposure: [rest]
+    inputs: {}
+    output: PortalBranding
+    errors: []
+    reads: [Settings, ContentVersion]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 200 }

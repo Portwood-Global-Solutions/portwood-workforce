@@ -1,0 +1,560 @@
+# Movement 1 task cards for the Messaging service (score/contracts/messaging.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: MSG
+service: Messaging
+cards:
+  - id: MSG-001
+    title: "Messaging service: sends"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_MessagingSendsService, implementing PW_IMessagingSendsService from
+      score/contracts/messaging.yaml: audiences, sends, held sends, templated sends, and reminders. Queries go
+      in PW_MessagingSendsSelector with bind variables and WITH USER_MODE. Also build the every 5 minutes job
+      PW_HeldSendJob, the hourly job PW_ReminderJob."
+    score_slices:
+      - score/contracts/messaging.yaml#Sends
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/engagement.yaml#PW_Broadcast__c
+      - score/model/events.yaml#PW_Event__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/programs.yaml#PW_Role__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements:
+      - Messaging.previewAudience
+      - Messaging.sendMessage
+      - Messaging.stopSend
+      - Messaging.listPendingSends
+      - Messaging.sendTemplated
+      - Messaging.releaseHeldSends
+      - Messaging.sendReminders
+    consumes: []
+    files:
+      - force-app/core/messaging/classes/PW_MessagingSendsService.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsSelector.cls
+      - force-app/core/messaging/classes/PW_HeldSendJob.cls
+      - force-app/core/messaging/classes/PW_ReminderJob.cls
+    test_files:
+      - force-app/core/messaging/classes/PW_MessagingSendsServiceTest.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsSelectorTest.cls
+      - force-app/core/messaging/classes/PW_HeldSendJobTest.cls
+      - force-app/core/messaging/classes/PW_ReminderJobTest.cls
+      - tests/regression/api/msg/MSG-001.spec.ts
+    read_only:
+      - score/contracts/messaging.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/msg.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - Count who a message would reach, and who is skipped for opt-out or no email
+        - Queue a bulk message, held five minutes so it can be stopped
+        - Stop a held bulk send (the red Stop sending button on Home)
+        - Held bulk sends that can still be stopped
+        - Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit
+        - Send bulk batches whose five-minute hold has passed
+        - Send shift and event reminders whose lead time (24 hours and 2 hours by default) has come
+        - "Send message is refused: Nobody in that group can get email right now"
+        - "Send message is refused: Add a subject and a message"
+    test_plan:
+      unit:
+        - "previewAudience: Count who a message would reach, and who is skipped for opt-out or no email;
+          budget 4 SOQL, 0 DML, 1500 ms CPU"
+        - "sendMessage: Queue a bulk message, held five minutes so it can be stopped; budget 5 SOQL, 2 DML,
+          4000 ms CPU"
+        - "stopSend: Stop a held bulk send (the red Stop sending button on Home); budget 2 SOQL, 2 DML, 1500
+          ms CPU"
+        - "listPendingSends: Held bulk sends that can still be stopped; budget 1 SOQL, 0 DML, 300 ms CPU"
+        - "sendTemplated: Send templated emails for other services, honoring opt-in, quiet hours, language,
+          and the daily limit; budget 4 SOQL, 1 DML, 5000 ms CPU"
+        - "releaseHeldSends: Send bulk batches whose five-minute hold has passed; budget 3 SOQL, 2 DML, 8000
+          ms CPU"
+        - "sendReminders: Send shift and event reminders whose lead time (24 hours and 2 hours by default) has
+          come; budget 5 SOQL, 2 DML, 8000 ms CPU"
+      bulk:
+        - sendTemplated with 200 items in one call stays within its budget
+        - PW_HeldSendJob over 200 records in one batch stays within the budget of releaseHeldSends
+        - PW_ReminderJob over 200 records in one batch stays within the budget of sendReminders
+      negative:
+        - previewAudience refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - sendMessage refuses with PW_Error_Msg_No_Recipients ("Nobody in that group can get email right now.")
+        - sendMessage refuses with PW_Error_Msg_Empty_Message ("Add a subject and a message.")
+        - stopSend refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - stopSend refuses with PW_Error_Msg_Too_Late_To_Stop ("Those messages already went out.")
+        - sendTemplated refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+        - sendTemplated refuses with PW_Error_Msg_Daily_Limit ("Salesforce's daily email limit is reached. The
+          rest will send tomorrow.")
+        - "previewAudience runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none"
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MSG-002
+    title: "Messaging service: inbox"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_MessagingInboxService, implementing PW_IMessagingInboxService from
+      score/contracts/messaging.yaml: two-way messages between staff and volunteers. Queries go in
+      PW_MessagingInboxSelector with bind variables and WITH USER_MODE. Portal and public operations read and
+      write through PW_MessagingInboxSystem (without sharing, with a header comment), filtered to the resolved
+      identity's Contact or what it may act for; the generated PW_GuestMessagingResource already resolves the
+      session."
+    score_slices:
+      - score/contracts/messaging.yaml#Inbox
+      - score/model/people.yaml#Contact
+      - score/model/engagement.yaml#PW_Message__c
+    implements:
+      - Messaging.listThreads
+      - Messaging.replyToVolunteer
+      - Messaging.listMyMessages
+      - Messaging.replyAsVolunteer
+    consumes: []
+    files:
+      - force-app/core/messaging/classes/PW_MessagingInboxService.cls
+      - force-app/core/messaging/classes/PW_MessagingInboxSelector.cls
+      - force-app/core/messaging/classes/PW_MessagingInboxSystem.cls
+    test_files:
+      - force-app/core/messaging/classes/PW_MessagingInboxServiceTest.cls
+      - force-app/core/messaging/classes/PW_MessagingInboxSelectorTest.cls
+      - force-app/core/messaging/classes/PW_MessagingInboxSystemTest.cls
+      - tests/regression/api/msg/MSG-002.spec.ts
+    read_only:
+      - score/contracts/messaging.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/msg.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - Conversations for the Messages screen
+        - A coordinator answers a volunteer; the reply is logged on the thread
+        - The signed-in volunteer's conversation with the org
+        - The signed-in volunteer writes to the org from the portal
+        - "Reply to volunteer is refused: Salesforce's daily email limit is reached. The rest will send
+          tomorrow"
+        - Messaging inbox refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "listThreads: Conversations for the Messages screen; budget 3 SOQL, 0 DML, 1500 ms CPU"
+        - "replyToVolunteer: A coordinator answers a volunteer; the reply is logged on the thread; budget 3
+          SOQL, 1 DML, 800 ms CPU"
+        - "listMyMessages: The signed-in volunteer's conversation with the org; budget 1 SOQL, 0 DML, 300 ms
+          CPU"
+        - "replyAsVolunteer: The signed-in volunteer writes to the org from the portal; budget 2 SOQL, 1 DML,
+          500 ms CPU"
+      bulk:
+        - listThreads with 200 related records in the org stays within its budget
+      negative:
+        - listThreads refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - replyToVolunteer refuses with PW_Error_Msg_Daily_Limit ("Salesforce's daily email limit is reached.
+          The rest will send tomorrow.")
+        - replyAsVolunteer refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - "listThreads runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none"
+      guest:
+        - "listMyMessages: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query"
+        - "replyAsVolunteer: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query"
+        - "replyAsVolunteer: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - "replyAsVolunteer: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MSG-003
+    title: "Messaging service: preferences"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_MessagingPreferencesService, implementing PW_IMessagingPreferencesService from
+      score/contracts/messaging.yaml: message preferences, one-click links, and the calendar feed. Queries go
+      in PW_MessagingPreferencesSelector with bind variables and WITH USER_MODE. Portal and public operations
+      read and write through PW_MessagingPreferencesSystem (without sharing, with a header comment), filtered
+      to the resolved identity's Contact or what it may act for; the generated PW_GuestMessagingResource
+      already resolves the session. Also build the REST resource PW_GuestCalendarFeedResource."
+    score_slices:
+      - score/contracts/messaging.yaml#Preferences
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements:
+      - Messaging.getMyPreferences
+      - Messaging.saveMyPreferences
+      - Messaging.getMyCalendarFeed
+      - Messaging.applyOneClick
+      - Messaging.renderCalendarFeed
+    consumes: []
+    files:
+      - force-app/core/messaging/classes/PW_MessagingPreferencesService.cls
+      - force-app/core/messaging/classes/PW_MessagingPreferencesSelector.cls
+      - force-app/core/messaging/classes/PW_MessagingPreferencesSystem.cls
+      - force-app/portal/messaging/classes/PW_GuestCalendarFeedResource.cls
+    test_files:
+      - force-app/core/messaging/classes/PW_MessagingPreferencesServiceTest.cls
+      - force-app/core/messaging/classes/PW_MessagingPreferencesSelectorTest.cls
+      - force-app/core/messaging/classes/PW_MessagingPreferencesSystemTest.cls
+      - force-app/portal/messaging/classes/PW_GuestCalendarFeedResourceTest.cls
+      - tests/regression/api/msg/MSG-003.spec.ts
+    read_only:
+      - score/contracts/messaging.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/msg.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - The signed-in volunteer's notification preferences
+        - Save the signed-in volunteer's notification preferences
+        - The signed-in volunteer's private calendar link, made on first ask
+        - Confirm, cancel, or unsubscribe from a single-use link in an email
+        - The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key
+        - "Apply one click is refused: This link was already used or has expired"
+        - Messaging preferences refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "getMyPreferences: The signed-in volunteer's notification preferences; budget 1 SOQL, 0 DML, 200 ms
+          CPU"
+        - "saveMyPreferences: Save the signed-in volunteer's notification preferences; budget 1 SOQL, 1 DML,
+          300 ms CPU"
+        - "getMyCalendarFeed: The signed-in volunteer's private calendar link, made on first ask; budget 1
+          SOQL, 1 DML, 300 ms CPU"
+        - "applyOneClick: Confirm, cancel, or unsubscribe from a single-use link in an email; budget 5 SOQL, 3
+          DML, 1000 ms CPU"
+        - "renderCalendarFeed: The ICS text of one volunteer's upcoming shifts, served to calendar apps by
+          feed key; budget 4 SOQL, 1 DML, 1500 ms CPU"
+      bulk:
+        - getMyPreferences with 200 related records in the org stays within its budget
+      negative:
+        - saveMyPreferences refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - applyOneClick refuses with PW_Error_Msg_Link_Used ("This link was already used or has expired.")
+        - applyOneClick refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - renderCalendarFeed refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
+          removed.")
+      guest:
+        - "getMyPreferences: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query"
+        - "saveMyPreferences: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query"
+        - "saveMyPreferences: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - "getMyCalendarFeed: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query"
+        - "applyOneClick: works with no session and returns only allow-listed fields of published records"
+        - "applyOneClick: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-003.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MSG-004
+    title: Send a message to volunteers
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - send-message
+    goal: A wizard to pick an audience (program, shift, tag, status), see who it reaches and who opted out, write
+      the message, and send now or later.
+    score_slices:
+      - score/contracts/messaging.yaml#previewAudience
+      - score/contracts/messaging.yaml#sendMessage
+      - score/contracts/messaging.yaml#stopSend
+      - score/contracts/messaging.yaml#listPendingSends
+      - score/labels/send-message.yaml
+    implements: []
+    consumes:
+      - Messaging.previewAudience
+      - Messaging.sendMessage
+      - Messaging.stopSend
+      - Messaging.listPendingSends
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/send-message/
+      - score/screens/send-message.yaml
+      - score/labels/send-message.yaml
+      - docs/how-to/send-a-message-to-volunteers.md
+      - docs/how-to/images/send-a-message-to-volunteers/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/send-message/SendMessageScreen.test.tsx
+      - tests/regression/ui/msg/MSG-004.spec.ts
+      - tests/regression/api/msg/MSG-004.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/msg.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - A coordinator sends an email to everyone on Saturday shifts
+        - People who opted out are counted but not sent to
+        - A scheduled send can be stopped
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Messaging.previewAudience through the generated client and shows its answer
+        - calls Messaging.sendMessage through the generated client and shows its answer
+        - calls Messaging.stopSend through the generated client and shows its answer
+        - calls Messaging.listPendingSends through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listPendingSends stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Msg_No_Recipients message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Msg_Empty_Message message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Msg_Too_Late_To_Stop message in plain words on the step when an operation fails
+          with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button:
+        - required answers only, blue button only, reaches Send and calls Messaging.sendMessage
+        - Stop saves a draft and reopening the wizard resumes it; Back is a plain link
+      regression:
+        ui: tests/regression/ui/msg/MSG-004.spec.ts
+        api: tests/regression/api/msg/MSG-004.spec.ts
+    article:
+      slug: send-a-message-to-volunteers
+      title: Send a message to volunteers
+      audience: coordinator
+      module: messaging
+      prerequisites: []
+      next: answer-volunteer-replies
+      steps:
+        - do: Open Messages and click New Message.
+          screen: The Messages screen with New Message outlined
+          link: "{{org}}/app/c__PW_Console#/messages/new"
+        - do: Pick who gets it.
+          screen: The Audience step showing 42 people
+          link: "{{org}}/app/c__PW_Console#/messages/new"
+        - do: Write the subject and message.
+          screen: The Message step
+          link: "{{org}}/app/c__PW_Console#/messages/new"
+        - do: Pick Send now or a time, then click Send.
+          screen: The Review step with Send outlined
+          link: "{{org}}/app/c__PW_Console#/messages/new"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MSG-005
+    title: Answer volunteer replies
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - inbox
+    goal: "The two-way inbox: threads with volunteers, unread first, reply in place."
+    score_slices:
+      - score/contracts/messaging.yaml#listThreads
+      - score/contracts/messaging.yaml#replyToVolunteer
+      - score/labels/inbox.yaml
+    implements: []
+    consumes:
+      - Messaging.listThreads
+      - Messaging.replyToVolunteer
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/inbox/
+      - score/screens/inbox.yaml
+      - score/labels/inbox.yaml
+      - docs/how-to/answer-volunteer-replies.md
+      - docs/how-to/images/answer-volunteer-replies/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/inbox/InboxScreen.test.tsx
+      - tests/regression/ui/msg/MSG-005.spec.ts
+      - tests/regression/api/msg/MSG-005.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/msg.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - A coordinator answers a reply and the thread is marked read
+        - A reply to an opted-out person is still allowed
+        - Threads show the newest first
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Messaging.listThreads through the generated client and shows its answer
+        - calls Messaging.replyToVolunteer through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listThreads stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Msg_Daily_Limit message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/msg/MSG-005.spec.ts
+        api: tests/regression/api/msg/MSG-005.spec.ts
+    article:
+      slug: answer-volunteer-replies
+      title: Answer volunteer replies
+      audience: coordinator
+      module: messaging
+      prerequisites:
+        - send-a-message-to-volunteers
+      next: read-messages-and-choose-how-we-reach-you
+      steps:
+        - do: Open Messages and click Inbox.
+          screen: The inbox with two unread threads
+          link: "{{org}}/app/c__PW_Console#/messages/inbox"
+        - do: Click a thread to read it.
+          screen: A thread open
+          link: "{{org}}/app/c__PW_Console#/messages/inbox"
+        - do: Type your answer and click Send.
+          screen: The reply box with Send outlined
+          link: "{{org}}/app/c__PW_Console#/messages/inbox"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MSG-006
+    title: Read messages and choose how we reach you
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-messages
+    goal: "My messages: read and reply, set email and text preferences, and the one-click links from emails
+      (confirm, cancel, stop)."
+    score_slices:
+      - score/contracts/messaging.yaml#listMyMessages
+      - score/contracts/messaging.yaml#replyAsVolunteer
+      - score/contracts/messaging.yaml#getMyPreferences
+      - score/contracts/messaging.yaml#saveMyPreferences
+      - score/contracts/messaging.yaml#applyOneClick
+      - score/labels/my-messages.yaml
+    implements: []
+    consumes:
+      - Messaging.listMyMessages
+      - Messaging.replyAsVolunteer
+      - Messaging.getMyPreferences
+      - Messaging.saveMyPreferences
+      - Messaging.applyOneClick
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-messages/
+      - score/screens/my-messages.yaml
+      - score/labels/my-messages.yaml
+      - docs/how-to/read-messages-and-choose-how-we-reach-you.md
+      - docs/how-to/images/read-messages-and-choose-how-we-reach-you/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-messages/MyMessagesScreen.test.tsx
+      - tests/regression/ui/msg/MSG-006.spec.ts
+      - tests/regression/api/msg/MSG-006.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/msg.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - A volunteer replies to a coordinator
+        - A volunteer turns off texts
+        - A one-click Stop link works once
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Messaging.listMyMessages through the generated client and shows its answer
+        - calls Messaging.replyAsVolunteer through the generated client and shows its answer
+        - calls Messaging.getMyPreferences through the generated client and shows its answer
+        - calls Messaging.saveMyPreferences through the generated client and shows its answer
+        - calls Messaging.applyOneClick through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listMyMessages stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Msg_Link_Used message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - works for a guest with no session and sends no session field on public operations
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/msg/MSG-006.spec.ts
+        api: tests/regression/api/msg/MSG-006.spec.ts
+    article:
+      slug: read-messages-and-choose-how-we-reach-you
+      title: Read messages and choose how we reach you
+      audience: volunteer
+      module: messaging
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: index
+      steps:
+        - do: Click Messages.
+          screen: The messages list
+          link: "{{site}}/#/messages"
+        - do: Open a message and type a reply.
+          screen: A message with the reply box
+          link: "{{site}}/#/messages"
+        - do: Click Preferences and pick how we reach you.
+          screen: The Preferences page
+          link: "{{site}}/#/messages"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

@@ -1,0 +1,524 @@
+# Movement 1 task cards for the Screening service (score/contracts/screening.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: SCR
+service: Screening
+cards:
+  - id: SCR-001
+    title: "Screening service: pipeline"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_ScreeningPipelineService, implementing PW_IScreeningPipelineService from
+      score/contracts/screening.yaml: screening plans, the board, steps, interviews, and clearance. Queries go
+      in PW_ScreeningPipelineSelector with bind variables and WITH USER_MODE. Portal and public operations
+      read and write through PW_ScreeningPipelineSystem (without sharing, with a header comment), filtered to
+      the resolved identity's Contact or what it may act for; the generated PW_GuestScreeningResource already
+      resolves the session. Calls ProviderSlots.requestBackgroundChecks through the generated PW_*Services
+      accessors."
+    score_slices:
+      - score/contracts/screening.yaml#Pipeline
+      - score/model/people.yaml#Contact
+      - score/model/provider-slots.yaml#PW_Background_Check__c
+      - score/model/training.yaml#PW_Course_Enrollment__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/programs.yaml#PW_Role__c
+      - score/model/screening.yaml#PW_Screening_Plan__c
+      - score/model/screening.yaml#PW_Screening_Step__c
+      - score/model/screening.yaml#PW_Volunteer_Screening__c
+    implements:
+      - Screening.savePlan
+      - Screening.getBoard
+      - Screening.enrollVolunteers
+      - Screening.decideSteps
+      - Screening.scheduleInterview
+      - Screening.getClearance
+      - Screening.listMyScreeningSteps
+    consumes:
+      - ProviderSlots.requestBackgroundChecks
+    files:
+      - force-app/core/screening/classes/PW_ScreeningPipelineService.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineSelector.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineSystem.cls
+    test_files:
+      - force-app/core/screening/classes/PW_ScreeningPipelineServiceTest.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineSelectorTest.cls
+      - force-app/core/screening/classes/PW_ScreeningPipelineSystemTest.cls
+      - tests/regression/api/scr/SCR-001.spec.ts
+    read_only:
+      - score/contracts/screening.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/scr.feature
+    depends_on:
+      - PRV-002
+    acceptance:
+      feature: score/acceptance/scr.feature
+      scenarios:
+        - Save a screening plan and its ordered steps
+        - The Screening Board for one plan, volunteers grouped by step
+        - Put volunteers on a plan (by hand, or on application approval)
+        - Pass, fail, or waive volunteers on a step
+        - Book an interview and email the volunteer with a calendar file
+        - Whether each volunteer has passed every required step for each role (Eligibility calls this)
+        - The signed-in volunteer's progress through screening
+        - "Save plan is refused: Add at least one step to the plan"
+        - "Enroll volunteers is refused: This person is already on this plan"
+        - Screening pipeline refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "savePlan: Save a screening plan and its ordered steps; budget 3 SOQL, 3 DML, 800 ms CPU"
+        - "getBoard: The Screening Board for one plan, volunteers grouped by step; budget 3 SOQL, 0 DML, 1500
+          ms CPU"
+        - "enrollVolunteers: Put volunteers on a plan (by hand, or on application approval); budget 3 SOQL, 1
+          DML, 1500 ms CPU"
+        - "decideSteps: Pass, fail, or waive volunteers on a step; budget 4 SOQL, 2 DML, 1500 ms CPU"
+        - "scheduleInterview: Book an interview and email the volunteer with a calendar file; budget 3 SOQL, 2
+          DML, 800 ms CPU"
+        - "getClearance: Whether each volunteer has passed every required step for each role (Eligibility
+          calls this); budget 5 SOQL, 0 DML, 1500 ms CPU"
+        - "listMyScreeningSteps: The signed-in volunteer's progress through screening; budget 2 SOQL, 0 DML,
+          300 ms CPU"
+      bulk:
+        - enrollVolunteers with 200 items in one call stays within its budget
+        - getClearance with 200 items in one call stays within its budget
+      negative:
+        - savePlan refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in red.")
+        - savePlan refuses with PW_Error_Scr_Plan_Has_No_Steps ("Add at least one step to the plan.")
+        - getBoard refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - enrollVolunteers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+        - enrollVolunteers refuses with PW_Error_Scr_Already_Enrolled ("This person is already on this plan.")
+        - "savePlan runs in user mode: a user with none of the Coordinator, SafetyOfficer, ChapterCoordinator
+          permission sets sees no records and changes none"
+      guest:
+        - "listMyScreeningSteps: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query"
+      blue_button: []
+      regression:
+        api: tests/regression/api/scr/SCR-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SCR-002
+    title: "Screening service: references"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_ScreeningReferencesService, implementing PW_IScreeningReferencesService from
+      score/contracts/screening.yaml: reference requests and the reference form. Queries go in
+      PW_ScreeningReferencesSelector with bind variables and WITH USER_MODE. Portal and public operations read
+      and write through PW_ScreeningReferencesSystem (without sharing, with a header comment), filtered to the
+      resolved identity's Contact or what it may act for; the generated PW_GuestScreeningResource already
+      resolves the session. Calls Messaging.sendTemplated through the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/screening.yaml#References
+      - score/model/people.yaml#Contact
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/screening.yaml#PW_Reference__c
+      - score/model/screening.yaml#PW_Volunteer_Screening__c
+    implements:
+      - Screening.requestReferences
+      - Screening.getReferenceForm
+      - Screening.submitReference
+    consumes:
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/screening/classes/PW_ScreeningReferencesService.cls
+      - force-app/core/screening/classes/PW_ScreeningReferencesSelector.cls
+      - force-app/core/screening/classes/PW_ScreeningReferencesSystem.cls
+    test_files:
+      - force-app/core/screening/classes/PW_ScreeningReferencesServiceTest.cls
+      - force-app/core/screening/classes/PW_ScreeningReferencesSelectorTest.cls
+      - force-app/core/screening/classes/PW_ScreeningReferencesSystemTest.cls
+      - tests/regression/api/scr/SCR-002.spec.ts
+    read_only:
+      - score/contracts/screening.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/scr.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/scr.feature
+      scenarios:
+        - Email referees a single-use link to the reference form
+        - Open the public reference form behind a single-use link
+        - Store a referee's answers and use up the link
+        - "Get reference form is refused: This reference link was already used or has expired"
+    test_plan:
+      unit:
+        - "requestReferences: Email referees a single-use link to the reference form; budget 2 SOQL, 2 DML,
+          1500 ms CPU"
+        - "getReferenceForm: Open the public reference form behind a single-use link; budget 3 SOQL, 1 DML,
+          500 ms CPU"
+        - "submitReference: Store a referee's answers and use up the link; budget 3 SOQL, 3 DML, 800 ms CPU"
+      bulk:
+        - requestReferences with 200 items in one call stays within its budget
+      negative:
+        - requestReferences refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+        - requestReferences refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - getReferenceForm refuses with PW_Error_Scr_Link_Used ("This reference link was already used or has
+          expired.")
+        - getReferenceForm refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - "requestReferences runs in user mode: a user with none of the Coordinator, SafetyOfficer,
+          ChapterCoordinator permission sets sees no records and changes none"
+      guest:
+        - "getReferenceForm: works with no session and returns only allow-listed fields of published records"
+        - "getReferenceForm: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+        - "submitReference: works with no session and returns only allow-listed fields of published records"
+        - "submitReference: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+      blue_button: []
+      regression:
+        api: tests/regression/api/scr/SCR-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SCR-003
+    title: Set up screening steps
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - screening-plan
+    goal: A wizard to set the screening steps a role needs (interview, references, background check, training) and
+      their order.
+    score_slices:
+      - score/contracts/screening.yaml#savePlan
+      - score/contracts/screening.yaml#getBoard
+      - score/labels/screening-plan.yaml
+    implements: []
+    consumes:
+      - Screening.savePlan
+      - Screening.getBoard
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/screening-plan/
+      - score/screens/screening-plan.yaml
+      - score/labels/screening-plan.yaml
+      - docs/how-to/set-up-screening-steps.md
+      - docs/how-to/images/set-up-screening-steps/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/screening-plan/ScreeningPlanScreen.test.tsx
+      - tests/regression/ui/scr/SCR-003.spec.ts
+      - tests/regression/api/scr/SCR-003.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/scr.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/scr.feature
+      scenarios:
+        - An admin saves a plan with an interview and two references
+        - A plan needs at least one step
+        - Roles using the plan show it
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Screening.savePlan through the generated client and shows its answer
+        - calls Screening.getBoard through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from getBoard stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Scr_Plan_Has_No_Steps message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button:
+        - required answers only, blue button only, reaches Save and calls Screening.savePlan
+        - Stop saves a draft and reopening the wizard resumes it; Back is a plain link
+      regression:
+        ui: tests/regression/ui/scr/SCR-003.spec.ts
+        api: tests/regression/api/scr/SCR-003.spec.ts
+    article:
+      slug: set-up-screening-steps
+      title: Set up screening steps
+      audience: admin
+      module: screening
+      prerequisites: []
+      next: move-people-through-screening
+      steps:
+        - do: Open Screening and click New Plan.
+          screen: The Screening screen with New Plan outlined
+          link: "{{org}}/app/c__PW_Console#/screening/plans/new"
+        - do: Add the steps in order.
+          screen: The Steps step with three steps
+          link: "{{org}}/app/c__PW_Console#/screening/plans/new"
+        - do: Pick the roles that need this plan.
+          screen: The Roles step
+          link: "{{org}}/app/c__PW_Console#/screening/plans/new"
+        - do: Click Save on the review step.
+          screen: The Review step with Save outlined
+          link: "{{org}}/app/c__PW_Console#/screening/plans/new"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SCR-004
+    title: Move people through screening
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - screening-board
+    goal: "The screening board: people in columns by step; enroll people, decide steps, ask for references, and
+      book interviews."
+    score_slices:
+      - score/contracts/screening.yaml#getBoard
+      - score/contracts/screening.yaml#enrollVolunteers
+      - score/contracts/screening.yaml#decideSteps
+      - score/contracts/screening.yaml#requestReferences
+      - score/contracts/screening.yaml#scheduleInterview
+      - score/contracts/screening.yaml#getClearance
+      - score/labels/screening-board.yaml
+    implements: []
+    consumes:
+      - Screening.getBoard
+      - Screening.enrollVolunteers
+      - Screening.decideSteps
+      - Screening.requestReferences
+      - Screening.scheduleInterview
+      - Screening.getClearance
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/screening-board/
+      - score/screens/screening-board.yaml
+      - score/labels/screening-board.yaml
+      - docs/how-to/move-people-through-screening.md
+      - docs/how-to/images/move-people-through-screening/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/screening-board/ScreeningBoardScreen.test.tsx
+      - tests/regression/ui/scr/SCR-004.spec.ts
+      - tests/regression/api/scr/SCR-004.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/scr.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/scr.feature
+      scenarios:
+        - A coordinator passes an interview and the person moves on
+        - Reference requests go out by email
+        - A person who passes every step is cleared
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Screening.getBoard through the generated client and shows its answer
+        - calls Screening.enrollVolunteers through the generated client and shows its answer
+        - calls Screening.decideSteps through the generated client and shows its answer
+        - calls Screening.requestReferences through the generated client and shows its answer
+        - calls Screening.scheduleInterview through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from getBoard stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Scr_Already_Enrolled message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/scr/SCR-004.spec.ts
+        api: tests/regression/api/scr/SCR-004.spec.ts
+    article:
+      slug: move-people-through-screening
+      title: Move people through screening
+      audience: coordinator
+      module: screening
+      prerequisites:
+        - set-up-screening-steps
+      next: finish-your-screening-steps
+      steps:
+        - do: Open Screening from the Console menu.
+          screen: The screening board with columns
+          link: "{{org}}/app/c__PW_Console#/screening"
+        - do: Click a person to see their steps.
+          screen: A person open in the side panel
+          link: "{{org}}/app/c__PW_Console#/screening"
+        - do: Click Ask for references.
+          screen: The Ask for references box
+          link: "{{org}}/app/c__PW_Console#/screening"
+        - do: Mark a step passed.
+          screen: The Pass button on the Interview step
+          link: "{{org}}/app/c__PW_Console#/screening"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SCR-005
+    title: Finish your screening steps
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-screening
+    goal: The steps a volunteer still has to finish before they are cleared, with what to do next.
+    score_slices:
+      - score/contracts/screening.yaml#listMyScreeningSteps
+      - score/labels/my-screening.yaml
+    implements: []
+    consumes:
+      - Screening.listMyScreeningSteps
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-screening/
+      - score/screens/my-screening.yaml
+      - score/labels/my-screening.yaml
+      - docs/how-to/finish-your-screening-steps.md
+      - docs/how-to/images/finish-your-screening-steps/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-screening/MyScreeningScreen.test.tsx
+      - tests/regression/ui/scr/SCR-005.spec.ts
+      - tests/regression/api/scr/SCR-005.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/scr.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/scr.feature
+      scenarios:
+        - A volunteer sees two steps left
+        - A finished step shows as done
+        - A person with no plan sees nothing to do
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Screening.listMyScreeningSteps through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listMyScreeningSteps stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/scr/SCR-005.spec.ts
+        api: tests/regression/api/scr/SCR-005.spec.ts
+    article:
+      slug: finish-your-screening-steps
+      title: Finish your screening steps
+      audience: volunteer
+      module: screening
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: give-a-reference
+      steps:
+        - do: Click Screening.
+          screen: The steps list
+          link: "{{site}}/#/screening"
+        - do: Tap a step to see what to do.
+          screen: A step open
+          link: "{{site}}/#/screening"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SCR-006
+    title: Give a reference
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - reference-form
+    goal: The public reference form a referee opens from a single-use emailed link.
+    score_slices:
+      - score/contracts/screening.yaml#getReferenceForm
+      - score/contracts/screening.yaml#submitReference
+      - score/labels/reference-form.yaml
+    implements: []
+    consumes:
+      - Screening.getReferenceForm
+      - Screening.submitReference
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/reference-form/
+      - score/screens/reference-form.yaml
+      - score/labels/reference-form.yaml
+      - docs/how-to/give-a-reference.md
+      - docs/how-to/images/give-a-reference/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/reference-form/ReferenceFormScreen.test.tsx
+      - tests/regression/ui/scr/SCR-006.spec.ts
+      - tests/regression/api/scr/SCR-006.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/scr.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/scr.feature
+      scenarios:
+        - A referee fills in the form once
+        - A used link cannot be used again
+        - An expired link says to ask for a new one
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Screening.getReferenceForm through the generated client and shows its answer
+        - calls Screening.submitReference through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - shows the PW_Error_Scr_Link_Used message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - works for a guest with no session and sends no session field on public operations
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/scr/SCR-006.spec.ts
+        api: tests/regression/api/scr/SCR-006.spec.ts
+    article:
+      slug: give-a-reference
+      title: Give a reference
+      audience: volunteer
+      module: screening
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open the link in the email you got.
+          screen: The reference form
+          link: "{{site}}/#/reference"
+        - do: Answer the questions and click Send.
+          screen: The Send button outlined
+          link: "{{site}}/#/reference"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

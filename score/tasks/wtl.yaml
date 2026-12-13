@@ -1,0 +1,267 @@
+# Movement 1 task cards for the Waitlist service (score/contracts/waitlist.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: WTL
+service: Waitlist
+cards:
+  - id: WTL-001
+    title: Waitlist service
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_WaitlistCoreService, implementing PW_IWaitlistCoreService from score/contracts/waitlist.yaml:
+      keeps the line for full shifts. when a spot opens, the first eligible person in line is confirmed and
+      emailed within a minute; anyone no longer eligible is skipped and told why. Queries go in
+      PW_WaitlistCoreSelector with bind variables and WITH USER_MODE. Portal and public operations read and
+      write through PW_WaitlistCoreSystem (without sharing, with a header comment), filtered to the resolved
+      identity's Contact or what it may act for; the generated PW_GuestWaitlistResource already resolves the
+      session. Calls Eligibility.checkEligibility, Messaging.sendTemplated through the generated PW_*Services
+      accessors."
+    score_slices:
+      - score/contracts/waitlist.yaml#Core
+      - score/model/people.yaml#Contact
+      - score/model/platform.yaml#PW_Assignment_Changed__e
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements:
+      - Waitlist.listWaitlist
+      - Waitlist.promoteNext
+      - Waitlist.promoteManually
+      - Waitlist.reorderWaitlist
+      - Waitlist.getMyWaitlistPlace
+    consumes:
+      - Eligibility.checkEligibility
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/waitlist/classes/PW_WaitlistCoreService.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCoreSelector.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCoreSystem.cls
+    test_files:
+      - force-app/core/waitlist/classes/PW_WaitlistCoreServiceTest.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCoreSelectorTest.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCoreSystemTest.cls
+      - tests/regression/api/wtl/WTL-001.spec.ts
+    read_only:
+      - score/contracts/waitlist.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/wtl.feature
+    depends_on:
+      - ELG-001
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/wtl.feature
+      scenarios:
+        - List the line for a shift in order
+        - Fill open spots on these shifts from their waitlists, skipping anyone no longer eligible
+        - Staff move chosen people off the waitlist onto the shift, even past the line order
+        - Staff put the line for one shift in a new order
+        - Tell the signed-in person their place in line for a shift
+        - "Promote manually is refused: That person is not on the waitlist for this shift"
+        - "Reorder waitlist is refused: The waitlist changed while you were sorting it. Reload and try again"
+        - Waitlist core refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "listWaitlist: List the line for a shift in order; budget 3 SOQL, 0 DML, 800 ms CPU"
+        - "promoteNext: Fill open spots on these shifts from their waitlists, skipping anyone no longer
+          eligible; budget 14 SOQL, 3 DML, 5000 ms CPU"
+        - "promoteManually: Staff move chosen people off the waitlist onto the shift, even past the line
+          order; budget 12 SOQL, 3 DML, 3000 ms CPU"
+        - "reorderWaitlist: Staff put the line for one shift in a new order; budget 2 SOQL, 1 DML, 800 ms CPU"
+        - "getMyWaitlistPlace: Tell the signed-in person their place in line for a shift; budget 2 SOQL, 0
+          DML, 300 ms CPU"
+      bulk:
+        - promoteNext with 200 items in one call stays within its budget
+        - promoteManually with 200 items in one call stays within its budget
+        - reorderWaitlist with 200 items in one call stays within its budget
+      negative:
+        - listWaitlist refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - promoteNext refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+        - promoteManually refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - promoteManually refuses with PW_Error_Wtl_Not_Waitlisted ("That person is not on the waitlist for
+          this shift.")
+        - promoteManually refuses with PW_Error_Asg_Shift_Full ("This shift is full. You can join the waitlist
+          instead.")
+        - reorderWaitlist refuses with PW_Error_Wtl_Order_Mismatch ("The waitlist changed while you were
+          sorting it. Reload and try again.")
+        - "listWaitlist runs in user mode: a user with none of the Coordinator, ShiftLead, ChapterCoordinator
+          permission sets sees no records and changes none"
+      guest:
+        - "getMyWaitlistPlace: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query"
+        - "getMyWaitlistPlace: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/wtl/WTL-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: WTL-002
+    title: Work the waitlist
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - waitlist
+    goal: "The waitlist for a full shift: see who is waiting in order, move people up or down, and promote someone
+      by hand."
+    score_slices:
+      - score/contracts/waitlist.yaml#listWaitlist
+      - score/contracts/waitlist.yaml#promoteManually
+      - score/contracts/waitlist.yaml#reorderWaitlist
+      - score/labels/waitlist.yaml
+    implements: []
+    consumes:
+      - Waitlist.listWaitlist
+      - Waitlist.promoteManually
+      - Waitlist.reorderWaitlist
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/waitlist/
+      - score/screens/waitlist.yaml
+      - score/labels/waitlist.yaml
+      - docs/how-to/work-the-waitlist.md
+      - docs/how-to/images/work-the-waitlist/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/waitlist/WaitlistScreen.test.tsx
+      - tests/regression/ui/wtl/WTL-002.spec.ts
+      - tests/regression/api/wtl/WTL-002.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/wtl.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/wtl.feature
+      scenarios:
+        - A coordinator promotes the second person on the waitlist
+        - A coordinator moves a person to the top
+        - A promoted person gets a confirmation
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Waitlist.listWaitlist through the generated client and shows its answer
+        - calls Waitlist.promoteManually through the generated client and shows its answer
+        - calls Waitlist.reorderWaitlist through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listWaitlist stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Wtl_Not_Waitlisted message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Asg_Shift_Full message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Wtl_Order_Mismatch message in plain words on the step when an operation fails
+          with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/wtl/WTL-002.spec.ts
+        api: tests/regression/api/wtl/WTL-002.spec.ts
+    article:
+      slug: work-the-waitlist
+      title: Work the waitlist
+      audience: coordinator
+      module: waitlist
+      prerequisites:
+        - fill-a-shift
+      next: work-the-waitlist-from-a-shift-record
+      steps:
+        - do: Open a full shift and click Waitlist.
+          screen: A full shift with the Waitlist tab outlined
+          link: "{{org}}/app/c__PW_Console#/shifts/waitlist"
+        - do: Drag a person up or down, or use the arrow buttons.
+          screen: The waitlist with a person moved up
+          link: "{{org}}/app/c__PW_Console#/shifts/waitlist"
+        - do: Click Promote to give a person the spot.
+          screen: The Promote button on one row
+          link: "{{org}}/app/c__PW_Console#/shifts/waitlist"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: WTL-003
+    title: Work the waitlist from a shift record
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - waitlist-card
+    goal: A Shift record component showing the waitlist in order with Promote.
+    score_slices:
+      - score/contracts/waitlist.yaml#listWaitlist
+      - score/contracts/waitlist.yaml#promoteManually
+      - score/labels/waitlist-card.yaml
+    implements: []
+    consumes:
+      - Waitlist.listWaitlist
+      - Waitlist.promoteManually
+    files:
+      - force-app/core/main/default/lwc/pwWaitlist/
+      - score/labels/waitlist-card.yaml
+      - docs/how-to/work-the-waitlist-from-a-shift-record.md
+      - docs/how-to/images/work-the-waitlist-from-a-shift-record/
+    test_files:
+      - force-app/core/main/default/lwc/pwWaitlist/__tests__/pwWaitlist.test.js
+      - tests/regression/ui/wtl/WTL-003.spec.ts
+      - tests/regression/api/wtl/WTL-003.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/wtl.feature
+    depends_on:
+      - WTL-001
+    acceptance:
+      feature: score/acceptance/wtl.feature
+      scenarios:
+        - The waitlist shows in order
+        - Promote fills the spot
+        - An empty waitlist says so
+    test_plan:
+      unit:
+        - pwWaitlist renders from mocked Apex (listWaitlist, promoteManually) with data from the shared
+          fixtures
+        - every string comes from a custom label; the component has design properties for App Builder
+        - the Open in Console link points at the right Console route
+      bulk:
+        - a list of 200 rows from listWaitlist renders and pages
+      negative:
+        - shows the PW_Error_Not_Found message when the Apex call fails with it
+        - shows the PW_Error_Validation message when the Apex call fails with it
+        - shows the PW_Error_Wtl_Not_Waitlisted message when the Apex call fails with it
+        - shows the PW_Error_Asg_Shift_Full message when the Apex call fails with it
+        - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/wtl/WTL-003.spec.ts
+        api: tests/regression/api/wtl/WTL-003.spec.ts
+    article:
+      slug: work-the-waitlist-from-a-shift-record
+      title: Work the waitlist from a shift record
+      audience: coordinator
+      module: waitlist
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open a full Shift record.
+          screen: The Waitlist card
+          link: "{{org}}/lightning/o/PW_Shift__c/list"
+        - do: Click Promote next to a person.
+          screen: The Promote button
+          link: "{{org}}/lightning/o/PW_Shift__c/list"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

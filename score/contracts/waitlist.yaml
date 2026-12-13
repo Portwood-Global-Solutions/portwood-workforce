@@ -1,0 +1,104 @@
+service: Waitlist
+module: WTL
+folder: waitlist
+summary: >-
+  Keeps the line for full shifts. When a spot opens, the first eligible person in line is confirmed
+  and emailed within a minute; anyone no longer eligible is skipped and told why.
+access: [Admin, Coordinator, ShiftLead, ChapterCoordinator]
+
+objects:
+  Contact: Contact
+  Shift: PW_Shift__c
+  Assignment: PW_Assignment__c
+  Message: PW_Message__c
+  AssignmentChanged: PW_Assignment_Changed__e
+
+types:
+  WaitlistEntry:
+    description: One person in line for a shift.
+    fields:
+      assignmentId: Id
+      contactId: Id
+      contactName: String
+      position: Integer
+      requestedAt: Datetime
+      stillEligible: Boolean
+  PromotionResult:
+    description: What a promotion pass did on one shift.
+    fields:
+      shiftId: Id
+      promotedAssignmentIds: List<Id>
+      skippedAssignmentIds: List<Id>
+      openSpotsLeft: Integer
+  MyWaitlistPlace:
+    description: Where the signed-in person stands in line.
+    fields:
+      assignmentId: Id
+      shiftId: Id
+      position: Integer
+      aheadOfYou: Integer
+
+errors:
+  PW_Error_Wtl_Not_Waitlisted: That person is not on the waitlist for this shift.
+  PW_Error_Wtl_Order_Mismatch: The waitlist changed while you were sorting it. Reload and try again.
+
+operations:
+  listWaitlist:
+    summary: List the line for a shift in order.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      shiftId: Id
+    output: List<WaitlistEntry>
+    errors: [PW_Error_Not_Found]
+    reads: [Assignment, Contact, Shift]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 800 }
+  promoteNext:
+    summary: Fill open spots on these shifts from their waitlists, skipping anyone no longer eligible.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      shiftIds: List<Id>
+    output: List<PromotionResult>
+    errors: [PW_Error_Too_Many]
+    reads: [Shift, Assignment, Contact]
+    writes: [Assignment, Message]
+    publishes: [AssignmentChanged]
+    budget: { soql: 14, dml: 3, cpuMs: 5000 }
+  promoteManually:
+    summary: Staff move chosen people off the waitlist onto the shift, even past the line order.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      assignmentIds: List<Id>
+    output: List<PromotionResult>
+    errors: [PW_Error_Validation, PW_Error_Wtl_Not_Waitlisted, PW_Error_Asg_Shift_Full]
+    reads: [Shift, Assignment]
+    writes: [Assignment, Message]
+    publishes: [AssignmentChanged]
+    budget: { soql: 12, dml: 3, cpuMs: 3000 }
+  reorderWaitlist:
+    summary: Staff put the line for one shift in a new order.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      shiftId: Id
+      orderedAssignmentIds: List<Id>
+    output: List<WaitlistEntry>
+    errors: [PW_Error_Validation, PW_Error_Wtl_Order_Mismatch]
+    reads: [Assignment]
+    writes: [Assignment]
+    budget: { soql: 2, dml: 1, cpuMs: 800 }
+  getMyWaitlistPlace:
+    summary: Tell the signed-in person their place in line for a shift.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      shiftId: Id
+    output: MyWaitlistPlace
+    errors: [PW_Error_Not_Authorized, PW_Error_Wtl_Not_Waitlisted]
+    reads: [Assignment]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }

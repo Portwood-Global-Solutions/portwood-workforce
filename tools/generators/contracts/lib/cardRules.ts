@@ -1,0 +1,322 @@
+// The rules every Movement 1 task card must meet, checked against the contracts: ids, references,
+// one owner per file, a dependency graph without cycles, test plans with regression scripts, article
+// outlines for user-facing cards, and the size budget.
+
+import { existsSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { CORE_DIR, PORTAL_DIR } from './apex.ts';
+import { BOARD_FILE } from './board.ts';
+import type { ContractSet, Operation, Problem } from './model.ts';
+import { type Card, type CardSet, TASK_DIR, waves } from './tasks.ts';
+import { BUNDLES } from './typescript.ts';
+
+export const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data'];
+export const AUDIENCES = ['coordinator', 'lead', 'admin', 'volunteer', 'group-leader', 'contributor'];
+const EFFORTS = ['high', 'xhigh'];
+const USER_FACING_SECTIONS = ['screen', 'portal', 'lwc', 'report'];
+const SERVICE_SECTIONS = ['service', 'data'];
+const CARD_ID = /^([A-Z][A-Z0-9]*)-(\d{3})$/;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const MODULE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+const LINK_PREFIXES = ['{{org}}/', '{{site}}/'];
+const CI_ATTEMPTS = 3;
+const MAX_CHANGED_LINES = 400;
+
+/** Paths only generators write; no card may own them. */
+const GENERATED_PATHS = [
+    `${CORE_DIR}/`,
+    `${PORTAL_DIR}/`,
+    ...BUNDLES.flatMap((bundle) => [`${bundle.apiDir}/generated/`, `${bundle.apiDir}/mocks/`]),
+    BOARD_FILE,
+    'score/contracts/',
+    `${TASK_DIR}/`
+];
+
+function isDir(path: string): boolean {
+    return path.endsWith('/');
+}
+
+/** True when `a` and `b` name the same file, or one is a folder holding the other. */
+function overlaps(a: string, b: string): boolean {
+    if (a === b) {
+        return true;
+    }
+    return (isDir(a) && b.startsWith(a)) || (isDir(b) && a.startsWith(b));
+}
+
+/** Every path a card owns: its files and test files, with the -meta.xml twin of each Apex class. */
+export function ownedPaths(card: Card): string[] {
+    const paths = [...card.files, ...card.test_files];
+    for (const path of [...paths]) {
+        if (path.endsWith('.cls')) {
+            paths.push(`${path}-meta.xml`);
+        }
+    }
+    return paths;
+}
+
+function checkPath(path: string, add: (message: string) => void): void {
+    if (path.startsWith('/') || path.includes('..') || path.includes('\\') || /^[A-Za-z]:/.test(path) || path.includes('~')) {
+        add(`path ${path} must be repo-relative`);
+    }
+    if (/\s/.test(path)) {
+        add(`path ${path} must not contain spaces`);
+    }
+}
+
+function opsOf(keys: string[], contracts: ContractSet, add: (message: string) => void, what: string): Operation[] {
+    const found: Operation[] = [];
+    for (const key of keys) {
+        const op = contracts.operations.get(key);
+        if (op) {
+            found.push(op);
+        } else {
+            add(`${what} ${key} is not an operation in score/contracts`);
+        }
+    }
+    return found;
+}
+
+function checkRegression(card: Card, add: (message: string) => void): void {
+    const lower = card.module.toLowerCase();
+    const { ui, api } = card.test_plan.regression;
+    const needsUi = USER_FACING_SECTIONS.includes(card.section);
+    if (!api) {
+        add('test_plan.regression.api is required: every card has an API regression script');
+    } else if (api !== `tests/regression/api/${lower}/${card.id}.spec.ts`) {
+        add(`test_plan.regression.api should be tests/regression/api/${lower}/${card.id}.spec.ts`);
+    }
+    if (needsUi && !ui) {
+        add('test_plan.regression.ui is required: a card with screens has a Playwright regression script');
+    }
+    if (ui && ui !== `tests/regression/ui/${lower}/${card.id}.spec.ts`) {
+        add(`test_plan.regression.ui should be tests/regression/ui/${lower}/${card.id}.spec.ts`);
+    }
+    for (const path of [ui, api]) {
+        if (path && !card.test_files.includes(path)) {
+            add(`regression script ${path} must be listed in test_files (it is written before the code)`);
+        }
+    }
+}
+
+function checkTestPlan(card: Card, ops: Operation[], add: (message: string) => void): void {
+    const plan = card.test_plan;
+    if (plan.unit.length === 0) {
+        add('test_plan.unit needs at least one case');
+    }
+    if (plan.negative.length === 0) {
+        add('test_plan.negative needs at least one case');
+    }
+    if (SERVICE_SECTIONS.includes(card.section) && plan.bulk.length === 0) {
+        add('test_plan.bulk needs a 200-record case for a service card');
+    }
+    const signedIn = ops.some((op) => op.audience === 'portal');
+    const guestFacing = signedIn || ops.some((op) => op.audience === 'public');
+    if ((SERVICE_SECTIONS.includes(card.section) || card.section === 'portal') && guestFacing && plan.guest.length === 0) {
+        add('test_plan.guest needs cases: this card serves portal or public operations');
+    }
+    checkRegression(card, add);
+}
+
+function checkArticle(card: Card, slugs: Map<string, string>, existing: Set<string>, add: (message: string) => void): void {
+    const article = card.article;
+    const userFacing = card.user_facing || card.screens.length > 0;
+    if (USER_FACING_SECTIONS.includes(card.section) && !userFacing) {
+        add(`a ${card.section} card is user-facing: set user_facing: true or list its screens`);
+    }
+    if (!userFacing) {
+        return;
+    }
+    if (!article) {
+        add('a user-facing card needs an article outline (article: { slug, title, audience, ... })');
+        return;
+    }
+    if (!SLUG.test(article.slug)) {
+        add(`article slug ${article.slug} must be lowercase words joined by dashes`);
+    }
+    if (!article.title) {
+        add('article.title is required');
+    }
+    if (!AUDIENCES.includes(article.audience)) {
+        add(`article.audience must be one of ${AUDIENCES.join(', ')}`);
+    }
+    if (!MODULE.test(article.module)) {
+        add('article.module must be lowercase words joined by dashes');
+    }
+    for (const slug of article.prerequisites) {
+        if (!slugs.has(slug) && !existing.has(slug)) {
+            add(`article prerequisite ${slug} is neither a card article nor an article in docs/how-to`);
+        }
+    }
+    if (article.next === article.slug) {
+        add('article.next cannot be the article itself');
+    } else if (article.next !== 'index' && !slugs.has(article.next) && !existing.has(article.next)) {
+        add(`article.next ${article.next || '(empty)'} must be "index" or another article slug`);
+    }
+    if (article.steps.length === 0) {
+        add('article.steps needs at least one step');
+    }
+    article.steps.forEach((step, index) => {
+        const where = `article step ${index + 1}`;
+        if (!step.do || !step.screen || !step.link) {
+            add(`${where} needs do, screen (what its screenshot shows), and link`);
+        }
+        if (step.link && !LINK_PREFIXES.some((prefix) => step.link.startsWith(prefix))) {
+            add(`${where} link must start with {{org}}/ or {{site}}/`);
+        }
+    });
+    if (!card.files.includes(`docs/how-to/${article.slug}.md`)) {
+        add(`files must include docs/how-to/${article.slug}.md`);
+    }
+}
+
+/** Every rule for every card. Empty when the cards are ready for Movement 1. */
+export function checkCards(cards: CardSet, contracts: ContractSet, root: string): Problem[] {
+    const problems: Problem[] = [...cards.problems];
+    const slugs = new Map<string, string>();
+    for (const card of cards.cards) {
+        if (card.article?.slug) {
+            if (slugs.has(card.article.slug)) {
+                problems.push({ file: card.file, message: `${card.id}: article slug ${card.article.slug} is also used by ${slugs.get(card.article.slug)}` });
+            }
+            slugs.set(card.article.slug, card.id);
+        }
+    }
+    const howTo = join(root, 'docs', 'how-to');
+    const existing = new Set(
+        existsSync(howTo) ? readdirSync(howTo).filter((name) => name.endsWith('.md')).map((name) => name.replace(/\.md$/, '')) : []
+    );
+    const implementer = new Map<string, string>();
+    const owners: { path: string; id: string }[] = [];
+    const scenarios = new Map<string, string>();
+
+    for (const card of cards.cards) {
+        const add = (message: string): void => {
+            problems.push({ file: card.file, message: `${card.id || '(no id)'}: ${message}` });
+        };
+        const match = CARD_ID.exec(card.id);
+        if (!match) {
+            add('id must look like HRS-001 (module prefix, dash, three digits)');
+        } else if (match[1] !== card.module) {
+            add(`id prefix ${match[1]} must match the module ${card.module}`);
+        }
+        if (!card.title) {
+            add('title is required');
+        }
+        if (!card.goal) {
+            add('goal is required');
+        }
+        if (!SECTIONS.includes(card.section)) {
+            add(`section must be one of ${SECTIONS.join(', ')}`);
+        }
+        if (!EFFORTS.includes(card.effort)) {
+            add(`effort must be one of ${EFFORTS.join(', ')}`);
+        }
+        if (card.score_slices.length === 0) {
+            add('score_slices needs at least one slice of the score');
+        }
+        for (const slice of card.score_slices) {
+            const file = slice.split('#')[0] ?? '';
+            if (file.startsWith('score/contracts/') && !existsSync(join(root, file))) {
+                add(`score slice ${slice} names a contract file that does not exist`);
+            }
+        }
+
+        const implemented = opsOf(card.implements, contracts, add, 'implements');
+        const consumed = opsOf(card.consumes, contracts, add, 'consumes');
+        for (const op of implemented) {
+            const other = implementer.get(op.key);
+            if (other) {
+                add(`${op.key} is already implemented by ${other}`);
+            }
+            implementer.set(op.key, card.id);
+        }
+        if (SERVICE_SECTIONS.includes(card.section) && implemented.length === 0) {
+            add('a service card implements at least one operation');
+        }
+        if (!SERVICE_SECTIONS.includes(card.section) && implemented.length > 0) {
+            add('only service and data cards implement operations; screens consume them');
+        }
+        for (const op of consumed) {
+            if ((card.section === 'screen' || card.section === 'lwc') && op.audience !== 'staff') {
+                add(`${op.key} is a ${op.audience} operation; Console screens and LWCs call staff operations`);
+            }
+            if (card.section === 'portal' && op.audience !== 'portal' && op.audience !== 'public') {
+                add(`${op.key} is a ${op.audience} operation; portal pages call portal and public operations`);
+            }
+        }
+
+        if (card.files.length === 0) {
+            add('files needs at least one path the card may change');
+        }
+        for (const path of [...card.files, ...card.test_files, ...card.read_only]) {
+            checkPath(path, add);
+        }
+        for (const path of ownedPaths(card)) {
+            const generated = GENERATED_PATHS.find((item) => overlaps(item, path));
+            if (generated) {
+                add(`${path} is generator output (${generated}); no card may own it`);
+            }
+            for (const owner of owners) {
+                if (owner.id !== card.id && overlaps(owner.path, path)) {
+                    add(`${path} is also owned by ${owner.id} (${owner.path})`);
+                }
+            }
+        }
+        for (const path of ownedPaths(card)) {
+            owners.push({ path, id: card.id });
+        }
+        for (const path of card.read_only) {
+            if (card.files.some((own) => overlaps(own, path))) {
+                add(`${path} is both read-only and owned by this card`);
+            }
+        }
+
+        for (const dep of card.depends_on) {
+            if (dep === card.id) {
+                add('a card cannot depend on itself');
+            } else if (!cards.byId.has(dep)) {
+                add(`depends on ${dep}, which is not a card`);
+            }
+        }
+
+        const feature = `score/acceptance/${card.module.toLowerCase()}.feature`;
+        if (card.acceptance.feature !== feature) {
+            add(`acceptance.feature should be ${feature}`);
+        }
+        if (card.acceptance.scenarios.length === 0) {
+            add('acceptance.scenarios needs at least one scenario name');
+        }
+        for (const scenario of card.acceptance.scenarios) {
+            const key = `${card.acceptance.feature}\u0000${scenario.toLowerCase()}`;
+            const other = scenarios.get(key);
+            if (other && other !== card.id) {
+                add(`scenario "${scenario}" is also named by ${other} in ${card.acceptance.feature}`);
+            }
+            scenarios.set(key, card.id);
+        }
+
+        checkTestPlan(card, [...implemented, ...consumed], add);
+        checkArticle(card, slugs, existing, add);
+
+        if (card.budget.ci_attempts !== CI_ATTEMPTS) {
+            add(`budget.ci_attempts must be ${CI_ATTEMPTS}`);
+        }
+        if (!(card.budget.changed_lines > 0 && card.budget.changed_lines <= MAX_CHANGED_LINES)) {
+            add(`budget.changed_lines must be between 1 and ${MAX_CHANGED_LINES}`);
+        }
+    }
+
+    for (const op of contracts.operations.values()) {
+        if (cards.cards.length > 0 && !implementer.has(op.key)) {
+            problems.push({ file: TASK_DIR, message: `${op.key} is not implemented by any card` });
+        }
+    }
+    const wave = waves(cards);
+    for (const card of cards.cards) {
+        if (!Number.isFinite(wave.get(card.id))) {
+            problems.push({ file: card.file, message: `${card.id}: its dependencies form a cycle or name a missing card` });
+        }
+    }
+    return problems;
+}

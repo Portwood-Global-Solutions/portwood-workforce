@@ -1,0 +1,475 @@
+# Movement 1 task cards for the Training service (score/contracts/training.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: TRN
+service: Training
+cards:
+  - id: TRN-001
+    title: "Training service: courses"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_TrainingCoursesService, implementing PW_ITrainingCoursesService from
+      score/contracts/training.yaml: courses, enrollment, quizzes, and results. Queries go in
+      PW_TrainingCoursesSelector with bind variables and WITH USER_MODE. Portal and public operations read and
+      write through PW_TrainingCoursesSystem (without sharing, with a header comment), filtered to the
+      resolved identity's Contact or what it may act for; the generated PW_GuestTrainingResource already
+      resolves the session."
+    score_slices:
+      - score/contracts/training.yaml#Courses
+      - score/model/people.yaml#Contact
+      - score/model/training.yaml#PW_Course_Enrollment__c
+      - score/model/training.yaml#PW_Course__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/compliance.yaml#PW_Qualification__c
+      - score/model/training.yaml#PW_Quiz_Question__c
+    implements:
+      - Training.saveCourse
+      - Training.listCourses
+      - Training.enrollInCourse
+      - Training.recordCourseResults
+      - Training.listMyCourses
+      - Training.getQuiz
+      - Training.submitQuiz
+    consumes: []
+    files:
+      - force-app/core/training/classes/PW_TrainingCoursesService.cls
+      - force-app/core/training/classes/PW_TrainingCoursesSelector.cls
+      - force-app/core/training/classes/PW_TrainingCoursesSystem.cls
+    test_files:
+      - force-app/core/training/classes/PW_TrainingCoursesServiceTest.cls
+      - force-app/core/training/classes/PW_TrainingCoursesSelectorTest.cls
+      - force-app/core/training/classes/PW_TrainingCoursesSystemTest.cls
+      - tests/regression/api/trn/TRN-001.spec.ts
+    read_only:
+      - score/contracts/training.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/trn.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/trn.feature
+      scenarios:
+        - Save a course and its quiz questions
+        - Courses with enrollment counts
+        - Enroll volunteers in a course and email them the link
+        - Record in-person results; a pass creates the credential
+        - The signed-in volunteer's courses
+        - The quiz for one of the signed-in volunteer's enrollments, without answers
+        - Score the signed-in volunteer's quiz; a pass creates a credential with its expiry
+        - "Save course is refused: A quiz needs at least one question"
+        - "Get quiz is refused: This quiz is not open for you right now"
+        - Training courses refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "saveCourse: Save a course and its quiz questions; budget 3 SOQL, 3 DML, 800 ms CPU"
+        - "listCourses: Courses with enrollment counts; budget 2 SOQL, 0 DML, 800 ms CPU"
+        - "enrollInCourse: Enroll volunteers in a course and email them the link; budget 3 SOQL, 2 DML, 1500
+          ms CPU"
+        - "recordCourseResults: Record in-person results; a pass creates the credential; budget 3 SOQL, 2 DML,
+          1500 ms CPU"
+        - "listMyCourses: The signed-in volunteer's courses; budget 2 SOQL, 0 DML, 300 ms CPU"
+        - "getQuiz: The quiz for one of the signed-in volunteer's enrollments, without answers; budget 2 SOQL,
+          0 DML, 300 ms CPU"
+        - "submitQuiz: Score the signed-in volunteer's quiz; a pass creates a credential with its expiry;
+          budget 3 SOQL, 2 DML, 800 ms CPU"
+      bulk:
+        - enrollInCourse with 200 items in one call stays within its budget
+        - recordCourseResults with 200 items in one call stays within its budget
+      negative:
+        - saveCourse refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - saveCourse refuses with PW_Error_Trn_No_Questions ("A quiz needs at least one question.")
+        - enrollInCourse refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+        - enrollInCourse refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - getQuiz refuses with PW_Error_Trn_Quiz_Closed ("This quiz is not open for you right now.")
+        - submitQuiz refuses with PW_Error_Trn_Answers_Missing ("Answer every question before you finish.")
+        - "saveCourse runs in user mode: a user with none of the Coordinator, SafetyOfficer,
+          ChapterCoordinator permission sets sees no records and changes none"
+      guest:
+        - "listMyCourses: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query"
+        - "getQuiz: no session, a blank, expired, revoked, or forged session, or one without the self scope
+          answers 401 before any query"
+        - "getQuiz: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "submitQuiz: no session, a blank, expired, revoked, or forged session, or one without the self scope
+          answers 401 before any query"
+        - "submitQuiz: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/trn/TRN-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: TRN-002
+    title: "Training service: credentials"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_TrainingCredentialsService, implementing PW_ITrainingCredentialsService from
+      score/contracts/training.yaml: upload, verify, list, and expire credentials. Queries go in
+      PW_TrainingCredentialsSelector with bind variables and WITH USER_MODE. Portal and public operations read
+      and write through PW_TrainingCredentialsSystem (without sharing, with a header comment), filtered to the
+      resolved identity's Contact or what it may act for; the generated PW_GuestTrainingResource already
+      resolves the session. Also build the nightly 02:30 job PW_CredentialExpiryJob. Calls
+      Messaging.sendTemplated through the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/training.yaml#Credentials
+      - score/model/people.yaml#Contact
+      - score/model/training.yaml#PW_Course_Enrollment__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/compliance.yaml#PW_Qualification__c
+    implements:
+      - Training.listCredentialsToVerify
+      - Training.decideCredentials
+      - Training.uploadCredential
+      - Training.listMyCredentials
+      - Training.expireCredentials
+    consumes:
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/training/classes/PW_TrainingCredentialsService.cls
+      - force-app/core/training/classes/PW_TrainingCredentialsSelector.cls
+      - force-app/core/training/classes/PW_TrainingCredentialsSystem.cls
+      - force-app/core/training/classes/PW_CredentialExpiryJob.cls
+    test_files:
+      - force-app/core/training/classes/PW_TrainingCredentialsServiceTest.cls
+      - force-app/core/training/classes/PW_TrainingCredentialsSelectorTest.cls
+      - force-app/core/training/classes/PW_TrainingCredentialsSystemTest.cls
+      - force-app/core/training/classes/PW_CredentialExpiryJobTest.cls
+      - tests/regression/api/trn/TRN-002.spec.ts
+    read_only:
+      - score/contracts/training.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/trn.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/trn.feature
+      scenarios:
+        - Uploaded credentials waiting for staff
+        - Verify or fail uploaded credentials
+        - The signed-in volunteer uploads an outside certificate for staff to verify
+        - The signed-in volunteer's credentials and their status
+        - Nightly, expire lapsed credentials and enrollments and send reminders ahead of expiry
+        - "Upload credential is refused: That file is too big. Pick one under 3 MB"
+        - Training credentials refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "listCredentialsToVerify: Uploaded credentials waiting for staff; budget 2 SOQL, 0 DML, 800 ms CPU"
+        - "decideCredentials: Verify or fail uploaded credentials; budget 2 SOQL, 2 DML, 1000 ms CPU"
+        - "uploadCredential: The signed-in volunteer uploads an outside certificate for staff to verify;
+          budget 2 SOQL, 3 DML, 1500 ms CPU"
+        - "listMyCredentials: The signed-in volunteer's credentials and their status; budget 2 SOQL, 0 DML,
+          300 ms CPU"
+        - "expireCredentials: Nightly, expire lapsed credentials and enrollments and send reminders ahead of
+          expiry; budget 3 SOQL, 3 DML, 8000 ms CPU"
+      bulk:
+        - PW_CredentialExpiryJob over 200 records in one batch stays within the budget of expireCredentials
+      negative:
+        - decideCredentials refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+        - decideCredentials refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - uploadCredential refuses with PW_Error_Trn_File_Too_Big ("That file is too big. Pick one under 3
+          MB.")
+        - "listCredentialsToVerify runs in user mode: a user with none of the Coordinator, SafetyOfficer,
+          ChapterCoordinator permission sets sees no records and changes none"
+      guest:
+        - "uploadCredential: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query"
+        - "uploadCredential: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - "listMyCredentials: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query"
+      blue_button: []
+      regression:
+        api: tests/regression/api/trn/TRN-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: TRN-003
+    title: Build a training course
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - course-builder
+    goal: A wizard to build a course with content and a short quiz, set the passing score, publish it, and enroll
+      people.
+    score_slices:
+      - score/contracts/training.yaml#saveCourse
+      - score/contracts/training.yaml#listCourses
+      - score/contracts/training.yaml#enrollInCourse
+      - score/contracts/training.yaml#recordCourseResults
+      - score/labels/course-builder.yaml
+    implements: []
+    consumes:
+      - Training.saveCourse
+      - Training.listCourses
+      - Training.enrollInCourse
+      - Training.recordCourseResults
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/course-builder/
+      - score/screens/course-builder.yaml
+      - score/labels/course-builder.yaml
+      - docs/how-to/build-a-training-course.md
+      - docs/how-to/images/build-a-training-course/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/course-builder/CourseBuilderScreen.test.tsx
+      - tests/regression/ui/trn/TRN-003.spec.ts
+      - tests/regression/api/trn/TRN-003.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/trn.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/trn.feature
+      scenarios:
+        - A coordinator publishes a course with a three-question quiz
+        - A course needs a passing score before it is published
+        - A coordinator records in-person results for a class
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Training.saveCourse through the generated client and shows its answer
+        - calls Training.listCourses through the generated client and shows its answer
+        - calls Training.enrollInCourse through the generated client and shows its answer
+        - calls Training.recordCourseResults through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listCourses stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Trn_No_Questions message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button:
+        - required answers only, blue button only, reaches Publish and calls Training.saveCourse
+        - Stop saves a draft and reopening the wizard resumes it; Back is a plain link
+      regression:
+        ui: tests/regression/ui/trn/TRN-003.spec.ts
+        api: tests/regression/api/trn/TRN-003.spec.ts
+    article:
+      slug: build-a-training-course
+      title: Build a training course
+      audience: coordinator
+      module: training
+      prerequisites: []
+      next: check-uploaded-credentials
+      steps:
+        - do: Open Training and click New Course.
+          screen: The Training screen with New Course outlined
+          link: "{{org}}/app/c__PW_Console#/training/new"
+        - do: Name the course and add the content.
+          screen: The Content step
+          link: "{{org}}/app/c__PW_Console#/training/new"
+        - do: Add quiz questions and the passing score.
+          screen: The Quiz step with three questions
+          link: "{{org}}/app/c__PW_Console#/training/new"
+        - do: Click Publish, then enroll people.
+          screen: The Review step with Publish outlined
+          link: "{{org}}/app/c__PW_Console#/training/new"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: TRN-004
+    title: Check uploaded credentials
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - credential-review
+    goal: "A queue of credentials people uploaded (licenses, certificates): look at the file, approve with an
+      expiry date, or reject with a reason."
+    score_slices:
+      - score/contracts/training.yaml#listCredentialsToVerify
+      - score/contracts/training.yaml#decideCredentials
+      - score/labels/credential-review.yaml
+    implements: []
+    consumes:
+      - Training.listCredentialsToVerify
+      - Training.decideCredentials
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/credential-review/
+      - score/screens/credential-review.yaml
+      - score/labels/credential-review.yaml
+      - docs/how-to/check-uploaded-credentials.md
+      - docs/how-to/images/check-uploaded-credentials/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/credential-review/CredentialReviewScreen.test.tsx
+      - tests/regression/ui/trn/TRN-004.spec.ts
+      - tests/regression/api/trn/TRN-004.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/trn.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/trn.feature
+      scenarios:
+        - A coordinator approves a first aid card with an expiry date
+        - A rejected credential needs a reason
+        - An approved credential counts for eligibility
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Training.listCredentialsToVerify through the generated client and shows its answer
+        - calls Training.decideCredentials through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listCredentialsToVerify stays usable: paged, sorted, and reachable by
+          keyboard"
+      negative:
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/trn/TRN-004.spec.ts
+        api: tests/regression/api/trn/TRN-004.spec.ts
+    article:
+      slug: check-uploaded-credentials
+      title: Check uploaded credentials
+      audience: coordinator
+      module: training
+      prerequisites:
+        - build-a-training-course
+      next: take-a-training-course
+      steps:
+        - do: Open Training and click Credentials.
+          screen: The Credentials to check list
+          link: "{{org}}/app/c__PW_Console#/training/credentials"
+        - do: Click a row to see the file.
+          screen: The file preview beside the list
+          link: "{{org}}/app/c__PW_Console#/training/credentials"
+        - do: Set the expiry date and click Approve.
+          screen: The Approve box with a date
+          link: "{{org}}/app/c__PW_Console#/training/credentials"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: TRN-005
+    title: Take a training course
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-training
+    goal: "My training: courses to take, the quiz, results, and uploading a credential such as a first aid card."
+    score_slices:
+      - score/contracts/training.yaml#listMyCourses
+      - score/contracts/training.yaml#getQuiz
+      - score/contracts/training.yaml#submitQuiz
+      - score/contracts/training.yaml#uploadCredential
+      - score/contracts/training.yaml#listMyCredentials
+      - score/labels/my-training.yaml
+    implements: []
+    consumes:
+      - Training.listMyCourses
+      - Training.getQuiz
+      - Training.submitQuiz
+      - Training.uploadCredential
+      - Training.listMyCredentials
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-training/
+      - score/screens/my-training.yaml
+      - score/labels/my-training.yaml
+      - docs/how-to/take-a-training-course.md
+      - docs/how-to/images/take-a-training-course/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-training/MyTrainingScreen.test.tsx
+      - tests/regression/ui/trn/TRN-005.spec.ts
+      - tests/regression/api/trn/TRN-005.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/trn.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/trn.feature
+      scenarios:
+        - A volunteer passes a quiz and the course is complete
+        - A failed quiz can be tried again
+        - A volunteer uploads a first aid card
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Training.listMyCourses through the generated client and shows its answer
+        - calls Training.getQuiz through the generated client and shows its answer
+        - calls Training.submitQuiz through the generated client and shows its answer
+        - calls Training.uploadCredential through the generated client and shows its answer
+        - calls Training.listMyCredentials through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listMyCourses stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Trn_Quiz_Closed message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Trn_Answers_Missing message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Trn_File_Too_Big message in plain words on the step when an operation fails with
+          it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/trn/TRN-005.spec.ts
+        api: tests/regression/api/trn/TRN-005.spec.ts
+    article:
+      slug: take-a-training-course
+      title: Take a training course
+      audience: volunteer
+      module: training
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: index
+      steps:
+        - do: Click Training.
+          screen: My courses
+          link: "{{site}}/#/training"
+        - do: Open a course and read it.
+          screen: The course page
+          link: "{{site}}/#/training"
+        - do: Take the quiz and tap Send.
+          screen: The quiz
+          link: "{{site}}/#/training"
+        - do: Click Upload to add a certificate.
+          screen: The Upload box
+          link: "{{site}}/#/training"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

@@ -1,0 +1,725 @@
+# Movement 1 task cards for the Assignment service (score/contracts/assignment.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: ASG
+service: Assignment
+cards:
+  - id: ASG-001
+    title: "Assignment service: staff"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_AssignmentStaffService, implementing PW_IAssignmentStaffService from
+      score/contracts/assignment.yaml: staff assign, cancel, rate, and list rosters and schedules. Queries go
+      in PW_AssignmentStaffSelector with bind variables and WITH USER_MODE. Also build the Flow action
+      PW_AssignToShiftAction, the Flow action PW_CancelAssignmentAction. Calls Eligibility.checkEligibility,
+      Messaging.sendTemplated through the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/assignment.yaml#Staff
+      - score/model/people.yaml#Contact
+      - score/model/platform.yaml#PW_Assignment_Changed__e
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/programs.yaml#PW_Location__c
+      - score/model/programs.yaml#PW_Role__c
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Assignment.assignPeople
+      - Assignment.cancelAssignments
+      - Assignment.listShiftRoster
+      - Assignment.listPersonSchedule
+      - Assignment.rateAssignments
+    consumes:
+      - Eligibility.checkEligibility
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/assignment/classes/PW_AssignmentStaffService.cls
+      - force-app/core/assignment/classes/PW_AssignmentStaffSelector.cls
+      - force-app/core/assignment/classes/PW_AssignToShiftAction.cls
+      - force-app/core/assignment/classes/PW_CancelAssignmentAction.cls
+    test_files:
+      - force-app/core/assignment/classes/PW_AssignmentStaffServiceTest.cls
+      - force-app/core/assignment/classes/PW_AssignmentStaffSelectorTest.cls
+      - force-app/core/assignment/classes/PW_AssignToShiftActionTest.cls
+      - force-app/core/assignment/classes/PW_CancelAssignmentActionTest.cls
+      - tests/regression/api/asg/ASG-001.spec.ts
+    read_only:
+      - score/contracts/assignment.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/asg.feature
+    depends_on:
+      - ELG-001
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - Staff assign people to a shift; ineligible people come back with reasons, and a full shift waitlists
+          them
+        - Cancel assignments, tell the people if asked, and hand the open spots to the waitlist
+        - List everyone on a shift, first-timers flagged (roster card, Shift page)
+        - List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs)
+        - Save private staff ratings on finished assignments
+        - "Assign people is refused: This shift is full. You can join the waitlist instead"
+    test_plan:
+      unit:
+        - "assignPeople: Staff assign people to a shift; ineligible people come back with reasons, and a full
+          shift waitlists them; budget 14 SOQL, 3 DML, 4000 ms CPU"
+        - "cancelAssignments: Cancel assignments, tell the people if asked, and hand the open spots to the
+          waitlist; budget 8 SOQL, 2 DML, 3000 ms CPU"
+        - "listShiftRoster: List everyone on a shift, first-timers flagged (roster card, Shift page); budget 3
+          SOQL, 0 DML, 500 ms CPU"
+        - "listPersonSchedule: List one person's assignments in a date range (Volunteer 360 Upcoming and
+          History tabs); budget 2 SOQL, 0 DML, 500 ms CPU"
+        - "rateAssignments: Save private staff ratings on finished assignments; budget 1 SOQL, 1 DML, 800 ms
+          CPU"
+      bulk:
+        - rateAssignments with 200 items in one call stays within its budget
+      negative:
+        - assignPeople refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - assignPeople refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+        - assignPeople refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - assignPeople refuses with PW_Error_Asg_Shift_Full ("This shift is full. You can join the waitlist
+          instead.")
+        - "assignPeople runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none"
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/asg/ASG-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-002
+    title: "Assignment service: portal"
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_AssignmentPortalService, implementing PW_IAssignmentPortalService from
+      score/contracts/assignment.yaml: self sign-up, group sign-up, cancel, my schedule, and the lead roster
+      in the portal. Queries go in PW_AssignmentPortalSelector with bind variables and WITH USER_MODE. Portal
+      and public operations read and write through PW_AssignmentPortalSystem (without sharing, with a header
+      comment), filtered to the resolved identity's Contact or what it may act for; the generated
+      PW_GuestAssignmentResource already resolves the session. Calls Eligibility.checkEligibility,
+      Waitlist.getMyWaitlistPlace, Messaging.sendTemplated through the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/assignment.yaml#Portal
+      - score/model/people.yaml#Contact
+      - score/model/platform.yaml#PW_Assignment_Changed__e
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/people.yaml#PW_Group_Member__c
+      - score/model/programs.yaml#PW_Location__c
+      - score/model/programs.yaml#PW_Role__c
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Assignment.claimShift
+      - Assignment.claimShiftForMembers
+      - Assignment.cancelMyAssignment
+      - Assignment.listMySchedule
+      - Assignment.listLedRoster
+    consumes:
+      - Eligibility.checkEligibility
+      - Waitlist.getMyWaitlistPlace
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/assignment/classes/PW_AssignmentPortalService.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSelector.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSystem.cls
+    test_files:
+      - force-app/core/assignment/classes/PW_AssignmentPortalServiceTest.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSelectorTest.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSystemTest.cls
+      - tests/regression/api/asg/ASG-002.spec.ts
+    read_only:
+      - score/contracts/assignment.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/asg.feature
+    depends_on:
+      - ELG-001
+      - MSG-001
+      - WTL-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - The signed-in person claims an open shift; a full shift puts them on the waitlist
+        - A group leader or household manager books members of their own group or family onto one shift
+        - The signed-in person cancels one of their own shifts
+        - The signed-in person's shifts in a date range (My Schedule, My Dashboard)
+        - The roster of a shift the signed-in lead leads today, first-timers flagged
+        - "Claim shift is refused: You can't take this shift yet. See what's missing below"
+        - "Claim shift is refused: You already have a shift at that time"
+        - Assignment portal refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "claimShift: The signed-in person claims an open shift; a full shift puts them on the waitlist;
+          budget 12 SOQL, 2 DML, 1500 ms CPU"
+        - "claimShiftForMembers: A group leader or household manager books members of their own group or
+          family onto one shift; budget 14 SOQL, 2 DML, 2500 ms CPU"
+        - "cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 1 DML, 800
+          ms CPU"
+        - "listMySchedule: The signed-in person's shifts in a date range (My Schedule, My Dashboard); budget 2
+          SOQL, 0 DML, 500 ms CPU"
+        - "listLedRoster: The roster of a shift the signed-in lead leads today, first-timers flagged; budget 4
+          SOQL, 0 DML, 500 ms CPU"
+      bulk:
+        - claimShiftForMembers with 50 items in one call stays within its budget
+      negative:
+        - claimShift refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - claimShift refuses with PW_Error_Asg_Not_Eligible ("You can't take this shift yet. See what's
+          missing below.")
+        - claimShift refuses with PW_Error_Asg_Overlap ("You already have a shift at that time.")
+        - claimShiftForMembers refuses with PW_Error_Asg_Not_Your_Member ("You can only sign up people in your
+          own group or family.")
+        - cancelMyAssignment refuses with PW_Error_Asg_Too_Late_To_Cancel ("This shift starts too soon to
+          cancel here. Call your coordinator.")
+        - listMySchedule refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+      guest:
+        - "claimShift: no session, a blank, expired, revoked, or forged session, or one without the self scope
+          answers 401 before any query"
+        - "claimShift: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "claimShiftForMembers: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query"
+        - "claimShiftForMembers: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - "cancelMyAssignment: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query"
+        - "cancelMyAssignment: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - "listMySchedule: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query"
+        - "listMySchedule: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "listLedRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query"
+        - "listLedRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/asg/ASG-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-003
+    title: Fill a shift
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - shift-roster
+    goal: "The shift roster for coordinators: who is on the shift, add people (eligibility shown before saving),
+      cancel, and rate after the shift."
+    score_slices:
+      - score/contracts/assignment.yaml#listShiftRoster
+      - score/contracts/assignment.yaml#assignPeople
+      - score/contracts/assignment.yaml#cancelAssignments
+      - score/contracts/assignment.yaml#rateAssignments
+      - score/contracts/eligibility.yaml#checkEligibility
+      - score/labels/shift-roster.yaml
+    implements: []
+    consumes:
+      - Assignment.listShiftRoster
+      - Assignment.assignPeople
+      - Assignment.cancelAssignments
+      - Assignment.rateAssignments
+      - Eligibility.checkEligibility
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/shift-roster/
+      - score/screens/shift-roster.yaml
+      - score/labels/shift-roster.yaml
+      - docs/how-to/fill-a-shift.md
+      - docs/how-to/images/fill-a-shift/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/shift-roster/ShiftRosterScreen.test.tsx
+      - tests/regression/ui/asg/ASG-003.spec.ts
+      - tests/regression/api/asg/ASG-003.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - A coordinator adds two people to a shift
+        - A person missing a waiver is shown why before saving
+        - A coordinator rates people after the shift
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Assignment.listShiftRoster through the generated client and shows its answer
+        - calls Assignment.assignPeople through the generated client and shows its answer
+        - calls Assignment.cancelAssignments through the generated client and shows its answer
+        - calls Assignment.rateAssignments through the generated client and shows its answer
+        - calls Eligibility.checkEligibility through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listShiftRoster stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Asg_Shift_Full message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Elg_Unknown_Shift message in plain words on the step when an operation fails with
+          it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-003.spec.ts
+        api: tests/regression/api/asg/ASG-003.spec.ts
+    article:
+      slug: fill-a-shift
+      title: Fill a shift
+      audience: coordinator
+      module: assignment
+      prerequisites:
+        - manage-shifts-on-the-calendar
+      next: sign-up-for-a-shift
+      steps:
+        - do: Open a shift from the Calendar.
+          screen: The Calendar with one shift outlined
+          link: "{{org}}/app/c__PW_Console#/shifts/roster"
+        - do: Click Add people and search by name.
+          screen: The Add people box with a search
+          link: "{{org}}/app/c__PW_Console#/shifts/roster"
+        - do: Check the people who can come and click Add.
+          screen: Two people checked; one shows Missing waiver
+          link: "{{org}}/app/c__PW_Console#/shifts/roster"
+        - do: After the shift, give each person a rating.
+          screen: The roster with star ratings
+          link: "{{org}}/app/c__PW_Console#/shifts/roster"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-004
+    title: Sign up for a shift
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - sign-up-for-shifts
+    goal: Find open shifts that fit you and sign up in one click; a full shift offers the waitlist; a group leader
+      can sign up members.
+    score_slices:
+      - score/contracts/matching.yaml#recommendShifts
+      - score/contracts/assignment.yaml#claimShift
+      - score/contracts/assignment.yaml#claimShiftForMembers
+      - score/contracts/eligibility.yaml#checkMyEligibility
+      - score/contracts/waitlist.yaml#getMyWaitlistPlace
+      - score/labels/sign-up-for-shifts.yaml
+    implements: []
+    consumes:
+      - Matching.recommendShifts
+      - Assignment.claimShift
+      - Assignment.claimShiftForMembers
+      - Eligibility.checkMyEligibility
+      - Waitlist.getMyWaitlistPlace
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-up-for-shifts/
+      - score/screens/sign-up-for-shifts.yaml
+      - score/labels/sign-up-for-shifts.yaml
+      - docs/how-to/sign-up-for-a-shift.md
+      - docs/how-to/images/sign-up-for-a-shift/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-up-for-shifts/SignUpForShiftsScreen.test.tsx
+      - tests/regression/ui/asg/ASG-004.spec.ts
+      - tests/regression/api/asg/ASG-004.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - A volunteer signs up for an open shift
+        - A full shift offers the waitlist and shows the place
+        - A missing waiver is shown with a link to sign it
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Matching.recommendShifts through the generated client and shows its answer
+        - calls Assignment.claimShift through the generated client and shows its answer
+        - calls Assignment.claimShiftForMembers through the generated client and shows its answer
+        - calls Eligibility.checkMyEligibility through the generated client and shows its answer
+        - calls Waitlist.getMyWaitlistPlace through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from recommendShifts stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Asg_Not_Eligible message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Asg_Overlap message in plain words on the step when an operation fails with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-004.spec.ts
+        api: tests/regression/api/asg/ASG-004.spec.ts
+    article:
+      slug: sign-up-for-a-shift
+      title: Sign up for a shift
+      audience: volunteer
+      module: assignment
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: see-and-change-your-schedule
+      steps:
+        - do: Click Find shifts.
+          screen: The list of shifts picked for you
+          link: "{{site}}/#/shifts"
+        - do: Click a shift to see the details.
+          screen: A shift open
+          link: "{{site}}/#/shifts"
+        - do: Click Sign up.
+          screen: The Sign up button outlined
+          link: "{{site}}/#/shifts"
+        - do: If it is full, click Join waitlist.
+          screen: The Join waitlist button
+          link: "{{site}}/#/shifts"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-005
+    title: See and change your schedule
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-schedule
+    goal: "My schedule: upcoming shifts, cancel one, add the calendar feed, and see what you still need before a
+      shift."
+    score_slices:
+      - score/contracts/assignment.yaml#listMySchedule
+      - score/contracts/assignment.yaml#cancelMyAssignment
+      - score/contracts/eligibility.yaml#getMyComplianceSummary
+      - score/contracts/messaging.yaml#getMyCalendarFeed
+      - score/labels/my-schedule.yaml
+    implements: []
+    consumes:
+      - Assignment.listMySchedule
+      - Assignment.cancelMyAssignment
+      - Eligibility.getMyComplianceSummary
+      - Messaging.getMyCalendarFeed
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-schedule/
+      - score/screens/my-schedule.yaml
+      - score/labels/my-schedule.yaml
+      - docs/how-to/see-and-change-your-schedule.md
+      - docs/how-to/images/see-and-change-your-schedule/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-schedule/MyScheduleScreen.test.tsx
+      - tests/regression/ui/asg/ASG-005.spec.ts
+      - tests/regression/api/asg/ASG-005.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - A volunteer cancels a shift and the spot opens
+        - A volunteer adds their schedule to their phone calendar
+        - A to-do shows a waiver to sign
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Assignment.listMySchedule through the generated client and shows its answer
+        - calls Assignment.cancelMyAssignment through the generated client and shows its answer
+        - calls Eligibility.getMyComplianceSummary through the generated client and shows its answer
+        - calls Messaging.getMyCalendarFeed through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - "a list of 200 rows from listMySchedule stays usable: paged, sorted, and reachable by keyboard"
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Asg_Too_Late_To_Cancel message in plain words on the step when an operation fails
+          with it
+        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-005.spec.ts
+        api: tests/regression/api/asg/ASG-005.spec.ts
+    article:
+      slug: see-and-change-your-schedule
+      title: See and change your schedule
+      audience: volunteer
+      module: assignment
+      prerequisites:
+        - sign-up-for-a-shift
+      next: fill-a-shift-from-its-record-page
+      steps:
+        - do: Click My schedule.
+          screen: My schedule with three shifts
+          link: "{{site}}/#/schedule"
+        - do: Click Cancel on a shift you cannot make.
+          screen: The Cancel box
+          link: "{{site}}/#/schedule"
+        - do: Click Add to my calendar.
+          screen: The calendar link box
+          link: "{{site}}/#/schedule"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-006
+    title: Fill a shift from its record page
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - shift-roster-card
+    goal: "A Shift record page component: the roster with eligibility and a quick add."
+    score_slices:
+      - score/contracts/assignment.yaml#listShiftRoster
+      - score/contracts/assignment.yaml#assignPeople
+      - score/contracts/assignment.yaml#cancelAssignments
+      - score/labels/shift-roster-card.yaml
+    implements: []
+    consumes:
+      - Assignment.listShiftRoster
+      - Assignment.assignPeople
+      - Assignment.cancelAssignments
+    files:
+      - force-app/core/main/default/lwc/pwShiftRoster/
+      - score/labels/shift-roster-card.yaml
+      - docs/how-to/fill-a-shift-from-its-record-page.md
+      - docs/how-to/images/fill-a-shift-from-its-record-page/
+    test_files:
+      - force-app/core/main/default/lwc/pwShiftRoster/__tests__/pwShiftRoster.test.js
+      - tests/regression/ui/asg/ASG-006.spec.ts
+      - tests/regression/api/asg/ASG-006.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - ASG-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - A coordinator adds a person from the Shift page
+        - The roster shows spots left
+        - Cancel removes a person and opens the spot
+    test_plan:
+      unit:
+        - pwShiftRoster renders from mocked Apex (listShiftRoster, assignPeople, cancelAssignments) with data
+          from the shared fixtures
+        - every string comes from a custom label; the component has design properties for App Builder
+        - the Open in Console link points at the right Console route
+      bulk:
+        - a list of 200 rows from listShiftRoster renders and pages
+      negative:
+        - shows the PW_Error_Not_Found message when the Apex call fails with it
+        - shows the PW_Error_Validation message when the Apex call fails with it
+        - shows the PW_Error_Too_Many message when the Apex call fails with it
+        - shows the PW_Error_Asg_Shift_Full message when the Apex call fails with it
+        - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-006.spec.ts
+        api: tests/regression/api/asg/ASG-006.spec.ts
+    article:
+      slug: fill-a-shift-from-its-record-page
+      title: Fill a shift from its record page
+      audience: coordinator
+      module: assignment
+      prerequisites: []
+      next: see-a-person-schedule-on-their-record
+      steps:
+        - do: Open a Shift record.
+          screen: The Shift page with the Roster card
+          link: "{{org}}/lightning/o/PW_Shift__c/list"
+        - do: Click Add and pick a person.
+          screen: The quick add box
+          link: "{{org}}/lightning/o/PW_Shift__c/list"
+        - do: Click Open in Console for the full roster.
+          screen: The Open in Console link
+          link: "{{org}}/lightning/o/PW_Shift__c/list"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-007
+    title: See a person schedule on their record
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - person-schedule
+    goal: A Contact record component listing the person shifts, past and upcoming.
+    score_slices:
+      - score/contracts/assignment.yaml#listPersonSchedule
+      - score/labels/person-schedule.yaml
+    implements: []
+    consumes:
+      - Assignment.listPersonSchedule
+    files:
+      - force-app/core/main/default/lwc/pwPersonSchedule/
+      - score/labels/person-schedule.yaml
+      - docs/how-to/see-a-person-schedule-on-their-record.md
+      - docs/how-to/images/see-a-person-schedule-on-their-record/
+    test_files:
+      - force-app/core/main/default/lwc/pwPersonSchedule/__tests__/pwPersonSchedule.test.js
+      - tests/regression/ui/asg/ASG-007.spec.ts
+      - tests/regression/api/asg/ASG-007.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - ASG-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - Upcoming shifts show first
+        - Past shifts show attended or no-show
+        - A person with no shifts says so
+    test_plan:
+      unit:
+        - pwPersonSchedule renders from mocked Apex (listPersonSchedule) with data from the shared fixtures
+        - every string comes from a custom label; the component has design properties for App Builder
+        - the Open in Console link points at the right Console route
+      bulk:
+        - a list of 200 rows from listPersonSchedule renders and pages
+      negative:
+        - shows the PW_Error_Not_Found message when the Apex call fails with it
+        - shows the PW_Error_Validation message when the Apex call fails with it
+        - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-007.spec.ts
+        api: tests/regression/api/asg/ASG-007.spec.ts
+    article:
+      slug: see-a-person-schedule-on-their-record
+      title: See a person schedule on their record
+      audience: coordinator
+      module: assignment
+      prerequisites: []
+      next: assign-someone-with-a-guided-flow
+      steps:
+        - do: Open a Contact.
+          screen: The Schedule card
+          link: "{{org}}/lightning/o/Contact/list"
+        - do: Switch between Upcoming and Past.
+          screen: The two tabs
+          link: "{{org}}/lightning/o/Contact/list"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: ASG-008
+    title: Assign someone with a guided flow
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - assign-flow
+    goal: A screen flow (with a shift picker flow screen) that checks eligibility and assigns a person, for admins
+      to add to any page.
+    score_slices:
+      - score/contracts/eligibility.yaml#checkEligibility
+      - score/contracts/assignment.yaml#assignPeople
+      - score/labels/assign-flow.yaml
+    implements: []
+    consumes:
+      - Eligibility.checkEligibility
+      - Assignment.assignPeople
+    files:
+      - force-app/core/main/default/lwc/pwShiftPicker/
+      - score/labels/assign-flow.yaml
+      - force-app/core/main/default/flows/PW_Assign_To_Shift.flow-meta.xml
+      - docs/how-to/assign-someone-with-a-guided-flow.md
+      - docs/how-to/images/assign-someone-with-a-guided-flow/
+    test_files:
+      - force-app/core/main/default/lwc/pwShiftPicker/__tests__/pwShiftPicker.test.js
+      - tests/regression/ui/asg/ASG-008.spec.ts
+      - tests/regression/api/asg/ASG-008.spec.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - ASG-001
+      - ELG-001
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - The flow assigns an eligible person
+        - An ineligible person sees the reason in the flow
+        - The flow works from a Contact quick action
+    test_plan:
+      unit:
+        - pwShiftPicker renders from mocked Apex (checkEligibility, assignPeople) with data from the shared
+          fixtures
+        - every string comes from a custom label; the component has design properties for App Builder
+        - the Open in Console link points at the right Console route
+        - PW_Assign_To_Shift reaches Finish with the required answers only
+      bulk:
+        - a list of 200 rows from checkEligibility renders and pages
+      negative:
+        - shows the PW_Error_Validation message when the Apex call fails with it
+        - shows the PW_Error_Too_Many message when the Apex call fails with it
+        - shows the PW_Error_Elg_Unknown_Shift message when the Apex call fails with it
+        - shows the PW_Error_Elg_Rule_Failed message when the Apex call fails with it
+        - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-008.spec.ts
+        api: tests/regression/api/asg/ASG-008.spec.ts
+    article:
+      slug: assign-someone-with-a-guided-flow
+      title: Assign someone with a guided flow
+      audience: coordinator
+      module: assignment
+      prerequisites: []
+      next: index
+      steps:
+        - do: Click Assign to shift on a Contact.
+          screen: The quick action
+          link: "{{org}}/lightning/o/Contact/list"
+        - do: Pick a shift.
+          screen: The shift picker screen
+          link: "{{org}}/lightning/o/Contact/list"
+        - do: Click Finish.
+          screen: The confirmation screen
+          link: "{{org}}/lightning/o/Contact/list"
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
