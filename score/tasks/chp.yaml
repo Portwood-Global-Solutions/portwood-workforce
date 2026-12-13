@@ -449,7 +449,7 @@ cards:
       a trigger on Chapter Staff whose handler queues PW_ChapterStaffSyncJob, which runs recalculateSharing for
       the changed chapters in its own transaction (GroupMember is a setup object), and have the nightly
       PW_ChapterSharingJob run recalculateSharing for every chapter and the all-staff group before it shares
-      records.'
+      records. Background Checks and Expense Claims join the chapter and all-staff sharing too, by the chapter of their Person (A14).'
     score_slices:
       - score/contracts/chapters.yaml#Sharing
       - score/contracts/chapters.yaml#recalculateSharing

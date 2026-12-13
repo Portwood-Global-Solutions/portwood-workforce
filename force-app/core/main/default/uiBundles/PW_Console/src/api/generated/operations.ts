@@ -89,7 +89,7 @@ export type OperationMap = {
     input: { eventId: T.RecordId; };
     output: T.EventView;
   };
-  /** Events for staff, with registration counts. */
+  /** Events for staff, with registration counts and each ticket type with the seats it has left. */
   'EventRegistration.listEvents': {
     input: { query: T.EventQuery; };
     output: T.EventView[];
