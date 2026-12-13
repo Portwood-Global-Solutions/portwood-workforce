@@ -661,6 +661,8 @@ private class PW_PortalIdentitySignInServiceTest {
         );
         contactIds.remove(200);
         PW_MagicLinkService.portalUrlOverride = 'https://portal.example.org/volunteer';
+        // The org makes its sign-in pepper once, on the first sign-in ever; an org in use has it.
+        PW_IdentitySystem.pepper();
         Test.startTest();
         Integer queriesBefore = Limits.getQueries();
         Integer dmlBefore = Limits.getDmlStatements();
