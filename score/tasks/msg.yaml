@@ -57,6 +57,7 @@ cards:
       scenarios:
         - Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit
         - Send bulk batches whose five-minute hold has passed
+        - Merge values are HTML-escaped, and links are removed from a person's note
     test_plan:
       unit:
         - 'sendTemplated: Send templated emails for other services, honoring opt-in, quiet hours, language,

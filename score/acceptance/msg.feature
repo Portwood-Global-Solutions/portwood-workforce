@@ -55,6 +55,15 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then the call returns one RecordResult with success false and an errorKey
     And no email is handed to Salesforce for "Cy Lane"
 
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system @security
+  Scenario: Merge values are HTML-escaped, and links are removed from a person's note
+    Given an Active volunteer "Dev Shah" with Email "dev.shah@example.org" and Preferred Language "en_US"
+    When the system calls Messaging.sendTemplated with templateKey "PW_Friend_Invite" for Dev, senderName "Ana <b>Ruiz</b>", and note "Join me! <a href='https://evil.example.com'>here</a> https://evil.example.com/x www.evil.example.com mailto:x@evil.example.com"
+    Then the queued Message's HTML body shows "Ana &lt;b&gt;Ruiz&lt;/b&gt;" as text, never as markup
+    And the note keeps "Join me!" and holds no http, https, www, or mailto link, and no anchor
+    And the plain-text body holds no link from the note either
+    And the template's own joinLink is still in the body
+
   @card:MSG-001 @api @op:Messaging.sendTemplated @system @negative
   Scenario: Send templated is refused when Salesforce's daily email limit is reached
     Given the default Portwood Settings

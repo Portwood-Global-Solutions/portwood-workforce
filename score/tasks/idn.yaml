@@ -65,10 +65,10 @@ cards:
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios:
-        - Email a one-time link and 6-digit code; identical answer and timing for every email; rate-limited by
+        - Email a one-time link and 8-digit code; identical answer and timing for every email; rate-limited by
           email and IP
         - Trade the emailed link for a 30-day session on this device
-        - Trade the email and 6-digit code for a session; attempts are counted and limited
+        - Trade the email and 8-digit code for a session; attempts are counted and limited
         - End this device's session
         - Who this session belongs to
         - The signed-in volunteer's devices
@@ -84,13 +84,13 @@ cards:
         - PortalIdentity sign in refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - 'requestSignIn: Email a one-time link and 6-digit code; identical answer and timing for every email;
+        - 'requestSignIn: Email a one-time link and 8-digit code; identical answer and timing for every email;
           rate-limited by email and IP; budget 4 SOQL, 3 DML, 800 ms CPU'
         - 'issueWelcomeLinks: one Login Challenge per Active person with an email, valid welcomeLinkDays; the
           plain link key appears only in the answer; budget 2 SOQL, 1 DML, 2000 ms CPU'
         - 'exchangeLink: Trade the emailed link for a 30-day session on this device; budget 4 SOQL, 3 DML, 800
           ms CPU'
-        - 'exchangeCode: Trade the email and 6-digit code for a session; attempts are counted and limited;
+        - 'exchangeCode: Trade the email and 8-digit code for a session; attempts are counted and limited;
           budget 4 SOQL, 3 DML, 800 ms CPU'
         - "signOut: End this device's session; budget 1 SOQL, 1 DML, 200 ms CPU"
         - 'whoAmI: Who this session belongs to; budget 3 SOQL, 0 DML, 300 ms CPU'
@@ -192,6 +192,7 @@ cards:
       - score/acceptance/idn.feature
     depends_on:
       - MSG-001
+      - PLT-005
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios:
@@ -207,7 +208,7 @@ cards:
         - "getMyProfile: The signed-in volunteer's contact details; budget 1 SOQL, 0 DML, 200 ms CPU"
         - "saveMyProfile: Save the signed-in volunteer's contact details; a new email must not belong to
           someone else; budget 2 SOQL, 1 DML, 300 ms CPU"
-        - 'referFriend: Send a friend an invitation to volunteer; rate-limited; budget 2 SOQL, 2 DML, 500 ms
+        - 'referFriend: Send a friend an invitation to volunteer; rate-limited; budget 4 SOQL, 2 DML, 500 ms
           CPU'
         - 'createPortalUsers: In large org mode, make Experience Cloud users for approved volunteers with the
           profile the org picked; budget 3 SOQL, 1 DML, 3000 ms CPU'
@@ -262,6 +263,7 @@ cards:
     consumes:
       - PortalIdentity.revokeSessions
       - PortalIdentity.createPortalUsers
+      - Setup.getSettings
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/
       - score/screens/portal-access.yaml
@@ -282,6 +284,7 @@ cards:
       - score/acceptance/idn.feature
     depends_on:
       - CON-001
+      - PLT-005
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios:
@@ -320,6 +323,11 @@ cards:
         - do: Search for the person and click End sessions.
           screen: The End sessions button
           link: '{{org}}/app/c__PW_Console#/portal-access'
+        - do: 'Once, in a subscriber org: in Setup, open Digital Experiences Settings and turn on "Allow using
+            standard external profiles for self-registration, user creation, and login", so Create portal users
+            can make users. Scratch orgs get it from the scratch org definition (PLT-005).'
+          screen: The Digital Experiences Settings page
+          link: '{{org}}/lightning/setup/NetworkSettings/home'
         - do: In large org mode, click Create portal users.
           screen: The Create portal users box
           link: '{{org}}/app/c__PW_Console#/portal-access'
@@ -371,7 +379,7 @@ cards:
       feature: score/acceptance/idn.feature
       scenarios:
         - A volunteer signs in with the emailed link
-        - A volunteer signs in with the six-digit code
+        - A volunteer signs in with the eight-digit code
         - An unknown email sees the same message as a known one
     test_plan:
       unit:
@@ -725,6 +733,173 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: IDN-009
+    title: Sign-in codes are 8 digits
+    section: platform
+    effort: xhigh
+    user_facing: false
+    goal: "The maintainer chose 8-digit sign-in codes (A13). For the platform builder, after the RT-16 and RT-17
+      fixes on m0/security-fixes are merged. Change the code generator in PW_MagicLinkService (8 digits from
+      Crypto.getRandomInteger, leading zeros kept; CODE_DIGITS 8), PW_LoginChallengeDomain, PW_Digest,
+      PW_SignInLimits and the rate-limit math that rests on the code length, the sign-in email (the code shown as two groups of 4 for reading, typed as 8 digits), and the
+      portal code entry in IDN-004's sign-in page (inputmode numeric, maxlength 8, pattern [0-9]{8},
+      autocomplete one-time-code, and its labels). requestSignIn answers codeLength 8; a code that is not 8
+      digits counts as a wrong try with the same answer. Update the tests and the red team tests, including the
+      guess-rate math (RT-17), and record the new math in docs/security/m0-red-team.md. The contract
+      (CodeExchange.code maxLength 8), the generated classes (PW_CodeExchangeDto, PW_SignInAckDto,
+      PW_IPortalIdentitySignInService, its stub, types.ts), the scenarios, and the model help already say 8
+      (A13); the contract has no pattern keyword, so digits only is checked in the service and answers like a
+      wrong code. A red team re-test is required before this card is done."
+    score_slices:
+      - score/contracts/portal-identity.yaml#SignIn
+      - score/model/platform.yaml#PW_Login_Challenge__c
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements: []
+    consumes: []
+    follows:
+      - IDN-001
+      - IDN-004
+    files:
+      - force-app/core/main/default/classes/PW_MagicLinkService.cls
+      - force-app/core/main/default/classes/PW_SignInLimits.cls
+      - force-app/core/main/default/classes/PW_MagicLinkEmailJob.cls
+      - force-app/core/main/default/classes/PW_LoginChallengeDomain.cls
+      - force-app/core/main/default/classes/PW_Digest.cls
+      - docs/security/m0-red-team.md
+      - score/labels/email-portal-identity.yaml
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-in/
+      - score/labels/sign-in.yaml
+    test_files:
+      - force-app/core/main/default/classes/PW_MagicLinkServiceTest.cls
+      - force-app/core/main/default/classes/PW_MagicLinkServiceAbuseTest.cls
+      - force-app/core/main/default/classes/PW_SignInLimitsTest.cls
+      - force-app/core/main/default/classes/PW_MagicLinkEmailJobTest.cls
+      - force-app/core/main/default/classes/PW_LoginChallengeDomainTest.cls
+      - force-app/core/main/default/classes/PW_DigestTest.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInServiceTest.cls
+      - tests/security/apex/main/default/classes/PW_RedTeamSignInTest.cls
+      - tests/security/api/identity.security.test.ts
+      - tests/regression/api/idn/IDN-009.spec.ts
+      - tests/regression/ui/idn/IDN-009.spec.ts
+    read_only:
+      - score/contracts/portal-identity.yaml
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - force-app/core/main/default/classes/PW_SharedLimit.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-001
+      - IDN-004
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - A code that is not 8 digits is refused like a wrong code
+        - With the default limits a code cannot be guessed in a day
+    test_plan:
+      unit:
+        - codes are 8 digits, evenly spread over 00000000 to 99999999, leading zeros kept
+        - the code digest (HMAC with the sign-in pepper) and the wrong-try count work as before
+        - the sign-in page takes exactly 8 digits, pastes a code with a space between the groups, and fills
+          from the one-time-code autocomplete
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 sign-in requests in one transaction each get an 8-digit code within the requestSignIn budget
+      negative:
+        - a 6-digit, 9-digit, or non-numeric code counts as a wrong try and gets the wrong-code answer
+        - 'red team: the guess-rate math (RT-17) holds at 8 digits: at most 1,200 counted guesses per address
+          a day with the default limits'
+      guest:
+        - 'exchangeCode: a code of the wrong length or with letters reveals nothing more than a wrong code'
+        - 'red team re-test: the sign-in red team scripts pass with 8-digit codes'
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-009.spec.ts
+        ui: tests/regression/ui/idn/IDN-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: IDN-010
+    title: Find people for portal sign-ins by name
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - portal-access
+    goal: 'A follow-up of IDN-003: Portal access picks people through People.listPeople (search by name or
+      email, paged) instead of a list of Contact Ids, for ending sessions and for Create portal users.'
+    score_slices:
+      - score/contracts/people.yaml#listPeople
+      - score/contracts/portal-identity.yaml#revokeSessions
+      - score/contracts/portal-identity.yaml#createPortalUsers
+    implements: []
+    consumes:
+      - People.listPeople
+      - PortalIdentity.revokeSessions
+      - PortalIdentity.createPortalUsers
+    follows:
+      - IDN-003
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/
+      - score/labels/portal-access.yaml
+      - docs/how-to/find-people-for-portal-sign-ins.md
+      - docs/how-to/images/find-people-for-portal-sign-ins/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/PeoplePicker.test.tsx
+      - tests/regression/api/idn/IDN-010.spec.ts
+      - tests/regression/ui/idn/IDN-010.spec.ts
+      - tests/journeys/docs/find-people-for-portal-sign-ins.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-003
+      - PPL-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - An admin finds a person by name to end their sessions
+        - Portal access finds people by part of a name
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls People.listPeople through the generated client as the admin types, and pages the answers
+        - the picked people go to revokeSessions and createPortalUsers as Ids; no Id is typed
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a search with 200 matches stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Validation message in plain words when the search fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-010.spec.ts
+        ui: tests/regression/ui/idn/IDN-010.spec.ts
+    article:
+      slug: find-people-for-portal-sign-ins
+      title: Find people for portal sign-ins
+      audience: admin
+      module: portal-identity
+      prerequisites:
+        - manage-portal-sign-ins
+      next: sign-in-to-the-volunteer-portal
+      steps:
+        - do: Open Portal access from the Console menu.
+          screen: The Portal access screen
+          link: '{{org}}/app/c__PW_Console#/portal-access'
+        - do: Type part of a name or email and pick the person from the list.
+          screen: The people search on Portal access
+          link: '{{org}}/app/c__PW_Console#/portal-access'
+    budget:
+      ci_attempts: 3
+      changed_lines: 250
   - id: IDN-007
     title: 'Catch up the IDN cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -744,6 +919,8 @@ cards:
       - IDN-005
       - IDN-006
       - IDN-008
+      - IDN-009
+      - IDN-010
     files: []
     test_files: []
     read_only:
@@ -756,6 +933,8 @@ cards:
       - IDN-005
       - IDN-006
       - IDN-008
+      - IDN-009
+      - IDN-010
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios: []
@@ -768,6 +947,8 @@ cards:
         - 'IDN-005: tests written apart from the code (MyProfileScreen.test.tsx); regression scripts tests/regression/ui/idn/IDN-005.spec.ts and tests/regression/api/idn/IDN-005.spec.ts pass every scenario, with no fixme; the article update-your-profile with a screenshot of every step; a red team pass over its guest and public paths'
         - 'IDN-006: tests written apart from the code (PW_PortalIdentityLoginServiceTest.cls, PW_GuestLoginResourceTest.cls); regression scripts tests/regression/api/idn/IDN-006.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'IDN-008: tests written apart from the code (PW_PortalIdentityProfileServiceTest.cls, PW_PortalIdentityEmailChangeServiceTest.cls, PW_PortalIdentityEmailChangeSelectorTest.cls, PW_PortalIdentityEmailChangeSystemTest.cls); regression scripts tests/regression/api/idn/IDN-008.spec.ts and tests/regression/ui/idn/IDN-008.spec.ts pass every scenario, with no fixme; a red team pass over confirmEmailChange and the email change in saveMyProfile, with tests/security/api/email-change.security.test.ts passing'
+        - 'IDN-009: tests written apart from the code (PW_MagicLinkServiceTest.cls, PW_SignInLimitsTest.cls, PW_MagicLinkEmailJobTest.cls, PW_PortalIdentitySignInServiceTest.cls); regression scripts tests/regression/api/idn/IDN-009.spec.ts and tests/regression/ui/idn/IDN-009.spec.ts pass every scenario, with no fixme; the red team re-test of 8-digit codes passes'
+        - 'IDN-010: tests written apart from the code (PeoplePicker.test.tsx); regression scripts tests/regression/api/idn/IDN-010.spec.ts and tests/regression/ui/idn/IDN-010.spec.ts pass every scenario, with no fixme; the article find-people-for-portal-sign-ins with a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -776,4 +957,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 3600

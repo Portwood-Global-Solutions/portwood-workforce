@@ -1687,7 +1687,7 @@ export interface LoginChallengeRecord {
   PW_Contact__c: SalesforceId | null;
   /** Email Digest. SHA-256 fingerprint of the email typed, lower-cased. */
   PW_Email_Digest__c: string | null;
-  /** Code Digest. Keyed SHA-256 fingerprint (HMAC) of the six-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed. */
+  /** Code Digest. Keyed SHA-256 fingerprint (HMAC) of the eight-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed. */
   PW_Otp_Digest__c: string | null;
   /** Link Digest. SHA-256 fingerprint of the magic link value. */
   PW_Link_Digest__c: string | null;

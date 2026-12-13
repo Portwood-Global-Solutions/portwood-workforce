@@ -713,11 +713,11 @@ export interface ClosedDayFlag {
   reason?: string | null;
 }
 
-/** The email and the 6-digit code from the sign-in email. */
+/** The email and the 8-digit code from the sign-in email. */
 export interface CodeExchange {
   /** email (at most 80 characters) */
   email: string;
-  /** code (at most 6 characters) */
+  /** Exactly 8 digits; anything else answers as a wrong code (at most 8 characters) */
   code: string;
 }
 
@@ -2039,8 +2039,8 @@ export interface MyProfile {
   emergencyContactName?: string | null;
   /** emergency contact phone (at most 40 characters) */
   emergencyContactPhone?: string | null;
-  /** preferred language (at most 10 characters) */
-  preferredLanguage: string;
+  /** preferred language */
+  preferredLanguage: Language;
   /** Answer only, ignored when sent: myProfile.email.checkCurrent when the save started an email change (at most 80 characters) */
   messageKey?: string | null;
   /** Answer only (at most 80 characters) */
@@ -3872,7 +3872,7 @@ export interface WhoAmI {
   /** household manager */
   householdManager: boolean;
   /** preferred language */
-  preferredLanguage: string;
+  preferredLanguage: Language;
   /** minor */
   minor: boolean;
 }
