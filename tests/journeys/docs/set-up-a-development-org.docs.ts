@@ -55,7 +55,8 @@ test(`set up a development org @article:${SLUG}`, async ({ page, org }) => {
     await quickFind.pressSequentially('Deployment Status', { delay: 40 });
     const result = page.locator('a[href*="/lightning/setup/DeployStatus/"]').first();
     await result.waitFor();
-    await captureStep(page, SLUG, 8, { highlight: result });
+    // The org health cards show live numbers that change from run to run, so cover them.
+    await captureStep(page, SLUG, 8, { highlight: result, mask: [page.locator('.system-health-cards-container')] });
 
     // Step 9: the Deployment Status page with the Succeeded list.
     await org.open('{{org}}/lightning/setup/DeployStatus/home');

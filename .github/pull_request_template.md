@@ -10,6 +10,7 @@
 
 - [ ] The change stays inside the files its task card owns, and is about 400 changed lines or fewer.
 - [ ] Acceptance scenarios on the card pass in a scratch org.
+- [ ] The feature's regression scripts (a Playwright UI flow and an API script, tagged `@card:<ID>`) exist, were written before the code, and pass: `npm run regression -- --card <ID>`.
 - [ ] Changed Apex has 90% or more coverage, with bulk tests of 200 records.
 - [ ] Every test gets its data from `PW_TestDataFactory` (Apex) or the shared fixtures (React). No test was skipped, disabled, deleted, or weakened.
 - [ ] Code Analyzer reports zero violations at every severity, with no rule turned off and no suppression comment.

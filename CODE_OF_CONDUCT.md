@@ -34,7 +34,7 @@ Community leaders have the right and responsibility to remove, edit, or reject c
 
 This Code of Conduct applies within all community spaces, and also applies when an individual is officially representing the community in public spaces. Examples of representing our community include using an official email address, posting via an official social media account, or acting as an appointed representative at an online or offline event.
 
-For Portwood Volunteers, community spaces include this repository's issues, pull requests, and Discussions, and the Portwood community channel.
+For Portwood Workforce, community spaces include this repository's issues, pull requests, and Discussions, and the Portwood community channel.
 
 ## Enforcement
 

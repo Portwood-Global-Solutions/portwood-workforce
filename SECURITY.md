@@ -1,6 +1,6 @@
 # Security policy
 
-Portwood Volunteers holds volunteer data, including data about minors, so we take security reports seriously.
+Portwood Workforce holds volunteer data, including data about minors, so we take security reports seriously.
 
 ## Report a problem privately
 
@@ -8,11 +8,11 @@ Portwood Volunteers holds volunteer data, including data about minors, so we tak
 
 Report it through GitHub's private vulnerability reporting:
 
-1. Go to the [Security tab](https://github.com/Portwood-Global-Solutions/portwood-volunteers/security) of this repository.
+1. Go to the [Security tab](../../security) of this repository.
 2. Click **Report a vulnerability**.
 3. Tell us the steps to reproduce it, the version or commit, and what someone could do with it.
 
-If you cannot use GitHub, email **security@portwood.dev** with `[SECURITY] Portwood Volunteers` in the subject.
+If you cannot use GitHub, email **security@portwood.dev** with `[SECURITY] Portwood Workforce` in the subject.
 
 Use made-up data in your report. Never send real volunteer records.
 
@@ -27,7 +27,7 @@ We will not take legal action against anyone who reports a problem in good faith
 
 ## Supported versions
 
-Portwood Volunteers is in development and has no release yet. Once it does, this table lists which versions get security fixes.
+Portwood Workforce is in development and has no release yet. Once it does, this table lists which versions get security fixes.
 
 | Version | Supported |
 | --- | --- |

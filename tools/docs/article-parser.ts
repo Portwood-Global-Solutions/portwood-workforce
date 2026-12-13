@@ -1,6 +1,7 @@
 // Shared parser for how-to articles in docs/how-to/.
-// Used by tools/docs/lint-articles.mjs and tools/generators/help/index.mjs,
+// Used by tools/docs/lint-articles.ts and tools/generators/help/index.ts,
 // so the lint and the in-app help always read an article the same way.
+// Runs with plain `node` (Node 22.18 or later strips the types).
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, basename } from 'node:path';
@@ -13,8 +14,68 @@ const STEP_HEADING = /^### Step (\d+): (.+)$/;
 const IMAGE_LINE = /^!\[([^\]]*)\]\(([^)\s]+)\)\s*$/;
 const OPEN_LINE = /^\*\*Open this screen:\*\*\s*\[([^\]]+)\]\(([^)\s]+)\)\s*$/;
 
+export interface FrontMatter {
+    slug?: string;
+    title?: string;
+    audience?: string;
+    module?: string;
+    cards?: unknown;
+    prerequisites?: unknown;
+    next?: string;
+    deep_links?: unknown;
+}
+
+export interface Line {
+    line: number;
+    text: string;
+}
+
+export interface CodeBlock extends Line {
+    closed?: boolean;
+}
+
+export interface Step {
+    number: number;
+    title: string;
+    line: number;
+    paragraphs: Line[];
+    code: CodeBlock[];
+    tips: Line[];
+    image: { alt: string; src: string; line: number } | null;
+    open: { label: string; href: string; line: number } | null;
+    extra: Line[];
+    instruction: string;
+}
+
+export interface Section {
+    name: string;
+    line: number;
+    lines: Line[];
+}
+
+export interface Article {
+    file: string;
+    slug: string;
+    frontMatter: FrontMatter | null;
+    frontMatterError: string | null;
+    title: string | null;
+    titleLine: number;
+    sections: Section[];
+    steps: Step[];
+    body: string;
+    bodyStart: number;
+    lines: string[];
+}
+
+export interface Reading {
+    grade: number;
+    sentences: number;
+    words: number;
+    syllables: number;
+}
+
 /** Lists article files (not README.md, not files that start with an underscore). */
-export function listArticleFiles(root) {
+export function listArticleFiles(root: string): string[] {
     const dir = join(root, ARTICLE_DIR);
     if (!existsSync(dir)) {
         return [];
@@ -25,14 +86,14 @@ export function listArticleFiles(root) {
         .map((name) => join(dir, name));
 }
 
-/**
- * Reads one article into a plain object:
- * { file, slug, frontMatter, frontMatterError, title, titleLine, sections, steps, body, lines, bodyStart }
- * Every step: { number, title, line, instruction, code, tips, image, open, extra }
- */
-export function parseArticle(file) {
+function asFrontMatter(value: unknown): FrontMatter {
+    return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as FrontMatter) : {};
+}
+
+/** Reads one article into a plain object with its front matter, sections, and steps. */
+export function parseArticle(file: string): Article {
     const raw = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-    const article = {
+    const article: Article = {
         file,
         slug: basename(file, '.md'),
         frontMatter: null,
@@ -42,15 +103,16 @@ export function parseArticle(file) {
         sections: [],
         steps: [],
         body: raw,
-        bodyStart: 1
+        bodyStart: 1,
+        lines: []
     };
 
     const fm = FRONT_MATTER.exec(raw);
     if (fm) {
         try {
-            article.frontMatter = parseYaml(fm[1]) ?? {};
+            article.frontMatter = asFrontMatter(parseYaml(fm[1]));
         } catch (error) {
-            article.frontMatterError = error.message;
+            article.frontMatterError = error instanceof Error ? error.message : String(error);
         }
         article.body = raw.slice(fm[0].length);
         article.bodyStart = fm[0].split('\n').length;
@@ -58,8 +120,8 @@ export function parseArticle(file) {
 
     const lines = stripComments(article.body).split('\n');
     article.lines = lines;
-    let section = null;
-    let step = null;
+    let section: Section | null = null;
+    let step: Step | null = null;
     let inFence = false;
 
     lines.forEach((line, index) => {
@@ -104,7 +166,8 @@ export function parseArticle(file) {
                 tips: [],
                 image: null,
                 open: null,
-                extra: []
+                extra: [],
+                instruction: ''
             };
             article.steps.push(step);
             return;
@@ -137,12 +200,12 @@ export function parseArticle(file) {
 }
 
 /** Removes HTML comments but keeps line count, so line numbers stay right. */
-export function stripComments(text) {
+export function stripComments(text: string): string {
     return text.replace(/<!--[\s\S]*?-->/g, (match) => match.replace(/[^\n]/g, ''));
 }
 
 /** Turns inline Markdown into plain words for reading-level checks. */
-export function plainText(markdown) {
+export function plainText(markdown: string): string {
     return markdown
         .replace(/`[^`]*`/g, 'it')
         .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
@@ -154,10 +217,10 @@ export function plainText(markdown) {
 
 /**
  * Collects the prose of an article: paragraphs, list items, tips, and step
- * instructions. Skips headings, code, images, and lines that are only a link.
+ * instructions. Skips headings, code, images, tables, and lines that are only a link.
  */
-export function proseSegments(article) {
-    const segments = [];
+export function proseSegments(article: Article): string[] {
+    const segments: string[] = [];
     let inFence = false;
     for (const line of article.lines) {
         if (line.startsWith('```')) {
@@ -165,16 +228,15 @@ export function proseSegments(article) {
             continue;
         }
         const trimmed = line.trim();
-        if (inFence || trimmed === '' || trimmed.startsWith('#')) {
-            continue;
-        }
-        if (IMAGE_LINE.test(trimmed) || OPEN_LINE.test(trimmed)) {
-            continue;
-        }
-        if (/^\[[^\]]+\]\([^)]*\)\.?$/.test(trimmed)) {
-            continue;
-        }
-        if (trimmed.startsWith('|')) {
+        const skip =
+            inFence ||
+            trimmed === '' ||
+            trimmed.startsWith('#') ||
+            trimmed.startsWith('|') ||
+            IMAGE_LINE.test(trimmed) ||
+            OPEN_LINE.test(trimmed) ||
+            /^\[[^\]]+\]\([^)]*\)\.?$/.test(trimmed);
+        if (skip) {
             continue;
         }
         const text = plainText(trimmed.replace(/^(?:[-*+]|\d+\.|>)\s+/, ''));
@@ -186,7 +248,7 @@ export function proseSegments(article) {
 }
 
 /** Counts syllables in one English word with a small, offline rule set. */
-export function countSyllables(word) {
+export function countSyllables(word: string): number {
     let w = word.toLowerCase().replace(/[^a-z]/g, '');
     if (w === '') {
         return /\d/.test(word) ? 1 : 0;
@@ -200,20 +262,20 @@ export function countSyllables(word) {
     return Math.max(1, groups ? groups.length : 1);
 }
 
+export function wordsOf(text: string): string[] {
+    return text.match(/[A-Za-z0-9][A-Za-z0-9'’]*/g) ?? [];
+}
+
 /** Splits text into sentences. Each segment (paragraph or list item) ends a sentence. */
-export function sentencesOf(segment) {
+export function sentencesOf(segment: string): string[] {
     return segment
         .split(/[.!?]+(?=\s|$)/)
         .map((s) => s.trim())
         .filter((s) => wordsOf(s).length > 0);
 }
 
-export function wordsOf(text) {
-    return text.match(/[A-Za-z0-9][A-Za-z0-9'’]*/g) ?? [];
-}
-
 /** Flesch-Kincaid grade level over a list of prose segments. */
-export function fleschKincaid(segments) {
+export function fleschKincaid(segments: string[]): Reading {
     let sentences = 0;
     let words = 0;
     let syllables = 0;
@@ -233,6 +295,6 @@ export function fleschKincaid(segments) {
 }
 
 /** Image path every step must use. */
-export function expectedImage(slug, number) {
+export function expectedImage(slug: string, number: number): string {
     return `images/${slug}/step-${String(number).padStart(2, '0')}.png`;
 }

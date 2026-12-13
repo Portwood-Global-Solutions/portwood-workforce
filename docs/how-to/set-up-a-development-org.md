@@ -1,6 +1,6 @@
 ---
 slug: set-up-a-development-org
-title: Set up a Portwood development org
+title: Set up a Portwood Workforce development org
 audience: contributor
 module: platform
 cards: []
@@ -12,11 +12,11 @@ deep_links:
     - /lightning/setup/SetupOneHome/home
 ---
 
-# Set up a Portwood development org
+# Set up a Portwood Workforce development org
 
 ## Why you'd do this
 
-A scratch org is a free test org. It lasts a few days, and then it goes away. Use one to try Portwood or to change its code. Nothing you do in it can hurt a real org.
+A scratch org is a free test org. It lasts a few days, and then it goes away. Use one to try Portwood Workforce or to change its code. Nothing you do in it can hurt a real org.
 
 ## Before you start
 
@@ -28,7 +28,7 @@ A scratch org is a free test org. It lasts a few days, and then it goes away. Us
 
 ### Step 1: Get the code
 
-Copy the Portwood code to your computer and go into its folder.
+Copy the Portwood Workforce code to your computer and go into its folder.
 
 ```bash
 git clone https://github.com/Portwood-Global-Solutions/portwood-volunteers.git && cd portwood-volunteers
@@ -36,7 +36,7 @@ git clone https://github.com/Portwood-Global-Solutions/portwood-volunteers.git &
 
 ![Step 1: A terminal window shows the git clone command and the lines that say the copy is done.](images/set-up-a-development-org/step-01.png)
 
-**Open this screen:** [Portwood code on GitHub]({{repo}})
+**Open this screen:** [Portwood Workforce code on GitHub]({{repo}})
 
 ### Step 2: Add the tools
 
@@ -72,7 +72,7 @@ Make a new scratch org that lasts seven days.
 sf org create scratch --definition-file config/project-scratch-def.json --alias pwv-dev --duration-days 7 --set-default
 ```
 
-> Tip: This can take a few minutes. The file in the command sets up the org the way Portwood needs.
+> Tip: This can take a few minutes. The file in the command sets up the org the way Portwood Workforce needs.
 
 ![Step 4: A terminal window shows the create command and the line that says the scratch org is ready.](images/set-up-a-development-org/step-04.png)
 
@@ -80,7 +80,7 @@ sf org create scratch --definition-file config/project-scratch-def.json --alias 
 
 ### Step 5: Send the code to the org
 
-Send the Portwood code to your new org.
+Send the Portwood Workforce code to your new org.
 
 ```bash
 sf project deploy start --target-org pwv-dev
@@ -112,7 +112,7 @@ Click the gear at the top right, then click **Setup**.
 
 Type **Deployment Status** in the Quick Find box, then click it in the list.
 
-![Step 8: Setup with Deployment Status typed in the Quick Find box and the match outlined.](images/set-up-a-development-org/step-08.png)
+![Step 8: Setup with Deployment Status typed in the Quick Find box, the match outlined, and the org health panel covered in gray.](images/set-up-a-development-org/step-08.png)
 
 **Open this screen:** [Deployment Status]({{org}}/lightning/setup/DeployStatus/home)
 
@@ -128,6 +128,6 @@ Look for your deploy in the **Succeeded** list.
 
 ## What's next
 
-Your org is ready. Now you can try Portwood or make a change.
+Your org is ready. Now you can try Portwood Workforce or make a change.
 
 [See all how-to articles](README.md)

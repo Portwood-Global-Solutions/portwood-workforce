@@ -1,16 +1,16 @@
-# Portwood Volunteers
+# Portwood Workforce
 
-Free, open-source volunteer and event management for Salesforce. Portwood Volunteers takes an organization from a volunteer's first sign-up to logged hours and a thank-you: applications, waivers, shifts, check-in, hours, and recognition, all inside your own Salesforce org.
+Free, open-source volunteer, workforce, and event management for Salesforce. Portwood Workforce takes an organization from a volunteer's first sign-up to logged hours and a thank-you: applications, waivers, shifts, check-in, hours, and recognition, all inside your own Salesforce org.
 
 [License: Apache 2.0](LICENSE) | [Roadmap](ROADMAP.md) | [How-to articles](docs/how-to/README.md) | [Contributing](CONTRIBUTING.md) | [Security](SECURITY.md) | [Website](https://portwood.dev)
 
-> **Status: in development.** Portwood Volunteers is being built in the open and is not ready for production orgs yet. There is no installable package today. Watch this repo or the [roadmap](ROADMAP.md) for the first release.
+> **Status: in development.** Portwood Workforce is being built in the open and is not ready for production orgs yet. There is no installable package today. Watch this repo or the [roadmap](ROADMAP.md) for the first release.
 
 ---
 
 ## Who it is for
 
-Nonprofits, schools, faith groups, and any team that runs volunteers on Salesforce, especially small teams with a part-time coordinator and no Salesforce developer.
+Nonprofits, schools, faith groups, and any team that runs volunteers and events on Salesforce, especially small teams with a part-time coordinator and no Salesforce developer. Shifts, roles, and hours are built so other kinds of workers can be added later.
 
 | You are | You use |
 | --- | --- |
@@ -35,16 +35,16 @@ Install links will appear here with the first release, along with release notes 
 
 | Package | What it adds |
 | --- | --- |
-| Portwood Volunteers | The data model, services, the Portwood Console, record page components, reports, and in-app help |
-| Portwood Volunteers Portal | The volunteer portal (an Experience Cloud site with guest access and email sign-in links) |
-| Portwood Volunteers for DocGen | Optional: waivers, letters, and certificates through Portwood DocGen |
-| Portwood Volunteers Email Connectors | Optional and off by default: send email through SendGrid or Resend |
+| Portwood Workforce | The data model, services, the Portwood Console, record page components, reports, and in-app help |
+| Portwood Workforce Portal | The volunteer portal (an Experience Cloud site with guest access and email sign-in links) |
+| Portwood Workforce for DocGen | Optional: waivers, letters, and certificates through Portwood DocGen |
+| Portwood Workforce Email Connectors | Optional and off by default: send email through SendGrid or Resend |
 
 Requirements: Enterprise, Unlimited, or Developer Edition on Hyperforce, Summer '26 or later.
 
 ## Deploy from source
 
-To try Portwood or work on it, deploy the code to a scratch org. The full walk-through, with a picture of every step, is in [Set up a Portwood development org](docs/how-to/set-up-a-development-org.md).
+To try Portwood or work on it, deploy the code to a scratch org. The full walk-through, with a picture of every step, is in [Set up a Portwood Workforce development org](docs/how-to/set-up-a-development-org.md).
 
 You need Git, Node.js 22 or later, the [Salesforce CLI](https://developer.salesforce.com/tools/salesforcecli), and a Dev Hub.
 
@@ -61,8 +61,8 @@ sf org open --target-org pwv-dev
 ## Help
 
 - [How-to articles](docs/how-to/README.md): every feature, step by step, with pictures. The same articles open inside Portwood from the help panel.
-- [GitHub Discussions](https://github.com/Portwood-Global-Solutions/portwood-volunteers/discussions): questions and ideas.
-- [GitHub Issues](https://github.com/Portwood-Global-Solutions/portwood-volunteers/issues): bug reports.
+- [GitHub Discussions](../../discussions): questions and ideas.
+- [GitHub Issues](../../issues): bug reports.
 - [Portwood community](https://portwood.dev/community): the community shared with Portwood DocGen.
 
 Support is from the community and best effort.

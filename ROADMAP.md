@@ -1,8 +1,8 @@
 # Roadmap
 
-Portwood Volunteers is free, open source, and built in the open. This page is an honest view of the plan, not a promise of dates. The order is set; the timing depends on testing and review.
+Portwood Workforce is free, open source, and built in the open. This page is an honest view of the plan, not a promise of dates. The order is set; the timing depends on testing and review.
 
-**Want to shape it?** Start a [Discussion](https://github.com/Portwood-Global-Solutions/portwood-volunteers/discussions) or open a [feature request](https://github.com/Portwood-Global-Solutions/portwood-volunteers/issues/new?template=feature_request.yml).
+**Want to shape it?** Start a [Discussion](../../discussions) or open a [feature request](../../issues/new?template=feature_request.yml).
 
 The work happens in five stages. Each stage ends with a check in a real Salesforce org before the next one starts.
 

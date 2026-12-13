@@ -2,7 +2,9 @@
 // Retakes how-to article screenshots from a scratch org.
 //
 //   npm run docs:screenshots -- --org <alias> [--article <slug>]
+//   (the script runs: node tests/journeys/run-docs-screenshots.ts)
 //
+// Runs with plain `node` (Node 22.18 or later strips the types).
 // Each article has a capture file at tests/journeys/docs/<slug>.docs.ts.
 // The org login URL is fetched inside the test run from the Salesforce CLI and
 // never stored. After a run, check the pictures, then run npm run docs:lint and
@@ -18,8 +20,14 @@ const ROOT = join(HERE, '..', '..');
 const ALIAS = /^[A-Za-z0-9._@-]+$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function readArgs(argv) {
-    const args = { org: '', article: '' };
+interface Args {
+    org: string;
+    article: string;
+    help: boolean;
+}
+
+function readArgs(argv: string[]): Args {
+    const args: Args = { org: '', article: '', help: false };
     for (let i = 0; i < argv.length; i += 1) {
         const key = argv[i];
         const value = argv[i + 1] ?? '';
@@ -38,7 +46,7 @@ function readArgs(argv) {
     return args;
 }
 
-function fail(message) {
+function fail(message: string): never {
     process.stderr.write(`${message}\nUsage: npm run docs:screenshots -- --org <alias> [--article <slug>]\n`);
     process.exit(2);
 }

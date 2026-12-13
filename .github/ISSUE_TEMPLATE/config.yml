@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
     - name: Ask a question
       url: https://github.com/Portwood-Global-Solutions/portwood-volunteers/discussions/categories/q-a
-      about: Questions about setting up or using Portwood Volunteers go to Discussions.
+      about: Questions about setting up or using Portwood Workforce go to Discussions.
     - name: Report a security problem
       url: https://github.com/Portwood-Global-Solutions/portwood-volunteers/security/advisories/new
       about: Report security problems privately. Never in a public issue.

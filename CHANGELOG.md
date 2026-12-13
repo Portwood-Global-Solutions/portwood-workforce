@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Portwood Volunteers are listed here.
+All notable changes to Portwood Workforce are listed here.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Each release lists its package version Ids and install links. Deprecations are announced here at least one minor version before they take effect.
 

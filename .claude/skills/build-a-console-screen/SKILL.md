@@ -18,7 +18,7 @@ The Console is a React 19 + TypeScript (strict) + Vite app in `force-app/core/ma
 7. **Data access** only through the generated client. Never write a raw query in a screen.
 8. **Accessible.** A label on every control, keyboard-only use, visible focus, and every button has words and an icon.
 9. **Route and deep link.** Give the screen a hash route (`#/shifts/new`). Its deep link is `/lightning/n/PW_Console#/<route>`; the how-to article and the help panel use it.
-10. **Help panel.** Link the screen to its article slug so the help panel opens it. The panel reads `PW_Help/index.json` (built by `tools/generators/help/index.mjs`); its `screens` map is keyed by the deep link path.
+10. **Help panel.** Link the screen to its article slug so the help panel opens it. The panel reads `PW_Help/index.json` (built by `tools/generators/help/index.ts`); its `screens` map is keyed by the deep link path.
 11. **Tests.** Vitest and Testing Library with data from `src/test/fixtures`. Every wizard gets the blue-button test (required answers only, blue button only, reaches Publish) and a keyboard-only test.
 12. **Article.** Write or update the how-to article and its capture file (see the `write-a-how-to-article` skill).
 13. **Check.** Prettier, ESLint, Vitest, and Code Analyzer (including the `uibundle` scan) clean with no suppressions. Then `git commit -s`.

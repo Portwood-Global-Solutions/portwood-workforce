@@ -56,7 +56,7 @@ The capture run logs in with a fresh one-time URL from the Salesforce CLI each t
 
 ### What the lint checks
 
-`npm run docs:lint` (`tools/docs/lint-articles.mjs`) fails when an article:
+`npm run docs:lint` (`tools/docs/lint-articles.ts`) fails when an article:
 
 - has no front matter, or a field is missing or wrong;
 - has a step out of order, with more than one sentence of instruction, with no screenshot, or whose screenshot file is missing;
@@ -69,14 +69,14 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 
 ### In-app help
 
-`npm run generate` runs `tools/generators/help/index.mjs`. It turns each article into a zip static resource, `PW_Help_<slug>` (the page and its pictures), and writes `PW_Help/index.json`. The Console help panel reads that index: each article's title and steps, plus a `screens` map from each org path to the article steps that open it, so the panel can show help for the screen the user is on. The help pages load nothing from outside the org. Never edit the generated files; CI runs the generator with `--check` and fails on any difference.
+`npm run generate` runs `tools/generators/help/index.ts`. It turns each article into a zip static resource, `PW_Help_<slug>` (the page and its pictures), and writes `PW_Help/index.json`. The Console help panel reads that index: each article's title and steps, plus a `screens` map from each org path to the article steps that open it, so the panel can show help for the screen the user is on. The help pages load nothing from outside the org. Never edit the generated files; CI runs the generator with `--check` and fails on any difference.
 
 ## All articles
 
-<!-- GENERATED:index start. Built by tools/generators/help/index.mjs; do not edit between these lines. -->
+<!-- GENERATED:index start. Built by tools/generators/help/index.ts; do not edit between these lines. -->
 
 | Article | For | Module | Steps |
 | --- | --- | --- | --- |
-| [Set up a Portwood development org](set-up-a-development-org.md) | contributor | platform | 9 |
+| [Set up a Portwood Workforce development org](set-up-a-development-org.md) | contributor | platform | 9 |
 
 <!-- GENERATED:index end -->

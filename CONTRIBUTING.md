@@ -1,6 +1,6 @@
-# Contributing to Portwood Volunteers
+# Contributing to Portwood Workforce
 
-Thank you for helping. Portwood Volunteers is free, open source, and built in the open. Bug reports, fixes, features, docs, translations, and testing are all welcome.
+Thank you for helping. Portwood Workforce is free, open source, and built in the open. Bug reports, fixes, features, docs, translations, and testing are all welcome.
 
 Please read the [Code of Conduct](CODE_OF_CONDUCT.md) first. Report security problems privately, as [SECURITY.md](SECURITY.md) explains, never in a public issue.
 
@@ -14,7 +14,7 @@ sf org create scratch --definition-file config/project-scratch-def.json --alias 
 sf project deploy start --target-org pwv-dev
 ```
 
-The full walk-through, with a picture of every step, is [Set up a Portwood development org](docs/how-to/set-up-a-development-org.md).
+The full walk-through, with a picture of every step, is [Set up a Portwood Workforce development org](docs/how-to/set-up-a-development-org.md).
 
 ## Read these first
 
@@ -51,12 +51,23 @@ Every task card carries a test plan, written before the code. Acceptance scenari
 - Cover changed Apex at 90% or more, with bulk tests of 200 records.
 - Never skip, disable, delete, or weaken a test. Fix a flaky test instead.
 
+### Regression scripts
+
+Every feature also gets two regression scripts, written with its test plan before its code: a Playwright flow through its screens and an API-level script against its services. Tag both with the task card ID (`@card:<ID>`).
+
+```bash
+npm run regression -- --card <ID>   # one feature
+npm run regression                  # the whole suite
+```
+
+They run against a fresh scratch org seeded through `PW_TestDataFactory` and the sample data generator. CI runs the scripts for the features a pull request touches, and the merge queue runs them all. The same Playwright runs take the how-to article screenshots.
+
 ### CI is the judge
 
 A pull request merges only when CI is green. CI:
 
 1. deploys the change to a fresh scratch org;
-2. runs the Apex tests (90% or more on changed classes), Vitest, and Jest;
+2. runs the Apex tests (90% or more on changed classes), Vitest, Jest, and the regression scripts for the features you touched;
 3. runs Salesforce Code Analyzer;
 4. runs every generator and fails on any difference;
 5. runs the guest security suite when portal code changed;
@@ -117,8 +128,8 @@ git commit -s -m "Add waitlist promotion when a volunteer cancels"
 
 ## Reporting bugs and asking questions
 
-- **Bugs**: [open a bug report](https://github.com/Portwood-Global-Solutions/portwood-volunteers/issues/new?template=bug_report.yml). Use made-up names; never paste real volunteer data.
-- **Ideas**: [open a feature request](https://github.com/Portwood-Global-Solutions/portwood-volunteers/issues/new?template=feature_request.yml) or start a [Discussion](https://github.com/Portwood-Global-Solutions/portwood-volunteers/discussions).
-- **Questions**: ask in [Discussions](https://github.com/Portwood-Global-Solutions/portwood-volunteers/discussions).
+- **Bugs**: [open a bug report](../../issues/new?template=bug_report.yml). Use made-up names; never paste real volunteer data.
+- **Ideas**: [open a feature request](../../issues/new?template=feature_request.yml) or start a [Discussion](../../discussions).
+- **Questions**: ask in [Discussions](../../discussions).
 
 Issues labeled `good first issue` are a good place to start.

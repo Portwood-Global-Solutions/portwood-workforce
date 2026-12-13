@@ -69,7 +69,7 @@ function findRepoRoot(start: string): string {
     while (!existsSync(join(dir, 'sfdx-project.json'))) {
         const parent = dirname(dir);
         if (parent === dir) {
-            throw new Error('Run the journeys from inside the portwood-volunteers repo.');
+            throw new Error('Run the journeys from inside the Portwood Workforce repo.');
         }
         dir = parent;
     }

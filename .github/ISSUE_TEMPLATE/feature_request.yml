@@ -1,11 +1,11 @@
 name: Suggest a feature
-description: An idea that would make Portwood Volunteers better.
+description: An idea that would make Portwood Workforce better.
 labels: ['enhancement', 'needs-triage']
 body:
     - type: markdown
       attributes:
           value: |
-              Not sure yet? Start a [Discussion](https://github.com/Portwood-Global-Solutions/portwood-volunteers/discussions) to talk it through first.
+              Not sure yet? Start a [Discussion](../discussions) to talk it through first.
               Portwood keeps a few promises: no AI, no outside connections, and nothing that needs a paid Salesforce add-on. Ideas that fit those go furthest.
     - type: textarea
       id: problem

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Lints the how-to articles in docs/how-to/ and the article names on task cards.
 //
-//   node tools/docs/lint-articles.mjs            check every article
-//   node tools/docs/lint-articles.mjs --json     print the result as JSON
+//   node tools/docs/lint-articles.ts            check every article
+//   node tools/docs/lint-articles.ts --json     print the result as JSON
+//
+// Runs with plain `node` (Node 22.18 or later strips the types).
 //
 // It fails (exit 1) when an article:
 //   - has no front matter, or a front matter field is missing or wrong
@@ -18,6 +20,8 @@ import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseAllDocuments } from 'yaml';
 import {
+    type Article,
+    type FrontMatter,
     ARTICLE_DIR,
     listArticleFiles,
     parseArticle,
@@ -25,7 +29,29 @@ import {
     fleschKincaid,
     sentencesOf,
     expectedImage
-} from './article-parser.mjs';
+} from './article-parser.ts';
+
+interface Problem {
+    file: string;
+    line: number;
+    message: string;
+}
+
+interface ArticleResult {
+    file: string;
+    slug: string;
+    steps: number;
+    grade: number;
+}
+
+type Add = (line: number, message: string) => void;
+
+interface TaskCard {
+    id?: string;
+    user_facing?: boolean;
+    screens?: unknown;
+    article?: string | { slug?: string };
+}
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MAX_GRADE = 6;
@@ -36,16 +62,18 @@ const CARD_ID = /^[A-Z][A-Z0-9]*-\d+$/;
 const LINK_PREFIXES = ['{{org}}/', '{{repo}}', 'https://'];
 const MIN_ALT_WORDS = 4;
 
-export function lintArticles(root = ROOT) {
-    const problems = [];
-    const notes = [];
+export function lintArticles(root: string = ROOT): { articles: ArticleResult[]; problems: Problem[]; notes: string[] } {
+    const problems: Problem[] = [];
+    const notes: string[] = [];
     const files = listArticleFiles(root);
-    const slugs = new Set(files.map((f) => f.split('/').pop().replace(/\.md$/, '')));
-    const results = [];
+    const slugs = new Set(files.map((f) => (f.split('/').pop() ?? '').replace(/\.md$/, '')));
+    const results: ArticleResult[] = [];
 
     for (const file of files) {
         const rel = relative(root, file);
-        const add = (line, message) => problems.push({ file: rel, line, message });
+        const add: Add = (line, message) => {
+            problems.push({ file: rel, line, message });
+        };
         const article = parseArticle(file);
         const fm = article.frontMatter;
 
@@ -89,10 +117,11 @@ export function lintArticles(root = ROOT) {
     return { articles: results, problems, notes };
 }
 
-function checkFrontMatter(fm, article, slugs, add) {
+function checkFrontMatter(fm: FrontMatter, article: Article, slugs: Set<string>, add: Add): void {
+    const record = fm as Record<string, unknown>;
     const required = ['slug', 'title', 'audience', 'module', 'cards', 'prerequisites', 'next', 'deep_links'];
     for (const key of required) {
-        if (fm[key] === undefined || fm[key] === null || fm[key] === '') {
+        if (record[key] === undefined || record[key] === null || record[key] === '') {
             add(1, `Front matter is missing "${key}".`);
         }
     }
@@ -102,7 +131,7 @@ function checkFrontMatter(fm, article, slugs, add) {
     if (fm.slug && !SLUG.test(fm.slug)) {
         add(1, `Slug "${fm.slug}" must be lowercase words joined by dashes.`);
     }
-    if (fm.audience && !AUDIENCES.includes(fm.audience)) {
+    if (fm.audience !== undefined && !AUDIENCES.includes(fm.audience)) {
         add(1, `Audience "${fm.audience}" must be one of: ${AUDIENCES.join(', ')}.`);
     }
     if (fm.module && !MODULE.test(fm.module)) {
@@ -111,7 +140,7 @@ function checkFrontMatter(fm, article, slugs, add) {
     if (fm.cards !== undefined && !Array.isArray(fm.cards)) {
         add(1, 'Front matter "cards" must be a list of task card IDs.');
     } else {
-        for (const id of fm.cards ?? []) {
+        for (const id of (fm.cards as unknown[] | undefined) ?? []) {
             if (!CARD_ID.test(String(id))) {
                 add(1, `Card ID "${id}" must look like SCH-014.`);
             }
@@ -123,8 +152,8 @@ function checkFrontMatter(fm, article, slugs, add) {
     if (fm.prerequisites !== undefined && !Array.isArray(fm.prerequisites)) {
         add(1, 'Front matter "prerequisites" must be a list of article slugs.');
     } else {
-        for (const slug of fm.prerequisites ?? []) {
-            if (!slugs.has(slug)) {
+        for (const slug of (fm.prerequisites as unknown[] | undefined) ?? []) {
+            if (typeof slug !== 'string' || !slugs.has(slug)) {
                 add(1, `Prerequisite "${slug}" is not an article in ${ARTICLE_DIR}.`);
             }
         }
@@ -132,7 +161,7 @@ function checkFrontMatter(fm, article, slugs, add) {
     if (fm.deep_links !== undefined && !Array.isArray(fm.deep_links)) {
         add(1, 'Front matter "deep_links" must be a list of paths, such as /lightning/n/PW_Console#/home.');
     } else {
-        for (const path of fm.deep_links ?? []) {
+        for (const path of (fm.deep_links as unknown[] | undefined) ?? []) {
             if (typeof path !== 'string' || !path.startsWith('/')) {
                 add(1, `Deep link "${path}" must be a path that starts with "/".`);
             }
@@ -140,9 +169,9 @@ function checkFrontMatter(fm, article, slugs, add) {
     }
 }
 
-function checkSteps(article, fm, root, add) {
-    const deepLinks = new Set(Array.isArray(fm.deep_links) ? fm.deep_links : []);
-    const used = new Set();
+function checkSteps(article: Article, fm: FrontMatter, root: string, add: Add): void {
+    const deepLinks = new Set<unknown>(Array.isArray(fm.deep_links) ? fm.deep_links : []);
+    const used = new Set<string>();
     if (article.steps.length === 0) {
         add(article.bodyStart, 'The "## Steps" section has no "### Step 1: ..." headings.');
     }
@@ -196,13 +225,13 @@ function checkSteps(article, fm, root, add) {
         }
     });
     for (const path of deepLinks) {
-        if (!used.has(path)) {
+        if (typeof path === 'string' && !used.has(path)) {
             add(1, `Deep link ${path} is listed in front matter but no step opens it.`);
         }
     }
 }
 
-function checkNext(article, fm, slugs, add) {
+function checkNext(article: Article, fm: FrontMatter, slugs: Set<string>, add: Add): void {
     const section = article.sections.find((s) => s.name === "What's next");
     if (!fm.next) {
         return;
@@ -227,12 +256,12 @@ function checkNext(article, fm, slugs, add) {
     }
 }
 
-function checkOrphanImages(article, root, add) {
+function checkOrphanImages(article: Article, root: string, add: Add): void {
     const dir = join(root, ARTICLE_DIR, 'images', article.slug);
     if (!existsSync(dir)) {
         return;
     }
-    const wanted = new Set(article.steps.map((s) => expectedImage(article.slug, s.number).split('/').pop()));
+    const wanted = new Set(article.steps.map((s) => expectedImage(article.slug, s.number).split('/').pop() ?? ''));
     for (const name of readdirSync(dir)) {
         if (!wanted.has(name)) {
             add(1, `Screenshot ${ARTICLE_DIR}/images/${article.slug}/${name} belongs to no step. Delete it or add the step.`);
@@ -246,18 +275,19 @@ function checkOrphanImages(article, root, add) {
  * user_facing: true or lists screens. A user-facing card must name its
  * article as `article: <slug>` (or `article: { slug: <slug> }`).
  */
-function checkTaskCards(root, slugs, problems, notes) {
+function checkTaskCards(root: string, slugs: Set<string>, problems: Problem[], notes: string[]): void {
     const dir = join(root, 'score', 'tasks');
     if (!existsSync(dir)) {
         return;
     }
     for (const name of readdirSync(dir).filter((n) => /\.ya?ml$/.test(n)).sort()) {
         const rel = `score/tasks/${name}`;
-        let docs;
+        let docs: unknown[];
         try {
             docs = parseAllDocuments(readFileSync(join(dir, name), 'utf8')).map((d) => d.toJS());
         } catch (error) {
-            problems.push({ file: rel, line: 1, message: `Task card file is not valid YAML: ${error.message}` });
+            const reason = error instanceof Error ? error.message : String(error);
+            problems.push({ file: rel, line: 1, message: `Task card file is not valid YAML: ${reason}` });
             continue;
         }
         for (const card of docs.flatMap(cardsOf)) {
@@ -278,20 +308,24 @@ function checkTaskCards(root, slugs, problems, notes) {
     }
 }
 
-function cardsOf(doc) {
+function isObject(value: unknown): value is Record<string, unknown> {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function cardsOf(doc: unknown): TaskCard[] {
     if (Array.isArray(doc)) {
-        return doc.filter((c) => c && typeof c === 'object');
+        return doc.filter(isObject) as TaskCard[];
     }
-    if (doc && Array.isArray(doc.cards)) {
-        return doc.cards.filter((c) => c && typeof c === 'object');
+    if (isObject(doc) && Array.isArray(doc.cards)) {
+        return doc.cards.filter(isObject) as TaskCard[];
     }
-    if (doc && typeof doc === 'object' && doc.id) {
-        return [doc];
+    if (isObject(doc) && doc.id) {
+        return [doc as TaskCard];
     }
     return [];
 }
 
-function main() {
+function main(): void {
     const asJson = process.argv.includes('--json');
     const { articles, problems, notes } = lintArticles(ROOT);
     if (asJson) {
