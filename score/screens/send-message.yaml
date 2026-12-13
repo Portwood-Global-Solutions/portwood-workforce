@@ -1,0 +1,45 @@
+# Screen: the Send a message wizard and the held sends (card MSG-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/send-message/
+key: send-message
+card: MSG-004
+labels: score/labels/send-message.yaml
+article: send-a-message-to-volunteers
+routes:
+  - path: /send-message
+    title: sendMessage.title
+    kind: wizard
+    wizard: send-message
+    menu: { section: messages, label: sendMessage.menu, icon: share }
+    calls:
+      [
+        Messaging.previewAudience,
+        Messaging.sendMessage,
+        Messaging.stopSend,
+        Messaging.listPendingSends,
+        ShiftGeneration.listCalendar,
+        ShiftGeneration.listPrograms,
+        EventRegistration.listEvents,
+      ]
+    steps:
+      - { id: audience, field: kind, required: true, default: Shift }
+      - { id: which, field: recordId, required: true, skip: when kind is NoShiftInDays }
+      - { id: days, field: days, required: true, default: '90', skip: unless kind is NoShiftInDays }
+      - { id: message, fields: [subject, body], required: true }
+      - { id: when, field: when, required: true, default: now }
+      - { id: sendAt, fields: [sendDate, sendTime], required: true, skip: unless when is later, checks: [in the future] }
+      - { id: review, preview: previewAudience, publish: [sendMessage] }
+    stop: Saves the wizard draft with the answers.
+    shows: >-
+      Below the wizard, the held sends (listPendingSends), 25 a page, soonest first, each with a red
+      Stop sending button (stopSend).
+    errors:
+      PW_Error_Msg_No_Recipients: audience
+      PW_Error_Msg_Empty_Message: message
+      PW_Error_Validation: review
+      PW_Error_Not_Found: held sends
+      PW_Error_Msg_Too_Late_To_Stop: held sends
+    notes: >-
+      /messages/new opens the same wizard, for the article's links. The Tag audience waits for
+      MSG-010 (no tag model yet), so the wizard does not offer it. Opening the wizard with no
+      ?draft= resumes the newest saved draft.
+    whats_next: [/inbox]

@@ -1,0 +1,422 @@
+# Strings of the Send a message wizard (card MSG-004, screen send-message).
+# Format: score/labels/README.md.
+
+sendMessage.menu:
+  en: 'Send a message'
+  es: 'Enviar un mensaje'
+  es_review: true
+  description: 'Menu item that opens the Send a message wizard.'
+
+sendMessage.title:
+  en: 'Send a message'
+  es: 'Enviar un mensaje'
+  es_review: true
+  description: 'Heading of the Send a message wizard.'
+
+sendMessage.audience.name:
+  en: 'Who'
+  es: 'Quién'
+  es_review: true
+  description: 'Progress list name of the audience step.'
+
+sendMessage.audience.question:
+  en: 'Who should get this message?'
+  es: '¿Quién debe recibir este mensaje?'
+  es_review: true
+  description: 'Question of the audience step.'
+
+sendMessage.audience.hint:
+  en: 'Pick a group. You see how many people it reaches before you send.'
+  es: 'Elige un grupo. Verás a cuántas personas llega antes de enviar.'
+  es_review: true
+  description: 'Hint of the audience step.'
+
+sendMessage.audience.field:
+  en: 'Group'
+  es: 'Grupo'
+  es_review: true
+  description: 'Label of the audience choice.'
+
+sendMessage.audience.kindShift:
+  en: 'People on a shift'
+  es: 'Personas en un turno'
+  es_review: true
+  description: 'Audience choice: everyone booked on one shift.'
+
+sendMessage.audience.kindEvent:
+  en: 'People coming to an event'
+  es: 'Personas que vienen a un evento'
+  es_review: true
+  description: 'Audience choice: everyone registered for one event.'
+
+sendMessage.audience.kindRole:
+  en: 'People in a role'
+  es: 'Personas en un rol'
+  es_review: true
+  description: 'Audience choice: everyone booked in one role.'
+
+sendMessage.audience.kindProgram:
+  en: 'People in a program'
+  es: 'Personas en un programa'
+  es_review: true
+  description: 'Audience choice: everyone booked in one program.'
+
+sendMessage.audience.kindNoShiftInDays:
+  en: 'People who have not helped lately'
+  es: 'Personas que no han ayudado hace tiempo'
+  es_review: true
+  description: 'Audience choice: people with no shift in a number of days.'
+
+sendMessage.which.name:
+  en: 'Which one'
+  es: 'Cuál'
+  es_review: true
+  description: 'Progress list name of the step that picks the shift, event, role, or program.'
+
+sendMessage.which.question:
+  en: 'Which one?'
+  es: '¿Cuál?'
+  es_review: true
+  description: 'Question of the step that picks the shift, event, role, or program.'
+
+sendMessage.which.hint:
+  en: 'Only people booked or signed up get it.'
+  es: 'Solo lo reciben las personas inscritas.'
+  es_review: true
+  description: 'Hint of the step that picks the record.'
+
+sendMessage.which.field:
+  en: 'Pick one'
+  es: 'Elige uno'
+  es_review: true
+  description: 'Label of the record list.'
+
+sendMessage.which.shift:
+  en: '{role}, {program}: {when}'
+  es: '{role}, {program}: {when}'
+  es_review: true
+  description: 'A shift in the list: role, program, and start.'
+
+sendMessage.days.name:
+  en: 'How long'
+  es: 'Cuánto tiempo'
+  es_review: true
+  description: 'Progress list name of the days step.'
+
+sendMessage.days.question:
+  en: 'How many days since their last shift?'
+  es: '¿Cuántos días desde su último turno?'
+  es_review: true
+  description: 'Question of the days step.'
+
+sendMessage.days.hint:
+  en: 'People with no shift in this many days get it.'
+  es: 'Lo reciben quienes no tienen turno en estos días.'
+  es_review: true
+  description: 'Hint of the days step.'
+
+sendMessage.days.field:
+  en: 'Days'
+  es: 'Días'
+  es_review: true
+  description: 'Label of the days field.'
+
+sendMessage.message.name:
+  en: 'Message'
+  es: 'Mensaje'
+  es_review: true
+  description: 'Progress list name of the message step.'
+
+sendMessage.message.question:
+  en: 'What do you want to say?'
+  es: '¿Qué quieres decir?'
+  es_review: true
+  description: 'Question of the message step.'
+
+sendMessage.message.hint:
+  en: 'Keep it short. We add a greeting and a way to stop emails.'
+  es: 'Sé breve. Agregamos un saludo y una forma de dejar los correos.'
+  es_review: true
+  description: 'Hint of the message step.'
+
+sendMessage.message.subject:
+  en: 'Subject'
+  es: 'Asunto'
+  es_review: true
+  description: 'Label of the subject field.'
+
+sendMessage.message.body:
+  en: 'Message'
+  es: 'Mensaje'
+  es_review: true
+  description: 'Label of the message field.'
+
+sendMessage.when.name:
+  en: 'When'
+  es: 'Cuándo'
+  es_review: true
+  description: 'Progress list name of the when step.'
+
+sendMessage.when.question:
+  en: 'When should it go out?'
+  es: '¿Cuándo debe salir?'
+  es_review: true
+  description: 'Question of the when step.'
+
+sendMessage.when.hint:
+  en: 'You can stop it for a few minutes after you send.'
+  es: 'Puedes pararlo unos minutos después de enviarlo.'
+  es_review: true
+  description: 'Hint of the when step.'
+
+sendMessage.when.field:
+  en: 'When'
+  es: 'Cuándo'
+  es_review: true
+  description: 'Label of the when choice.'
+
+sendMessage.when.now:
+  en: 'Now'
+  es: 'Ahora'
+  es_review: true
+  description: 'When choice: send right away.'
+
+sendMessage.when.later:
+  en: 'Later'
+  es: 'Más tarde'
+  es_review: true
+  description: 'When choice: pick a day and time.'
+
+sendMessage.sendAt.name:
+  en: 'Day and time'
+  es: 'Día y hora'
+  es_review: true
+  description: 'Progress list name of the day and time step.'
+
+sendMessage.sendAt.question:
+  en: 'What day and time?'
+  es: '¿Qué día y a qué hora?'
+  es_review: true
+  description: 'Question of the day and time step.'
+
+sendMessage.sendAt.hint:
+  en: 'It goes out at this time in your time zone.'
+  es: 'Sale a esta hora en tu zona horaria.'
+  es_review: true
+  description: 'Hint of the day and time step.'
+
+sendMessage.sendAt.date:
+  en: 'Day'
+  es: 'Día'
+  es_review: true
+  description: 'Label of the day field.'
+
+sendMessage.sendAt.time:
+  en: 'Time'
+  es: 'Hora'
+  es_review: true
+  description: 'Label of the time field.'
+
+sendMessage.sendAt.past:
+  en: 'Pick a time that has not passed yet.'
+  es: 'Elige una hora que no haya pasado.'
+  es_review: true
+  description: 'Error when the time is in the past.'
+
+sendMessage.review.kindShift:
+  en: 'It goes to the people on the shift {name}.'
+  es: 'Va a las personas del turno {name}.'
+  es_review: true
+  description: 'Review: audience is a shift.'
+
+sendMessage.review.kindEvent:
+  en: 'It goes to the people coming to {name}.'
+  es: 'Va a las personas que vienen a {name}.'
+  es_review: true
+  description: 'Review: audience is an event.'
+
+sendMessage.review.kindRole:
+  en: 'It goes to the people in the role {name}.'
+  es: 'Va a las personas en el rol {name}.'
+  es_review: true
+  description: 'Review: audience is a role.'
+
+sendMessage.review.kindProgram:
+  en: 'It goes to the people in {name}.'
+  es: 'Va a las personas en {name}.'
+  es_review: true
+  description: 'Review: audience is a program.'
+
+sendMessage.review.subject:
+  en: 'The subject is "{subject}".'
+  es: 'El asunto es "{subject}".'
+  es_review: true
+  description: 'Review: the subject.'
+
+sendMessage.review.now:
+  en: 'It goes out in a few minutes. You can stop it until then.'
+  es: 'Sale en unos minutos. Puedes pararlo hasta entonces.'
+  es_review: true
+  description: 'Review: sent now.'
+
+sendMessage.review.later:
+  en: 'It goes out on {date} at {time}.'
+  es: 'Sale el {date} a las {time}.'
+  es_review: true
+  description: 'Review: sent later.'
+
+sendMessage.reach.loading:
+  en: 'Counting who gets it…'
+  es: 'Contando quién lo recibe…'
+  es_review: true
+  description: 'Shown while the audience is counted.'
+
+sendMessage.reach.title:
+  en: 'Who gets it'
+  es: 'Quién lo recibe'
+  es_review: true
+  description: 'Heading of the audience count on the review step.'
+
+sendMessage.reach.names:
+  en: 'Some of them: {names}'
+  es: 'Algunos: {names}'
+  es_review: true
+  description: 'Sample names of people who get it.'
+
+sendMessage.held.title:
+  en: 'Messages waiting to go out'
+  es: 'Mensajes por salir'
+  es_review: true
+  description: 'Heading of the held sends list.'
+
+sendMessage.held.caption:
+  en: 'Messages waiting to go out, soonest first'
+  es: 'Mensajes por salir, los más próximos primero'
+  es_review: true
+  description: 'Caption of the held sends table.'
+
+sendMessage.held.empty:
+  en: 'No messages are waiting.'
+  es: 'No hay mensajes esperando.'
+  es_review: true
+  description: 'Shown when no sends are held.'
+
+sendMessage.held.subject:
+  en: 'Subject'
+  es: 'Asunto'
+  es_review: true
+  description: 'Column: subject.'
+
+sendMessage.held.people:
+  en: 'People'
+  es: 'Personas'
+  es_review: true
+  description: 'Column: how many people get it.'
+
+sendMessage.held.sendsAt:
+  en: 'Goes out'
+  es: 'Sale'
+  es_review: true
+  description: 'Column: when it goes out.'
+
+sendMessage.held.by:
+  en: 'Sent by'
+  es: 'Enviado por'
+  es_review: true
+  description: 'Column: who sent it.'
+
+sendMessage.held.stopHeader:
+  en: 'Stop'
+  es: 'Parar'
+  es_review: true
+  description: 'Column of the stop buttons.'
+
+sendMessage.held.stop:
+  en: 'Stop sending "{subject}"'
+  es: 'Dejar de enviar "{subject}"'
+  es_review: true
+  description: 'Red button that stops a held send.'
+
+sendMessage.held.stopping:
+  en: 'Stopping…'
+  es: 'Parando…'
+  es_review: true
+  description: 'Stop button while it works.'
+
+sendMessage.held.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Pager position.'
+
+sendMessage.held.previous:
+  en: 'Previous page'
+  es: 'Página anterior'
+  es_review: true
+  description: 'Pager button.'
+
+sendMessage.held.next:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  description: 'Pager button.'
+
+sendMessage.stopped:
+  en: 'The draft is saved. Open Send a message to go on.'
+  es: 'El borrador está guardado. Abre Enviar un mensaje para seguir.'
+  es_review: true
+  description: 'Toast after Stop saves a draft.'
+
+sendMessage.reach.count:
+  plural:
+    one: { en: '1 person will get it.', es: '1 persona lo recibirá.' }
+    other: { en: '{count} people will get it.', es: '{count} personas lo recibirán.' }
+  description: 'How many people the message reaches.'
+
+sendMessage.reach.optedOut:
+  plural:
+    one: { en: '1 person opted out and will not get it.', es: '1 persona no quiere correos y no lo recibirá.' }
+    other: { en: '{count} people opted out and will not get it.', es: '{count} personas no quieren correos y no lo recibirán.' }
+  description: 'How many people opted out.'
+
+sendMessage.reach.noEmail:
+  plural:
+    one: { en: '1 person has no email address.', es: '1 persona no tiene correo.' }
+    other: { en: '{count} people have no email address.', es: '{count} personas no tienen correo.' }
+  description: 'How many people have no email.'
+
+sendMessage.review.kindNoShiftInDays:
+  plural:
+    one: { en: 'It goes to people with no shift in the last day.', es: 'Va a personas sin turno en el último día.' }
+    other: { en: 'It goes to people with no shift in the last {count} days.', es: 'Va a personas sin turno en los últimos {count} días.' }
+  description: 'Review: audience by days since last shift.'
+
+sendMessage.done.now:
+  plural:
+    one: { en: '1 message will go out in {minutes} minutes.', es: '1 mensaje saldrá en {minutes} minutos.' }
+    other: { en: '{count} messages will go out in {minutes} minutes.', es: '{count} mensajes saldrán en {minutes} minutos.' }
+  description: 'Done view after sending now.'
+
+sendMessage.done.later:
+  plural:
+    one: { en: '1 message will go out on {date} at {time}.', es: '1 mensaje saldrá el {date} a las {time}.' }
+    other: { en: '{count} messages will go out on {date} at {time}.', es: '{count} mensajes saldrán el {date} a las {time}.' }
+  description: 'Done view after scheduling.'
+
+sendMessage.held.wasStopped:
+  plural:
+    one: { en: 'The send was stopped. 1 message will not go out.', es: 'Se paró el envío. 1 mensaje no saldrá.' }
+    other: { en: 'The send was stopped. {count} messages will not go out.', es: 'Se paró el envío. {count} mensajes no saldrán.' }
+  description: 'Notice after a held send is stopped.'
+
+wizard.sendMessage.draftFailed:
+  en: 'We could not save your message. Try Stop again.'
+  es: 'No pudimos guardar tu mensaje. Prueba Parar otra vez.'
+  es_review: true
+  description: 'Shown when Stop could not save the message draft.'
+
+sendMessage.which.pick:
+  en: 'Pick one from this list.'
+  es: 'Elige uno de esta lista.'
+  es_review: true
+  description: 'Error when the picked record is not in the list for this group.'
