@@ -1,0 +1,111 @@
+# Acceptance scenarios for platform changes that no contract operation describes (PLT).
+# Cards: score/tasks/plt.yaml. Tags and step conventions: score/acceptance/README.md.
+
+@module:plt
+Feature: Platform: identity and sharing
+  Shared platform code that many cards build on: the identity resolver every portal entry point
+  calls, and who among the staff can change which records.
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-001 Kiosk mode identity bound to a kiosk device (PLT-KIOSK)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-001 @api @guest @security
+  Scenario: A kiosk session resolves to its Kiosk Device and only the kiosk scope
+    Given an active Kiosk Device "Front Desk" at Location "Main Warehouse", paired and unlocked
+    And a kiosk session issued for "Front Desk"
+    When a portal entry point calls PW_IdentityResolver.resolve with that session
+    Then the identity has mode "Kiosk", the kiosk scope only, and the Kiosk Device "Front Desk"
+      """
+      PW_Kiosk_Device__c by Name
+      """
+    And the identity names no Contact, so no signed-in volunteer operation accepts it
+
+  @card:PLT-001 @api @guest @security @negative
+  Scenario: A kiosk session fails closed when its device is retired or locked again
+    Given a kiosk session issued for the Kiosk Device "Front Desk"
+    When "Front Desk" is retired, or locked again since the session was issued
+    Then PW_IdentityResolver.resolve answers 401 with labelKey "PW_Error_Not_Authorized" before any query of volunteer records
+    And a kiosk session for one device never resolves to another device
+
+  @card:PLT-001 @api @guest @bulk
+  Scenario: Resolving kiosk sessions for 200 devices stays within budget
+    Given 200 active Kiosk Devices, each with a kiosk session
+    When each session is resolved in one transaction
+    Then the resolver uses one SOQL query for the devices and stays within its CPU budget
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-002 Staff can change program records they do not own
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-002 @api @security
+  Scenario: A coordinator checks people in on a shift in their chapter that someone else made
+    Given chapters "North" and "South" with Chapters on, and coordinators "Kim" and "Lee" who work in "North"
+    And "Kim" owns the program "North Pantry" in "North" with a shift today and a Confirmed Assignment for "Ana Ruiz"
+    When "Lee" checks Ana in
+    Then Ana's Assignment has Status "Checked In"
+    And "Kim" still owns "North Pantry"
+
+  @card:PLT-002 @api @security
+  Scenario: A coordinator changes a program in their chapter that another coordinator made
+    Given coordinators "Kim" and "Lee" who work in chapter "North"
+    And "Kim" owns the program "North Pantry" in "North" with the Role "Sorter" and 3 upcoming shifts
+    When "Lee" renames "North Pantry" to "North Food Pantry" and sets one shift to 8 People Needed
+    Then both changes are saved
+    And when "Lee" tries the same on a "South" program owned by someone else, nothing is saved, though "Lee" can still read it
+
+  @card:PLT-002 @api @security
+  Scenario: With Chapters off, coordinators change every program
+    Given Chapters is off and coordinators "Kim" and "Lee"
+    And "Kim" owns the program "Food Rescue" with a shift today and a Confirmed Assignment for "Ana Ruiz"
+    When "Lee" checks Ana in and renames "Food Rescue"
+    Then both changes are saved
+    And an admin can change any program, in any chapter or none
+
+  @card:PLT-002 @api @security
+  Scenario: A coordinator links a requirement an admin made
+    Given an admin made the Requirement "General waiver"
+      """
+      PW_Requirement__c (Name, PW_Requirement_Type__c)
+      """
+    And a coordinator owns the program "Food Rescue" with the Role "Sorter"
+    When the coordinator adds "General waiver" to "Sorter"
+    Then a Role Requirement links "Sorter" to "General waiver"
+    And the coordinator still cannot edit "General waiver" itself
+
+  @card:PLT-002 @api @security @negative
+  Scenario: A chapter coordinator still changes only their own chapter's programs
+    Given chapters "North" and "South" with Chapters on, and a Chapter Coordinator "Nia" for "North"
+    And the programs "North Pantry" in "North" and "South Pantry" in "South", each owned by a coordinator
+    When "Nia" lists programs and tries to change "South Pantry" and one of its shifts
+    Then "Nia" sees "North Pantry" and not "South Pantry"
+    And neither change is saved
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-004 LWC test harness
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-004 @api
+  Scenario: The LWC tests run with axe checks in one command
+    Given the sample component under tools/lwc-harness with a labelled input
+    When npm run test:lwc runs
+    Then its Jest test passes under sfdx-lwc-jest with the sa11y WCAG 2.1 AA rules
+    And when the label is removed the same run fails and names the axe rule and the element
+
+  @card:PLT-004 @api
+  Scenario: The local gate and the GitHub static checks run the LWC tests
+    When npm run ci:local runs with --fast and with --full, and the GitHub static checks run
+    Then each runs npm run test:lwc and fails when it fails
+    And with no LWC under force-app yet, each passes and says no LWC tests were found
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-005 Scratch orgs can make portal users (A13)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-005 @api @op:PortalIdentity.createPortalUsers
+  Scenario: A fresh scratch org can make a portal user
+    Given a scratch org made from config/project-scratch-def.json with Sign-In Mode Large
+    And an approved volunteer "Ana Ruiz" with an email
+    When an admin calls createPortalUsers for Ana
+    Then Ana has an active Experience Cloud user with the standard external profile
+

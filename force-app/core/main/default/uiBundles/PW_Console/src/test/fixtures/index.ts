@@ -2053,6 +2053,9 @@ export const loginChallengeFixtures: readonly LoginChallengeRecord[] = [
     PW_Expires_At__c: "2027-01-12T23:30:00.000Z",
     PW_Attempts__c: 0,
     PW_Consumed__c: false,
+    PW_Purpose__c: "Sign In",
+    PW_Stage__c: null,
+    PW_New_Email__c: null,
   },
 ];
 

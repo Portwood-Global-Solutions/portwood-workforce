@@ -16,3 +16,27 @@ templates:
     merge: [friendName, senderName, note, joinLink]
     subject: email.friendInvite.subject
     body: email.friendInvite.body
+  PW_Address_Change_Approve:
+    audience: volunteer
+    when: 'A volunteer asks to change their portal email; goes to the current address, which must approve first.'
+    sentBy: [PortalIdentity.saveMyProfile]
+    optOut: transactional
+    merge: [newEmail, approveLink, minutes]
+    subject: email.addressChangeApprove.subject
+    body: email.addressChangeApprove.body
+  PW_Address_Change_Verify:
+    audience: volunteer
+    when: 'The current address approved an email change; goes to the new address to verify it.'
+    sentBy: [PortalIdentity.confirmEmailChange]
+    optOut: transactional
+    merge: [verifyLink, minutes]
+    subject: email.addressChangeVerify.subject
+    body: email.addressChangeVerify.body
+  PW_Address_Changed:
+    audience: volunteer
+    when: 'A portal email change is done; goes to the old address as a notice.'
+    sentBy: [PortalIdentity.confirmEmailChange]
+    optOut: transactional
+    merge: [newEmail]
+    subject: email.addressChanged.subject
+    body: email.addressChanged.body

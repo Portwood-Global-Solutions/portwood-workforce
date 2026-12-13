@@ -102,7 +102,7 @@ cards:
       score/contracts/provider-slots.yaml: request background checks, take results, and review them. Queries
       go in PW_ProviderSlotsChecksSelector with bind variables and WITH USER_MODE. Also build the Flow action
       PW_RecordBackgroundCheckResultAction. Results come in only through invocable actions: there is no
-      REST resource and no shared secret. Keep status, dates, Provider Reference, and Request ID only.'
+      REST resource and no shared secret. Keep status, dates, Provider Reference, and Request ID only. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. PW_Provider_Request__e is published from the System class, with only data scoped to the resolved Contact (A14). This card also adds the custom permission PW_Provider_Intake (granted to Admin through score/permissions/providers.yaml) and, in score/model/provider-slots.yaml, Create on PW_Provider_Request__e for staff and portal users, never the guest.'
     score_slices:
       - score/contracts/provider-slots.yaml#Checks
       - score/model/people.yaml#Contact
@@ -119,12 +119,17 @@ cards:
     files:
       - force-app/core/providers/classes/PW_ProviderSlotsChecksService.cls
       - force-app/core/providers/classes/PW_ProviderSlotsChecksSelector.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsChecksSystem.cls
+      - force-app/core/providers/customPermissions/PW_Provider_Intake.customPermission-meta.xml
+      - score/permissions/providers.yaml
+      - score/model/provider-slots.yaml
       - force-app/core/providers/classes/PW_RecordBackgroundCheckResultAction.cls
     test_files:
       - force-app/core/providers/classes/PW_ProviderSlotsChecksServiceTest.cls
       - force-app/core/providers/classes/PW_ProviderSlotsChecksSelectorTest.cls
       - force-app/core/providers/classes/PW_RecordBackgroundCheckResultActionTest.cls
       - tests/regression/api/prv/PRV-002.spec.ts
+      - force-app/core/providers/classes/PW_ProviderSlotsChecksSystemTest.cls
     read_only:
       - score/contracts/provider-slots.yaml
       - force-app/core/contracts/classes/
@@ -143,6 +148,7 @@ cards:
         - The Safety Officer clears a check or starts the adverse-action steps with their waiting period
         - "Record background check results is refused: That result doesn't match any request Portwood sent"
         - 'Record background check results is refused: That result was already recorded'
+        - A background check result needs the provider intake permission and an allowed status change
     test_plan:
       unit:
         - 'requestBackgroundChecks: Start checks; volunteers without consent get the consent form first;
@@ -192,7 +198,7 @@ cards:
     goal: 'Build PW_ProviderSlotsPaymentsService, implementing PW_IProviderSlotsPaymentsService from
       score/contracts/provider-slots.yaml: checkout requests and payment results for paid registrations.
       Queries go in PW_ProviderSlotsPaymentsSelector with bind variables and WITH USER_MODE. Also build the
-      Flow action PW_RecordPaymentAction.'
+      Flow action PW_RecordPaymentAction. PW_ProviderSlotsPaymentsSystem is without sharing (with a header comment), so a guest checkout from registerPublic (EVT-003) can publish its request. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. PW_Provider_Request__e is published from the System class, with only data scoped to the resolved Contact (A14).'
     score_slices:
       - score/contracts/provider-slots.yaml#Payments
       - score/model/engagement.yaml#PW_Message__c
@@ -207,12 +213,14 @@ cards:
     files:
       - force-app/core/providers/classes/PW_ProviderSlotsPaymentsService.cls
       - force-app/core/providers/classes/PW_ProviderSlotsPaymentsSelector.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsPaymentsSystem.cls
       - force-app/core/providers/classes/PW_RecordPaymentAction.cls
     test_files:
       - force-app/core/providers/classes/PW_ProviderSlotsPaymentsServiceTest.cls
       - force-app/core/providers/classes/PW_ProviderSlotsPaymentsSelectorTest.cls
       - force-app/core/providers/classes/PW_RecordPaymentActionTest.cls
       - tests/regression/api/prv/PRV-003.spec.ts
+      - force-app/core/providers/classes/PW_ProviderSlotsPaymentsSystemTest.cls
     read_only:
       - score/contracts/provider-slots.yaml
       - force-app/core/contracts/classes/
@@ -220,12 +228,15 @@ cards:
       - force-app/core/main/default/classes/PW_ErrorLog.cls
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/prv.feature
-    depends_on: []
+    depends_on:
+      - PRV-002
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:
         - Publish a checkout request for paid registrations
         - Store payment results and confirm or release the registrations
+        - A guest checkout publishes only its own booking
+        - A payment result needs the provider intake permission and an open request
     test_plan:
       unit:
         - 'requestCheckout: Publish a checkout request for paid registrations; budget 3 SOQL, 1 DML, 1500 ms
@@ -262,7 +273,7 @@ cards:
       PW_ProviderSlotsStipendsSelector with bind variables and WITH USER_MODE. Portal and public operations
       read and write through PW_ProviderSlotsStipendsSystem (without sharing, with a header comment), filtered
       to the resolved identity's Contact or what it may act for; the generated PW_GuestProviderSlotsResource
-      already resolves the session. Also build the Flow action PW_RecordPayoutAction."
+      already resolves the session. Also build the Flow action PW_RecordPayoutAction. Results come in through the System class: the Correlation ID must match an open request, only allowed status changes are taken (PW_Error_Prv_Bad_Status_Change), and the invocable action refuses a running user without the custom permission PW_Provider_Intake (PW_Error_Not_Authorized); the Flow of an adapter must run as a user who holds it. PW_Provider_Request__e is published from the System class, with only data scoped to the resolved Contact (A14). A claim may name an assignmentId, which must be the claimant's own; mileage uses the active Per Mile Stipend Rule of that assignment's program, otherwise the newest active Per Mile rule; the description is at most 255 characters; submitMyExpenseClaim may leave contactName blank. Hourly and per-shift stipends are PRV-012."
     score_slices:
       - score/contracts/provider-slots.yaml#Stipends
       - score/model/people.yaml#Contact
@@ -300,7 +311,8 @@ cards:
       - force-app/core/main/default/classes/PW_Identity.cls
       - force-app/core/main/default/classes/PW_IdentityResolver.cls
       - score/acceptance/prv.feature
-    depends_on: []
+    depends_on:
+      - PRV-002
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:
@@ -312,6 +324,8 @@ cards:
         - A CSV of a payout batch for the org's accounts payable tool
         - Store payout results from the org's payment tool
         - ProviderSlots stipends refuses a missing, expired, or forged session
+        - Mileage uses the rule of the assignment's program
+        - A payout result needs the provider intake permission
     test_plan:
       unit:
         - 'submitMyExpenseClaim: The signed-in volunteer claims mileage or an expense with a receipt photo;
@@ -736,6 +750,7 @@ cards:
       - score/acceptance/prv.feature
     depends_on:
       - PRV-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:
@@ -775,3 +790,167 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PRV-011
+    title: 'Provider slots service: gift intake needs the intake permission'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A14 for gifts: PW_RecordGiftAction refuses a running user without the custom permission
+      PW_Provider_Intake (PW_Error_Not_Authorized), and recordGifts takes gifts through PW_ProviderSlotsSlotsSystem.
+      A follow-up of PRV-001; PRV-002 adds the permission.'
+    score_slices:
+      - score/contracts/provider-slots.yaml#recordGifts
+    implements: []
+    consumes: []
+    follows:
+      - PRV-001
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsSlotsService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsSlotsSystem.cls
+      - force-app/core/providers/classes/PW_RecordGiftAction.cls
+    test_files:
+      - force-app/core/providers/classes/PW_RecordGiftActionTest.cls
+      - tests/regression/api/prv/PRV-011.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-001
+      - PRV-002
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - A gift needs the provider intake permission
+    test_plan:
+      unit:
+        - PW_RecordGiftAction checks FeatureManagement.checkPermission('PW_Provider_Intake') before any query
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 gifts from a user with the permission still fit the recordGifts budget
+      negative:
+        - recordGifts refuses with PW_Error_Not_Authorized for a running user without PW_Provider_Intake
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
+  - id: PRV-012
+    title: 'Provider slots service: hourly and per-shift stipends'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A follow-up of PRV-004 (A14): buildPayoutBatch also pays Per Hour and Per Shift Stipend Rules, from the
+      approved hours and attended shifts on Assignments (D4; HRS-001), matching each rule by role, then program,
+      within its effective dates, and still checks the yearly stipend limit.'
+    score_slices:
+      - score/contracts/provider-slots.yaml#buildPayoutBatch
+      - score/model/provider-slots.yaml#PW_Stipend_Rule__c
+      - score/model/scheduling.yaml#PW_Assignment__c
+    implements: []
+    consumes: []
+    follows:
+      - PRV-004
+    files:
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsService.cls
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsSelector.cls
+    test_files:
+      - force-app/core/providers/classes/PW_ProviderSlotsStipendsServiceTest.cls
+      - tests/regression/api/prv/PRV-012.spec.ts
+    read_only:
+      - score/contracts/provider-slots.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-004
+      - HRS-001
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios:
+        - Hourly and per-shift stipends join the payout batch
+    test_plan:
+      unit:
+        - a Per Hour rule pays approved hours times the rate; a Per Shift rule pays each attended shift once
+        - a role rule wins over a program rule, and only rules in effect on the shift date count
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - a batch over 200 assignments stays within the buildPayoutBatch budget of 5 SOQL and 4 DML
+      negative:
+        - hours not yet approved, and no-shows, are not paid
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/prv/PRV-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 250
+  - id: PRV-010
+    title: 'Catch up the PRV cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the PRV cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/prv.yaml
+      - score/acceptance/prv.feature
+    implements: []
+    consumes: []
+    covers:
+      - PRV-001
+      - PRV-002
+      - PRV-003
+      - PRV-004
+      - PRV-005
+      - PRV-006
+      - PRV-007
+      - PRV-008
+      - PRV-009
+      - PRV-011
+      - PRV-012
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-001
+      - PRV-002
+      - PRV-003
+      - PRV-004
+      - PRV-005
+      - PRV-006
+      - PRV-007
+      - PRV-008
+      - PRV-009
+      - PRV-011
+      - PRV-012
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'PRV-001: tests written apart from the code (PW_ProviderSlotsSlotsServiceTest.cls, PW_ProviderSlotsSlotsSelectorTest.cls, PW_ProviderSlotsSlotsSystemTest.cls, PW_RecordGiftActionTest.cls); regression scripts tests/regression/api/prv/PRV-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'PRV-002: tests written apart from the code (PW_ProviderSlotsChecksServiceTest.cls, PW_ProviderSlotsChecksSelectorTest.cls, PW_ProviderSlotsChecksSystemTest.cls, PW_RecordBackgroundCheckResultActionTest.cls); regression scripts tests/regression/api/prv/PRV-002.spec.ts pass every scenario, with no fixme'
+        - 'PRV-003: tests written apart from the code (PW_ProviderSlotsPaymentsServiceTest.cls, PW_ProviderSlotsPaymentsSelectorTest.cls, PW_ProviderSlotsPaymentsSystemTest.cls, PW_RecordPaymentActionTest.cls); regression scripts tests/regression/api/prv/PRV-003.spec.ts pass every scenario, with no fixme'
+        - 'PRV-004: tests written apart from the code (PW_ProviderSlotsStipendsServiceTest.cls, PW_ProviderSlotsStipendsSelectorTest.cls, PW_ProviderSlotsStipendsSystemTest.cls, PW_RecordPayoutActionTest.cls); regression scripts tests/regression/api/prv/PRV-004.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'PRV-005: tests written apart from the code (ProviderSlotsScreen.test.tsx); regression scripts tests/regression/ui/prv/PRV-005.spec.ts and tests/regression/api/prv/PRV-005.spec.ts pass every scenario, with no fixme; the article connect-a-background-check-or-payment-provider with a screenshot of every step'
+        - 'PRV-006: tests written apart from the code (BackgroundChecksScreen.test.tsx); regression scripts tests/regression/ui/prv/PRV-006.spec.ts and tests/regression/api/prv/PRV-006.spec.ts pass every scenario, with no fixme; the article run-background-checks with a screenshot of every step'
+        - 'PRV-007: tests written apart from the code (StipendsScreen.test.tsx); regression scripts tests/regression/ui/prv/PRV-007.spec.ts and tests/regression/api/prv/PRV-007.spec.ts pass every scenario, with no fixme; the article pay-stipends-and-expenses with a screenshot of every step'
+        - 'PRV-008: tests written apart from the code (GiveAndClaimsScreen.test.tsx); regression scripts tests/regression/ui/prv/PRV-008.spec.ts and tests/regression/api/prv/PRV-008.spec.ts pass every scenario, with no fixme; the article give-or-claim-expenses with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'PRV-009: tests written apart from the code (pwBackgroundCheckReview.test.js); regression scripts tests/regression/ui/prv/PRV-009.spec.ts and tests/regression/api/prv/PRV-009.spec.ts pass every scenario, with no fixme; the article review-a-background-check-result with a screenshot of every step'
+        - 'PRV-011: tests written apart from the code (PW_RecordGiftActionTest.cls); regression scripts tests/regression/api/prv/PRV-011.spec.ts pass every scenario, with no fixme'
+        - 'PRV-012: tests written apart from the code (PW_ProviderSlotsStipendsServiceTest.cls); regression scripts tests/regression/api/prv/PRV-012.spec.ts pass every scenario, with no fixme'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 4400

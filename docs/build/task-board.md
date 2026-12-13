@@ -2,52 +2,55 @@
 
 # Movement 1 task board
 
-159 task cards in 29 modules, in 4 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+216 task cards in 31 modules, in 8 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
-| Module | Contract | Cards | Service | Screen | Portal | LWC | Report | Data |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ASG | Assignment | 9 | 2 | 2 | 2 | 3 | 0 | 0 |
-| CHP | Chapters | 5 | 2 | 1 | 1 | 1 | 0 | 0 |
-| CON | - | 2 | 0 | 2 | 0 | 0 | 0 | 0 |
-| DRQ | DataRequests | 4 | 1 | 1 | 1 | 0 | 0 | 1 |
-| ELG | Eligibility | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
-| EVT | EventRegistration | 7 | 3 | 2 | 1 | 0 | 1 | 0 |
-| GRP | Groups | 9 | 3 | 3 | 2 | 1 | 0 | 0 |
-| HRS | Hours | 12 | 3 | 3 | 4 | 1 | 1 | 0 |
-| IDN | PortalIdentity | 5 | 2 | 1 | 2 | 0 | 0 | 0 |
-| IMP | Impact | 5 | 2 | 2 | 0 | 0 | 1 | 0 |
-| INC | Incidents | 6 | 2 | 2 | 1 | 1 | 0 | 0 |
-| INS | Insights | 6 | 2 | 2 | 0 | 0 | 1 | 1 |
-| INT | Intake | 6 | 2 | 2 | 1 | 1 | 0 | 0 |
-| KSK | Kiosk | 6 | 3 | 1 | 2 | 0 | 0 | 0 |
-| MAT | Matching | 5 | 2 | 1 | 1 | 1 | 0 | 0 |
-| MIG | Import | 4 | 2 | 2 | 0 | 0 | 0 | 0 |
-| MSG | Messaging | 6 | 3 | 2 | 1 | 0 | 0 | 0 |
-| PLC | Placements | 4 | 1 | 1 | 1 | 1 | 0 | 0 |
-| POR | - | 1 | 0 | 0 | 1 | 0 | 0 | 0 |
-| PRV | ProviderSlots | 9 | 4 | 3 | 1 | 1 | 0 | 0 |
-| REC | Recognition | 4 | 2 | 1 | 1 | 0 | 0 | 0 |
-| RET | Retention | 5 | 2 | 1 | 0 | 1 | 1 | 0 |
-| SCR | Screening | 6 | 2 | 2 | 2 | 0 | 0 | 0 |
-| SET | Setup | 5 | 3 | 2 | 0 | 0 | 0 | 0 |
-| SHF | ShiftGeneration | 7 | 4 | 3 | 0 | 0 | 0 | 0 |
-| SWP | Swaps | 4 | 2 | 1 | 1 | 0 | 0 | 0 |
-| TRN | Training | 5 | 2 | 2 | 1 | 0 | 0 | 0 |
-| WTL | Waitlist | 3 | 1 | 1 | 0 | 1 | 0 | 0 |
-| WVR | Waiver | 6 | 2 | 2 | 1 | 0 | 1 | 0 |
-| **Total** |  | **159** | **61** | **48** | **28** | **14** | **6** | **2** |
+| Module | Contract | Cards | Service | Screen | Portal | LWC | Report | Data | Platform | Catch-up |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| ASG | Assignment | 13 | 4 | 2 | 3 | 3 | 0 | 0 | 0 | 1 |
+| CHP | Chapters | 7 | 3 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
+| CON | - | 5 | 0 | 2 | 0 | 0 | 0 | 0 | 1 | 2 |
+| DRQ | DataRequests | 5 | 1 | 1 | 1 | 0 | 0 | 1 | 0 | 1 |
+| ELG | Eligibility | 4 | 2 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| EVT | EventRegistration | 8 | 3 | 2 | 1 | 0 | 1 | 0 | 0 | 1 |
+| GRP | Groups | 10 | 3 | 3 | 2 | 1 | 0 | 0 | 0 | 1 |
+| HRS | Hours | 13 | 3 | 3 | 4 | 1 | 1 | 0 | 0 | 1 |
+| IDN | PortalIdentity | 10 | 4 | 2 | 2 | 0 | 0 | 0 | 1 | 1 |
+| IMP | Impact | 6 | 2 | 2 | 0 | 0 | 1 | 0 | 0 | 1 |
+| INC | Incidents | 7 | 2 | 2 | 1 | 1 | 0 | 0 | 0 | 1 |
+| INS | Insights | 7 | 2 | 2 | 0 | 0 | 1 | 1 | 0 | 1 |
+| INT | Intake | 7 | 2 | 2 | 1 | 1 | 0 | 0 | 0 | 1 |
+| KSK | Kiosk | 7 | 3 | 1 | 2 | 0 | 0 | 0 | 0 | 1 |
+| MAT | Matching | 6 | 2 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
+| MIG | Import | 5 | 2 | 2 | 0 | 0 | 0 | 0 | 0 | 1 |
+| MSG | Messaging | 8 | 4 | 2 | 1 | 0 | 0 | 0 | 0 | 1 |
+| PLC | Placements | 5 | 1 | 1 | 1 | 1 | 0 | 0 | 0 | 1 |
+| PLT | - | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 1 |
+| POR | - | 3 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 1 |
+| PPL | People | 2 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| PRV | ProviderSlots | 12 | 6 | 3 | 1 | 1 | 0 | 0 | 0 | 1 |
+| REC | Recognition | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+| RET | Retention | 6 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 1 |
+| SCR | Screening | 7 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
+| SET | Setup | 10 | 3 | 2 | 0 | 0 | 0 | 0 | 4 | 1 |
+| SHF | ShiftGeneration | 11 | 5 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
+| SWP | Swaps | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
+| TRN | Training | 6 | 2 | 2 | 1 | 0 | 0 | 0 | 0 | 1 |
+| WTL | Waitlist | 4 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
+| WVR | Waiver | 7 | 2 | 2 | 1 | 0 | 1 | 0 | 0 | 1 |
+| **Total** |  | **216** | **71** | **51** | **30** | **14** | **6** | **2** | **10** | **32** |
 
 ## Slice: first
 
-24 cards that run ahead of their waves, merged in 4 rounds (priority). A card starts after the cards it depends on and merges after them and after the cards that build the operations it calls. The plan is in docs/build/m1-first-slice.md.
+25 cards that run ahead of their waves, merged in 5 rounds (priority). A card starts after the cards it depends on and merges after them and after the cards that build the operations it calls. The plan is in docs/build/m1-first-slice.md.
 
 | Priority | Card | Title | Section | Starts after | Merges after |
 | ---: | --- | --- | --- | --- | --- |
 | 1 | CON-001 | Find your way around the Console | screen | - | - |
 | 1 | ELG-001 | Eligibility service: checks | service | - | - |
 | 1 | MSG-001 | Messaging service: sends | service | - | - |
+| 1 | POR-002 | Turn on the volunteer portal | portal | - | - |
 | 1 | PRV-001 | Provider slots service: slots | service | - | - |
 | 1 | SET-002 | Setup service: settings | service | - | - |
 | 1 | SET-003 | Setup service: drafts | service | - | - |
@@ -60,24 +63,28 @@
 | 2 | SHF-004 | Start a new program | screen | CON-001 | CON-001, SHF-001 |
 | 2 | WTL-001 | Waitlist service | service | ELG-001, MSG-001 | ELG-001, MSG-001 |
 | 3 | ASG-001 | Assignment service: staff | service | ELG-001, MSG-001 | ELG-001, MSG-001, WTL-001 |
-| 3 | ASG-002 | Assignment service: portal | service | ELG-001, MSG-001, WTL-001 | ELG-001, MSG-001, WTL-001 |
 | 3 | EVT-004 | Create an event | screen | CON-001 | CON-001, EVT-001, PRV-001, SHF-001 |
 | 3 | HRS-001 | Hours service: roster | service | WTL-001 | MSG-001, WTL-001 |
-| 3 | POR-001 | Get around the volunteer portal | portal | - | IDN-001, SET-002 |
+| 3 | POR-001 | Get around the volunteer portal | portal | POR-002 | IDN-001, POR-002, SET-002 |
 | 3 | SHF-003 | Shift generation service: calendar | service | - | MSG-001, WTL-001 |
 | 3 | SHF-005 | Plan a recurring schedule | screen | CON-001 | CON-001, EVT-001, SET-003, SHF-001, SHF-002 |
-| 4 | ASG-004 | Sign up for a shift | portal | POR-001 | ASG-002, ELG-001, POR-001, SHF-007, WTL-001 |
+| 4 | ASG-002 | Assignment service: portal | service | ASG-001, ELG-001, MSG-001, WTL-001 | ASG-001, ELG-001, MSG-001, WTL-001 |
 | 4 | HRS-004 | Check people in on the day | screen | CON-001 | ASG-001, CON-001, HRS-001, SHF-003 |
 | 4 | IDN-004 | Sign in to the volunteer portal | portal | POR-001 | IDN-001, POR-001 |
+| 5 | ASG-004 | Sign up for a shift | portal | POR-001 | ASG-002, ELG-001, POR-001, SHF-007, WTL-001 |
 
 ## Dependency waves
 
 | Wave | Cards | Card IDs |
 | ---: | ---: | --- |
-| 1 | 43 | CHP-001, CHP-005, CON-001, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, HRS-002, HRS-003, HRS-012, IDN-001, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, POR-001, PRV-001, PRV-002, PRV-003, PRV-004, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, SHF-007, WVR-006 |
-| 2 | 101 | ASG-001, ASG-003, ASG-004, ASG-005, ASG-009, CHP-002, CHP-003, CHP-004, CON-002, DRQ-001, DRQ-003, DRQ-004, ELG-003, EVT-003, EVT-004, EVT-005, EVT-006, GRP-004, GRP-005, GRP-006, GRP-007, GRP-008, HRS-004, HRS-005, HRS-006, HRS-007, HRS-008, HRS-009, HRS-010, HRS-011, IDN-002, IDN-003, IDN-004, IDN-005, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INC-005, INS-004, INS-005, INS-006, INT-003, INT-004, INT-005, KSK-004, KSK-005, KSK-006, MAT-001, MAT-003, MAT-004, MAT-005, MIG-003, MIG-004, MSG-004, MSG-005, MSG-006, PLC-001, PLC-002, PLC-003, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, REC-001, REC-003, REC-004, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, SWP-004, TRN-001, TRN-002, TRN-003, TRN-004, TRN-005, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004, WVR-005 |
-| 3 | 11 | ASG-002, ASG-006, ASG-007, ASG-008, GRP-002, HRS-001, INC-006, INT-002, PLC-004, SWP-002, WTL-003 |
-| 4 | 4 | GRP-009, INS-001, INT-006, KSK-002 |
+| 1 | 47 | CHP-001, CHP-005, CON-001, CON-004, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, HRS-002, HRS-003, HRS-012, IDN-001, IDN-006, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, PLT-001, PLT-004, PLT-005, POR-002, PPL-001, PRV-001, PRV-002, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, SHF-007, SHF-009, WVR-006 |
+| 2 | 81 | ASG-001, ASG-003, ASG-009, CHP-002, CHP-004, CON-002, DRQ-001, DRQ-003, ELG-003, EVT-004, EVT-005, GRP-004, GRP-005, GRP-006, HRS-004, HRS-005, HRS-006, HRS-011, IDN-002, IDN-003, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INS-004, INS-005, INS-006, INT-003, INT-004, KSK-001, KSK-004, MAT-001, MAT-003, MAT-005, MIG-003, MIG-004, MSG-004, MSG-005, MSG-007, PLC-001, PLC-002, PLT-002, POR-001, PPL-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-009, PRV-011, REC-001, REC-003, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, TRN-001, TRN-002, TRN-003, TRN-004, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004 |
+| 3 | 51 | ASG-002, ASG-004, ASG-006, ASG-007, ASG-008, ASG-012, CHP-003, CHP-007, CON-003, DRQ-004, ELG-004, EVT-003, EVT-006, GRP-002, GRP-007, GRP-008, HRS-001, HRS-007, HRS-008, HRS-009, HRS-010, IDN-004, IDN-005, IDN-010, IMP-006, INC-005, INC-006, INT-002, INT-005, KSK-005, KSK-006, MAT-004, MIG-005, MSG-006, PLC-003, PLC-004, PLT-003, POR-003, PRV-008, REC-004, RET-006, SCR-005, SCR-006, SET-007, SHF-010, SHF-011, SWP-002, SWP-004, TRN-005, WTL-003, WVR-005 |
+| 4 | 25 | ASG-011, ASG-013, CHP-006, DRQ-005, EVT-008, GRP-009, HRS-013, IDN-008, IDN-009, INC-007, INS-001, INT-006, KSK-002, MAT-006, MSG-008, PLC-005, PRV-012, REC-005, SCR-007, SET-008, SHF-008, SWP-005, TRN-006, WTL-004, WVR-007 |
+| 5 | 8 | ASG-005, GRP-010, IDN-007, INS-007, INT-007, KSK-007, PRV-010, SET-009 |
+| 6 | 2 | ASG-010, SET-010 |
+| 7 | 1 | SET-006 |
+| 8 | 1 | CON-005 |
 
 ## Cards
 
@@ -86,14 +93,18 @@
 | Card | Title | Section | Wave | Depends on |
 | --- | --- | --- | ---: | --- |
 | ASG-001 | Assignment service: staff | service | 2 | ELG-001, MSG-001 |
-| ASG-002 | Assignment service: portal | service | 3 | ELG-001, MSG-001, WTL-001 |
-| ASG-003 | Fill a shift | screen | 2 | CON-001 |
-| ASG-004 | Sign up for a shift | portal | 2 | POR-001 |
-| ASG-005 | See and change your schedule | portal | 2 | POR-001 |
-| ASG-006 | Fill a shift from its record page | lwc | 3 | ASG-001 |
-| ASG-007 | See a person schedule on their record | lwc | 3 | ASG-001 |
-| ASG-008 | Assign someone with a guided flow | lwc | 3 | ASG-001, ELG-001 |
+| ASG-002 | Assignment service: portal | service | 3 | ASG-001, ELG-001, MSG-001, WTL-001 |
+| ASG-003 | Fill a shift | screen | 2 | CON-001, PPL-001 |
+| ASG-004 | Sign up for a shift | portal | 3 | POR-001 |
+| ASG-005 | See and change your schedule | portal | 5 | POR-001, ASG-013 |
+| ASG-006 | Fill a shift from its record page | lwc | 3 | ASG-001, PLT-004 |
+| ASG-007 | See a person schedule on their record | lwc | 3 | ASG-001, PLT-004 |
+| ASG-008 | Assign someone with a guided flow | lwc | 3 | ASG-001, ELG-001, PLT-004 |
 | ASG-009 | See a person schedule in the Console | screen | 2 | CON-001 |
+| ASG-010 | Catch up the ASG cards: tests, articles, regression scripts, red team | catchup | 6 | ASG-001, ASG-002, ASG-003, ASG-004, ASG-005, ASG-006, ASG-007, ASG-008, ASG-009, ASG-011, ASG-012, ASG-013 |
+| ASG-011 | Sign up your group for a shift | portal | 4 | GRP-001, ASG-004 |
+| ASG-012 | Assignment service: keep the staff rating note | service | 3 | ASG-001, PLT-002 |
+| ASG-013 | Portal assignment service: my schedule and cancel | service | 4 | ASG-002, MSG-001, WTL-001 |
 
 ### CHP
 
@@ -101,9 +112,11 @@
 | --- | --- | --- | ---: | --- |
 | CHP-001 | Chapters service | service | 1 | - |
 | CHP-002 | Set up chapters | screen | 2 | CON-001 |
-| CHP-003 | Follow chapters near you | portal | 2 | POR-001 |
-| CHP-004 | Move a record to a chapter | lwc | 2 | CHP-001 |
+| CHP-003 | Follow chapters near you | portal | 3 | POR-001 |
+| CHP-004 | Move a record to a chapter | lwc | 2 | CHP-001, PLT-004 |
 | CHP-005 | Chapters service: sharing | service | 1 | - |
+| CHP-006 | Catch up the CHP cards: tests, articles, regression scripts, red team | catchup | 4 | CHP-001, CHP-002, CHP-003, CHP-004, CHP-005, CHP-007 |
+| CHP-007 | Chapters service: chapter staff and the all-staff group | service | 3 | CHP-005, PLT-002 |
 
 ### CON
 
@@ -111,6 +124,9 @@
 | --- | --- | --- | ---: | --- |
 | CON-001 | Find your way around the Console | screen | 1 | - |
 | CON-002 | Pick up a wizard where you stopped | screen | 2 | CON-001 |
+| CON-003 | Catch up the CON cards: tests, articles, regression scripts, red team | catchup | 3 | CON-001, CON-002, CON-004 |
+| CON-004 | Wizard engine: labeled publish errors and custom step content | platform | 1 | - |
+| CON-005 | Restore the full rules: --full is the default for every merge | catchup | 8 | ASG-010, CHP-006, CON-003, DRQ-005, ELG-004, EVT-008, GRP-010, HRS-013, IDN-007, IMP-006, INC-007, INS-007, INT-007, KSK-007, MAT-006, MIG-005, MSG-008, PLC-005, PLT-003, POR-003, PPL-002, PRV-010, REC-005, RET-006, SCR-007, SET-006, SHF-008, SWP-005, TRN-006, WTL-004, WVR-007, PLT-004 |
 
 ### DRQ
 
@@ -119,7 +135,8 @@
 | DRQ-001 | Data requests service: requests | service | 2 | MSG-001 |
 | DRQ-002 | Data requests service: care | data | 1 | - |
 | DRQ-003 | Handle a data request | screen | 2 | CON-001 |
-| DRQ-004 | Get or delete your data | portal | 2 | POR-001 |
+| DRQ-004 | Get or delete your data | portal | 3 | POR-001 |
+| DRQ-005 | Catch up the DRQ cards: tests, articles, regression scripts, red team | catchup | 4 | DRQ-001, DRQ-002, DRQ-003, DRQ-004 |
 
 ### ELG
 
@@ -127,7 +144,8 @@
 | --- | --- | --- | ---: | --- |
 | ELG-001 | Eligibility service: checks | service | 1 | - |
 | ELG-002 | Eligibility service: compliance | service | 1 | - |
-| ELG-003 | Check if someone is cleared to serve | lwc | 2 | ELG-001, ELG-002 |
+| ELG-003 | Check if someone is cleared to serve | lwc | 2 | ELG-001, ELG-002, PLT-004 |
+| ELG-004 | Catch up the ELG cards: tests, articles, regression scripts, red team | catchup | 3 | ELG-001, ELG-002, ELG-003 |
 
 ### EVT
 
@@ -135,11 +153,12 @@
 | --- | --- | --- | ---: | --- |
 | EVT-001 | Event registration service: setup | service | 1 | - |
 | EVT-002 | Event registration service: door | service | 1 | - |
-| EVT-003 | Event registration service: online | service | 2 | MSG-001, PRV-003 |
+| EVT-003 | Event registration service: online | service | 3 | MSG-001, PRV-003 |
 | EVT-004 | Create an event | screen | 2 | CON-001 |
 | EVT-005 | Check people in at an event | screen | 2 | CON-001 |
-| EVT-006 | Register for an event | portal | 2 | POR-001 |
+| EVT-006 | Register for an event | portal | 3 | POR-001 |
 | EVT-007 | Report on event registrations | report | 1 | - |
+| EVT-008 | Catch up the EVT cards: tests, articles, regression scripts, red team | catchup | 4 | EVT-001, EVT-002, EVT-003, EVT-004, EVT-005, EVT-006, EVT-007 |
 
 ### GRP
 
@@ -151,9 +170,10 @@
 | GRP-004 | Manage groups and families | screen | 2 | CON-001 |
 | GRP-005 | Plan a company team day | screen | 2 | CON-001 |
 | GRP-006 | Track required service hours | screen | 2 | CON-001 |
-| GRP-007 | Sign up your group or family | portal | 2 | POR-001 |
-| GRP-008 | Track hours for school or court | portal | 2 | POR-001 |
-| GRP-009 | Add members from a group record | lwc | 4 | GRP-001, GRP-002 |
+| GRP-007 | Sign up your group or family | portal | 3 | POR-001 |
+| GRP-008 | Track hours for school or court | portal | 3 | POR-001 |
+| GRP-009 | Add members from a group record | lwc | 4 | GRP-001, GRP-002, PLT-004 |
+| GRP-010 | Catch up the GRP cards: tests, articles, regression scripts, red team | catchup | 5 | GRP-001, GRP-002, GRP-003, GRP-004, GRP-005, GRP-006, GRP-007, GRP-008, GRP-009 |
 
 ### HRS
 
@@ -165,22 +185,28 @@
 | HRS-004 | Check people in on the day | screen | 2 | CON-001 |
 | HRS-005 | Approve hours | screen | 2 | CON-001 |
 | HRS-006 | Log hours for someone | screen | 2 | CON-001 |
-| HRS-007 | Log and see your hours | portal | 2 | POR-001 |
-| HRS-008 | Check yourself in with a QR code | portal | 2 | POR-001 |
-| HRS-009 | Run your shift as a shift lead | portal | 2 | POR-001 |
-| HRS-010 | Approve hours and find cover as a shift lead | portal | 2 | POR-001 |
-| HRS-011 | See a volunteer at a glance | lwc | 2 | ELG-002, HRS-002, REC-002 |
+| HRS-007 | Log and see your hours | portal | 3 | POR-001 |
+| HRS-008 | Check yourself in with a QR code | portal | 3 | POR-001 |
+| HRS-009 | Run your shift as a shift lead | portal | 3 | POR-001 |
+| HRS-010 | Approve hours and find cover as a shift lead | portal | 3 | POR-001 |
+| HRS-011 | See a volunteer at a glance | lwc | 2 | ELG-002, HRS-002, REC-002, PLT-004 |
 | HRS-012 | Report on volunteer hours | report | 1 | - |
+| HRS-013 | Catch up the HRS cards: tests, articles, regression scripts, red team | catchup | 4 | HRS-001, HRS-002, HRS-003, HRS-004, HRS-005, HRS-006, HRS-007, HRS-008, HRS-009, HRS-010, HRS-011, HRS-012 |
 
 ### IDN
 
 | Card | Title | Section | Wave | Depends on |
 | --- | --- | --- | ---: | --- |
 | IDN-001 | Portal identity service: sign in | service | 1 | - |
-| IDN-002 | Portal identity service: profile | service | 2 | MSG-001 |
-| IDN-003 | Manage portal sign-ins | screen | 2 | CON-001 |
-| IDN-004 | Sign in to the volunteer portal | portal | 2 | POR-001 |
-| IDN-005 | Update your profile | portal | 2 | POR-001 |
+| IDN-002 | Portal identity service: profile | service | 2 | MSG-001, PLT-005 |
+| IDN-003 | Manage portal sign-ins | screen | 2 | CON-001, PLT-005 |
+| IDN-004 | Sign in to the volunteer portal | portal | 3 | POR-001 |
+| IDN-005 | Update your profile | portal | 3 | POR-001 |
+| IDN-006 | Portal identity service: large org mode login | service | 1 | - |
+| IDN-007 | Catch up the IDN cards: tests, articles, regression scripts, red team | catchup | 5 | IDN-001, IDN-002, IDN-003, IDN-004, IDN-005, IDN-006, IDN-008, IDN-009, IDN-010 |
+| IDN-008 | Portal email change: approve at the current address, verify the new one | service | 4 | IDN-002, IDN-005, MSG-001 |
+| IDN-009 | Sign-in codes are 8 digits | platform | 4 | IDN-001, IDN-004 |
+| IDN-010 | Find people for portal sign-ins by name | screen | 3 | IDN-003, PPL-001 |
 
 ### IMP
 
@@ -191,6 +217,7 @@
 | IMP-003 | Choose what impact to count | screen | 2 | CON-001 |
 | IMP-004 | Make an impact report for funders | screen | 2 | CON-001 |
 | IMP-005 | Report on outcomes | report | 1 | - |
+| IMP-006 | Catch up the IMP cards: tests, articles, regression scripts, red team | catchup | 3 | IMP-001, IMP-002, IMP-003, IMP-004, IMP-005 |
 
 ### INC
 
@@ -200,8 +227,9 @@
 | INC-002 | Incidents service: surveys | service | 2 | MSG-001 |
 | INC-003 | Report and follow up an incident | screen | 2 | CON-001 |
 | INC-004 | See how volunteers feel | screen | 2 | CON-001 |
-| INC-005 | Tell us how it went | portal | 2 | POR-001 |
-| INC-006 | Follow up an incident from its record | lwc | 3 | INC-001 |
+| INC-005 | Tell us how it went | portal | 3 | POR-001 |
+| INC-006 | Follow up an incident from its record | lwc | 3 | INC-001, PLT-004 |
+| INC-007 | Catch up the INC cards: tests, articles, regression scripts, red team | catchup | 4 | INC-001, INC-002, INC-003, INC-004, INC-005, INC-006 |
 
 ### INS
 
@@ -213,6 +241,7 @@
 | INS-004 | Start your day on the Console home page | screen | 2 | CON-001 |
 | INS-005 | Read your volunteer numbers | screen | 2 | CON-001 |
 | INS-006 | Watch volunteer engagement on a dashboard | report | 2 | INS-003 |
+| INS-007 | Catch up the INS cards: tests, articles, regression scripts, red team | catchup | 5 | INS-001, INS-002, INS-003, INS-004, INS-005, INS-006 |
 
 ### INT
 
@@ -222,19 +251,21 @@
 | INT-002 | Intake service: applications | service | 3 | MSG-001, SCR-001 |
 | INT-003 | Build a sign-up form | screen | 2 | CON-001 |
 | INT-004 | Review new applications | screen | 2 | CON-001 |
-| INT-005 | Apply to volunteer | portal | 2 | POR-001 |
-| INT-006 | Decide an application from its record | lwc | 4 | INT-002 |
+| INT-005 | Apply to volunteer | portal | 3 | POR-001 |
+| INT-006 | Decide an application from its record | lwc | 4 | INT-002, PLT-004 |
+| INT-007 | Catch up the INT cards: tests, articles, regression scripts, red team | catchup | 5 | INT-001, INT-002, INT-003, INT-004, INT-005, INT-006 |
 
 ### KSK
 
 | Card | Title | Section | Wave | Depends on |
 | --- | --- | --- | ---: | --- |
-| KSK-001 | Kiosk service: devices | service | 1 | - |
+| KSK-001 | Kiosk service: devices | service | 2 | PLT-001 |
 | KSK-002 | Kiosk service: check in | service | 4 | HRS-001 |
 | KSK-003 | Kiosk service: offline | service | 1 | - |
 | KSK-004 | Set up a check-in kiosk | screen | 2 | CON-001 |
-| KSK-005 | Check in at the kiosk | portal | 2 | POR-001 |
-| KSK-006 | Keep checking in when the internet drops | portal | 2 | POR-001 |
+| KSK-005 | Check in at the kiosk | portal | 3 | POR-001 |
+| KSK-006 | Keep checking in when the internet drops | portal | 3 | POR-001 |
+| KSK-007 | Catch up the KSK cards: tests, articles, regression scripts, red team | catchup | 5 | KSK-001, KSK-002, KSK-003, KSK-004, KSK-005, KSK-006 |
 
 ### MAT
 
@@ -243,8 +274,9 @@
 | MAT-001 | Matching service: ranking | service | 2 | ELG-001, MSG-001 |
 | MAT-002 | Matching service: skills | service | 1 | - |
 | MAT-003 | Find the right people for a shift | screen | 2 | CON-001 |
-| MAT-004 | Tell us your skills and when you are free | portal | 2 | POR-001 |
-| MAT-005 | See skills and free times on a record | lwc | 2 | MAT-002 |
+| MAT-004 | Tell us your skills and when you are free | portal | 3 | POR-001 |
+| MAT-005 | See skills and free times on a record | lwc | 2 | MAT-002, PLT-004 |
+| MAT-006 | Catch up the MAT cards: tests, articles, regression scripts, red team | catchup | 4 | MAT-001, MAT-002, MAT-003, MAT-004, MAT-005 |
 
 ### MIG
 
@@ -254,6 +286,7 @@
 | MIG-002 | Import service: v4s | service | 1 | - |
 | MIG-003 | Import volunteers from a spreadsheet | screen | 2 | CON-001 |
 | MIG-004 | Move from Volunteers for Salesforce | screen | 2 | CON-001 |
+| MIG-005 | Catch up the MIG cards: tests, articles, regression scripts, red team | catchup | 3 | MIG-001, MIG-002, MIG-003, MIG-004 |
 
 ### MSG
 
@@ -264,7 +297,9 @@
 | MSG-003 | Messaging service: preferences | service | 1 | - |
 | MSG-004 | Send a message to volunteers | screen | 2 | CON-001 |
 | MSG-005 | Answer volunteer replies | screen | 2 | CON-001 |
-| MSG-006 | Read messages and choose how we reach you | portal | 2 | POR-001 |
+| MSG-006 | Read messages and choose how we reach you | portal | 3 | POR-001 |
+| MSG-007 | Messaging service: bulk messages and reminders | service | 2 | MSG-001 |
+| MSG-008 | Catch up the MSG cards: tests, articles, regression scripts, red team | catchup | 4 | MSG-001, MSG-002, MSG-003, MSG-004, MSG-005, MSG-006, MSG-007 |
 
 ### PLC
 
@@ -272,14 +307,34 @@
 | --- | --- | --- | ---: | --- |
 | PLC-001 | Placements service | service | 2 | MSG-001 |
 | PLC-002 | Place someone in an ongoing role | screen | 2 | CON-001 |
-| PLC-003 | Log hours for your ongoing role | portal | 2 | POR-001 |
-| PLC-004 | End a placement from its record | lwc | 3 | PLC-001 |
+| PLC-003 | Log hours for your ongoing role | portal | 3 | POR-001 |
+| PLC-004 | End a placement from its record | lwc | 3 | PLC-001, PLT-004 |
+| PLC-005 | Catch up the PLC cards: tests, articles, regression scripts, red team | catchup | 4 | PLC-001, PLC-002, PLC-003, PLC-004 |
+
+### PLT
+
+| Card | Title | Section | Wave | Depends on |
+| --- | --- | --- | ---: | --- |
+| PLT-001 | Kiosk mode identity bound to a kiosk device (PLT-KIOSK) | platform | 1 | - |
+| PLT-002 | Staff can check in and edit records in their own chapter | platform | 2 | PRV-002 |
+| PLT-003 | Catch up the PLT cards: tests, articles, regression scripts, red team | catchup | 3 | PLT-001, PLT-002, PLT-004, PLT-005 |
+| PLT-004 | LWC test harness | platform | 1 | - |
+| PLT-005 | Scratch orgs can make portal users | platform | 1 | - |
 
 ### POR
 
 | Card | Title | Section | Wave | Depends on |
 | --- | --- | --- | ---: | --- |
-| POR-001 | Get around the volunteer portal | portal | 1 | - |
+| POR-001 | Get around the volunteer portal | portal | 2 | POR-002 |
+| POR-002 | Turn on the volunteer portal | portal | 1 | - |
+| POR-003 | Catch up the POR cards: tests, articles, regression scripts, red team | catchup | 3 | POR-001, POR-002 |
+
+### PPL
+
+| Card | Title | Section | Wave | Depends on |
+| --- | --- | --- | ---: | --- |
+| PPL-001 | People service: find people | service | 1 | - |
+| PPL-002 | Catch up the PPL cards: tests, articles, regression scripts, red team | catchup | 2 | PPL-001 |
 
 ### PRV
 
@@ -287,13 +342,16 @@
 | --- | --- | --- | ---: | --- |
 | PRV-001 | Provider slots service: slots | service | 1 | - |
 | PRV-002 | Provider slots service: checks | service | 1 | - |
-| PRV-003 | Provider slots service: payments | service | 1 | - |
-| PRV-004 | Provider slots service: stipends | service | 1 | - |
+| PRV-003 | Provider slots service: payments | service | 2 | PRV-002 |
+| PRV-004 | Provider slots service: stipends | service | 2 | PRV-002 |
 | PRV-005 | Connect a background check or payment provider | screen | 2 | CON-001 |
 | PRV-006 | Run background checks | screen | 2 | CON-001 |
 | PRV-007 | Pay stipends and expenses | screen | 2 | CON-001 |
-| PRV-008 | Give or claim expenses | portal | 2 | POR-001 |
-| PRV-009 | Review a background check result | lwc | 2 | PRV-002 |
+| PRV-008 | Give or claim expenses | portal | 3 | POR-001 |
+| PRV-009 | Review a background check result | lwc | 2 | PRV-002, PLT-004 |
+| PRV-010 | Catch up the PRV cards: tests, articles, regression scripts, red team | catchup | 5 | PRV-001, PRV-002, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, PRV-011, PRV-012 |
+| PRV-011 | Provider slots service: gift intake needs the intake permission | service | 2 | PRV-001, PRV-002 |
+| PRV-012 | Provider slots service: hourly and per-shift stipends | service | 4 | PRV-004, HRS-001 |
 
 ### REC
 
@@ -302,7 +360,8 @@
 | REC-001 | Recognition service: awards | service | 2 | HRS-002, MSG-001 |
 | REC-002 | Recognition service: views | service | 1 | - |
 | REC-003 | Thank volunteers with badges and milestones | screen | 2 | CON-001 |
-| REC-004 | See your badges and milestones | portal | 2 | POR-001 |
+| REC-004 | See your badges and milestones | portal | 3 | POR-001 |
+| REC-005 | Catch up the REC cards: tests, articles, regression scripts, red team | catchup | 4 | REC-001, REC-002, REC-003, REC-004 |
 
 ### RET
 
@@ -311,8 +370,9 @@
 | RET-001 | Retention service: scores | service | 2 | MSG-001 |
 | RET-002 | Retention service: notes | service | 1 | - |
 | RET-003 | Keep volunteers coming back | screen | 2 | CON-001 |
-| RET-004 | Keep private notes and tags | lwc | 2 | RET-002 |
+| RET-004 | Keep private notes and tags | lwc | 2 | RET-002, PLT-004 |
 | RET-005 | Report on who is coming back | report | 1 | - |
+| RET-006 | Catch up the RET cards: tests, articles, regression scripts, red team | catchup | 3 | RET-001, RET-002, RET-003, RET-004, RET-005 |
 
 ### SCR
 
@@ -322,8 +382,9 @@
 | SCR-002 | Screening service: references | service | 2 | MSG-001 |
 | SCR-003 | Set up screening steps | screen | 2 | CON-001 |
 | SCR-004 | Move people through screening | screen | 2 | CON-001 |
-| SCR-005 | Finish your screening steps | portal | 2 | POR-001 |
-| SCR-006 | Give a reference | portal | 2 | POR-001 |
+| SCR-005 | Finish your screening steps | portal | 3 | POR-001 |
+| SCR-006 | Give a reference | portal | 3 | POR-001 |
+| SCR-007 | Catch up the SCR cards: tests, articles, regression scripts, red team | catchup | 4 | SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006 |
 
 ### SET
 
@@ -334,6 +395,11 @@
 | SET-003 | Setup service: drafts | service | 1 | - |
 | SET-004 | Set up Portwood | screen | 2 | CON-001 |
 | SET-005 | Change Portwood settings | screen | 2 | CON-001 |
+| SET-006 | Catch up the SET cards: tests, articles, regression scripts, red team | catchup | 7 | SET-001, SET-002, SET-003, SET-004, SET-005, SET-007, SET-008, SET-009, SET-010 |
+| SET-007 | Sample data loader: the plan as a static resource | platform | 3 | SET-001 |
+| SET-008 | Sample data loader: the job and the basic rules | platform | 4 | SET-001, SET-007 |
+| SET-009 | Sample data loader: people, places, and words | platform | 5 | SET-007, SET-008 |
+| SET-010 | Sample data loader: planned counts and the Load button | platform | 6 | SET-001, SET-007, SET-008, SET-009 |
 
 ### SHF
 
@@ -346,6 +412,10 @@
 | SHF-005 | Plan a recurring schedule | screen | 2 | CON-001 |
 | SHF-006 | Manage shifts on the calendar | screen | 2 | CON-001 |
 | SHF-007 | Shift generation service: open shifts | service | 1 | - |
+| SHF-008 | Catch up the SHF cards: tests, articles, regression scripts, red team | catchup | 4 | SHF-001, SHF-002, SHF-003, SHF-004, SHF-005, SHF-006, SHF-007, SHF-009, SHF-010, SHF-011 |
+| SHF-009 | Shift generation service: locations | service | 1 | - |
+| SHF-010 | Start a new program: pick where it happens | screen | 3 | SHF-004, SHF-009 |
+| SHF-011 | Close a location for a day | screen | 3 | SHF-006, SHF-009 |
 
 ### SWP
 
@@ -354,7 +424,8 @@
 | SWP-001 | Swaps service: swaps | service | 2 | ELG-001, MSG-001 |
 | SWP-002 | Swaps service: coverage | service | 3 | MAT-001, MSG-001 |
 | SWP-003 | Approve swaps and find cover | screen | 2 | CON-001 |
-| SWP-004 | Swap a shift | portal | 2 | POR-001 |
+| SWP-004 | Swap a shift | portal | 3 | POR-001 |
+| SWP-005 | Catch up the SWP cards: tests, articles, regression scripts, red team | catchup | 4 | SWP-001, SWP-002, SWP-003, SWP-004 |
 
 ### TRN
 
@@ -364,7 +435,8 @@
 | TRN-002 | Training service: credentials | service | 2 | MSG-001 |
 | TRN-003 | Build a training course | screen | 2 | CON-001 |
 | TRN-004 | Check uploaded credentials | screen | 2 | CON-001 |
-| TRN-005 | Take a training course | portal | 2 | POR-001 |
+| TRN-005 | Take a training course | portal | 3 | POR-001 |
+| TRN-006 | Catch up the TRN cards: tests, articles, regression scripts, red team | catchup | 4 | TRN-001, TRN-002, TRN-003, TRN-004, TRN-005 |
 
 ### WTL
 
@@ -372,7 +444,8 @@
 | --- | --- | --- | ---: | --- |
 | WTL-001 | Waitlist service | service | 2 | ELG-001, MSG-001 |
 | WTL-002 | Work the waitlist | screen | 2 | CON-001 |
-| WTL-003 | Work the waitlist from a shift record | lwc | 3 | WTL-001 |
+| WTL-003 | Work the waitlist from a shift record | lwc | 3 | WTL-001, PLT-004 |
+| WTL-004 | Catch up the WTL cards: tests, articles, regression scripts, red team | catchup | 4 | WTL-001, WTL-002, WTL-003 |
 
 ### WVR
 
@@ -382,5 +455,6 @@
 | WVR-002 | Waiver service: signing | service | 2 | MSG-001 |
 | WVR-003 | Create a waiver | screen | 2 | CON-001 |
 | WVR-004 | See who signed a waiver | screen | 2 | CON-001 |
-| WVR-005 | Sign a waiver | portal | 2 | POR-001 |
+| WVR-005 | Sign a waiver | portal | 3 | POR-001 |
 | WVR-006 | Report on waivers, training, and checks | report | 1 | - |
+| WVR-007 | Catch up the WVR cards: tests, articles, regression scripts, red team | catchup | 4 | WVR-001, WVR-002, WVR-003, WVR-004, WVR-005, WVR-006 |
