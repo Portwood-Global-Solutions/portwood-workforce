@@ -99,7 +99,7 @@ Every agent runs on Claude Opus 5.5 with effort set explicitly:
 ## Git and pull requests
 
 - Work in your own git worktree on a branch named `m0/<track>` (Movement 0) or `<CARD-ID>-<slug>`. Never commit to `main` directly; merge through pull requests.
-- Never commit credentials, auth URLs, org usernames or Ids, `.sf/` state, or the internal plan folder.
+- Never commit credentials, auth URLs, org usernames or Ids, local machine paths (home folders), `.sf/` state, or the internal plan folder. Use repo-relative paths in every public file.
 - Commit messages: imperative subject, body explains why; sign off (`git commit -s`) for the Developer Certificate of Origin.
 
 ## Definition of done (every task card)
