@@ -50,7 +50,8 @@ private class PW_PeopleHouseholdsSystemTest {
         PW_TriggerHandler.bypass('Contact');
         List<Contact> made = PW_TestDataFactory.contact().withVolunteerStatus('Active').insertMany(count);
         PW_TriggerHandler.clearBypass('Contact');
-        return new Map<Id, Contact>(made).keySet();
+        // A copy: a map's key set cannot be added to.
+        return new Set<Id>(new Map<Id, Contact>(made).keySet());
     }
 
     private static List<Contact> withAccounts(Set<Id> contactIds) {
@@ -171,13 +172,21 @@ private class PW_PeopleHouseholdsSystemTest {
                 new Map<String, Object>{ 'objectName' => 'Account' }
             )[0]
             .Id;
-        Account pat = PW_TestDataFactory.account()
-            .put('RecordTypeId', personType)
-            .put('Name', null)
-            .put('FirstName', 'Pat')
-            .put('LastName', 'Gray')
-            .put('PW_Volunteer_Status__pc', 'Active')
-            .insertOne();
+        // A person account takes no Name, so it is made by the bare engine, without the Account
+        // builder's default Name.
+        Map<String, Schema.SObjectField> fields = Account.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED)
+            .fields.getMap();
+        SObject pat = new PW_TestDataFactoryEngine(Account.SObjectType)
+            .saveRows(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        fields.get('recordtypeid') => personType,
+                        fields.get('firstname') => 'Pat',
+                        fields.get('lastname') => 'Gray',
+                        fields.get('pw_volunteer_status__pc') => 'Active'
+                    }
+                }
+            )[0];
         return (Id) readAsText(
                 'SELECT PersonContactId FROM Account WHERE Id = :accountId',
                 new Map<String, Object>{ 'accountId' => pat.Id }
