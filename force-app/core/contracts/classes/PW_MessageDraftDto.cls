@@ -36,4 +36,11 @@ public inherited sharing class PW_MessageDraftDto {
      */
     @AuraEnabled
     public Datetime sendAt;
+
+    /**
+     * Blank means Operational for a Shift, Event, Role, or Program audience and News for any other.
+     * One of: Operational, News. Optional.
+     */
+    @AuraEnabled
+    public String kind;
 }

@@ -559,7 +559,7 @@ cards:
       through the generated PW_MessagingServices accessor. sendMessage saves the Bulk Send (PW_Broadcast__c)
       with Status Scheduled and Send At (PW_Send_At__c) set to now plus Bulk Send Wait (Minutes), or to the
       chosen send time; MSG-001's releaseHeldSends and PW_HeldSendJob send it once Send At passes, and stopSend
-      sets Status Stopped before then. Also build the hourly job PW_ReminderJob."
+      sets Status Stopped before then. Also build the hourly job PW_ReminderJob. Each Bulk Send has a Kind (A16): Operational for roster audiences, News for wider ones, which also needs News Email Opt-In; the Tag audience is refused until a later tag card (MSG-010, written with the tag amendment after Movement 1)."
     score_slices:
       - score/contracts/messaging.yaml#Broadcasts
       - score/model/people.yaml#Contact
@@ -609,12 +609,17 @@ cards:
         - Send shift and event reminders whose lead time has come
         - 'Send message is refused: Nobody in that group can get email right now'
         - 'Send message is refused: Add a subject and a message'
+        - A News bulk send goes only to people who opted in to news email
+        - Operational is only for a roster, and the Tag audience waits for tags
     test_plan:
       unit:
         - 'previewAudience: Count who a message would reach, and who is skipped for opt-out or no email;
           budget 4 SOQL, 0 DML, 1500 ms CPU'
         - 'sendMessage: Queue a bulk message, held five minutes so it can be stopped; budget 5 SOQL, 2 DML,
           4000 ms CPU'
+        - 'sendMessage saves the Kind: blank is Operational for a Shift, Event, Role, or Program audience and News
+          otherwise; Operational skips Email Opt Out and Portal Only, News also skips everyone without News Email
+          Opt-In'
         - "sendMessage saves the Bulk Send with Status Scheduled and Send At now plus Bulk Send Wait (Minutes),
           or the chosen time, so MSG-001's releaseHeldSends picks it up once Send At passes"
         - 'stopSend: Stop a held bulk send (the red Stop sending button on Home); budget 2 SOQL, 2 DML, 1500
@@ -632,6 +637,8 @@ cards:
           in red.")
         - sendMessage refuses with PW_Error_Msg_No_Recipients ("Nobody in that group can get email right now.")
         - sendMessage refuses with PW_Error_Msg_Empty_Message ("Add a subject and a message.")
+        - sendMessage refuses Operational for a NoShiftInDays or Contacts audience, and any Tag audience, with
+          PW_Error_Validation
         - stopSend refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
         - stopSend refuses with PW_Error_Msg_Too_Late_To_Stop ("Those messages already went out.")
         - 'previewAudience runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,

@@ -170,6 +170,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Broadcast__c.PW_Kind__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Broadcast__c.PW_Send_At__c</field>
         <readable>true</readable>
     </fieldPermissions>

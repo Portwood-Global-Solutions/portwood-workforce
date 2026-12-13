@@ -312,17 +312,20 @@ Every name that differs from the names used in planning, with the label it keeps
     who can read a Public Read Only requirement and edit the role can link them; the requirement
     itself stays editable only by its owner and admins. Chapter Staff's Chapter field does the same,
     so coordinators add staff to any chapter they can see.
-- **Contact and chapters**: Contact is a standard object, so it has no custom sharing reasons and its
-  org-wide default belongs to the org. When Chapters is on, the Chapters step of Set up Portwood checks
-  that the Contact org-wide default is Private and shows the admin how to set it; Portwood then shares
-  each volunteer Contact with its chapter's group through a `ContactShare` with row cause `Manual`
-  (Read/Edit), written and removed by `Chapters.shareChapterRecords`. A manual share survives an
-  owner change only until Portwood's nightly job writes it again. With a Public Contact default the
-  chapter coordinator still sees every volunteer, and the setup check says so. Portwood never grants
-  View All on Contact: it would open every Contact in the org, not only volunteers. With a Private
-  Contact default, org-wide staff see volunteers through the org's own sharing; the setup check
-  suggests a criteria-based sharing rule that shares Contacts with a Volunteer Status with the org's
-  staff group.
+- **Contact and sharing (A15)**: Contact is a standard object, so it has no custom sharing reasons and
+  its org-wide default belongs to the org. Salesforce makes a Contact with no Account private: only its
+  owner and users with View All on Contact (or View All Data) see it. A15 checked this in a scratch org:
+  with Contact sharing Private, a Manual ContactShare on such a Contact is saved but gives no access, to a
+  user or a group; with Contact sharing Controlled by Parent, ContactShare and
+  `AccountShare.ContactAccessLevel` cannot be written, and Contact access follows `AccountAccessLevel`.
+  So every volunteer gets an Account (`People.assignHouseholds`: one household Account per person, never
+  one shared Account; Person Account orgs get business household Accounts too, and NPSP household orgs
+  are skipped), and
+  `Chapters.shareChapterRecords` shares each volunteer with `PW_All_Staff` and with their chapter's
+  group: a Manual ContactShare (Read/Edit), or under Controlled by Parent a Manual AccountShare on their
+  household Account. Portwood never grants View All on Contact in its own sets: it would open every
+  Contact in the org, not only volunteers. The optional `PW_Contact_View_All` set does, for an admin who
+  assigns it knowingly.
 - **Demographics**: the self-reported demographic fields on Contact are in the `demographics` field
   group, so only `PW_Demographics` (assigned on top of another Portwood set) can see them.
 - **History on Contact**: a package cannot turn on history for Contact, so no Contact field tracks

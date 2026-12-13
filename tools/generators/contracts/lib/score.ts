@@ -77,7 +77,7 @@ export interface Template {
 }
 
 export const TEMPLATE_AUDIENCES = ['volunteer', 'guardian', 'staff', 'referee', 'supervisor', 'contact', 'requester'];
-export const TEMPLATE_OPT_OUT = ['transactional', 'reminder', 'news'];
+export const TEMPLATE_OPT_OUT = ['transactional', 'reminder', 'operational', 'news'];
 
 /** Every email template, in file order. */
 export function loadTemplates(root: string): { templates: Template[]; problems: { file: string; message: string }[] } {

@@ -38,6 +38,7 @@ enums:
   OneClickAction: [Confirm, Cancel, Unsubscribe]
   PreferredChannel: [Email, Portal Only]
   Language: [en_US, es]
+  BulkSendKind: [Operational, News]
 
 picklists:
   # A held bulk message is Queued until its hold ends; Stopped is a send stopped in time.
@@ -45,6 +46,7 @@ picklists:
   MessageDirection: PW_Message__c.PW_Direction__c
   PreferredChannel: Contact.PW_Preferred_Channel__c
   Language: Contact.PW_Preferred_Language__c
+  BulkSendKind: PW_Broadcast__c.PW_Kind__c
 
 types:
   AudienceQuery:
@@ -70,6 +72,10 @@ types:
       subject: { type: String, maxLength: 255 }
       bodyHtml: { type: String, maxLength: 32768 }
       sendAt: Datetime?
+      kind:
+        type: BulkSendKind
+        optional: true
+        description: Blank means Operational for a Shift, Event, Role, or Program audience and News for any other
   SendResult:
     description: A held bulk send and when it can no longer be stopped.
     fields:
@@ -85,6 +91,7 @@ types:
       recipients: Integer
       createdByName: String
       sendsAt: Datetime
+      kind: BulkSendKind?
   MessageView:
     description: One logged message.
     fields:
@@ -185,7 +192,13 @@ operations:
     part: Broadcasts
     summary: >-
       Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The
-      coordinator's own subject and words go inside template PW_Bulk_Message.
+      coordinator's own subject and words go inside template PW_Bulk_Message (optOut operational). The Bulk
+      Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a Shift, Event, Role, or Program
+      audience (a roster) and News for NoShiftInDays and Contacts. Operational skips Email Opt Out and
+      Preferred Channel Portal Only and ignores News Email Opt-In; News also skips everyone without News
+      Email Opt-In; quiet hours apply to both. Operational is refused with PW_Error_Validation for an
+      audience that is not a roster, so news never skips the opt-in. The Tag audience has no tag model yet
+      (a later card, MSG-010, after Movement 1), so it is refused with PW_Error_Validation.
     callers: [staff]
     exposure: [aura]
     inputs:

@@ -180,6 +180,8 @@ export interface PermissionSetDef {
     readonly label: string;
     readonly description: string;
     readonly noDataAccess: boolean;
+    /** Object access only, no field access: the set widens which records a user sees, on top of a group that grants the fields. */
+    readonly recordsOnly: boolean;
     readonly fieldGroups: readonly string[];
     /** The package folder the set ships in: `core` (default) or `portal` (it grants portal classes). */
     readonly package: 'core' | 'portal';
@@ -684,6 +686,7 @@ function readPermissionSets(root: string): PermissionSetDef[] {
             label: str(item['label'], `${where}.label`),
             description: str(item['description'], `${where}.description`),
             noDataAccess: optBool(item['noDataAccess'], `${where}.noDataAccess`),
+            recordsOnly: optBool(item['recordsOnly'], `${where}.recordsOnly`),
             fieldGroups: strList(item['fieldGroups'], `${where}.fieldGroups`),
             package: packageOf(item['package'], `${where}.package`),
             group: optBool(item['group'], `${where}.group`),
