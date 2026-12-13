@@ -169,13 +169,17 @@ public inherited sharing class PW_GroupsGroupsPlan {
         return inputs[i].role == PW_GroupsGroupsRules.ROLE_MINOR || PW_GroupsGroupsRules.isMinor(people[i].Birthdate);
     }
 
+    // Sets the household only when there is one, so a user mode insert never writes Account Id blank.
     private Contact newContact(PW_MemberInputDto input) {
-        return new Contact(
+        Contact person = new Contact(
             FirstName = String.isBlank(input.firstName) ? null : input.firstName.trim(),
             LastName = input.lastName.trim(),
             Email = String.isBlank(input.email) ? null : input.email.trim(),
-            Birthdate = input.birthdate,
-            AccountId = householdId
+            Birthdate = input.birthdate
         );
+        if (householdId != null) {
+            person.AccountId = householdId;
+        }
+        return person;
     }
 }
