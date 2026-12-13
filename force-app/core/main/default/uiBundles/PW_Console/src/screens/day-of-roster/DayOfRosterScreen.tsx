@@ -19,12 +19,21 @@ import {
 } from '@/ui';
 import { useWizardAdapters, Wizard, type WizardDraft } from '@/wizard';
 import { createCloseOutWizard } from './closeOutWizard';
-import { localDay, localTime, rosterCounts, rowErrorKey } from './dayOfRoster';
+import {
+  localDay,
+  localTime,
+  rosterCounts,
+  rowErrorKey,
+  TODAY_THEME,
+} from './dayOfRoster';
 import { RosterSummary } from './RosterSummary';
 import { RosterTable } from './RosterTable';
+import { TodayGuide } from './TodayGuide';
 import { useRoster, useShifts } from './useDayData';
+import { useScreenTheme } from './useScreenTheme';
 import { WalkInDialog } from './WalkInDialog';
 import './dayOfRoster.css';
+import './todayTheme.css';
 
 interface Message {
   tone: StatusTone;
@@ -40,7 +49,8 @@ interface CloseOut {
 
 /** Today (#/today): pick a shift, check people in and out, add walk-ins, close out. */
 export function DayOfRosterScreen({ client }: { client: ConsoleClient }) {
-  const { t, formatTimeRange } = useI18n();
+  const { t, formatDate, formatTimeRange } = useI18n();
+  useScreenTheme(TODAY_THEME);
   const drafts = useWizardAdapters().drafts;
   const [params, setParams] = useSearchParams();
   const draftId = params.get('draft');
@@ -196,6 +206,7 @@ export function DayOfRosterScreen({ client }: { client: ConsoleClient }) {
   return (
     <Page
       title={t('dayOfRoster.title')}
+      eyebrow={formatDate(day, 'full')}
       intro={t('dayOfRoster.intro')}
       actions={
         shift && (
@@ -217,6 +228,7 @@ export function DayOfRosterScreen({ client }: { client: ConsoleClient }) {
         )
       }
     >
+      <TodayGuide />
       <div className="pw-roster__top">
         <div className="pw-roster__pickers">
           <DateField

@@ -127,6 +127,10 @@ export function PageShell({
 
 export interface PageProps {
   title: string;
+  /** A short line above the title, such as the section or the date. */
+  eyebrow?: string;
+  /** An icon in a tile beside the title. */
+  icon?: IconName;
   intro?: string;
   /** Buttons beside the title, such as the blue button that starts a wizard. */
   actions?: ReactNode;
@@ -138,6 +142,8 @@ export interface PageProps {
 /** One page: its h1, a line under it, and its content. */
 export function Page({
   title,
+  eyebrow,
+  icon,
   intro,
   actions,
   children,
@@ -146,11 +152,19 @@ export function Page({
   return (
     <div className={cx('pw-page', `pw-page--${width}`)}>
       <div className="pw-page__header">
-        <div>
-          <h1 className="pw-page__title" tabIndex={-1}>
-            {title}
-          </h1>
-          {intro && <p className="pw-page__intro">{intro}</p>}
+        <div className="pw-page__heading">
+          {icon && (
+            <span className="pw-page__icon">
+              <Icon name={icon} size="lg" />
+            </span>
+          )}
+          <div>
+            {eyebrow && <p className="pw-page__eyebrow">{eyebrow}</p>}
+            <h1 className="pw-page__title" tabIndex={-1}>
+              {title}
+            </h1>
+            {intro && <p className="pw-page__intro">{intro}</p>}
+          </div>
         </div>
         {actions && <div className="pw-page__actions">{actions}</div>}
       </div>

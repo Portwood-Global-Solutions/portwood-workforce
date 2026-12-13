@@ -490,6 +490,29 @@ describe('Today, the day-of roster (HRS-004)', () => {
     expect(document.querySelectorAll('[data-pw-action="go"]')).toHaveLength(1);
   });
 
+  it('shows How Today works as three steps, in order', async () => {
+    setup();
+    const guide = await screen.findByRole('region', {
+      name: en['dayOfRoster.guide.title'],
+    });
+    expect(
+      within(guide)
+        .getAllByRole('listitem')
+        .map(item => item.textContent)
+    ).toEqual([
+      en['dayOfRoster.guide.pick'],
+      en['dayOfRoster.guide.checkIn'],
+      en['dayOfRoster.guide.closeOut'],
+    ]);
+  });
+
+  it('turns on its trial look only while open', () => {
+    const { view } = setup();
+    expect(document.documentElement.dataset.pwTheme).toBe('portwood');
+    view.unmount();
+    expect(document.documentElement.dataset.pwTheme).toBeUndefined();
+  });
+
   it('counts who is expected, here, done, and missed', async () => {
     setup({
       roster: [
