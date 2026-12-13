@@ -356,13 +356,17 @@ private class PW_AssignmentPortalServiceTest {
         final List<PW_TemplatedSendDto> sent = new List<PW_TemplatedSendDto>();
 
         /**
-         * Answers one person on the first shift.
-         * @param contactId the person
+         * Answers each person on the first shift.
+         * @param contactIds the people
          * @param shiftIds the shifts
-         * @return the answer
+         * @return each person's answer by Contact Id
          */
-        public List<PW_EligibilityResultDto> forContact(Id contactId, List<Id> shiftIds) {
-            return checkEligibility(new List<Id>{ contactId }, shiftIds);
+        public Map<Id, List<PW_EligibilityResultDto>> forContacts(Set<Id> contactIds, Set<Id> shiftIds) {
+            Map<Id, List<PW_EligibilityResultDto>> answers = new Map<Id, List<PW_EligibilityResultDto>>();
+            for (PW_EligibilityResultDto answer : checkEligibility(new List<Id>(contactIds), new List<Id>(shiftIds))) {
+                answers.put(answer.contactId, new List<PW_EligibilityResultDto>{ answer });
+            }
+            return answers;
         }
 
         /**

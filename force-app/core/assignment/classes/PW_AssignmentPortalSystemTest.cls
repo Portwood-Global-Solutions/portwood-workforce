@@ -68,23 +68,27 @@ private class PW_AssignmentPortalSystemTest {
     }
 
     @IsTest
-    static void checksEachPersonThroughTheEligibilitySystemRoute() {
-        Contact ana = PW_TestDataFactory.contact().put('LastName', 'Ana').insertOne();
+    static void checksEveryoneInOneEligibilityCall() {
+        List<Contact> people = PW_TestDataFactory.createContacts(50);
+        Set<Id> contactIds = new Map<Id, Contact>(people).keySet();
         Datetime nine = Datetime.now().addDays(2);
         PW_Shift__c shift = PW_TestDataFactoryScheduling.shift().withStart(nine).withEnd(nine.addHours(3)).insertOne();
         Map<Id, PW_EligibilityResultDto> answers;
+        Map<Id, PW_EligibilityResultDto> none;
         Integer queries;
 
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>())) {
             Test.startTest();
-            answers = new PW_AssignmentPortalSystem().eligibility(new Set<Id>{ ana.Id }, shift.Id);
+            answers = new PW_AssignmentPortalSystem().eligibility(contactIds, shift.Id);
             queries = Limits.getQueries();
+            none = new PW_AssignmentPortalSystem().eligibility(new Set<Id>(), shift.Id);
             Test.stopTest();
         }
 
-        Assert.areEqual(1, answers.size(), 'one answer for Ana');
-        Assert.areEqual(shift.Id, answers.get(ana.Id).shiftId, 'about the shift asked for');
-        Assert.isNotNull(answers.get(ana.Id).eligible, 'with a yes or no');
-        Assert.isTrue(queries <= 8, 'one person costs ' + queries + ' SOQL');
+        Assert.areEqual(50, answers.size(), 'one answer per person');
+        Assert.areEqual(shift.Id, answers.get(people[0].Id).shiftId, 'about the shift asked for');
+        Assert.isNotNull(answers.get(people[49].Id).eligible, 'with a yes or no');
+        Assert.isTrue(queries <= 10, 'fifty people cost ' + queries + ' SOQL');
+        Assert.isTrue(none.isEmpty(), 'nobody to check asks nothing');
     }
 }
