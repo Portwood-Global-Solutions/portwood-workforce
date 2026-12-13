@@ -13,8 +13,11 @@ public inherited sharing class PW_RetentionScoresSelector {
 
     private static final String COMPLETED = 'Completed';
     private static final String CANCELLED = 'Cancelled';
-    private static final String RECEIVED = 'Received';
     private static final Integer MAX_ASSIGNMENTS = 40000;
+
+    // Lets a test walk the Nonprofit Cloud path in an org without it, for people with no Account.
+    @TestVisible
+    private static Boolean nonprofitCloudOverride;
 
     /**
      * Volunteers at some lapse risks, optionally only those in some programs or a chapter.
@@ -217,7 +220,7 @@ public inherited sharing class PW_RetentionScoresSelector {
     }
 
     private static Boolean hasNonprofitCloud() {
-        return Type.forName('Schema', 'GiftTransaction') != null;
+        return nonprofitCloudOverride ?? Type.forName('Schema', 'GiftTransaction') != null;
     }
 
     /**
@@ -226,17 +229,11 @@ public inherited sharing class PW_RetentionScoresSelector {
      * @return the latest gift date by Contact Id
      */
     public Map<Id, Date> lastPortwoodGift(Set<Id> contactIds) {
-        Map<Id, Date> latest = new Map<Id, Date>();
-        for (AggregateResult row : [
-            SELECT PW_Contact__c person, MAX(PW_Gift_Date__c) lastDate
-            FROM PW_Gift__c
-            WHERE PW_Contact__c IN :contactIds AND PW_Status__c = :RECEIVED
-            WITH USER_MODE
-            GROUP BY PW_Contact__c
-        ]) {
-            latest.put((Id) row.get('person'), (Date) row.get('lastDate'));
-        }
-        return latest;
+        return latestByKey(
+            'SELECT PW_Contact__c person, MAX(PW_Gift_Date__c) lastDate FROM PW_Gift__c ' +
+            'WHERE PW_Contact__c IN :keys AND PW_Status__c = \'Received\' GROUP BY PW_Contact__c',
+            contactIds
+        );
     }
 
     /**
