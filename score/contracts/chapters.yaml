@@ -35,6 +35,8 @@ objects:
   Application: PW_Application__c
   Placement: PW_Placement__c
   TeamDayRequest: PW_Team_Day_Request__c
+  BackgroundCheck: PW_Background_Check__c
+  ExpenseClaim: PW_Expense_Claim__c
   ChapterStaff: PW_Chapter_Staff__c
   PermissionSetAssignment: PermissionSetAssignment
   ContactShare: ContactShare
@@ -143,19 +145,20 @@ operations:
       shares that point at any other chapter. A record with no chapter, and every record while the
       chapters feature is off, is shared Read/Edit with the all-staff group instead (reason
       PW_All_Staff__c; never a Contact), and its all-staff share is removed once it has a chapter. Takes Programs, Contacts, Time Entries, Applications,
-      Placements, and Team Day Requests; answers the number of shares written or removed. Besides
-      ContactShare it writes the share objects PW_Program__Share, PW_Time_Entry__Share,
-      PW_Application__Share, PW_Placement__Share, and PW_Team_Day_Request__Share (the contract rules do
-      not take __Share names under objects).
+      Placements, Team Day Requests, Background Checks, and Expense Claims (the last two take the chapter of
+      their Person); answers the number of shares written or removed. Besides ContactShare it writes the share
+      objects PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share,
+      PW_Team_Day_Request__Share, PW_Background_Check__Share, and PW_Expense_Claim__Share (the contract rules
+      do not take __Share names under objects).
     callers: [system]
     exposure: [internal]
     inputs:
       recordIds: { type: List<Id>, maxItems: 200 }
     output: Integer
     errors: [PW_Error_Too_Many, PW_Error_Chp_Wrong_Object]
-    reads: [Chapter, Program, Contact, TimeEntry, Application, Placement, TeamDayRequest]
+    reads: [Chapter, Program, Contact, TimeEntry, Application, Placement, TeamDayRequest, BackgroundCheck, ExpenseClaim]
     writes: [ContactShare]
-    budget: { soql: 8, dml: 2, cpuMs: 3000 }
+    budget: { soql: 10, dml: 2, cpuMs: 3000 }
   listPublicChapters:
     part: Core
     summary: Chapters anyone can see and follow; an empty list while the chapters feature is off.

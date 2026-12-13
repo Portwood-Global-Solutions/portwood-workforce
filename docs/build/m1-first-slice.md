@@ -84,15 +84,15 @@ validator fails if a card that is not done is covered by no catch-up card, or by
 
 | Catch-up card | Covers | Catch-up card | Covers | Catch-up card | Covers |
 | --- | ---: | --- | ---: | --- | ---: |
-| ASG-010 | 11 | INC-007 | 6 | PPL-002 | 1 |
-| CHP-006 | 6 | INS-007 | 6 | PRV-010 | 9 |
+| ASG-010 | 12 | INC-007 | 6 | PPL-002 | 1 |
+| CHP-006 | 6 | INS-007 | 6 | PRV-010 | 11 |
 | CON-003 | 3 | INT-007 | 6 | REC-005 | 4 |
 | DRQ-005 | 4 | KSK-007 | 6 | RET-006 | 5 |
 | ELG-004 | 3 | MAT-006 | 5 | SCR-007 | 6 |
-| EVT-008 | 7 | MIG-005 | 4 | SET-006 | 9 |
-| GRP-010 | 9 | MSG-008 | 7 | SHF-008 | 10 |
+| EVT-008 | 10 | MIG-005 | 4 | SET-006 | 9 |
+| GRP-010 | 9 | MSG-008 | 8 | SHF-008 | 10 |
 | HRS-013 | 12 | PLC-005 | 4 | SWP-005 | 4 |
-| IDN-007 | 6 | PLT-003 | 2 | TRN-006 | 5 |
+| IDN-007 | 9 | PLT-003 | 5 | TRN-006 | 5 |
 | IMP-006 | 5 | POR-003 | 2 | WTL-004 | 3 |
 | | | | | WVR-007 | 6 |
 
@@ -100,8 +100,8 @@ validator fails if a card that is not done is covered by no catch-up card, or by
 It makes `--full` the default of `npm run ci:local` for every merge, keeps `--fast` for local
 iteration only, and updates `docs/build/org-checks.md`, the pull request template, and this page.
 
-The catch-up work is roughly 176 cards × 0.75 h ≈ 130 builder-hours: about 16 hours with 8
-builders, 8 with 16, plus one `--full` run per round.
+The catch-up work is roughly 189 cards × 0.75 h ≈ 142 builder-hours: about 18 hours with 8
+builders, 9 with 16, plus one `--full` run per round.
 
 ## Gates, amendments, and decisions
 
@@ -120,6 +120,9 @@ builders, 8 with 16, plus one `--full` run per round.
 | A9 | New `People` contract with staff `listPeople` (search by name or email, paged, user mode) | **In the contract**: new module PPL, card **PPL-001**; HRS-006's Who step consumes it |
 | A10 | Sharing option A in the Chapters contract: `recalculateSharing` also keeps Chapter Staff and the `PW_All_Staff` group in step (5 SOQL, 3000 ms CPU); `shareChapterRecords` shares records with no chapter, and every record while Chapters is off, with `PW_All_Staff` | **In the contract**: follow-up **CHP-007** after CHP-005 and PLT-002. The contract names `PW_Chapter_Staff__c`, which PLT-002 adds to the model; until then the validator warns. |
 | A11 | Model gap: `Assignment.rateAssignments` takes a note with each rating (`AssignmentRating.note`, up to 1,000 characters), but the Assignment has no field to keep it | **Proposed as card ASG-012**, a follow-up of ASG-001 and PLT-002: `PW_Assignment__c.PW_Rating_Note__c` (Long Text 1,000, `staffOnly`), saved by `rateAssignments`. The contract does not change. Until it merges, ASG-001 saves the rating and drops the note. |
+| A12 | Events gaps found by the builders: staff need each ticket type for walk-ups; a waitlisted booking needs its place in line; `registerPublic` needs `PW_Error_Evt_Sold_Out`; promotion to a paid ticket needs a rule; ticket QR codes need a library with no CDN | **In the contract and model**: `EventView.ticketTypes` (`EventTicketTypeView`) in card **EVT-009** (after EVT-001; listEvents 4 SOQL, saveEventDraft and publishEvent 6); `RegistrationResult.waitlistPosition` and the sold-out answer in **EVT-010** (after EVT-003); the paid seat hold (D12) in **EVT-011** (after EVT-003 and EVT-010): Registration `PW_Hold_Expires__c`, Payment Status `Expired`, setting `PW_Paid_Hold_Hours__c` (48), templates `PW_Event_Seat_Held` and `PW_Event_Hold_Expired`, the hourly `PW_EventHoldJob`, promoteEventWaitlists 9 SOQL and 5 DML; the vendored QR library in **PLT-006** (`src/ui/qr/`, both bundles). EVT-005 and EVT-006 depend on them |
+| A13 | Identity gaps: scratch orgs cannot make portal users; IDN-003 picks people with `getSettings`; budgets of `referFriend` and `saveMyProfile`; changing a portal email needs proof from both addresses; 6-digit codes; `en_US` | **In the contract and model**: **PLT-005** sets `enableOotbProfExtUserOpsEnable` in the scratch definitions, and IDN-003's article has the subscriber step; IDN-003 consumes `getSettings` now and **IDN-010** moves it to `listPeople`; `referFriend` 4 SOQL; `saveMyProfile` never writes the email and has a real budget; the email change (D10) is the public `confirmEmailChange` in a new EmailChange part, built by **IDN-008** with Login Challenge `PW_Purpose__c`, `PW_Stage__c`, and `PW_New_Email__c` and three templates; 8-digit codes (D11) in **IDN-009**; `preferredLanguage` uses the global `Language` enum (`en_US`, `es`); MSG-001 HTML-escapes merge values |
+| A14 | Provider gaps: requests and results ran with the caller's sharing and no intake rule; Background Check and Expense Claim had no sharing; three budgets were low; PRV-004 lacked mileage and stipend rules | **In the contract and model**: `PW_ProviderSlotsChecksSystem` (PRV-002) and `PW_ProviderSlotsPaymentsSystem` (PRV-003) publish `PW_Provider_Request__e` with data scoped to the resolved Contact and take results only for an open request and an allowed status change (`PW_Error_Prv_Bad_Status_Change`); each result action needs the custom permission `PW_Provider_Intake` (Admin), and gifts get it in **PRV-011**; `shareChapterRecords` shares Background Checks and Expense Claims by their person's chapter (10 SOQL; PLT-002 adds the reasons, CHP-007 the shares); budgets requestBackgroundChecks 3 DML, requestCheckout 2, buildPayoutBatch 4; PRV-004 adds `assignmentId`, the mileage rule of the assignment's program, and a 255-character description, and **PRV-012** adds hourly and per-shift stipends. POR-001 reserves `#/waivers`, `#/tickets`, and `#/events`. Safety officers already read Contact |
 
 | # | Decision |
 | --- | --- |
@@ -128,8 +131,11 @@ builders, 8 with 16, plus one `--full` run per round.
 | D5 | **The demo event has one free ticket type**, "General". |
 | D6 | **Merge after services, for every Movement 1 screen, portal page, and LWC.** A screen merges after the cards that build the operations it calls. |
 | D7 | **The demo volunteer is a test contact**, made by hand in the preview org (steps below). Not a person's real details. |
-| D8 | **IDN-006** builds the large org mode login (RT-06, rules F1) as `PortalIdentity.loginLargeOrg` on the hand-built `PW_GuestLoginResource`. The red team retags the two RT-06 scripts from POR-001 to IDN-006 later; until then POR-001 can merge but not be marked done. |
+| D8 | **IDN-006** builds the large org mode login (RT-06, rules F1) as `PortalIdentity.loginLargeOrg` on the hand-built `PW_GuestLoginResource`. The two RT-06 scripts are now tagged IDN-006, so POR-001 can be marked done; IDN-006 cannot be marked done while they are todo. |
 | D9 | **Three `ci:local` runs at once** on the maintainer's Mac. In the fast lane only the round's `--full` run and a bisect use them; the shared resource per card is the preview org's deploy lock. |
+| D10 | **A portal email change needs the current address to approve it**, then the new address to confirm it (A13, option (a)). Both links go out the way the sign-in link does, so no raw key is kept in a Message. A request for an email already in use is limited to 5 a day per person. |
+| D11 | **Sign-in codes are 8 digits.** With the default limits a person can make at most 1,200 guesses a day for one address, a 1 in 83,333 chance (IDN-009, after the RT-16 and RT-17 fixes, with a red team re-test). |
+| D12 | **A paid seat from an event waitlist is held for 48 hours** (a setting) while the payment app sends its pay link; unpaid, it goes to the next person (EVT-011). |
 
 ### Sharing fix: option A (decided)
 
@@ -304,10 +310,12 @@ org gate was the bottleneck. It is gone, and the lock costs about 5 minutes a ca
 
 ### A working app: every golden journey clickable
 
-**About 37 hours with 8 builders; about 23 hours with 16.** "Working" means all 176 Movement 1 build
+**About 39 hours with 8 builders; about 25 hours with 16.** "Working" means all 189 Movement 1 build
 cards merged and deployed to the preview org, so every screen and portal page runs on live services,
 then a last `--full` run and a click-through of every journey. Catch-up cards are not in it. The table
-was simulated with 175 cards; ASG-012, added since, adds about 10 minutes.
+was simulated with 175 cards. The 14 added since (ASG-012, ASG-013, IDN-008 to IDN-010, PLT-004 to
+PLT-006, PRV-011, PRV-012, EVT-009 to EVT-011, and MSG-009) add about 2.5 hours with 8 builders and
+about 1.5 hours of lock with 16, which the totals above include.
 
 | Pace | Builders | Lock per card | All merged | Plus final `--full` and click-through | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -321,16 +329,16 @@ was simulated with 175 cards; ASG-012, added since, adds about 10 minutes.
 
 The arithmetic at the nominal pace, 8 builders:
 
-1. **Builders**: 176 cards × (1.25 h build + 0.15 h checks) = 246 builder-hours, plus retries (about
-   26 cards × 0.5 h = 13 h) = 259 builder-hours ÷ 8 = **32 h**. This is the bound with 8 builders.
-2. **The deploy lock**: 176 × 5 min = 14.7 h, plus retries (2 h) and the sync after each merge round
-   (about 15 rounds × 9 min = 2 h) = **about 18.5 h**. This is the floor for any number of builders;
+1. **Builders**: 189 cards × (1.25 h build + 0.15 h checks) = 265 builder-hours, plus retries (about
+   28 cards × 0.5 h = 14 h) = 279 builder-hours ÷ 8 = **35 h**. This is the bound with 8 builders.
+2. **The deploy lock**: 189 × 5 min = 15.75 h, plus retries (2 h) and the sync after each merge round
+   (about 15 rounds × 9 min = 2 h) = **about 20 h**. This is the floor for any number of builders;
    with 16 builders the lock is the bound.
 3. **Merge tiers**: the slice (about 4.5 h on its critical path), then five merge tiers below of
    about 1.5 h each, plus the sample data chain (SET-007 to SET-010, four cards in a row) = about
    **13 h**.
-4. The largest is 32 h; the simulation, with the real graph, gives 32.9 h. Add the last `--full`
-   round with fixes (about 2 h) and a click-through of every journey (about 2 h): **about 37 h**.
+4. The largest is 35 h; the simulation, with the real graph and 175 cards, gave 32.9 h. Add the last
+   `--full` round with fixes (about 2 h) and a click-through of every journey (about 2 h): **about 39 h**.
 
 What moves it:
 
@@ -341,7 +349,7 @@ What moves it:
   own lock would.
 - **Failing rounds**: a bisect costs one to three `--full` runs (about 1 h each). They run beside the
   builders, but the dropped card goes back to its builder.
-- **Card size**: HRS-001 (7 operations), SHF-003, and ASG-002 are the big ones. Split by contract part
+- **Card size**: HRS-001 (7 operations) and SHF-003 are the big ones; ASG-002 is now sign-up only. Split by contract part
   if one fails twice.
 
 ## Deploying to the preview org
@@ -429,22 +437,26 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   (A9); SET-007 to SET-010 (the sample data loader in Apex: the plan as the static resource
   `PW_SampleDataPlan`, the chained `PW_SampleDataJob` and the 17 basic rule kinds, the 21 people, place,
   and word kinds, and the planned counts that finish `loadSampleData`); PLT-002 and CHP-007 (sharing option
-  A); ASG-012 (A11, the rating note); 31 catch-up cards; and CON-005, which restores the full rules.
+  A); ASG-012 (A11, the rating note); ASG-013 (the portal schedule, cancel, and lead roster, moved out of
+  ASG-002); PLT-004 (the LWC test harness, which the 14 LWC cards depend on); EVT-009 to EVT-011 and
+  PLT-006 (A12); IDN-008, IDN-009, IDN-010, and PLT-005 (A13); PRV-011 and PRV-012 (A14); MSG-009 (the
+  email greeting and footer labels, after MSG-001); 31 catch-up cards; and CON-005, which restores the full rules.
 - **Changed cards**: CON-001, EVT-004, EVT-006, HRS-004 (the first commit on this branch); ASG-001
   (also owns the shared classes `PW_AssignmentBooking`, `PW_AssignmentChecks`, `PW_AssignmentNotices`,
   and `PW_AssignmentViews`, with their tests); ASG-002 (depends on ASG-001 and reads those classes;
   priority 4, so ASG-004 moves to priority 5); SHF-001 and
   SHF-002 (A1, A2); SHF-005 (roles of the chosen program, "Which event" step, priority 3); ASG-004
-  (open shifts through SHF-007); MAT-001 (out of the slice); POR-001 (depends on POR-002; done only
-  after the RT-06 retag); MSG-001 (only `sendTemplated`, `releaseHeldSends`, `PW_HeldSendJob`, and the
+  (open shifts through SHF-007); MAT-001 (out of the slice); POR-001 (depends on POR-002); MSG-001 (only `sendTemplated`, `releaseHeldSends`, `PW_HeldSendJob`, and the
   new `PW_MessagingSendsSystem` for guest-context sends and `PW_MessagingSendsComposer`; it releases due
   Scheduled bulk sends); MSG-007 (`sendMessage` sets Send At and Status Scheduled); SET-003 (owns
   `score/model/platform.yaml`, only for `PW_Wizard_Draft__c.PW_State_Json__c`); CON-001 (owns
   `score/labels/console-shell.yaml`); POR-002 (also owns `tools/vite/json-sourcemap.ts`, the portal's
   `.prettierrc` and `eslint.config.js`, and the root `.forceignore` and `.prettierignore`; the gate's
-  portal build step is in `scripts/ci-local.sh`, which CON-005 owns); ELG-001 (the seven checks named in
-  `PW_Eligibility_Check__mdt`, `PW_IEligibilityCheck`, `PW_EligibilityFacts`, and the `elg.reason.*` and
-  `elg.action.*` keys of `score/labels/errors-eligibility.yaml`); SHF-003 (fills `ShiftView.locationId`);
+  portal build step is in `scripts/ci-local.sh`, which PLT-004 owns; CON-005 takes it back after
+  PLT-004 is done); ELG-001 (the seven checks named in
+  `PW_Eligibility_Check__mdt`, `PW_IEligibilityCheck`, `PW_EligibilityFacts`, `PW_EligibilityTestData`,
+  `PW_EligibilityChecksBulkTest`, and its `elg.*` keys of `score/labels/errors-eligibility.yaml`; staff
+  see a background check's status only); SHF-003 (fills `ShiftView.locationId`);
   SHF-004 (no location step; that is SHF-010); SHF-006 (consumes `listPrograms`; Close for a day moves to
   SHF-011); HRS-003 (fills the approval item's program); HRS-005 (consumes `listPrograms`; its totals
   scenario is API only); HRS-006 (consumes `listPeople`); SET-001 (`PW_SetupOrgProfile`,
@@ -452,16 +464,22 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   `score/permissions/setup.yaml` into `PW_Grants_Admin`, and `score/labels/setup-wizard.yaml`; no
   `PW_SampleDataJob`); SET-004 (its labels move to `score/labels/setup-screen.yaml`, because SET-001
   now owns `setup-wizard.yaml`); SHF-005 (its labels need `wizard.shfScheduleWizard.draftFailed`, the
-  wizard's draft message for CON-004's `draftErrorKey`).
+  wizard's draft message for CON-004's `draftErrorKey`); ASG-002 (sign-up only); ASG-003 (consumes
+  `listPeople`); ASG-005 (depends on ASG-013); IDN-002 (no email change in `saveMyProfile`); IDN-003
+  (consumes `getSettings`, the subscriber step for external users); PRV-002 to PRV-004 (A14); PLT-002
+  (follows PRV-002 for `score/model/provider-slots.yaml`); CHP-007 (shares Background Checks and
+  Expense Claims); POR-001 (reserves three routes); SHF-010 (owns `score/screens/program-wizard.yaml`
+  for its Where step; its article is deferred); MSG-001 (`PW_HeldSendJob` runs hourly); EVT-005 and
+  EVT-006 (depend on the A12 cards and PLT-006).
 - **Tooling** also gains a `platform` section (shared code no contract describes, with at least one
   regression script), and a card that is not done may take over a path of a `done` card; that card's
   regression scripts still run when the path changes. PLT-001 takes the identity classes from PLAT-000
   and CON-004 takes `src/wizard` from CON-000 this way.
-- The RT-06 row in `docs/security/m0-red-team.md` names IDN-006 as the fix; the scripts stay tagged
-  POR-001 until the red team moves them.
+- The RT-06 row in `docs/security/m0-red-team.md` names IDN-006 as the fix, and the two `[RT-06]`
+  `test.todo` scripts are tagged `@card:IDN-006` (they were tagged POR-001).
 - Regression skeletons of the changed and new cards were regenerated (none had been started).
 
-Movement 1 now has **208 cards: 176 build cards, 31 catch-up cards, and CON-005** (210 with the two
+Movement 1 now has **221 cards: 189 build cards, 31 catch-up cards, and CON-005** (223 with the two
 Movement 0 example cards).
 
 ## Not made here

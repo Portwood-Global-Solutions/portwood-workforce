@@ -465,7 +465,7 @@ export class PortalIdentityClient {
     this.transport = transport;
   }
 
-  /** Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
   requestSignIn(input: InputOf<'PortalIdentity.requestSignIn'>): Promise<OutputOf<'PortalIdentity.requestSignIn'>> {
     return this.transport.invoke('PortalIdentity.requestSignIn', input);
   }
@@ -475,7 +475,7 @@ export class PortalIdentityClient {
     return this.transport.invoke('PortalIdentity.exchangeLink', input);
   }
 
-  /** Trade the email and 6-digit code for a session; attempts are counted and limited. */
+  /** Trade the email and 8-digit code for a session; attempts are counted and limited. */
   exchangeCode(input: InputOf<'PortalIdentity.exchangeCode'>): Promise<OutputOf<'PortalIdentity.exchangeCode'>> {
     return this.transport.invoke('PortalIdentity.exchangeCode', input);
   }
@@ -521,7 +521,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. Requests are published from each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
@@ -534,7 +534,7 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.getGiveLink', {});
   }
 
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. */
   submitMyExpenseClaim(input: InputOf<'ProviderSlots.submitMyExpenseClaim'>): Promise<OutputOf<'ProviderSlots.submitMyExpenseClaim'>> {
     return this.transport.invoke('ProviderSlots.submitMyExpenseClaim', input);
   }

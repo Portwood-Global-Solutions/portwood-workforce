@@ -240,7 +240,7 @@ objects:
         type: Text(64)
         label: Code Digest
         apexOnly: true
-        help: Keyed SHA-256 fingerprint (HMAC) of the six-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed.
+        help: Keyed SHA-256 fingerprint (HMAC) of the eight-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed.
         sample: { kind: digest }
       PW_Link_Digest__c:
         type: Text(64)

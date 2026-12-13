@@ -30,7 +30,8 @@ public inherited sharing class PW_EventRegistrationSetupServiceStub implements P
     }
 
     /**
-     * Not built yet: events for staff, with registration counts.
+     * Not built yet: events for staff, with registration counts and each ticket type with the seats
+     * it has left.
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */
