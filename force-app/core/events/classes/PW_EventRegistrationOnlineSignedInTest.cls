@@ -368,7 +368,7 @@ private class PW_EventRegistrationOnlineSignedInTest {
             PW_EventOnlineTestKit.assertRefused(
                 ana.Id,
                 PW_EventOnlineTestKit.oneTicket(dinner.Id, seat.Id),
-                PW_Exception.LABEL_NOT_AUTHORIZED
+                'PW_Error_Not_Found'
             );
             PW_RegistrationResultDto benBooked = service()
                 .registerMe(
@@ -500,9 +500,9 @@ private class PW_EventRegistrationOnlineSignedInTest {
                 Assert.fail('Ana cannot cancel Ben\'s booking');
             } catch (PW_Exception error) {
                 Assert.areEqual(
-                    PW_Exception.LABEL_NOT_AUTHORIZED,
+                    'PW_Error_Not_Found',
                     error.getLabelKey(),
-                    'The refusal is not authorized'
+                    'Another person\'s booking answers not found, so the session stays'
                 );
             }
             Assert.areEqual(

@@ -23,6 +23,7 @@ public inherited sharing class PW_EventRegistrationOnlineRules {
     /** The refusal for an event or ticket that takes no sign-ups now. */
     public static final String LABEL_CLOSED = 'PW_Error_Evt_Registration_Closed';
     private static final String LABEL_SOLD_OUT = 'PW_Error_Evt_Sold_Out';
+    private static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
     private static final String TICKET_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
     /**
@@ -71,7 +72,7 @@ public inherited sharing class PW_EventRegistrationOnlineRules {
      */
     public static void requireMayBook(PW_Event__c event, Id contactId) {
         if (event.PW_Visibility__c == INVITE_ONLY && !PW_EventRegistrationOnlineSystem.isInvited(event.Id, contactId)) {
-            throw PW_Exception.notAuthorized('The event is invite only');
+            throw new PW_Exception('The event is invite only').withLabelKey(LABEL_NOT_FOUND);
         }
         if (!event.PW_Show_On_Portal__c) {
             throw PW_Exception.validation(LABEL_CLOSED, 'The event is not on the portal');

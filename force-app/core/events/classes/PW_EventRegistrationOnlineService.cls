@@ -106,7 +106,7 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
         }
         PW_Registration__c mine = found[0];
         if (mine.PW_Registrant__c != contactId) {
-            throw PW_Exception.notAuthorized('The registration belongs to someone else');
+            throw new PW_Exception('No such registration').withLabelKey(LABEL_NOT_FOUND);
         }
         if (
             mine.PW_Status__c != PW_EventRegistrationOnlineRules.REGISTERED &&
