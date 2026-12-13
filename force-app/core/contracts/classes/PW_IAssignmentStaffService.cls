@@ -24,7 +24,8 @@ public interface PW_IAssignmentStaffService {
 
     /**
      * Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots
-     * to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
+     * to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at
+     * most 50 shifts a call.
      *
      * Callers: staff, system, lwc. Budget: 8 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Not_Found.

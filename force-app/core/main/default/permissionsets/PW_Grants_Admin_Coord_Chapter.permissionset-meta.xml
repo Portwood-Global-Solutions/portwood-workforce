@@ -99,6 +99,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>Contact.MobilePhone</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>true</editable>
         <field>PW_Application_Answer__c.PW_Answer_Text__c</field>
         <readable>true</readable>
@@ -166,6 +170,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>PW_Broadcast__c.PW_Event__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Broadcast__c.PW_Kind__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

@@ -52,7 +52,13 @@ global with sharing class PW_ConsoleMessagingResource {
     /**
      * The JSON body of Messaging.sendMessage: queue a bulk message, held for Bulk Send Wait (five
      * minutes by default) so it can be stopped. The coordinator's own subject and words go inside
-     * template PW_Bulk_Message.
+     * template PW_Bulk_Message (optOut operational). The Bulk Send keeps its Kind (PW_Kind__c). A
+     * blank kind is Operational for a Shift, Event, Role, or Program audience (a roster) and News
+     * for NoShiftInDays and Contacts. Operational skips Email Opt Out and Preferred Channel Portal
+     * Only and ignores News Email Opt-In; News also skips everyone without News Email Opt-In; quiet
+     * hours apply to both. Operational is refused with PW_Error_Validation for an audience that is
+     * not a roster, so news never skips the opt-in. The Tag audience has no tag model yet (a later
+     * card, MSG-010, after Movement 1), so it is refused with PW_Error_Validation.
      *
      * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Msg_No_Recipients,
      * PW_Error_Msg_Empty_Message, PW_Error_Validation.
@@ -122,7 +128,10 @@ global with sharing class PW_ConsoleMessagingResource {
 
     /**
      * The JSON body of Messaging.replyToVolunteer: a coordinator answers a volunteer by email
-     * (template PW_Staff_Reply); the reply is logged on the thread.
+     * (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through
+     * Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation
+     * template, so the logged Message holds only the reply text, it is never held, and at the daily
+     * limit it fails with PW_Error_Msg_Daily_Limit.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.

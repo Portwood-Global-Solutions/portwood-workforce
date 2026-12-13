@@ -8,5 +8,6 @@
     <relationshipLabel>Shifts</relationshipLabel>
     <relationshipName>PW_Shifts</relationshipName>
     <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>true</reparentableMasterDetail>
     <type>MasterDetail</type>
 </CustomField>

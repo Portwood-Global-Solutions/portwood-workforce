@@ -49,9 +49,11 @@ public interface PW_IKioskCheckInService {
     /**
      * Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when
      * the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself
-     * through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn.
+     * through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make
+     * Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here
+     * (A21).
      *
-     * Callers: kioskToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 10 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
@@ -64,7 +66,7 @@ public interface PW_IKioskCheckInService {
      * Registration and its Attendee, as the staff scan does.
      *
      * Callers: kioskToken. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation.
+     * PW_Error_Validation, PW_Error_Ksk_Not_Here.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param ticketCode Ticket code. At most 64 characters.
      * @return what the door scanner shows.

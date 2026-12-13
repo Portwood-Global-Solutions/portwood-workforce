@@ -334,6 +334,15 @@
         }
       ]
     },
+    "CourseEnrollmentView": {
+      "enrollmentId": "a0PPW0002387859464",
+      "contactId": "003PW0002915229726",
+      "name": "Sample name",
+      "status": "Enrolled",
+      "score": 3,
+      "attempts": 3,
+      "passedOn": "2027-03-06"
+    },
     "CourseResultInput": {
       "enrollmentId": "a0PPW0004228840622",
       "status": "Enrolled",
@@ -953,7 +962,8 @@
       "templateKey": "sample.key",
       "subject": "Sample subject",
       "bodyHtml": "Sample body html",
-      "sendAt": "2027-03-06T18:00:00.000Z"
+      "sendAt": "2027-03-06T18:00:00.000Z",
+      "kind": "Operational"
     },
     "MessageView": {
       "messageId": "a0PPW0002333602749",
@@ -1030,7 +1040,8 @@
       "subject": "Sample subject",
       "recipients": 3,
       "createdByName": "Sample created by name",
-      "sendsAt": "2027-03-06T18:00:00.000Z"
+      "sendsAt": "2027-03-06T18:00:00.000Z",
+      "kind": "Operational"
     },
     "PeoplePage": {
       "people": [
@@ -1449,6 +1460,10 @@
       "deploymentId": "Sample deployment id",
       "pending": true
     },
+    "SettingsSaveStatus": {
+      "state": "Saving",
+      "messageKey": "sample.key"
+    },
     "SettingsView": {
       "identityMode": "Small",
       "hoursApprovalMode": "Automatic",
@@ -1618,6 +1633,12 @@
       "contactId": "003PW0000731892156",
       "inReplyToId": "a0PPW0000946421564",
       "bodyText": "Sample body text"
+    },
+    "StaffUserView": {
+      "userId": "005PW0003531553821",
+      "name": "Sample name",
+      "email": "pat.lee@example.org",
+      "groups": ["PW_Admin"]
     },
     "StepDecision": {
       "volunteerScreeningIds": ["a0PPW0003051919619"],
@@ -2806,7 +2827,8 @@
         "subject": "Sample subject",
         "recipients": 3,
         "createdByName": "Sample created by name",
-        "sendsAt": "2027-03-06T18:00:00.000Z"
+        "sendsAt": "2027-03-06T18:00:00.000Z",
+        "kind": "Operational"
       }
     ],
     "Messaging.listThreads": [
@@ -3266,6 +3288,10 @@
       "deploymentId": "Sample deployment id",
       "pending": true
     },
+    "Setup.getSettingsSaveStatus": {
+      "state": "Saving",
+      "messageKey": "sample.key"
+    },
     "Setup.setFeatures": {
       "deploymentId": "Sample deployment id",
       "pending": true
@@ -3275,6 +3301,14 @@
       "passed": true,
       "messageKey": "sample.key"
     },
+    "Setup.listStaffUsers": [
+      {
+        "userId": "005PW0003531553821",
+        "name": "Sample name",
+        "email": "pat.lee@example.org",
+        "groups": ["PW_Admin"]
+      }
+    ],
     "Setup.assignPermissions": [
       {
         "recordId": "a0PPW0004272797149",
@@ -3535,6 +3569,17 @@
         "enrolled": 3,
         "passed": 3,
         "active": true
+      }
+    ],
+    "Training.listCourseRoster": [
+      {
+        "enrollmentId": "a0PPW0002387859464",
+        "contactId": "003PW0002915229726",
+        "name": "Sample name",
+        "status": "Enrolled",
+        "score": 3,
+        "attempts": 3,
+        "passedOn": "2027-03-06"
       }
     ],
     "Training.enrollInCourse": [

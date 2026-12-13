@@ -120,3 +120,27 @@ Feature: Platform: identity and sharing
     Then the QR code reads back as "K7Q2M9XP"
     And neither bundle requests the QR library, or anything else for it, from another origin
 
+  # ---------------------------------------------------------------------------------------------
+  # PLT-007 Every shift gets a check-in code
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-007 @api
+  Scenario: Every new shift gets a check-in code
+    Given a Program "Food Bank" with a Role "Sorter" and a published weekly schedule
+    When the nightly PW_ShiftGenerationJob makes 12 shifts, and a coordinator adds one shift with Check-In Code "SORT-7Q2X"
+      """
+      Shift = PW_Shift__c (PW_Check_In_Ref__c)
+      """
+    Then each of the 12 generated shifts has an 8-character Check-In Code, all different, with no 0, O, 1, I, or L
+    And the coordinator's shift keeps "SORT-7Q2X"
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-008 Hours, event, engagement, and retention report folders are for staff only
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-008 @api
+  Scenario: Only staff can open the hours, event, engagement, and retention reports
+    Given a coordinator "Kim Diaz" in PW_All_Staff and a user "Una Unlisted" with no Portwood permission set group
+    When each looks for the Hours, Event, Engagement, and Retention report and dashboard folders
+    Then "Kim Diaz" can open all eight folders and run the reports, but not change the folders
+    And "Una Unlisted" sees none of them

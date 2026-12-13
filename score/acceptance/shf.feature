@@ -477,7 +477,7 @@ Feature: Shift generation
       """
       PW_Assignment__c.PW_Status__c, PW_Cancelled_On__c, PW_Cancel_Reason__c
       """
-    And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben, each offering "Sun Sort"
+    And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben, each offering "Sun Sort": its findLink opens the portal's open shifts with ?shift=<the Id of "Sun Sort">
     And no email is queued for Cara
     And the answer is a CancelOutcome with shiftsCancelled 1, eventsCancelled 0, peopleNotified 2, and attendeesNotified 0
 
@@ -548,7 +548,7 @@ Feature: Shift generation
     And at "Main Warehouse" this Saturday: 10 shifts with 200 Confirmed Assignments between them
     When the coordinator closes "Main Warehouse" for this Saturday with reason "Ice storm"
     Then all 10 shifts and all 200 Assignments have Status "Cancelled"
-    And 200 "Shift cancelled" emails (PW_Shift_Cancelled) are queued
+    And 200 "Location closed" emails (PW_Location_Closed) are queued
     And the call stays within 8 SOQL queries, 4 DML statements, and 6000 ms of CPU
 
   # ---------------------------------------------------------------------------------------------
@@ -806,10 +806,12 @@ Feature: Shift generation
       | Past Sort  | yesterday    | Open      | 6             | 1         | Public          |
       | Team Sort  | next Tue 9am | Open      | 6             | 0         | Volunteers Only |
       | Quiet Sort | next Wed 9am | Open      | 6             | 0         | Invite Only     |
+    And "Sorter" has an Open-Ended (drop-in) Public shift "Drop Sort" next Thursday at 9am with no People Needed
     And a Draft program "Garden Days" with a Public Role "Weeder" and an Open shift next Saturday
     When a person with no session lists open shifts
-    Then the answer has 2 OpenShiftViews, "Sat Sort" then "Sun Sort", soonest first
+    Then the answer has 3 OpenShiftViews, "Sat Sort", "Sun Sort", then "Drop Sort", soonest first
     And "Sat Sort" has roleName "Sorter", programName "Food Rescue", locationName "Main Warehouse", and spotsLeft 4
+    And "Drop Sort" has spotsLeft null, because a drop-in shift has no limit
     And no answer names a person booked on a shift or a shift lead
 
   @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest @security
@@ -941,3 +943,15 @@ Feature: Shift generation
     Then every control is reachable with Tab and shows a visible focus ring
     And every button has words and an icon
     And axe finds no WCAG 2.1 AA violations
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-012 Share new programs at once
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-012 @api @op:ShiftGeneration.saveProgramDraft
+  Scenario: Another coordinator can edit a program as soon as it is saved
+    Given Chapters is off, and coordinators "Kim Diaz" and "Lee Park" with the "Portwood Coordinator" permission set group
+    And an active Requirement "General waiver" made by an admin
+    When "Kim Diaz" saves a new Program "Book Drive" with a Role "Sorter" that needs "General waiver"
+    And the queued sharing job runs
+    Then "Lee Park" can change "Book Drive", add a Shift to "Sorter", and link "General waiver" to "Sorter"
