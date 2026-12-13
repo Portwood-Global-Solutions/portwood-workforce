@@ -46,7 +46,7 @@ public without sharing class PW_WaiverExpiryJob implements Schedulable, Database
      * @return the query locator
      */
     public Database.QueryLocator start(Database.BatchableContext context) {
-        Date remindOn = asOf.addDays(PW_WaiverSigningSystem.reminderDays());
+        Date remindOn = asOf.addDays(PW_WaiverSigningViews.reminderDays());
         return Database.getQueryLocator(
             [
                 SELECT Id, PW_Contact__c, PW_Expires_On__c, PW_Waiver_Template__r.Name

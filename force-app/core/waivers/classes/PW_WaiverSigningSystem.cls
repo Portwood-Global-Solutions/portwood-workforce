@@ -140,10 +140,10 @@ public without sharing class PW_WaiverSigningSystem {
      * The signatures that count today for people in waiver series.
      * @param contactIds the people
      * @param series the series codes
-     * @param today the day they must still count on
+     * @param onDay the day they must still count on
      * @return the signatures
      */
-    public static List<PW_Waiver_Acceptance__c> currentSignatures(Set<Id> contactIds, Set<String> series, Date today) {
+    public static List<PW_Waiver_Acceptance__c> currentSignatures(Set<Id> contactIds, Set<String> series, Date onDay) {
         return [
             SELECT PW_Contact__c, PW_Waiver_Template__r.PW_Series__c, PW_Status__c, PW_Expires_On__c
             FROM PW_Waiver_Acceptance__c
@@ -152,7 +152,7 @@ public without sharing class PW_WaiverSigningSystem {
                 AND PW_Waiver_Template__r.PW_Series__c IN :series
                 AND PW_Status__c = :VALID
                 AND (PW_Expires_On__c = NULL
-                OR PW_Expires_On__c >= :today)
+                OR PW_Expires_On__c >= :onDay)
             WITH SYSTEM_MODE
             LIMIT :MAX_ROWS
         ];
@@ -233,14 +233,14 @@ public without sharing class PW_WaiverSigningSystem {
         PW_Waiver_Acceptance__c signature = signing.record();
         Map<String, ContentVersion> files = signing.files(signature);
         Database.insert(files.values(), AccessLevel.SYSTEM_MODE);
-        signature.PW_Ink_Image_File_Id__c = files.get(PW_WaiverSigningEvidence.INK)?.Id;
-        signature.PW_Pdf_File_Id__c = files.get(PW_WaiverSigningEvidence.PDF)?.Id;
+        signature.PW_Ink_Image_File_Id__c = files.get(PW_WaiverSigningEvidence.INK_FILE)?.Id;
+        signature.PW_Pdf_File_Id__c = files.get(PW_WaiverSigningEvidence.PDF_FILE)?.Id;
         Database.insert(signature, AccessLevel.SYSTEM_MODE);
         publish(new List<PW_Waiver_Accepted__e>{ accepted(signature) });
         PW_SignWaiverResultDto result = new PW_SignWaiverResultDto();
         result.acceptanceId = signature.Id;
         result.expiresOn = signature.PW_Expires_On__c;
-        ContentVersion pdf = files.get(PW_WaiverSigningEvidence.PDF);
+        ContentVersion pdf = files.get(PW_WaiverSigningEvidence.PDF_FILE);
         result.signedPdf = pdf == null ? null : PW_WaiverSigningViews.fileLink(pdf.Id, pdf.PathOnClient);
         return result;
     }

@@ -131,8 +131,8 @@ private class PW_RecordSignatureActionTest {
             Contact gone = PW_TestDataFactory.contact().insertOne();
             Id goneId = gone.Id;
             delete gone;
-            PW_RecordSignatureAction.Request future = paper(ana.Id, active.Id);
-            future.signedOn = Datetime.now().addDays(2);
+            PW_RecordSignatureAction.Request later = paper(ana.Id, active.Id);
+            later.signedOn = Datetime.now().addDays(2);
             PW_RecordSignatureAction.Request badPdf = paper(ana.Id, active.Id);
             badPdf.signedPdfId = ana.Id;
             PW_RecordSignatureAction.Request fax = paper(ana.Id, active.Id);
@@ -142,7 +142,7 @@ private class PW_RecordSignatureActionTest {
                 asDto(paper(goneId, active.Id)),
                 asDto(paper(ana.Id, draft.Id)),
                 asDto(fax),
-                asDto(future),
+                asDto(later),
                 asDto(badPdf),
                 null
             };

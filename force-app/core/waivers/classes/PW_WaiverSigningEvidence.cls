@@ -5,13 +5,13 @@
  */
 public inherited sharing class PW_WaiverSigningEvidence {
     /** The drawn mark's file. */
-    public static final String INK = 'ink';
+    public static final String INK_FILE = 'ink';
     /** The signed PDF's file. */
-    public static final String PDF = 'pdf';
+    public static final String PDF_FILE = 'pdf';
 
     private static final String VALID = 'Valid';
-    private static final String SELF = 'Self';
-    private static final String GUARDIAN = 'Guardian';
+    private static final String BY_SELF = 'Self';
+    private static final String BY_GUARDIAN = 'Guardian';
 
     private final PW_Waiver_Template__c template;
     private final Contact covered;
@@ -71,7 +71,7 @@ public inherited sharing class PW_WaiverSigningEvidence {
             PW_Waiver_Template__c = template.Id,
             PW_Template_Version__c = template.PW_Version__c,
             PW_Status__c = VALID,
-            PW_Accepted_By__c = guardian == null ? SELF : GUARDIAN,
+            PW_Accepted_By__c = guardian == null ? BY_SELF : BY_GUARDIAN,
             PW_Guardian__c = guardian?.Id,
             PW_Accepted_On__c = signedOn,
             PW_Expires_On__c = months == null ? null : Date.today().addMonths(months.intValue()),
@@ -99,11 +99,11 @@ public inherited sharing class PW_WaiverSigningEvidence {
             .left(200);
         Map<String, ContentVersion> files = new Map<String, ContentVersion>();
         if (ink != null) {
-            files.put(INK, file(baseName + ' - mark.png', ink));
+            files.put(INK_FILE, file(baseName + ' - mark.png', ink));
         }
         Blob pdf = new SignedPdf(this, signature).render();
         if (pdf != null) {
-            files.put(PDF, file(baseName + '.pdf', pdf));
+            files.put(PDF_FILE, file(baseName + '.pdf', pdf));
         }
         return files;
     }
@@ -138,7 +138,7 @@ public inherited sharing class PW_WaiverSigningEvidence {
             try {
                 return Blob.toPdf(html());
             } catch (Exception error) {
-                PW_ErrorLog.log('PW_WaiverSigningSystem.SignedPdf', error, String.valueOf(template.Id));
+                PW_ErrorLog.log('PW_WaiverSigningEvidence.SignedPdf', error, String.valueOf(template.Id));
                 return null;
             }
         }
