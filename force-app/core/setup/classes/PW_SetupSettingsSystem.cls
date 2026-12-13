@@ -68,15 +68,25 @@ public without sharing class PW_SetupSettingsSystem {
             return null;
         }
         Id fileId = Id.valueOf(logoFileId);
-        Id documentId = fileId.getSobjectType() == ContentDocument.SObjectType ? fileId : null;
-        Id versionId = fileId.getSobjectType() == ContentVersion.SObjectType ? fileId : null;
+        Id versionId = fileId.getSobjectType() == ContentDocument.SObjectType ? latestVersionOf(fileId) : fileId;
         List<ContentVersion> versions = [
             SELECT Id
             FROM ContentVersion
-            WHERE (ContentDocumentId = :documentId AND IsLatest = TRUE) OR Id = :versionId
+            WHERE Id = :versionId
             WITH SYSTEM_MODE
             LIMIT 1
         ];
         return versions.isEmpty() ? null : FILE_PATH + versions[0].Id;
+    }
+
+    private static Id latestVersionOf(Id documentId) {
+        List<ContentDocument> documents = [
+            SELECT LatestPublishedVersionId
+            FROM ContentDocument
+            WHERE Id = :documentId
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        return documents.isEmpty() ? null : documents[0].LatestPublishedVersionId;
     }
 }
