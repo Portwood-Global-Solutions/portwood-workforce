@@ -178,7 +178,7 @@ public without sharing class PW_PeopleHouseholdsSystem {
     private static PW_ErrorLog.Entry problem(String what, Database.SaveResult result, Id contactId) {
         List<String> messages = new List<String>();
         for (Database.Error error : result.getErrors()) {
-            messages.add(error.getStatusCode() + ': ' + error.getMessage());
+            messages.add(String.valueOf(error.getStatusCode()) + ': ' + error.getMessage());
         }
         return new PW_ErrorLog.Entry(SOURCE, what + ': ' + String.join(messages, '; '), PW_ErrorLog.SEVERITY_ERROR)
             .withContext(contactId);

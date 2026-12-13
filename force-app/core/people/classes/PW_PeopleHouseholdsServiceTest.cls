@@ -112,7 +112,11 @@ private class PW_PeopleHouseholdsServiceTest {
                 }
             );
             Test.startTest();
-            Integer given = PW_PeopleServices.households().assignHouseholds(idsOf(people));
+            // Noa signs up on the portal, as the site guest; staff add Ava.
+            PW_PeopleHouseholdsSystem.guestOverride = true;
+            Integer given = PW_PeopleServices.households().assignHouseholds(new List<Id>{ people[0].Id });
+            PW_PeopleHouseholdsSystem.guestOverride = false;
+            given += PW_PeopleServices.households().assignHouseholds(new List<Id>{ people[1].Id });
             Test.stopTest();
             Assert.areEqual(2, given, 'Both volunteers are given an Account');
             Map<Id, Contact> after = reread(people);
