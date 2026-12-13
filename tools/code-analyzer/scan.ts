@@ -16,7 +16,8 @@
 // A scan fails when either pass reports a violation; when Code Analyzer says it could not parse a
 // file (it skips such a file and still reports zero, so a skipped file never passes); when an
 // engine did not run, warned, or failed (engine-checks.ts); when Graph Engine printed no summary or
-// found no entry point in Apex that has one; or when a UI bundle has no build.
+// found no entry point in Apex that has one; when a UI bundle has no build; or when a bundle ships
+// Console kit files that are not the Console's own, unchanged (kit-check.ts).
 
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -45,6 +46,7 @@ import {
     sfgeSummary,
     uiBundles
 } from './engine-checks.ts';
+import { kitProblems } from './kit-check.ts';
 
 /** Package folders the engine checks look in. */
 const PACKAGE_FOLDERS = ['force-app'];
@@ -128,6 +130,13 @@ function checkEngines(result: RunResult): number {
     if (bundles.length > 0) {
         process.stdout.write(`UI bundles scanned: ${bundles.map((entry) => entry.bundle).join(', ')}\n`);
     }
+    // The uibundle engine skips the Console kit the portal links in; this check covers it (kit-check.ts).
+    problems.push(
+        ...kitProblems(
+            REPO_ROOT,
+            bundles.map((entry) => entry.bundle)
+        )
+    );
 
     if (problems.length > 0) {
         process.stdout.write(
