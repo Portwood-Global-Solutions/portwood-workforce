@@ -1,0 +1,786 @@
+# Movement 1 task cards for the Groups service (score/contracts/groups.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: GRP
+service: Groups
+cards:
+  - id: GRP-001
+    title: 'Groups service: groups'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_GroupsGroupsService, implementing PW_IGroupsGroupsService from score/contracts/groups.yaml:
+      groups and households, and their members. Queries go in PW_GroupsGroupsSelector with bind variables and
+      WITH USER_MODE. Portal and public operations read and write through PW_GroupsGroupsSystem (without
+      sharing, with a header comment), filtered to the resolved identity's Contact or what it may act for; the
+      generated PW_GuestGroupsResource already resolves the session."
+    score_slices:
+      - score/contracts/groups.yaml#Groups
+      - score/model/partners.yaml#Account
+      - score/model/people.yaml#Contact
+      - score/model/people.yaml#PW_Group_Member__c
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Groups.saveGroup
+      - Groups.addMembers
+      - Groups.getMyGroup
+      - Groups.addMyGroupMembers
+      - Groups.removeMyGroupMember
+    consumes: []
+    files:
+      - force-app/core/groups/classes/PW_GroupsGroupsService.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsSelector.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsSystem.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsGroupsServiceTest.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsSelectorTest.cls
+      - force-app/core/groups/classes/PW_GroupsGroupsSystemTest.cls
+      - tests/regression/api/grp/GRP-001.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/grp.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - Save a group or household
+        - Staff add people to a group (the Add to Group quick action)
+        - The group or household the signed-in volunteer leads, with members
+        - A group leader or household manager adds members
+        - A group leader takes someone out of their group (their Contact stays)
+        - 'Add members is refused: A minor needs a parent or guardian in the group'
+        - "Get my group is refused: Only the group's leader can do that"
+        - Groups groups refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'saveGroup: Save a group or household; budget 3 SOQL, 2 DML, 500 ms CPU'
+        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 4 SOQL, 2 DML, 1500
+          ms CPU'
+        - 'getMyGroup: The group or household the signed-in volunteer leads, with members; budget 4 SOQL, 0
+          DML, 500 ms CPU'
+        - 'addMyGroupMembers: A group leader or household manager adds members; budget 5 SOQL, 3 DML, 1000 ms
+          CPU'
+        - 'removeMyGroupMember: A group leader takes someone out of their group (their Contact stays); budget
+          4 SOQL, 1 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - addMembers with 100 items in one call stays within its budget
+        - addMyGroupMembers with 20 items in one call stays within its budget
+      negative:
+        - saveGroup refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - addMembers refuses with PW_Error_Grp_Minor_Needs_Guardian ("A minor needs a parent or guardian in
+          the group.")
+        - getMyGroup refuses with PW_Error_Grp_Not_Leader ("Only the group's leader can do that.")
+        - addMyGroupMembers refuses with PW_Error_Grp_Too_Young ("Portwood can't hold accounts for children
+          under 13. Add them as a minor in your family instead.")
+        - removeMyGroupMember refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
+          removed.")
+        - 'saveGroup runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no records and changes none'
+      guest:
+        - 'getMyGroup: no session, a blank, expired, revoked, or forged session, or one without the self scope
+          answers 401 before any query'
+        - 'addMyGroupMembers: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
+        - "addMyGroupMembers: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+        - 'removeMyGroupMember: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
+        - "removeMyGroupMember: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: GRP-002
+    title: 'Groups service: team days'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_GroupsTeamDaysService, implementing PW_IGroupsTeamDaysService from
+      score/contracts/groups.yaml: corporate team day requests and partner reports. Queries go in
+      PW_GroupsTeamDaysSelector with bind variables and WITH USER_MODE. Portal and public operations read and
+      write through PW_GroupsTeamDaysSystem (without sharing, with a header comment), filtered to the resolved
+      identity's Contact or what it may act for; the generated PW_GuestGroupsResource already resolves the
+      session. Calls ShiftGeneration.createShift, Assignment.assignPeople through the generated PW_*Services
+      accessors."
+    score_slices:
+      - score/contracts/groups.yaml#TeamDays
+      - score/model/partners.yaml#Account
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/events.yaml#PW_Event__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/partners.yaml#PW_Team_Day_Request__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/people.yaml#PW_Volunteer_Group__c
+    implements:
+      - Groups.requestTeamDay
+      - Groups.listTeamDayRequests
+      - Groups.convertTeamDay
+      - Groups.getPartnerReport
+    consumes:
+      - ShiftGeneration.createShift
+      - Assignment.assignPeople
+    files:
+      - force-app/core/groups/classes/PW_GroupsTeamDaysService.cls
+      - force-app/core/groups/classes/PW_GroupsTeamDaysSelector.cls
+      - force-app/core/groups/classes/PW_GroupsTeamDaysSystem.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsTeamDaysServiceTest.cls
+      - force-app/core/groups/classes/PW_GroupsTeamDaysSelectorTest.cls
+      - force-app/core/groups/classes/PW_GroupsTeamDaysSystemTest.cls
+      - tests/regression/api/grp/GRP-002.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/grp.feature
+    depends_on:
+      - ASG-001
+      - SHF-003
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - A company asks for a team day from the public form
+        - Team day requests for staff
+        - Turn a team day request into an event with a reserved block of spots
+        - Hours by company and the matching amount each owes
+    test_plan:
+      unit:
+        - 'requestTeamDay: A company asks for a team day from the public form; budget 2 SOQL, 3 DML, 500 ms
+          CPU'
+        - 'listTeamDayRequests: Team day requests for staff; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'convertTeamDay: Turn a team day request into an event with a reserved block of spots; budget 3
+          SOQL, 4 DML, 1000 ms CPU'
+        - 'getPartnerReport: Hours by company and the matching amount each owes; budget 3 SOQL, 0 DML, 3000 ms
+          CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listTeamDayRequests with 200 items in one call stays within its budget
+      negative:
+        - requestTeamDay refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - requestTeamDay refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - convertTeamDay refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - 'listTeamDayRequests runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
+      guest:
+        - 'requestTeamDay: works with no session and returns only allow-listed fields of published records'
+        - 'requestTeamDay: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: GRP-003
+    title: 'Groups service: requirements'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_GroupsRequirementsService, implementing PW_IGroupsRequirementsService from
+      score/contracts/groups.yaml: court, school, and scholarship hours and verification letters. Queries go
+      in PW_GroupsRequirementsSelector with bind variables and WITH USER_MODE. Portal and public operations
+      read and write through PW_GroupsRequirementsSystem (without sharing, with a header comment), filtered to
+      the resolved identity's Contact or what it may act for; the generated PW_GuestGroupsResource already
+      resolves the session."
+    score_slices:
+      - score/contracts/groups.yaml#Requirements
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/scheduling.yaml#PW_Service_Requirement__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+    implements:
+      - Groups.saveServiceRequirement
+      - Groups.listServiceRequirements
+      - Groups.listMyServiceRequirements
+      - Groups.requestVerificationLetter
+    consumes: []
+    files:
+      - force-app/core/groups/classes/PW_GroupsRequirementsService.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsSelector.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsSystem.cls
+    test_files:
+      - force-app/core/groups/classes/PW_GroupsRequirementsServiceTest.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsSelectorTest.cls
+      - force-app/core/groups/classes/PW_GroupsRequirementsSystemTest.cls
+      - tests/regression/api/grp/GRP-003.spec.ts
+    read_only:
+      - score/contracts/groups.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/grp.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - Track court, school, or scholarship hours against a target
+        - Service requirements for volunteers, with progress
+        - The signed-in volunteer's service requirements and progress
+        - Make the signed verification letter through the document provider once the hours are met
+        - 'Request verification letter is refused: The letter is ready only after the hours are met and
+          approved'
+        - Groups requirements refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'saveServiceRequirement: Track court, school, or scholarship hours against a target; budget 3 SOQL,
+          1 DML, 500 ms CPU'
+        - 'listServiceRequirements: Service requirements for volunteers, with progress; budget 3 SOQL, 0 DML,
+          1000 ms CPU'
+        - "listMyServiceRequirements: The signed-in volunteer's service requirements and progress; budget 3
+          SOQL, 0 DML, 500 ms CPU"
+        - 'requestVerificationLetter: Make the signed verification letter through the document provider once
+          the hours are met; budget 4 SOQL, 2 DML, 6000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listServiceRequirements with 200 items in one call stays within its budget
+      negative:
+        - saveServiceRequirement refuses with PW_Error_Validation ("Something needs a fix. Check the answers
+          marked in red.")
+        - listServiceRequirements refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer
+          and try again.")
+        - requestVerificationLetter refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
+          removed.")
+        - requestVerificationLetter refuses with PW_Error_Grp_No_Letter_Yet ("The letter is ready only after
+          the hours are met and approved.")
+        - requestVerificationLetter refuses with PW_Error_Rec_No_Document_Provider ("Certificates need a
+          document provider. Check Portwood Settings.")
+        - 'saveServiceRequirement runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
+      guest:
+        - 'listMyServiceRequirements: no session, a blank, expired, revoked, or forged session, or one without
+          the self scope answers 401 before any query'
+        - 'requestVerificationLetter: no session, a blank, expired, revoked, or forged session, or one without
+          the self scope answers 401 before any query'
+        - "requestVerificationLetter: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/grp/GRP-003.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: GRP-004
+    title: Manage groups and families
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - groups
+    goal: 'Groups and households: create a group, add members, and name the leader who can sign up members in the
+      portal.'
+    score_slices:
+      - score/contracts/groups.yaml#saveGroup
+      - score/contracts/groups.yaml#addMembers
+      - score/labels/groups.yaml
+    implements: []
+    consumes:
+      - Groups.saveGroup
+      - Groups.addMembers
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/groups/
+      - score/screens/groups.yaml
+      - score/labels/groups.yaml
+      - docs/how-to/manage-groups-and-families.md
+      - docs/how-to/images/manage-groups-and-families/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/groups/GroupsScreen.test.tsx
+      - tests/regression/ui/grp/GRP-004.spec.ts
+      - tests/regression/api/grp/GRP-004.spec.ts
+      - tests/journeys/docs/manage-groups-and-families.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - A coordinator creates a family with three members
+        - A group leader is named
+        - A person can be in more than one group
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Groups.saveGroup through the generated client and shows its answer
+        - calls Groups.addMembers through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from addMembers stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Grp_Minor_Needs_Guardian message in plain words on the step when an operation
+          fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-004.spec.ts
+        api: tests/regression/api/grp/GRP-004.spec.ts
+    article:
+      slug: manage-groups-and-families
+      title: Manage groups and families
+      audience: coordinator
+      module: groups
+      prerequisites: []
+      next: plan-a-company-team-day
+      steps:
+        - do: Open Groups and click New Group.
+          screen: The Groups screen with New Group outlined
+          link: '{{org}}/lightning/n/PW_Console#/groups'
+        - do: Name the group and pick its type.
+          screen: The group form
+          link: '{{org}}/lightning/n/PW_Console#/groups'
+        - do: Add members and pick the leader.
+          screen: The Members step with a leader picked
+          link: '{{org}}/lightning/n/PW_Console#/groups'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: GRP-005
+    title: Plan a company team day
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - team-days
+    goal: 'Corporate team day requests: review a request, turn it into a shift with the team booked, and share the
+      partner report after.'
+    score_slices:
+      - score/contracts/groups.yaml#listTeamDayRequests
+      - score/contracts/groups.yaml#convertTeamDay
+      - score/contracts/groups.yaml#getPartnerReport
+      - score/labels/team-days.yaml
+    implements: []
+    consumes:
+      - Groups.listTeamDayRequests
+      - Groups.convertTeamDay
+      - Groups.getPartnerReport
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/team-days/
+      - score/screens/team-days.yaml
+      - score/labels/team-days.yaml
+      - docs/how-to/plan-a-company-team-day.md
+      - docs/how-to/images/plan-a-company-team-day/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/team-days/TeamDaysScreen.test.tsx
+      - tests/regression/ui/grp/GRP-005.spec.ts
+      - tests/regression/api/grp/GRP-005.spec.ts
+      - tests/journeys/docs/plan-a-company-team-day.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - A coordinator turns a request into a shift for 12 people
+        - A request for a closed date is flagged
+        - The partner report shows hours by the team
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Groups.listTeamDayRequests through the generated client and shows its answer
+        - calls Groups.convertTeamDay through the generated client and shows its answer
+        - calls Groups.getPartnerReport through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listTeamDayRequests stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-005.spec.ts
+        api: tests/regression/api/grp/GRP-005.spec.ts
+    article:
+      slug: plan-a-company-team-day
+      title: Plan a company team day
+      audience: coordinator
+      module: groups
+      prerequisites:
+        - manage-groups-and-families
+      next: track-required-service-hours
+      steps:
+        - do: Open Groups and click Team days.
+          screen: The Team day requests list
+          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
+        - do: Click a request and pick a shift time.
+          screen: The request open with a time picked
+          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
+        - do: Click Make shift.
+          screen: The Make shift button outlined
+          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
+        - do: After the day, click Partner report.
+          screen: The partner report
+          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: GRP-006
+    title: Track required service hours
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - service-requirements
+    goal: 'Court, school, and scholarship hour targets: set a target, see progress, and issue a verification
+      letter.'
+    score_slices:
+      - score/contracts/groups.yaml#saveServiceRequirement
+      - score/contracts/groups.yaml#listServiceRequirements
+      - score/labels/service-requirements.yaml
+    implements: []
+    consumes:
+      - Groups.saveServiceRequirement
+      - Groups.listServiceRequirements
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/service-requirements/
+      - score/screens/service-requirements.yaml
+      - score/labels/service-requirements.yaml
+      - docs/how-to/track-required-service-hours.md
+      - docs/how-to/images/track-required-service-hours/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/service-requirements/ServiceRequirementsScreen.test.tsx
+      - tests/regression/ui/grp/GRP-006.spec.ts
+      - tests/regression/api/grp/GRP-006.spec.ts
+      - tests/journeys/docs/track-required-service-hours.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - A coordinator sets a 40-hour school target
+        - Progress counts only approved hours
+        - A finished requirement shows as met
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Groups.saveServiceRequirement through the generated client and shows its answer
+        - calls Groups.listServiceRequirements through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listServiceRequirements stays usable: paged, sorted, and reachable by
+          keyboard'
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-006.spec.ts
+        api: tests/regression/api/grp/GRP-006.spec.ts
+    article:
+      slug: track-required-service-hours
+      title: Track required service hours
+      audience: coordinator
+      module: groups
+      prerequisites: []
+      next: sign-up-your-group-or-family
+      steps:
+        - do: Open Groups and click Required hours.
+          screen: The Required hours list
+          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
+        - do: Click New and pick the person and target.
+          screen: The new requirement form
+          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
+        - do: Check progress in the list.
+          screen: The list with progress bars
+          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: GRP-007
+    title: Sign up your group or family
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-group
+    goal: 'For group leaders: see the group, add or remove members, and ask for a company team day.'
+    score_slices:
+      - score/contracts/groups.yaml#getMyGroup
+      - score/contracts/groups.yaml#addMyGroupMembers
+      - score/contracts/groups.yaml#removeMyGroupMember
+      - score/contracts/groups.yaml#requestTeamDay
+      - score/labels/my-group.yaml
+    implements: []
+    consumes:
+      - Groups.getMyGroup
+      - Groups.addMyGroupMembers
+      - Groups.removeMyGroupMember
+      - Groups.requestTeamDay
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-group/
+      - score/screens/my-group.yaml
+      - score/labels/my-group.yaml
+      - docs/how-to/sign-up-your-group-or-family.md
+      - docs/how-to/images/sign-up-your-group-or-family/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-group/MyGroupScreen.test.tsx
+      - tests/regression/ui/grp/GRP-007.spec.ts
+      - tests/regression/api/grp/GRP-007.spec.ts
+      - tests/journeys/docs/sign-up-your-group-or-family.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - A leader adds a family member
+        - A leader asks for a team day for 12 people
+        - A member who is not a leader cannot add people
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Groups.getMyGroup through the generated client and shows its answer
+        - calls Groups.addMyGroupMembers through the generated client and shows its answer
+        - calls Groups.removeMyGroupMember through the generated client and shows its answer
+        - calls Groups.requestTeamDay through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from addMyGroupMembers stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Grp_Not_Leader message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Grp_Too_Young message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - works for a guest with no session and sends no session field on public operations
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-007.spec.ts
+        api: tests/regression/api/grp/GRP-007.spec.ts
+    article:
+      slug: sign-up-your-group-or-family
+      title: Sign up your group or family
+      audience: group-leader
+      module: groups
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: track-hours-for-school-or-court
+      steps:
+        - do: Click My group.
+          screen: The group page
+          link: '{{site}}/#/group'
+        - do: Click Add member.
+          screen: The Add member form
+          link: '{{site}}/#/group'
+        - do: Click Ask for a team day.
+          screen: The team day request form
+          link: '{{site}}/#/group'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: GRP-008
+    title: Track hours for school or court
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-requirements
+    goal: 'Required hours: progress toward a target and a request for a verification letter.'
+    score_slices:
+      - score/contracts/groups.yaml#listMyServiceRequirements
+      - score/contracts/groups.yaml#requestVerificationLetter
+      - score/labels/my-requirements.yaml
+    implements: []
+    consumes:
+      - Groups.listMyServiceRequirements
+      - Groups.requestVerificationLetter
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-requirements/
+      - score/screens/my-requirements.yaml
+      - score/labels/my-requirements.yaml
+      - docs/how-to/track-hours-for-school-or-court.md
+      - docs/how-to/images/track-hours-for-school-or-court/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-requirements/MyRequirementsScreen.test.tsx
+      - tests/regression/ui/grp/GRP-008.spec.ts
+      - tests/regression/api/grp/GRP-008.spec.ts
+      - tests/journeys/docs/track-hours-for-school-or-court.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - A student sees 30 of 40 hours done
+        - A finished requirement can ask for a letter
+        - A letter request before the target is met is refused
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Groups.listMyServiceRequirements through the generated client and shows its answer
+        - calls Groups.requestVerificationLetter through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listMyServiceRequirements stays usable: paged, sorted, and reachable by
+          keyboard'
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Grp_No_Letter_Yet message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Rec_No_Document_Provider message in plain words on the step when an operation
+          fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-008.spec.ts
+        api: tests/regression/api/grp/GRP-008.spec.ts
+    article:
+      slug: track-hours-for-school-or-court
+      title: Track hours for school or court
+      audience: volunteer
+      module: groups
+      prerequisites:
+        - log-and-see-your-hours
+      next: add-members-from-a-group-record
+      steps:
+        - do: Click Required hours.
+          screen: The progress page
+          link: '{{site}}/#/requirements'
+        - do: Tap Ask for a letter when you are done.
+          screen: The Ask for a letter button
+          link: '{{site}}/#/requirements'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: GRP-009
+    title: Add members from a group record
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - group-members-card
+    goal: A Group or Account record component to add members and open the partner report.
+    score_slices:
+      - score/contracts/groups.yaml#addMembers
+      - score/contracts/groups.yaml#getPartnerReport
+      - score/labels/group-members-card.yaml
+    implements: []
+    consumes:
+      - Groups.addMembers
+      - Groups.getPartnerReport
+    files:
+      - force-app/core/main/default/lwc/pwGroupMembers/
+      - score/labels/group-members-card.yaml
+      - docs/how-to/add-members-from-a-group-record.md
+      - docs/how-to/images/add-members-from-a-group-record/
+    test_files:
+      - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
+      - tests/regression/ui/grp/GRP-009.spec.ts
+      - tests/regression/api/grp/GRP-009.spec.ts
+      - tests/journeys/docs/add-members-from-a-group-record.docs.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/grp.feature
+    depends_on:
+      - GRP-001
+      - GRP-002
+    acceptance:
+      feature: score/acceptance/grp.feature
+      scenarios:
+        - A coordinator adds two members
+        - The partner report opens for the company
+        - A member already in the group is not added twice
+    test_plan:
+      unit:
+        - pwGroupMembers renders from mocked Apex (addMembers, getPartnerReport) with data from the shared
+          fixtures
+        - every string comes from a custom label; the component has design properties for App Builder
+        - the Open in Console link points at the right Console route
+      bulk:
+        - a list of 200 rows from addMembers renders and pages
+      negative:
+        - shows the PW_Error_Validation message when the Apex call fails with it
+        - shows the PW_Error_Grp_Minor_Needs_Guardian message when the Apex call fails with it
+        - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/grp/GRP-009.spec.ts
+        api: tests/regression/api/grp/GRP-009.spec.ts
+    article:
+      slug: add-members-from-a-group-record
+      title: Add members from a group record
+      audience: coordinator
+      module: groups
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open a Group record.
+          screen: The Members card
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+        - do: Click Add and pick people.
+          screen: The Add box
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

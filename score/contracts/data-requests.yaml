@@ -1,0 +1,160 @@
+service: DataRequests
+module: DRQ
+folder: datarequests
+summary: >-
+  Privacy and data care: volunteers download all their data from the portal and ask for deletion;
+  staff approve; Portwood anonymizes rather than deletes where hours must be kept. Also the nightly
+  retention purge (declined applications, old message logs, old registrations) and the follow-up
+  after a Contact merge that re-parents Portwood records and rebuilds hours.
+access: [Admin]
+
+parts:
+  Requests: Data copies and deletion requests, staff decisions, and anonymizing.
+  Care: The nightly retention purge and the follow-up after Contact merges.
+
+objects:
+  Contact: Contact
+  DataRequest: PW_Data_Request__c
+  Application: PW_Application__c
+  ApplicationAnswer: PW_Application_Answer__c
+  Assignment: PW_Assignment__c
+  TimeEntry: PW_Time_Entry__c
+  Registration: PW_Registration__c
+  WaiverSignature: PW_Waiver_Acceptance__c
+  Message: PW_Message__c
+  PortalSession: PW_Portal_Session__c
+  ContentVersion: ContentVersion
+  Settings: PW_Settings__mdt
+
+enums:
+  DataRequestKind: [Export, Delete]
+  DataRequestStatus: [Requested, Approved, Completed, Declined]
+
+types:
+  DataRequestView:
+    description: A volunteer's request about their data.
+    fields:
+      requestId: Id
+      contactId: Id
+      contactName: String
+      kind: DataRequestKind
+      status: DataRequestStatus
+      requestedOn: Datetime
+      completedOn: Datetime?
+  DataRequestDecision:
+    description: Approve or decline data requests.
+    fields:
+      requestIds: { type: List<Id>, maxItems: 200 }
+      outcome: Decision
+      note: { type: String, optional: true, maxLength: 1000 }
+  AnonymizeResult:
+    description: What anonymizing one person did.
+    fields:
+      contactId: Id
+      anonymized: Boolean
+      hoursKept: Decimal
+      sessionsRevoked: Integer
+  RetentionRunResult:
+    description: What the retention purge removed.
+    fields:
+      applicationsPurged: Integer
+      messagesPurged: Integer
+      registrationsPurged: Integer
+  MergeFollowUp:
+    description: After two Contacts merge, which one survived.
+    fields:
+      survivorId: Id
+      mergedIds: List<Id>
+
+errors:
+  PW_Error_Drq_Already_Requested: You already asked. We'll email you when it's done.
+  PW_Error_Drq_Waiver_Hold: Signed waivers must be kept for the period your organization set. We kept them and removed the rest.
+
+operations:
+  requestMyDataAction:
+    part: Requests
+    summary: The signed-in volunteer asks for a copy of their data or for deletion.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      kind: DataRequestKind
+    output: SubmitResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Drq_Already_Requested]
+    reads: [DataRequest]
+    writes: [DataRequest, Message]
+    budget: { soql: 2, dml: 2, cpuMs: 300 }
+  downloadMyData:
+    part: Requests
+    summary: Everything Portwood holds about the signed-in volunteer, as a JSON file.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: FileLink
+    errors: [PW_Error_Not_Authorized, PW_Error_Rate_Limited]
+    reads: [Contact, Application, Assignment, TimeEntry, Registration, WaiverSignature, Message]
+    writes: [ContentVersion]
+    budget: { soql: 9, dml: 1, cpuMs: 5000, heapKb: 8000 }
+  listDataRequests:
+    part: Requests
+    summary: Data requests for an admin.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      statuses: List<DataRequestStatus>
+    output: List<DataRequestView>
+    errors: []
+    reads: [DataRequest, Contact]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  decideDataRequests:
+    part: Requests
+    summary: Approve or decline data requests; approved deletions anonymize the person.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      decision: DataRequestDecision
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Drq_Waiver_Hold]
+    reads: [DataRequest]
+    writes: [DataRequest, Message]
+    budget: { soql: 3, dml: 2, cpuMs: 2000 }
+  anonymizeContacts:
+    part: Requests
+    summary: Replace personal details with placeholders and revoke sessions; hours totals stay for reporting.
+    callers: [staff, system]
+    exposure: [aura, internal]
+    inputs:
+      contactIds: List<Id>
+    output: List<AnonymizeResult>
+    errors: [PW_Error_Too_Many, PW_Error_Drq_Waiver_Hold]
+    reads: [Contact, Application, Message, WaiverSignature, Settings]
+    writes: [Contact, Application, ApplicationAnswer, Message, PortalSession]
+    budget: { soql: 6, dml: 5, cpuMs: 6000 }
+  runRetentionPurge:
+    part: Care
+    summary: Nightly, purge what the org's retention settings say to (declined applications, old logs, old registrations).
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      asOf: Date
+    output: RetentionRunResult
+    errors: []
+    reads: [Application, Message, Registration, Settings]
+    writes: [Application, Message, Registration]
+    budget: { soql: 4, dml: 3, cpuMs: 8000 }
+  followUpMerges:
+    part: Care
+    summary: After Contact merges, re-parent Portwood records and rebuild hours.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      merges: List<MergeFollowUp>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Assignment, TimeEntry, Registration, Application]
+    writes: [Assignment, TimeEntry, Registration, Application, Contact]
+    budget: { soql: 6, dml: 5, cpuMs: 6000 }
+
+jobs:
+  PW_RetentionPurgeJob: { schedule: 'nightly 05:00', calls: runRetentionPurge, batchSize: 200 }

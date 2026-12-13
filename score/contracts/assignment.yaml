@@ -1,0 +1,223 @@
+service: Assignment
+module: ASG
+folder: assignment
+summary: >-
+  Puts people on shifts and takes them off (volunteers today; the model has no volunteer-only assumptions, so other workers can be added later): staff assignment, self sign-up in the portal, group
+  sign-up, cancellations, rosters, and each person's schedule. Every sign-up goes through
+  Eligibility first.
+access: [Admin, Coordinator, ShiftLead, EventStaff, ChapterCoordinator]
+
+parts:
+  Staff: Staff assign, cancel, rate, and list rosters and schedules.
+  Portal: Self sign-up, group sign-up, cancel, my schedule, and the lead roster in the portal.
+
+objects:
+  Contact: Contact
+  Shift: PW_Shift__c
+  Role: PW_Role__c
+  Location: PW_Location__c
+  Assignment: PW_Assignment__c
+  VolunteerGroup: PW_Volunteer_Group__c
+  GroupMember: PW_Group_Member__c
+  AssignmentChanged: PW_Assignment_Changed__e
+
+enums:
+  AssignmentStatus: [Requested, Confirmed, Waitlisted, Cancelled, Checked In, Completed, No Show]
+  NotifyChoice: [Email, None]
+  WorkerType: [Volunteer, Staff]
+
+types:
+  AssignRequest:
+    description: Staff put one or more people on one shift.
+    fields:
+      shiftId: Id
+      contactIds: { type: List<Id>, maxItems: 200 }
+      groupId: Id?
+      notify: NotifyChoice
+      overrideReason:
+        {
+          type: String,
+          optional: true,
+          maxLength: 255,
+          description: Staff may override a non-blocking reason; the reason is logged
+        }
+  CancelRequest:
+    description: Take people off shifts.
+    fields:
+      assignmentIds: { type: List<Id>, maxItems: 200 }
+      reason: { type: String, optional: true, maxLength: 255 }
+      notify: NotifyChoice
+  AssignmentResult:
+    description: What happened to one person on one shift.
+    fields:
+      contactId: Id
+      shiftId: Id
+      assignmentId: Id?
+      status: AssignmentStatus
+      waitlistPosition: Integer?
+      reasons: List<EligibilityReason>
+  AssignmentView:
+    description: One line on a roster or a schedule.
+    fields:
+      assignmentId: Id
+      shiftId: Id
+      shiftName: String
+      roleName: String
+      contactId: Id
+      contactName: String
+      workerType: WorkerType
+      status: AssignmentStatus
+      startsAt: Datetime
+      endsAt: Datetime
+      locationName: String?
+      hours: Decimal?
+      checkedInAt: Datetime?
+      checkedOutAt: Datetime?
+      firstShift: Boolean
+  AssignmentRating:
+    description: A private staff rating of one finished assignment, from 1 to 5. Never shown in the portal.
+    fields:
+      assignmentId: Id
+      rating: Integer
+      note: { type: String, optional: true, maxLength: 1000 }
+
+errors:
+  PW_Error_Asg_Shift_Full: This shift is full. You can join the waitlist instead.
+  PW_Error_Asg_Overlap: You already have a shift at that time.
+  PW_Error_Asg_Not_Eligible: You can't take this shift yet. See what's missing below.
+  PW_Error_Asg_Too_Late_To_Cancel: This shift starts too soon to cancel here. Call your coordinator.
+  PW_Error_Asg_Not_Your_Member: You can only sign up people in your own group or family.
+
+operations:
+  assignPeople:
+    part: Staff
+    summary: Staff assign people to a shift; ineligible people come back with reasons, and a full shift waitlists them.
+    callers: [staff, system]
+    exposure: [aura, invocable]
+    invocable: PW_AssignToShiftAction
+    inputs:
+      request: AssignRequest
+    output: List<AssignmentResult>
+    errors: [PW_Error_Validation, PW_Error_Too_Many, PW_Error_Not_Found, PW_Error_Asg_Shift_Full]
+    reads: [Contact, Shift, Assignment, VolunteerGroup]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 14, dml: 3, cpuMs: 4000 }
+  cancelAssignments:
+    part: Staff
+    summary: Cancel assignments, tell the people if asked, and hand the open spots to the waitlist.
+    callers: [staff, system]
+    exposure: [aura, invocable]
+    invocable: PW_CancelAssignmentAction
+    inputs:
+      request: CancelRequest
+    output: List<AssignmentResult>
+    errors: [PW_Error_Validation, PW_Error_Too_Many, PW_Error_Not_Found]
+    reads: [Assignment, Shift]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 8, dml: 2, cpuMs: 3000 }
+  listShiftRoster:
+    part: Staff
+    summary: List everyone on a shift, first-timers flagged (roster card, Shift page).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      shiftId: Id
+    output: List<AssignmentView>
+    errors: [PW_Error_Not_Found]
+    reads: [Assignment, Shift, Role, Location, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
+  listPersonSchedule:
+    part: Staff
+    summary: List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      contactId: Id
+      range: DateRange
+    output: List<AssignmentView>
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [Assignment, Shift, Role, Location]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  rateAssignments:
+    part: Staff
+    summary: Save private staff ratings on finished assignments.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      ratings: List<AssignmentRating>
+    output: List<RecordResult>
+    errors: [PW_Error_Validation, PW_Error_Too_Many]
+    reads: [Assignment]
+    writes: [Assignment]
+    budget: { soql: 1, dml: 1, cpuMs: 800 }
+  claimShift:
+    part: Portal
+    summary: The signed-in person claims an open shift; a full shift puts them on the waitlist.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      shiftId: Id
+    output: AssignmentResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap]
+    reads: [Contact, Shift, Assignment]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 12, dml: 2, cpuMs: 1500 }
+  claimShiftForMembers:
+    part: Portal
+    summary: A group leader or household manager books members of their own group or family onto one shift.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      shiftId: Id
+      contactIds: { type: List<Id>, maxItems: 50 }
+    output: List<AssignmentResult>
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Asg_Not_Your_Member, PW_Error_Asg_Not_Eligible]
+    reads: [Contact, Shift, Assignment, VolunteerGroup, GroupMember]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 14, dml: 2, cpuMs: 2500 }
+  cancelMyAssignment:
+    part: Portal
+    summary: The signed-in person cancels one of their own shifts.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      assignmentId: Id
+      reason: { type: String, optional: true, maxLength: 255 }
+    output: AssignmentResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Asg_Too_Late_To_Cancel]
+    reads: [Assignment, Shift]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 5, dml: 1, cpuMs: 800 }
+  listMySchedule:
+    part: Portal
+    summary: The signed-in person's shifts in a date range (My Schedule, My Dashboard).
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      range: DateRange
+    output: List<AssignmentView>
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Assignment, Shift, Role, Location]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  listLedRoster:
+    part: Portal
+    summary: The roster of a shift the signed-in lead leads today, first-timers flagged.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      shiftId: Id
+    output: List<AssignmentView>
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found]
+    reads: [Assignment, Shift, Role, Location, Contact]
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 500 }

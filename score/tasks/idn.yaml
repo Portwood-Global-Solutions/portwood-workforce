@@ -1,0 +1,490 @@
+# Movement 1 task cards for the PortalIdentity service (score/contracts/portal-identity.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: IDN
+service: PortalIdentity
+cards:
+  - id: IDN-001
+    title: 'Portal identity service: sign in'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_PortalIdentitySignInService, implementing PW_IPortalIdentitySignInService from
+      score/contracts/portal-identity.yaml: sign-in, sign-out, who am i, and sessions. Queries go in
+      PW_PortalIdentitySignInSelector with bind variables and WITH USER_MODE. Portal and public operations
+      read and write through PW_PortalIdentitySignInSystem (without sharing, with a header comment), filtered
+      to the resolved identity's Contact or what it may act for; the generated PW_GuestPortalIdentityResource
+      already resolves the session."
+    score_slices:
+      - score/contracts/portal-identity.yaml#SignIn
+      - score/model/people.yaml#Contact
+      - score/model/platform.yaml#PW_Login_Challenge__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/platform.yaml#PW_Portal_Session__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+    implements:
+      - PortalIdentity.requestSignIn
+      - PortalIdentity.exchangeLink
+      - PortalIdentity.exchangeCode
+      - PortalIdentity.signOut
+      - PortalIdentity.whoAmI
+      - PortalIdentity.listMySessions
+      - PortalIdentity.revokeMySession
+      - PortalIdentity.revokeSessions
+    consumes: []
+    files:
+      - force-app/core/identity/classes/PW_PortalIdentitySignInService.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInSelector.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInSystem.cls
+    test_files:
+      - force-app/core/identity/classes/PW_PortalIdentitySignInServiceTest.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInSelectorTest.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInSystemTest.cls
+      - tests/regression/api/idn/IDN-001.spec.ts
+    read_only:
+      - score/contracts/portal-identity.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - force-app/core/main/default/classes/PW_MagicLinkService.cls
+      - force-app/core/main/default/classes/PW_IdentitySystem.cls
+      - score/acceptance/idn.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - Email a one-time link and 6-digit code; identical answer and timing for every email; rate-limited by
+          email and IP
+        - Trade the emailed link for a 30-day session on this device
+        - Trade the email and 6-digit code for a session; attempts are counted and limited
+        - End this device's session
+        - Who this session belongs to
+        - The signed-in volunteer's devices
+        - Sign out one of the signed-in volunteer's devices
+        - Staff sign volunteers out of every device
+        - 'Exchange link is refused: This sign-in link has expired or was used. Ask for a new one'
+        - "Exchange code is refused: That code didn't work. Check the email and try again"
+        - PortalIdentity sign in refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'requestSignIn: Email a one-time link and 6-digit code; identical answer and timing for every email;
+          rate-limited by email and IP; budget 4 SOQL, 3 DML, 800 ms CPU'
+        - 'exchangeLink: Trade the emailed link for a 30-day session on this device; budget 4 SOQL, 3 DML, 800
+          ms CPU'
+        - 'exchangeCode: Trade the email and 6-digit code for a session; attempts are counted and limited;
+          budget 4 SOQL, 3 DML, 800 ms CPU'
+        - "signOut: End this device's session; budget 1 SOQL, 1 DML, 200 ms CPU"
+        - 'whoAmI: Who this session belongs to; budget 3 SOQL, 0 DML, 300 ms CPU'
+        - "listMySessions: The signed-in volunteer's devices; budget 1 SOQL, 0 DML, 200 ms CPU"
+        - "revokeMySession: Sign out one of the signed-in volunteer's devices; budget 2 SOQL, 1 DML, 300 ms
+          CPU"
+        - 'revokeSessions: Staff sign volunteers out of every device; budget 1 SOQL, 1 DML, 800 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - revokeSessions with 200 items in one call stays within its budget
+      negative:
+        - requestSignIn refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - requestSignIn refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - exchangeLink refuses with PW_Error_Idn_Link_Expired ("This sign-in link has expired or was used. Ask
+          for a new one.")
+        - exchangeCode refuses with PW_Error_Idn_Code_Wrong ("That code didn't work. Check the email and try
+          again.")
+        - revokeMySession refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - revokeSessions refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+        - 'revokeSessions runs in user mode: a user with none of the Coordinator permission sets sees no
+          records and changes none'
+      guest:
+        - 'requestSignIn: works with no session and returns only allow-listed fields of published records'
+        - 'requestSignIn: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'exchangeLink: works with no session and returns only allow-listed fields of published records'
+        - 'exchangeLink: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'exchangeCode: works with no session and returns only allow-listed fields of published records'
+        - 'exchangeCode: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'signOut: no session, a blank, expired, revoked, or forged session, or one without the self or lead
+          scope answers 401 before any query'
+        - 'whoAmI: no session, a blank, expired, revoked, or forged session, or one without the self or lead
+          scope answers 401 before any query'
+        - 'listMySessions: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - 'revokeMySession: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - "revokeMySession: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: IDN-002
+    title: 'Portal identity service: profile'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_PortalIdentityProfileService, implementing PW_IPortalIdentityProfileService from
+      score/contracts/portal-identity.yaml: my profile, referrals, and portal users for large org mode.
+      Queries go in PW_PortalIdentityProfileSelector with bind variables and WITH USER_MODE. Portal and public
+      operations read and write through PW_PortalIdentityProfileSystem (without sharing, with a header
+      comment), filtered to the resolved identity's Contact or what it may act for; the generated
+      PW_GuestPortalIdentityResource already resolves the session. Calls Messaging.sendTemplated through the
+      generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/portal-identity.yaml#Profile
+      - score/model/people.yaml#Contact
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+    implements:
+      - PortalIdentity.getMyProfile
+      - PortalIdentity.saveMyProfile
+      - PortalIdentity.referFriend
+      - PortalIdentity.createPortalUsers
+    consumes:
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/identity/classes/PW_PortalIdentityProfileService.cls
+      - force-app/core/identity/classes/PW_PortalIdentityProfileSelector.cls
+      - force-app/core/identity/classes/PW_PortalIdentityProfileSystem.cls
+    test_files:
+      - force-app/core/identity/classes/PW_PortalIdentityProfileServiceTest.cls
+      - force-app/core/identity/classes/PW_PortalIdentityProfileSelectorTest.cls
+      - force-app/core/identity/classes/PW_PortalIdentityProfileSystemTest.cls
+      - tests/regression/api/idn/IDN-002.spec.ts
+    read_only:
+      - score/contracts/portal-identity.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - force-app/core/main/default/classes/PW_MagicLinkService.cls
+      - force-app/core/main/default/classes/PW_IdentitySystem.cls
+      - score/acceptance/idn.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - The signed-in volunteer's contact details
+        - Save the signed-in volunteer's contact details; a new email must not belong to someone else
+        - Send a friend an invitation to volunteer; rate-limited
+        - In large org mode, make Experience Cloud users for approved volunteers with the profile the org
+          picked
+        - 'Save my profile is refused: Another volunteer already uses that email. Ask a coordinator for help'
+        - PortalIdentity profile refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - "getMyProfile: The signed-in volunteer's contact details; budget 1 SOQL, 0 DML, 200 ms CPU"
+        - "saveMyProfile: Save the signed-in volunteer's contact details; a new email must not belong to
+          someone else; budget 2 SOQL, 1 DML, 300 ms CPU"
+        - 'referFriend: Send a friend an invitation to volunteer; rate-limited; budget 2 SOQL, 2 DML, 500 ms
+          CPU'
+        - 'createPortalUsers: In large org mode, make Experience Cloud users for approved volunteers with the
+          profile the org picked; budget 3 SOQL, 1 DML, 3000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - createPortalUsers with 200 items in one call stays within its budget
+      negative:
+        - saveMyProfile refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - saveMyProfile refuses with PW_Error_Idn_Email_Taken ("Another volunteer already uses that email. Ask
+          a coordinator for help.")
+        - referFriend refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - createPortalUsers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+        - createPortalUsers refuses with PW_Error_Feature_Off ("This part of Portwood is turned off. An admin
+          can turn it on in Portwood Settings.")
+        - 'createPortalUsers runs in user mode: a user with none of the Coordinator permission sets sees no
+          records and changes none'
+      guest:
+        - 'getMyProfile: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - 'saveMyProfile: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - "saveMyProfile: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - 'referFriend: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - "referFriend: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - 'referFriend: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: IDN-003
+    title: Manage portal sign-ins
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - portal-access
+    goal: 'Portal sign-ins: end all sessions for a person (lost phone), and create portal users in large org mode.'
+    score_slices:
+      - score/contracts/portal-identity.yaml#revokeSessions
+      - score/contracts/portal-identity.yaml#createPortalUsers
+      - score/labels/portal-access.yaml
+    implements: []
+    consumes:
+      - PortalIdentity.revokeSessions
+      - PortalIdentity.createPortalUsers
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/
+      - score/screens/portal-access.yaml
+      - score/labels/portal-access.yaml
+      - docs/how-to/manage-portal-sign-ins.md
+      - docs/how-to/images/manage-portal-sign-ins/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/PortalAccessScreen.test.tsx
+      - tests/regression/ui/idn/IDN-003.spec.ts
+      - tests/regression/api/idn/IDN-003.spec.ts
+      - tests/journeys/docs/manage-portal-sign-ins.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/idn.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - An admin ends every session for one person
+        - Portal users are created only in large org mode
+        - A person without an email cannot get a portal user
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls PortalIdentity.revokeSessions through the generated client and shows its answer
+        - calls PortalIdentity.createPortalUsers through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from createPortalUsers stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Feature_Off message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/idn/IDN-003.spec.ts
+        api: tests/regression/api/idn/IDN-003.spec.ts
+    article:
+      slug: manage-portal-sign-ins
+      title: Manage portal sign-ins
+      audience: admin
+      module: portal-identity
+      prerequisites:
+        - set-up-portwood
+      next: sign-in-to-the-volunteer-portal
+      steps:
+        - do: Open Portal access from the Console menu.
+          screen: The Portal access screen
+          link: '{{org}}/lightning/n/PW_Console#/portal-access'
+        - do: Search for the person and click End sessions.
+          screen: The End sessions button
+          link: '{{org}}/lightning/n/PW_Console#/portal-access'
+        - do: In large org mode, click Create portal users.
+          screen: The Create portal users box
+          link: '{{org}}/lightning/n/PW_Console#/portal-access'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: IDN-004
+    title: Sign in to the volunteer portal
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - sign-in
+    goal: 'Sign in by email: ask for a link and a code, open the link (key after #) or type the code, with the
+      same answer for known and unknown emails.'
+    score_slices:
+      - score/contracts/portal-identity.yaml#requestSignIn
+      - score/contracts/portal-identity.yaml#exchangeLink
+      - score/contracts/portal-identity.yaml#exchangeCode
+      - score/labels/sign-in.yaml
+    implements: []
+    consumes:
+      - PortalIdentity.requestSignIn
+      - PortalIdentity.exchangeLink
+      - PortalIdentity.exchangeCode
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-in/
+      - score/screens/sign-in.yaml
+      - score/labels/sign-in.yaml
+      - docs/how-to/sign-in-to-the-volunteer-portal.md
+      - docs/how-to/images/sign-in-to-the-volunteer-portal/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-in/SignInScreen.test.tsx
+      - tests/regression/ui/idn/IDN-004.spec.ts
+      - tests/regression/api/idn/IDN-004.spec.ts
+      - tests/journeys/docs/sign-in-to-the-volunteer-portal.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/idn.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - A volunteer signs in with the emailed link
+        - A volunteer signs in with the six-digit code
+        - An unknown email sees the same message as a known one
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls PortalIdentity.requestSignIn through the generated client and shows its answer
+        - calls PortalIdentity.exchangeLink through the generated client and shows its answer
+        - calls PortalIdentity.exchangeCode through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Idn_Link_Expired message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Idn_Code_Wrong message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - works for a guest with no session and sends no session field on public operations
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/idn/IDN-004.spec.ts
+        api: tests/regression/api/idn/IDN-004.spec.ts
+    article:
+      slug: sign-in-to-the-volunteer-portal
+      title: Sign in to the volunteer portal
+      audience: volunteer
+      module: portal-identity
+      prerequisites: []
+      next: update-your-profile
+      steps:
+        - do: Click Sign in at the top of the portal.
+          screen: The Sign in page
+          link: '{{site}}/#/sign-in'
+        - do: Type your email and click Send.
+          screen: The Check your email message
+          link: '{{site}}/#/sign-in'
+        - do: Open the link in the email, or type the code.
+          screen: The code boxes
+          link: '{{site}}/#/sign-in'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: IDN-005
+    title: Update your profile
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-profile
+    goal: 'My profile: contact details, emergency contact, devices signed in (sign out one), refer a friend, and
+      sign out.'
+    score_slices:
+      - score/contracts/portal-identity.yaml#getMyProfile
+      - score/contracts/portal-identity.yaml#saveMyProfile
+      - score/contracts/portal-identity.yaml#listMySessions
+      - score/contracts/portal-identity.yaml#revokeMySession
+      - score/contracts/portal-identity.yaml#referFriend
+      - score/contracts/portal-identity.yaml#signOut
+      - score/labels/my-profile.yaml
+    implements: []
+    consumes:
+      - PortalIdentity.getMyProfile
+      - PortalIdentity.saveMyProfile
+      - PortalIdentity.listMySessions
+      - PortalIdentity.revokeMySession
+      - PortalIdentity.referFriend
+      - PortalIdentity.signOut
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-profile/
+      - score/screens/my-profile.yaml
+      - score/labels/my-profile.yaml
+      - docs/how-to/update-your-profile.md
+      - docs/how-to/images/update-your-profile/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-profile/MyProfileScreen.test.tsx
+      - tests/regression/ui/idn/IDN-005.spec.ts
+      - tests/regression/api/idn/IDN-005.spec.ts
+      - tests/journeys/docs/update-your-profile.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/idn.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - A volunteer changes their phone number
+        - A volunteer signs out a lost phone
+        - A friend referral sends one invite
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls PortalIdentity.getMyProfile through the generated client and shows its answer
+        - calls PortalIdentity.saveMyProfile through the generated client and shows its answer
+        - calls PortalIdentity.listMySessions through the generated client and shows its answer
+        - calls PortalIdentity.revokeMySession through the generated client and shows its answer
+        - calls PortalIdentity.referFriend through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listMySessions stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Idn_Email_Taken message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/idn/IDN-005.spec.ts
+        api: tests/regression/api/idn/IDN-005.spec.ts
+    article:
+      slug: update-your-profile
+      title: Update your profile
+      audience: volunteer
+      module: portal-identity
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: index
+      steps:
+        - do: Click your name and then Profile.
+          screen: The Profile page
+          link: '{{site}}/#/profile'
+        - do: Change what you need and click Save.
+          screen: The Save button outlined
+          link: '{{site}}/#/profile'
+        - do: Under Devices, click Sign out next to an old device.
+          screen: The Devices list
+          link: '{{site}}/#/profile'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

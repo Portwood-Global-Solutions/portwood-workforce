@@ -1,0 +1,471 @@
+# Movement 1 task cards for the Insights service (score/contracts/insights.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: INS
+service: Insights
+cards:
+  - id: INS-001
+    title: 'Insights service: home'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'Build PW_InsightsHomeService, implementing PW_IInsightsHomeService from score/contracts/insights.yaml:
+      the console home to-do list. Queries go in PW_InsightsHomeSelector with bind variables and WITH
+      USER_MODE. Calls Hours.listHoursForApproval, Intake.listReviewQueue, Swaps.listSwapsForApproval through
+      the generated PW_*Services accessors.'
+    score_slices:
+      - score/contracts/insights.yaml#Home
+      - score/model/intake.yaml#PW_Application__c
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/operations.yaml#PW_Incident__c
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/compliance.yaml#PW_Waiver_Acceptance__c
+    implements:
+      - Insights.getHomeTodos
+    consumes:
+      - Hours.listHoursForApproval
+      - Intake.listReviewQueue
+      - Swaps.listSwapsForApproval
+    files:
+      - force-app/core/insights/classes/PW_InsightsHomeService.cls
+      - force-app/core/insights/classes/PW_InsightsHomeSelector.cls
+    test_files:
+      - force-app/core/insights/classes/PW_InsightsHomeServiceTest.cls
+      - force-app/core/insights/classes/PW_InsightsHomeSelectorTest.cls
+      - tests/regression/api/ins/INS-001.spec.ts
+    read_only:
+      - score/contracts/insights.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/ins.feature
+    depends_on:
+      - HRS-003
+      - INT-002
+      - SWP-001
+    acceptance:
+      feature: score/acceptance/ins.feature
+      scenarios:
+        - What needs doing today, each with the wizard that does it
+    test_plan:
+      unit:
+        - 'getHomeTodos: What needs doing today, each with the wizard that does it; budget 9 SOQL, 0 DML, 2000
+          ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getHomeTodos with 200 related records in the org stays within its budget
+      negative:
+        - 'getHomeTodos runs in user mode: a user with none of the Coordinator, ChapterCoordinator,
+          EventStaff, SafetyOfficer permission sets sees no records and changes none'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/ins/INS-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INS-002
+    title: 'Insights service: metrics'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_InsightsMetricsService, implementing PW_IInsightsMetricsService from
+      score/contracts/insights.yaml: the insights page, its csv, ask a question, and the lead team summary.
+      Queries go in PW_InsightsMetricsSelector with bind variables and WITH USER_MODE. Portal and public
+      operations read and write through PW_InsightsMetricsSystem (without sharing, with a header comment),
+      filtered to the resolved identity's Contact or what it may act for; the generated
+      PW_GuestInsightsResource already resolves the session."
+    score_slices:
+      - score/contracts/insights.yaml#Metrics
+      - score/model/people.yaml#Contact
+      - score/model/intake.yaml#PW_Application__c
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/programs.yaml#PW_Chapter__c
+      - score/model/operations.yaml#PW_Metric_Snapshot__c
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+    implements:
+      - Insights.getInsights
+      - Insights.exportInsightsCsv
+      - Insights.listQuestions
+      - Insights.answerQuestion
+      - Insights.getLedTeamSummary
+    consumes: []
+    files:
+      - force-app/core/insights/classes/PW_InsightsMetricsService.cls
+      - force-app/core/insights/classes/PW_InsightsMetricsSelector.cls
+      - force-app/core/insights/classes/PW_InsightsMetricsSystem.cls
+    test_files:
+      - force-app/core/insights/classes/PW_InsightsMetricsServiceTest.cls
+      - force-app/core/insights/classes/PW_InsightsMetricsSelectorTest.cls
+      - force-app/core/insights/classes/PW_InsightsMetricsSystemTest.cls
+      - tests/regression/api/ins/INS-002.spec.ts
+    read_only:
+      - score/contracts/insights.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/ins.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/ins.feature
+      scenarios:
+        - Tiles and trends for the Insights page, read from snapshots for past days
+        - The numbers behind the Insights page as CSV. Counts and totals only, never names
+        - The Ask a question list
+        - Answer one question for a range and programs
+        - The signed-in lead's fill rate and hours for the shifts they lead
+        - "Get insights is refused: We don't know that number. Pick one from the list"
+        - 'Get insights is refused: Pick a range of five years or less'
+        - Insights metrics refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'getInsights: Tiles and trends for the Insights page, read from snapshots for past days; budget 8
+          SOQL, 0 DML, 4000 ms CPU'
+        - 'exportInsightsCsv: The numbers behind the Insights page as CSV. Counts and totals only, never
+          names; budget 4 SOQL, 1 DML, 4000 ms CPU'
+        - 'listQuestions: The Ask a question list; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'answerQuestion: Answer one question for a range and programs; budget 6 SOQL, 0 DML, 4000 ms CPU'
+        - "getLedTeamSummary: The signed-in lead's fill rate and hours for the shifts they lead; budget 3
+          SOQL, 0 DML, 800 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getInsights with 200 related records in the org stays within its budget
+      negative:
+        - getInsights refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - getInsights refuses with PW_Error_Ins_Unknown_Metric ("We don't know that number. Pick one from the
+          list.")
+        - getInsights refuses with PW_Error_Ins_Range_Too_Long ("Pick a range of five years or less.")
+        - answerQuestion refuses with PW_Error_Ins_Unknown_Question ("We don't know that question. Pick one
+          from the list.")
+        - 'getInsights runs in user mode: a user with none of the Coordinator, ChapterCoordinator, EventStaff,
+          SafetyOfficer permission sets sees no records and changes none'
+      guest:
+        - 'getLedTeamSummary: no session, a blank, expired, revoked, or forged session, or one without the
+          lead scope answers 401 before any query'
+        - "getLedTeamSummary: a record Id outside the signed-in identity's scope answers
+          PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/ins/INS-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INS-003
+    title: 'Insights service: snapshots'
+    section: data
+    effort: high
+    user_facing: false
+    goal: 'Build PW_InsightsSnapshotsService, implementing PW_IInsightsSnapshotsService from
+      score/contracts/insights.yaml: the nightly metric snapshot job and rebuilding past days. Queries go in
+      PW_InsightsSnapshotsSelector with bind variables and WITH USER_MODE. Also build the nightly 03:30 job
+      PW_MetricSnapshotJob.'
+    score_slices:
+      - score/contracts/insights.yaml#Snapshots
+      - score/model/people.yaml#Contact
+      - score/model/intake.yaml#PW_Application__c
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/programs.yaml#PW_Chapter__c
+      - score/model/operations.yaml#PW_Metric_Snapshot__c
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+    implements:
+      - Insights.takeSnapshots
+      - Insights.rebuildSnapshots
+    consumes: []
+    files:
+      - force-app/core/insights/classes/PW_InsightsSnapshotsService.cls
+      - force-app/core/insights/classes/PW_InsightsSnapshotsSelector.cls
+      - force-app/core/insights/classes/PW_MetricSnapshotJob.cls
+    test_files:
+      - force-app/core/insights/classes/PW_InsightsSnapshotsServiceTest.cls
+      - force-app/core/insights/classes/PW_InsightsSnapshotsSelectorTest.cls
+      - force-app/core/insights/classes/PW_MetricSnapshotJobTest.cls
+      - tests/regression/api/ins/INS-003.spec.ts
+    read_only:
+      - score/contracts/insights.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/ins.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/ins.feature
+      scenarios:
+        - Nightly, write Metric Snapshot rows (date, metric, program, chapter, value) for one day
+        - Rebuild snapshots for a past range, after an import or a merge
+    test_plan:
+      unit:
+        - 'takeSnapshots: Nightly, write Metric Snapshot rows (date, metric, program, chapter, value) for one
+          day; budget 12 SOQL, 2 DML, 9000 ms CPU'
+        - 'rebuildSnapshots: Rebuild snapshots for a past range, after an import or a merge; budget 2 SOQL, 1
+          DML, 1000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - PW_MetricSnapshotJob over 200 records in one batch stays within the budget of takeSnapshots
+      negative:
+        - rebuildSnapshots refuses with PW_Error_Ins_Range_Too_Long ("Pick a range of five years or less.")
+        - 'rebuildSnapshots runs in user mode: a user with none of the Coordinator, ChapterCoordinator,
+          EventStaff, SafetyOfficer permission sets sees no records and changes none'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/ins/INS-003.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INS-004
+    title: Start your day on the Console home page
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - home
+    goal: 'The Console Home to-do list: hours to approve, applications to review, swaps to decide, short shifts,
+      each a link to its screen.'
+    score_slices:
+      - score/contracts/insights.yaml#getHomeTodos
+      - score/labels/home.yaml
+    implements: []
+    consumes:
+      - Insights.getHomeTodos
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/home/
+      - score/screens/home.yaml
+      - score/labels/home.yaml
+      - docs/how-to/start-your-day-on-the-console-home-page.md
+      - docs/how-to/images/start-your-day-on-the-console-home-page/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/home/HomeScreen.test.tsx
+      - tests/regression/ui/ins/INS-004.spec.ts
+      - tests/regression/api/ins/INS-004.spec.ts
+      - tests/journeys/docs/start-your-day-on-the-console-home-page.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/ins.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/ins.feature
+      scenarios:
+        - Home shows counts that match each queue
+        - Each to-do opens its screen
+        - An empty list says you are all caught up
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Insights.getHomeTodos through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from getHomeTodos stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/ins/INS-004.spec.ts
+        api: tests/regression/api/ins/INS-004.spec.ts
+    article:
+      slug: start-your-day-on-the-console-home-page
+      title: Start your day on the Console home page
+      audience: coordinator
+      module: insights
+      prerequisites: []
+      next: read-your-volunteer-numbers
+      steps:
+        - do: Open the Console.
+          screen: The Home page with the to-do list
+          link: '{{org}}/lightning/n/PW_Console#/'
+        - do: Click a to-do to open that screen.
+          screen: The Hours to approve to-do outlined
+          link: '{{org}}/lightning/n/PW_Console#/'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INS-005
+    title: Read your volunteer numbers
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - insights
+    goal: 'The Insights page: trends from metric snapshots, ready-made questions with answers, a CSV, and a
+      rebuild of past days.'
+    score_slices:
+      - score/contracts/insights.yaml#getInsights
+      - score/contracts/insights.yaml#exportInsightsCsv
+      - score/contracts/insights.yaml#listQuestions
+      - score/contracts/insights.yaml#answerQuestion
+      - score/contracts/insights.yaml#rebuildSnapshots
+      - score/labels/insights.yaml
+    implements: []
+    consumes:
+      - Insights.getInsights
+      - Insights.exportInsightsCsv
+      - Insights.listQuestions
+      - Insights.answerQuestion
+      - Insights.rebuildSnapshots
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/insights/
+      - score/screens/insights.yaml
+      - score/labels/insights.yaml
+      - docs/how-to/read-your-volunteer-numbers.md
+      - docs/how-to/images/read-your-volunteer-numbers/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/insights/InsightsScreen.test.tsx
+      - tests/regression/ui/ins/INS-005.spec.ts
+      - tests/regression/api/ins/INS-005.spec.ts
+      - tests/journeys/docs/read-your-volunteer-numbers.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/ins.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/ins.feature
+      scenarios:
+        - A coordinator sees active volunteers for the last 12 months
+        - A ready-made question is answered with a number and a list
+        - The CSV matches the chart
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Insights.getInsights through the generated client and shows its answer
+        - calls Insights.exportInsightsCsv through the generated client and shows its answer
+        - calls Insights.listQuestions through the generated client and shows its answer
+        - calls Insights.answerQuestion through the generated client and shows its answer
+        - calls Insights.rebuildSnapshots through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listQuestions stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Ins_Unknown_Metric message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Ins_Range_Too_Long message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Ins_Unknown_Question message in plain words on the step when an operation fails
+          with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/ins/INS-005.spec.ts
+        api: tests/regression/api/ins/INS-005.spec.ts
+    article:
+      slug: read-your-volunteer-numbers
+      title: Read your volunteer numbers
+      audience: coordinator
+      module: insights
+      prerequisites:
+        - start-your-day-on-the-console-home-page
+      next: watch-volunteer-engagement-on-a-dashboard
+      steps:
+        - do: Open Insights from the Console menu.
+          screen: The Insights page
+          link: '{{org}}/lightning/n/PW_Console#/insights'
+        - do: Pick a question from the list.
+          screen: The question list
+          link: '{{org}}/lightning/n/PW_Console#/insights'
+        - do: Click Download CSV.
+          screen: The Download CSV button outlined
+          link: '{{org}}/lightning/n/PW_Console#/insights'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INS-006
+    title: Watch volunteer engagement on a dashboard
+    section: report
+    effort: high
+    user_facing: true
+    screens:
+      - engagement-dashboard
+    goal: Reports on metric snapshots (active volunteers, new, lapsed, retention) and the Engagement dashboard.
+    score_slices:
+      - score/model/operations.yaml#PW_Metric_Snapshot__c
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/reportTypes/PW_Metric_Snapshots.reportType-meta.xml
+      - force-app/core/main/default/reportTypes/PW_Contacts_With_Assignments.reportType-meta.xml
+      - force-app/core/main/default/reports/PW_Engagement_Reports.reportFolder-meta.xml
+      - force-app/core/main/default/reports/PW_Engagement_Reports/
+      - force-app/core/main/default/dashboards/PW_Engagement_Dashboards.dashboardFolder-meta.xml
+      - force-app/core/main/default/dashboards/PW_Engagement_Dashboards/
+      - docs/how-to/watch-volunteer-engagement-on-a-dashboard.md
+      - docs/how-to/images/watch-volunteer-engagement-on-a-dashboard/
+    test_files:
+      - tests/regression/ui/ins/INS-006.spec.ts
+      - tests/regression/api/ins/INS-006.spec.ts
+      - tests/journeys/docs/watch-volunteer-engagement-on-a-dashboard.docs.ts
+    read_only:
+      - force-app/core/main/default/objects/
+      - score/acceptance/ins.feature
+    depends_on:
+      - INS-003
+    acceptance:
+      feature: score/acceptance/ins.feature
+      scenarios:
+        - Active volunteers by month comes from snapshots
+        - New versus lapsed shows by quarter
+        - The dashboard runs as the viewing user
+    test_plan:
+      unit:
+        - each report and report type deploys and runs in a scratch org seeded by PW_TestDataFactory and the
+          sample data
+        - each dashboard component shows the numbers its source report shows
+        - report and dashboard names, descriptions, and folder names use the PW_ prefix and plain words
+      bulk:
+        - with 2,000 source records each report runs inside the standard report limits
+      negative:
+        - a user without the Portwood permission sets cannot open the folders
+        - no report depends on a field a permission set hides
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/ins/INS-006.spec.ts
+        api: tests/regression/api/ins/INS-006.spec.ts
+    article:
+      slug: watch-volunteer-engagement-on-a-dashboard
+      title: Watch volunteer engagement on a dashboard
+      audience: coordinator
+      module: insights
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open the Portwood Engagement dashboard.
+          screen: The dashboard
+          link: '{{org}}/lightning/o/Dashboard/home'
+        - do: Click a chart to open its report.
+          screen: The Active volunteers report
+          link: '{{org}}/lightning/o/Report/home'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

@@ -1,0 +1,387 @@
+service: Hours
+module: HRS
+folder: hours
+summary: >-
+  Day-of operations and hours: check in, check out, no-shows, walk-ins, QR self check-in, closing out
+  a shift, time entries, hours approval in the org's chosen mode, and the nightly rollup of hours to
+  the Contact.
+access: [Admin, Coordinator, ShiftLead, EventStaff, ChapterCoordinator]
+
+parts:
+  Roster: Check-in, check-out, no-shows, walk-ins, and closing out a shift.
+  Entry: Logging hours, my hours, totals, and the nightly rollup.
+  Approval: Hours approval for coordinators and shift leads.
+
+objects:
+  Contact: Contact
+  Shift: PW_Shift__c
+  Location: PW_Location__c
+  Program: PW_Program__c
+  Assignment: PW_Assignment__c
+  TimeEntry: PW_Time_Entry__c
+  Placement: PW_Placement__c
+  WaiverSignature: PW_Waiver_Acceptance__c
+  Message: PW_Message__c
+  Settings: PW_Settings__mdt
+  AssignmentChanged: PW_Assignment_Changed__e
+
+enums:
+  RosterActionType: [CheckIn, CheckOut, NoShow, Undo]
+  HoursStatus: [Pending, Approved, Rejected]
+  HoursSource: [Shift, TimeEntry, Placement]
+
+types:
+  RosterAction:
+    description: One tap on the roster.
+    fields:
+      assignmentId: Id
+      action: RosterActionType
+      at: Datetime?
+  RosterActionResult:
+    description: The assignment after a roster action.
+    fields:
+      assignmentId: Id
+      status: AssignmentStatus
+      checkedInAt: Datetime?
+      checkedOutAt: Datetime?
+      hours: Decimal?
+      errorKey: String?
+  WalkInRequest:
+    description: Someone who showed up without signing up. They still sign the waiver at the kiosk.
+    fields:
+      shiftId: Id
+      firstName: { type: String, maxLength: 40 }
+      lastName: { type: String, maxLength: 80 }
+      email: { type: String, optional: true, maxLength: 80, format: email }
+      phone: { type: String, optional: true, maxLength: 40 }
+      emergencyContactName: { type: String, optional: true, maxLength: 120 }
+      emergencyContactPhone: { type: String, optional: true, maxLength: 40 }
+  WalkInResult:
+    description: The walk-in's assignment and whether a waiver is still needed.
+    fields:
+      contactId: Id
+      assignmentId: Id
+      waiverNeeded: Boolean
+      matchedExisting: Boolean
+  EarlyLeave:
+    description: Someone who left before the shift ended.
+    fields:
+      assignmentId: Id
+      leftAt: Datetime
+  CloseOutRequest:
+    description: The Close out a shift wizard's answers.
+    fields:
+      shiftId: Id
+      attendedAssignmentIds: List<Id>
+      noShowAssignmentIds: List<Id>
+      leftEarly: List<EarlyLeave>
+      thankYouNote: { type: String, optional: true, maxLength: 2000 }
+  CloseOutResult:
+    description: What closing out did.
+    fields:
+      shiftId: Id
+      completed: Integer
+      noShows: Integer
+      hoursRecorded: Decimal
+      thankYousQueued: Integer
+  SelfCheckInRequest:
+    description: A person scanned the shift's QR code. Location is sent only when the shift asks for it.
+    fields:
+      shiftCode: { type: String, maxLength: 64 }
+      latitude: Decimal?
+      longitude: Decimal?
+  TimeEntryInput:
+    description: Hours not tied to a shift.
+    fields:
+      programId: Id?
+      placementId: Id?
+      entryDate: Date
+      hours: Decimal
+      description: { type: String, maxLength: 1000 }
+  LogHoursRequest:
+    description: Staff log hours for one person (the Log Hours quick action).
+    fields:
+      contactId: Id
+      entries: { type: List<TimeEntryInput>, maxItems: 50 }
+  TimeEntryView:
+    description: One hours line for a person.
+    fields:
+      recordId: Id
+      source: HoursSource
+      contactId: Id
+      contactName: String
+      workDate: Date
+      hours: Decimal
+      description: String?
+      programName: String?
+      status: HoursStatus
+  HoursQueueFilter:
+    description: Which hours wait for approval.
+    fields:
+      range: DateRange?
+      programIds: List<Id>
+      shiftId: Id?
+      flaggedOnly: Boolean
+  HoursApprovalItem:
+    description: One line in the Approve hours wizard.
+    fields:
+      recordId: Id
+      source: HoursSource
+      contactId: Id
+      contactName: String
+      shiftName: String?
+      workDate: Date
+      hours: Decimal
+      expectedHours: Decimal?
+      flagged: Boolean
+      flagReason: String?
+  HoursDecision:
+    description: Approve or reject hours, optionally fixing the number first.
+    fields:
+      recordIds: { type: List<Id>, maxItems: 200 }
+      outcome: HoursStatus
+      adjustedHours: Decimal?
+      note: { type: String, optional: true, maxLength: 1000 }
+  HoursTotals:
+    description: A person's totals, as the rollup stores them.
+    fields:
+      contactId: Id
+      hoursThisYear: Decimal
+      lifetimeHours: Decimal
+      shiftsCompleted: Integer
+      noShows: Integer
+      valueOfTime: Decimal
+      firstServedOn: Date?
+      lastServedOn: Date?
+
+errors:
+  PW_Error_Hrs_Not_Checked_In: Check this person in before you check them out.
+  PW_Error_Hrs_Shift_Not_Today: You can only check people in on the day of the shift.
+  PW_Error_Hrs_Bad_Code: That code didn't work. Ask the shift lead for the code.
+  PW_Error_Hrs_Too_Far: You need to be at the location to check in.
+  PW_Error_Hrs_Hours_Too_High: That is more hours than fit in one day.
+  PW_Error_Hrs_Already_Decided: These hours were already approved or rejected.
+  PW_Error_Hrs_Not_Your_Shift: You can only do this for shifts you lead.
+
+operations:
+  applyRosterActions:
+    part: Roster
+    summary: Staff check people in, out, or mark no-shows on a roster.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      actions: List<RosterAction>
+    output: List<RosterActionResult>
+    errors: [PW_Error_Too_Many, PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today]
+    reads: [Assignment, Shift]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 4, dml: 2, cpuMs: 2000 }
+  applyLedRosterActions:
+    part: Roster
+    summary: A shift lead checks people in, out, or marks no-shows on a shift they lead.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      actions: List<RosterAction>
+    output: List<RosterActionResult>
+    errors:
+      [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today]
+    reads: [Assignment, Shift]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 5, dml: 2, cpuMs: 2000 }
+  addWalkIn:
+    part: Roster
+    summary: Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: WalkInRequest
+    output: WalkInResult
+    errors: [PW_Error_Validation, PW_Error_Hrs_Shift_Not_Today]
+    reads: [Contact, Shift, WaiverSignature]
+    writes: [Contact, Assignment]
+    budget: { soql: 5, dml: 2, cpuMs: 1000 }
+  addLedWalkIn:
+    part: Roster
+    summary: A shift lead adds a walk-in to a shift they lead.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      request: WalkInRequest
+    output: WalkInResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation]
+    reads: [Contact, Shift, WaiverSignature]
+    writes: [Contact, Assignment]
+    budget: { soql: 6, dml: 2, cpuMs: 1000 }
+  closeOutShift:
+    part: Roster
+    summary: Staff close out a shift - who came, who left early, no-shows - and queue thank-you emails.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: CloseOutRequest
+    output: CloseOutResult
+    errors: [PW_Error_Validation, PW_Error_Not_Found]
+    reads: [Shift, Assignment, Settings]
+    writes: [Assignment, Shift, Message]
+    publishes: [AssignmentChanged]
+    budget: { soql: 5, dml: 3, cpuMs: 3000 }
+  closeOutLedShift:
+    part: Roster
+    summary: A shift lead closes out a shift they lead.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      request: CloseOutRequest
+    output: CloseOutResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation]
+    reads: [Shift, Assignment, Settings]
+    writes: [Assignment, Shift, Message]
+    publishes: [AssignmentChanged]
+    budget: { soql: 6, dml: 3, cpuMs: 3000 }
+  selfCheckIn:
+    part: Roster
+    summary: The signed-in person checks in by scanning the shift's QR code, inside the geofence when one is set.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      request: SelfCheckInRequest
+    output: RosterActionResult
+    errors:
+      [
+        PW_Error_Not_Authorized,
+        PW_Error_Hrs_Bad_Code,
+        PW_Error_Hrs_Too_Far,
+        PW_Error_Hrs_Shift_Not_Today,
+        PW_Error_Rate_Limited
+      ]
+    reads: [Shift, Location, Assignment]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 4, dml: 1, cpuMs: 800 }
+  logHours:
+    part: Entry
+    summary: Staff log hours for one person.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: LogHoursRequest
+    output: List<TimeEntryView>
+    errors: [PW_Error_Validation, PW_Error_Hrs_Hours_Too_High]
+    reads: [Contact, Program, Placement, Settings]
+    writes: [TimeEntry]
+    budget: { soql: 4, dml: 1, cpuMs: 800 }
+  submitTimeEntry:
+    part: Entry
+    summary: The signed-in person submits off-site hours for approval.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      entry: TimeEntryInput
+    output: TimeEntryView
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Hrs_Hours_Too_High]
+    reads: [Program, Placement, Settings]
+    writes: [TimeEntry]
+    budget: { soql: 3, dml: 1, cpuMs: 500 }
+  listMyHours:
+    part: Entry
+    summary: The signed-in person's hours lines and their approval status.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      range: DateRange
+    output: List<TimeEntryView>
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Assignment, TimeEntry, Shift, Program]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 600 }
+  getMyHoursTotals:
+    part: Entry
+    summary: The signed-in person's totals and the value of their time (My Dashboard, hours statement).
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: HoursTotals
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact, Settings]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+  getHoursTotals:
+    part: Entry
+    summary: Totals for people (Volunteer 360 header, volunteer summary card).
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      contactIds: List<Id>
+    output: List<HoursTotals>
+    errors: [PW_Error_Too_Many]
+    reads: [Contact, Settings]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  listHoursForApproval:
+    part: Approval
+    summary: Hours waiting for staff approval, with lines that look wrong flagged.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      filter: HoursQueueFilter
+    output: List<HoursApprovalItem>
+    errors: [PW_Error_Validation]
+    reads: [Assignment, TimeEntry, Shift, Contact, Program]
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 1500, rows: 5000 }
+  decideHours:
+    part: Approval
+    summary: Approve or reject hours (staff or Flow); approval updates totals and may earn milestones.
+    callers: [staff, system]
+    exposure: [aura, invocable]
+    invocable: PW_ApproveHoursAction
+    inputs:
+      decision: HoursDecision
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Hrs_Already_Decided]
+    reads: [Assignment, TimeEntry]
+    writes: [Assignment, TimeEntry]
+    budget: { soql: 4, dml: 2, cpuMs: 2000 }
+  listLedHoursForApproval:
+    part: Approval
+    summary: Hours waiting on shifts the signed-in lead leads, when the org lets leads approve.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      shiftId: Id
+    output: List<HoursApprovalItem>
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Feature_Off]
+    reads: [Assignment, Shift, Settings]
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 600 }
+  decideLedHours:
+    part: Approval
+    summary: A lead approves or rejects hours on a shift they lead, when the org lets leads approve.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      decision: HoursDecision
+    output: List<RecordResult>
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Feature_Off, PW_Error_Hrs_Already_Decided]
+    reads: [Assignment, Shift, Settings]
+    writes: [Assignment]
+    budget: { soql: 5, dml: 1, cpuMs: 1500 }
+  recalculateTotals:
+    part: Entry
+    summary: Nightly and on demand, roll hours from Assignments and Time Entries up to each Contact.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      contactIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Assignment, TimeEntry, Contact, Settings]
+    writes: [Contact]
+    budget: { soql: 4, dml: 1, cpuMs: 5000, rows: 40000 }
+
+jobs:
+  PW_HoursRollupJob: { schedule: 'nightly 01:00', calls: recalculateTotals, batchSize: 200 }

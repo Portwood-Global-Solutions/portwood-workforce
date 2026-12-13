@@ -1,0 +1,132 @@
+service: Chapters
+module: CHP
+folder: chapters
+summary: >-
+  Branches, sites, and affiliates. Programs, events, and volunteers belong to a chapter; chapter
+  coordinators see their own chapter through sharing on the Chapter field while national staff see
+  all; volunteers can follow several chapters.
+access: [Admin, Coordinator, ChapterCoordinator]
+
+objects:
+  Contact: Contact
+  User: User
+  Group: Group
+  GroupMembership: GroupMember
+  Chapter: PW_Chapter__c
+  ChapterFollow: PW_Chapter_Follow__c
+  Program: PW_Program__c
+  Event: PW_Event__c
+  Assignment: PW_Assignment__c
+
+types:
+  ChapterDraft:
+    description: A chapter and the users who coordinate it.
+    fields:
+      chapterId: Id?
+      name: { type: String, maxLength: 80 }
+      region: { type: String, optional: true, maxLength: 80 }
+      coordinatorUserIds: List<Id>
+  ChapterView:
+    description: A chapter's scorecard.
+    fields:
+      chapterId: Id
+      name: String
+      region: String?
+      coordinatorNames: List<String>
+      volunteers: Integer
+      programs: Integer
+      hoursThisYear: Decimal
+      fillRate: Decimal
+  PublicChapter:
+    description: A chapter a volunteer can follow.
+    fields:
+      chapterId: Id
+      name: String
+      region: String?
+  ChapterAssignment:
+    description: Move records into a chapter.
+    fields:
+      chapterId: Id
+      recordIds: { type: List<Id>, maxItems: 200 }
+
+errors:
+  PW_Error_Chp_Wrong_Object: Only programs, events, and volunteers can belong to a chapter.
+  PW_Error_Chp_Not_Coordinator_User: Chapter coordinators must be active Salesforce users.
+
+operations:
+  saveChapter:
+    summary: Save a chapter and its coordinators, and keep its sharing group in step.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: ChapterDraft
+    output: ChapterView
+    errors: [PW_Error_Validation, PW_Error_Chp_Not_Coordinator_User]
+    reads: [Chapter, User, Group]
+    writes: [Chapter, Group, GroupMembership]
+    budget: { soql: 4, dml: 3, cpuMs: 800 }
+  listChapters:
+    summary: Chapters with their scorecards.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      range: DateRange
+    output: List<ChapterView>
+    errors: [PW_Error_Validation]
+    reads: [Chapter, Contact, Program, Assignment]
+    writes: []
+    budget: { soql: 5, dml: 0, cpuMs: 3000, rows: 40000 }
+  assignToChapter:
+    summary: Put programs, events, or volunteers into a chapter.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: ChapterAssignment
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Chp_Wrong_Object]
+    reads: [Chapter]
+    writes: [Program, Event, Contact]
+    budget: { soql: 1, dml: 3, cpuMs: 1500 }
+  recalculateSharing:
+    summary: Keep each chapter's public group membership in step with its coordinators.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      chapterIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Chapter, Group, GroupMembership]
+    writes: [Group, GroupMembership]
+    budget: { soql: 3, dml: 3, cpuMs: 2000 }
+  listPublicChapters:
+    summary: Chapters anyone can see and follow.
+    callers: [public]
+    exposure: [rest]
+    inputs: {}
+    output: List<PublicChapter>
+    errors: []
+    reads: [Chapter]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  listMyChapters:
+    summary: The chapters the signed-in volunteer follows.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<PublicChapter>
+    errors: [PW_Error_Not_Authorized]
+    reads: [ChapterFollow, Chapter]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  followChapters:
+    summary: Replace the set of chapters the signed-in volunteer follows.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      chapterIds: { type: List<Id>, maxItems: 20 }
+    output: List<PublicChapter>
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Chapter, ChapterFollow]
+    writes: [ChapterFollow]
+    budget: { soql: 2, dml: 2, cpuMs: 300 }

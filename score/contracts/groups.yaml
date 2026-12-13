@@ -1,0 +1,303 @@
+service: Groups
+module: GRP
+folder: groups
+summary: >-
+  Groups and households: families, company teams, and school groups that sign up together; household
+  managers who book and sign for minors; corporate partners who request team days; partner hours
+  and matching amounts; and service requirements (court, school, scholarship) tracked to a target
+  with a verification letter.
+access: [Admin, Coordinator, ChapterCoordinator]
+
+parts:
+  Groups: Groups and households, and their members.
+  TeamDays: Corporate team day requests and partner reports.
+  Requirements: Court, school, and scholarship hours and verification letters.
+
+objects:
+  Contact: Contact
+  Account: Account
+  VolunteerGroup: PW_Volunteer_Group__c
+  GroupMember: PW_Group_Member__c
+  TeamDayRequest: PW_Team_Day_Request__c
+  Event: PW_Event__c
+  ServiceRequirement: PW_Service_Requirement__c
+  Assignment: PW_Assignment__c
+  TimeEntry: PW_Time_Entry__c
+  ContentVersion: ContentVersion
+  Message: PW_Message__c
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+
+enums:
+  GroupKind: [Family, Company, School, Community]
+  GroupRole: [Leader, Member, Minor]
+  TeamDayStatus: [New, Scheduled, Declined, Completed]
+  ServiceRequirementKind: [Court, School, Scholarship, Employer, Other]
+  ServiceRequirementStatus: [Open, On Track, Behind, Met, Overdue]
+
+types:
+  GroupDraft:
+    description: A group or household.
+    fields:
+      groupId: Id?
+      name: { type: String, maxLength: 80 }
+      kind: GroupKind
+      leaderContactId: Id
+      accountId: Id?
+  GroupView:
+    description: A group at a glance.
+    fields:
+      groupId: Id
+      name: String
+      kind: GroupKind
+      leaderName: String
+      memberCount: Integer
+      hoursThisYear: Decimal
+      accountId: Id?
+  MemberInput:
+    description: Someone to add to a group. Minors need a birthdate so guardian rules apply.
+    fields:
+      contactId: Id?
+      firstName: { type: String, maxLength: 40 }
+      lastName: { type: String, maxLength: 80 }
+      email: { type: String, optional: true, maxLength: 80, format: email }
+      birthdate: Date?
+      role: GroupRole
+  GroupMemberView:
+    description: One member, with whether their waiver is current.
+    fields:
+      memberId: Id
+      contactId: Id
+      name: String
+      role: GroupRole
+      minor: Boolean
+      waiverCurrent: Boolean
+  MyGroup:
+    description: The group or household the signed-in volunteer leads.
+    fields:
+      details: GroupView
+      members: List<GroupMemberView>
+  TeamDayRequestInput:
+    description: A company asks for a group volunteering day.
+    fields:
+      companyName: { type: String, maxLength: 120 }
+      contactName: { type: String, maxLength: 120 }
+      contactEmail: { type: String, maxLength: 80, format: email }
+      headcount: Integer
+      preferredDates: { type: List<Date>, maxItems: 5 }
+      notes: { type: String, optional: true, maxLength: 2000 }
+  TeamDayView:
+    description: A team day request.
+    fields:
+      requestId: Id
+      companyName: String
+      contactName: String
+      headcount: Integer
+      preferredDates: List<Date>
+      status: TeamDayStatus
+      eventId: Id?
+  ConvertTeamDay:
+    description: Turn a request into an event with a reserved block of spots.
+    fields:
+      requestId: Id
+      eventName: { type: String, maxLength: 80 }
+      programId: Id
+      startsAt: Datetime
+      endsAt: Datetime
+      reservedSpots: Integer
+  PartnerReportRow:
+    description: Hours by company and the matching grant each company owes.
+    fields:
+      accountId: Id
+      companyName: String
+      volunteers: Integer
+      hours: Decimal
+      matchingRate: Decimal
+      matchingAmount: Decimal
+  ServiceRequirementDraft:
+    description: Court, school, or scholarship hours with a target and a due date.
+    fields:
+      requirementId: Id?
+      contactId: Id
+      kind: ServiceRequirementKind
+      targetHours: Decimal
+      dueDate: Date
+      supervisorName: { type: String, optional: true, maxLength: 120 }
+      supervisorEmail: { type: String, optional: true, maxLength: 80, format: email }
+  ServiceRequirementView:
+    description: Progress toward a service requirement.
+    fields:
+      requirementId: Id
+      contactId: Id
+      contactName: String
+      kind: ServiceRequirementKind
+      targetHours: Decimal
+      hoursDone: Decimal
+      dueDate: Date
+      status: ServiceRequirementStatus
+      letter: FileLink?
+
+errors:
+  PW_Error_Grp_Not_Leader: Only the group's leader can do that.
+  PW_Error_Grp_Minor_Needs_Guardian: A minor needs a parent or guardian in the group.
+  PW_Error_Grp_Too_Young: Portwood can't hold accounts for children under 13. Add them as a minor in your family instead.
+  PW_Error_Grp_No_Letter_Yet: The letter is ready only after the hours are met and approved.
+
+operations:
+  saveGroup:
+    part: Groups
+    summary: Save a group or household.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: GroupDraft
+    output: GroupView
+    errors: [PW_Error_Validation]
+    reads: [VolunteerGroup, Contact, Account]
+    writes: [VolunteerGroup, GroupMember]
+    budget: { soql: 3, dml: 2, cpuMs: 500 }
+  addMembers:
+    part: Groups
+    summary: Staff add people to a group (the Add to Group quick action).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      groupId: Id
+      members: { type: List<MemberInput>, maxItems: 100 }
+    output: List<GroupMemberView>
+    errors: [PW_Error_Validation, PW_Error_Grp_Minor_Needs_Guardian]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: [Contact, GroupMember]
+    budget: { soql: 4, dml: 2, cpuMs: 1500 }
+  getMyGroup:
+    part: Groups
+    summary: The group or household the signed-in volunteer leads, with members.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: MyGroup
+    errors: [PW_Error_Not_Authorized, PW_Error_Grp_Not_Leader]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 500 }
+  addMyGroupMembers:
+    part: Groups
+    summary: A group leader or household manager adds members.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      members: { type: List<MemberInput>, maxItems: 20 }
+    output: List<GroupMemberView>
+    errors: [PW_Error_Not_Authorized, PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation]
+    reads: [VolunteerGroup, GroupMember, Contact]
+    writes: [Contact, GroupMember, Account]
+    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+  removeMyGroupMember:
+    part: Groups
+    summary: A group leader takes someone out of their group (their Contact stays).
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      memberId: Id
+    output: MyGroup
+    errors: [PW_Error_Not_Authorized, PW_Error_Grp_Not_Leader, PW_Error_Not_Found]
+    reads: [VolunteerGroup, GroupMember]
+    writes: [GroupMember]
+    budget: { soql: 4, dml: 1, cpuMs: 500 }
+  requestTeamDay:
+    part: TeamDays
+    summary: A company asks for a team day from the public form.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      request: TeamDayRequestInput
+    output: SubmitResult
+    errors: [PW_Error_Validation, PW_Error_Rate_Limited]
+    reads: [RateLimitBucket]
+    writes: [TeamDayRequest, Message, RateLimitBucket]
+    budget: { soql: 2, dml: 3, cpuMs: 500 }
+  listTeamDayRequests:
+    part: TeamDays
+    summary: Team day requests for staff.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      statuses: List<TeamDayStatus>
+    output: List<TeamDayView>
+    errors: []
+    reads: [TeamDayRequest]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  convertTeamDay:
+    part: TeamDays
+    summary: Turn a team day request into an event with a reserved block of spots.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: ConvertTeamDay
+    output: TeamDayView
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [TeamDayRequest, Account]
+    writes: [TeamDayRequest, Event, Account, VolunteerGroup]
+    budget: { soql: 3, dml: 4, cpuMs: 1000 }
+  getPartnerReport:
+    part: TeamDays
+    summary: Hours by company and the matching amount each owes.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      range: DateRange
+    output: List<PartnerReportRow>
+    errors: [PW_Error_Validation]
+    reads: [Account, Contact, Assignment, TimeEntry]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 3000, rows: 40000 }
+  saveServiceRequirement:
+    part: Requirements
+    summary: Track court, school, or scholarship hours against a target.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: ServiceRequirementDraft
+    output: ServiceRequirementView
+    errors: [PW_Error_Validation]
+    reads: [Contact, ServiceRequirement]
+    writes: [ServiceRequirement]
+    budget: { soql: 3, dml: 1, cpuMs: 500 }
+  listServiceRequirements:
+    part: Requirements
+    summary: Service requirements for volunteers, with progress.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      contactIds: List<Id>
+    output: List<ServiceRequirementView>
+    errors: [PW_Error_Too_Many]
+    reads: [ServiceRequirement, Assignment, TimeEntry, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+  listMyServiceRequirements:
+    part: Requirements
+    summary: The signed-in volunteer's service requirements and progress.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<ServiceRequirementView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [ServiceRequirement, Assignment, TimeEntry]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
+  requestVerificationLetter:
+    part: Requirements
+    summary: Make the signed verification letter through the document provider once the hours are met.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      requirementId: Id
+    output: ServiceRequirementView
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Grp_No_Letter_Yet, PW_Error_Rec_No_Document_Provider]
+    reads: [ServiceRequirement, Assignment, TimeEntry, Contact]
+    writes: [ContentVersion, ServiceRequirement]
+    budget: { soql: 4, dml: 2, cpuMs: 6000, heapKb: 6000 }

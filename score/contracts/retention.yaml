@@ -1,0 +1,210 @@
+service: Retention
+module: RET
+folder: retention
+summary: >-
+  Keeping volunteers: reliability and lapse-risk scores from attendance, cancellations, and recency,
+  with suggested nudges; automatic status moves (Active to Inactive after a set time); volunteer-to-
+  donor flags found through dynamic, describe-guarded queries; and the staff tools that go with
+  them - private notes and tags.
+access: [Admin, Coordinator, ChapterCoordinator]
+
+parts:
+  Scores: Reliability and lapse risk, lifecycle moves, nudges, and donor flags.
+  Notes: Private staff notes and tags.
+
+objects:
+  Contact: Contact
+  Assignment: PW_Assignment__c
+  TimeEntry: PW_Time_Entry__c
+  Gift: PW_Gift__c
+  StaffNote: PW_Staff_Note__c
+  Tag: PW_Tag__c
+  TagLink: PW_Tag_Link__c
+  Message: PW_Message__c
+  Settings: PW_Settings__mdt
+
+enums:
+  LapseRisk: [Low, Medium, High]
+  DonorSource: [Portwood, NPSP, Nonprofit Cloud, None]
+
+types:
+  RiskFilter:
+    description: Which at-risk volunteers to list.
+    fields:
+      minimumRisk: LapseRisk
+      programIds: List<Id>
+      chapterId: Id?
+      limitCount: Integer
+  VolunteerRisk:
+    description: One volunteer's reliability and lapse risk, with a suggested nudge.
+    fields:
+      contactId: Id
+      name: String
+      reliabilityScore: Integer
+      lapseRisk: LapseRisk
+      lastServedOn: Date?
+      noShows: Integer
+      cancellations: Integer
+      suggestedNudgeKey: String
+  NudgeRequest:
+    description: Send nudges to volunteers.
+    fields:
+      contactIds: { type: List<Id>, maxItems: 200 }
+      templateKey: { type: String, maxLength: 80 }
+      personalNote: { type: String, optional: true, maxLength: 2000 }
+  LifecycleResult:
+    description: What the status pass changed.
+    fields:
+      inactivated: Integer
+      reactivated: Integer
+  DonorFlag:
+    description: Whether a volunteer also gives, and where that was found.
+    fields:
+      contactId: Id
+      donor: Boolean
+      lastGiftDate: Date?
+      source: DonorSource
+  StaffNoteInput:
+    description: A private note on a volunteer. Never shown in the portal.
+    fields:
+      contactId: Id
+      body: { type: String, maxLength: 32768 }
+  StaffNoteView:
+    description: One private note.
+    fields:
+      noteId: Id
+      body: String
+      authorName: String
+      createdAt: Datetime
+  TagRequest:
+    description: Put tags on records (volunteers, opportunities, shifts).
+    fields:
+      recordIds: { type: List<Id>, maxItems: 200 }
+      tagNames: { type: List<String>, maxItems: 10 }
+  TagView:
+    description: A tag and how many records carry it.
+    fields:
+      tagId: Id
+      name: String
+      uses: Integer
+
+errors:
+  PW_Error_Ret_Tag_Too_Long: Keep tags under 40 letters.
+  PW_Error_Ret_Untaggable_Record: Only volunteers, programs, roles, and shifts can carry tags.
+
+operations:
+  listAtRiskVolunteers:
+    part: Scores
+    summary: Volunteers likely to lapse, with suggested nudges.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      filter: RiskFilter
+    output: List<VolunteerRisk>
+    errors: [PW_Error_Validation]
+    reads: [Contact]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 1000 }
+  scoreVolunteers:
+    part: Scores
+    summary: Weekly, compute reliability and lapse risk from attendance, cancellations, and recency.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      contactIds: List<Id>
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Contact, Assignment, TimeEntry]
+    writes: [Contact]
+    budget: { soql: 3, dml: 1, cpuMs: 6000, rows: 40000 }
+  runLifecycle:
+    part: Scores
+    summary: Nightly, move volunteers between Active and Inactive by time since they last served.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      asOf: Date
+    output: LifecycleResult
+    errors: []
+    reads: [Contact, Settings]
+    writes: [Contact]
+    budget: { soql: 2, dml: 1, cpuMs: 6000 }
+  sendNudges:
+    part: Scores
+    summary: Send a personal nudge or a template to lapsed volunteers.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: NudgeRequest
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Msg_No_Recipients]
+    reads: [Contact]
+    writes: [Message]
+    budget: { soql: 3, dml: 1, cpuMs: 3000 }
+  refreshDonorFlags:
+    part: Scores
+    summary: Flag volunteers who also give, from Portwood gifts or, when present, NPSP or Nonprofit Cloud gifts read dynamically.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      contactIds: List<Id>
+    output: List<DonorFlag>
+    errors: [PW_Error_Too_Many]
+    reads: [Contact, Gift]
+    writes: [Contact]
+    budget: { soql: 4, dml: 1, cpuMs: 4000 }
+  addStaffNote:
+    part: Notes
+    summary: Add a private staff note to a volunteer.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      input: StaffNoteInput
+    output: StaffNoteView
+    errors: [PW_Error_Validation]
+    reads: [Contact]
+    writes: [StaffNote]
+    budget: { soql: 1, dml: 1, cpuMs: 300 }
+  listStaffNotes:
+    part: Notes
+    summary: A volunteer's private staff notes, newest first.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      contactId: Id
+    output: List<StaffNoteView>
+    errors: [PW_Error_Not_Found]
+    reads: [StaffNote]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  tagRecords:
+    part: Notes
+    summary: Put tags on volunteers, programs, roles, or shifts; new tags are made as needed.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      request: TagRequest
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Ret_Tag_Too_Long, PW_Error_Ret_Untaggable_Record]
+    reads: [Tag, TagLink]
+    writes: [Tag, TagLink]
+    budget: { soql: 2, dml: 2, cpuMs: 1000 }
+  listTags:
+    part: Notes
+    summary: Tags with how often each is used.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<TagView>
+    errors: []
+    reads: [Tag, TagLink]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+
+jobs:
+  PW_RetentionScoringJob: { schedule: 'weekly Sunday 04:00', calls: scoreVolunteers, batchSize: 200 }
+  PW_LifecycleJob: { schedule: 'nightly 04:30', calls: runLifecycle, batchSize: 200 }
+  PW_DonorFlagJob: { schedule: 'weekly Sunday 05:00', calls: refreshDonorFlags, batchSize: 200 }

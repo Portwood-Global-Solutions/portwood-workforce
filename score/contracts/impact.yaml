@@ -1,0 +1,179 @@
+service: Impact
+module: IMP
+folder: impact
+summary: >-
+  Outcomes such as meals packed or trees planted, logged per shift, event, or program; the value of
+  volunteer time at the org's rate; the funder impact report; and the hours export many grants ask
+  for. Groups smaller than the privacy threshold are hidden.
+access: [Admin, Coordinator, ChapterCoordinator]
+
+parts:
+  Outcomes: The outcomes the org counts, and logging them.
+  Report: The funder impact report, the hours export, and the printed report.
+
+objects:
+  Program: PW_Program__c
+  Event: PW_Event__c
+  Shift: PW_Shift__c
+  Chapter: PW_Chapter__c
+  ImpactMetric: PW_Impact_Metric__c
+  ImpactEntry: PW_Impact_Entry__c
+  Assignment: PW_Assignment__c
+  TimeEntry: PW_Time_Entry__c
+  ContentVersion: ContentVersion
+  Settings: PW_Settings__mdt
+
+types:
+  ImpactMetricDraft:
+    description: An outcome the org counts.
+    fields:
+      metricId: Id?
+      name: { type: String, maxLength: 80 }
+      unit: { type: String, maxLength: 40 }
+      active: Boolean
+  ImpactMetricView:
+    description: An outcome and its total so far.
+    fields:
+      metricId: Id
+      name: String
+      unit: String
+      active: Boolean
+      totalThisYear: Decimal
+  ImpactEntryInput:
+    description: One logged outcome.
+    fields:
+      metricId: Id
+      shiftId: Id?
+      eventId: Id?
+      programId: Id?
+      value: Decimal
+      entryDate: Date
+  ImpactReportQuery:
+    description: The funder report's period and scope.
+    fields:
+      range: DateRange
+      programIds: List<Id>
+      chapterId: Id?
+      grantName: { type: String, optional: true, maxLength: 120 }
+  ImpactRow:
+    description: One line of the impact report.
+    fields:
+      metricName: String
+      unit: String
+      programName: String?
+      value: Decimal
+      suppressed: Boolean
+  ImpactReport:
+    description: The funder impact report.
+    fields:
+      range: DateRange
+      hours: Decimal
+      valueOfTime: Decimal
+      hourlyRate: Decimal
+      unduplicatedVolunteers: Integer
+      rows: List<ImpactRow>
+      suppressedGroups: Integer
+
+errors:
+  PW_Error_Imp_Metric_Inactive: That outcome is turned off. Pick another or turn it back on.
+  PW_Error_Imp_Negative_Value: Enter a number zero or more.
+
+operations:
+  saveMetric:
+    part: Outcomes
+    summary: Save an outcome the org counts.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: ImpactMetricDraft
+    output: ImpactMetricView
+    errors: [PW_Error_Validation]
+    reads: [ImpactMetric]
+    writes: [ImpactMetric]
+    budget: { soql: 2, dml: 1, cpuMs: 300 }
+  listMetrics:
+    part: Outcomes
+    summary: The org's outcomes with totals this year.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<ImpactMetricView>
+    errors: []
+    reads: [ImpactMetric, ImpactEntry]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  logImpact:
+    part: Outcomes
+    summary: Staff log outcomes.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      entries: List<ImpactEntryInput>
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value]
+    reads: [ImpactMetric]
+    writes: [ImpactEntry]
+    budget: { soql: 2, dml: 1, cpuMs: 800 }
+  logLedImpact:
+    part: Outcomes
+    summary: A shift lead logs outcomes for a shift they lead.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      entries: { type: List<ImpactEntryInput>, maxItems: 20 }
+    output: List<RecordResult>
+    errors:
+      [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value]
+    reads: [ImpactMetric, Shift]
+    writes: [ImpactEntry]
+    budget: { soql: 3, dml: 1, cpuMs: 500 }
+  listActiveMetricsForLead:
+    part: Outcomes
+    summary: The outcomes a lead may log, for the Close out a shift wizard in the portal.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<ImpactMetricView>
+    errors: [PW_Error_Not_Authorized]
+    reads: [ImpactMetric]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  getImpactReport:
+    part: Report
+    summary: The funder impact report for a period, programs, or a grant.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: ImpactReportQuery
+    output: ImpactReport
+    errors: [PW_Error_Validation]
+    reads: [ImpactEntry, ImpactMetric, Assignment, TimeEntry, Program, Settings]
+    writes: []
+    budget: { soql: 6, dml: 0, cpuMs: 6000, rows: 40000 }
+  exportHoursCsv:
+    part: Report
+    summary: The grant hours export - volunteer, date, program, hours, value - as CSV.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      query: ImpactReportQuery
+    output: FileLink
+    errors: [PW_Error_Validation]
+    reads: [Assignment, TimeEntry, Program, Settings]
+    writes: [ContentVersion]
+    budget: { soql: 4, dml: 1, cpuMs: 8000, rows: 40000, heapKb: 10000 }
+  generateFunderDocument:
+    part: Report
+    summary: Print the impact report through the document provider (PDF natively, branded with DocGen).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      query: ImpactReportQuery
+      format: ExportFormat
+    output: FileLink
+    errors: [PW_Error_Validation, PW_Error_Rec_No_Document_Provider]
+    reads: [ImpactEntry, ImpactMetric, Assignment, TimeEntry, Program, Settings]
+    writes: [ContentVersion]
+    budget: { soql: 7, dml: 1, cpuMs: 9000, heapKb: 10000 }

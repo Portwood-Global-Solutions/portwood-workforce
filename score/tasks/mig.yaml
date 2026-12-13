@@ -1,0 +1,338 @@
+# Movement 1 task cards for the Import service (score/contracts/import.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: MIG
+service: Import
+cards:
+  - id: MIG-001
+    title: 'Import service: sheets'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'Build PW_ImportSheetsService, implementing PW_IImportSheetsService from score/contracts/import.yaml:
+      the spreadsheet importer, to stage, match, try, run, and undo. Queries go in PW_ImportSheetsSelector
+      with bind variables and WITH USER_MODE. Also build the on demand job PW_ImportJob.'
+    score_slices:
+      - score/contracts/import.yaml#Sheets
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/operations.yaml#PW_Import_Batch__c
+      - score/model/operations.yaml#PW_Import_Row__c
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/programs.yaml#PW_Role__c
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/platform.yaml#PW_Trigger_Setting__c
+    implements:
+      - Import.stageFile
+      - Import.saveMapping
+      - Import.runTrial
+      - Import.runImport
+      - Import.importChunk
+      - Import.undoImport
+    consumes: []
+    files:
+      - force-app/core/import/classes/PW_ImportSheetsService.cls
+      - force-app/core/import/classes/PW_ImportSheetsSelector.cls
+      - force-app/core/import/classes/PW_ImportJob.cls
+    test_files:
+      - force-app/core/import/classes/PW_ImportSheetsServiceTest.cls
+      - force-app/core/import/classes/PW_ImportSheetsSelectorTest.cls
+      - force-app/core/import/classes/PW_ImportJobTest.cls
+      - tests/regression/api/mig/MIG-001.spec.ts
+    read_only:
+      - score/contracts/import.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/mig.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/mig.feature
+      scenarios:
+        - Read a spreadsheet, guess the column matches, and count likely duplicates
+        - Save the column matches and what to do with duplicates
+        - Import the first 10 rows so the admin can check them
+        - Import the rest in the background, with triggers bypassed and rollups rebuilt after
+        - Import one chunk of rows (the batch job's work)
+        - Remove every record one batch created and restore what it updated
+        - "Stage file is refused: We couldn't read that file. Save it as CSV and try again"
+        - 'Save mapping is refused: Match a column to Email so Portwood can find people'
+    test_plan:
+      unit:
+        - 'stageFile: Read a spreadsheet, guess the column matches, and count likely duplicates; budget 3
+          SOQL, 3 DML, 9000 ms CPU'
+        - 'saveMapping: Save the column matches and what to do with duplicates; budget 3 SOQL, 1 DML, 4000 ms
+          CPU'
+        - 'runTrial: Import the first 10 rows so the admin can check them; budget 8 SOQL, 6 DML, 4000 ms CPU'
+        - 'runImport: Import the rest in the background, with triggers bypassed and rollups rebuilt after;
+          budget 2 SOQL, 1 DML, 500 ms CPU'
+        - "importChunk: Import one chunk of rows (the batch job's work); budget 10 SOQL, 8 DML, 9000 ms CPU"
+        - 'undoImport: Remove every record one batch created and restore what it updated; budget 4 SOQL, 6
+          DML, 6000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - importChunk with 200 items in one call stays within its budget
+        - PW_ImportJob over 200 records in one batch stays within the budget of importChunk
+      negative:
+        - stageFile refuses with PW_Error_Mig_Bad_File ("We couldn't read that file. Save it as CSV and try
+          again.")
+        - stageFile refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - saveMapping refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - saveMapping refuses with PW_Error_Mig_No_Email_Column ("Match a column to Email so Portwood can find
+          people.")
+        - runImport refuses with PW_Error_Mig_Trial_First ("Try 10 rows first, then run the rest.")
+        - importChunk refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+        - undoImport refuses with PW_Error_Mig_Undo_Expired ("This import can't be undone anymore.")
+        - 'stageFile runs in user mode: a user with none of the Admin permission sets sees no records and
+          changes none'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/mig/MIG-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MIG-002
+    title: 'Import service: v4s'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'Build PW_ImportV4sService, implementing PW_IImportV4sService from score/contracts/import.yaml: finding
+      volunteers for salesforce and staging its migration. Queries go in PW_ImportV4sSelector with bind
+      variables and WITH USER_MODE.'
+    score_slices:
+      - score/contracts/import.yaml#V4s
+      - score/model/people.yaml#Contact
+      - score/model/operations.yaml#PW_Import_Batch__c
+      - score/model/operations.yaml#PW_Import_Row__c
+    implements:
+      - Import.detectV4s
+      - Import.stageV4sMigration
+    consumes: []
+    files:
+      - force-app/core/import/classes/PW_ImportV4sService.cls
+      - force-app/core/import/classes/PW_ImportV4sSelector.cls
+    test_files:
+      - force-app/core/import/classes/PW_ImportV4sServiceTest.cls
+      - force-app/core/import/classes/PW_ImportV4sSelectorTest.cls
+      - tests/regression/api/mig/MIG-002.spec.ts
+    read_only:
+      - score/contracts/import.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/mig.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/mig.feature
+      scenarios:
+        - Check whether Volunteers for Salesforce is installed and count its records, with describe checks only
+        - Stage a migration of V4S jobs, shifts, and hours to Portwood objects
+        - "Stage v4s migration is refused: Volunteers for Salesforce isn't installed in this org"
+    test_plan:
+      unit:
+        - 'detectV4s: Check whether Volunteers for Salesforce is installed and count its records, with
+          describe checks only; budget 4 SOQL, 0 DML, 1500 ms CPU'
+        - 'stageV4sMigration: Stage a migration of V4S jobs, shifts, and hours to Portwood objects; budget 6
+          SOQL, 2 DML, 9000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - detectV4s with 200 related records in the org stays within its budget
+      negative:
+        - stageV4sMigration refuses with PW_Error_Mig_No_V4s ("Volunteers for Salesforce isn't installed in
+          this org.")
+        - 'detectV4s runs in user mode: a user with none of the Admin permission sets sees no records and
+          changes none'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/mig/MIG-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MIG-003
+    title: Import volunteers from a spreadsheet
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - import-wizard
+    goal: 'The spreadsheet importer: upload, match columns, try 10 rows, import the rest in chunks, and undo the
+      batch if needed.'
+    score_slices:
+      - score/contracts/import.yaml#stageFile
+      - score/contracts/import.yaml#saveMapping
+      - score/contracts/import.yaml#runTrial
+      - score/contracts/import.yaml#runImport
+      - score/contracts/import.yaml#undoImport
+      - score/labels/import-wizard.yaml
+    implements: []
+    consumes:
+      - Import.stageFile
+      - Import.saveMapping
+      - Import.runTrial
+      - Import.runImport
+      - Import.undoImport
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/import-wizard/
+      - score/screens/import-wizard.yaml
+      - score/labels/import-wizard.yaml
+      - docs/how-to/import-volunteers-from-a-spreadsheet.md
+      - docs/how-to/images/import-volunteers-from-a-spreadsheet/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/import-wizard/ImportWizardScreen.test.tsx
+      - tests/regression/ui/mig/MIG-003.spec.ts
+      - tests/regression/api/mig/MIG-003.spec.ts
+      - tests/journeys/docs/import-volunteers-from-a-spreadsheet.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/mig.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/mig.feature
+      scenarios:
+        - An admin imports 500 people with a trial first
+        - Rows with a bad email are listed and skipped
+        - Undo removes only what the batch created
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Import.stageFile through the generated client and shows its answer
+        - calls Import.saveMapping through the generated client and shows its answer
+        - calls Import.runTrial through the generated client and shows its answer
+        - calls Import.runImport through the generated client and shows its answer
+        - calls Import.undoImport through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - shows the PW_Error_Mig_Bad_File message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Mig_No_Email_Column message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Mig_Trial_First message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - required answers only, blue button only, reaches Import and calls Import.stageFile
+        - Stop saves a draft and reopening the wizard resumes it; Back is a plain link
+      regression:
+        ui: tests/regression/ui/mig/MIG-003.spec.ts
+        api: tests/regression/api/mig/MIG-003.spec.ts
+    article:
+      slug: import-volunteers-from-a-spreadsheet
+      title: Import volunteers from a spreadsheet
+      audience: admin
+      module: import
+      prerequisites: []
+      next: move-from-volunteers-for-salesforce
+      steps:
+        - do: Open Import and pick your file.
+          screen: The Upload step
+          link: '{{org}}/lightning/n/PW_Console#/import'
+        - do: Match each column to a field.
+          screen: The Match columns step
+          link: '{{org}}/lightning/n/PW_Console#/import'
+        - do: Click Try 10 rows and check the result.
+          screen: The Trial step with 10 rows
+          link: '{{org}}/lightning/n/PW_Console#/import'
+        - do: Click Import.
+          screen: The Review step with Import outlined
+          link: '{{org}}/lightning/n/PW_Console#/import'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MIG-004
+    title: Move from Volunteers for Salesforce
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - v4s-migration
+    goal: Find Volunteers for Salesforce data with describe checks only, show what will move, and stage the
+      migration in batches.
+    score_slices:
+      - score/contracts/import.yaml#detectV4s
+      - score/contracts/import.yaml#stageV4sMigration
+      - score/labels/v4s-migration.yaml
+    implements: []
+    consumes:
+      - Import.detectV4s
+      - Import.stageV4sMigration
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/v4s-migration/
+      - score/screens/v4s-migration.yaml
+      - score/labels/v4s-migration.yaml
+      - docs/how-to/move-from-volunteers-for-salesforce.md
+      - docs/how-to/images/move-from-volunteers-for-salesforce/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/v4s-migration/V4sMigrationScreen.test.tsx
+      - tests/regression/ui/mig/MIG-004.spec.ts
+      - tests/regression/api/mig/MIG-004.spec.ts
+      - tests/journeys/docs/move-from-volunteers-for-salesforce.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/mig.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/mig.feature
+      scenarios:
+        - An org with V4S sees counts of jobs, shifts, and hours
+        - An org without V4S is told there is nothing to move
+        - The migration stages in batches
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Import.detectV4s through the generated client and shows its answer
+        - calls Import.stageV4sMigration through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - shows the PW_Error_Mig_No_V4s message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - required answers only, blue button only, reaches Start and calls Import.stageV4sMigration
+        - Stop saves a draft and reopening the wizard resumes it; Back is a plain link
+      regression:
+        ui: tests/regression/ui/mig/MIG-004.spec.ts
+        api: tests/regression/api/mig/MIG-004.spec.ts
+    article:
+      slug: move-from-volunteers-for-salesforce
+      title: Move from Volunteers for Salesforce
+      audience: admin
+      module: import
+      prerequisites:
+        - import-volunteers-from-a-spreadsheet
+      next: index
+      steps:
+        - do: Open Import and click Volunteers for Salesforce.
+          screen: The V4S card
+          link: '{{org}}/lightning/n/PW_Console#/import/v4s'
+        - do: Check the counts of what will move.
+          screen: The counts step
+          link: '{{org}}/lightning/n/PW_Console#/import/v4s'
+        - do: Click Start.
+          screen: The Review step with Start outlined
+          link: '{{org}}/lightning/n/PW_Console#/import/v4s'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

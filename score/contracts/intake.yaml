@@ -1,0 +1,245 @@
+service: Intake
+module: INT
+folder: intake
+summary: >-
+  Application forms and the review queue. Admins build forms; the public portal and staff (for
+  paper forms) submit them; Apex matches an existing Contact or creates one; coordinators approve,
+  waitlist, or decline in bulk, and approval sends the welcome email with a magic link.
+access: [Admin, Coordinator, ChapterCoordinator]
+
+parts:
+  Forms: Build, publish, and list intake forms, and serve the public form.
+  Applications: Applications in, the review queue, and decisions.
+
+objects:
+  Contact: Contact
+  Program: PW_Program__c
+  IntakeForm: PW_Intake_Form__c
+  FormQuestion: PW_Form_Question__c
+  Application: PW_Application__c
+  ApplicationAnswer: PW_Application_Answer__c
+  ContentVersion: ContentVersion
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+  Message: PW_Message__c
+  ApplicationSubmitted: PW_Application_Submitted__e
+
+enums:
+  QuestionType: [Text, LongText, Picklist, MultiPicklist, Date, Checkbox, Email, Phone, File]
+  ApplicationStatus: [Submitted, In Review, Approved, Waitlisted, Declined]
+  ReviewOutcome: [Approved, Waitlisted, Declined]
+
+types:
+  FormQuestionView:
+    description: One question on a form.
+    fields:
+      questionId: Id?
+      label: { type: String, maxLength: 255 }
+      hintText: { type: String, optional: true, maxLength: 255 }
+      questionType: QuestionType
+      required: Boolean
+      sortOrder: Integer
+      options: List<String>
+      mapsToField:
+        { type: String, optional: true, maxLength: 80, description: Contact field API name from the allow-list }
+  IntakeFormView:
+    description: A form, ready to render.
+    fields:
+      formId: Id
+      name: String
+      slug: String
+      programId: Id?
+      autoApprove: Boolean
+      active: Boolean
+      questions: List<FormQuestionView>
+  IntakeFormDraft:
+    description: What the Form Builder saves.
+    fields:
+      formId: Id?
+      name: { type: String, maxLength: 80 }
+      slug: { type: String, maxLength: 60, format: slug }
+      programId: Id?
+      autoApprove: Boolean
+      questions: List<FormQuestionView>
+  AnswerInput:
+    description: One answer on a submitted form.
+    fields:
+      questionId: Id
+      value: { type: String, optional: true, maxLength: 32768 }
+      file: FileInput?
+  ApplicationSubmission:
+    description: One filled-in form. The honeypot must stay empty and the form must take longer than a few seconds.
+    fields:
+      formSlug: { type: String, maxLength: 60 }
+      firstName: { type: String, maxLength: 40 }
+      lastName: { type: String, maxLength: 80 }
+      email: { type: String, maxLength: 80, format: email }
+      phone: { type: String, optional: true, maxLength: 40 }
+      answers: { type: List<AnswerInput>, maxItems: 100 }
+      honeypot: { type: String, optional: true, maxLength: 255 }
+      startedAt: Datetime
+  ReviewQueueFilter:
+    description: Which applications the review queue shows.
+    fields:
+      statuses: List<ApplicationStatus>
+      formId: Id?
+      programId: Id?
+      chapterId: Id?
+  ApplicationSummary:
+    description: One application in the queue.
+    fields:
+      applicationId: Id
+      contactId: Id
+      contactName: String
+      formName: String
+      status: ApplicationStatus
+      submittedOn: Datetime
+      possibleDuplicates: Integer
+      reviewerName: String?
+  AnswerView:
+    description: A question and its answer, read back for review.
+    fields:
+      questionLabel: String
+      value: String?
+      file: FileLink?
+  DuplicateCandidate:
+    description: An existing Contact that may be the same person.
+    fields:
+      contactId: Id
+      name: String
+      email: String?
+      matchReason: String
+      score: Integer
+  ApplicationDetail:
+    description: Everything a reviewer sees on the right side of Application Review.
+    fields:
+      summary: ApplicationSummary
+      answers: List<AnswerView>
+      duplicates: List<DuplicateCandidate>
+  ReviewDecision:
+    description: One decision for one or many applications.
+    fields:
+      applicationIds: { type: List<Id>, maxItems: 200 }
+      outcome: ReviewOutcome
+      note: { type: String, optional: true, maxLength: 1000 }
+      mergeIntoContactId: Id?
+
+errors:
+  PW_Error_Int_Form_Closed: This form is not taking applications right now.
+  PW_Error_Int_Required_Answer: Answer every question marked Required.
+  PW_Error_Int_Slug_Taken: Another form already uses that web address. Pick a different one.
+  PW_Error_Int_Bad_Field_Map: That question points at a field Portwood can't fill. Pick another field.
+  PW_Error_Int_Already_Decided: Someone already decided this application.
+
+operations:
+  getPublicForm:
+    part: Forms
+    summary: Read an active form by its web address, for the public Apply page.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      slug: { type: String, maxLength: 60 }
+    output: IntakeFormView
+    errors: [PW_Error_Int_Form_Closed]
+    reads: [IntakeForm, FormQuestion]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+  submitApplication:
+    part: Applications
+    summary: Take a public application; match or create the Contact; the answer is the same for known and unknown emails.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      submission: ApplicationSubmission
+    output: SubmitResult
+    errors: [PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer, PW_Error_Validation]
+    reads: [IntakeForm, FormQuestion, Contact, RateLimitBucket]
+    writes: [Contact, Application, ApplicationAnswer, ContentVersion, RateLimitBucket]
+    publishes: [ApplicationSubmitted]
+    budget: { soql: 8, dml: 5, cpuMs: 2000, heapKb: 6000 }
+  submitPaperApplication:
+    part: Applications
+    summary: Staff type in a paper application; same matching rules, but staff see the duplicates.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      submission: ApplicationSubmission
+    output: ApplicationDetail
+    errors: [PW_Error_Int_Required_Answer, PW_Error_Validation]
+    reads: [IntakeForm, FormQuestion, Contact]
+    writes: [Contact, Application, ApplicationAnswer, ContentVersion]
+    publishes: [ApplicationSubmitted]
+    budget: { soql: 8, dml: 4, cpuMs: 2000 }
+  listForms:
+    part: Forms
+    summary: List forms for the Form Builder.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<IntakeFormView>
+    errors: []
+    reads: [IntakeForm, FormQuestion]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  saveFormDraft:
+    part: Forms
+    summary: Save a form and its questions from the Form Builder.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: IntakeFormDraft
+    output: IntakeFormView
+    errors: [PW_Error_Validation, PW_Error_Int_Slug_Taken, PW_Error_Int_Bad_Field_Map]
+    reads: [IntakeForm, FormQuestion]
+    writes: [IntakeForm, FormQuestion]
+    budget: { soql: 3, dml: 3, cpuMs: 1000 }
+  publishForm:
+    part: Forms
+    summary: Make a form live at its public web address.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      formId: Id
+    output: IntakeFormView
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [IntakeForm, FormQuestion]
+    writes: [IntakeForm]
+    budget: { soql: 2, dml: 1, cpuMs: 500 }
+  listReviewQueue:
+    part: Applications
+    summary: List applications waiting for a decision.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      filter: ReviewQueueFilter
+    output: List<ApplicationSummary>
+    errors: [PW_Error_Validation]
+    reads: [Application, Contact, IntakeForm]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000, rows: 2000 }
+  getApplicationDetail:
+    part: Applications
+    summary: Read one application with its answers and possible duplicate Contacts.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      applicationId: Id
+    output: ApplicationDetail
+    errors: [PW_Error_Not_Found]
+    reads: [Application, ApplicationAnswer, FormQuestion, Contact, ContentVersion]
+    writes: []
+    budget: { soql: 5, dml: 0, cpuMs: 800 }
+  decideApplications:
+    part: Applications
+    summary: Approve, waitlist, or decline applications; approval queues the welcome email with a magic link.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      decision: ReviewDecision
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Int_Already_Decided]
+    reads: [Application, Contact]
+    writes: [Application, Contact, Message]
+    budget: { soql: 6, dml: 3, cpuMs: 3000 }
