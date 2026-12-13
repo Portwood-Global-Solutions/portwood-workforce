@@ -1,0 +1,40 @@
+# The Swaps and cover screen in the Portwood Console. Owner: SWP-003.
+# Built in force-app/core/main/default/uiBundles/PW_Console/src/screens/swaps-coverage/.
+key: swaps-coverage
+card: SWP-003
+app: console
+route: swaps
+deep_link: '{{org}}/app/c__PW_Console#/swaps'
+title: swaps.coverage.title
+help: approve-swaps-and-find-cover
+menu: { section: shifts, label: swaps.coverage.title, icon: repeat, order: 40 }
+kind: queue # a list with bulk actions, not a wizard: each visit decides a different set of swaps
+loads:
+  - Swaps.listSwapsForApproval # on open, on the Swaps to approve tab
+  - Swaps.listCoverage # on the Cover requests tab, and whenever its statuses change
+actions:
+  - Swaps.decideSwaps # Approve (blue) and Decline on the picked swaps, with an optional note
+  - Swaps.requestCoverage # Find cover on a swap's shift, or on the shift named by ?shift= in the link
+regions:
+  tabs:
+    rules:
+      - Two tabs, Swaps to approve and Cover requests; arrow keys move between them.
+  swaps:
+    columns: [pick, shift, when, offeredBy, claimedBy, note, cover]
+    page_size: 25
+    rules:
+      - Sorted by shift start, soonest first, by default; latest first and by who gave it away are the other sorts; ties keep a steady order.
+      - Pick every swap on this page picks only the page on show.
+      - Approve or Decline with nothing picked asks to pick a swap first and sends nothing.
+      - Decided swaps leave the list; swaps that failed stay, each with the plain message of its own failure in its row.
+  cover:
+    rules:
+      - Find cover opens a box for the number of people (1 or more) and an optional reason; fewer than 1 shows the PW_Error_Validation message and sends nothing.
+      - After the request is sent, the Cover requests tab opens and shows it.
+      - The cover list shows Open requests by default; checkboxes add Filled, Cancelled, and Expired.
+      - Spots show as filled of needed, with the waves sent and the status in words.
+errors:
+  - PW_Error_Validation
+  - PW_Error_Too_Many
+  - PW_Error_Not_Found
+  - PW_Error_Asg_Not_Eligible
