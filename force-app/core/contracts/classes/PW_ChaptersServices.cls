@@ -4,17 +4,19 @@
  *
  * Hands out the parts of the Chapters service. Branches, sites, and affiliates. Programs and
  * volunteers belong to a chapter, and events follow their program. Chapter coordinators see their
- * own chapter through Apex-managed sharing (reason PW_Chapter_Member__c, and Manual ContactShares
- * for volunteers) to the chapter's public group, while national staff see all Portwood records
- * through View All and volunteers through the org's own Contact sharing (Portwood never grants View
- * All on Contact); volunteers can follow several chapters. Every operation answers
- * PW_Error_Feature_Off while the chapters feature is off, except the Sharing part's all-staff work.
- * Staff edit by chapter (sharing decision, option A): each chapter's group holds its Chapter
- * Coordinator and the users on its Chapter Staff list, so they can change the chapter's programs
- * and everything under them. Records with no chapter, and every record while the chapters feature
- * is off, are shared with the packaged all-staff group PW_All_Staff (reason PW_All_Staff__c), whose
- * members are the users with an org-wide staff group (PW_Admin, PW_Coordinator, PW_Shift_Lead,
- * PW_Event_Staff, PW_Safety_Officer), never a Chapter Coordinator alone.
+ * own chapter through Apex-managed sharing (reason PW_Chapter_Member__c) to the chapter's public
+ * group, while national staff see all Portwood records through View All. Volunteers are Contacts,
+ * which Portwood never opens with View All: each volunteer is shared with the all-staff group and
+ * with their chapter's group, through a Manual ContactShare or, when Contact sharing is Controlled
+ * by Parent, a Manual AccountShare on their household Account (A15); volunteers can follow several
+ * chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off, except
+ * the Sharing part's all-staff work. Staff edit by chapter (sharing decision, option A): each
+ * chapter's group holds its Chapter Coordinator and the users on its Chapter Staff list, so they
+ * can change the chapter's programs and everything under them. Records with no chapter, and every
+ * record while the chapters feature is off, are shared with the packaged all-staff group
+ * PW_All_Staff (reason PW_All_Staff__c), whose members are the users with an org-wide staff group
+ * (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Safety_Officer), never a Chapter
+ * Coordinator alone.
  *
  * Each part is built by one task card as a class in force-app/core/chapters/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

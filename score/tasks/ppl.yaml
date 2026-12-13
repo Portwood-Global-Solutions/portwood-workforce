@@ -69,6 +69,92 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 300
+  - id: PPL-003
+    title: 'People service: a household Account for every volunteer'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: 'A15: a Contact with no Account is private, so no share can show it to staff (checked in a scratch org:
+      with Contact sharing Private a Manual ContactShare on it is saved but gives no access; with Controlled by
+      Parent it cannot be written). Build PW_PeopleHouseholdsService, implementing PW_IPeopleHouseholdsService
+      from score/contracts/people.yaml: assignHouseholds gives each volunteer with no Account a household
+      Account of their own, owned by the Household Owner setting (an active user with a role). The work runs in
+      PW_PeopleHouseholdsSystem (without sharing, with a header comment), because portal sign-ups create
+      Contacts as the site guest; queries go in PW_PeopleHouseholdsSelector with bind variables. Detect the
+      NPSP household model (a dynamic query of its settings, guarded by describe; no type reference) and skip
+      those orgs. Person Account orgs (Schema describe of Account.IsPersonAccount), which our scratch orgs and
+      pwv-preview are, still get household business Accounts for plain volunteer Contacts with no Account, with
+      the business record type set explicitly (found with a dynamic query of RecordType.IsPersonType, a field
+      only those orgs have); a Contact that is already a person account is left alone. Extend PW_ContactTrigger
+      (after insert, after update) and PW_ContactTriggerHandler to call assignHouseholds for Contacts that
+      have a Volunteer Status and no Account, keeping the sign-in rules already there. Build the nightly
+      PW_HouseholdJob, which gives an Account to every volunteer still without one (the backfill for Contacts
+      made before this card, by imports with triggers off, or by other apps). Add Make Households and Household
+      Owner to the Settings article table only through the setup card that owns it; this card owns no
+      article.'
+    score_slices:
+      - score/contracts/people.yaml#assignHouseholds
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/README.md
+    implements:
+      - People.assignHouseholds
+    consumes: []
+    files:
+      - force-app/core/people/classes/PW_PeopleHouseholdsService.cls
+      - force-app/core/people/classes/PW_PeopleHouseholdsSelector.cls
+      - force-app/core/people/classes/PW_PeopleHouseholdsSystem.cls
+      - force-app/core/people/classes/PW_HouseholdJob.cls
+      - force-app/core/main/default/classes/PW_ContactTriggerHandler.cls
+      - force-app/core/main/default/triggers/PW_ContactTrigger.trigger
+    test_files:
+      - force-app/core/people/classes/PW_PeopleHouseholdsServiceTest.cls
+      - force-app/core/people/classes/PW_PeopleHouseholdsSystemTest.cls
+      - force-app/core/people/classes/PW_HouseholdJobTest.cls
+      - force-app/core/main/default/classes/PW_ContactTriggerHandlerTest.cls
+      - tests/regression/api/ppl/PPL-003.spec.ts
+    read_only:
+      - score/contracts/people.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TriggerHandler.cls
+      - force-app/core/main/default/classes/PW_IdentitySystem.cls
+      - force-app/core/main/default/classes/PW_Digest.cls
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/ppl.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/ppl.feature
+      scenarios:
+        - A new volunteer gets a household Account of their own
+        - People who are not volunteers, or already have an Account, are left alone
+        - The nightly job gives 200 volunteers without an Account a household
+        - In an org with Person Accounts, plain volunteers get a business household Account
+        - Orgs with NPSP households keep their own model, and Make Households off makes none
+    test_plan:
+      unit:
+        - 'assignHouseholds: one Account per Contact, named from the last name, Household checked, owned by the
+          Household Owner; budget 4 SOQL, 2 DML, 2000 ms CPU'
+        - in a Person Account org the household Account gets a business record type, set explicitly, and a person
+          account Contact is untouched; the code compiles and runs in orgs without Person Accounts too
+        - the Contact trigger still ends sign-ins on delete, merge, and email change, and now also calls
+          assignHouseholds after insert and when a Volunteer Status is set
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - inserting 200 volunteer Contacts makes 200 Accounts in one call within the budget, and PW_HouseholdJob
+          over 200 Contacts in one batch does the same
+      negative:
+        - a Household Owner who is inactive or has no role, or a guest running user with the setting blank,
+          makes no Account and logs PW_Error_Validation naming the setting
+        - Make Households off, or NPSP households on, make no Account
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/ppl/PPL-003.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: PPL-002
     title: 'Catch up the PPL cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -85,12 +171,14 @@ cards:
     consumes: []
     covers:
       - PPL-001
+      - PPL-003
     files: []
     test_files: []
     read_only:
       - score/acceptance/ppl.feature
     depends_on:
       - PPL-001
+      - PPL-003
     acceptance:
       feature: score/acceptance/ppl.feature
       scenarios: []
@@ -99,6 +187,7 @@ cards:
         - 'PPL-001: tests written apart from the code (PW_PeopleDirectoryServiceTest.cls,
           PW_PeopleDirectorySelectorTest.cls); regression scripts tests/regression/api/ppl/PPL-001.spec.ts
           pass every scenario, with no fixme'
+        - 'PPL-003: tests written apart from the code (PW_PeopleHouseholdsServiceTest.cls, PW_PeopleHouseholdsSystemTest.cls, PW_HouseholdJobTest.cls, PW_ContactTriggerHandlerTest.cls); regression scripts tests/regression/api/ppl/PPL-003.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -107,4 +196,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 400
+      changed_lines: 800
