@@ -1,8 +1,11 @@
 /**
  * Tests for the survey invites (card INC-002): one email to each person who came to a shift or
- * event that ended in the last week, never twice, and none for people who did not come.
+ * event that ended in the last 3 days, never twice, none for people who did not come, and a failed
+ * send tried again.
  */
-@IsTest(testFor='ApexClass:PW_IncidentsSurveysSystem, ApexClass:PW_IncidentsSurveysService')
+@IsTest(
+    testFor='ApexClass:PW_IncidentsSurveysSystem, ApexClass:PW_IncidentsSurveysService, ApexClass:PW_IncidentsSurveysInvites'
+)
 private class PW_IncidentsSurveysSystemTest {
     @IsTest
     static void peopleWhoCameAreInvitedOnce() {
@@ -65,11 +68,11 @@ private class PW_IncidentsSurveysSystemTest {
     }
 
     @IsTest
-    static void onlyTheLastWeekIsInvited() {
+    static void onlyTheLastThreeDaysAreInvited() {
         System.runAs(PW_IncidentsSafetyTestSupport.admin()) {
             Contact ava = PW_TestDataFactory.contact().insertOne();
             List<Map<SObjectField, Object>> shifts = new List<Map<SObjectField, Object>>();
-            for (Integer hoursAgo : new List<Integer>{ 8 * 24, -1 }) {
+            for (Integer hoursAgo : new List<Integer>{ 4 * 24, -1 }) {
                 shifts.add(
                     new Map<SObjectField, Object>{
                         PW_Shift__c.PW_Start__c => Datetime.now().addHours(-hoursAgo - 3),
@@ -92,36 +95,56 @@ private class PW_IncidentsSurveysSystemTest {
                 sent = service().sendSurveyInvites(null);
                 writes = Limits.getDmlStatements() - writes;
             }
-            Assert.areEqual(0, sent, 'A shift from last week, or one not over yet, gets no invite');
+            Assert.areEqual(0, sent, 'A shift from 4 days ago, or one not over yet, gets no invite');
             Assert.areEqual(0, writes, 'Nothing is written');
             Assert.isTrue(PW_IncidentsSafetyTestSupport.sends.all.isEmpty(), 'No email');
         }
     }
 
     @IsTest
-    static void aFailedSendIsNotCounted() {
+    static void aFailedSendIsTriedAgainAndOneThatCanNeverGoIsNot() {
         System.runAs(PW_IncidentsSafetyTestSupport.admin()) {
-            Contact ava = PW_TestDataFactory.contact().insertOne();
+            List<Contact> people = PW_TestDataFactory.contact().insertMany(2);
             PW_Shift__c shift = PW_TestDataFactoryScheduling.shift()
                 .withStart(Datetime.now().addHours(-4))
                 .withEnd(Datetime.now().addHours(-1))
                 .insertOne();
-            PW_TestDataFactoryScheduling.assignment()
-                .withShift(shift.Id)
-                .withContact(ava.Id)
-                .withStatus('Completed')
-                .insertOne();
-            PW_ServiceRegistry.setOverride('PW_MessagingSendsService', new Refusing());
+            List<Map<SObjectField, Object>> bookings = new List<Map<SObjectField, Object>>();
+            for (Contact person : people) {
+                bookings.add(
+                    new Map<SObjectField, Object>{
+                        PW_Assignment__c.PW_Shift__c => shift.Id,
+                        PW_Assignment__c.PW_Contact__c => person.Id,
+                        PW_Assignment__c.PW_Status__c => 'Completed'
+                    }
+                );
+            }
+            List<PW_Assignment__c> saved = PW_TestDataFactoryScheduling.assignment().insertRows(bookings);
+            PW_ServiceRegistry.setOverride(
+                'PW_MessagingSendsService',
+                new Refusing(
+                    new Map<Id, String>{
+                        people[0].Id => PW_IncidentsSurveysInvites.LABEL_NO_RECIPIENT,
+                        people[1].Id => 'PW_Error_Msg_Daily_Limit'
+                    }
+                )
+            );
             Integer sent;
+            Integer again;
             System.runAs(PW_IncidentsSafetyTestSupport.staff(null)) {
                 sent = PW_IncidentsServices.surveys().sendSurveyInvites(Datetime.now());
+                Assert.isFalse(PW_IncidentsSurveysInvites.invitesLeft(), 'A short call leaves nothing for another run');
+                again = service().sendSurveyInvites(Datetime.now().addHours(1));
             }
             Assert.areEqual(0, sent, 'An email that was not sent is not counted');
-            Assert.areEqual(
-                1,
-                [SELECT COUNT() FROM PW_Assignment__c WHERE PW_Survey_Sent_On__c != NULL WITH SYSTEM_MODE],
-                'Stamped all the same, so it is not retried every hour'
+            Assert.areEqual(1, again, 'The send that failed goes out on the next try');
+            Assert.areEqual(1, PW_IncidentsSafetyTestSupport.sends.all.size(), 'Only once');
+            Assert.areEqual(people[1].Id, PW_IncidentsSafetyTestSupport.sends.all[0].contactId, 'To the second person');
+            Map<Id, PW_Assignment__c> stamped = new Map<Id, PW_Assignment__c>(
+                [SELECT PW_Survey_Sent_On__c FROM PW_Assignment__c WHERE Id IN :saved WITH SYSTEM_MODE]
             );
+            Assert.isNotNull(stamped.get(saved[0].Id).PW_Survey_Sent_On__c, 'No address: stamped, never tried again');
+            Assert.isNotNull(stamped.get(saved[1].Id).PW_Survey_Sent_On__c, 'Stamped once it went');
         }
     }
 
@@ -130,8 +153,14 @@ private class PW_IncidentsSurveysSystemTest {
         return PW_IncidentsServices.surveys();
     }
 
-    /** Answers every send with a failure, as Messaging does for someone who opted out. */
+    /** Answers every send with a failure, with the error Messaging gives for each person. */
     private class Refusing implements PW_IMessagingSendsService {
+        private final Map<Id, String> errorByContact;
+
+        Refusing(Map<Id, String> errorByContact) {
+            this.errorByContact = errorByContact;
+        }
+
         /**
          * Refuses every send.
          * @param batch the sends
@@ -139,10 +168,10 @@ private class PW_IncidentsSurveysSystemTest {
          */
         public List<PW_RecordResultDto> sendTemplated(List<PW_TemplatedSendDto> batch) {
             List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
-            for (Integer index = 0; index < batch.size(); index++) {
+            for (PW_TemplatedSendDto send : batch) {
                 PW_RecordResultDto result = new PW_RecordResultDto();
                 result.success = false;
-                result.errorKey = 'PW_Error_Msg_Opted_Out';
+                result.errorKey = errorByContact.get(send.contactId);
                 results.add(result);
             }
             return results;

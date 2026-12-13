@@ -5,15 +5,11 @@
  * Volunteers list and answer surveys from the portal, so those reads and writes go through
  * PW_IncidentsSurveysSystem and are limited to the signed-in Contact's own completed shifts and
  * attended events; any other Id answers PW_Error_Not_Found. The satisfaction report runs as the
- * caller. Invites read and stamp every finished shift and event through the System class.
+ * caller. Invites are sent by PW_IncidentsSurveysInvites.
  */
 public inherited sharing class PW_IncidentsSurveysService implements PW_IIncidentsSurveysService {
-    /** The most invites one call sends; the hourly job runs again when a call is full. */
-    public static final Integer MAX_INVITES = 200;
     private static final String SUBJECT_SHIFT = 'Shift';
     private static final String SUBJECT_EVENT = 'Event';
-    private static final String TEMPLATE = 'PW_Survey_Invite';
-    private static final String DAY_FORMAT = 'EEEE, MMMM d';
     private static final Integer COMMENT_MAX = 2000;
     private static final Set<Integer> RATINGS = new Set<Integer>{ 1, 2, 3, 4, 5 };
     private static final Set<String> GROUPINGS = new Set<String>{
@@ -102,38 +98,12 @@ public inherited sharing class PW_IncidentsSurveysService implements PW_IInciden
 
     /**
      * Emails the survey link (template PW_Survey_Invite) once to each person who completed a shift
-     * or attended an event that ended in the last week, and stamps Survey Sent On.
+     * or attended an event that ended in the last 3 days. See PW_IncidentsSurveysInvites.send.
      * @param asOf the time the invites go out; null means now
      * @return how many invites were sent
      */
     public Integer sendSurveyInvites(Datetime asOf) {
-        Datetime sentOn = asOf ?? Datetime.now();
-        List<PW_Assignment__c> shifts = PW_IncidentsSurveysSystem.dueAssignments(sentOn, MAX_INVITES);
-        Integer room = MAX_INVITES - shifts.size();
-        List<PW_Registration__c> events = room > 0
-            ? PW_IncidentsSurveysSystem.dueRegistrations(sentOn, room)
-            : new List<PW_Registration__c>();
-        if (shifts.isEmpty() && events.isEmpty()) {
-            return 0;
-        }
-        Invites invites = new Invites();
-        for (PW_Assignment__c served : shifts) {
-            invites.add(served.PW_Contact__c, served.PW_Shift__c, served.PW_Shift__r);
-            served.PW_Survey_Sent_On__c = sentOn;
-        }
-        for (PW_Registration__c came : events) {
-            invites.add(came.PW_Registrant__c, came.PW_Event__c, came.PW_Event__r);
-            came.PW_Survey_Sent_On__c = sentOn;
-        }
-        Integer sent = 0;
-        for (PW_RecordResultDto result : PW_MessagingServices.sends().sendTemplated(invites.sends)) {
-            sent += result?.success == true ? 1 : 0;
-        }
-        List<SObject> stamped = new List<SObject>();
-        stamped.addAll(shifts);
-        stamped.addAll(events);
-        PW_IncidentsSurveysSystem.stampSent(stamped);
-        return sent;
+        return PW_IncidentsSurveysInvites.send(asOf ?? Datetime.now());
     }
 
     private static Id selfContact(PW_Identity identity) {
@@ -182,26 +152,5 @@ public inherited sharing class PW_IncidentsSurveysService implements PW_IInciden
         dto.subjectName = (String) subject.get('Name');
         dto.servedOn = ((Datetime) subject.get('PW_End__c'))?.date();
         return dto;
-    }
-
-    /** The survey invites of one call, sharing one portal link and time zone. */
-    private class Invites {
-        final List<PW_TemplatedSendDto> sends = new List<PW_TemplatedSendDto>();
-        final String link = (PW_PortalAddress.baseUrl() ?? '').removeEnd('/') + '/#/surveys';
-        final String zone = PW_Settings__mdt.getInstance('Default')?.PW_Default_Time_Zone__c ??
-            UserInfo.getTimeZone().getID();
-
-        void add(Id contactId, Id subjectId, SObject subject) {
-            PW_TemplatedSendDto send = new PW_TemplatedSendDto();
-            send.contactId = contactId;
-            send.templateKey = TEMPLATE;
-            send.relatedRecordId = subjectId;
-            send.mergeValues = new Map<String, String>{
-                'what' => (String) subject.get('Name'),
-                'day' => ((Datetime) subject.get('PW_End__c'))?.format(DAY_FORMAT, zone),
-                'link' => link
-            };
-            sends.add(send);
-        }
     }
 }

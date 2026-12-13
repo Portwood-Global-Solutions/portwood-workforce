@@ -16,6 +16,8 @@ public without sharing class PW_IncidentsSurveysSystem {
     public static final String ATTENDED = 'Attended';
     /** How far back a finished shift or event still asks for a survey. */
     public static final Integer DAYS_OPEN = 7;
+    /** How far back a finished shift or event still gets an invite, so a send that keeps failing stops. */
+    public static final Integer INVITE_DAYS = 3;
 
     /**
      * One person's completed shifts that ended in a window.
@@ -141,13 +143,13 @@ public without sharing class PW_IncidentsSurveysSystem {
     }
 
     /**
-     * Completed assignments on shifts that ended in the last DAYS_OPEN days and were not invited yet.
+     * Completed assignments on shifts that ended in the last INVITE_DAYS days and were not invited yet.
      * @param asOf the time the invites go out
      * @param maxRows the most to return
      * @return the assignments, oldest shift first
      */
     public static List<PW_Assignment__c> dueAssignments(Datetime asOf, Integer maxRows) {
-        Datetime since = asOf.addDays(-DAYS_OPEN);
+        Datetime since = asOf.addDays(-INVITE_DAYS);
         return [
             SELECT Id, PW_Contact__c, PW_Shift__c, PW_Shift__r.Name, PW_Shift__r.PW_End__c
             FROM PW_Assignment__c
@@ -164,13 +166,13 @@ public without sharing class PW_IncidentsSurveysSystem {
     }
 
     /**
-     * Attended registrations for events that ended in the last DAYS_OPEN days and were not invited yet.
+     * Attended registrations for events that ended in the last INVITE_DAYS days and were not invited yet.
      * @param asOf the time the invites go out
      * @param maxRows the most to return
      * @return the registrations, oldest event first
      */
     public static List<PW_Registration__c> dueRegistrations(Datetime asOf, Integer maxRows) {
-        Datetime since = asOf.addDays(-DAYS_OPEN);
+        Datetime since = asOf.addDays(-INVITE_DAYS);
         return [
             SELECT Id, PW_Registrant__c, PW_Event__c, PW_Event__r.Name, PW_Event__r.PW_End__c
             FROM PW_Registration__c
