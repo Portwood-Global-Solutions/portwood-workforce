@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Group xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>
+        Portwood staff. Programs with no chapter, and every program while Chapters is off, are shared with this group so
+        staff can change them. Portwood keeps its members in step with the staff permission set groups; Chapter
+        Coordinators are never members.
+    </description>
+    <doesIncludeBosses>false</doesIncludeBosses>
+    <name>Portwood All Staff</name>
+</Group>
