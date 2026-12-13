@@ -263,7 +263,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And a staged, mapped, and trialed Import Batch with 210 people rows
     When the system calls Import.importChunk with the Ids of the 200 rows still pending
     Then 200 Contacts are created
-    And the call uses at most 10 SOQL queries, 8 DML statements, and 9000 ms of CPU
+    And the call uses at most 14 SOQL queries, 10 DML statements, and 9000 ms of CPU
 
   @card:MIG-001 @api @op:Import.importChunk @system @bulk
   Scenario: The import job handles 200 rows in one batch

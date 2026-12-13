@@ -99,7 +99,7 @@ export type OperationMap = {
     input: { eventId: T.RecordId; ticketCode: string; };
     output: T.ScanResult;
   };
-  /** Staff register someone at the door. */
+  /** Staff register someone at the door. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'EventRegistration.registerWalkUp': {
     input: { request: T.RegistrationRequest; };
     output: T.RegistrationResult;
@@ -144,7 +144,7 @@ export type OperationMap = {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
   };
-  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. */
+  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Hours.addWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
@@ -214,7 +214,7 @@ export type OperationMap = {
     input: { mapping: T.MappingInput; };
     output: T.ImportPreview;
   };
-  /** Import the first 10 rows so the admin can check them. */
+  /** Import the first 10 rows so the admin can check them. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Import.runTrial': {
     input: { batchId: T.RecordId; };
     output: T.ImportRunResult;
@@ -289,7 +289,7 @@ export type OperationMap = {
     input: { range: T.DateRange; };
     output: number;
   };
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   'Intake.submitPaperApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.ApplicationDetail;

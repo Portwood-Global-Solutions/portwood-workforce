@@ -160,7 +160,7 @@ cards:
           SOQL, 1 DML, 800 ms CPU'
         - 'kioskCheckOut: Check someone out at the kiosk; hours come from the times; budget 4 SOQL, 1 DML, 800
           ms CPU'
-        - 'kioskWalkIn: Register a walk-up at the kiosk; they sign the waiver next; budget 6 SOQL, 2 DML, 1000
+        - 'kioskWalkIn: Register a walk-up at the kiosk; they sign the waiver next; budget 10 SOQL, 4 DML, 1000
           ms CPU'
         - 'kioskScanTicket: Scan an event ticket at a kiosk in Tickets mode; budget 3 SOQL, 1 DML, 500 ms CPU'
         - 'kioskEquipment: Hand out or take back equipment; budget 3 SOQL, 2 DML, 500 ms CPU'

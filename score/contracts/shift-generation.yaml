@@ -187,7 +187,8 @@ types:
       endsAt: Datetime
       locationName: String?
       eventName: String?
-      spotsLeft: Integer
+      spotsLeft:
+        { type: Integer, optional: true, description: Blank for an Open-Ended (drop-in) shift, which has no limit }
   ShiftChange:
     description: One bulk change to many shifts. Empty fields stay as they are.
     fields:

@@ -3,9 +3,9 @@
  * contract and run the generator.
  *
  * Portal endpoints for the Hours service: POST /services/apexrest/portwood/v1/hours/<operation>
- * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls.
- * PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a labeled error
- * with its HTTP status.
+ * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls;
+ * a public call accepts "session" and ignores it. PW_RestSupport reads the body, runs the
+ * operation, and writes the JSON answer or a labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -61,9 +61,11 @@ global without sharing class PW_GuestHoursResource {
     }
 
     /**
-     * The JSON body of Hours.addLedWalkIn: a shift lead adds a walk-in to a shift they lead.
+     * The JSON body of Hours.addLedWalkIn: a shift lead adds a walk-in to a shift they lead. With
+     * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
+     * here (A21).
      *
-     * Callers: leadToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 10 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Hrs_Shift_Not_Today.
      */
     public class AddLedWalkInCall implements PW_ContractSupport.Call {

@@ -190,7 +190,8 @@ operations:
     summary: >-
       Take a public application; match or create the Contact (a new one gets Volunteer Status
       Applicant); the answer is the same for known and unknown emails, and for spam caught by the
-      honeypot or the Fastest Human Form setting.
+      honeypot or the Fastest Human Form setting. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [public]
     exposure: [rest]
     inputs:
@@ -200,10 +201,12 @@ operations:
     reads: [IntakeForm, FormQuestion, Contact, RateLimitBucket, Settings]
     writes: [Contact, Application, ApplicationAnswer, ContentVersion, RateLimitBucket]
     publishes: [ApplicationSubmitted]
-    budget: { soql: 8, dml: 5, cpuMs: 2000, heapKb: 6000 }
+    budget: { soql: 12, dml: 7, cpuMs: 2000, heapKb: 6000 }
   submitPaperApplication:
     part: Applications
-    summary: Staff type in a paper application; same matching rules, but staff see the duplicates.
+    summary: >-
+      Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -213,7 +216,7 @@ operations:
     reads: [IntakeForm, FormQuestion, Contact]
     writes: [Contact, Application, ApplicationAnswer, ContentVersion]
     publishes: [ApplicationSubmitted]
-    budget: { soql: 8, dml: 4, cpuMs: 2000 }
+    budget: { soql: 12, dml: 6, cpuMs: 2000 }
   listForms:
     part: Forms
     summary: List forms for the Form Builder.
