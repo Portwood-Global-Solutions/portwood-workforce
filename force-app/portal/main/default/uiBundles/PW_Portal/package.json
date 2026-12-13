@@ -9,12 +9,17 @@
     "node": ">=22"
   },
   "scripts": {
+    "link-kit": "node scripts/link-kit.ts",
+    "predev": "npm run --silent link-kit",
     "dev": "vite",
+    "prebuild": "npm run --silent link-kit",
     "build": "tsc --noEmit && vite build",
+    "pretypecheck": "npm run --silent link-kit",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "pretest": "npm run --silent link-kit",
     "test": "vitest run",
     "test:watch": "vitest"
   },

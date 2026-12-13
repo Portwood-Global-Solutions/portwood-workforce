@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, lstatSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -9,9 +9,7 @@ import { createTranslator, defaultCatalog, type Locale } from '@/i18n';
 import { en as portalEn, es as portalEs } from '@/i18n/generated/catalog';
 import * as kit from '@/ui';
 import * as wizard from '@/wizard';
-import * as consoleKit from '../../../../../../core/main/default/uiBundles/PW_Console/src/ui';
-import * as consoleWizard from '../../../../../../core/main/default/uiBundles/PW_Console/src/wizard';
-import { expectNoAxeViolations } from '../../../../../../core/main/default/uiBundles/PW_Console/src/test/axe';
+import { expectNoAxeViolations } from './test/axe';
 import {
   App,
   pickRoutes,
@@ -132,10 +130,21 @@ describe('routes', () => {
 });
 
 describe("the Console's kit in the portal (decision D1)", () => {
-  it('@/ui and @/wizard resolve to the Console kit', () => {
-    expect(kit.Button).toBe(consoleKit.Button);
-    expect(kit.Page).toBe(consoleKit.Page);
-    expect(wizard.Wizard).toBe(consoleWizard.Wizard);
+  const CONSOLE_SRC = resolve(
+    __dirname,
+    '../../../../../../core/main/default/uiBundles/PW_Console/src'
+  );
+  const KIT = resolve(__dirname, '../node_modules/@portwood/kit');
+
+  it('@/ui, @/wizard, and @/i18n are links to the Console kit', () => {
+    for (const folder of ['ui', 'wizard', 'i18n']) {
+      expect(lstatSync(resolve(KIT, folder)).isSymbolicLink()).toBe(true);
+      expect(realpathSync(resolve(KIT, folder))).toBe(
+        realpathSync(resolve(CONSOLE_SRC, folder))
+      );
+    }
+    expect(kit.Button).toBeDefined();
+    expect(wizard.Wizard).toBeTypeOf('function');
   });
 
   it('the portal has no copy of the kit', () => {

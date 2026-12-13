@@ -9,14 +9,13 @@ import { jsonWithSourcemap } from '../../../../../../tools/vite/json-sourcemap.t
 const SRC = resolve(__dirname, 'src');
 
 /**
- * The Console's src folder. The portal uses its UI kit (src/ui), wizard engine
- * (src/wizard), and i18n runtime (src/i18n) through the aliases below, so one
- * kit serves both apps (decision D1 in docs/build/m1-first-slice.md).
+ * The Console's UI kit (src/ui), wizard engine (src/wizard), and i18n runtime
+ * (src/i18n), linked in as node_modules/@portwood/kit by scripts/link-kit.ts,
+ * so one kit serves both apps with no copy (decision D1). The links are kept
+ * as links (preserveSymlinks below), so the sourcemap names the kit as a
+ * package. docs/build/portal-kit.md says why, and how the scan still checks it.
  */
-const KIT = resolve(
-  __dirname,
-  '../../../../../core/main/default/uiBundles/PW_Console/src'
-);
+const KIT = resolve(__dirname, 'node_modules/@portwood/kit');
 
 /**
  * Packages the kit imports. Each resolves from this bundle's node_modules, so
@@ -91,16 +90,13 @@ export default defineConfig({
 
   resolve: {
     dedupe: SHARED_PACKAGES,
+    preserveSymlinks: true,
     alias: [
       { find: /^@\/ui(?=\/|$)/, replacement: resolve(KIT, 'ui') },
       { find: /^@\/wizard(?=\/|$)/, replacement: resolve(KIT, 'wizard') },
       { find: /^@\/i18n$/, replacement: resolve(KIT, 'i18n/index.ts') },
       { find: /^@\//, replacement: `${SRC}/` },
     ],
-  },
-
-  server: {
-    fs: { allow: [__dirname, KIT] },
   },
 
   test: {
@@ -110,7 +106,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     css: false,
     testTimeout: 15000,
-    server: { deps: { inline: [/PW_Console\/src/] } },
+    server: { deps: { inline: [/node_modules\/@portwood\/kit\//] } },
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'text'],
