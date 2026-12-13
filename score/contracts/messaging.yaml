@@ -9,7 +9,8 @@ summary: >-
 access: [Admin, Coordinator, ShiftLead, EventStaff, ChapterCoordinator]
 
 parts:
-  Sends: Audiences, sends, held sends, templated sends, and reminders.
+  Sends: Templated sends for other services, and the release of held sends.
+  Broadcasts: Audiences, bulk messages a coordinator can stop while they are held, and reminders.
   Inbox: Two-way messages between staff and volunteers.
   Preferences: Message preferences, one-click links, and the calendar feed.
 
@@ -169,7 +170,7 @@ errors:
 
 operations:
   previewAudience:
-    part: Sends
+    part: Broadcasts
     summary: Count who a message would reach, and who is skipped for opt-out or no email.
     callers: [staff]
     exposure: [aura]
@@ -181,7 +182,7 @@ operations:
     writes: []
     budget: { soql: 4, dml: 0, cpuMs: 1500, rows: 20000 }
   sendMessage:
-    part: Sends
+    part: Broadcasts
     summary: >-
       Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The
       coordinator's own subject and words go inside template PW_Bulk_Message.
@@ -195,7 +196,7 @@ operations:
     writes: [Broadcast, Message]
     budget: { soql: 5, dml: 2, cpuMs: 4000 }
   stopSend:
-    part: Sends
+    part: Broadcasts
     summary: Stop a held bulk send (the red Stop sending button on Home).
     callers: [staff]
     exposure: [aura]
@@ -207,7 +208,7 @@ operations:
     writes: [Broadcast, Message]
     budget: { soql: 2, dml: 2, cpuMs: 1500 }
   listPendingSends:
-    part: Sends
+    part: Broadcasts
     summary: Held bulk sends that can still be stopped.
     callers: [staff]
     exposure: [aura]
@@ -354,7 +355,7 @@ operations:
     writes: [Broadcast, Message]
     budget: { soql: 3, dml: 2, cpuMs: 8000 }
   sendReminders:
-    part: Sends
+    part: Broadcasts
     summary: >-
       Send shift and event reminders whose lead time has come: First Reminder (48 hours by default, or the
       volunteer's own lead time) and Second Reminder (3 hours by default) in Portwood Settings, with

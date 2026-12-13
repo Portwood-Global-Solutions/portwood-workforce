@@ -514,3 +514,266 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: IDN-006
+    title: 'Portal identity service: large org mode login'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: "Build PW_PortalIdentityLoginService, implementing PW_IPortalIdentityLoginService from
+      score/contracts/portal-identity.yaml, and the hand-built PW_GuestLoginResource that serves it: the
+      large org mode password sign-in through Site.login, under the rules F1 of
+      docs/decisions/0001-portal-framework.md (red team finding RT-06). (1) Count every attempt before
+      Site.login through PW_RateLimiter: per username, as the SHA-256 digest of the trimmed, lowercased
+      username, 5 per 15 minutes and 20 per day; per network, PW_SourceNetwork.subject from
+      RestContext.request.remoteAddress (IPv6 by /64, never X-Forwarded-For), 30 per 15 minutes; over either
+      limit answer 429 and never call Site.login. (2) Give the same answer for every failure; log no username
+      or password, only the digest. (3) Never hand the frontdoor address to page script: the portal posts a
+      plain HTML form, and on success the resource answers 303 See Other with Location set to it. If the
+      site's proxy cannot pass a 303, stop and go back to the conductor. (4) Send Cache-Control no-store on
+      every answer. (5) Take username and password only from the POST body; username at most 80 characters,
+      password at most 128. Sign-In Mode Small answers PW_Error_Feature_Off. The red team scripts for RT-06
+      in tests/security/api/identity.security.test.ts are read-only here: the red team retags them from
+      POR-001 to this card and turns them on."
+    score_slices:
+      - score/contracts/portal-identity.yaml#Login
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements:
+      - PortalIdentity.loginLargeOrg
+    consumes: []
+    files:
+      - force-app/core/identity/classes/PW_PortalIdentityLoginService.cls
+      - force-app/portal/identity/classes/PW_GuestLoginResource.cls
+    test_files:
+      - force-app/core/identity/classes/PW_PortalIdentityLoginServiceTest.cls
+      - force-app/portal/identity/classes/PW_GuestLoginResourceTest.cls
+      - tests/regression/api/idn/IDN-006.spec.ts
+    read_only:
+      - score/contracts/portal-identity.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - force-app/core/main/default/classes/PW_SourceNetwork.cls
+      - docs/decisions/0001-portal-framework.md
+      - tests/security/api/identity.security.test.ts
+      - score/acceptance/idn.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - A large org mode volunteer signs in with a username and password
+        - Every failed password sign-in gets the same answer
+        - Too many tries for one username answers 429 before Site.login
+        - Too many tries from one network answers 429, and X-Forwarded-For changes nothing
+        - The password sign-in takes its answers only from the POST body
+        - Small org mode refuses the password sign-in
+    test_plan:
+      unit:
+        - 'loginLargeOrg: The large org mode password sign-in; budget 3 SOQL, 1 DML, 1500 ms CPU'
+        - 'the username limit counts the SHA-256 digest of the trimmed, lowercased username: 5 per 15 minutes,
+          20 per day'
+        - 'the network limit counts PW_SourceNetwork.subject of RestContext.request.remoteAddress, an IPv6
+          address by its /64: 30 per 15 minutes; an X-Forwarded-For header changes nothing'
+        - 'over either limit the answer is 429 and Site.login is not called (a test seam records each call)'
+        - 'success answers 303 See Other with Location set; no answer body holds an address, session, or token'
+        - every answer, success or failure, carries Cache-Control no-store
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 different usernames from one network are stopped by the network limit at the 31st, and each
+          username's own count stays within its limit
+      negative:
+        - a wrong password, an unknown username, and a deactivated user get the same status, body, and
+          headers
+        - loginLargeOrg refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - loginLargeOrg refuses with PW_Error_Validation for a username over 80 or a password over 128
+          characters, or either in the query string
+        - loginLargeOrg refuses with PW_Error_Feature_Off when Sign-In Mode is Small
+        - no Error Log, debug line, or Rate Limit Bucket holds a username or password
+      guest:
+        - 'loginLargeOrg: works with no session; the answer reveals nothing about whether the username
+          exists'
+        - 'loginLargeOrg: the RT-06 red team scripts ("must rate-limit repeated failures" and "must not
+          hand a frontdoor URL to page script") pass once retagged to IDN-006'
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-006.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: IDN-008
+    title: 'Portal email change: approve at the current address, verify the new one'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: "A13 (security decision, option (a)): a portal email change needs approval from the current address,
+      because verifying only the new address does not stop someone holding a stolen session. (1) saveMyProfile
+      in IDN-002's PW_PortalIdentityProfileService no longer writes Email: a changed email starts a pending
+      change, one PW_Login_Challenge__c with Purpose Email Change, Stage Awaiting Current, and New Email, and a
+      new request cancels any earlier one (Used checked, New Email cleared). PW_Address_Change_Approve goes to
+      the current address. The answer carries messageKey myProfile.email.checkCurrent and pendingEmail. (2)
+      Build PW_PortalIdentityEmailChangeService, implementing confirmEmailChange: an Awaiting Current key
+      approves (Stage Awaiting New, a new key in PW_Address_Change_Verify to the new address); an Awaiting New
+      key verifies (check the email again, change the Contact's Email, Stage Done, clear New Email; the Contact
+      trigger ends every session, RT-02; PW_Address_Changed to the old address). Keys are made and checked like
+      PW_MagicLinkService's: SHA-256 digests in PW_Link_Digest__c, single use, compared in constant time,
+      expiring after 30 minutes, the raw key held only until its email is sent and never in a Message record
+      or log. Every failure gets the same answer. (3) Email Taken answers count through PW_RateLimiter per
+      Contact (key: digest of the Contact Id), 5 a day; confirm attempts count per network like exchangeLink.
+      (4) The IDN-005 page shows the messageKey and pendingEmail; a new guest page, confirm-email, reads the key
+      from #link=, removes it from the address bar, posts it in the body, and shows the answer. Its links are
+      built like PW_MagicLinkService.signInUrl, on the confirm-email path. (5) Red team scripts for session
+      theft and enumeration. Model, contract, templates, and labels are already in the score (A13)."
+    score_slices:
+      - score/contracts/portal-identity.yaml#saveMyProfile
+      - score/contracts/portal-identity.yaml#EmailChange
+      - score/model/platform.yaml#PW_Login_Challenge__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/templates/portal-identity.yaml
+    implements:
+      - PortalIdentity.confirmEmailChange
+    consumes: []
+    follows:
+      - IDN-002
+      - IDN-005
+    files:
+      - force-app/core/identity/classes/PW_PortalIdentityProfileService.cls
+      - force-app/core/identity/classes/PW_PortalIdentityProfileSelector.cls
+      - force-app/core/identity/classes/PW_PortalIdentityProfileSystem.cls
+      - force-app/core/identity/classes/PW_PortalIdentityEmailChangeService.cls
+      - force-app/core/identity/classes/PW_PortalIdentityEmailChangeSelector.cls
+      - force-app/core/identity/classes/PW_PortalIdentityEmailChangeSystem.cls
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-profile/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/confirm-email/
+      - score/labels/my-profile.yaml
+      - score/labels/confirm-email.yaml
+    test_files:
+      - force-app/core/identity/classes/PW_PortalIdentityProfileServiceTest.cls
+      - force-app/core/identity/classes/PW_PortalIdentityEmailChangeServiceTest.cls
+      - force-app/core/identity/classes/PW_PortalIdentityEmailChangeSelectorTest.cls
+      - force-app/core/identity/classes/PW_PortalIdentityEmailChangeSystemTest.cls
+      - tests/security/api/email-change.security.test.ts
+      - tests/regression/api/idn/IDN-008.spec.ts
+      - tests/regression/ui/idn/IDN-008.spec.ts
+    read_only:
+      - score/contracts/portal-identity.yaml
+      - score/templates/portal-identity.yaml
+      - score/labels/email-portal-identity.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_MagicLinkService.cls
+      - force-app/core/main/default/classes/PW_SignInLimits.cls
+      - force-app/core/main/default/classes/PW_SharedLimit.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_ContactTriggerHandler.cls
+      - force-app/core/main/default/classes/PW_SourceNetwork.cls
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - tests/security/api/identity.security.test.ts
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-002
+      - IDN-005
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - Changing the portal email asks the current address first
+        - The current address approves, and a link goes to the new address
+        - Verifying the new address changes the email and ends every session
+        - A stolen session cannot move the account to another email
+        - Every failed email change link gets the same answer
+        - A new email change cancels the one before it
+        - The new email is checked again when it is verified
+        - Email Taken answers are limited per person, so the profile cannot list who volunteers
+        - My profile and the confirm page say which inbox to check
+    test_plan:
+      unit:
+        - 'saveMyProfile with a changed email: Email unchanged, one Email Change challenge at Awaiting Current,
+          the earlier one cancelled; budget 4 SOQL, 4 DML, 800 ms CPU'
+        - "confirmEmailChange: approve, then verify; budget 5 SOQL, 5 DML (the Contact trigger's 2 SOQL and 1
+          DML included), 1500 ms CPU"
+        - keys are SHA-256 digests compared in constant time; a key works once, for its own purpose and stage
+          only, and for 30 minutes
+        - the raw key is never stored in a record, Message, Error Log, or debug line
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - confirming for a Contact with 200 portal sessions ends all of them in one DML and stays within budget
+      negative:
+        - every confirm failure (unknown, used, expired, cancelled, sign-in key, taken email, blank, too long)
+          answers PW_Error_Idn_Link_Expired with the same status, body, and headers
+        - the sixth Email Taken answer in a day for one Contact is PW_Error_Rate_Limited
+      guest:
+        - 'confirmEmailChange: works with no session, takes the key only from the POST body, and its answer
+          reveals nothing about the Contact or the addresses'
+        - 'saveMyProfile: a stolen session alone cannot change the email; the approve email goes only to the
+          current address'
+        - 'red team: tests/security/api/email-change.security.test.ts covers session-theft takeover and email
+          enumeration through Email Taken, and passes before this card is done'
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-008.spec.ts
+        ui: tests/regression/ui/idn/IDN-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: IDN-007
+    title: 'Catch up the IDN cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the IDN cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/idn.yaml
+      - score/acceptance/idn.feature
+    implements: []
+    consumes: []
+    covers:
+      - IDN-001
+      - IDN-002
+      - IDN-003
+      - IDN-004
+      - IDN-005
+      - IDN-006
+      - IDN-008
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-001
+      - IDN-002
+      - IDN-003
+      - IDN-004
+      - IDN-005
+      - IDN-006
+      - IDN-008
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'IDN-001: tests written apart from the code (PW_PortalIdentitySignInServiceTest.cls, PW_PortalIdentitySignInSelectorTest.cls, PW_PortalIdentitySignInSystemTest.cls); regression scripts tests/regression/api/idn/IDN-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'IDN-002: tests written apart from the code (PW_PortalIdentityProfileServiceTest.cls, PW_PortalIdentityProfileSelectorTest.cls, PW_PortalIdentityProfileSystemTest.cls); regression scripts tests/regression/api/idn/IDN-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'IDN-003: tests written apart from the code (PortalAccessScreen.test.tsx); regression scripts tests/regression/ui/idn/IDN-003.spec.ts and tests/regression/api/idn/IDN-003.spec.ts pass every scenario, with no fixme; the article manage-portal-sign-ins with a screenshot of every step'
+        - 'IDN-004: tests written apart from the code (SignInScreen.test.tsx); regression scripts tests/regression/ui/idn/IDN-004.spec.ts and tests/regression/api/idn/IDN-004.spec.ts pass every scenario, with no fixme; the article sign-in-to-the-volunteer-portal with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'IDN-005: tests written apart from the code (MyProfileScreen.test.tsx); regression scripts tests/regression/ui/idn/IDN-005.spec.ts and tests/regression/api/idn/IDN-005.spec.ts pass every scenario, with no fixme; the article update-your-profile with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'IDN-006: tests written apart from the code (PW_PortalIdentityLoginServiceTest.cls, PW_GuestLoginResourceTest.cls); regression scripts tests/regression/api/idn/IDN-006.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'IDN-008: tests written apart from the code (PW_PortalIdentityProfileServiceTest.cls, PW_PortalIdentityEmailChangeServiceTest.cls, PW_PortalIdentityEmailChangeSelectorTest.cls, PW_PortalIdentityEmailChangeSystemTest.cls); regression scripts tests/regression/api/idn/IDN-008.spec.ts and tests/regression/ui/idn/IDN-008.spec.ts pass every scenario, with no fixme; a red team pass over confirmEmailChange and the email change in saveMyProfile, with tests/security/api/email-change.security.test.ts passing'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2800

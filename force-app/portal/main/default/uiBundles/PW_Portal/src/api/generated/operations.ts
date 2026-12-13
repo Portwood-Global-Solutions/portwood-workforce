@@ -369,10 +369,15 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyProfile;
   };
-  /** Save the signed-in volunteer's contact details; a new email must not belong to someone else. */
+  /** Save the signed-in volunteer's contact details. A changed email is never written here: the save starts a pending change (a Login Challenge with Purpose Email Change and Stage Awaiting Current, which cancels any earlier one) and emails PW_Address_Change_Approve to the current address, and the answer carries messageKey myProfile.email.checkCurrent and pendingEmail. A new email that belongs to another Contact answers PW_Error_Idn_Email_Taken; those answers count through PW_RateLimiter per Contact, 5 a day, and past that the answer is PW_Error_Rate_Limited. */
   'PortalIdentity.saveMyProfile': {
     input: { profile: T.MyProfile; };
     output: T.MyProfile;
+  };
+  /** Use a link from an email change, with the key from the link's #link= part in the POST body. A key at Stage Awaiting Current (sent to the current address) approves: the stage moves to Awaiting New, a new key goes to the new address in PW_Address_Change_Verify, and the first key stops working. A key at Stage Awaiting New verifies: the new email is checked again, the Contact's Email changes, the stage is Done, the pending email is cleared, every portal session of the Contact ends (RT-02, through the Contact trigger), and PW_Address_Changed goes to the old address. Keys are SHA-256 digests, single use, compared in constant time, and expire after 30 minutes. Every failure (unknown, used, expired, or cancelled key, a sign-in key, an email taken meanwhile, a malformed key) gets the same answer. Attempts count through PW_RateLimiter per network, as exchangeLink does. */
+  'PortalIdentity.confirmEmailChange': {
+    input: { linkKey: string; };
+    output: T.EmailChangeAck;
   };
   /** Send a friend an invitation to volunteer (PW_Friend_Invite, to the friend's email address); the same answer whether or not the friend already volunteers. Limited to referralsPerDay per person (default 10). */
   'PortalIdentity.referFriend': {

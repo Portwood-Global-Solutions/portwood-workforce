@@ -16,7 +16,7 @@ private class PW_ConsoleMessagingResourceTest {
     }
 
     private static void useDoubles() {
-        PW_ServiceRegistry.setOverride('PW_MessagingSendsService', new SendsDouble());
+        PW_ServiceRegistry.setOverride('PW_MessagingBroadcastsService', new BroadcastsDouble());
         PW_ServiceRegistry.setOverride('PW_MessagingInboxService', new InboxDouble());
     }
 
@@ -137,7 +137,7 @@ private class PW_ConsoleMessagingResourceTest {
         }
     }
 
-    private class SendsDouble implements PW_IMessagingSendsService {
+    private class BroadcastsDouble implements PW_IMessagingBroadcastsService {
         /**
          * Records Messaging.previewAudience and answers with a sample.
          * @param query Query.
@@ -171,25 +171,6 @@ private class PW_ConsoleMessagingResourceTest {
          */
         public List<PW_PendingSendDto> listPendingSends() {
             return (List<PW_PendingSendDto>) RECORDER.answer('listPendingSends', new List<Object>(), new List<PW_PendingSendDto>{ new PW_PendingSendDto() });
-        }
-
-        /**
-         * Records Messaging.sendTemplated and answers with a sample.
-         * @param sends Sends. At most 200 items.
-         * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never
-         *     fail as a whole for one bad record.
-         */
-        public List<PW_RecordResultDto> sendTemplated(List<PW_TemplatedSendDto> sends) {
-            return (List<PW_RecordResultDto>) RECORDER.answer('sendTemplated', new List<Object>{ sends }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
-        }
-
-        /**
-         * Records Messaging.releaseHeldSends and answers with a sample.
-         * @param asOf As of.
-         * @return the integer result
-         */
-        public Integer releaseHeldSends(Datetime asOf) {
-            return (Integer) RECORDER.answer('releaseHeldSends', new List<Object>{ asOf }, 1);
         }
 
         /**

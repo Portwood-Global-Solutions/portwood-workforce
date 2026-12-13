@@ -736,6 +736,7 @@ cards:
       - score/acceptance/prv.feature
     depends_on:
       - PRV-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/prv.feature
       scenarios:
@@ -775,3 +776,61 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PRV-010
+    title: 'Catch up the PRV cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the PRV cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/prv.yaml
+      - score/acceptance/prv.feature
+    implements: []
+    consumes: []
+    covers:
+      - PRV-001
+      - PRV-002
+      - PRV-003
+      - PRV-004
+      - PRV-005
+      - PRV-006
+      - PRV-007
+      - PRV-008
+      - PRV-009
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/prv.feature
+    depends_on:
+      - PRV-001
+      - PRV-002
+      - PRV-003
+      - PRV-004
+      - PRV-005
+      - PRV-006
+      - PRV-007
+      - PRV-008
+      - PRV-009
+    acceptance:
+      feature: score/acceptance/prv.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'PRV-001: tests written apart from the code (PW_ProviderSlotsSlotsServiceTest.cls, PW_ProviderSlotsSlotsSelectorTest.cls, PW_ProviderSlotsSlotsSystemTest.cls, PW_RecordGiftActionTest.cls); regression scripts tests/regression/api/prv/PRV-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'PRV-002: tests written apart from the code (PW_ProviderSlotsChecksServiceTest.cls, PW_ProviderSlotsChecksSelectorTest.cls, PW_RecordBackgroundCheckResultActionTest.cls); regression scripts tests/regression/api/prv/PRV-002.spec.ts pass every scenario, with no fixme'
+        - 'PRV-003: tests written apart from the code (PW_ProviderSlotsPaymentsServiceTest.cls, PW_ProviderSlotsPaymentsSelectorTest.cls, PW_RecordPaymentActionTest.cls); regression scripts tests/regression/api/prv/PRV-003.spec.ts pass every scenario, with no fixme'
+        - 'PRV-004: tests written apart from the code (PW_ProviderSlotsStipendsServiceTest.cls, PW_ProviderSlotsStipendsSelectorTest.cls, PW_ProviderSlotsStipendsSystemTest.cls, PW_RecordPayoutActionTest.cls); regression scripts tests/regression/api/prv/PRV-004.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'PRV-005: tests written apart from the code (ProviderSlotsScreen.test.tsx); regression scripts tests/regression/ui/prv/PRV-005.spec.ts and tests/regression/api/prv/PRV-005.spec.ts pass every scenario, with no fixme; the article connect-a-background-check-or-payment-provider with a screenshot of every step'
+        - 'PRV-006: tests written apart from the code (BackgroundChecksScreen.test.tsx); regression scripts tests/regression/ui/prv/PRV-006.spec.ts and tests/regression/api/prv/PRV-006.spec.ts pass every scenario, with no fixme; the article run-background-checks with a screenshot of every step'
+        - 'PRV-007: tests written apart from the code (StipendsScreen.test.tsx); regression scripts tests/regression/ui/prv/PRV-007.spec.ts and tests/regression/api/prv/PRV-007.spec.ts pass every scenario, with no fixme; the article pay-stipends-and-expenses with a screenshot of every step'
+        - 'PRV-008: tests written apart from the code (GiveAndClaimsScreen.test.tsx); regression scripts tests/regression/ui/prv/PRV-008.spec.ts and tests/regression/api/prv/PRV-008.spec.ts pass every scenario, with no fixme; the article give-or-claim-expenses with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'PRV-009: tests written apart from the code (pwBackgroundCheckReview.test.js); regression scripts tests/regression/ui/prv/PRV-009.spec.ts and tests/regression/api/prv/PRV-009.spec.ts pass every scenario, with no fixme; the article review-a-background-check-result with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 3600

@@ -416,3 +416,46 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SWP-005
+    title: 'Catch up the SWP cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the SWP cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/swp.yaml
+      - score/acceptance/swp.feature
+    implements: []
+    consumes: []
+    covers:
+      - SWP-001
+      - SWP-002
+      - SWP-003
+      - SWP-004
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/swp.feature
+    depends_on:
+      - SWP-001
+      - SWP-002
+      - SWP-003
+      - SWP-004
+    acceptance:
+      feature: score/acceptance/swp.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'SWP-001: tests written apart from the code (PW_SwapsSwapsServiceTest.cls, PW_SwapsSwapsSelectorTest.cls, PW_SwapsSwapsSystemTest.cls, PW_SwapExpiryJobTest.cls); regression scripts tests/regression/api/swp/SWP-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'SWP-002: tests written apart from the code (PW_SwapsCoverageServiceTest.cls, PW_SwapsCoverageSelectorTest.cls, PW_SwapsCoverageSystemTest.cls, PW_CoverageWaveJobTest.cls, PW_AutoFillJobTest.cls); regression scripts tests/regression/api/swp/SWP-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'SWP-003: tests written apart from the code (SwapsCoverageScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-003.spec.ts and tests/regression/api/swp/SWP-003.spec.ts pass every scenario, with no fixme; the article approve-swaps-and-find-cover with a screenshot of every step'
+        - 'SWP-004: tests written apart from the code (SwapAShiftScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-004.spec.ts and tests/regression/api/swp/SWP-004.spec.ts pass every scenario, with no fixme; the article swap-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 1600

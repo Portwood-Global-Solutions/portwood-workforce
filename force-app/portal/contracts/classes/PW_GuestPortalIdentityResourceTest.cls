@@ -17,6 +17,8 @@ private class PW_GuestPortalIdentityResourceTest {
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_PortalIdentitySignInService', new PW_PortalIdentitySignInServiceStub());
         PW_ServiceRegistry.setOverride('PW_PortalIdentityProfileService', new PW_PortalIdentityProfileServiceStub());
+        PW_ServiceRegistry.setOverride('PW_PortalIdentityLoginService', new PW_PortalIdentityLoginServiceStub());
+        PW_ServiceRegistry.setOverride('PW_PortalIdentityEmailChangeService', new PW_PortalIdentityEmailChangeServiceStub());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
@@ -124,6 +126,16 @@ private class PW_GuestPortalIdentityResourceTest {
                 Assert.areEqual(401, response.statusCode, 'saveMyProfile must refuse a request without a valid session');
                 Assert.isNull(PW_ContractSupport.lastNotImplemented, 'A refused saveMyProfile request must never reach the service');
             }
+        }
+    }
+
+    @IsTest
+    static void confirmEmailChangeReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            RestResponse response = post('confirmEmailChange', new Map<String, Object>());
+            Assert.areEqual(501, response.statusCode, 'confirmEmailChange should answer with the not-built-yet status');
+            Assert.areEqual('PortalIdentity.confirmEmailChange', PW_ContractSupport.lastNotImplemented, 'The resource should hand confirmEmailChange to its part');
         }
     }
 

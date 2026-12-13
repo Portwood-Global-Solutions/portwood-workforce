@@ -11,41 +11,37 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_MessagingSendsService, implementing PW_IMessagingSendsService from
-      score/contracts/messaging.yaml: audiences, sends, held sends, templated sends, and reminders. Queries go
-      in PW_MessagingSendsSelector with bind variables and WITH USER_MODE. Also build the every 5 minutes job
-      PW_HeldSendJob, the hourly job PW_ReminderJob.'
+    goal: "Build PW_MessagingSendsService, implementing PW_IMessagingSendsService from
+      score/contracts/messaging.yaml: templated sends for other services, and the release of held sends.
+      Queries go in PW_MessagingSendsSelector with bind variables and WITH USER_MODE. Sends that start in a
+      guest or portal context (a sign-in link, a confirmation after a portal sign-up) go through
+      PW_MessagingSendsSystem (without sharing, with a header comment saying why), which reads and writes
+      only the Contact, Message, and Settings fields a send needs. Building each email (template, language,
+      merge fields) goes in PW_MessagingSendsComposer, kept apart to hold cognitive complexity under the
+      Code Analyzer threshold. releaseHeldSends sends the Bulk Sends (PW_Broadcast__c) with Status
+      Scheduled whose Send At (PW_Send_At__c) has passed, as MSG-007's sendMessage leaves them. Also build
+      the every 5 minutes job PW_HeldSendJob. Bulk messages, audiences, Stop, and reminders are MSG-007."
     score_slices:
       - score/contracts/messaging.yaml#Sends
       - score/model/people.yaml#Contact
-      - score/model/scheduling.yaml#PW_Assignment__c
-      - score/model/engagement.yaml#PW_Broadcast__c
-      - score/model/events.yaml#PW_Event__c
       - score/model/engagement.yaml#PW_Message__c
-      - score/model/programs.yaml#PW_Program__c
-      - score/model/events.yaml#PW_Registration__c
-      - score/model/programs.yaml#PW_Role__c
       - score/model/settings.yaml#PW_Settings__mdt
-      - score/model/scheduling.yaml#PW_Shift__c
     implements:
-      - Messaging.previewAudience
-      - Messaging.sendMessage
-      - Messaging.stopSend
-      - Messaging.listPendingSends
       - Messaging.sendTemplated
       - Messaging.releaseHeldSends
-      - Messaging.sendReminders
     consumes: []
     files:
       - force-app/core/messaging/classes/PW_MessagingSendsService.cls
       - force-app/core/messaging/classes/PW_MessagingSendsSelector.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsSystem.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsComposer.cls
       - force-app/core/messaging/classes/PW_HeldSendJob.cls
-      - force-app/core/messaging/classes/PW_ReminderJob.cls
     test_files:
       - force-app/core/messaging/classes/PW_MessagingSendsServiceTest.cls
       - force-app/core/messaging/classes/PW_MessagingSendsSelectorTest.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsSystemTest.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsComposerTest.cls
       - force-app/core/messaging/classes/PW_HeldSendJobTest.cls
-      - force-app/core/messaging/classes/PW_ReminderJobTest.cls
       - tests/regression/api/msg/MSG-001.spec.ts
     read_only:
       - score/contracts/messaging.yaml
@@ -59,51 +55,30 @@ cards:
     acceptance:
       feature: score/acceptance/msg.feature
       scenarios:
-        - Count who a message would reach, and who is skipped for opt-out or no email
-        - Queue a bulk message, held five minutes so it can be stopped
-        - Stop a held bulk send (the red Stop sending button on Home)
-        - Held bulk sends that can still be stopped
         - Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit
         - Send bulk batches whose five-minute hold has passed
-        - Send shift and event reminders whose lead time has come
-        - 'Send message is refused: Nobody in that group can get email right now'
-        - 'Send message is refused: Add a subject and a message'
     test_plan:
       unit:
-        - 'previewAudience: Count who a message would reach, and who is skipped for opt-out or no email;
-          budget 4 SOQL, 0 DML, 1500 ms CPU'
-        - 'sendMessage: Queue a bulk message, held five minutes so it can be stopped; budget 5 SOQL, 2 DML,
-          4000 ms CPU'
-        - 'stopSend: Stop a held bulk send (the red Stop sending button on Home); budget 2 SOQL, 2 DML, 1500
-          ms CPU'
-        - 'listPendingSends: Held bulk sends that can still be stopped; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'sendTemplated: Send templated emails for other services, honoring opt-in, quiet hours, language,
           and the daily limit; budget 4 SOQL, 1 DML, 5000 ms CPU'
         - 'sendTemplated: a send to a Contact, a staff User, or an email address works; a send naming none or
           more than one fails its row with PW_Error_Validation'
+        - 'sendTemplated from a guest or portal context goes through PW_MessagingSendsSystem and still honors
+          opt-in, quiet hours, and the daily limit'
         - 'releaseHeldSends: Send bulk batches whose five-minute hold has passed; budget 3 SOQL, 2 DML, 8000
           ms CPU'
-        - "sendReminders: Send shift and event reminders whose lead time has come (Portwood Settings: 48 and 3
-          hours by default; a volunteer's own lead time wins); budget 5 SOQL, 2 DML, 8000 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
         - sendTemplated with 200 items in one call stays within its budget
         - PW_HeldSendJob over 200 records in one batch stays within the budget of releaseHeldSends
-        - PW_ReminderJob over 200 records in one batch stays within the budget of sendReminders
       negative:
-        - previewAudience refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
-          in red.")
-        - sendMessage refuses with PW_Error_Msg_No_Recipients ("Nobody in that group can get email right now.")
-        - sendMessage refuses with PW_Error_Msg_Empty_Message ("Add a subject and a message.")
-        - stopSend refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
-        - stopSend refuses with PW_Error_Msg_Too_Late_To_Stop ("Those messages already went out.")
         - sendTemplated refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
           again.")
         - sendTemplated refuses with PW_Error_Msg_Daily_Limit ("Salesforce's daily email limit is reached. The
           rest will send tomorrow.")
-        - 'previewAudience runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
-          ChapterCoordinator permission sets sees no records and changes none'
+        - 'PW_MessagingSendsSystem is reached only from sendTemplated; no portal or public operation calls it
+          directly'
       guest: []
       blue_button: []
       regression:
@@ -571,3 +546,151 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: MSG-007
+    title: 'Messaging service: bulk messages and reminders'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_MessagingBroadcastsService, implementing PW_IMessagingBroadcastsService from
+      score/contracts/messaging.yaml: audiences, bulk messages held five minutes so a coordinator can stop
+      them, the list of held sends, and reminders. Queries go in PW_MessagingBroadcastsSelector with bind
+      variables and WITH USER_MODE. Each email goes out through Messaging.sendTemplated (MSG-001), called
+      through the generated PW_MessagingServices accessor. sendMessage saves the Bulk Send (PW_Broadcast__c)
+      with Status Scheduled and Send At (PW_Send_At__c) set to now plus Bulk Send Wait (Minutes), or to the
+      chosen send time; MSG-001's releaseHeldSends and PW_HeldSendJob send it once Send At passes, and stopSend
+      sets Status Stopped before then. Also build the hourly job PW_ReminderJob."
+    score_slices:
+      - score/contracts/messaging.yaml#Broadcasts
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/engagement.yaml#PW_Broadcast__c
+      - score/model/events.yaml#PW_Event__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/programs.yaml#PW_Role__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements:
+      - Messaging.previewAudience
+      - Messaging.sendMessage
+      - Messaging.stopSend
+      - Messaging.listPendingSends
+      - Messaging.sendReminders
+    consumes:
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/messaging/classes/PW_MessagingBroadcastsService.cls
+      - force-app/core/messaging/classes/PW_MessagingBroadcastsSelector.cls
+      - force-app/core/messaging/classes/PW_ReminderJob.cls
+    test_files:
+      - force-app/core/messaging/classes/PW_MessagingBroadcastsServiceTest.cls
+      - force-app/core/messaging/classes/PW_MessagingBroadcastsSelectorTest.cls
+      - force-app/core/messaging/classes/PW_ReminderJobTest.cls
+      - tests/regression/api/msg/MSG-007.spec.ts
+    read_only:
+      - score/contracts/messaging.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/msg.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - Count who a message would reach, and who is skipped for opt-out or no email
+        - Queue a bulk message, held five minutes so it can be stopped
+        - Stop a held bulk send (the red Stop sending button on Home)
+        - Held bulk sends that can still be stopped
+        - Send shift and event reminders whose lead time has come
+        - 'Send message is refused: Nobody in that group can get email right now'
+        - 'Send message is refused: Add a subject and a message'
+    test_plan:
+      unit:
+        - 'previewAudience: Count who a message would reach, and who is skipped for opt-out or no email;
+          budget 4 SOQL, 0 DML, 1500 ms CPU'
+        - 'sendMessage: Queue a bulk message, held five minutes so it can be stopped; budget 5 SOQL, 2 DML,
+          4000 ms CPU'
+        - "sendMessage saves the Bulk Send with Status Scheduled and Send At now plus Bulk Send Wait (Minutes),
+          or the chosen time, so MSG-001's releaseHeldSends picks it up once Send At passes"
+        - 'stopSend: Stop a held bulk send (the red Stop sending button on Home); budget 2 SOQL, 2 DML, 1500
+          ms CPU'
+        - 'listPendingSends: Held bulk sends that can still be stopped; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - "sendReminders: Send shift and event reminders whose lead time has come (Portwood Settings: 48 and 3
+          hours by default; a volunteer's own lead time wins); budget 5 SOQL, 2 DML, 8000 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - PW_ReminderJob over 200 records in one batch stays within the budget of sendReminders
+        - sendMessage to an audience of 200 people queues 200 held Messages within its budget
+      negative:
+        - previewAudience refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - sendMessage refuses with PW_Error_Msg_No_Recipients ("Nobody in that group can get email right now.")
+        - sendMessage refuses with PW_Error_Msg_Empty_Message ("Add a subject and a message.")
+        - stopSend refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - stopSend refuses with PW_Error_Msg_Too_Late_To_Stop ("Those messages already went out.")
+        - 'previewAudience runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: MSG-008
+    title: 'Catch up the MSG cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the MSG cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/msg.yaml
+      - score/acceptance/msg.feature
+    implements: []
+    consumes: []
+    covers:
+      - MSG-001
+      - MSG-002
+      - MSG-003
+      - MSG-004
+      - MSG-005
+      - MSG-006
+      - MSG-007
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/msg.feature
+    depends_on:
+      - MSG-001
+      - MSG-002
+      - MSG-003
+      - MSG-004
+      - MSG-005
+      - MSG-006
+      - MSG-007
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'MSG-001: tests written apart from the code (PW_MessagingSendsServiceTest.cls, PW_MessagingSendsSelectorTest.cls, PW_MessagingSendsSystemTest.cls, PW_MessagingSendsComposerTest.cls, PW_HeldSendJobTest.cls); regression scripts tests/regression/api/msg/MSG-001.spec.ts pass every scenario, with no fixme'
+        - 'MSG-002: tests written apart from the code (PW_MessagingInboxServiceTest.cls, PW_MessagingInboxSelectorTest.cls, PW_MessagingInboxSystemTest.cls); regression scripts tests/regression/api/msg/MSG-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'MSG-003: tests written apart from the code (PW_MessagingPreferencesServiceTest.cls, PW_MessagingPreferencesSelectorTest.cls, PW_MessagingPreferencesSystemTest.cls, PW_GuestCalendarFeedResourceTest.cls); regression scripts tests/regression/api/msg/MSG-003.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'MSG-004: tests written apart from the code (SendMessageScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-004.spec.ts and tests/regression/api/msg/MSG-004.spec.ts pass every scenario, with no fixme; the article send-a-message-to-volunteers with a screenshot of every step'
+        - 'MSG-005: tests written apart from the code (InboxScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-005.spec.ts and tests/regression/api/msg/MSG-005.spec.ts pass every scenario, with no fixme; the article answer-volunteer-replies with a screenshot of every step'
+        - 'MSG-006: tests written apart from the code (MyMessagesScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-006.spec.ts and tests/regression/api/msg/MSG-006.spec.ts pass every scenario, with no fixme; the article read-messages-and-choose-how-we-reach-you with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'MSG-007: tests written apart from the code (PW_MessagingBroadcastsServiceTest.cls, PW_MessagingBroadcastsSelectorTest.cls, PW_ReminderJobTest.cls); regression scripts tests/regression/api/msg/MSG-007.spec.ts pass every scenario, with no fixme'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2800

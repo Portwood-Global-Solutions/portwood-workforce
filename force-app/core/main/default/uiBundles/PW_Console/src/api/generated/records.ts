@@ -1658,7 +1658,24 @@ export interface LocationRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Login Challenge (PW_Login_Challenge__c). One magic-link or code sign-in attempt. Only digests are stored; each challenge works once and expires. */
+/** Purpose values on Login Challenge (PW_Login_Challenge__c.PW_Purpose__c). */
+export const LOGIN_CHALLENGE_PURPOSE_VALUES = [
+  "Sign In",
+  "Email Change",
+] as const;
+/** One Purpose value on Login Challenge. */
+export type LoginChallengePurpose = (typeof LOGIN_CHALLENGE_PURPOSE_VALUES)[number];
+
+/** Stage values on Login Challenge (PW_Login_Challenge__c.PW_Stage__c). */
+export const LOGIN_CHALLENGE_STAGE_VALUES = [
+  "Awaiting Current",
+  "Awaiting New",
+  "Done",
+] as const;
+/** One Stage value on Login Challenge. */
+export type LoginChallengeStage = (typeof LOGIN_CHALLENGE_STAGE_VALUES)[number];
+
+/** Login Challenge (PW_Login_Challenge__c). One magic-link or code sign-in attempt, or one portal email change. Only digests are stored; each key works once and expires. */
 export interface LoginChallengeRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1680,6 +1697,12 @@ export interface LoginChallengeRecord {
   PW_Attempts__c: number | null;
   /** Used. Checked once the link or code was used. */
   PW_Consumed__c: boolean;
+  /** Purpose. Sign In for a magic link or code; Email Change for a portal email change. A key works only for its purpose. */
+  PW_Purpose__c: LoginChallengePurpose | null;
+  /** Stage. For an email change, which address must answer next. Blank for a sign-in. */
+  PW_Stage__c: LoginChallengeStage | null;
+  /** New Email. The address a pending email change moves to. Cleared when the change is done or cancelled. */
+  PW_New_Email__c: string | null;
 }
 
 /** Direction values on Message (PW_Message__c.PW_Direction__c). */

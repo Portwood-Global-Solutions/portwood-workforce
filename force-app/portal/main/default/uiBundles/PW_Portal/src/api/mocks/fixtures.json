@@ -208,6 +208,9 @@
         }
       ]
     },
+    "EmailChangeAck": {
+      "messageKey": "sample.key"
+    },
     "EmergencyContact": {
       "contactId": "003PW0003125692781",
       "name": "Sample name",
@@ -286,6 +289,8 @@
       "contactId": "003PW0001928571287",
       "contactName": "Sample contact name",
       "shiftName": "Sample shift name",
+      "programId": "a0PPW0003176234047",
+      "programName": "Sample program name",
       "workDate": "2027-03-06",
       "hours": 12.5,
       "expectedHours": 12.5,
@@ -523,7 +528,9 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "Sample preferred language",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
     },
     "MyScreeningStep": {
       "stepName": "Sample step name",
@@ -1476,6 +1483,8 @@
         "contactId": "003PW0001928571287",
         "contactName": "Sample contact name",
         "shiftName": "Sample shift name",
+        "programId": "a0PPW0003176234047",
+        "programName": "Sample program name",
         "workDate": "2027-03-06",
         "hours": 12.5,
         "expectedHours": 12.5,
@@ -1947,7 +1956,9 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "Sample preferred language",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
     },
     "PortalIdentity.saveMyProfile": {
       "firstName": "Sample first name",
@@ -1958,7 +1969,12 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "Sample preferred language",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
+    },
+    "PortalIdentity.confirmEmailChange": {
+      "messageKey": "sample.key"
     },
     "PortalIdentity.referFriend": {
       "accepted": true,

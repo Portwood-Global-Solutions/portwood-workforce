@@ -15,11 +15,20 @@
  */
 public inherited sharing class PW_MessagingServices {
     /**
-     * The Sends part: audiences, sends, held sends, templated sends, and reminders.
+     * The Sends part: templated sends for other services, and the release of held sends.
      * @return PW_MessagingSendsService once it is built, else its generated stub
      */
     public static PW_IMessagingSendsService sends() {
         return (PW_IMessagingSendsService) PW_ServiceRegistry.resolve('PW_MessagingSendsService', PW_MessagingSendsServiceStub.class);
+    }
+
+    /**
+     * The Broadcasts part: audiences, bulk messages a coordinator can stop while they are held, and
+     * reminders.
+     * @return PW_MessagingBroadcastsService once it is built, else its generated stub
+     */
+    public static PW_IMessagingBroadcastsService broadcasts() {
+        return (PW_IMessagingBroadcastsService) PW_ServiceRegistry.resolve('PW_MessagingBroadcastsService', PW_MessagingBroadcastsServiceStub.class);
     }
 
     /**
