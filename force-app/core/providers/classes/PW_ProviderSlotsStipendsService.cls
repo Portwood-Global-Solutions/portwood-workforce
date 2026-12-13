@@ -131,9 +131,12 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
     }
 
     /**
-     * Gathers the approved claims in a period that no payout has repaid into one Draft batch with
-     * one Pending payout per person, and publishes a payout request for each. A payout that takes
-     * the person past the Yearly Stipend Limit for the period's year has Over Yearly Limit checked.
+     * Gathers the approved claims in a period that no payout has repaid, and the Per Hour and Per
+     * Shift stipends earned on attended shifts with approved hours in the period, into one Draft
+     * batch with one Pending payout per person, and publishes a payout request for each. Each shift
+     * is paid by the rule for its role, else the rule for its program, in effect on the shift's day;
+     * a shift on a day an earlier batch already covers is not paid again. A payout that takes the
+     * person past the Yearly Stipend Limit for the period's year has Over Yearly Limit checked.
      * @param range the period
      * @return the batch
      */
@@ -397,7 +400,8 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
 
         private PW_PayoutBatchViewDto run(String adapter) {
             List<PW_Expense_Claim__c> claims = SELECTOR.selectApprovedClaims(range.startDate, range.endDate);
-            Map<Id, Decimal> owed = new Map<Id, Decimal>();
+            ShiftPay shiftPay = new ShiftPay(range);
+            Map<Id, Decimal> owed = shiftPay.owed.clone();
             for (PW_Expense_Claim__c claim : claims) {
                 owed.put(claim.PW_Contact__c, (owed.get(claim.PW_Contact__c) ?? 0) + (claim.PW_Amount__c ?? 0));
             }
@@ -423,6 +427,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
                         PW_Payout_Batch__c = batch.Id,
                         PW_Contact__c = contactId,
                         PW_Amount__c = owed.get(contactId),
+                        PW_Hours__c = shiftPay.hours.get(contactId),
                         PW_Status__c = PENDING,
                         PW_Over_Year_Limit__c = over
                     )
@@ -445,6 +450,70 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
             view.overYearLimit = 0;
             view.status = batch.PW_Status__c;
             return view;
+        }
+    }
+
+    /** Per Hour and Per Shift stipends for a period, from approved hours on attended shifts (D4). */
+    private inherited sharing class ShiftPay {
+        private final Map<Id, Decimal> owed = new Map<Id, Decimal>();
+        private final Map<Id, Decimal> hours = new Map<Id, Decimal>();
+
+        private ShiftPay(PW_DateRangeDto range) {
+            List<PW_Assignment__c> shifts = SELECTOR.selectPaidShifts(range.startDate, range.endDate);
+            List<PW_Stipend_Rule__c> rules = shifts.isEmpty()
+                ? new List<PW_Stipend_Rule__c>()
+                : SELECTOR.selectShiftRules(range.startDate, range.endDate);
+            if (rules.isEmpty()) {
+                return;
+            }
+            List<PW_Payout_Batch__c> earlier = SELECTOR.selectOverlappingBatches(range.startDate, range.endDate);
+            for (PW_Assignment__c shift : shifts) {
+                Date day = shift.PW_Shift__r.PW_Start__c.date();
+                PW_Stipend_Rule__c rule = ruleFor(shift, day, rules);
+                if (rule != null && !coveredBefore(day, earlier)) {
+                    add(shift, rule);
+                }
+            }
+        }
+
+        // The newest rule for the shift's role in effect that day, else the newest for its program.
+        private PW_Stipend_Rule__c ruleFor(PW_Assignment__c shift, Date day, List<PW_Stipend_Rule__c> rules) {
+            Id roleId = shift.PW_Shift__r.PW_Role__c;
+            Id programId = shift.PW_Shift__r.PW_Role__r?.PW_Program__c;
+            PW_Stipend_Rule__c byProgram;
+            for (PW_Stipend_Rule__c rule : rules) {
+                Boolean inEffect = (rule.PW_Effective_From__c ?? day) <= day && (rule.PW_Effective_To__c ?? day) >= day;
+                if (inEffect && rule.PW_Role__c != null && rule.PW_Role__c == roleId) {
+                    return rule;
+                }
+                if (inEffect && byProgram == null && rule.PW_Role__c == null && rule.PW_Program__c == programId) {
+                    byProgram = rule;
+                }
+            }
+            return byProgram;
+        }
+
+        private Boolean coveredBefore(Date day, List<PW_Payout_Batch__c> earlier) {
+            for (PW_Payout_Batch__c batch : earlier) {
+                if (batch.PW_Period_Start__c <= day && batch.PW_Period_End__c >= day) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // A Per Hour rule pays the shift's approved hours; a Per Shift rule pays the shift once.
+        private void add(PW_Assignment__c shift, PW_Stipend_Rule__c rule) {
+            Id contactId = shift.PW_Contact__c;
+            Decimal amount = rule.PW_Rate__c ?? 0;
+            if (rule.PW_Rate_Type__c == 'Per Hour') {
+                Decimal worked = shift.PW_Hours__c ?? 0;
+                amount = (amount * worked).setScale(2, RoundingMode.HALF_UP);
+                hours.put(contactId, (hours.get(contactId) ?? 0) + worked);
+            }
+            if (amount > 0) {
+                owed.put(contactId, (owed.get(contactId) ?? 0) + amount);
+            }
         }
     }
 }

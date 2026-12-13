@@ -6,6 +6,8 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
     private static final String APPROVED = 'Approved';
     private static final String FAILED = 'Failed';
     private static final Integer MAX_ROWS = 2000;
+    private static final Set<String> ATTENDED = new Set<String>{ 'Checked In', 'Completed' };
+    private static final Set<String> SHIFT_RATES = new Set<String>{ 'Per Hour', 'Per Shift' };
 
     /**
      * Claims for the staff list, oldest first.
@@ -56,6 +58,80 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
             WITH USER_MODE
             ORDER BY PW_Contact__c
             LIMIT 10000
+        ];
+    }
+
+    /**
+     * Attended assignments with approved hours on shifts that start in a period (D4: hours are
+     * recorded on the Assignment). No-shows and hours not yet approved are left out.
+     * @param startDate the first day
+     * @param endDate the last day
+     * @return the assignments with their hours, shift start, role, and program
+     */
+    public List<PW_Assignment__c> selectPaidShifts(Date startDate, Date endDate) {
+        Datetime fromTime = Datetime.newInstance(startDate, Time.newInstance(0, 0, 0, 0));
+        Datetime toTime = Datetime.newInstance(endDate.addDays(1), Time.newInstance(0, 0, 0, 0));
+        return [
+            SELECT
+                Id,
+                PW_Contact__c,
+                PW_Hours__c,
+                PW_Shift__r.PW_Start__c,
+                PW_Shift__r.PW_Role__c,
+                PW_Shift__r.PW_Role__r.PW_Program__c
+            FROM PW_Assignment__c
+            WHERE
+                PW_Contact__c != NULL
+                AND PW_Status__c IN :ATTENDED
+                AND PW_Hours_Status__c = :APPROVED
+                AND PW_Shift__r.PW_Start__c >= :fromTime
+                AND PW_Shift__r.PW_Start__c < :toTime
+            WITH USER_MODE
+            ORDER BY PW_Contact__c
+            LIMIT 10000
+        ];
+    }
+
+    /**
+     * Active Per Hour and Per Shift rules for a role or a program that are in effect on some day of
+     * a period.
+     * @param startDate the first day
+     * @param endDate the last day
+     * @return the rules, newest first
+     */
+    public List<PW_Stipend_Rule__c> selectShiftRules(Date startDate, Date endDate) {
+        return [
+            SELECT Id, PW_Role__c, PW_Program__c, PW_Rate_Type__c, PW_Rate__c, PW_Effective_From__c, PW_Effective_To__c
+            FROM PW_Stipend_Rule__c
+            WHERE
+                PW_Active__c = TRUE
+                AND PW_Rate_Type__c IN :SHIFT_RATES
+                AND (PW_Role__c != NULL
+                OR PW_Program__c != NULL)
+                AND (PW_Effective_From__c = NULL
+                OR PW_Effective_From__c <= :endDate)
+                AND (PW_Effective_To__c = NULL
+                OR PW_Effective_To__c >= :startDate)
+            WITH USER_MODE
+            ORDER BY PW_Effective_From__c DESC NULLS LAST
+            LIMIT :MAX_ROWS
+        ];
+    }
+
+    /**
+     * Earlier batches, other than failed ones, whose period overlaps a period. Shifts on their days
+     * were already paid.
+     * @param startDate the first day
+     * @param endDate the last day
+     * @return the batches with their periods
+     */
+    public List<PW_Payout_Batch__c> selectOverlappingBatches(Date startDate, Date endDate) {
+        return [
+            SELECT Id, PW_Period_Start__c, PW_Period_End__c
+            FROM PW_Payout_Batch__c
+            WHERE PW_Status__c != :FAILED AND PW_Period_Start__c <= :endDate AND PW_Period_End__c >= :startDate
+            WITH USER_MODE
+            LIMIT :MAX_ROWS
         ];
     }
 
