@@ -73,7 +73,7 @@ export class DataRequestsClient {
     return this.transport.invoke('DataRequests.listDataRequests', input);
   }
 
-  /** Approve or decline data requests. Approving sets Completed, Completed On, and Handled By: a copy sends PW_Data_Ready (sign in and download from My data; the email holds no data); a correction means staff already fixed the details and sends PW_Data_Corrected; a deletion anonymizes the person through anonymizeContacts and sends nothing, because the email address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined. */
+  /** Approve or decline data requests. Approving sets Completed, Completed On, and Handled By: a copy sends PW_Data_Ready (sign in and download from My data; the email holds no data); a correction means staff already fixed the details and sends PW_Data_Corrected; a deletion anonymizes the person through anonymizeContacts and sends nothing, because the email address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined. A23: Data Requests are never shared. decideDataRequests checks the caller may edit Data Requests (a describe check: coordinators and admins), reads the requests in user mode (coordinators have View All, so requests made in the portal are found), then updates them through PW_DataRequestsRequestsSystem; anyone else gets PW_Error_Not_Authorized. */
   decideDataRequests(input: InputOf<'DataRequests.decideDataRequests'>): Promise<OutputOf<'DataRequests.decideDataRequests'>> {
     return this.transport.invoke('DataRequests.decideDataRequests', input);
   }
@@ -453,7 +453,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.listDevices', {});
   }
 
-  /** Turn a kiosk off and revoke its sessions. */
+  /** Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem. */
   retireDevice(input: InputOf<'Kiosk.retireDevice'>): Promise<OutputOf<'Kiosk.retireDevice'>> {
     return this.transport.invoke('Kiosk.retireDevice', input);
   }

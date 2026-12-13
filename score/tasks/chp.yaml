@@ -777,7 +777,7 @@ cards:
       its offered booking's shift; Volunteer Group by its Leader's; Intake Form by its own Chapter, else its Program''s. CHP-012 takes the setup records. Not shared, on purpose: Incident (the safety officer has Modify All; others see what
       they reported), Message (shift leads, event staff, and safety officers see only what they sent; MSG-002 and
       MSG-007 reach other messages through system paths), Wizard Draft (each user's own), and objects no staff
-      operation changes (Waiver Acceptance, Payment, Gift, Equipment Loan, Invite). Data Request, Bulk Send, and Kiosk Device wait for the maintainer: sharing them would let safety officers read every data request, shift leads and event staff every bulk send, and event staff every kiosk. A follow-up of CHP-010."
+      operation changes (Waiver Acceptance, Payment, Gift, Equipment Loan, Invite). Data Request, Bulk Send, and Kiosk Device are not shared either (sharing would widen who reads them); DRQ-001, MSG-007, and KSK-001 take a checked system path. A follow-up of CHP-010."
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
     implements: []

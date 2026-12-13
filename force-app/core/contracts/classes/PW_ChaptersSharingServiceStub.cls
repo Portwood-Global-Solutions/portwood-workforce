@@ -54,9 +54,9 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * through its offered booking's shift), their Leader (Volunteer Group), or their own Chapter
      * (Intake Form, else its Program); and always with PW_All_Staff only: Course, Waiver Template,
      * Requirement, Tag, Chapter, Milestone, Payout Batch, Import Batch. Incidents and Messages are
-     * never shared, and Data Requests, Bulk Sends, and Kiosk Devices wait for the maintainer (see
-     * the plan's A23 audit). Pass one object type per call when you can; the triggers and the
-     * nightly job do.
+     * never shared, and neither are Data Requests, Bulk Sends, or Kiosk Devices, whose operations
+     * take a checked system path (see the plan's A23 audit). Pass one object type per call when you
+     * can; the triggers and the nightly job do.
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
