@@ -100,6 +100,12 @@ public with sharing class PW_SampleDataPlanReader {
         public Integer length;
         public Integer scale;
         public String referenceTo;
+        /** True when no two records may share a value. */
+        public Boolean unique;
+        /** True when Portwood jobs keep the value up to date. */
+        public Boolean systemManaged;
+        /** False when no Portwood permission set can edit the field: the loader never writes it. */
+        public Boolean writable;
         /** Picklist values, empty when the field has none. */
         public List<String> values = new List<String>();
         public String kind;
@@ -197,6 +203,9 @@ public with sharing class PW_SampleDataPlanReader {
         result.length = (Integer) raw.get('length');
         result.scale = (Integer) raw.get('scale');
         result.referenceTo = (String) raw.get('referenceTo');
+        result.unique = raw.get('unique') == true;
+        result.systemManaged = raw.get('systemManaged') == true;
+        result.writable = raw.get('writable') != false;
         result.values = strings(raw.get('values'));
         result.rule = (Map<String, Object>) raw.get('rule');
         checkKinds(result.rule, objectName + '.' + result.apiName);

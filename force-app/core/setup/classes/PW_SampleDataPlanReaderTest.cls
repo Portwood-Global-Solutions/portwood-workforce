@@ -84,6 +84,8 @@ private class PW_SampleDataPlanReaderTest {
             Assert.areEqual('Account', plan.objects[0].apiName, 'the parent comes first');
             Assert.areEqual('Contact', plan.objects[1].apiName, 'the child comes after its parent');
             Assert.areEqual('const', plan.objects[0].fields[0].kind, 'each field keeps its rule');
+            Assert.isTrue(plan.objects[0].fields[0].writable, 'a field is writable unless the plan says not');
+            Assert.isFalse(plan.objects[0].fields[0].unique, 'a field is not unique unless the plan says so');
             Assert.areEqual(new List<String>{ 'Riverton' }, plan.words.get('towns'), 'the word lists are read');
             Assert.isNull(plan.objectNamed('PW_Missing__c'), 'an object the plan does not name is null');
         }
