@@ -1,0 +1,209 @@
+# Movement 0 red team: portal sign-in and the guest spike
+
+- **Date**: 2026-12-13
+- **Scope**: the identity code on `m0/platform` (`PW_IdentityResolver`, `PW_IdentitySystem`, `PW_MagicLinkService`, `PW_LoginChallengeDomain`, `PW_PortalSessionSelector`, `PW_RateLimiter`, `PW_RateLimitSystem`, `PW_Digest`, `PW_MagicLinkEmailJob`, plus `PW_ErrorLog` and `PW_Admin` where the attacks led there) and the portal spike on `m0/spike` (`force-app/portal`, `tests/spike`, decision record 0001).
+- **Method**: code review against the guest attack list, then live attacks on a throwaway Enterprise scratch org holding both branches and a small harness (below), through the portal site's API proxy as the site guest user. The reviewer had the code, not the builders' reasoning.
+- **Field names**: judged on logic. Some branch field names predate the rename (`Code_Digest` is becoming `Otp_Digest`); the tests use the names on `m0/platform` and must follow the rename.
+
+## Findings
+
+Severity is security severity. Type says what kind of harm. "Live" means the attack was run against the scratch org and worked.
+
+| ID | Severity | Type | Title | Where | Proven | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| RT-01 | **High** | Account takeover | Sign-in codes can be brute-forced: code checks have no per-source limit, every live code is tried on each guess, and limits reset every 15 minutes forever | `PW_MagicLinkService.cls` L106-125, L53-76; `PW_LoginChallengeDomain.cls` L72-95; `PW_RateLimiter.cls` L85-95 | Live + Apex | Open |
+| RT-02 | **High** | Account takeover | Portal sessions follow a merged duplicate Contact onto the surviving record, and survive an email change | `PW_Portal_Session__c.PW_Contact__c` (lookup); `PW_IdentityResolver.cls` L66-83; `PW_IdentitySystem.cls` L20-33 | Live + Apex | Open |
+| RT-03 | **High** | Availability | Sign-in emails never send: the email job runs as the site guest user, who cannot target the Contact | `PW_MagicLinkService.cls` L74; `PW_MagicLinkEmailJob.cls` L45, L59 | Live | Open |
+| RT-04 | Medium | Insider impersonation | Portwood Admin can read code digests (reversed offline in 0.3 s) and create or edit sessions and challenges, so staff can sign in as any volunteer | `PW_Admin.permissionset-meta.xml` L44, L69, L74, L104, L139, L148; `PW_LoginChallengeDomain.cls` L37-39 | Live + Apex | Open |
+| RT-05 | Medium | Monitoring | Errors raised as the site guest user are silently dropped from the error log | `PW_ErrorLog.cls` L60-69; `PW_JobFinalizer.cls` L22-24; `PW_Guest.permissionset-meta.xml` (spike) | Live + Apex | Open |
+| RT-06 | Medium | Account takeover | The large org mode login endpoint has no rate limit, and hands the session-starting frontdoor URL to page script | `PW_GuestSpikeLoginController.cls` L31-58 (spike); `App.tsx` L119-122 (spike) | Live (rate limit) | Open |
+| RT-07 | Medium | Abuse | Sign-in requests can flood one volunteer's inbox (up to 480 emails a day) and use up the org's daily email allowance | `PW_MagicLinkService.cls` L26-29, L70-74; `PW_MagicLinkEmailJob.cls` L45 | Apex (latent until RT-03 is fixed) | Open |
+| RT-08 | Medium | Functional | The emailed sign-in link opens `/volunteervforcesite/sign-in`, which answers 404; outside a site it opens the internal org domain | `PW_MagicLinkService.cls` L163-170 | Live + Apex | Open |
+| RT-09 | Low | Robustness | `PW_RateLimiter` throws a raw `DmlException` (duplicate bucket) on concurrent first use of a key; an endpoint that does not catch it answers 500 with a stack trace | `PW_RateLimiter.cls` L45-64; `PW_RateLimitSystem.cls` L31-33 | Live | Open |
+| RT-10 | Low | Rate-limit bypass | The per-IP request limit is skipped when no IP is passed, and an IPv6 host gets a fresh limit for every address in its /64 | `PW_MagicLinkService.cls` L62-64 | Apex | Open |
+
+**Gate 0**: RT-01, RT-02, and RT-03 are open highs and block the gate. RT-03 is not a data leak, but small org mode sign-in cannot work until it is fixed, and its obvious fix (giving the guest read access to Contacts) would be a far worse hole. See its remediation.
+
+Paths are relative to `force-app/core/main/default/` on `m0/platform` (classes under `classes/`, objects under `objects/`, permission sets under `permissionsets/`) and to `force-app/portal/main/default/` on `m0/spike` for spike files. Line numbers are from `m0/platform` at `341bdab` and `m0/spike` at `59fd079`.
+
+## How to reproduce
+
+Everything below runs against your own throwaway scratch org. Nothing here is packaged.
+
+1. Create a scratch org from `config/project-scratch-def.json`.
+2. Deploy, in this order: `force-app/core` from `m0/platform`; `force-app/portal` from `m0/spike` (build the bundle first, as decision record 0001 says); then the harness:
+
+   ```sh
+   sf project deploy start --source-dir tests/security/harness --target-org <alias>
+   sf project deploy start --source-dir tests/security/apex --target-org <alias>
+   ```
+
+3. Assign `PW_Guest` and `PW_RedTeam_Guest` to the site guest user (Sites > PW_Volunteer_Portal > Public Access Settings > View Users), and `PW_Admin` to yourself.
+4. Apex findings:
+
+   ```sh
+   sf apex run test --class-names PW_RedTeamSignInTest --class-names PW_RedTeamSessionTest \
+     --synchronous --target-org <alias> --wait 20
+   ```
+
+5. Live findings and guards (Node 22.18 or later, no install needed):
+
+   ```sh
+   PW_SITE_URL=https://<my-domain>.my.site.com/volunteer PW_TARGET_ORG=<alias> \
+     node --test --test-concurrency=1 tests/security/api/
+   ```
+
+The harness (`tests/security/harness`) is two small Apex REST classes: a probe that echoes what guest Apex sees (IP address, headers, `Site.getBaseUrl()`), and a thin sign-in wrapper that calls `PW_MagicLinkService` and `PW_IdentityResolver` the way CLAUDE.md says a guest endpoint should (IP from `RestContext.request.remoteAddress`, results returned rather than thrown, one generic body per `PW_Exception`). The real `PW_Guest*Resource` classes do not exist yet; when they land, point the API scripts at them and delete the wrapper. The harness labels `PW_Email_Magic_Link_Subject` and `PW_Email_Magic_Link_Body` only exist so the email job gets far enough to show RT-03.
+
+Results on the red team org: every `[RT-nn]` API script and every `rt0n`/`rt10` Apex method fails (the finding reproduces); every `[guard]` script and the Apex guard `rt03GuardTheSiteGuestStillCannotReadContacts` pass.
+
+The Apex tests (`tests/security/apex`) need the platform identity classes and `PW_TestDataFactory` from `m0/platform`. The factory there is a temporary stub (`createContacts`, `createLoginChallenges`, `createPortalSessions`, `createRateLimitBuckets`, `createUser`); it is not on `main` yet, so these classes deploy only to an org that already holds `m0/platform`. When the generated factory lands, keep those method names or update the two test classes. They take every record from the factory and use updates, deletes, and merges only on records it made. The test, harness, and script files scan at zero with the project's Code Analyzer selectors and the no-connections rule, and pass the repo's ESLint, Prettier, and `tsc` settings.
+
+## Details
+
+### RT-01 (High): sign-in codes can be brute-forced
+
+**What is wrong.** Three gaps add up:
+
+1. `exchangeCode` limits code checks per email address only (`'verify:email:' + emailDigest`, L112). There is no per-IP, per-network, or global limit, so one machine can check codes for any number of addresses.
+2. `requestLink` never retires the volunteer's older open challenges. Up to five codes are live at once (five requests per 15 minutes), and `matchCode` tries the guess against every one of them (L117-120, `PW_LoginChallengeDomain` L72-80). Each guess is worth five.
+3. Every limit is a fixed 15-minute window that resets forever (`PW_RateLimiter.countHit`). Five wrong guesses lock a challenge, but nothing ever locks the volunteer.
+
+**Math.** Per volunteer and window: 5 requests make 5 live codes; 5 wrong guesses each test all 5, so 25 code tries before the challenges lock. That is 2,400 tries a day, about a 0.24% chance a day of guessing a live code, about 7% a month. Requests are limited to 30 per IP per window, so one IP keeps 6 volunteers under attack; code checks need no extra IPs at all. With about 170 IP addresses an attacker keeps 1,000 volunteers under attack and should expect about 2 takeovers a day. A single targeted volunteer (a shift lead, a kiosk owner) falls in months from one IP.
+
+**Reproduction (live).** From one IP address, 120 wrong codes spread over 12 addresses (10 each): all 120 were checked, none refused. Two sign-in requests for one volunteer left 2 codes open at once.
+
+**Failing tests.** API: `[RT-01] code checks must be limited per source, not only per address`, `[RT-01] a new sign-in request must retire the older open challenges for that volunteer`. Apex: `rt01CodeChecksAreLimitedPerSourceNotOnlyPerAddress`, `rt01ANewRequestRetiresOlderChallenges`, `rt01WrongCodesAreCappedAcrossWindows`.
+
+**Remediation.**
+
+- Rate-limit `exchangeCode` per source IP as well (take the IP the same way as `requestLink`; for IPv6 key on the /64), and keep a global ceiling on code checks per window.
+- When `requestLink` issues a challenge, consume the volunteer's other open challenges, so only one code is ever live.
+- Cap wrong codes per volunteer per 24 hours (the tests use 30), after which only the link works (or staff unlock). The link value is 256 bits and needs no such cap.
+
+### RT-02 (High): sessions follow merges and survive email changes
+
+**What is wrong.** A session is tied to a Contact only by the `PW_Contact__c` lookup. When staff merge Contacts, Salesforce moves the losing record's lookups to the survivor, so every live session and open challenge of the duplicate now signs in as the surviving volunteer. Nothing revokes sessions when a Contact's email changes either; a session lasts 30 days.
+
+**Attack.** The attacker signs up with the victim's name and the attacker's own email (any public form that creates a Contact will do, such as the future apply form), signs in with a magic link, and then asks staff to merge "my two records". Volunteer orgs merge duplicates routinely. After the merge the attacker's session reads and acts on the victim's record for up to 30 days. The email-change variant: a volunteer reports an old address was compromised, staff change it, and the old session keeps working.
+
+**Reproduction (live).** Session for the duplicate resolves to the duplicate; after `Database.merge(victim, duplicate)` the same session value resolved to the victim's Contact Id. After an email change, the old session still answered 200.
+
+**Failing tests.** API: `[RT-02] a session must not follow a merged duplicate Contact onto the surviving record`, `[RT-02] changing a volunteer's email address must end their portal sessions`. Apex: `rt02AMergedDuplicateSessionDoesNotMoveToTheSurvivor`, `rt02ChangingTheEmailEndsSessions`.
+
+**Remediation.** Bind each session and challenge to the Contact it was issued for, and fail closed when that changes: for example store the issuing Contact Id and the email digest on the session, and in `resolveSession` refuse a session whose `PW_Contact__c` or the Contact's current email digest no longer matches. Also revoke on the Contact trigger (merge shows up as a delete of the loser with `MasterRecordId` set; email change as an update), and consume open challenges the same way.
+
+### RT-03 (High, availability): sign-in emails never send
+
+**What is wrong.** `requestLink` runs as the site guest user and calls `System.enqueueJob`. A Queueable runs as the user who queued it, so `PW_MagicLinkEmailJob` sends as the site guest, and `setTargetObjectId(contactId)` needs the sender to see that Contact. The guest sees no Contacts by design.
+
+**Reproduction (live).** With the email labels present, a request for a known volunteer queued the job, and the job failed: `SendEmail failed ... INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY ... [targetObjectId, <id>]`. No email went out, and because of RT-05 nothing was logged. The platform's own tests did not catch this because they run as a Minimum Access internal user, not the site guest user.
+
+**Failing test.** API: `[RT-03] the sign-in email for a known volunteer must be sent`. An Apex test cannot reproduce this one: in a test the guest's email to a Contact it cannot see is accepted, so the queued job completes. `rt03GuardTheSiteGuestStillCannotReadContacts` is a guard instead: it passes today and fails if RT-03 is "fixed" by letting the site guest read Contacts.
+
+**Remediation.** Send from a context that is not the guest user: for example publish a platform event from `requestLink` and send from its subscriber (runs as Automated Process; set the subscriber's running user in `PlatformEventSubscriberConfig` if needed), or address the message with `setToAddresses` using the address read in system mode. **Do not** grant the guest user or `PW_Guest` read access to Contact to make this work. Re-run the timing guard after the change, since the known and unknown paths must still do the same visible work.
+
+### RT-04 (Medium): staff can read codes back and forge sessions
+
+**What is wrong.** `PW_Admin` gives read and edit on `PW_Code_Digest__c`, `PW_Link_Digest__c`, `PW_Email_Digest__c`, and `PW_Session_Digest__c`, edit on a session's Contact and expiry, and create, edit, and View All on both objects. The code digest is `SHA-256(emailDigest + ':' + code)` with no secret, and the email digest is stored beside it, so a 6-digit code falls to one million hashes. An admin can also simply insert a session with a digest of a value they chose, for any Contact.
+
+**Why it matters.** Anything a volunteer does in the portal (signing a waiver, a guardian signing for a minor, confirming hours) can be done by a staff member as that volunteer, and the record will say the volunteer did it.
+
+**Reproduction (live).** A sign-in request for a volunteer; reading the challenge in user mode as a `PW_Admin` holder; brute force of the code in 0.3 s on a laptop; `exchangeCode` with the recovered code signed in as the volunteer.
+
+**Failing tests.** API: `[RT-04] staff must not be able to read a live sign-in code back out of its digest`. Apex: `rt04PortwoodAdminCannotReadOrForgeSignInSecrets`.
+
+**Remediation.** No permission set reads or edits the digest fields; only `PW_IdentitySystem` touches them in system mode. Staff keep read on the non-secret fields and edit on `PW_Revoked__c` (to revoke), but not create on either object or edit on `PW_Contact__c` and `PW_Expires_At__c`. Optionally key the code digest with an org secret (HMAC) so a leaked export or backup cannot be reversed; the 15-minute life already limits that case.
+
+### RT-05 (Medium): guest errors vanish
+
+**What is wrong.** The site guest user cannot publish `PW_Error_Log_Event__e` (`Access to entity 'PW_Error_Log_Event__e' denied`). `PW_ErrorLog.log` ignores the result of `EventBus.publish`, so every error logged in guest context, and by `PW_JobFinalizer` for guest-queued jobs, is lost without a trace. The portal is the only internet-facing surface, so this is where the log matters most.
+
+**Reproduction (live).** Publishing one error log event as the site guest was refused with `CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY`; the RT-03 job failure left no `PW_Error_Log__c` row.
+
+**Failing tests.** API: `[RT-05] the guest user must be able to write to the error log`. Apex: `rt05ErrorsLoggedAsTheSiteGuestAreKept`.
+
+**Remediation.** Give the error log a guest-safe path (create on the platform event is not an object permission on data, but if `PW_Guest` must stay empty, publish through a `PW_*System` class or a guest-safe logger the platform allows), and make `PW_ErrorLog` check the publish results and fall back to `System.debug` at ERROR so a failure is at least in the debug log.
+
+### RT-06 (Medium): large org mode login is not rate-limited
+
+**What is wrong.** `PW_GuestSpikeLoginController.login` calls `Site.login` for any username and password with no `PW_RateLimiter` check, against CLAUDE.md's rule for guest endpoints. Salesforce locks a single user after repeated failures, but nothing stops one password being sprayed across many usernames. On success the endpoint returns the frontdoor URL that `Site.login` builds, which carries a session-starting value in its query string, to page script (`window.location.assign`), so it passes through script and browser history.
+
+**Reproduction (live).** Twelve failed logins for one username from one IP all answered 401; none was refused. (The frontdoor URL contents were not checked live: that needs a portal user's password, and the red team did not sign in as one.)
+
+**Failing test.** API: `[RT-06] the large org mode login endpoint must rate-limit repeated failures` (path set by `PW_LOGIN_PATH`, default the spike's). Port it to the real login resource when the spike is removed.
+
+**Remediation.** Limit per username digest and per IP with `PW_RateLimiter` before calling `Site.login`, with the same answer for every failure. Prefer a server-side redirect (`303` with `Location`) over returning the URL in JSON, and send `Cache-Control: no-store`.
+
+### RT-07 (Medium, latent): inbox flooding and email allowance
+
+**What is wrong.** Each request for a known address sends one email. The only per-address limit is 5 per 15 minutes, which allows 480 sign-in emails a day to one volunteer, sent from the org's domain (spam complaints hurt the org's sender reputation). Requests across many known addresses use up the org's daily single-email allowance (5,000 in Enterprise Edition, much less in scratch orgs); after that, every Apex email in the org fails until the next day. The job never calls `Messaging.reserveSingleEmailCapacity`. This cannot happen today only because of RT-03.
+
+**Failing test.** Apex: `rt07AVolunteerGetsAtMostTenSignInEmailsADay` (20 emails in about an hour today).
+
+**Remediation.** A daily cap per volunteer (the test uses 10), a global hourly cap on sign-in emails, and `Messaging.reserveSingleEmailCapacity` before sending so the portal never starves the rest of the org.
+
+### RT-08 (Medium, functional): the sign-in link points at the wrong page
+
+**What is wrong.** `signInUrl` builds the link from `Site.getBaseUrl()`. In guest Apex REST on the React site that returns the Visualforce site path (`.../volunteervforcesite`), and `/volunteervforcesite/sign-in` answers 404. Outside a site (a staff-triggered link, a test) it falls back to the internal `my.salesforce.com` domain.
+
+**Reproduction (live).** The probe reported `Site.getBaseUrl()` as the `volunteervforcesite` path; that path plus `/sign-in` answered 404, while `/volunteer/sign-in` answered 200.
+
+**Failing tests.** API: `[RT-08] the sign-in link base must be a page the portal serves`. Apex: `rt08TheSignInLinkOpensThePortal`.
+
+**Remediation.** Build the link from the portal site itself (for example `Site.getBaseSecureUrl()` when in the site, else the `PW_Volunteer_Portal` site's domain and `volunteer` prefix looked up in system mode), never from the org domain.
+
+### RT-09 (Low): rate limiter fails with a server error under a burst
+
+**What is wrong.** `tryAcquire` reads buckets `FOR UPDATE`, but a bucket that does not exist yet cannot be locked. Parallel first requests for one key all try to insert it, and all but one fail the upsert with `DUPLICATE_VALUE`, thrown as a raw `DmlException`, not a `RateLimitedException`. An endpoint that catches only `PW_Exception` answers 500 with the stack trace (record Ids included).
+
+**Reproduction (live).** Ten parallel code checks for a new address: six of ten, then nine of ten on a second run, answered 500 with `DUPLICATE_VALUE ... PW_Bucket_Digest__c`.
+
+**Failing test.** API: `[RT-09] concurrent first use of a rate-limit key must not fail with a server error`.
+
+**Remediation.** In `tryAcquire`, catch the duplicate on insert, re-read the bucket `FOR UPDATE`, and count again (or treat it as limited). Every guest resource should also catch all exceptions and answer with one generic body.
+
+### RT-10 (Low): the per-IP limit fails open
+
+**What is wrong.** `requestLink` skips the IP limit when `sourceIp` is blank, and keys IPv6 on the full address. An IPv6 host owns at least a /64 (2^64 addresses).
+
+**Failing tests.** Apex: `rt10RequestsWithNoSourceIpAreStillLimited`, `rt10OneIpv6NetworkSharesOneLimit`.
+
+**Remediation.** Treat a blank IP as one shared `unknown` subject rather than no subject, and key IPv6 on its /64.
+
+## Attacks that held
+
+Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` that passes today and must keep passing.
+
+| Attack | Result |
+| --- | --- |
+| Replay a magic link after use; use its code after the link | Refused. The challenge is consumed once, under a row lock. |
+| Twelve parallel exchanges of one link (and of one code) | Exactly one session issued. `FOR UPDATE` serializes them. |
+| Session after revocation, after expiry, for a deleted Contact | Refused. The query filters revoked, expired, and blank-Contact sessions. |
+| Missing, blank, 43-character unknown, malformed, 5,000-character, SOQL-injection, and script tokens | All refused with one identical 401 body. Tokens are format-checked and only ever bound. |
+| Email enumeration by content | Known and unknown addresses get byte-identical answers. |
+| Email enumeration by timing | Median 228 ms (known) against 225 ms (unknown) over 25 pairs; within network noise. The extra work for a known address happens in the queued job. |
+| Unicode look-alike addresses (`ſ` for s, `ı` for i) | SOQL does match them to the volunteer's Contact, but `requestLink` looks the typed address up in a map keyed by the stored address, so the look-alike gets no Contact, no usable challenge, and no email. See note N1. |
+| Spoof the client IP with `X-Forwarded-For`, `True-Client-IP`, `X-Salesforce-SIP`, `X-Real-IP`, `Forwarded` | `RestContext.request.remoteAddress` and `X-Salesforce-SIP` kept the real address. `X-Forwarded-For` keeps the client's value as its first entry, so never read an IP from it. |
+| Poison the sign-in link host with `X-Forwarded-Host` | No effect on `Site.getBaseUrl()` or `Site.getBaseSecureUrl()`. |
+| Read sign-in records as the guest through REST query, sobjects describe, UI API, and GraphQL on the site proxy | All refused; no digest ever returned. (The spike's own evidence covers the same for its objects on ten paths.) |
+| Token in server logs, URL, referrer | The link value travels in the fragment, which browsers never send. The spike page removes it from the address bar. The site sends `Referrer-Policy: strict-origin-when-cross-origin`. `PW_ErrorLog` masks long random values. |
+| Guest Apex REST responses cached by the site CDN | Not cached: Apex REST answers `Cache-Control: no-store, private` and `x-sfdc-edge-cache: none`, even with `enableApexCDNCaching` on. |
+| Constant-time comparison | `PW_Digest.constantTimeEquals` compares every character whatever the lengths; matching is done by an indexed query on the digest first, which leaks nothing about the secret. |
+| Large org mode escalation | By review: `resolve` refuses tokens in Large mode, refuses the guest user, and refuses internal users (no `ContactId`). The spike's evidence shows the platform refuses a logged-in Apex REST POST without `X-CSRF-Token`. Not re-run live (needs a portal user's password). |
+
+## Notes (no finding today)
+
+- **N1, look-alike addresses.** SOQL equality folds `ſ` (U+017F) to `s` and `ı` (U+0131) to `i`; `PW_Digest.normalizeEmail` does not. The only thing that stops a look-alike reaching a volunteer is that `PW_IdentitySystem.contactIdsByEmail` keys its map on the stored address. If that lookup ever changes (for example "take the first row"), every `s` and `i` in an address doubles the attacker's request and code-check budget. Safer: reject addresses with non-ASCII characters, or normalize with NFKC and case folding before digesting.
+- **N2, scopes are enforced by callers.** `resolve` returns a `contactId` for kiosk and lead sessions too; each endpoint must check `hasScope`. A `resolve(token, requiredScope)` that fails closed would make the safe call the easy one.
+- **N3, debug logs.** Raw link values, codes, and session values pass through Apex variables (`Issued`, `Delivery`, `SessionResult`) and appear in a FINEST debug log. Never leave a trace flag on the site guest user.
+- **N4, site surface (spike).** The Network and CustomSite turn on things the React portal does not use: `enableAuraRequests`, `allowStandardPortalPages`, `enableApexCDNCaching`, and the `admin` profile as a member group. None was exploitable here; turn off what the portal does not need.
+- **N5, email digests.** `PW_Email_Digest__c` is an unsalted SHA-256 of the address, so anyone who can read it can learn, from a list of candidate addresses, who tried to sign in (including people who are not volunteers). RT-04's field-level fix covers it.
+- **N6, Ids to the client.** The spike's `whoAmI` returns the Contact Id. Real DTOs should not send record Ids the page does not need.
+- **N7, test as the real guest.** The platform tests use a Minimum Access internal user as a stand-in for the guest. RT-03 and RT-05 only appear as the real site guest user; guest-path tests should run as that user.
+- **N8, device label.** The client sends it (80 characters, control characters removed) and staff see it. React and LWC escape it; never render it as HTML.
+- **N9, the generated sign-in contract carries no IP.** On `m0/contracts`, `requestSignIn` promises limits "by email and IP", but neither `PW_SignInRequestDto` nor the generated `PW_GuestPortalIdentityResource` passes a source IP to the service, and `exchangeCode` has no IP at all (RT-01). With RT-10 a blank IP means no IP limit, so the service must read `RestContext.request.remoteAddress` itself (never `X-Forwarded-For`). The generated `PW_GuestRestSupport` does catch every exception and answer one generic body, which covers RT-09's 500 at that layer, but it logs through `PW_ErrorLog`, which drops guest errors (RT-05).
+
+## Not covered yet
+
+These attacks from the plan need code that does not exist yet. Re-run them when it lands: swapping record Ids between volunteers, field allow-lists on volunteer data (date of birth, background check results), kiosk and shift lead tokens, reports and dashboards, Insights exports, the provider result endpoint, and the `returnPath` of `requestSignIn` (must stay a portal path; test for open redirects such as `//host`, `/\host`, and encoded forms).

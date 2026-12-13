@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>PW_RedTeamProbeResource</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>PW_RedTeamSignInResource</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>
+        RED TEAM HARNESS ONLY, never packaged. Lets the site guest user in a throwaway scratch org call the red team
+        harness classes. Grants no object or field permissions.
+    </description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>PW Red Team Guest</label>
+</PermissionSet>
