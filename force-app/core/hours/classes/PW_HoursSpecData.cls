@@ -213,18 +213,6 @@ public class PW_HoursSpecData {
     }
 
     /**
-     * Posts one call to the portal's hours resource.
-     * @param operation the operation
-     * @param body the JSON body
-     * @return the answer
-     */
-    public static RestResponse post(String operation, Map<String, Object> body) {
-        PW_RestTestSupport.prepare('/portwood/v1/hours/' + operation, body);
-        PW_GuestHoursResource.handle();
-        return RestContext.response;
-    }
-
-    /**
      * Reads one booking again.
      * @param assignmentId the booking
      * @return the Assignment as saved

@@ -24,10 +24,10 @@ private class PW_HoursRosterStaffSpecTest {
         User coordinator = PW_HoursSpecData.coordinator();
         System.runAs(coordinator) {
             Datetime starts = PW_HoursSpecData.endedStart();
-            PW_Shift__c sort = PW_HoursSpecData.shift(starts, null, PW_HoursSpecData.warehouse().Id);
-            Id ana = PW_HoursSpecData.checkedIn(sort.Id, PW_HoursSpecData.person('Ana', 'Ruiz').Id, starts).Id;
-            Id ben = PW_HoursSpecData.booking(sort.Id, PW_HoursSpecData.person('Ben', 'Cole').Id, 'Confirmed').Id;
-            Id dee = PW_HoursSpecData.booking(sort.Id, PW_HoursSpecData.person('Dee', 'Shah').Id, 'Confirmed').Id;
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(starts, null, PW_HoursSpecData.warehouse().Id);
+            Id ana = PW_HoursSpecData.checkedIn(foodSort.Id, PW_HoursSpecData.person('Ana', 'Ruiz').Id, starts).Id;
+            Id ben = PW_HoursSpecData.booking(foodSort.Id, PW_HoursSpecData.person('Ben', 'Cole').Id, 'Confirmed').Id;
+            Id dee = PW_HoursSpecData.booking(foodSort.Id, PW_HoursSpecData.person('Dee', 'Shah').Id, 'Confirmed').Id;
             Test.startTest();
             List<PW_RosterActionResultDto> results = roster()
                 .applyRosterActions(
@@ -63,8 +63,8 @@ private class PW_HoursRosterStaffSpecTest {
     static void checkingOutSomeoneNotCheckedInIsRefusedForThatPerson() {
         System.runAs(PW_HoursSpecData.coordinator()) {
             Datetime starts = PW_HoursSpecData.endedStart();
-            PW_Shift__c sort = PW_HoursSpecData.shift(starts, null, null);
-            Id ben = PW_HoursSpecData.booking(sort.Id, PW_HoursSpecData.person('Ben', 'Cole').Id, 'Confirmed').Id;
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(starts, null, null);
+            Id ben = PW_HoursSpecData.booking(foodSort.Id, PW_HoursSpecData.person('Ben', 'Cole').Id, 'Confirmed').Id;
             List<PW_RosterActionResultDto> results = roster()
                 .applyRosterActions(
                     new List<PW_RosterActionDto>{ PW_HoursSpecData.action(ben, 'CheckOut', starts.addHours(3)) }
@@ -115,8 +115,8 @@ private class PW_HoursRosterStaffSpecTest {
     static void aUserWithNoPortwoodAccessChangesNothing() {
         Id ana;
         System.runAs(PW_HoursSpecData.coordinator()) {
-            PW_Shift__c sort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), null, null);
-            ana = PW_HoursSpecData.booking(sort.Id, PW_HoursSpecData.person('Ana', 'Ruiz').Id, 'Confirmed').Id;
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), null, null);
+            ana = PW_HoursSpecData.booking(foodSort.Id, PW_HoursSpecData.person('Ana', 'Ruiz').Id, 'Confirmed').Id;
         }
         User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
         System.runAs(nobody) {
@@ -166,7 +166,7 @@ private class PW_HoursRosterStaffSpecTest {
     @IsTest
     static void walkInsMatchByEmailOrNameAndPhoneAndNewPeopleAreAdded() {
         System.runAs(PW_HoursSpecData.coordinator()) {
-            PW_Shift__c sort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), null, null);
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), null, null);
             Contact rosa = PW_HoursSpecData.person('Rosa', 'Diaz');
             PW_TestDataFactoryCompliance.waiverAcceptance()
                 .withContact(rosa.Id)
@@ -179,11 +179,11 @@ private class PW_HoursRosterStaffSpecTest {
                 .put('Email', null)
                 .put('MobilePhone', '555-0142')
                 .insertOne();
-            PW_WalkInRequestDto byEmail = walkIn(sort.Id, 'Rosa', 'Diaz');
+            PW_WalkInRequestDto byEmail = walkIn(foodSort.Id, 'Rosa', 'Diaz');
             byEmail.email = 'rosa.diaz@example.org';
-            PW_WalkInRequestDto byPhone = walkIn(sort.Id, 'Sam', 'Lee');
+            PW_WalkInRequestDto byPhone = walkIn(foodSort.Id, 'Sam', 'Lee');
             byPhone.phone = '555-0142';
-            PW_WalkInRequestDto someoneNew = walkIn(sort.Id, 'Tia', 'Moss');
+            PW_WalkInRequestDto someoneNew = walkIn(foodSort.Id, 'Tia', 'Moss');
             someoneNew.email = 'tia.moss@example.org';
             PW_WalkInResultDto rosaResult = roster().addWalkIn(byEmail);
             PW_WalkInResultDto samResult = roster().addWalkIn(byPhone);
@@ -215,10 +215,10 @@ private class PW_HoursRosterStaffSpecTest {
         String refused;
         Integer peopleBefore;
         System.runAs(PW_HoursSpecData.coordinator()) {
-            PW_Shift__c sort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), null, null);
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), null, null);
             peopleBefore = [SELECT COUNT() FROM Contact];
             try {
-                roster().addWalkIn(walkIn(sort.Id, 'Tia', ' '));
+                roster().addWalkIn(walkIn(foodSort.Id, 'Tia', ' '));
             } catch (PW_Exception e) {
                 refused = e.getLabelKey();
             }

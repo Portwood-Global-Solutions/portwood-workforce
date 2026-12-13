@@ -29,9 +29,9 @@ private class PW_HoursRosterLeadSpecTest {
         System.runAs(runner()) {
             Contact lee = PW_HoursSpecData.person('Lee', 'Grant');
             Datetime starts = PW_HoursSpecData.endedStart();
-            PW_Shift__c sort = PW_HoursSpecData.shift(starts, lee.Id, null);
-            Id ana = PW_HoursSpecData.booking(sort.Id, PW_HoursSpecData.person('Ana', 'Ruiz').Id, 'Confirmed').Id;
-            Id ben = PW_HoursSpecData.booking(sort.Id, PW_HoursSpecData.person('Ben', 'Cole').Id, 'Confirmed').Id;
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(starts, lee.Id, null);
+            Id ana = PW_HoursSpecData.booking(foodSort.Id, PW_HoursSpecData.person('Ana', 'Ruiz').Id, 'Confirmed').Id;
+            Id ben = PW_HoursSpecData.booking(foodSort.Id, PW_HoursSpecData.person('Ben', 'Cole').Id, 'Confirmed').Id;
             Test.startTest();
             List<PW_RosterActionResultDto> results = roster()
                 .applyLedRosterActions(
@@ -114,9 +114,9 @@ private class PW_HoursRosterLeadSpecTest {
     static void aLeadAddsAWalkInToTheirShiftWithinBudget() {
         System.runAs(runner()) {
             Contact lee = PW_HoursSpecData.person('Lee', 'Grant');
-            PW_Shift__c sort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), lee.Id, null);
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), lee.Id, null);
             Test.startTest();
-            PW_WalkInResultDto result = roster().addLedWalkIn(lead(lee.Id), tia(sort.Id));
+            PW_WalkInResultDto result = roster().addLedWalkIn(lead(lee.Id), tia(foodSort.Id));
             Integer queries = Limits.getQueries();
             Integer statements = Limits.getDmlStatements();
             Test.stopTest();
@@ -245,13 +245,13 @@ private class PW_HoursRosterLeadSpecTest {
     @IsTest
     static void aPersonChecksInByScanningInsideTheGeofenceWithinBudget() {
         System.runAs(runner()) {
-            PW_Shift__c sort = PW_HoursSpecData.shift(
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(
                 PW_HoursSpecData.soonStart(),
                 null,
                 PW_HoursSpecData.warehouse().Id
             );
             Contact ana = PW_HoursSpecData.person('Ana', 'Ruiz');
-            Id booking = PW_HoursSpecData.booking(sort.Id, ana.Id, 'Confirmed').Id;
+            Id booking = PW_HoursSpecData.booking(foodSort.Id, ana.Id, 'Confirmed').Id;
             Test.startTest();
             PW_RosterActionResultDto result = roster()
                 .selfCheckIn(
@@ -274,7 +274,7 @@ private class PW_HoursRosterLeadSpecTest {
     @IsTest
     static void selfCheckInRefusesTwiceBadPointsAWrongCodeAndAShiftThePersonIsNotOn() {
         System.runAs(runner()) {
-            PW_Shift__c sort = PW_HoursSpecData.shift(
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(
                 PW_HoursSpecData.soonStart(),
                 null,
                 PW_HoursSpecData.warehouse().Id
@@ -282,8 +282,8 @@ private class PW_HoursRosterLeadSpecTest {
             Contact ana = PW_HoursSpecData.person('Ana', 'Ruiz');
             Contact dee = PW_HoursSpecData.person('Dee', 'Shah');
             Datetime earlier = Datetime.now().addMinutes(-5);
-            Id anaBooking = PW_HoursSpecData.checkedIn(sort.Id, ana.Id, earlier).Id;
-            Id deeBooking = PW_HoursSpecData.booking(sort.Id, dee.Id, 'Confirmed').Id;
+            Id anaBooking = PW_HoursSpecData.checkedIn(foodSort.Id, ana.Id, earlier).Id;
+            Id deeBooking = PW_HoursSpecData.booking(foodSort.Id, dee.Id, 'Confirmed').Id;
             Contact ben = PW_HoursSpecData.person('Ben', 'Cole');
             Decimal lat = PW_HoursSpecData.LATITUDE;
             Decimal lng = PW_HoursSpecData.LONGITUDE;

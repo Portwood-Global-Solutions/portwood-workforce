@@ -4,13 +4,19 @@
  * limit, and the answers a signed-in person gets. Written apart from the code by a separate test writer
  * from score/contracts/hours.yaml, score/acceptance/hrs.feature, and the HRS-001 test plan.
  */
-@IsTest(testFor='ApexClass:PW_HoursRosterService, ApexClass:PW_HoursRosterSystem')
+@IsTest(testFor='ApexClass:PW_GuestHoursResource')
 private class PW_HoursRosterGuestSpecTest {
     private static final List<String> LEAD_OPERATIONS = new List<String>{
         'applyLedRosterActions',
         'addLedWalkIn',
         'closeOutLedShift'
     };
+
+    private static RestResponse post(String operation, Map<String, Object> body) {
+        PW_RestTestSupport.prepare('/portwood/v1/hours/' + operation, body);
+        PW_GuestHoursResource.handle();
+        return RestContext.response;
+    }
 
     // The test runner stands in for the site guest user the portal calls run as.
     private static User runner() {
@@ -57,8 +63,8 @@ private class PW_HoursRosterGuestSpecTest {
         System.runAs(runner()) {
             Contact lee = PW_HoursSpecData.person('Lee', 'Grant');
             Contact ana = PW_HoursSpecData.person('Ana', 'Ruiz');
-            PW_Shift__c sort = PW_HoursSpecData.shift(PW_HoursSpecData.soonStart(), lee.Id, null);
-            PW_Assignment__c booking = PW_HoursSpecData.booking(sort.Id, ana.Id, 'Confirmed');
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(PW_HoursSpecData.soonStart(), lee.Id, null);
+            PW_Assignment__c booking = PW_HoursSpecData.booking(foodSort.Id, ana.Id, 'Confirmed');
             String expired = PW_HoursSpecData.sessionValue('expired');
             String revoked = PW_HoursSpecData.sessionValue('revoked');
             String anaSelf = PW_HoursSpecData.sessionValue('anaself');
@@ -82,7 +88,7 @@ private class PW_HoursRosterGuestSpecTest {
             for (String operation : LEAD_OPERATIONS) {
                 for (String name : badLead.keySet()) {
                     assertRefused(
-                        PW_HoursSpecData.post(operation, body(operation, badLead.get(name), booking)),
+                        post(operation, body(operation, badLead.get(name), booking)),
                         operation + ' with ' + name
                     );
                 }
@@ -90,17 +96,21 @@ private class PW_HoursRosterGuestSpecTest {
             for (String name : badLead.keySet()) {
                 if (badLead.get(name) != anaSelf) {
                     assertRefused(
-                        PW_HoursSpecData.post('selfCheckIn', body('selfCheckIn', badLead.get(name), null)),
+                        post('selfCheckIn', body('selfCheckIn', badLead.get(name), null)),
                         'selfCheckIn with ' + name
                     );
                 }
             }
             assertRefused(
-                PW_HoursSpecData.post('selfCheckIn', body('selfCheckIn', leeLead, null)),
+                post('selfCheckIn', body('selfCheckIn', leeLead, null)),
                 'selfCheckIn with Lee\'s lead session'
             );
             Assert.areEqual('Confirmed', PW_HoursSpecData.reread(booking.Id).PW_Status__c, 'Ana is still Confirmed');
-            Assert.areEqual('Open', [SELECT PW_Status__c FROM PW_Shift__c WHERE Id = :sort.Id].PW_Status__c, 'Shift');
+            Assert.areEqual(
+                'Open',
+                [SELECT PW_Status__c FROM PW_Shift__c WHERE Id = :foodSort.Id].PW_Status__c,
+                'Shift'
+            );
         }
         Assert.areEqual(0, [SELECT COUNT() FROM Contact WHERE LastName = 'Moss'], 'No walk-in Contact');
         Assert.areEqual(0, [SELECT COUNT() FROM PW_Message__c], 'No Message');
@@ -110,18 +120,15 @@ private class PW_HoursRosterGuestSpecTest {
     static void aLeadSessionWorksOnTheLeadsOwnShift() {
         System.runAs(runner()) {
             Contact lee = PW_HoursSpecData.person('Lee', 'Grant');
-            PW_Shift__c sort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), lee.Id, null);
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(PW_HoursSpecData.endedStart(), lee.Id, null);
             PW_Assignment__c booking = PW_HoursSpecData.booking(
-                sort.Id,
+                foodSort.Id,
                 PW_HoursSpecData.person('Ana', 'Ruiz').Id,
                 'Confirmed'
             );
             String leeLead = PW_HoursSpecData.sessionValue('leelead');
             PW_HoursSpecData.session(lee.Id, leeLead, PW_Identity.MODE_LEAD);
-            RestResponse response = PW_HoursSpecData.post(
-                'applyLedRosterActions',
-                body('applyLedRosterActions', leeLead, booking)
-            );
+            RestResponse response = post('applyLedRosterActions', body('applyLedRosterActions', leeLead, booking));
             Assert.areEqual(200, response.statusCode, 'Lee\'s lead session works: ' + response.responseBody);
             Assert.areEqual('Checked In', PW_HoursSpecData.reread(booking.Id).PW_Status__c, 'Ana is Checked In');
         }
@@ -130,13 +137,13 @@ private class PW_HoursRosterGuestSpecTest {
     @IsTest
     static void selfCheckInAnswersInPlainErrorsAndKeepsThePersonSignedIn() {
         System.runAs(runner()) {
-            PW_Shift__c sort = PW_HoursSpecData.shift(PW_HoursSpecData.soonStart(), null, null);
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(PW_HoursSpecData.soonStart(), null, null);
             Contact ana = PW_HoursSpecData.person('Ana', 'Ruiz');
             Contact ben = PW_HoursSpecData.person('Ben', 'Cole');
-            Id benBooking = PW_HoursSpecData.booking(sort.Id, ben.Id, 'Confirmed').Id;
+            Id benBooking = PW_HoursSpecData.booking(foodSort.Id, ben.Id, 'Confirmed').Id;
             String anaSelf = PW_HoursSpecData.sessionValue('anaself');
             PW_Portal_Session__c session = PW_HoursSpecData.session(ana.Id, anaSelf, PW_Identity.MODE_MAGIC_LINK);
-            RestResponse response = PW_HoursSpecData.post('selfCheckIn', body('selfCheckIn', anaSelf, null));
+            RestResponse response = post('selfCheckIn', body('selfCheckIn', anaSelf, null));
             Assert.areEqual(400, response.statusCode, 'A shift Ana is not on answers 400');
             Assert.areEqual('PW_Error_Hrs_Bad_Code', PW_RestTestSupport.labelOf(response), 'As a bad code');
             Assert.isFalse(
@@ -151,9 +158,9 @@ private class PW_HoursRosterGuestSpecTest {
     @IsTest
     static void selfCheckInIsRateLimitedAfterTenTriesInAnHour() {
         System.runAs(runner()) {
-            PW_Shift__c sort = PW_HoursSpecData.shift(PW_HoursSpecData.soonStart(), null, null);
+            PW_Shift__c foodSort = PW_HoursSpecData.shift(PW_HoursSpecData.soonStart(), null, null);
             Contact ana = PW_HoursSpecData.person('Ana', 'Ruiz');
-            Id booking = PW_HoursSpecData.booking(sort.Id, ana.Id, 'Confirmed').Id;
+            Id booking = PW_HoursSpecData.booking(foodSort.Id, ana.Id, 'Confirmed').Id;
             String anaSelf = PW_HoursSpecData.sessionValue('anaself');
             PW_HoursSpecData.session(ana.Id, anaSelf, PW_Identity.MODE_MAGIC_LINK);
             Map<String, Object> wrong = new Map<String, Object>{
@@ -161,9 +168,9 @@ private class PW_HoursRosterGuestSpecTest {
                 'request' => new Map<String, Object>{ 'shiftCode' => 'WRONG-000' }
             };
             for (Integer i = 0; i < 10; i++) {
-                PW_HoursSpecData.post('selfCheckIn', wrong);
+                post('selfCheckIn', wrong);
             }
-            RestResponse response = PW_HoursSpecData.post('selfCheckIn', body('selfCheckIn', anaSelf, null));
+            RestResponse response = post('selfCheckIn', body('selfCheckIn', anaSelf, null));
             Assert.areEqual(429, response.statusCode, 'The 11th try in the hour answers 429');
             Assert.areEqual('PW_Error_Rate_Limited', PW_RestTestSupport.labelOf(response), 'Rate limited');
             Assert.areEqual('Confirmed', PW_HoursSpecData.reread(booking).PW_Status__c, 'Ana is still Confirmed');
