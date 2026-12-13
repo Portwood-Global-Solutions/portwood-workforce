@@ -166,7 +166,8 @@ its card file's name (`platform.yaml` uses `tests/regression/api/platform/` and
   implements nothing. While any catch-up card exists, every card that is not `done` is covered by
   exactly one. A catch-up card's `changed_lines` may be up to 400 for each card it covers.
 - **Follow-ups**: each card in `follows` is a task card other than a catch-up card, and is also in
-  `depends_on`. A catch-up card follows none.
+  `depends_on`. A catch-up card follows none. A follow-up service card may implement no operation: it
+  changes the operations of the card it follows.
 - **Slices**: `slice` is a known slice name and needs a whole-number `priority` from 1; `priority` needs `slice`. Every card a slice card merges after is `done`, or is in the same slice with a lower priority.
 - **Acceptance**: the feature is `score/acceptance/<module>.feature`, with at least one scenario; scenario names are unique within a feature.
 - **Test plan**: unit and negative cases on every card; 200-record bulk cases on service and data cards; guest cases wherever portal or public operations are involved.

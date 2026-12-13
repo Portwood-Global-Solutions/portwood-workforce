@@ -433,8 +433,14 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
         if (card.example && card.depends_on.length > 0) {
             add('an example card depends on no card: it registers a feature that already works');
         }
-        if (SERVICE_SECTIONS.includes(card.section) && !card.example && implemented.length === 0) {
-            add('a service card implements at least one operation');
+        // A follow-up service card changes operations the card it follows implements.
+        if (
+            SERVICE_SECTIONS.includes(card.section) &&
+            !card.example &&
+            implemented.length === 0 &&
+            card.follows.length === 0
+        ) {
+            add('a service card implements at least one operation, or follows the card that does');
         }
         if (!SERVICE_SECTIONS.includes(card.section) && implemented.length > 0) {
             add('only service and data cards implement operations; screens consume them');

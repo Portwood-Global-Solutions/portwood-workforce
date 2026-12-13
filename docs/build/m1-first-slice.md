@@ -85,7 +85,7 @@ validator fails if a card that is not done is covered by no catch-up card, or by
 | Catch-up card | Covers | Catch-up card | Covers | Catch-up card | Covers |
 | --- | ---: | --- | ---: | --- | ---: |
 | ASG-010 | 10 | INC-007 | 6 | PPL-002 | 1 |
-| CHP-006 | 5 | INS-007 | 6 | PRV-010 | 9 |
+| CHP-006 | 6 | INS-007 | 6 | PRV-010 | 9 |
 | CON-003 | 3 | INT-007 | 6 | REC-005 | 4 |
 | DRQ-005 | 4 | KSK-007 | 6 | RET-006 | 5 |
 | ELG-004 | 3 | MAT-006 | 5 | SCR-007 | 6 |
@@ -100,7 +100,7 @@ validator fails if a card that is not done is covered by no catch-up card, or by
 It makes `--full` the default of `npm run ci:local` for every merge, keeps `--fast` for local
 iteration only, and updates `docs/build/org-checks.md`, the pull request template, and this page.
 
-The catch-up work is roughly 174 cards × 0.75 h ≈ 130 builder-hours: about 16 hours with 8
+The catch-up work is roughly 175 cards × 0.75 h ≈ 130 builder-hours: about 16 hours with 8
 builders, 8 with 16, plus one `--full` run per round.
 
 ## Gates, amendments, and decisions
@@ -118,6 +118,7 @@ builders, 8 with 16, plus one `--full` run per round.
 | A7 | Staff `ShiftGeneration.listLocations` (`LocationSummary`: locationId, name, active) in a new Locations part, and `ShiftView.locationId` | **In the contract**: new service card **SHF-009**; follow-ups **SHF-010** (the Where step in New Program, after SHF-004) and **SHF-011** (Close for a day on the Calendar, after SHF-006); SHF-003 fills `locationId` |
 | A8 | `HoursApprovalItem.programId` and `programName` | **In the contract** (HRS-003 fills them; HRS-005 filters by program through `listPrograms`) |
 | A9 | New `People` contract with staff `listPeople` (search by name or email, paged, user mode) | **In the contract**: new module PPL, card **PPL-001**; HRS-006's Who step consumes it |
+| A10 | Sharing option A in the Chapters contract: `recalculateSharing` also keeps Chapter Staff and the `PW_All_Staff` group in step (5 SOQL, 3000 ms CPU); `shareChapterRecords` shares records with no chapter, and every record while Chapters is off, with `PW_All_Staff` | **In the contract**: follow-up **CHP-007** after CHP-005 and PLT-002. The contract names `PW_Chapter_Staff__c`, which PLT-002 adds to the model; until then the validator warns. |
 
 | # | Decision |
 | --- | --- |
@@ -129,9 +130,10 @@ builders, 8 with 16, plus one `--full` run per round.
 | D8 | **IDN-006** builds the large org mode login (RT-06, rules F1) as `PortalIdentity.loginLargeOrg` on the hand-built `PW_GuestLoginResource`. The red team retags the two RT-06 scripts from POR-001 to IDN-006 later; until then POR-001 can merge but not be marked done. |
 | D9 | **Three `ci:local` runs at once** on the maintainer's Mac. In the fast lane only the round's `--full` run and a bisect use them; the shared resource per card is the preview org's deploy lock. |
 
-### Sharing fix proposal (waiting for the maintainer)
+### Sharing fix: option A (decided)
 
-Card PLT-002 waits on this choice; nothing in the model has changed.
+The maintainer chose option A. PLT-002 builds the model side, and CHP-007 (a follow-up of CHP-005)
+keeps the groups and shares in step. Amendment A10 records the contract change.
 
 **1. Check-in, shifts, and programs (the top item).** Program is Private, and everything under it is
 controlled by it: Role, Shift, Shift Pattern, Assignment, Event, Ticket Type, Registration, Attendee.
@@ -145,39 +147,38 @@ problem with Assignments and Registrations.
 default a master-detail child needs edit access to its master, so a coordinator cannot link an
 admin-made requirement such as "General waiver" to a role.
 
-The rules to meet: coordinators change programs, shifts, and assignments in their own chapter; admins
-change everything; Chapter Coordinators still see only their own chapter.
+The rules: coordinators change programs, shifts, and assignments in their own chapter (every program
+when Chapters is off); admins change everything; Chapter Coordinators still see only their own
+chapter.
 
-**Option A (recommended): share by chapter with the chapter's staff.**
+**Option A: share by chapter with the chapter's staff.**
 - Admins already have Modify All on every object (`CREDVM`), so they change everything. No change.
 - Each chapter's public group, which today holds only its Chapter Coordinator, also holds the
-  chapter's staff. A new Chapter Staff junction (`PW_Chapter_Staff__c`: Chapter, User) lists them.
-  `Chapters.shareChapterRecords` already shares each program in the chapter Read/Edit with that group,
-  so the chapter's coordinators, shift leads, and event staff can change its programs, shifts,
-  assignments, and registrations. Their object access still decides what they can do: a shift lead
-  stays read-only on Program and Role.
-- Programs with no chapter, and every program when Chapters is off, are shared Read/Edit with a
-  packaged all-staff group. Set up Portwood's permissions step and the nightly sharing job keep its
-  members in step with the staff permission set groups.
+  chapter's staff, listed on the new Chapter Staff object (`PW_Chapter_Staff__c`: master-detail to
+  Chapter, a required User, one record per chapter and user). `Chapters.shareChapterRecords` already
+  shares each record in the chapter Read/Edit with that group, so the chapter's coordinators, shift
+  leads, and event staff can change its programs, shifts, assignments, and registrations. Their object
+  access still decides what they can do: a shift lead stays read-only on Program and Role.
+- Records with no chapter (Program, Time Entry, Application, Placement, Team Day Request), and every
+  such record while Chapters is off, are shared Read/Edit with the packaged group `PW_All_Staff`
+  (sharing reason `PW_All_Staff__c`; never a Contact). Its members are the users who hold `PW_Admin`,
+  `PW_Coordinator`, `PW_Shift_Lead`, `PW_Event_Staff`, or `PW_Safety_Officer`, never a user who holds only
+  `PW_Chapter_Coordinator`. This part runs while Chapters is off.
 - Coordinators keep View All, so they can still read every chapter's programs. Chapter Coordinators
   keep no View All, so they see only their chapter.
 - Role Requirement's Requirement field becomes master-detail with read-only sharing
   (`writeRequiresMasterRead`). Anyone who can read the requirement and edit the role can link them;
   the requirement itself stays editable only by admins and coordinators. The model generator learns
   this option (it knows the element but never writes it).
-- Work: the model and generator part in PLT-002; the group membership in CHP-005 (`Chapters` sharing
-  service and `PW_ChapterSharingJob`, not merged yet) or a follow-up of it; the Chapter Staff object
-  in the score.
+- Membership updates: adding or removing a Chapter Staff record queues `PW_ChapterStaffSyncJob` (group
+  membership is a setup object, so it changes in its own transaction), and the nightly
+  `PW_ChapterSharingJob` brings every chapter group and `PW_All_Staff` in step. A user given a staff
+  group in Set up Portwood can edit by the next nightly run; having `Setup.assignPermissions` call
+  `Chapters.recalculateSharing` straight away is an open follow-up for SET-001.
 
-**Option B (simpler, wider): read the parent, edit the child.** Set read-only sharing
-(`writeRequiresMasterRead`) on every master-detail field under Program, and give coordinators Modify
-All on Program, Time Entry, Application, Placement, and Team Day Request. Anyone who can read a
-program can then change what is under it, as far as their object access allows. That is one model
-change and no new group, but coordinators then change every chapter's shifts, which breaks the
-first rule. Chapter Coordinators still see only their chapter.
-
-**Option C (not recommended): Program Public Read/Write.** It would let Chapter Coordinators see
-every chapter.
+**Not chosen**: option B (read-only sharing on every master-detail field under Program, and Modify All
+for coordinators) would let coordinators change every chapter's shifts; option C (Program Public
+Read/Write) would let Chapter Coordinators see every chapter.
 
 ### Note for the Gate 0 report: metadata deploys from Apex
 
@@ -299,11 +300,11 @@ org gate was the bottleneck. It is gone, and the lock costs about 5 minutes a ca
 
 ### A working app: every golden journey clickable
 
-**About 37 hours with 8 builders; about 23 hours with 16.** "Working" means all 174 Movement 1 build
+**About 37 hours with 8 builders; about 23 hours with 16.** "Working" means all 175 Movement 1 build
 cards merged and deployed to the preview org, so every screen and portal page runs on live services,
 then a last `--full` run and a click-through of every journey. Catch-up cards are not in it.
 
-| Pace | Builders | Lock per card | All 174 merged | Plus final `--full` and click-through | Total |
+| Pace | Builders | Lock per card | All 175 merged | Plus final `--full` and click-through | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | fast | 8 | 5 min | 21.9 h | 3 h | about 25 h |
 | nominal | 8 | 5 min | 32.9 h | 4 h | **about 37 h** |
@@ -315,9 +316,9 @@ then a last `--full` run and a click-through of every journey. Catch-up cards ar
 
 The arithmetic at the nominal pace, 8 builders:
 
-1. **Builders**: 174 cards × (1.25 h build + 0.15 h checks) = 244 builder-hours, plus retries (about
-   26 cards × 0.5 h = 13 h) = 257 builder-hours ÷ 8 = **32 h**. This is the bound with 8 builders.
-2. **The deploy lock**: 174 × 5 min = 14.5 h, plus retries (2 h) and the sync after each merge round
+1. **Builders**: 175 cards × (1.25 h build + 0.15 h checks) = 245 builder-hours, plus retries (about
+   26 cards × 0.5 h = 13 h) = 258 builder-hours ÷ 8 = **32 h**. This is the bound with 8 builders.
+2. **The deploy lock**: 175 × 5 min = 14.6 h, plus retries (2 h) and the sync after each merge round
    (about 15 rounds × 9 min = 2 h) = **about 18.5 h**. This is the floor for any number of builders;
    with 16 builders the lock is the bound.
 3. **Merge tiers**: the slice (about 4.5 h on its critical path), then five merge tiers below of
@@ -392,8 +393,8 @@ it calls, so screens arrive with their services. Grouped by how deep that chain 
 
 | Merge tier | Cards | Services and platform | Screens, pages, LWCs, reports |
 | ---: | ---: | --- | --- |
-| 1 | 61 | CHP-005, CON-004, DRQ-001, DRQ-002, ELG-002, EVT-002, GRP-001, GRP-002, GRP-003, HRS-002, IDN-002, IDN-006, IMP-001, INC-001, INC-002, INS-002, INS-003, INT-001, KSK-002, KSK-003, MAT-001, MAT-002, MIG-001, MIG-002, MSG-002, MSG-003, MSG-007, PLC-001, PLT-001, PLT-002 (after the sharing choice), PPL-001, PRV-002, PRV-003, PRV-004, REC-002, RET-001, RET-002, SCR-001, SCR-002, SET-001, SHF-009, SWP-001, TRN-001, TRN-002, WVR-001, WVR-002 | ASG-003, ASG-006, ASG-007, ASG-008, EVT-007, HRS-008, HRS-012, IMP-005, PRV-005, RET-005, SET-005, SHF-006, WTL-002, WTL-003, WVR-006 |
-| 2 | 68 | CHP-001, EVT-003, IMP-002, INT-002, KSK-001, REC-001, SET-007, SWP-002 | ASG-005, ASG-009, ASG-011, DRQ-003, DRQ-004, ELG-003, EVT-005, GRP-004 to GRP-009, HRS-006, HRS-007, HRS-009, HRS-011, IDN-003, IDN-005, IMP-003, INC-003 to INC-006, INS-005, INS-006, INT-003, KSK-006, MAT-003 to MAT-005, MIG-003, MIG-004, MSG-004 to MSG-006, PLC-002 to PLC-004, PRV-006 to PRV-009, REC-004, RET-003, RET-004, SCR-003 to SCR-006, SET-004, SHF-010, SHF-011, SWP-004, TRN-003 to TRN-005, WVR-003 to WVR-005 |
+| 1 | 61 | CHP-005, CON-004, DRQ-001, DRQ-002, ELG-002, EVT-002, GRP-001, GRP-002, GRP-003, HRS-002, IDN-002, IDN-006, IMP-001, INC-001, INC-002, INS-002, INS-003, INT-001, KSK-002, KSK-003, MAT-001, MAT-002, MIG-001, MIG-002, MSG-002, MSG-003, MSG-007, PLC-001, PLT-001, PLT-002, PPL-001, PRV-002, PRV-003, PRV-004, REC-002, RET-001, RET-002, SCR-001, SCR-002, SET-001, SHF-009, SWP-001, TRN-001, TRN-002, WVR-001, WVR-002 | ASG-003, ASG-006, ASG-007, ASG-008, EVT-007, HRS-008, HRS-012, IMP-005, PRV-005, RET-005, SET-005, SHF-006, WTL-002, WTL-003, WVR-006 |
+| 2 | 69 | CHP-001, CHP-007, EVT-003, IMP-002, INT-002, KSK-001, REC-001, SET-007, SWP-002 | ASG-005, ASG-009, ASG-011, DRQ-003, DRQ-004, ELG-003, EVT-005, GRP-004 to GRP-009, HRS-006, HRS-007, HRS-009, HRS-011, IDN-003, IDN-005, IMP-003, INC-003 to INC-006, INS-005, INS-006, INT-003, KSK-006, MAT-003 to MAT-005, MIG-003, MIG-004, MSG-004 to MSG-006, PLC-002 to PLC-004, PRV-006 to PRV-009, REC-004, RET-003, RET-004, SCR-003 to SCR-006, SET-004, SHF-010, SHF-011, SWP-004, TRN-003 to TRN-005, WVR-003 to WVR-005 |
 | 3 | 14 | HRS-003, SET-008 | CHP-002, CHP-003, CHP-004, EVT-006, IMP-004, INT-004, INT-005, INT-006, KSK-004, KSK-005, REC-003, SWP-003 |
 | 4 | 4 | INS-001, SET-009 | HRS-005, HRS-010 |
 | 5 | 2 | SET-010 | INS-004 |
@@ -422,8 +423,8 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   message through `draftErrorKey()`; it owns `src/wizard`); SHF-009, SHF-010, SHF-011 (A7); PPL-001
   (A9); SET-007 to SET-010 (the sample data loader in Apex: the plan as the static resource
   `PW_SampleDataPlan`, the chained `PW_SampleDataJob` and the 17 basic rule kinds, the 21 people, place,
-  and word kinds, and the planned counts that finish `loadSampleData`); PLT-002 (the sharing fix, on
-  hold for the choice above); 31 catch-up cards; and CON-005, which restores the full rules.
+  and word kinds, and the planned counts that finish `loadSampleData`); PLT-002 and CHP-007 (sharing option
+  A); 31 catch-up cards; and CON-005, which restores the full rules.
 - **Changed cards**: CON-001, EVT-004, EVT-006, HRS-004 (the first commit on this branch); SHF-001 and
   SHF-002 (A1, A2); SHF-005 (roles of the chosen program, "Which event" step, priority 3); ASG-004
   (open shifts through SHF-007); MAT-001 (out of the slice); POR-001 (depends on POR-002; done only
@@ -451,7 +452,7 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   POR-001 until the red team moves them.
 - Regression skeletons of the changed and new cards were regenerated (none had been started).
 
-Movement 1 now has **206 cards: 174 build cards, 31 catch-up cards, and CON-005** (208 with the two
+Movement 1 now has **207 cards: 175 build cards, 31 catch-up cards, and CON-005** (209 with the two
 Movement 0 example cards).
 
 ## Not made here
@@ -484,6 +485,6 @@ Movement 0 example cards).
   catch-up cards are the safety net; the full rules come back with CON-005.
 - **One Mac.** The round's `--full` run and every lock-holding check run on the maintainer's Mac. If
   it is offline or busy, merging stops.
-- **Sharing.** Until the maintainer picks an option for PLT-002, only a program's owner and admins can
-  check people in or change its shifts. In the preview org the maintainer is an admin, so the slice's
-  click path still works.
+- **Sharing.** Until PLT-002 and CHP-007 merge, only a program's owner and admins can check people in
+  or change its shifts. In the preview org the maintainer is an admin, so the slice's click path still
+  works.

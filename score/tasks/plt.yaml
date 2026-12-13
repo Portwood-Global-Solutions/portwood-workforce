@@ -71,23 +71,28 @@ cards:
     section: platform
     effort: xhigh
     user_facing: false
-    goal: 'On hold until the maintainer picks an option from the sharing proposal in
-      docs/build/m1-first-slice.md ("Sharing fix proposal"); the conductor re-scopes this card''s files to that
-      option before anyone starts. The problem: Program is Private and everything under it (Role, Shift,
-      Assignment, Event, Registration, Attendee) is controlled by it, and org-wide staff have View All but not
-      Modify All, so a coordinator can check people in, or change a shift or a program, only in programs they
-      own; and Role Requirement is master-detail to the Public Read Only Requirement, so a coordinator cannot
-      link an admin-made requirement. The rules to meet: coordinators change programs, shifts, and
-      assignments in their own chapter (every program when Chapters is off); admins change everything;
-      Chapter Coordinators still see only their own chapter. Recommended option A: chapter groups also hold
-      the chapter''s staff, a packaged all-staff group gets programs with no chapter, and Role Requirement''s
-      Requirement field becomes master-detail with read-only sharing (writeRequiresMasterRead), which the
-      model generator learns to write.'
+    goal:
+      'Build the model side of the sharing decision (option A, chosen by the maintainer; docs/build/m1-first-slice.md,
+      "Sharing fix"). Program is Private and everything under it (Role, Shift, Assignment, Event, Registration,
+      Attendee) follows it, and org-wide staff have View All without Modify All, so today staff can check people
+      in or change shifts and programs only in programs they own; and Role Requirement is master-detail to the
+      Public Read Only Requirement, so a coordinator cannot link an admin-made requirement. In the score: (1) add
+      the Chapter Staff object PW_Chapter_Staff__c (label "Chapter Staff"): master-detail to Chapter, a required
+      User lookup PW_User__c, one record per chapter and user, Read for coordinators and Chapter Coordinators,
+      edit for admins and coordinators; (2) add the Apex sharing reason PW_All_Staff__c ("All Staff") to
+      Program, Time Entry, Application, Placement, and Team Day Request; (3) add the packaged public group
+      PW_All_Staff (no members in the package); (4) teach the model generator a master-detail option (sharing:
+      read) that writes writeRequiresMasterRead, and set it on Role Requirement''s Requirement field; (5) update
+      the sharing notes in score/model/README.md. Org-wide defaults, View All, and Chapter Coordinator access stay
+      as they are; admins keep Modify All. Chapters.recalculateSharing and shareChapterRecords keep the groups and
+      shares in step (CHP-007). PW_StaffSharingTest sets group membership itself, so it does not wait for CHP-007.'
     score_slices:
       - score/model/README.md
+      - score/model/programs.yaml#PW_Chapter__c
       - score/model/programs.yaml#PW_Program__c
       - score/model/compliance.yaml#PW_Role_Requirement__c
       - score/model/permission-sets.yaml
+      - score/contracts/chapters.yaml#Sharing
     implements: []
     consumes: []
     files:
@@ -96,10 +101,10 @@ cards:
       - score/model/README.md
       - score/model/programs.yaml
       - score/model/scheduling.yaml
-      - score/model/events.yaml
       - score/model/compliance.yaml
       - score/model/intake.yaml
       - score/model/partners.yaml
+      - force-app/core/main/default/groups/PW_All_Staff.group-meta.xml
     test_files:
       - tools/generators/model/sharing.test.ts
       - force-app/core/main/default/classes/PW_StaffSharingTest.cls
@@ -121,9 +126,13 @@ cards:
       unit:
         - the generator writes writeRequiresMasterRead true for a master-detail field marked sharing read, and
           leaves every other field as it was
-        - "PW_StaffSharingTest runs as a user with each persona's group: a coordinator of chapter North checks
-          someone in on a North shift another coordinator made, changes that program and its shifts, and adds a
-          Role Requirement for an admin-made Requirement; an admin changes a program in any chapter"
+        - the model defines PW_Chapter_Staff__c (master-detail to Chapter, required User, unique per chapter and
+          user), the PW_All_Staff__c sharing reason on the five objects, and the PW_All_Staff group, and a fresh
+          generator run changes nothing
+        - "PW_StaffSharingTest runs as a user with each persona's group, with group membership and shares set
+          up by the test: a coordinator of chapter North checks someone in on a North shift another coordinator
+          made, changes that program and its shifts, and adds a Role Requirement for an admin-made Requirement;
+          an admin changes a program in any chapter"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
