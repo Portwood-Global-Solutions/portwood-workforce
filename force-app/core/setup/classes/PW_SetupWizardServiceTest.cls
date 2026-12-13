@@ -667,10 +667,9 @@ private class PW_SetupWizardServiceTest {
     }
 
     @IsTest
-    static void loadSampleDataWaitsForTheSampleDataJob() {
+    static void loadSampleDataRefusesAnUnknownSize() {
         System.runAs(user('PW_Admin')) {
             PW_SetupWizardService service = new PW_SetupWizardService();
-            assertRefused(PW_ContractSupport.LABEL_NOT_IMPLEMENTED, attempt(service, 'loadSampleData', 'Small'));
             assertRefused(PW_Exception.LABEL_VALIDATION, attempt(service, 'loadSampleData', 'Huge'));
         }
         Assert.areEqual(0, [SELECT COUNT() FROM PW_Program__c WITH SYSTEM_MODE], 'No program should be made');

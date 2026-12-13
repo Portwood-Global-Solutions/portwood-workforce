@@ -43,12 +43,7 @@ public with sharing class PW_SampleDataLinks {
      * @param state the job's state, which keeps the Ids made so far by object
      */
     public void insertParents(PW_SampleDataRules.State state) {
-        Id accountType = PW_SampleDataJob.businessAccountType();
-        for (SObject parent : parents) {
-            if (parent.getSObjectType() == Account.SObjectType && accountType != null) {
-                parent.put('RecordTypeId', accountType);
-            }
-        }
+        useBusinessType(parents);
         if (!parents.isEmpty()) {
             Database.insert(parents, true, AccessLevel.SYSTEM_MODE);
         }
@@ -61,6 +56,20 @@ public with sharing class PW_SampleDataLinks {
         }
         parents = new List<SObject>();
         fillWaiting();
+    }
+
+    /**
+     * Sets the business record type on each Account, when the org has more than one Account record
+     * type (PW_SampleDataJob.businessAccountType).
+     * @param records the records about to be inserted, of any object
+     */
+    public static void useBusinessType(List<SObject> records) {
+        Id accountType = PW_SampleDataJob.businessAccountType();
+        for (SObject record : accountType == null ? new List<SObject>() : records) {
+            if (record.getSObjectType() == Account.SObjectType) {
+                record.put('RecordTypeId', accountType);
+            }
+        }
     }
 
     /**

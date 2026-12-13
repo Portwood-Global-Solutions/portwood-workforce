@@ -49,6 +49,19 @@ public without sharing class PW_SampleDataJob implements Queueable {
     }
 
     /**
+     * Whether a sample data load is queued or running, whoever started it.
+     * @return true while a PW_SampleDataJob run is waiting or running
+     */
+    public static Boolean isRunning() {
+        return [
+                SELECT COUNT()
+                FROM AsyncApexJob
+                WHERE ApexClass.Name = :SOURCE AND Status IN ('Holding', 'Queued', 'Preparing', 'Processing')
+                WITH SYSTEM_MODE
+            ] > 0;
+    }
+
+    /**
      * Runs one step and queues the next.
      * @param context the Queueable context
      */
@@ -121,10 +134,7 @@ public without sharing class PW_SampleDataJob implements Queueable {
     // Inserts one statement's records and keeps their Ids.
     private void insertAll(String objectName, List<SObject> records) {
         if (!records.isEmpty()) {
-            Id accountType = objectName == 'Account' ? businessAccountType() : null;
-            for (SObject record : accountType == null ? new List<SObject>() : records) {
-                record.put('RecordTypeId', accountType);
-            }
+            PW_SampleDataLinks.useBusinessType(records);
             Database.insert(records, true, AccessLevel.SYSTEM_MODE);
             remember(objectName, records);
         }

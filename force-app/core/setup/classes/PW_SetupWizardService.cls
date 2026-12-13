@@ -171,8 +171,9 @@ public with sharing class PW_SetupWizardService implements PW_ISetupWizardServic
     }
 
     /**
-     * Loads realistic sample programs, shifts, volunteers, and hours by queueing PW_SampleDataJob.
-     * The job is built by its own card; until it is there, the call is refused as not built yet.
+     * Loads realistic sample programs, shifts, volunteers, and hours: queues PW_SampleDataJob with
+     * the size's counts from PW_SampleDataPlanner. The job inserts the records in steps in the
+     * background. A load while another is still running is refused, so two loads never mix.
      * @param size Small, Medium, or Large
      * @return the number of records the job will load
      */
@@ -181,7 +182,13 @@ public with sharing class PW_SetupWizardService implements PW_ISetupWizardServic
         if (size == null || !SAMPLE_SIZES.contains(size)) {
             throw invalid('No sample size ' + size);
         }
-        throw PW_ContractSupport.notImplemented('Setup.loadSampleData (PW_SampleDataJob)');
+        if (PW_SampleDataJob.isRunning()) {
+            throw invalid('A sample data load is still running');
+        }
+        PW_SampleDataPlanReader.Plan plan = PW_SampleDataPlanReader.read();
+        Map<String, Integer> counts = PW_SampleDataPlanner.countsFor(plan, size);
+        System.enqueueJob(new PW_SampleDataJob(String.valueOf(Datetime.now().getTime()), counts));
+        return PW_SampleDataPlanner.totalOf(plan, counts);
     }
 
     /**
