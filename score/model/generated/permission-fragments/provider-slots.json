@@ -611,6 +611,15 @@
           "modifyAllRecords": false
         },
         {
+          "object": "PW_Provider_Request__e",
+          "allowCreate": true,
+          "allowRead": true,
+          "allowEdit": false,
+          "allowDelete": false,
+          "viewAllRecords": false,
+          "modifyAllRecords": false
+        },
+        {
           "object": "PW_Stipend_Rule__c",
           "allowCreate": true,
           "allowRead": true,
@@ -671,6 +680,15 @@
         {
           "object": "PW_Payment__c",
           "allowCreate": false,
+          "allowRead": true,
+          "allowEdit": false,
+          "allowDelete": false,
+          "viewAllRecords": false,
+          "modifyAllRecords": false
+        },
+        {
+          "object": "PW_Provider_Request__e",
+          "allowCreate": true,
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
@@ -932,6 +950,15 @@
           "allowDelete": false,
           "viewAllRecords": true,
           "modifyAllRecords": false
+        },
+        {
+          "object": "PW_Provider_Request__e",
+          "allowCreate": true,
+          "allowRead": true,
+          "allowEdit": false,
+          "allowDelete": false,
+          "viewAllRecords": false,
+          "modifyAllRecords": false
         }
       ]
     },
@@ -1087,6 +1114,15 @@
         {
           "object": "PW_Payment__c",
           "allowCreate": false,
+          "allowRead": true,
+          "allowEdit": false,
+          "allowDelete": false,
+          "viewAllRecords": false,
+          "modifyAllRecords": false
+        },
+        {
+          "object": "PW_Provider_Request__e",
+          "allowCreate": true,
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
