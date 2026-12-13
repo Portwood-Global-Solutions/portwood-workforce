@@ -425,4 +425,40 @@ private class PW_MessagingSendsServiceTest {
             Assert.areEqual('Scheduled', after.get(bulkSends[1].Id).PW_Status__c, 'The held Bulk Send still waits');
         }
     }
+
+    @IsTest
+    static void aBulkSendMessageWaitsForItsSendAt() {
+        System.runAs(runner()) {
+            Map<SObjectField, Object> newsReader = person('ava@example.org', 'en_US');
+            newsReader.put(Contact.PW_Email_Opt_In__c, true);
+            Contact ava = PW_TestDataFactory.createContacts(new List<Map<SObjectField, Object>>{ newsReader })[0];
+            PW_Broadcast__c bulkSend = PW_TestDataFactoryEngagement.broadcast()
+                .insertRows(
+                    new List<Map<SObjectField, Object>>{
+                        new Map<SObjectField, Object>{
+                            PW_Broadcast__c.PW_Status__c => 'Scheduled',
+                            PW_Broadcast__c.PW_Send_At__c => Datetime.now().addMinutes(5)
+                        }
+                    }
+                )[0];
+            PW_TemplatedSendDto send = new PW_TemplatedSendDto();
+            send.contactId = ava.Id;
+            send.templateKey = 'PW_Bulk_Message';
+            send.relatedRecordId = bulkSend.Id;
+            send.mergeValues = new Map<String, String>{ 'subject' => 'Parking', 'message' => 'Park behind.' };
+            Test.startTest();
+            List<PW_RecordResultDto> results = service().sendTemplated(new List<PW_TemplatedSendDto>{ send });
+            Integer queuedJobs = Limits.getQueueableJobs();
+            Test.stopTest();
+            Assert.areEqual(0, queuedJobs, 'Nothing goes out before Send At');
+            PW_Message__c saved = [
+                SELECT PW_Broadcast__c, PW_Status__c
+                FROM PW_Message__c
+                WHERE Id = :results[0].recordId
+                WITH SYSTEM_MODE
+            ];
+            Assert.areEqual(bulkSend.Id, saved.PW_Broadcast__c, 'Tied to its Bulk Send');
+            Assert.areEqual('Queued', saved.PW_Status__c, 'Held until Send At');
+        }
+    }
 }

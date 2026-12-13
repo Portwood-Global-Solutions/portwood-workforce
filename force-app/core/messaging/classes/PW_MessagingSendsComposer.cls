@@ -2,7 +2,8 @@
  * Builds the Queued Messages for `Messaging.sendTemplated`: checks each send's recipient and
  * template, fills the template's two custom labels (`PW_Shift_Confirmation` reads
  * `PW_Email_Shift_Confirmation_Subject` and `PW_Email_Shift_Confirmation_Body`) in the person's
- * language, and says whether the email may go out now or waits for quiet hours.
+ * language, and says whether the email may go out now or waits for quiet hours. A send whose
+ * related record is a Bulk Send is tied to it and always waits for the Bulk Send's Send At.
  *
  * Rules, per template class (mirroring `optOut` in score/templates):
  * - every template: nobody with Email Opt Out checked gets email, except the sign-in link they
@@ -93,6 +94,11 @@ public inherited sharing class PW_MessagingSendsComposer {
                 .abbreviate(SUBJECT_MAX_LENGTH),
             PW_Body__c = text(send, 'Body', person.language).abbreviate(BODY_MAX_LENGTH)
         );
+        if (send.relatedRecordId?.getSObjectType() == PW_Broadcast__c.SObjectType) {
+            // A Bulk Send's Messages wait for its Send At; releaseHeldSends sends them.
+            item.message.PW_Broadcast__c = send.relatedRecordId;
+            item.sendNow = false;
+        }
         return item;
     }
 
