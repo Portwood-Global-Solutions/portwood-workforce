@@ -1082,14 +1082,6 @@
         <value>This shift starts too soon to cancel here. Call your coordinator.</value>
     </labels>
     <labels>
-        <fullName>PW_Error_Asg_Too_Many_Members</fullName>
-        <categories>errors-assignment</categories>
-        <language>en_US</language>
-        <protected>false</protected>
-        <shortDescription>A leader tried to sign up more than 10 people in one go.</shortDescription>
-        <value>You can sign up 10 people at a time. Sign up the rest after.</value>
-    </labels>
-    <labels>
         <fullName>PW_Error_Chp_Not_Coordinator_User</fullName>
         <categories>errors-chapters</categories>
         <language>en_US</language>

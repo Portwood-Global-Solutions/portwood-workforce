@@ -11,39 +11,44 @@
  * shifts are read only to be booked or to check who leads them, a booking read by Id is checked
  * against its owner by PW_AssignmentPortalSelector before anything is done with it, and bookings
  * are written only for checked people. Values always go in bind variables. Eligibility runs
- * through PW_EligibilityChecksSystem.checkForContact, the Eligibility module's system-mode route,
+ * through PW_EligibilityChecksSystem.checkForContacts, the Eligibility module's system-mode route,
  * with Contacts the service already resolved or checked, never Ids taken as sent.
  */
 public without sharing class PW_AssignmentPortalSystem {
     private static final Integer MAX_ROWS = 2000;
     private static final Set<String> HOLDING = new Set<String>{ 'Requested', 'Confirmed', 'Checked In' };
 
-    /** Answers whether one resolved person may take shifts. Tests swap in a double. */
+    /** Answers whether resolved people may take shifts. Tests swap in a double. */
     public interface Checks {
         /**
-         * Checks one person against shifts.
-         * @param contactId the person, resolved or checked by the caller
+         * Checks people against shifts in one call.
+         * @param contactIds the people, resolved or checked by the caller
          * @param shiftIds the shifts
-         * @return one answer per shift
+         * @return each person's answers, one per shift, by Contact Id
          */
-        List<PW_EligibilityResultDto> forContact(Id contactId, List<Id> shiftIds);
+        Map<Id, List<PW_EligibilityResultDto>> forContacts(Set<Id> contactIds, Set<Id> shiftIds);
     }
 
     @TestVisible
     private static Checks checks = new SystemChecks();
 
     /**
-     * Asks Eligibility, in system mode, whether each person may take the shift. Each person is
-     * checked on their own, as PW_EligibilityChecksSystem.checkForContact takes one person.
+     * Asks Eligibility, in system mode and in one call, whether each person may take the shift.
      * @param contactIds the people, resolved or checked by the service
      * @param shiftId the shift
      * @return each person's answer by Contact Id
      */
     public Map<Id, PW_EligibilityResultDto> eligibility(Set<Id> contactIds, Id shiftId) {
         Map<Id, PW_EligibilityResultDto> byContact = new Map<Id, PW_EligibilityResultDto>();
-        for (Id contactId : contactIds) {
-            for (PW_EligibilityResultDto answer : checks.forContact(contactId, new List<Id>{ shiftId })) {
-                byContact.put(contactId, answer);
+        if (contactIds.isEmpty()) {
+            return byContact;
+        }
+        Map<Id, List<PW_EligibilityResultDto>> answers = checks.forContacts(contactIds, new Set<Id>{ shiftId });
+        for (Id contactId : answers.keySet()) {
+            for (PW_EligibilityResultDto answer : answers.get(contactId)) {
+                if (answer.shiftId == shiftId) {
+                    byContact.put(contactId, answer);
+                }
             }
         }
         return byContact;
@@ -52,13 +57,13 @@ public without sharing class PW_AssignmentPortalSystem {
     // The real checks: the Eligibility module's system-mode route for portal services.
     private class SystemChecks implements Checks {
         /**
-         * Checks one person through PW_EligibilityChecksSystem.checkForContact.
-         * @param contactId the person
+         * Checks the people through PW_EligibilityChecksSystem.checkForContacts.
+         * @param contactIds the people
          * @param shiftIds the shifts
-         * @return one answer per shift
+         * @return each person's answers by Contact Id
          */
-        public List<PW_EligibilityResultDto> forContact(Id contactId, List<Id> shiftIds) {
-            return PW_EligibilityChecksSystem.checkForContact(contactId, shiftIds);
+        public Map<Id, List<PW_EligibilityResultDto>> forContacts(Set<Id> contactIds, Set<Id> shiftIds) {
+            return PW_EligibilityChecksSystem.checkForContacts(contactIds, shiftIds);
         }
     }
 

@@ -279,10 +279,10 @@ private class PW_AssignmentPortalServiceTest {
     }
 
     @IsTest
-    static void tenMembersInOneCall() {
+    static void fiftyMembersInOneCall() {
         Contact ana = PW_AssignmentPortalTestKit.person('Ana');
-        List<Id> members = team(ana.Id, PW_AssignmentPortalService.MAX_GROUP_SIGN_UP);
-        PW_Shift__c blitz = PW_AssignmentPortalTestKit.openShift(6, 1);
+        List<Id> members = team(ana.Id, 50);
+        PW_Shift__c blitz = PW_AssignmentPortalTestKit.openShift(40, 1);
         Integer queries;
         Integer cpu;
 
@@ -296,33 +296,10 @@ private class PW_AssignmentPortalServiceTest {
         }
 
         List<PW_Assignment__c> saved = bookings(blitz.Id);
-        Assert.areEqual(10, saved.size(), 'everyone is booked');
-        Assert.areEqual(4, saved[9].PW_Waitlist_Position__c, 'the last four wait in line');
+        Assert.areEqual(50, saved.size(), 'everyone is booked');
+        Assert.areEqual(10, saved[49].PW_Waitlist_Position__c, 'the last ten wait in line');
         Assert.isTrue(queries <= 14, 'within 14 SOQL: ' + queries);
         Assert.isTrue(cpu <= 2500, 'within 2500 ms CPU: ' + cpu);
-    }
-
-    @IsTest
-    static void elevenMembersAreTooManyForOneSignUp() {
-        Contact ana = PW_AssignmentPortalTestKit.person('Ana');
-        List<Id> members = team(ana.Id, PW_AssignmentPortalService.MAX_GROUP_SIGN_UP + 1);
-        PW_Shift__c blitz = PW_AssignmentPortalTestKit.openShift(40, 1);
-
-        System.runAs(PW_AssignmentPortalTestKit.guestLike()) {
-            Assert.areEqual(
-                'PW_Error_Asg_Too_Many_Members',
-                refusal(PW_AssignmentPortalTestKit.signedIn(ana.Id), blitz.Id, members),
-                'eleven people'
-            );
-            List<Id> twice = new List<Id>(members);
-            twice.remove(0);
-            twice.addAll(twice);
-            Assert.areEqual(20, twice.size(), 'twenty Ids');
-            PW_AssignmentPortalTestKit.service()
-                .claimShiftForMembers(PW_AssignmentPortalTestKit.signedIn(ana.Id), blitz.Id, twice);
-        }
-
-        Assert.areEqual(10, bookings(blitz.Id).size(), 'ten different people count as ten');
     }
 
     // A group led by the leader, with this many members.

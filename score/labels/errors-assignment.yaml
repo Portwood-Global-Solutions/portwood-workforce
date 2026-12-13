@@ -36,10 +36,3 @@ assignment.error.notYourMember:
   es: Solo puedes inscribir a personas de tu propio grupo o familia.
   es_review: true
   description: A leader tried to sign up someone outside their group or household.
-
-assignment.error.tooManyMembers:
-  customLabel: PW_Error_Asg_Too_Many_Members
-  en: You can sign up 10 people at a time. Sign up the rest after.
-  es: Puedes inscribir a 10 personas a la vez. Inscribe al resto después.
-  es_review: true
-  description: A leader tried to sign up more than 10 people in one go.
