@@ -96,6 +96,15 @@ objects:
         label: Paid Seat Hold Hours
         default: 48
         help: Hours a paid seat given from an event waitlist is held for payment before it goes to the next person.
+      PW_Make_Households__c:
+        type: Checkbox
+        label: Make Households
+        default: true
+        help: Give each volunteer with no Account a household Account, so staff can be given access to them. Turn off only if another app gives every Contact an Account.
+      PW_Household_Owner__c:
+        type: Text(80)
+        label: Household Owner
+        help: Username of the active user, with a role, who owns the household Accounts Portwood makes. Blank means the user who adds the person.
       PW_Requests_Per_Hour__c:
         type: Number(4,0)
         label: Sign-In Requests per Hour
@@ -398,6 +407,7 @@ objects:
           PW_Max_Wrong_Tries__c: 5
           PW_Requests_Per_Hour__c: 10
           PW_Paid_Hold_Hours__c: 48
+          PW_Make_Households__c: true
           PW_Daily_Link_Emails__c: 1000
           PW_Org_Wrong_Tries__c: 50
           PW_Guardian_Age__c: 18
