@@ -52,7 +52,7 @@ public with sharing class PW_SampleDataPlaces implements PW_SampleDataRules.Kind
     }
 
     private static Decimal near(Decimal center, PW_SampleDataRandom random) {
-        Decimal offset = Decimal.valueOf(random.next() - 0.5) * 0.4;
+        Decimal offset = (Decimal.valueOf(random.next()) - 0.5) * 0.4;
         return (center + offset).setScale(6, RoundingMode.HALF_UP);
     }
 

@@ -7,7 +7,7 @@
 @IsTest(testFor='ApexClass:PW_SampleDataPeople, ApexClass:PW_SampleDataHouseholds, ApexClass:PW_SampleDataLinks')
 private class PW_SampleDataPeopleTest {
     private static final Date TODAY = Date.newInstance(2027, 1, 15);
-    private static final Pattern PHONE = Pattern.compile('\\(\\d{3}\\) 555-01\\d\\d');
+    private static final Pattern PHONE_NUMBER = Pattern.compile('\\(\\d{3}\\) 555-01\\d\\d');
 
     private static User admin() {
         return PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
@@ -104,7 +104,7 @@ private class PW_SampleDataPeopleTest {
                 email.endsWith('.7@example.org') && email == email.toLowerCase(),
                 'email is lower case, numbered, at example.org: ' + email
             );
-            Assert.isTrue(PHONE.matcher(phone).matches(), 'phone is in the 555-01xx range: ' + phone);
+            Assert.isTrue(PHONE_NUMBER.matcher(phone).matches(), 'phone is in the 555-01xx range: ' + phone);
             Assert.areEqual(rules.words('companies')[0], companies[0], 'companies come in turn');
             Assert.areEqual(21, new Set<String>(companies).size(), 'a company never repeats');
             Assert.areEqual(rules.words('companies')[0] + ' 2', companies[20], 'the second round is numbered');
@@ -242,7 +242,7 @@ private class PW_SampleDataPeopleTest {
                 Assert.isNotNull(person.AccountId, 'every sample person has a household Account');
                 Assert.isTrue(person.Account.PW_Is_Household__c, 'the Account is flagged as a household');
                 Assert.isTrue(person.Email.endsWith('@example.org'), 'every email is at example.org: ' + person.Email);
-                Assert.isTrue(PHONE.matcher(person.Phone).matches(), 'every phone is 555-01xx: ' + person.Phone);
+                Assert.isTrue(PHONE_NUMBER.matcher(person.Phone).matches(), 'every phone is 555-01xx: ' + person.Phone);
                 Assert.isTrue(
                     person.MailingStreet != null && person.MailingCity != null && person.MailingPostalCode != null,
                     'every address has a street, a city, and a postal code'

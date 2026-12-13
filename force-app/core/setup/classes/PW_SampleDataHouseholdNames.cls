@@ -58,7 +58,7 @@ public with sharing class PW_SampleDataHouseholdNames {
                 );
                 String value = String.valueOf(rules.valueOf(draft, field.rule));
                 if (attempt >= JOIN_AFTER) {
-                    value = first.get(field.apiName) + '-' + value;
+                    value = String.valueOf(first.get(field.apiName)) + '-' + value;
                 }
                 draft.record.put(field.apiName, value.left(field.length == null ? 80 : field.length));
             }
