@@ -506,7 +506,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.listThreads', input);
   }
 
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. */
   replyToVolunteer(input: InputOf<'Messaging.replyToVolunteer'>): Promise<OutputOf<'Messaging.replyToVolunteer'>> {
     return this.transport.invoke('Messaging.replyToVolunteer', input);
   }
@@ -1018,17 +1018,17 @@ export class WaiverClient {
     this.transport = transport;
   }
 
-  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). */
+  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). The picked programIds and roleIds are saved as JSON in Picked Programs and Roles (PW_Scope_Json__c, A21). */
   saveTemplateDraft(input: InputOf<'Waiver.saveTemplateDraft'>): Promise<OutputOf<'Waiver.saveTemplateDraft'>> {
     return this.transport.invoke('Waiver.saveTemplateDraft', input);
   }
 
-  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. */
+  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. The picks come from the draft's Picked Programs and Roles (PW_Scope_Json__c): every current role of a picked program, plus each picked role (A21). */
   activateTemplate(input: InputOf<'Waiver.activateTemplate'>): Promise<OutputOf<'Waiver.activateTemplate'>> {
     return this.transport.invoke('Waiver.activateTemplate', input);
   }
 
-  /** List waivers and their versions for the Waiver Editor. */
+  /** List waivers and their versions for the Waiver Editor, with the roles each one is required for. */
   listTemplates(): Promise<OutputOf<'Waiver.listTemplates'>> {
     return this.transport.invoke('Waiver.listTemplates', {});
   }

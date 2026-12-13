@@ -319,7 +319,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
   };
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21: a one-click Cancel of a shift goes through Assignment.cancelAssignments as the system, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. */
   'Messaging.applyOneClick': {
     input: { actionKey: string; };
     output: T.OneClickResult;

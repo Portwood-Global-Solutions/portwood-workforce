@@ -170,7 +170,7 @@
         <name>PW_Email_Event_Hold_Expired_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Te recordamos {event} el {when} en {place}. Tu boleto y los detalles están aquí: {link}</label>
+        <label>Te recordamos {event} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Tu boleto: {link}</label>
         <name>PW_Email_Event_Reminder_Body</name>
     </customLabels>
     <customLabels>
@@ -422,7 +422,7 @@
         <name>PW_Email_Shift_Invite_Taken_Subject</name>
     </customLabels>
     <customLabels>
-        <label>Te recordamos {shift} el {when} en {place}. ¿No puedes venir? Avísanos aquí: {link}</label>
+        <label>Te recordamos {shift} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Detalles: {link}</label>
         <name>PW_Email_Shift_Reminder_Body</name>
     </customLabels>
     <customLabels>

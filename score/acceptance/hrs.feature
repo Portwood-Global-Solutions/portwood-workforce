@@ -998,8 +998,9 @@ Feature: Hours
   Scenario: Hours by program this year match the Console totals
     Given the Program "Food Pantry" has 30.00 approved hours this year from Assignments and 6.00 from Time Entries
     And the Program "Youth Mentoring" has 12.00 approved hours this year
+    And the nightly job has saved this year's Hours Metric Snapshots
     And a coordinator with the PW_Coordinator permission set group
-    When the coordinator opens the PW_Hours_By_Program report (Hours by Program) in the Portwood Hours folder
+    When the coordinator opens the PW_Hours_By_Program report (Hours by Program) in the Portwood Hours folder, which adds up those snapshots by program
     Then the report shows Food Pantry 36.00 and Youth Mentoring 12.00 for this year
     And those numbers match the hours the Console shows for each program
 
