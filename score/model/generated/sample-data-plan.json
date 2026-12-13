@@ -2284,6 +2284,15 @@
           }
         },
         {
+          "apiName": "PW_Open_Ended__c",
+          "type": "Checkbox",
+          "required": false,
+          "rule": {
+            "kind": "bool",
+            "p": 0.03
+          }
+        },
+        {
           "apiName": "PW_Starts_On__c",
           "type": "Date",
           "required": true,
