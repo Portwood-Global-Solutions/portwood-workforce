@@ -72,7 +72,8 @@ test.describe('MSG-007 Messaging service: bulk messages and reminders', () => {
             // And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
             // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And the Portwood Settings Bulk Send Wait (Minutes) is 5
-            // And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", and "Cy Lane", and "Cy Lane" has Email Opt Out checked
+            // And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", "Cy Lane", and "Dee Diaz"
+            // And "Cy Lane" has Email Opt Out checked, "Dee Diaz" has Preferred Channel "Portal Only", and "Ava Reed" has News Email Opt-In unchecked
             // When "Casey Coordinator" calls Messaging.sendMessage with:
             //   """json
             //   {
@@ -83,10 +84,11 @@ test.describe('MSG-007 Messaging service: bulk messages and reminders', () => {
             //     }
             //   }
             //   """
-            // Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 1, and stopUntil 5 minutes from now
+            // Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 2, and stopUntil 5 minutes from now
             // And one Bulk Send (PW_Broadcast__c) is saved with:
             //   | field                          | value               |
             //   | Subject (PW_Subject__c)        | Parking has moved   |
+            //   | Kind (PW_Kind__c)              | Operational         |
             //   | Status (PW_Status__c)          | Scheduled           |
             //   | Send At (PW_Send_At__c)        | 5 minutes from now  |
             //   | Recipients (PW_Recipient_Count__c) | 2               |
@@ -144,6 +146,40 @@ test.describe('MSG-007 Messaging service: bulk messages and reminders', () => {
     });
 
     test.fixme(
+        'A News bulk send goes only to people who opted in to news email @card:MSG-007',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:MSG-007 @api @op:Messaging.sendMessage
+            // Given the default Portwood Settings
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And volunteers "Ava Reed" with News Email Opt-In checked, "Ben Ortiz" with it unchecked, and "Dee Diaz" with it checked and Preferred Channel "Portal Only", none with a shift in 90 days
+            // When "Casey Coordinator" calls Messaging.sendMessage to the NoShiftInDays audience with days 90, subject "We miss you", a body, and no kind
+            // Then the call succeeds and returns a SendResult with queued 1 and skippedOptOut 2
+            // And the Bulk Send has Kind "News", and only "Ava Reed" has a Queued Message
+            // And the same send with kind "News" to Shift "Saturday Sort" also skips everyone without News Email Opt-In
+        }
+    );
+
+    test.fixme(
+        'Operational is only for a roster, and the Tag audience waits for tags @card:MSG-007',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:MSG-007 @api @op:Messaging.sendMessage @negative
+            // Given the default Portwood Settings
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with no shift in 90 days
+            // And these cases, each tried on its own:
+            //   | audience kind  | kind        |
+            //   | NoShiftInDays  | Operational |
+            //   | Contacts       | Operational |
+            //   | Tag            |             |
+            // When "Casey Coordinator" calls Messaging.sendMessage with the case's audience kind and kind, a subject, and a body
+            // Then the call is refused with "PW_Error_Validation"
+            // And no Bulk Send is saved
+        }
+    );
+
+    test.fixme(
         'Stop a held bulk send (the red Stop sending button on Home) @card:MSG-007',
         { tag: '@api' },
         async () => {
@@ -199,7 +235,7 @@ test.describe('MSG-007 Messaging service: bulk messages and reminders', () => {
         // And a Bulk Send "Old news" with Status "Sent"
         // And a Bulk Send "Never mind" with Status "Stopped"
         // When "Casey Coordinator" calls Messaging.listPendingSends
-        // Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", and sendsAt 4 minutes from now
+        // Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", sendsAt 4 minutes from now, and kind "Operational"
     });
 
     test.fixme('Send shift and event reminders whose lead time has come @card:MSG-007', { tag: '@api' }, async () => {

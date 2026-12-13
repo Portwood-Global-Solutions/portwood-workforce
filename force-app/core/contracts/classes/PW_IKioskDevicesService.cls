@@ -12,7 +12,7 @@ public interface PW_IKioskDevicesService {
     /**
      * Register a kiosk and make its link and one-time unlock code.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.
      * @return the kiosk link and its one-time unlock code. The code is shown once, stored only as a
      *     digest, and works once: Unlocked On records its use.
@@ -28,7 +28,10 @@ public interface PW_IKioskDevicesService {
     List<PW_KioskDeviceViewDto> listDevices();
 
     /**
-     * Turn a kiosk off and revoke its sessions.
+     * Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice
+     * checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode
+     * (coordinators have View All; Chapter Coordinators and event staff find only their own), then
+     * saves through PW_KioskDevicesSystem.
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
      * @param deviceId Device id.

@@ -112,6 +112,12 @@ types:
       endsOn: Date?
       weeksAhead: Integer
       skipDates: List<Date>
+      openEnded:
+        {
+          type: Boolean,
+          optional: true,
+          description: 'A23: saved on the pattern and copied to every shift it makes: drop-in shifts with no limit on people; capacity is then ignored (send 0). Blank means false'
+        }
       visibility: { type: ShiftVisibility, description: Saved on the pattern and copied to every shift it makes }
       eventId:
         {
@@ -142,6 +148,12 @@ types:
       startsAt: Datetime
       endsAt: Datetime
       capacity: Integer
+      openEnded:
+        {
+          type: Boolean,
+          optional: true,
+          description: 'A23: a drop-in shift with no limit on people; capacity is then ignored (send 0). Blank means false'
+        }
       locationId: Id?
       visibility: ShiftVisibility
       leadContactId: Id?
@@ -156,7 +168,8 @@ types:
       endsAt: Datetime
       capacity: Integer
       filled: Integer
-      openSpots: Integer
+      openSpots: { type: Integer, description: '0 for an Open-Ended shift; show it as a drop-in with no limit' }
+      openEnded: { type: Boolean, description: 'A23: a drop-in shift with no limit on people' }
       status: ShiftStatus
       visibility: ShiftVisibility
       locationId: Id?
@@ -187,7 +200,8 @@ types:
       endsAt: Datetime
       locationName: String?
       eventName: String?
-      spotsLeft: Integer
+      spotsLeft:
+        { type: Integer, optional: true, description: Blank for an Open-Ended (drop-in) shift, which has no limit }
   ShiftChange:
     description: One bulk change to many shifts. Empty fields stay as they are.
     fields:
@@ -195,6 +209,12 @@ types:
       moveMinutes: Integer?
       newDurationMinutes: Integer?
       capacity: Integer?
+      openEnded:
+        {
+          type: Boolean,
+          optional: true,
+          description: 'A23: make the shifts drop-ins (true) or give them a limit again (false)'
+        }
       locationId: Id?
       roleId: Id?
       visibility: ShiftVisibility?
@@ -283,7 +303,8 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 2000 }
   publishPattern:
     part: Patterns
-    summary: Save a schedule and generate its shifts for the weeks ahead.
+    summary: >-
+      Save a schedule and generate its shifts for the weeks ahead. A23: openEnded is saved on the pattern (PW_Open_Ended__c) and copied to every shift it makes.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -297,7 +318,7 @@ operations:
     part: Patterns
     summary: >-
       Nightly, extend each active pattern so it always has shifts the set number of weeks ahead. The
-      job hands it 50 patterns at a time; one call takes up to 200.
+      job hands it 50 patterns at a time; one call takes up to 200. Shifts copy the pattern's Open-Ended (A23).
     callers: [system]
     exposure: [internal]
     inputs:
@@ -309,7 +330,8 @@ operations:
     budget: { soql: 4, dml: 2, cpuMs: 8000, rows: 20000 }
   createShift:
     part: Calendar
-    summary: Make one shift by hand.
+    summary: >-
+      Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -339,7 +361,8 @@ operations:
     summary: >-
       Change time, place, capacity, role, or visibility for many shifts at once (also drag to
       reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising
-      People Needed calls Waitlist.promoteNext for that shift.
+      People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at
+      most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled).
     callers: [staff]
     exposure: [aura]
     inputs:

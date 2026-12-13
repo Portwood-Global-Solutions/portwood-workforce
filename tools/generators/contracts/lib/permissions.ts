@@ -8,19 +8,34 @@
 //   fragment does not grant it (see the decision record).
 // - The guest set gets every portal REST resource and nothing else. PW_RestSupport is not an entry
 //   point, so it needs no class access.
+// - An operation with its own hand-built REST class (`rest: PW_Guest*Resource`, such as the calendar
+//   feed and the password sign-in) is internal to the generated resources, so its class is granted
+//   here: to the guest set when a portal or public caller uses it, otherwise to the contract's staff
+//   sets (A21). A card builds that class, so it is granted only once its .cls file is in the repository
+//   (A22): a grant for a class the org does not have makes the whole permission set fail to deploy.
+//   The card that adds the class runs the generator, and generate:check fails until it does.
 
 import { auraOps, consoleResourceName, guestOps, guestResourceName, staffControllerName, staffOps } from './apex.ts';
-import type { ContractSet } from './model.ts';
+import type { Caller, ContractSet } from './model.ts';
 import { GENERATOR } from './text.ts';
 
 export const PERMISSION_FRAGMENT_FILE = 'score/permissions/contracts.yaml';
+
+/** Callers that reach an operation through the portal site, as the guest user. */
+const PORTAL_CALLERS: ReadonlySet<Caller> = new Set<Caller>(['public', 'guestToken', 'leadToken', 'kioskToken']);
 
 /** The model's alias for a contract access name: ShiftLead is shiftLead. */
 function alias(access: string): string {
     return access.charAt(0).toLowerCase() + access.slice(1);
 }
 
-export function emitPermissionFragment(set: ContractSet): string {
+/**
+ * The permission fragment for the contracts' classes.
+ * @param set the loaded contracts
+ * @param classExists whether an Apex class is in the repository; hand-built `rest:` classes are
+ *   granted only when it answers true
+ */
+export function emitPermissionFragment(set: ContractSet, classExists: (name: string) => boolean): string {
     const byAlias = new Map<string, Set<string>>();
     const grant = (key: string, className: string): void => {
         byAlias.set(key, (byAlias.get(key) ?? new Set<string>()).add(className));
@@ -38,6 +53,18 @@ export function emitPermissionFragment(set: ContractSet): string {
         }
         if (guestOps(contract).length > 0) {
             grant('guest', guestResourceName(contract));
+        }
+        for (const op of contract.operations) {
+            if (!op.rest || !classExists(op.rest)) {
+                continue;
+            }
+            if (op.callers.some((caller) => PORTAL_CALLERS.has(caller))) {
+                grant('guest', op.rest);
+            } else {
+                for (const access of contract.access) {
+                    grant(alias(access), op.rest);
+                }
+            }
         }
     }
     const lines = [

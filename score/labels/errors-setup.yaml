@@ -36,3 +36,10 @@ setup.error.siteMissing:
   es: El sitio del portal todavía no existe. Sigue los pasos para activar Digital Experiences.
   es_review: true
   description: Portal setup ran before the Experience Cloud site exists.
+
+setup.error.saveFailed:
+  customLabel: PW_Error_Set_Save_Failed
+  en: Your settings were not saved. Ask your Salesforce admin to check the Apex settings, then try again.
+  es: No se guardó la configuración. Pide a tu administrador de Salesforce que revise la configuración de Apex y vuelve a intentarlo.
+  es_review: true
+  description: A settings deployment from Apex was refused or failed.

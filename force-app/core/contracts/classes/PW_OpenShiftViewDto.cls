@@ -51,7 +51,7 @@ public inherited sharing class PW_OpenShiftViewDto {
     public String eventName;
 
     /**
-     * Spots left.
+     * Blank for an Open-Ended (drop-in) shift. Optional.
      */
     @AuraEnabled
     public Integer spotsLeft;
