@@ -102,7 +102,13 @@ types:
     description: One answer on a submitted form.
     fields:
       questionId: Id
-      value: { type: String, optional: true, maxLength: 32768 }
+      value:
+        {
+          type: String,
+          optional: true,
+          maxLength: 32768,
+          description: 'A22: a Multi-Select (Pick some) answer is the picked choices joined by ; with no spaces, in the order shown, as Salesforce stores a multi-select'
+        }
       file: FileInput?
   ApplicationSubmission:
     description: >-
@@ -135,12 +141,17 @@ types:
       status: ApplicationStatus
       submittedOn: Datetime
       possibleDuplicates: Integer
+      matchedExisting:
+        {
+          type: Boolean,
+          description: 'A22: Matched an Existing Person; true when the email matched a Contact already in the org'
+        }
       reviewerName: String?
   AnswerView:
     description: A question and its answer, read back for review.
     fields:
       questionLabel: String
-      value: String?
+      value: { type: String, optional: true, description: 'A Multi-Select answer is its choices joined by ;' }
       file: FileLink?
   DuplicateCandidate:
     description: An existing Contact that may be the same person.
@@ -191,7 +202,7 @@ operations:
       Take a public application; match or create the Contact (a new one gets Volunteer Status
       Applicant); the answer is the same for known and unknown emails, and for spam caught by the
       honeypot or the Fastest Human Form setting. With Make Households on, inserting a
-      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -206,7 +217,7 @@ operations:
     part: Applications
     summary: >-
       Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a
-      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org.
     callers: [staff]
     exposure: [aura]
     inputs:

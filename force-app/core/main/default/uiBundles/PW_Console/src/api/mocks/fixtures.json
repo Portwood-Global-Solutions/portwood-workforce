@@ -29,6 +29,7 @@
         }
       ],
       "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0004038360367",
       "suppressed": true
     },
     "AnswerView": {
@@ -49,6 +50,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [
@@ -99,6 +101,7 @@
       "status": "Submitted",
       "submittedOn": "2027-03-06T15:00:00.000Z",
       "possibleDuplicates": 3,
+      "matchedExisting": true,
       "reviewerName": "Sample reviewer name"
     },
     "AssignRequest": {
@@ -837,7 +840,8 @@
           "previousValue": 12.5,
           "unit": "Count",
           "suppressed": true,
-          "reportDeveloperName": "Sample report developer name"
+          "reportDeveloperName": "Sample report developer name",
+          "reportId": "a0PPW0002546026618"
         }
       ],
       "trend": [
@@ -849,7 +853,8 @@
         }
       ],
       "snapshotDate": "2027-03-06",
-      "suppressedCount": 3
+      "suppressedCount": 3,
+      "canRebuildSnapshots": true
     },
     "IntakeFormDraft": {
       "formId": "a0PPW0002277649599",
@@ -1004,7 +1009,8 @@
       "previousValue": 12.5,
       "unit": "Count",
       "suppressed": true,
-      "reportDeveloperName": "Sample report developer name"
+      "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0002546026618"
     },
     "MilestoneDraft": {
       "milestoneId": "a0PPW0002975780685",
@@ -2609,7 +2615,8 @@
           "previousValue": 12.5,
           "unit": "Count",
           "suppressed": true,
-          "reportDeveloperName": "Sample report developer name"
+          "reportDeveloperName": "Sample report developer name",
+          "reportId": "a0PPW0002546026618"
         }
       ],
       "trend": [
@@ -2621,7 +2628,8 @@
         }
       ],
       "snapshotDate": "2027-03-06",
-      "suppressedCount": 3
+      "suppressedCount": 3,
+      "canRebuildSnapshots": true
     },
     "Insights.exportInsightsCsv": {
       "contentVersionId": "068PW0000841015485",
@@ -2649,6 +2657,7 @@
         }
       ],
       "reportDeveloperName": "Sample report developer name",
+      "reportId": "a0PPW0004038360367",
       "suppressed": true
     },
     "Insights.rebuildSnapshots": 3,
@@ -2661,6 +2670,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [
@@ -2755,6 +2765,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       }
     ],
@@ -2767,6 +2778,7 @@
         "status": "Submitted",
         "submittedOn": "2027-03-06T15:00:00.000Z",
         "possibleDuplicates": 3,
+        "matchedExisting": true,
         "reviewerName": "Sample reviewer name"
       },
       "answers": [

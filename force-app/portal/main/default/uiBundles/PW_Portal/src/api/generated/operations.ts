@@ -64,7 +64,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyDataFile;
   };
-  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
+  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance. */
   'Eligibility.checkMyEligibility': {
     input: { shiftIds: T.RecordId[]; };
     output: T.EligibilityResult[];
@@ -214,7 +214,7 @@ export type OperationMap = {
     input: { slug: string; };
     output: T.IntakeFormView;
   };
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   'Intake.submitApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.SubmitResult;
@@ -424,7 +424,7 @@ export type OperationMap = {
     input: { response: T.ReferenceResponse; };
     output: T.SubmitResult;
   };
-  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step. */
   'Screening.listMyScreeningSteps': {
     input: Record<string, never>;
     output: T.MyScreeningStep[];

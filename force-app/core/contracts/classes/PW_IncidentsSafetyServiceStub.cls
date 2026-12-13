@@ -39,7 +39,10 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
     }
 
     /**
-     * Not built yet: the safety officer records follow-up and moves an incident toward closed.
+     * Not built yet: the safety officer records follow-up and moves an incident toward closed. A23:
+     * it first checks the caller may edit Incidents (a describe check: safety officers and admins),
+     * then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer
+     * follows up incidents others reported; no Modify All and no sharing.
      * @param followUp Follow up.
      * @return never returns; throws PW_Error_Not_Implemented
      */

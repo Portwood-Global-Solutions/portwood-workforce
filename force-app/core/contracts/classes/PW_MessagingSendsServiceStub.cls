@@ -21,7 +21,9 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
      * PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its
      * language (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped
      * for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own
-     * message.
+     * message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey,
+     * times in UTC) attached, and like one with a secret value it is never held: it goes now, or
+     * its row fails.
      * @param sends Sends. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -13,7 +13,7 @@ cards:
       score/contracts/recognition.yaml: milestones, badges, certificates, and the nightly award pass. Queries
       go in PW_RecognitionAwardsSelector with bind variables and WITH USER_MODE. Also build the nightly 03:00
       job PW_RecognitionJob. Calls Hours.getHoursTotals, Messaging.sendTemplated through the generated
-      PW_*Services accessors. A22: insert awards in user mode, then call PW_RecognitionAwardsSystem.markThanked(ids) (without sharing, with a header comment) to set PW_Notified__c; evaluateAwards is 4 DML.'
+      PW_*Services accessors. A22: insert awards in user mode, then call PW_RecognitionAwardsSystem.markThanked(ids) (without sharing, with a header comment) to set PW_Notified__c; evaluateAwards is 4 DML. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Milestone_Certificate.'
     score_slices:
       - score/contracts/recognition.yaml#Awards
       - score/model/people.yaml#Contact

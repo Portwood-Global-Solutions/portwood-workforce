@@ -9,8 +9,11 @@ summary: >-
   A plan covers one program or one role, never both. Enrolling someone never starts a background
   check: a Background Check step waits for a Safety Officer, who starts the check from the Background
   Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears.
-  Only a Safety Officer or an admin can decide a Background Check step. Clearance counts a step as
-  done when its Screening Progress is Passed or Waived; it never reads background check records.
+  Only someone who may edit Background Checks (a describe check on PW_Background_Check__c: Safety Officers and
+  admins) can decide a Background Check step. Clearance counts a step as done when its Screening Progress is
+  Passed or Waived, or, for a Training step, when the person has a current Passed enrollment in the step's
+  course (A23); it never reads background check records. Staff change Screening Progress others made through
+  the A23 shares (CHP-010).
   Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public
   reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet
   address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a
@@ -37,6 +40,8 @@ objects:
 enums:
   ScreeningStatus: [Not Started, In Progress, Passed, Failed, Waived]
   ScreeningStepType: [Interview, Reference, Background Check, Training, Orientation, Document Upload]
+  ScreeningActionKey:
+    [attendInterview, shareReferences, waitForBackgroundCheck, takeCourse, attendOrientation, uploadDocument, askStaff]
 
 picklists:
   ScreeningStatus: PW_Volunteer_Screening__c.PW_Status__c
@@ -118,7 +123,9 @@ types:
       refereeName: { type: String, maxLength: 120 }
       answers: { type: List<AnswerInput>, maxItems: 30 }
   InterviewRequest:
-    description: Book an interview with a volunteer; they get an email with a calendar file.
+    description: >-
+      Book an interview with a volunteer; they get an email with a calendar file (TemplatedSend.calendarInvite,
+      eventKey the Screening Progress Id, so a new time replaces the old one in their calendar).
     fields:
       volunteerScreeningId: Id
       startsAt: Datetime
@@ -137,7 +144,12 @@ types:
       stepName: String
       stepType: ScreeningStepType
       status: ScreeningStatus
-      actionKey: String?
+      actionKey:
+        {
+          type: ScreeningActionKey,
+          optional: true,
+          description: 'What the volunteer does next on this step (A23); blank when the step is done'
+        }
 
 errors:
   PW_Error_Scr_Link_Used: This reference link was already used or has expired.
@@ -187,14 +199,14 @@ operations:
     part: Pipeline
     summary: >-
       Put volunteers on a plan (by hand, or on application approval): one Not Started Screening
-      Progress per step. It never starts a background check.
+      Progress per step. It never starts a background check. A23: each person gets their own RecordResult and the call never fails as a whole for one of them: PW_Error_Scr_Already_Enrolled for someone already on the plan, while the rest enroll; a missing plan gives every row PW_Error_Not_Found and an inactive plan PW_Error_Validation. Each new Screening Progress links Application to the person's newest Approved application for the plan's program (for a role plan, the role's program); there is no role field on applications.
     callers: [staff, system]
     exposure: [aura, internal]
     inputs:
       planId: Id
       contactIds: List<Id>
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Scr_Already_Enrolled]
+    errors: [PW_Error_Too_Many, PW_Error_Scr_Already_Enrolled, PW_Error_Not_Found, PW_Error_Validation]
     reads: [ScreeningPlan, ScreeningStep, VolunteerScreening]
     writes: [VolunteerScreening]
     budget: { soql: 3, dml: 1, cpuMs: 1500 }
@@ -202,7 +214,8 @@ operations:
     part: Pipeline
     summary: >-
       Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step
-      answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety Officer or an admin. A
+      answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe
+      check, A23). A
       person who has now passed every required step for a role gets PW_Screening_Cleared.
     callers: [staff]
     exposure: [aura]
@@ -268,7 +281,8 @@ operations:
     budget: { soql: 3, dml: 3, cpuMs: 800 }
   getClearance:
     part: Pipeline
-    summary: Whether each volunteer has passed every required step for each role (Eligibility calls this).
+    summary: >-
+      Whether each volunteer has passed every required step for each role (Eligibility calls this). It reads in user mode, so a staff caller sees only what they may; a portal path uses getClearanceAsSystem. A Training step counts as done for a current Passed Course Enrollment in its course (A23).
     callers: [staff, system]
     exposure: [aura, internal]
     cacheable: true
@@ -280,9 +294,27 @@ operations:
     reads: [ScreeningPlan, ScreeningStep, VolunteerScreening, CourseEnrollment]
     writes: []
     budget: { soql: 5, dml: 0, cpuMs: 1500 }
+  getClearanceAsSystem:
+    part: Pipeline
+    summary: >-
+      A23: getClearance in system mode, for portal paths, where the site guest can read no Screening Progress.
+      Eligibility calls it from checkMyEligibility and every other portal path, with Contact Ids it already
+      resolved from the signed-in PW_Identity; staff paths keep getClearance. It answers only for the
+      contactIds given and reads through PW_ScreeningPipelineSystem.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      contactIds: { type: List<Id>, maxItems: 200 }
+      roleIds: { type: List<Id>, maxItems: 50 }
+    output: List<ClearanceView>
+    errors: [PW_Error_Too_Many]
+    reads: [ScreeningPlan, ScreeningStep, VolunteerScreening, CourseEnrollment]
+    writes: []
+    budget: { soql: 5, dml: 0, cpuMs: 1500 }
   listMyScreeningSteps:
     part: Pipeline
-    summary: The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress.
+    summary: >-
+      The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step.
     callers: [guestToken]
     exposure: [rest]
     inputs: {}

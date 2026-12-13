@@ -155,7 +155,8 @@ operations:
     budget: { soql: 8, dml: 0, cpuMs: 1500 }
   checkMyEligibility:
     part: Checks
-    summary: Tell the signed-in person which of these shifts they can take, and what to do about the rest.
+    summary: >-
+      Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance.
     callers: [guestToken]
     exposure: [rest]
     inputs:

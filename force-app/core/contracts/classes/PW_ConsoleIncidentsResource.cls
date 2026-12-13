@@ -70,7 +70,10 @@ global with sharing class PW_ConsoleIncidentsResource {
 
     /**
      * The JSON body of Incidents.updateIncident: the safety officer records follow-up and moves an
-     * incident toward closed.
+     * incident toward closed. A23: it first checks the caller may edit Incidents (a describe check:
+     * safety officers and admins), then reads and saves the incident through
+     * PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no
+     * Modify All and no sharing.
      *
      * Callers: staff, lwc. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation, PW_Error_Not_Authorized, PW_Error_Inc_Needs_Outcome.
