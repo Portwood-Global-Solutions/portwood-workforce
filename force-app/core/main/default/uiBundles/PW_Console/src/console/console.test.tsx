@@ -59,14 +59,15 @@ describe('Console URLs', () => {
     expect(Object.keys(index.articles).length).toBeGreaterThan(0);
   });
 
-  it('runs the demo on mock services', async () => {
+  it('runs the wizards on the Setup drafts service, with no sample field', async () => {
     const adapters = createConsoleWizardAdapters();
     expect(
       await adapters.customFields.getRequiredFields({
         objectApiName: 'PW_Shift__c',
       })
-    ).toHaveLength(1);
-    expect(await adapters.drafts.listDrafts()).toEqual([]);
+    ).toEqual([]);
+    // Outside the org the app client answers from the fixtures: one sample draft.
+    expect(await adapters.drafts.listDrafts()).toHaveLength(1);
   });
 });
 
