@@ -44,10 +44,28 @@ myProfile.field.email:
   description: Label of the email box.
 
 myProfile.field.emailHint:
-  en: If you change it, you sign in again with the new one.
-  es: Si lo cambias, vuelves a entrar con el nuevo.
+  en: If you change it, we email you first to make sure it's you.
+  es: Si lo cambias, primero te mandamos un correo para saber que eres tú.
   es_review: true
   description: Hint under the email box.
+
+myProfile.email.checkCurrent:
+  en: 'Check your email at {email}. Open the link we sent to say yes to {newEmail}.'
+  es: 'Revisa tu correo en {email}. Abre el enlace que te mandamos para aceptar {newEmail}.'
+  es_review: true
+  description: After saving a new email. Your email stays the same until both links are opened.
+
+myProfile.email.checkNew:
+  en: Thanks. Now check the new email. Open the link we sent there.
+  es: Gracias. Ahora revisa el correo nuevo. Abre el enlace que te mandamos ahí.
+  es_review: true
+  description: After the link sent to the current email is opened.
+
+myProfile.email.changed:
+  en: Your email is changed. Sign in with the new one.
+  es: Tu correo cambió. Entra con el nuevo.
+  es_review: true
+  description: After the link sent to the new email is opened. All sign-ins end.
 
 myProfile.field.phone:
   en: Phone

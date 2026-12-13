@@ -60,22 +60,34 @@ public with sharing class PW_PortalIdentityProfileService implements PW_IPortalI
     }
 
     /**
-     * Saves the signed-in volunteer's contact details. A new email must not belong to anyone else.
-     * A real change of email ends every session the volunteer has (the Contact trigger, red team
-     * RT-02), so the next call signs in again at the new address.
+     * Saves the signed-in volunteer's contact details, but never the email (A13). A new email
+     * starts an email change instead (`PW_PortalIdentityEmailChangeService`): the current address
+     * must approve it, then the new one verify it, so a stolen session alone cannot move the
+     * account. Email change requests are limited per person per day, and a new email that belongs
+     * to someone else is refused within that limit, so the profile cannot be used to find out who
+     * volunteers.
      * @param identity the resolved portal identity
      * @param profile the details to save; optional fields left blank are cleared
-     * @return the saved details
+     * @return the saved details, with the email as it still is; when a change started, also
+     *   messageKey myProfile.email.checkCurrent and the pendingEmail it moves to
      */
     public PW_MyProfileDto saveMyProfile(PW_Identity identity, PW_MyProfileDto profile) {
         Id contactId = requireSelf(identity);
         PW_MyProfileDto clean = RULES.cleanProfileOf(profile);
-        requireFreeEmail(contactId, PW_Digest.normalizeEmail(clean.email));
+        String newEmail = clean.email;
+        String currentEmail = currentEmailIfFree(contactId, PW_Digest.normalizeEmail(newEmail));
+        Boolean changing = !PW_Digest.normalizeEmail(currentEmail).equals(PW_Digest.normalizeEmail(newEmail));
         try {
             PW_PortalIdentityProfileSystem.saveProfile(toContact(contactId, clean));
         } catch (DmlException error) {
             PW_ErrorLog.log(LOG_SOURCE, error, contactId);
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'The profile could not be saved');
+        }
+        clean.email = currentEmail;
+        if (changing) {
+            new PW_PortalIdentityEmailChangeService().start(contactId, currentEmail, newEmail);
+            clean.messageKey = PW_PortalIdentityEmailChangeService.MESSAGE_CHECK_CURRENT;
+            clean.pendingEmail = newEmail;
         }
         return clean;
     }
@@ -155,9 +167,11 @@ public with sharing class PW_PortalIdentityProfileService implements PW_IPortalI
         return person;
     }
 
-    // One query finds the volunteer and anyone else on the new address. An address the volunteer
-    // already shares with someone is no reason to refuse a save that keeps it.
-    private static void requireFreeEmail(Id contactId, String normalized) {
+    // One query finds the volunteer and anyone else on the asked-for address. Keeping the address
+    // the volunteer has is always fine, even one shared with someone. Asking for another one counts
+    // first, so past the day's limit every change gets the same refusal, taken or not; within it,
+    // an address someone else uses is refused. Returns the volunteer's address now.
+    private static String currentEmailIfFree(Id contactId, String normalized) {
         Contact self;
         Boolean usedByOther = false;
         for (Contact found : PW_PortalIdentityProfileSystem.selfAndEmailOwners(contactId, normalized)) {
@@ -168,9 +182,13 @@ public with sharing class PW_PortalIdentityProfileService implements PW_IPortalI
             }
         }
         requireContact(self);
-        if (usedByOther && !PW_Digest.normalizeEmail(self.Email).equals(normalized)) {
-            throw PW_Exception.validation(LABEL_EMAIL_TAKEN, 'The new email belongs to another Contact');
+        if (!PW_Digest.normalizeEmail(self.Email).equals(normalized)) {
+            PW_PortalIdentityEmailChangeService.countRequest(contactId);
+            if (usedByOther) {
+                throw PW_Exception.validation(LABEL_EMAIL_TAKEN, 'The new email belongs to another Contact');
+            }
         }
+        return self.Email;
     }
 
     private static PW_MyProfileDto toProfile(Contact person) {
@@ -189,13 +207,13 @@ public with sharing class PW_PortalIdentityProfileService implements PW_IPortalI
         return dto;
     }
 
-    // Only the fields a volunteer may change; nothing else on the Contact is touched.
+    // Only the fields a volunteer may change; nothing else on the Contact is touched. Email changes
+    // only through a confirmed email change.
     private static Contact toContact(Id contactId, PW_MyProfileDto clean) {
         return new Contact(
             Id = contactId,
             FirstName = clean.firstName,
             LastName = clean.lastName,
-            Email = clean.email,
             Phone = clean.phone,
             MailingCity = clean.mailingCity,
             MailingPostalCode = clean.mailingPostalCode,

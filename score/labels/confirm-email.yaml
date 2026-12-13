@@ -1,0 +1,26 @@
+# Strings of the Confirm email page (card IDN-008, screen confirm-email): the page an email change
+# link opens. Format: score/labels/README.md.
+
+confirmEmail.title:
+  en: Your new email
+  es: Tu correo nuevo
+  es_review: true
+  description: Heading of the page an email change link opens.
+
+confirmEmail.checking:
+  en: Checking your link
+  es: Revisando tu enlace
+  es_review: true
+  description: Shown while the link is checked.
+
+confirmEmail.failed:
+  en: This link did not work. It may be old or used. Change your email on My profile to get a new one.
+  es: Este enlace no funcionó. Puede ser viejo o ya usado. Cambia tu correo en Mi perfil para recibir otro.
+  es_review: true
+  description: Any link that does not work. The page never says why.
+
+confirmEmail.toProfile:
+  en: Go to My profile
+  es: Ir a Mi perfil
+  es_review: true
+  description: Link from the page to My profile.

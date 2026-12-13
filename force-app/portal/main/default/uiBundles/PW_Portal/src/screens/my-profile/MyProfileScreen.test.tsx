@@ -181,16 +181,62 @@ describe('My profile (IDN-005)', () => {
     expect(calls(transport, 'PortalIdentity.saveMyProfile')).toHaveLength(0);
   });
 
-  it('signs the volunteer out after a new email, so they sign in with it', async () => {
-    const { user, session } = setup();
+  it('keeps the email and the session after a new email, and says to check the current inbox (IDN-008)', async () => {
+    const { user, session, transport } = setup({
+      handlers: {
+        'PortalIdentity.saveMyProfile': ({ profile }) => ({
+          ...structuredClone(profile),
+          email: ANA.email,
+          messageKey: 'myProfile.email.checkCurrent',
+          pendingEmail: profile.email,
+        }),
+      },
+    });
     await loaded();
     await user.clear(box('myProfile.field.email'));
     await user.type(box('myProfile.field.email'), 'ana.new@example.org');
     await user.click(
       screen.getByRole('button', { name: en['myProfile.save'] })
     );
-    expect(await screen.findByText('Sign in page')).toBeInTheDocument();
-    expect(session.get()).toBeNull();
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      en['myProfile.email.checkCurrent']
+        .replace('{email}', 'ana.ruiz@example.org')
+        .replace('{newEmail}', 'ana.new@example.org')
+    );
+    expect(box('myProfile.field.email')).toHaveValue('ana.ruiz@example.org');
+    expect(session.get()).toBe('ana-key');
+    expect(screen.queryByText('Sign in page')).not.toBeInTheDocument();
+    expect(
+      calls(transport, 'PortalIdentity.saveMyProfile')[0]?.input
+    ).toMatchObject({ profile: { email: 'ana.new@example.org' } });
+  });
+
+  it('says the profile is saved when the email did not change', async () => {
+    const { user } = setup();
+    await loaded();
+    await user.click(
+      screen.getByRole('button', { name: en['myProfile.save'] })
+    );
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      en['myProfile.saved']
+    );
+    expect(screen.queryByText(/ana\.new@example\.org/)).not.toBeInTheDocument();
+  });
+
+  it('shows the rate limit in plain words when too many email changes were asked for', async () => {
+    const { user } = setup({
+      failures: { 'PortalIdentity.saveMyProfile': 'PW_Error_Rate_Limited' },
+    });
+    await loaded();
+    await user.clear(box('myProfile.field.email'));
+    await user.type(box('myProfile.field.email'), 'ana.new@example.org');
+    await user.click(
+      screen.getByRole('button', { name: en['myProfile.save'] })
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      en['shared.error.rateLimited']
+    );
+    expect(box('myProfile.field.email')).toHaveValue('ana.new@example.org');
   });
 
   it('lists devices from listMySessions and signs out a lost phone through revokeMySession', async () => {
@@ -397,7 +443,8 @@ describe('My profile (IDN-005)', () => {
         ...ANA,
         firstName: ' Ana ',
         phone: '  ',
-        preferredLanguage: 'en',
+        // An old "en" from before the language list reads as English.
+        preferredLanguage: 'en' as MyProfile['preferredLanguage'],
       })
     ).toEqual({ ...ANA, phone: null, preferredLanguage: 'en_US' });
   });

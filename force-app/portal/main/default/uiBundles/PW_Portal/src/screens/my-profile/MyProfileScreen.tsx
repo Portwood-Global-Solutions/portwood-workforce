@@ -1,9 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import {
-  NOT_AUTHORIZED,
-  usePortalClient,
-  useSessionStore,
-} from '@/api/ApiProvider';
+import { NOT_AUTHORIZED, usePortalClient } from '@/api/ApiProvider';
 import { useI18n, type MessageKey } from '@/i18n';
 import {
   Button,
@@ -22,8 +18,8 @@ import {
 import {
   blankRequired,
   DEVICES_PAGE_SIZE,
+  EMAIL_CHECK_CURRENT,
   EMAIL_TAKEN,
-  emailChanged,
   knownLanguage,
   LANGUAGES,
   labelKeyOf,
@@ -52,7 +48,6 @@ const NO_REFERRAL: Referral = { friendName: '', friendEmail: '', note: '' };
  */
 export function MyProfileScreen() {
   const client = usePortalClient();
-  const session = useSessionStore();
   const { t, has, formatDate, formatTime } = useI18n();
 
   const [saved, setSaved] = useState<MyProfile>();
@@ -136,18 +131,13 @@ export function MyProfileScreen() {
       const answer = await client.portalIdentity.saveMyProfile({
         profile: toSave(profile),
       });
-      if (emailChanged(saved, answer)) {
-        // A new email ends every session; sign in again with it.
-        session.clear();
-        return;
-      }
       const clean = {
         ...answer,
         preferredLanguage: knownLanguage(answer.preferredLanguage),
       };
       setSaved(clean);
       setProfile(clean);
-      setProfileMessage({ tone: 'success', text: t('myProfile.saved') });
+      setProfileMessage(savedMessage(answer));
     } catch (error) {
       const text = t(messageKeyFor(error));
       if (labelKeyOf(error) === EMAIL_TAKEN) {
@@ -159,6 +149,19 @@ export function MyProfileScreen() {
       setSaving(false);
     }
   };
+
+  // A new email is not saved yet: the current address must say yes first,
+  // then the new one. The email box keeps the email in use until then.
+  const savedMessage = (answer: MyProfile): Message =>
+    answer.messageKey === EMAIL_CHECK_CURRENT && answer.pendingEmail
+      ? {
+          tone: 'info',
+          text: t(EMAIL_CHECK_CURRENT, {
+            email: answer.email,
+            newEmail: answer.pendingEmail,
+          }),
+        }
+      : { tone: 'success', text: t('myProfile.saved') };
 
   const signOutDevice = async (device: DeviceSession) => {
     setDeviceMessage(undefined);

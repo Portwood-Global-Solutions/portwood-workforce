@@ -5,24 +5,25 @@ import { keyByCustomLabel } from '@/i18n/generated/catalog';
 import type { MessageKey } from '@/i18n';
 
 export type MyProfile = OutputOf<'PortalIdentity.getMyProfile'>;
+export type Language = MyProfile['preferredLanguage'];
 export type DeviceSession = OutputOf<'PortalIdentity.listMySessions'>[number];
 export type Referral = InputOf<'PortalIdentity.referFriend'>['referral'];
 
 export const MY_PROFILE_PATH = 'profile';
 export const DEVICES_PAGE_SIZE = 10;
 export const EMAIL_TAKEN = 'PW_Error_Idn_Email_Taken';
+/** saveMyProfile's messageKey when the save started an email change. */
+export const EMAIL_CHECK_CURRENT = 'myProfile.email.checkCurrent';
 
 /** The languages the portal speaks, as Preferred Language values. */
-export const LANGUAGES: { value: string; key: MessageKey }[] = [
+export const LANGUAGES: { value: Language; key: MessageKey }[] = [
   { value: 'en_US', key: 'myProfile.language.en' },
   { value: 'es', key: 'myProfile.language.es' },
 ];
 
 /** A language the list knows; "en" and anything unknown read as English. */
-export function knownLanguage(value: string | null | undefined): string {
-  return LANGUAGES.some(language => language.value === value)
-    ? (value as string)
-    : 'en_US';
+export function knownLanguage(value: string | null | undefined): Language {
+  return LANGUAGES.find(language => language.value === value)?.value ?? 'en_US';
 }
 
 export type ProfileField = Exclude<keyof MyProfile, 'preferredLanguage'>;
@@ -109,11 +110,6 @@ export function toSave(profile: MyProfile): MyProfile {
   }
   clean.preferredLanguage = knownLanguage(profile.preferredLanguage);
   return clean;
-}
-
-/** Whether the email changed, ignoring case and spaces. */
-export function emailChanged(before: MyProfile, after: MyProfile): boolean {
-  return before.email.trim().toLowerCase() !== after.email.trim().toLowerCase();
 }
 
 /** This device first, then the most recently used. */

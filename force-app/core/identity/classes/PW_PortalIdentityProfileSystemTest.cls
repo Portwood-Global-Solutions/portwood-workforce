@@ -433,9 +433,12 @@ private class PW_PortalIdentityProfileSystemTest {
                 'mailingPostalCode',
                 'emergencyContactName',
                 'emergencyContactPhone',
-                'preferredLanguage'
+                'preferredLanguage',
+                'messageKey',
+                'pendingEmail'
             };
             Assert.isTrue(allowed.containsAll(answer.keySet()), 'Only MyProfile fields: ' + answer.keySet());
+            Assert.isNull(answer.get('pendingEmail'), 'Reading the profile starts no email change');
             Assert.areEqual('Ana', answer.get('firstName'), 'Ana sees her own profile');
         }
     }
