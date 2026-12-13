@@ -632,49 +632,10 @@ private class PW_AssignmentStaffServiceTest {
         }
         /**
          * Not used.
-         * @param query not used
-         * @return null
-         */
-        public PW_AudiencePreviewDto previewAudience(PW_AudienceQueryDto query) {
-            return null;
-        }
-        /**
-         * Not used.
-         * @param draft not used
-         * @return null
-         */
-        public PW_SendResultDto sendMessage(PW_MessageDraftDto draft) {
-            return null;
-        }
-        /**
-         * Not used.
-         * @param batchId not used
-         * @return null
-         */
-        public Integer stopSend(Id batchId) {
-            return null;
-        }
-        /**
-         * Not used.
-         * @return null
-         */
-        public List<PW_PendingSendDto> listPendingSends() {
-            return null;
-        }
-        /**
-         * Not used.
          * @param asOf not used
          * @return null
          */
         public Integer releaseHeldSends(Datetime asOf) {
-            return null;
-        }
-        /**
-         * Not used.
-         * @param asOf not used
-         * @return null
-         */
-        public Integer sendReminders(Datetime asOf) {
             return null;
         }
         /**
