@@ -111,6 +111,7 @@ function WizardStepForm<A extends Answers>({
   const ids = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const alertsRef = useRef<HTMLDivElement>(null);
   const { status, currentStep, isReview, issues, failure } = wizard;
 
   // Each new step: focus its question, so a screen reader reads it first.
@@ -125,8 +126,11 @@ function WizardStepForm<A extends Answers>({
     if (wizard.issueVersion === handledIssues.current) return;
     handledIssues.current = wizard.issueVersion;
     const first = wizard.issues.find(issue => issue.field)?.field;
+    // A field's problem is read with the field; a problem with the whole step
+    // is read from the message itself.
     const target =
       (first ? fieldElement(formRef.current, first) : null) ??
+      alertsRef.current ??
       headingRef.current;
     target?.focus();
   }, [wizard.issueVersion, wizard.issues]);
@@ -150,7 +154,7 @@ function WizardStepForm<A extends Answers>({
 
   const questionKey = isReview
     ? 'common.wizard.review.question'
-    : currentStep?.questionKey;
+    : (currentStep?.questionKey ?? currentStep?.nameKey);
   const hintKey = isReview ? 'common.wizard.review.hint' : currentStep?.hintKey;
   const helpSlug = isReview
     ? definition.review.helpSlug
@@ -178,7 +182,7 @@ function WizardStepForm<A extends Answers>({
       noValidate
       onSubmit={onSubmit}
       aria-labelledby={headingId}
-      aria-describedby={hintId}
+      aria-describedby={hintKey ? hintId : undefined}
       data-pw-wizard-step={isReview ? REVIEW_STEP_ID : currentStep?.id}
       data-pw-state={status}
     >
@@ -191,11 +195,18 @@ function WizardStepForm<A extends Answers>({
       >
         {questionKey ? t(questionKey) : null}
       </h2>
-      <p id={hintId} className="pw-wizard__hint">
-        {hintKey ? t(hintKey) : null}
-      </p>
+      {hintKey && (
+        <p id={hintId} className="pw-wizard__hint">
+          {t(hintKey)}
+        </p>
+      )}
 
-      <div role="alert" className="pw-wizard__alerts">
+      <div
+        ref={alertsRef}
+        role="alert"
+        tabIndex={-1}
+        className="pw-wizard__alerts"
+      >
         {issues.length > 0 && (
           <Notice
             tone="danger"

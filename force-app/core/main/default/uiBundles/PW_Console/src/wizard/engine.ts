@@ -1,5 +1,6 @@
 // The wizard's rules, with no React in them, so they are easy to test.
-import type { Translator } from '@/i18n';
+import type { MessageKey, Translator } from '@/i18n';
+import { en, keyByCustomLabel } from '@/i18n/generated/catalog';
 import type {
   Answers,
   AnswerValue,
@@ -39,6 +40,11 @@ export function buildSteps<A extends Answers>(
   }
   const ids = new Set<string>();
   for (const step of steps) {
+    if (!step.questionKey && !step.content) {
+      throw new Error(
+        `Wizard ${definition.id} step "${step.id}" needs a question or content of its own.`
+      );
+    }
     if (step.id === REVIEW_STEP_ID || ids.has(step.id)) {
       throw new Error(
         `Wizard ${definition.id} has a step id "${step.id}" that is used twice or reserved.`
@@ -281,4 +287,38 @@ export function mapWizardError<A extends Answers>(
     if (found) return found;
   }
   return null;
+}
+
+/** The catalog message for a service error's label key (PW_Error_*), if the catalog has one. */
+export function labeledErrorKey(error: unknown): MessageKey | null {
+  const labelKey =
+    typeof error === 'object' && error !== null && 'labelKey' in error
+      ? (error as { labelKey: unknown }).labelKey
+      : undefined;
+  return typeof labelKey === 'string'
+    ? (keyByCustomLabel[labelKey] ?? null)
+    : null;
+}
+
+/** The catalog key a wizard's own draft message would have: wizard.<wizardKey in camel case>.draftFailed. */
+export function ownDraftKey(wizardKey: string): string {
+  const camel = wizardKey
+    .toLowerCase()
+    .replace(/[^a-z0-9]+([a-z0-9])/g, (_, letter: string) =>
+      letter.toUpperCase()
+    )
+    .replace(/[^a-zA-Z0-9]/g, '');
+  return `wizard.${camel}.draftFailed`;
+}
+
+/**
+ * The message for a draft that could not be saved: the wizard's own (ownDraftKey) when the
+ * catalog has it, else the general one.
+ */
+export function draftErrorKey(
+  wizardKey: string,
+  inCatalog: (key: string) => boolean = key => key in en
+): MessageKey {
+  const own = ownDraftKey(wizardKey);
+  return inCatalog(own) ? (own as MessageKey) : 'common.wizard.draftFailed';
 }

@@ -10,7 +10,13 @@ import {
   createMockWizardAdapters,
   type WizardAdapters,
 } from './adapters';
-import { mapWizardError } from './engine';
+import {
+  buildSteps,
+  draftErrorKey,
+  labeledErrorKey,
+  mapWizardError,
+  ownDraftKey,
+} from './engine';
 import {
   expectBlueButtonReachesPublish,
   expectKeyboardOnlyReachesPublish,
@@ -181,6 +187,77 @@ describe('Wizard: labeled Publish and Stop errors (CON-003)', () => {
     expect(
       within(step).getByText(en['shared.error.validation'])
     ).toBeInTheDocument();
+    // A problem with the whole step: focus moves to the message itself.
+    await waitFor(() => expect(within(step).getByRole('alert')).toHaveFocus());
+  });
+
+  it.each([
+    ['PW_Error_Stale_Record', 'shared.error.staleRecord'],
+    ['PW_Error_Validation', 'shared.error.validation'],
+    ['PW_Error_Not_Found', 'shared.error.notFound'],
+  ] as const)(
+    'with no mapping, shows %s in plain words on the review and keeps every answer',
+    async (labelKey, messageKey) => {
+      const user = userEvent.setup();
+      const publish = vi.fn<WizardDefinition<TestAnswers>['publish']>(() =>
+        Promise.reject(new LabeledError(labelKey))
+      );
+      renderWizard(makeDefinition({ publish }), { draft: AT_REVIEW });
+      await user.click(await publishButton());
+      const alert = await screen.findByText(en[messageKey]);
+      expect(alert.textContent).not.toMatch(/PW_Error/);
+      expect(screen.queryByText(en['common.wizard.publishFailed'])).toBeNull();
+      expect(screen.getByText('Group: Pantry.')).toBeInTheDocument();
+      expect(
+        document.querySelector('form[data-pw-wizard-step]')
+      ).toHaveAttribute('data-pw-wizard-step', 'review');
+      await user.click(await publishButton());
+      expect(publish.mock.calls[1]?.[0]).toMatchObject(AT_REVIEW.answers);
+    }
+  );
+
+  it('finds the message for a label key, and none for errors without one', () => {
+    expect(labeledErrorKey(new LabeledError('PW_Error_Stale_Record'))).toBe(
+      'shared.error.staleRecord'
+    );
+    expect(
+      labeledErrorKey(new LabeledError('PW_Error_Nobody_Knows'))
+    ).toBeNull();
+    expect(labeledErrorKey(new Error('down'))).toBeNull();
+    expect(labeledErrorKey(null)).toBeNull();
+  });
+
+  it("says a draft could not be saved in the wizard's own words, else the general ones", async () => {
+    expect(ownDraftKey('shf-schedule-wizard')).toBe(
+      'wizard.shfScheduleWizard.draftFailed'
+    );
+    expect(
+      draftErrorKey(
+        'shf-schedule-wizard',
+        key => key === 'wizard.shfScheduleWizard.draftFailed'
+      )
+    ).toBe('wizard.shfScheduleWizard.draftFailed');
+    expect(draftErrorKey('errors-wizard')).toBe('common.wizard.draftFailed');
+
+    const user = userEvent.setup();
+    const drafts = createMemoryDraftAdapter();
+    const adapters = createMockWizardAdapters({
+      drafts: {
+        ...drafts,
+        saveDraft: () =>
+          Promise.reject(new LabeledError('PW_Error_Unexpected')),
+      },
+    });
+    renderWizard(makeDefinition(), {
+      adapters,
+      draft: { ...AT_REVIEW, stepId: 'size', stepNumber: 2 },
+    });
+    const field = await screen.findByRole('textbox', { name: /How many/ });
+    await user.click(stopButton());
+    expect(
+      await screen.findByText(en['common.wizard.draftFailed'])
+    ).toBeInTheDocument();
+    expect(field).toHaveValue('30');
   });
 
   it('keeps the review open with the labeled message when no step is named', async () => {
@@ -389,5 +466,57 @@ describe('Wizard: a step with its own content (CON-003)', () => {
       render: () => renderWizard(withDefault()),
       answers,
     });
+  });
+
+  it('shows content in place of a question, with Back, the blue button, and Stop, and goes on without asking anything', async () => {
+    const user = userEvent.setup();
+    const base = makeDefinition();
+    const definition: WizardDefinition<TestAnswers> = {
+      ...base,
+      steps: [
+        base.steps[0]!,
+        {
+          id: 'preview',
+          nameKey: 'common.demo.shift.repeat.name',
+          helpSlug: 'test-article',
+          fields: [],
+          content: ({ answers }) => <p>Shifts for {answers.name}: 4</p>,
+        },
+        base.steps[1]!,
+      ],
+    };
+    renderWizard(definition, {
+      draft: { ...AT_REVIEW, stepId: 'preview', stepNumber: 2 },
+    });
+    expect(await screen.findByText('Shifts for Pantry: 4')).toBeInTheDocument();
+    const form = document.querySelector<HTMLFormElement>(
+      'form[data-pw-wizard-step="preview"]'
+    )!;
+    expect(
+      within(form).getByRole('heading', {
+        level: 2,
+        name: en['common.demo.shift.repeat.name'],
+      })
+    ).toBeInTheDocument();
+    expect(within(form).queryAllByRole('textbox')).toHaveLength(0);
+    expect(
+      within(form).getByRole('button', { name: en['common.action.back'] })
+    ).toBeInTheDocument();
+    expect(stopButton()).toBeInTheDocument();
+    await expectNoAxeViolations(document.body);
+    await user.click(
+      within(form).getByRole('button', { name: en['common.action.next'] })
+    );
+    expect(
+      await screen.findByRole('textbox', { name: /How many/ })
+    ).toBeInTheDocument();
+  });
+
+  it('refuses a step with neither a question nor content', () => {
+    const base = makeDefinition();
+    const noQuestion = { ...base.steps[0]!, questionKey: undefined };
+    expect(() => buildSteps({ ...base, steps: [noQuestion] }, [])).toThrow(
+      /needs a question or content/
+    );
   });
 });
