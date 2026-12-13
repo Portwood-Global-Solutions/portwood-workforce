@@ -176,6 +176,8 @@ private class PW_MessagingSendsHiddenLinksTest {
             Assert.isFalse(verifyMail.message.PW_Body__c.contains('TOPHIDDEN'), 'The record does not');
             Assert.isNull(changedMail.hiddenBody, 'Nothing hidden, so nothing kept apart');
             Assert.isTrue(PW_MessagingHiddenLinks.hides('actionKey'), 'One-click keys are hidden');
+            Assert.isTrue(PW_MessagingHiddenLinks.hides('cancelLink'), 'Reminder cancel links are hidden');
+            Assert.isTrue(PW_MessagingHiddenLinks.hides('confirmLink'), 'Reminder confirm links are hidden');
             Assert.isFalse(PW_MessagingHiddenLinks.hides('findShiftsLink'), 'A plain portal link is not');
         }
     }

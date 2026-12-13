@@ -1,6 +1,7 @@
 /**
  * Merge values that let someone act as the person: sign-in links and codes, invite, approve, and
- * verify links, the data request link, the manage link, and one-click action keys. They are
+ * verify links, the data request link, the manage link, one-click action keys, and the confirm and
+ * cancel links in reminders. They are
  * rendered only into the email that goes out; a stored Message shows the `PW_Email_Hidden_Value`
  * label instead. The names are the ones score/templates marks `secret: true` (SECRET_MERGE_NAMES
  * in the contracts generator); the template check keeps the two lists the same.
@@ -21,7 +22,9 @@ public inherited sharing class PW_MessagingHiddenLinks {
         'verifyLink',
         'myDataLink',
         'manageLink',
-        'actionKey'
+        'actionKey',
+        'confirmLink',
+        'cancelLink'
     };
 
     /**
