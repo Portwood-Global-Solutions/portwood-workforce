@@ -6,7 +6,7 @@
     testFor='ApexClass:PW_AssignmentStaffService, ApexClass:PW_AssignmentStaffSelector, ApexClass:PW_AssignmentBooking, ApexClass:PW_AssignmentNotices, ApexClass:PW_AssignmentViews, ApexClass:PW_AssignmentChecks'
 )
 private class PW_AssignmentStaffServiceTest {
-    private static Doubles doubles = new Doubles();
+    private static PW_AssignmentPortalTestKit.Fake doubles = new PW_AssignmentPortalTestKit.Fake();
 
     private static User runner() {
         return new User(Id = UserInfo.getUserId());
@@ -111,7 +111,7 @@ private class PW_AssignmentStaffServiceTest {
             PW_Shift__c target = shift(2, Datetime.now().addDays(1));
             book(target.Id, people(new List<String>{ 'Dee' }), 'Confirmed');
             List<Contact> trio = people(new List<String>{ 'Ana', 'Ben', 'Cal' });
-            doubles.block(trio[1].Id, 'MissingWaiver');
+            doubles.blocked.put(trio[1].Id, 'MissingWaiver');
 
             Test.startTest();
             List<PW_AssignmentResultDto> results = service().assignPeople(request(target.Id, trio, 'Email'));
@@ -558,128 +558,6 @@ private class PW_AssignmentStaffServiceTest {
                     return service().rateAssignments((List<PW_AssignmentRatingDto>) input);
                 }
             }
-        }
-    }
-
-    /**
-     * Stands in for Eligibility, Messaging, and Waitlist: everyone is eligible unless blocked, and
-     * sends and promotions are recorded.
-     */
-    private class Doubles implements PW_IEligibilityChecksService, PW_IMessagingSendsService, PW_IWaitlistCoreService {
-        final Map<Id, String> blocked = new Map<Id, String>();
-        final List<PW_TemplatedSendDto> sent = new List<PW_TemplatedSendDto>();
-        final List<Id> promoted = new List<Id>();
-
-        /**
-         * Makes a person not eligible.
-         * @param contactId the person
-         * @param code the reason code
-         */
-        void block(Id contactId, String code) {
-            blocked.put(contactId, code);
-        }
-
-        /**
-         * Everyone is eligible unless blocked.
-         * @param contactIds the people
-         * @param shiftIds the shifts
-         * @return one answer per person
-         */
-        public List<PW_EligibilityResultDto> checkEligibility(List<Id> contactIds, List<Id> shiftIds) {
-            List<PW_EligibilityResultDto> answers = new List<PW_EligibilityResultDto>();
-            for (Id contactId : contactIds) {
-                PW_EligibilityResultDto answer = new PW_EligibilityResultDto();
-                answer.contactId = contactId;
-                answer.shiftId = shiftIds[0];
-                answer.eligible = !blocked.containsKey(contactId);
-                answer.reasons = new List<PW_EligibilityReasonDto>();
-                if (blocked.containsKey(contactId)) {
-                    PW_EligibilityReasonDto reason = new PW_EligibilityReasonDto();
-                    reason.code = blocked.get(contactId);
-                    reason.blocking = true;
-                    answer.reasons.add(reason);
-                }
-                answers.add(answer);
-            }
-            return answers;
-        }
-        /**
-         * Not used.
-         * @param contactIds not used
-         * @param roleIds not used
-         * @return null
-         */
-        public List<PW_EligibilityResultDto> checkRoleClearance(List<Id> contactIds, List<Id> roleIds) {
-            return null;
-        }
-        /**
-         * Not used.
-         * @param identity not used
-         * @param shiftIds not used
-         * @return null
-         */
-        public List<PW_EligibilityResultDto> checkMyEligibility(PW_Identity identity, List<Id> shiftIds) {
-            return null;
-        }
-        /**
-         * Records the emails.
-         * @param sends the emails
-         * @return no results
-         */
-        public List<PW_RecordResultDto> sendTemplated(List<PW_TemplatedSendDto> sends) {
-            sent.addAll(sends);
-            return new List<PW_RecordResultDto>();
-        }
-        /**
-         * Not used.
-         * @param asOf not used
-         * @return null
-         */
-        public Integer releaseHeldSends(Datetime asOf) {
-            return null;
-        }
-        /**
-         * Records the shifts to fill.
-         * @param shiftIds the shifts
-         * @return no results
-         */
-        public List<PW_PromotionResultDto> promoteNext(List<Id> shiftIds) {
-            promoted.addAll(shiftIds);
-            return new List<PW_PromotionResultDto>();
-        }
-        /**
-         * Not used.
-         * @param shiftId not used
-         * @return null
-         */
-        public List<PW_WaitlistEntryDto> listWaitlist(Id shiftId) {
-            return null;
-        }
-        /**
-         * Not used.
-         * @param assignmentIds not used
-         * @return null
-         */
-        public List<PW_PromotionResultDto> promoteManually(List<Id> assignmentIds) {
-            return null;
-        }
-        /**
-         * Not used.
-         * @param shiftId not used
-         * @param orderedAssignmentIds not used
-         * @return null
-         */
-        public List<PW_WaitlistEntryDto> reorderWaitlist(Id shiftId, List<Id> orderedAssignmentIds) {
-            return null;
-        }
-        /**
-         * Not used.
-         * @param identity not used
-         * @param shiftId not used
-         * @return null
-         */
-        public PW_MyWaitlistPlaceDto getMyWaitlistPlace(PW_Identity identity, Id shiftId) {
-            return null;
         }
     }
 }
