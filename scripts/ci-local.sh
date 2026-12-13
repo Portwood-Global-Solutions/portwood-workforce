@@ -21,6 +21,9 @@
 #   --lock-wait <minutes>     how long --fast waits for the org's deploy lock (default 60)
 #   PW_DEPLOY_LOCK=<folder>   environment: take this lock folder instead of the clone's own lock for
 #                             the org, so --fast and other tools that deploy to it wait for each other
+#   PW_DEPLOY_QUEUE=<folder>  environment: wait in line for the lock. --fast puts a ticket in this
+#                             folder and tries the lock only once its ticket sorts first, so runs and
+#                             other tools sharing the queue take the lock in the order they asked
 #
 # GitHub CI runs the static checks only and never signs in to a Salesforce org: the Dev Hub is the
 # maintainer's production org, and no standing credential to it exists outside the maintainer's
@@ -191,30 +194,51 @@ if [ "$FAST" = 1 ]; then
         LOCK_DIR="$(git rev-parse --git-common-dir)/pw-deploy-lock-$(printf '%s' "$ORG" | tr -c 'A-Za-z0-9._-' '_')"
     fi
     LOCKED=0
-    release_lock() { if [ "$LOCKED" = 1 ]; then rm -rf "$LOCK_DIR"; LOCKED=0; fi; }
+    OWNER="$(git rev-parse --abbrev-ref HEAD) (${CARD_LIST:-no card}) since $(date +%H:%M)"
+    # A ticket is named for when it was taken, in nanoseconds, so tickets sort in the order taken.
+    TICKET=""
+    if [ -n "${PW_DEPLOY_QUEUE:-}" ]; then
+        STAMP="$(date +%s%N)"
+        case "$STAMP" in *[!0-9]*) STAMP="$(date +%s)000000000" ;; esac
+        mkdir -p "$PW_DEPLOY_QUEUE"
+        TICKET="$PW_DEPLOY_QUEUE/$STAMP-ci-local-$$"
+        touch "$TICKET"
+    fi
+    # Remove the lock only while it still names this run, then leave the line.
+    release_lock() {
+        if [ "$LOCKED" = 1 ] && [ "$(cat "$LOCK_DIR/owner" 2>/dev/null)" = "$OWNER" ]; then rm -rf "$LOCK_DIR"; fi
+        LOCKED=0
+        if [ -n "$TICKET" ]; then rm -f "$TICKET"; TICKET=""; fi
+    }
+    first_in_line() { [ -z "$TICKET" ] || [ "$(ls "$PW_DEPLOY_QUEUE" | head -1)" = "$(basename "$TICKET")" ]; }
     trap release_lock EXIT INT TERM
     echo
     echo "=== Wait for the deploy lock on $ORG"
     WAITED=0
     GOT_LOCK=0
     while :; do
-        if mkdir "$LOCK_DIR" 2>/dev/null; then
+        if first_in_line && mkdir "$LOCK_DIR" 2>/dev/null; then
             GOT_LOCK=1
             break
         fi
         if [ "$WAITED" -ge $((LOCK_WAIT * 60)) ]; then
-            echo "--- FAILED: $ORG is still locked by $(cat "$LOCK_DIR/owner" 2>/dev/null || echo another run)."
-            echo "    If no run holds it any more, remove the lock: rm -rf \"$LOCK_DIR\""
+            echo "--- FAILED: $ORG is still locked by $(cat "$LOCK_DIR/owner" 2>/dev/null || echo another run in line)."
+            if [ -z "${PW_DEPLOY_LOCK:-}" ]; then
+                echo "    If no run holds it any more, remove the lock: rm -rf \"$LOCK_DIR\""
+            fi
+            release_lock
             FAILED+=("Deploy lock on $ORG")
             break
         fi
-        if [ $((WAITED % 300)) -eq 0 ]; then echo "    held by $(cat "$LOCK_DIR/owner" 2>/dev/null || echo another run)"; fi
+        if [ $((WAITED % 300)) -eq 0 ]; then
+            echo "    held by $(cat "$LOCK_DIR/owner" 2>/dev/null || echo nobody)${TICKET:+; tickets ahead: $(ls "$PW_DEPLOY_QUEUE" | awk -v t="$(basename "$TICKET")" '$0 == t { print NR - 1; exit }')}"
+        fi
         sleep 10
         WAITED=$((WAITED + 10))
     done
     if [ "$GOT_LOCK" = 1 ]; then
         LOCKED=1
-        echo "$(git rev-parse --abbrev-ref HEAD) (${CARD_LIST:-no card}) since $(date +%H:%M)" >"$LOCK_DIR/owner"
+        echo "$OWNER" >"$LOCK_DIR/owner"
         echo "--- ok: holding the deploy lock on $ORG"
         if [ "$DEPLOY_ALL" = 1 ]; then
             step "Deploy every package to $ORG" sf project deploy start --target-org "$ORG" --wait 60
