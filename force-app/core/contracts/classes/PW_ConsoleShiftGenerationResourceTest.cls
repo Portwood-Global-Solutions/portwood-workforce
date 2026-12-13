@@ -19,6 +19,7 @@ private class PW_ConsoleShiftGenerationResourceTest {
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationProgramsService', new ProgramsDouble());
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationPatternsService', new PatternsDouble());
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationCalendarService', new CalendarDouble());
+        PW_ServiceRegistry.setOverride('PW_ShiftGenerationLocationsService', new LocationsDouble());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
@@ -232,6 +233,17 @@ private class PW_ConsoleShiftGenerationResourceTest {
     }
 
     @IsTest
+    static void listLocationsAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listLocations', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listLocations should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_LocationSummaryDto>{ new PW_LocationSummaryDto() }), response.responseBody.toString(), 'listLocations should answer with the JSON of its result');
+            Assert.areEqual('listLocations', RECORDER.operation, 'The resource should hand listLocations to its part');
+        }
+    }
+
+    @IsTest
     static void saveProgramDraftKeepsEachErrorStatus() {
         useDoubles();
         Map<String, Integer> statusOf = new Map<String, Integer>{
@@ -367,6 +379,18 @@ private class PW_ConsoleShiftGenerationResourceTest {
          */
         public PW_CancelOutcomeDto cancelLocationDay(PW_CancelDayRequestDto request) {
             return (PW_CancelOutcomeDto) RECORDER.answer('cancelLocationDay', new List<Object>{ request }, new PW_CancelOutcomeDto());
+        }
+    }
+
+    private class LocationsDouble implements PW_IShiftGenerationLocationsService {
+        /**
+         * Records ShiftGeneration.listLocations and answers with a sample.
+         * @param chapterId Blank lists the locations of every chapter. Optional.
+         * @return one entry per item: one location, for the steps and boxes where staff pick a
+         *     place.
+         */
+        public List<PW_LocationSummaryDto> listLocations(Id chapterId) {
+            return (List<PW_LocationSummaryDto>) RECORDER.answer('listLocations', new List<Object>{ chapterId }, new List<PW_LocationSummaryDto>{ new PW_LocationSummaryDto() });
         }
     }
 }

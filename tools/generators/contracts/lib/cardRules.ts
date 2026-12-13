@@ -10,7 +10,7 @@ import { type ContractSet, type Operation, type Problem, hasAuraCaller } from '.
 import { type Card, type CardSet, SLICE_PLANS, TASK_DIR, implementers, mergesAfter, waves } from './tasks.ts';
 import { BUNDLES, SHARED_DIR } from './typescript.ts';
 
-export const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data', 'catchup'];
+export const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data', 'platform', 'catchup'];
 export const AUDIENCES = ['coordinator', 'lead', 'admin', 'volunteer', 'group-leader', 'contributor'];
 const EFFORTS = ['high', 'xhigh'];
 const USER_FACING_SECTIONS = ['screen', 'portal', 'lwc', 'report'];
@@ -94,9 +94,11 @@ function checkRegression(card: Card, add: (message: string) => void): void {
     const lower = cardFolder(card);
     const { ui, api } = card.test_plan.regression;
     const needsUi = USER_FACING_SECTIONS.includes(card.section) && !card.example;
-    if (card.example) {
+    if (card.example || card.section === 'platform') {
         if (!api && !ui) {
-            add('an example card names at least one regression script (test_plan.regression.ui or .api)');
+            add(
+                `${card.example ? 'an example' : 'a platform'} card names at least one regression script (test_plan.regression.ui or .api)`
+            );
         }
     } else if (!api) {
         add('test_plan.regression.api is required: every card has an API regression script');
@@ -212,9 +214,45 @@ function checkArticle(
  * A slice runs ahead of its wave, so its merge order must hold on its own: every card a slice card
  * waits for (mergesAfter) is done, or is in the same slice with a lower priority.
  */
-/** True when one card is a catch-up card covering the other: it may change the files the other owns. */
+/**
+ * True when one of two cards is done and the other is not: a finished card's files pass to the card that
+ * changes them next. Changes to those files still pick the done card's regression scripts
+ * (scripts/ci/changed-cards.ts), so its working feature stays checked.
+ */
+function handedOn(cards: CardSet, a: string, b: string): boolean {
+    const done = (id: string): boolean => cards.byId.get(id)?.status === 'done';
+    return done(a) !== done(b);
+}
+
+/**
+ * True when one card may change the files the other owns: a catch-up card and a card it covers, or a
+ * follow-up card and the earlier card it follows (and so depends on).
+ */
 function sharesFiles(cards: CardSet, a: string, b: string): boolean {
-    return Boolean(cards.byId.get(a)?.covers.includes(b) || cards.byId.get(b)?.covers.includes(a));
+    const first = cards.byId.get(a);
+    const second = cards.byId.get(b);
+    return Boolean(
+        first?.covers.includes(b) ||
+        second?.covers.includes(a) ||
+        first?.follows.includes(b) ||
+        second?.follows.includes(a)
+    );
+}
+
+/** A follow-up card changes the files of earlier cards it depends on, after they merge. */
+function checkFollows(card: Card, cards: CardSet, add: (message: string) => void): void {
+    for (const id of card.follows) {
+        const other = cards.byId.get(id);
+        if (!other) {
+            add(`follows ${id}, which is not a task card`);
+        } else if (id === card.id) {
+            add('a card cannot follow itself');
+        } else if (other.section === 'catchup') {
+            add(`follows ${id}, a catch-up card; follow the card that owns the files`);
+        } else if (!card.depends_on.includes(id)) {
+            add(`follows ${id}, so depends_on must list ${id}`);
+        }
+    }
 }
 
 /**
@@ -395,8 +433,14 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
         if (card.example && card.depends_on.length > 0) {
             add('an example card depends on no card: it registers a feature that already works');
         }
-        if (SERVICE_SECTIONS.includes(card.section) && !card.example && implemented.length === 0) {
-            add('a service card implements at least one operation');
+        // A follow-up service card changes operations the card it follows implements.
+        if (
+            SERVICE_SECTIONS.includes(card.section) &&
+            !card.example &&
+            implemented.length === 0 &&
+            card.follows.length === 0
+        ) {
+            add('a service card implements at least one operation, or follows the card that does');
         }
         if (!SERVICE_SECTIONS.includes(card.section) && implemented.length > 0) {
             add('only service and data cards implement operations; screens consume them');
@@ -426,7 +470,12 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
                 add(`${path} is generator output (${generated}); no card may own it`);
             }
             for (const owner of owners) {
-                if (owner.id !== card.id && !sharesFiles(cards, owner.id, card.id) && overlaps(owner.path, path)) {
+                if (
+                    owner.id !== card.id &&
+                    !sharesFiles(cards, owner.id, card.id) &&
+                    !handedOn(cards, owner.id, card.id) &&
+                    overlaps(owner.path, path)
+                ) {
                     add(`${path} is also owned by ${owner.id} (${owner.path})`);
                 }
             }
@@ -469,9 +518,13 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
         } else {
             checkTestPlan(card, [...implemented, ...consumed], add);
             checkArticle(card, slugs, existing, add);
+            checkFollows(card, cards, add);
             if (card.covers.length > 0) {
                 add('only a catch-up card (section: catchup) covers other cards');
             }
+        }
+        if (catchUp && card.follows.length > 0) {
+            add('a catch-up card covers cards; it follows none');
         }
 
         if (card.budget.ci_attempts !== CI_ATTEMPTS) {

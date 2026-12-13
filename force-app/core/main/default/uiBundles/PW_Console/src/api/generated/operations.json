@@ -745,6 +745,15 @@
     "inputs": ["reply"],
     "errors": ["PW_Error_Validation", "PW_Error_Msg_Daily_Limit"]
   },
+  "People.listPeople": {
+    "service": "People",
+    "operation": "listPeople",
+    "path": "/portwood/v1/console/people/listPeople",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
   "Placements.savePlacement": {
     "service": "Placements",
     "operation": "savePlacement",
@@ -1320,6 +1329,15 @@
     "cacheable": false,
     "inputs": ["request"],
     "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "ShiftGeneration.listLocations": {
+    "service": "ShiftGeneration",
+    "operation": "listLocations",
+    "path": "/portwood/v1/console/shift-generation/listLocations",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["chapterId"],
+    "errors": []
   },
   "Swaps.listSwapsForApproval": {
     "service": "Swaps",

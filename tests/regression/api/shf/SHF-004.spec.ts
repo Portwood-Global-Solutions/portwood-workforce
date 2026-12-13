@@ -13,9 +13,8 @@ test.describe('SHF-004 Start a new program', () => {
         //   """
         //   {{org}}/lightning/n/PW_Console#/programs/new
         //   """
-        // And a location "Main Warehouse"
-        // When the coordinator names the program "Food Rescue", picks "Main Warehouse", adds the role "Sorter", and presses only the blue button through to Publish
-        // Then the review step read back the program name, the location, and the role "Sorter" before Publish
+        // When the coordinator names the program "Food Rescue", adds the role "Sorter", and presses only the blue button through to Publish
+        // Then the review step read back the program name and the role "Sorter" before Publish
         // And a Program "Food Rescue" exists with Status "Active" and one Role "Sorter"
         // And the Programs list shows "Food Rescue" as Active
         // And the wizard shows what to do next as blue buttons, such as making a schedule

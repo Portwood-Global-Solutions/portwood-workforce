@@ -28,6 +28,7 @@ global without sharing class PW_GuestPortalIdentityResource {
         'revokeMySession' => RevokeMySessionCall.class,
         'getMyProfile' => GetMyProfileCall.class,
         'saveMyProfile' => SaveMyProfileCall.class,
+        'confirmEmailChange' => ConfirmEmailChangeCall.class,
         'referFriend' => ReferFriendCall.class
     };
 
@@ -40,7 +41,7 @@ global without sharing class PW_GuestPortalIdentityResource {
     }
 
     /**
-     * The JSON body of PortalIdentity.requestSignIn: email a one-time link and 6-digit code
+     * The JSON body of PortalIdentity.requestSignIn: email a one-time link and 8-digit code
      * (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP
      * (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one
      * Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact,
@@ -82,7 +83,7 @@ global without sharing class PW_GuestPortalIdentityResource {
     }
 
     /**
-     * The JSON body of PortalIdentity.exchangeCode: trade the email and 6-digit code for a session;
+     * The JSON body of PortalIdentity.exchangeCode: trade the email and 8-digit code for a session;
      * attempts are counted and limited.
      *
      * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
@@ -193,10 +194,15 @@ global without sharing class PW_GuestPortalIdentityResource {
 
     /**
      * The JSON body of PortalIdentity.saveMyProfile: save the signed-in volunteer's contact
-     * details; a new email must not belong to someone else.
+     * details. A changed email is never written here: the save starts a pending change (a Login
+     * Challenge with Purpose Email Change and Stage Awaiting Current, which cancels any earlier
+     * one) and emails PW_Address_Change_Approve to the current address, and the answer carries
+     * messageKey myProfile.email.checkCurrent and pendingEmail. A new email that belongs to another
+     * Contact answers PW_Error_Idn_Email_Taken; those answers count through PW_RateLimiter per
+     * Contact, 5 a day, and past that the answer is PW_Error_Rate_Limited.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Idn_Email_Taken.
+     * Callers: guestToken. Budget: 4 SOQL, 4 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation, PW_Error_Idn_Email_Taken, PW_Error_Rate_Limited.
      */
     public class SaveMyProfileCall implements PW_ContractSupport.Call {
         public String session;
@@ -212,11 +218,39 @@ global without sharing class PW_GuestPortalIdentityResource {
     }
 
     /**
+     * The JSON body of PortalIdentity.confirmEmailChange: use a link from an email change, with the
+     * key from the link's #link= part in the POST body. A key at Stage Awaiting Current (sent to
+     * the current address) approves: the stage moves to Awaiting New, a new key goes to the new
+     * address in PW_Address_Change_Verify, and the first key stops working. A key at Stage Awaiting
+     * New verifies: the new email is checked again, the Contact's Email changes, the stage is Done,
+     * the pending email is cleared, every portal session of the Contact ends (RT-02, through the
+     * Contact trigger), and PW_Address_Changed goes to the old address. Keys are SHA-256 digests,
+     * single use, compared in constant time, and expire after 30 minutes. Every failure (unknown,
+     * used, expired, or cancelled key, a sign-in key, an email taken meanwhile, a malformed key)
+     * gets the same answer. Attempts count through PW_RateLimiter per network, as exchangeLink
+     * does.
+     *
+     * Callers: public. Budget: 5 SOQL, 5 DML, 1500 ms CPU. Errors: PW_Error_Idn_Link_Expired,
+     * PW_Error_Rate_Limited.
+     */
+    public class ConfirmEmailChangeCall implements PW_ContractSupport.Call {
+        public String linkKey;
+
+        /**
+         * Calls PortalIdentity.confirmEmailChange.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_PortalIdentityServices.emailChange().confirmEmailChange(linkKey);
+        }
+    }
+
+    /**
      * The JSON body of PortalIdentity.referFriend: send a friend an invitation to volunteer
      * (PW_Friend_Invite, to the friend's email address); the same answer whether or not the friend
      * already volunteers. Limited to referralsPerDay per person (default 10).
      *
-     * Callers: guestToken. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 4 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Rate_Limited.
      */
     public class ReferFriendCall implements PW_ContractSupport.Call {

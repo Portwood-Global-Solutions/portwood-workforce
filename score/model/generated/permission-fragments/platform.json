@@ -59,6 +59,16 @@
           "editable": false
         },
         {
+          "field": "PW_Login_Challenge__c.PW_Purpose__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Login_Challenge__c.PW_Stage__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Portal_Session__c.PW_Contact__c",
           "readable": true,
           "editable": false

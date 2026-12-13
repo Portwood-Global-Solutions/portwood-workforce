@@ -770,6 +770,7 @@ cards:
     depends_on:
       - GRP-001
       - GRP-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/grp.feature
       scenarios:

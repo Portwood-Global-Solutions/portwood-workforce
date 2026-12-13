@@ -496,6 +496,7 @@ cards:
       - score/acceptance/int.feature
     depends_on:
       - INT-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/int.feature
       scenarios:
