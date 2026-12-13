@@ -1,13 +1,11 @@
 /**
  * Merge values that let someone act as the person: sign-in links and codes, invite, approve, and
  * verify links, the data request link, the manage link, and one-click action keys. They are
- * rendered only into the email that goes out; a stored Message shows `[link hidden]` instead.
- * Until the score marks merge fields as hidden, they are known by name.
+ * rendered only into the email that goes out; a stored Message shows the `PW_Email_Hidden_Value`
+ * label instead. The names are the ones score/templates marks `secret: true` (SECRET_MERGE_NAMES
+ * in the contracts generator); the template check keeps the two lists the same.
  */
 public inherited sharing class PW_MessagingHiddenLinks {
-    /** What a stored Message shows in place of a hidden merge value. */
-    public static final String HIDDEN = '[link hidden]';
-
     private static final Set<String> NAMES = new Set<String>{
         'loginLink',
         'loginDigits',
@@ -30,16 +28,17 @@ public inherited sharing class PW_MessagingHiddenLinks {
     }
 
     /**
-     * The merge values to store, with each hidden one shown as `[link hidden]`.
+     * The merge values to store, with each hidden one replaced.
      * @param mergeValues the values
+     * @param shownAs what a stored Message shows instead, in the person's language
      * @return the values to store; null when none is hidden
      */
-    public static Map<String, String> storedValues(Map<String, String> mergeValues) {
+    public static Map<String, String> storedValues(Map<String, String> mergeValues, String shownAs) {
         Map<String, String> stored = mergeValues == null ? new Map<String, String>() : mergeValues.clone();
         Boolean anyHidden = false;
         for (String name : stored.keySet()) {
             if (hides(name) && String.isNotBlank(stored.get(name))) {
-                stored.put(name, HIDDEN);
+                stored.put(name, shownAs);
                 anyHidden = true;
             }
         }

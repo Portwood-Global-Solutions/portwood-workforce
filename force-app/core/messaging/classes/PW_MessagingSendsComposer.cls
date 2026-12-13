@@ -14,19 +14,25 @@
  * - reminder: only people with Shift Reminders on;
  * - quiet hours: email to a person (a Contact) waits while it is quiet hours for them (their own
  *   hours, else Portwood Settings, in the Default Time Zone), except urgent identity mail (the
- *   sign-in link and email address changes). Staff Users and plain addresses get email at once.
+ *   urgent class: the sign-in link and email address changes). Staff Users and plain addresses get email at once.
  *
  * Hidden merge values (sign-in links and codes, invite, approve, and verify links, one-click
  * keys; see `PW_MessagingHiddenLinks`) are rendered only into the email that goes out. The stored Message
- * body shows `[link hidden]` instead, so nobody who can read Messages can reuse them. Because the
+ * body shows the label `PW_Email_Hidden_Value` instead, so nobody who can read Messages can reuse them. Because the
  * link is not stored, an email that carries one never waits: it goes out at once or fails.
  */
 public inherited sharing class PW_MessagingSendsComposer {
     /** Label key for a person who cannot get this email (no address, opted out). */
     public static final String LABEL_NO_RECIPIENT = 'PW_Error_Msg_No_Recipients';
 
-    private static final Set<String> URGENT_TEMPLATES = new Set<String>{ 'PW_Login_Link' };
-    private static final String URGENT_PREFIX = 'PW_Address_Change';
+    // optOut urgent in score/templates: no opt-out, no Preferred Channel, no quiet hours.
+    private static final Set<String> URGENT_TEMPLATES = new Set<String>{
+        'PW_Login_Link',
+        'PW_Address_Change_Approve',
+        'PW_Address_Change_Verify',
+        'PW_Address_Changed'
+    };
+    private static final String HIDDEN_VALUE_LABEL = 'PW_Email_Hidden_Value';
     private static final Set<String> NEWS_TEMPLATES = new Set<String>{
         'PW_Shift_Invite',
         'PW_We_Miss_You',
@@ -42,6 +48,8 @@ public inherited sharing class PW_MessagingSendsComposer {
     };
     private static final String ENGLISH = 'en_US';
     private static final String SPANISH = 'es';
+    // Languages a send to a plain address may name; blank is English.
+    private static final Set<String> LANGUAGES = new Set<String>{ '', ENGLISH, SPANISH };
     private static final Integer DEFAULT_QUIET_START = 21;
     private static final Integer DEFAULT_QUIET_END = 8;
     private static final Integer KEY_MAX_LENGTH = 80;
@@ -86,7 +94,10 @@ public inherited sharing class PW_MessagingSendsComposer {
         Recipient person = resolve(send);
         person.checkAllowed(send.templateKey);
         Composed item = new Composed();
-        Map<String, String> stored = PW_MessagingHiddenLinks.storedValues(send.mergeValues);
+        Map<String, String> stored = PW_MessagingHiddenLinks.storedValues(
+            send.mergeValues,
+            label(HIDDEN_VALUE_LABEL, person.language)
+        );
         item.sendNow = stored != null || !quiet.holds(send.templateKey, person.toContact);
         item.message = new PW_Message__c(
             PW_Contact__c = person.toContact?.Id,
@@ -122,7 +133,7 @@ public inherited sharing class PW_MessagingSendsComposer {
      * @return true for the sign-in link and email address changes
      */
     public static Boolean isUrgent(String templateKey) {
-        return URGENT_TEMPLATES.contains(templateKey) || (templateKey ?? '').startsWith(URGENT_PREFIX);
+        return URGENT_TEMPLATES.contains(templateKey);
     }
 
     private static String labelName(PW_TemplatedSendDto send, String part) {
@@ -130,6 +141,10 @@ public inherited sharing class PW_MessagingSendsComposer {
     }
 
     private String text(String name, String language, Map<String, String> mergeValues) {
+        return render(label(name, language), mergeValues);
+    }
+
+    private String label(String name, String language) {
         String cacheKey = name + '|' + language;
         if (!labelCache.containsKey(cacheKey)) {
             labelCache.put(cacheKey, labelOrNull(name, language));
@@ -138,7 +153,7 @@ public inherited sharing class PW_MessagingSendsComposer {
         if (template == null) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'No label ' + name);
         }
-        return render(template, mergeValues);
+        return template;
     }
 
     private String labelOrNull(String name, String language) {
@@ -163,7 +178,7 @@ public inherited sharing class PW_MessagingSendsComposer {
         } else if (send.userId != null) {
             person.useUser(send.userId, users.get(send.userId));
         } else {
-            person.useAddress(send.emailAddress.trim());
+            person.useAddress(send.emailAddress.trim(), send.language);
         }
         return person;
     }
@@ -305,25 +320,29 @@ public inherited sharing class PW_MessagingSendsComposer {
             language = (person.LanguageLocaleKey ?? '').startsWith(SPANISH) ? SPANISH : ENGLISH;
         }
 
-        void useAddress(String emailAddress) {
+        void useAddress(String emailAddress, String chosenLanguage) {
             if (emailAddress.length() > ADDRESS_MAX_LENGTH || !EMAIL_FORMAT.matcher(emailAddress).matches()) {
                 throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'emailAddress is not an email address');
             }
+            if (!LANGUAGES.contains(chosenLanguage ?? '')) {
+                throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'language is en_US or es');
+            }
             address = emailAddress;
+            language = chosenLanguage == SPANISH ? SPANISH : ENGLISH;
         }
 
         void checkAllowed(String templateKey) {
             if (String.isBlank(address)) {
                 throw PW_Exception.validation(LABEL_NO_RECIPIENT, 'The recipient has no email address');
             }
-            if (toContact != null && !takes(templateKey)) {
+            if (toContact != null && !isUrgent(templateKey) && !takes(templateKey)) {
                 throw PW_Exception.validation(LABEL_NO_RECIPIENT, 'The recipient does not take this kind of email');
             }
         }
 
         private Boolean takes(String templateKey) {
             if (toContact.HasOptedOutOfEmail) {
-                return isUrgent(templateKey);
+                return false;
             }
             Boolean byEmail = toContact.PW_Preferred_Channel__c != 'Portal Only';
             if (NEWS_TEMPLATES.contains(templateKey)) {
