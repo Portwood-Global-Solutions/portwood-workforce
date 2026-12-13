@@ -1,16 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Report xmlns="http://soap.sforce.com/2006/04/metadata">
-    <aggregates>
-        <calculatedFormula>RowCount/PARENTGROUPVAL(RowCount, PW_Assignment__c.PW_Shift__c.PW_Role__c.PW_Program__c.Name)</calculatedFormula>
-        <datatype>percent</datatype>
-        <description>The share of the program's finished sign-ups with this status. The No Show row is the no-show rate.</description>
-        <developerName>FORMULA1</developerName>
-        <downGroupingContext>PW_Assignment__c$PW_Status__c</downGroupingContext>
-        <isActive>true</isActive>
-        <isCrossBlock>false</isCrossBlock>
-        <masterLabel>Share of Program</masterLabel>
-        <scale>0</scale>
-    </aggregates>
     <columns>
         <field>PW_Assignment__c$Name</field>
     </columns>
@@ -20,7 +9,7 @@
     <columns>
         <field>PW_Assignment__c$PW_Shift__c.PW_Start__c</field>
     </columns>
-    <description>How many people who signed up for a shift this year did not come, by program. The No Show row shows the rate.</description>
+    <description>Completed and No Show sign-ups this year, by program and status.</description>
     <filter>
         <criteriaItems>
             <column>PW_Assignment__c$PW_Status__c</column>
