@@ -11,22 +11,23 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 
 | ID | Severity | Type | Title | Where | Proven | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| RT-01 | **High** | Account takeover | Sign-in codes can be brute-forced: code checks have no per-source limit, every live code is tried on each guess, and limits reset every 15 minutes forever | `PW_MagicLinkService.cls` L106-125, L53-76; `PW_LoginChallengeDomain.cls` L72-95; `PW_RateLimiter.cls` L85-95 | Live + Apex | Fixed, verified (live + Apex); residual RT-11 |
+| RT-01 | **High** | Account takeover | Sign-in codes can be brute-forced: code checks have no per-source limit, every live code is tried on each guess, and limits reset every 15 minutes forever | `PW_MagicLinkService.cls` L106-125, L53-76; `PW_LoginChallengeDomain.cls` L72-95; `PW_RateLimiter.cls` L85-95 | Live + Apex | Fixed, verified (live + Apex); the org-wide part is RT-11 |
 | RT-02 | **High** | Account takeover | Portal sessions follow a merged duplicate Contact onto the surviving record, and survive an email change | `PW_Portal_Session__c.PW_Contact__c` (lookup); `PW_IdentityResolver.cls` L66-83; `PW_IdentitySystem.cls` L20-33 | Live + Apex | Fixed, verified (live + Apex) |
 | RT-03 | **High** | Availability | Sign-in emails never send: the email job runs as the site guest user, who cannot target the Contact | `PW_MagicLinkService.cls` L74; `PW_MagicLinkEmailJob.cls` L45, L59 | Live | Fixed, verified (live) |
 | RT-04 | Medium | Insider impersonation | Portwood Admin can read code digests (reversed offline in 0.3 s) and create or edit sessions and challenges, so staff can sign in as any volunteer | `PW_Admin.permissionset-meta.xml` L44, L69, L74, L104, L139, L148; `PW_LoginChallengeDomain.cls` L37-39 | Live + Apex | Fixed, verified (live + Apex) |
 | RT-05 | Medium | Monitoring | Errors raised as the site guest user are silently dropped from the error log | `PW_ErrorLog.cls` L60-69; `PW_JobFinalizer.cls` L22-24; `PW_Guest.permissionset-meta.xml` (spike) | Live + Apex | Fixed, verified (live + Apex) |
-| RT-06 | Medium | Account takeover | The large org mode login endpoint has no rate limit, and hands the session-starting frontdoor URL to page script | `PW_GuestSpikeLoginController.cls` L31-58 (spike); `App.tsx` L119-122 (spike) | Live (rate limit) | Open: spike only; rules F1 in decision record 0001 |
+| RT-06 | Medium | Account takeover | The large org mode login endpoint has no rate limit, and hands the session-starting frontdoor URL to page script | `PW_GuestSpikeLoginController.cls` L31-58 (spike); `App.tsx` L119-122 (spike) | Live (rate limit) | Open: spike only; rules F1 in decision record 0001; its scripts are `test.todo` for card POR-001 and still fail against the spike |
 | RT-07 | Medium | Abuse | Sign-in requests can flood one volunteer's inbox (up to 480 emails a day) and use up the org's daily email allowance | `PW_MagicLinkService.cls` L26-29, L70-74; `PW_MagicLinkEmailJob.cls` L45 | Apex (latent until RT-03 is fixed) | Fixed, verified (Apex) |
 | RT-08 | Medium | Functional | The emailed sign-in link opens `/volunteervforcesite/sign-in`, which answers 404; outside a site it opens the internal org domain | `PW_MagicLinkService.cls` L163-170 | Live + Apex | Fixed, verified (live + Apex) |
 | RT-09 | Low | Robustness | `PW_RateLimiter` throws a raw `DmlException` (duplicate bucket) on concurrent first use of a key; an endpoint that does not catch it answers 500 with a stack trace | `PW_RateLimiter.cls` L45-64; `PW_RateLimitSystem.cls` L31-33 | Live | Fixed, verified (live) |
 | RT-10 | Low | Rate-limit bypass | The per-IP request limit is skipped when no IP is passed, and an IPv6 host gets a fresh limit for every address in its /64 | `PW_MagicLinkService.cls` L62-64 | Apex | Fixed, verified (Apex) |
-| RT-11 | Medium | Account takeover | Re-test: nothing caps wrong codes across the org, so guesses spread over many volunteers and networks still add up (the org-wide part of RT-01's fix) | `PW_MagicLinkService.cls` L141-174 (fixed branch) | Apex | Open |
-| RT-12 | Medium | Availability | Re-test: every anonymous sign-in request, even for a made-up address, uses one of the org's daily async Apex executions | `PW_MagicLinkService.cls` L103-107; `PW_MagicLinkEmailJob.cls` L48-52 (fixed branch) | Apex | Open |
+| RT-11 | Medium | Account takeover | Re-test: nothing caps wrong codes across the org, so guesses spread over many volunteers and networks still add up (the org-wide part of RT-01's fix) | `PW_MagicLinkService.cls` L141-174 (fixed branch) | Apex | Fixed, verified (Apex): capped at 4,800 code checks a day for the org; trade-off in note R8 |
+| RT-12 | Medium | Availability | Re-test: every anonymous sign-in request, even for a made-up address, uses one of the org's daily async Apex executions | `PW_MagicLinkService.cls` L103-107; `PW_MagicLinkEmailJob.cls` L48-52 (fixed branch) | Apex | Fixed, verified (live + Apex) |
+| RT-13 | Low | Account enumeration | Re-test 2: a sign-in request for a volunteer's address locks and writes a row that one for a made-up address does not, so overlapping requests tell the two apart, and single requests still differ by about 8 ms | `PW_SignInLimits.cls` L57-66; `PW_MagicLinkService.cls` L63-68, L91-113 (`106e81b`) | Live + Apex | Open |
 
-**Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** Open: RT-06 (spike only, carried as rules for the portal card) and the two mediums the re-test found, RT-11 and RT-12.
+**Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. Nothing here blocks merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2).
 
-Paths are relative to `force-app/core/main/default/` on `m0/platform` (classes under `classes/`, objects under `objects/`, permission sets under `permissionsets/`) and to `force-app/portal/main/default/` on `m0/spike` for spike files. Line numbers are from `m0/platform` at `341bdab` and `m0/spike` at `59fd079`, except RT-11 and RT-12, which are from `m0/security-fixes` at `001c236`.
+Paths are relative to `force-app/core/main/default/` on `m0/platform` (classes under `classes/`, objects under `objects/`, permission sets under `permissionsets/`) and to `force-app/portal/main/default/` on `m0/spike` for spike files. Line numbers are from `m0/platform` at `341bdab` and `m0/spike` at `59fd079`, except RT-11 and RT-12, which are from `m0/security-fixes` at `001c236`, and RT-13, from `106e81b`.
 
 ## Re-test: `m0/security-fixes` (2026-12-13)
 
@@ -60,21 +61,69 @@ In the original org, before the tightened check, the `[RT-03]` script passed and
 | Variant | Result | Evidence |
 | --- | --- | --- |
 | Spread code guesses over many addresses from one network | Holds: 30 checks per network per 15 minutes, across all addresses, and only the newest code of an address is tried | `[RT-01]` scripts; `rt01...` tests |
-| Spread code guesses over many addresses and many networks | **Not capped: RT-11** | `rt11WrongCodesAreCappedAcrossTheWholeOrg` |
+| Spread code guesses over many addresses and many networks | **Not capped: RT-11** (capped in re-test 2) | `rt11WrongCodesAreCappedAcrossTheWholeOrg` |
 | Read the pepper as a Portwood Admin or through the guest API | Holds: refused in user mode and through the site API. A System Administrator can read it (note R1) | `rt04StaffCannotReadThePepperOrRestampOrRestoreSessions`; standard-API guard |
 | Copy a code digest out and reverse it | Holds: the digest is an HMAC keyed with the pepper, and staff cannot read digests | `[RT-04]` script; `rt04...` tests |
 | Bring back a revoked session | Holds: no permission set may edit sessions; the session touch writes only Last Used, so a revoke made at the same moment is never undone | `rt04StaffCannot...`; revoked guard |
 | Restamp a session onto another volunteer | Holds: staff cannot edit sessions, and a session moved by a merge (or with its trigger bypassed) still fails the check against the Contact and email address it was issued for | `rt04StaffCannot...`; `rt02...` tests and scripts |
 | The guest still sends the email as itself (RT-03) | Holds: the job still runs as the guest, but addresses the email to an address read in system mode, only when it still matches what was typed; the guest still cannot read Contacts | `[RT-03]` script; `rt03Guard...` |
 | Email caps | Hold: 5 per 15 minutes and 10 a day per address, 1,000 a day for the org, and a reserve before sending. The caps can be used to stop sign-in email (note R3) | `rt07...`; review |
-| Point Portal Address elsewhere | Possible only with Customize Application, which can already rewrite the email labels. Any https host is accepted (note R2) | Review |
+| Point Portal Address elsewhere | Possible only with Customize Application, which can already rewrite the email labels. Any https host is accepted (note R2; fixed in re-test 2) | Review |
+
+## Re-test 2: `m0/security-fixes` at `106e81b` (2026-12-13)
+
+**Scope.** The builder's answer to RT-11, RT-12, R2, and the RT-06 scripts: commit `106e81b`, read as a diff from `69ffd62`, with the code and not the builder's reasoning. New pieces: `PW_SignInLimits` (the two org-wide limits), `PW_RateLimiter` rules that count only after every other rule allows (`afterOthers`) and can be given back (`refund`), `PW_PortalAddress`, a fixed 14 ms wait for requests that send no email, and `tools/generators/security-todo`. The branch's `force-app/core`, the spike portal, the harness, and the red team tests went to a fresh scratch org (the earlier orgs had used up their 15 emails for the day). Both suites ran there.
+
+**Changes to tests.** None weakens what a test proves.
+
+| Change | Verdict |
+| --- | --- |
+| `knownAndUnknownAddressesGetTheSameResult` expects 1 queued job instead of 2 | Not a weakening. The 2 was the old design (a job for every request, the cause of RT-12). The test still needs byte-identical answers and a stored challenge for both addresses. It never checked timing, and nothing checks the new 14 ms wait; `rt13...` now checks that both paths do the same database work. |
+| The two `[RT-06]` scripts are `test.todo`, tagged `@card:POR-001` | Accepted. They still run and still fail against the spike (node reports them as TODO), and RT-06 stays Open in this report. `npm run generate:check` fails if POR-001 is marked `status: done` while they are todo. Gaps in that check are in note R9. |
+| `PW_MagicLinkServiceAbuseTest` header; new tests in it, `PW_RateLimiterTest`, and `PW_PortalAddressTest` | Coverage added; no assertion removed. |
+
+**Results (fresh scratch org).**
+
+| Suite | Result |
+| --- | --- |
+| Red team Apex (`PW_RedTeamSignInTest`, `PW_RedTeamSessionTest`) | 16 of 17 pass. `rt11` and `rt12` now pass. `rt13` fails (new finding). The new guard `r2PortalAddressStaysOnTheOrgsOwnSiteHosts` passes. |
+| The builder's sign-in tests (`PW_MagicLinkServiceTest`, `PW_MagicLinkServiceAbuseTest`, `PW_PortalAddressTest`, `PW_RateLimiterTest`, `PW_MagicLinkEmailJobTest`) | 44 of 44 pass. |
+| Live (`tests/security/api`) | 18 pass, 0 fail, 2 todo. The todo pair is `[RT-06]`, still red against the spike. The tightened `[RT-03]` passed: the org's email count rose and the job logged nothing. |
+
+After the live runs the org held 257 challenges with no Contact and 281 with one, against 279 completed email jobs (two challenges were seeded without a request). So no job ran for a made-up address (RT-12).
+
+**Timing (is the 14 ms wait enough?).** No; see RT-13.
+
+| Check | Result |
+| --- | --- |
+| Single requests, from outside, through the site | Two runs of 120 known and 120 unknown addresses in random order: known was slower by 6.9 ms (95% interval 2.6 to 13.1) and 8.8 ms (3.0 to 14.8), on medians near 230 ms. The wait was tuned on Apex time; it does not cover saving the queued job when the request commits, or the extra row the known path writes. The live `[guard]` (14 pairs, 40 ms bound) is too coarse to see this. Hard to use alone: an address can be asked 10 times a day, each ask for a real volunteer emails them, and telling 8 ms apart in a 30 ms spread takes on the order of 70 asks per address. |
+| Overlapping requests | A known address locks the org's daily email row (`request:all:day`); a made-up address never touches it. With one known-address request held open for 7 s (anonymous Apex, scratch org), a second known address waited 3,132 and 3,274 ms, and a made-up address answered in 115 and 108 ms. In real traffic each request holds the row for about 100 ms, and an attacker can keep it busy from a second network with addresses they own. |
+| Email cap reached | A known address then issues a challenge with no Contact and waits, like a made-up one, but still locks and counts the org row, so the overlap test above still separates them. The answer does not change. |
+| Cost of the wait | 14 ms of CPU for each request that sends no email. Harmless. |
+
+**Lockout trade-offs.** Both org-wide limits fail closed for everyone, which is the safe direction for takeover but cheap to trigger. Neither blocks the merge; notes R8 and R3 have the numbers and suggestions.
+
+- *Wrong Codes per 15 Minutes (50).* Two networks (two IPv4 addresses, or two IPv6 /64s) and made-up addresses keep code sign-in off for the whole org around the clock: about 50 requests every 15 minutes, no knowledge needed. Links and existing sessions keep working.
+- *Sign-In Emails per Day (1,000).* About 100 real volunteer addresses, asked 10 times each, use it up; then no one gets a new code or link until the window ends, up to 24 hours later. Each of those asks emails a real volunteer, so it is loud.
+
+**Portal Address (R2).** Holds. Each address below was refused by `isOrgSiteAddress` (Apex guard) and, where marked live, set as Portal Address in the scratch org, after which guest Apex built no sign-in link. The org's own site address was accepted, and guest Apex built the link from it, which also shows the guest can read the `Domain` table in system mode.
+
+| Attempt | Result |
+| --- | --- |
+| `http://` downgrade | Refused (live + Apex) |
+| Subdomain `evil.<site-host>` | Refused (live + Apex) |
+| Look-alike `<my-domain>-evil.<shared domain>`, or another org's site on the same shared domain | Refused (live + Apex) |
+| Suffix `<site-host>.evil.example` | Refused (Apex) |
+| Trailing dot `<site-host>.` | Refused (live + Apex) |
+| Port, user name (`<site-host>@evil.example`), backslash, `%2F@`, a line break | Refused (Apex) |
+| The org's Salesforce Sites domain (`<my-domain>.scratch.my.salesforce-sites.com`) | Accepted (live). It is the org's own host, so no link value leaves the org, but it does not serve the portal, so links would break (RT-08's symptom). See note R2. |
 
 ## How to reproduce
 
 Everything below runs against your own throwaway scratch org. Nothing here is packaged.
 
 1. Create a scratch org from `config/project-scratch-def.json`.
-2. Deploy, in this order: `force-app/core` from the branch under test (`m0/platform` for the first report, `m0/security-fixes` for the re-test); `force-app/portal` from `m0/spike` (build the bundle first, as decision record 0001 says); then the harness:
+2. Deploy, in this order: `force-app/core` from the branch under test (`m0/platform` for the first report, `m0/security-fixes` for the re-tests); `force-app/portal` from `m0/spike` (build the bundle first, as decision record 0001 says); then the harness:
 
    ```sh
    sf project deploy start --source-dir tests/security/harness --target-org <alias>
@@ -98,9 +147,13 @@ Everything below runs against your own throwaway scratch org. Nothing here is pa
 
 The harness (`tests/security/harness`) is two small Apex REST classes: a probe that echoes what guest Apex sees (IP address, headers, `Site.getBaseUrl()`), and a thin sign-in wrapper that calls `PW_MagicLinkService` and `PW_IdentityResolver` the way CLAUDE.md says a guest endpoint should (IP from `RestContext.request.remoteAddress`, results returned rather than thrown, one generic body per `PW_Exception`). The real `PW_Guest*Resource` classes do not exist yet; when they land, point the API scripts at them and delete the wrapper. A third class, `PW_RedTeamSeed`, writes sign-in records with known values in system mode for the scripts, since no permission set may write them any more (RT-04). The sign-in email labels now ship in core, so the harness no longer carries its own copy.
 
-Results at first report: every `[RT-nn]` API script and every `rt0n`/`rt10` Apex method failed (the finding reproduced); every `[guard]` script and the Apex guard `rt03GuardTheSiteGuestStillCannotReadContacts` passed. Re-test results are in the next section.
+Results at first report: every `[RT-nn]` API script and every `rt0n`/`rt10` Apex method failed (the finding reproduced); every `[guard]` script and the Apex guard `rt03GuardTheSiteGuestStillCannotReadContacts` passed. Re-test results are in the two Re-test sections above.
 
-The Apex tests (`tests/security/apex`) need the platform identity classes and the generated `PW_TestDataFactory` (`createContacts`, `createLoginChallenges`, `createPortalSessions`, `createUser`). They take every record from the factory and use updates, deletes, and merges only on records it made. The live scripts send sign-in emails only to `example.com` addresses, which are never delivered. A scratch org allows only 15 single emails a day and one full run sends about 20, so the RT-03 script, which now checks that an email really went out, needs a fresh org or a new day. The test, harness, and script files scan at zero with the project's Code Analyzer selectors and the no-connections rule, and pass the repo's ESLint, Prettier, and `tsc` settings.
+The Apex tests (`tests/security/apex`) need the platform identity classes and the generated `PW_TestDataFactory` (`createContacts`, `createLoginChallenges`, `createPortalSessions`, `createUser`). They take every record from the factory and use updates, deletes, and merges only on records it made. The live scripts send sign-in emails only to `example.com` addresses, which are never delivered. A scratch org allows only 15 single emails a day and one full run sends about 20, so the RT-03 script, which now checks that an email really went out, needs a fresh org or a new day.
+
+To repeat the RT-13 lock wait, use two anonymous Apex scripts as the admin. The first calls `PW_MagicLinkService.requestLink` for one volunteer's address, spins for 7 seconds, and ends with an error so nothing commits. While it spins, the second times `requestLink` for another volunteer's address (then, in another round, a made-up one), with its own source IP, and ends with an error the same way. To try Portal Address values, deploy the `PW_Settings.Default` record with the value. To clear it again, deploy the field with `<value xsi:nil="true"/>`; leaving the field out keeps the old value.
+
+The test, harness, and script files scan at zero with the project's Code Analyzer selectors and the no-connections rule, and pass the repo's ESLint, Prettier, and `tsc` settings.
 
 ## Details
 
@@ -236,6 +289,22 @@ The Apex tests (`tests/security/apex`) need the platform identity classes and th
 
 **Remediation.** Do not spend an async execution per anonymous request. For example: one job sends every pending sign-in email, so many requests share one execution; or queue a job only for a known address and keep the timing equal another way. Add an org-wide ceiling on sign-in requests per window, well under the async allowance, and refuse sign-in requests (with the usual answer) while `OrgLimits` shows less than a fifth of `DailyAsyncApexExecutions` left. Re-run the timing guard after any change.
 
+### RT-13 (Low, re-test 2): known addresses lock a row that made-up ones do not
+
+**What is wrong.** Since `106e81b`, `PW_SignInLimits.countRequest` adds the org's daily email rule (`request:all:day`) only when the address belongs to a volunteer (L63-65). So a request for a known address locks that one org-wide row with `FOR UPDATE` and writes it, and a request for a made-up address does neither. Every known-address request in the org takes the same row, so a request for a known address waits for any other known-address request that is still running, and a request for a made-up address never does. CLAUDE.md asks that known and unknown addresses get answers identical in content and timing. The fixed 14 ms wait (`PW_MagicLinkService` L63-68, L112) covers the Apex time of queuing the job, not the commit or the extra row, so single requests also still differ a little.
+
+**Reproduction.**
+
+- *Apex:* after one earlier sign-in today, a request for a known address wrote 5 rows in 3 statements and one for a made-up address 4 rows in 2.
+- *Lock wait (anonymous Apex as the admin, scratch org):* one known-address request was held open for 7 seconds before rolling back. A request for a second known address, started during the hold, took 3,132 ms and 3,274 ms. A request for a made-up address took 115 ms and 108 ms. All of them rolled back, so nothing was counted or sent.
+- *Live, single requests:* known addresses were 6.9 ms and 8.8 ms slower at the median over two runs of 120 pairs (see Re-test 2).
+
+**Impact.** Account enumeration only: no takeover. A practical attack needs a second network and a few addresses the attacker owns (their own volunteer sign-ups) to keep the row busy, and each probe of a real volunteer emails them. That is why this is Low.
+
+**Failing test.** Apex: `rt13KnownAndUnknownAddressesDoTheSameDatabaseWork`.
+
+**Remediation.** Make both paths take the same locks and writes. For example, put the org's daily email rule in every request and count it 0 for an address that belongs to no one (lock and save the row either way). Alternatively, read the org count without a lock in the request and leave the counting to the job's own cap. Then calibrate the wait against end-to-end time, not Apex time, and re-run the timing check in Re-test 2.
+
 ## Attacks that held
 
 Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` that passes today and must keep passing.
@@ -247,7 +316,7 @@ Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` th
 | Session after revocation, after expiry, for a deleted Contact | Refused. The query filters revoked, expired, and blank-Contact sessions. |
 | Missing, blank, 43-character unknown, malformed, 5,000-character, SOQL-injection, and script tokens | All refused with one identical 401 body. Tokens are format-checked and only ever bound. |
 | Email enumeration by content | Known and unknown addresses get byte-identical answers. |
-| Email enumeration by timing | Median 228 ms (known) against 225 ms (unknown) over 25 pairs; within network noise. The extra work for a known address happens in the queued job. |
+| Email enumeration by timing | First report: median 228 ms (known) against 225 ms (unknown) over 25 pairs, within network noise, because every request queued a job. Since RT-12's fix only known addresses queue one, and the gap is back: see RT-13. |
 | Unicode look-alike addresses (`ſ` for s, `ı` for i) | SOQL does match them to the volunteer's Contact, but `requestLink` looks the typed address up in a map keyed by the stored address, so the look-alike gets no Contact, no usable challenge, and no email. See note N1. |
 | Spoof the client IP with `X-Forwarded-For`, `True-Client-IP`, `X-Salesforce-SIP`, `X-Real-IP`, `Forwarded` | `RestContext.request.remoteAddress` and `X-Salesforce-SIP` kept the real address. `X-Forwarded-For` keeps the client's value as its first entry, so never read an IP from it. |
 | Poison the sign-in link host with `X-Forwarded-Host` | No effect on `Site.getBaseUrl()` or `Site.getBaseSecureUrl()`. |
@@ -272,12 +341,14 @@ Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` th
 ### Re-test notes (no finding)
 
 - **R1, the pepper and "Protected".** `PW_Identity_Setting__c` is a protected custom setting, but protection does nothing in a package with no namespace: a System Administrator can read the pepper in Setup or with SOQL. A Portwood Admin cannot (tested). That is acceptable, since a System Administrator can run Apex anyway, but the setting's description should not say only Portwood Apex reads it.
-- **R2, Portal Address.** It accepts any https URL. Whoever has Customize Application can point every sign-in link, and the link value in it, at another host. They can already rewrite the sign-in email labels, so this adds no power, but a typo would hand link values to whoever owns the mistyped host. Accept only the org's own site hosts (read from `Domain` or `SiteDetail` in system mode).
-- **R3, caps as a lever.** Anyone can use up one volunteer's 10 sign-in emails a day, or, with about 100 real addresses, the org's 1,000, and so stop sign-in by email until the next day. Sessions (30 days) keep working. The trade-off is reasonable; the Console should show staff when the org cap is hit (it is logged as a warning).
+- **R2, Portal Address (fixed in re-test 2).** It used to accept any https URL, so a typo would hand link values to whoever owns the mistyped host. Since `106e81b`, `PW_PortalAddress` accepts only https on a host in the org's `Domain` table, checked before each use, and every bypass tried in Re-test 2 was refused. One gap remains: the `Domain` table also lists the org's Salesforce Sites domain, which does not serve the portal. Accept only the domains of the portal's own site (`DomainSite` for that site). The settings screen must call `isOrgSiteAddress` when Portal Address is saved, as the class says; no screen exists yet.
+- **R3, caps as a lever.** Anyone can use up one volunteer's 10 sign-in emails a day, or, with about 100 real addresses, the org's 1,000, and so stop sign-in by email until the window ends (up to 24 hours later). Since `106e81b` the cap also stops new codes, and each request past it still retires the volunteer's open challenge, so a link already sent stops working. Sessions (30 days) keep working. The trade-off is reasonable, since the cap protects the org's shared email allowance. To make it harder to use: keep some of the cap for the first email of the day to each address, so repeats cannot starve first sends, and show staff in the Console when the cap is hit (it is logged as a warning).
 - **R4, which address a merge keeps.** If staff merge a volunteer's record into an impostor's and keep the impostor's address, the impostor's session stays valid on a record that now holds the volunteer's history. No session check can catch that. The merge how-to should tell staff to keep the address the volunteer proved, and to look at sign-in sessions before merging.
 - **R5, guest log writes.** The RT-05 fix writes a `PW_Error_Log__c` row directly when the guest cannot publish. If some guest input can trigger an unexpected error on demand, each request becomes a stored row. Limit log writes per network.
 - **R6, the sender.** Sign-in emails go out as the site guest user, from its platform-generated address (not a person's). For trust and deliverability, send from an org-wide email address set in Portwood Settings.
 - **R7, the email reserve.** In the scratch org (15 single emails a day) the jobs sent 18 with no "allowance used up" warning: the platform reserve did not stop parallel jobs at the edge. The Portwood daily cap, a row-locked rate-limit bucket, is the control that holds; keep its default well under the org's allowance.
+- **R8, the org-wide wrong-code limit (re-test 2).** Wrong Codes per 15 Minutes (50) caps guessing at 4,800 code checks a day for the whole org. An attacker who spends all of it needs about 160 real addresses (30 checks each a day) and about 960 sign-in emails to them (5 wrong codes end a code), nearly the whole daily email cap. That is roughly a 1 in 200 chance of one takeover a day, or about 1.75 a year, while code sign-in and most sign-in email are off for everyone. Before `106e81b` there was no ceiling at all. The cost: two networks and made-up addresses can keep code sign-in off for the whole org around the clock (about 50 requests every 15 minutes). Links and existing sessions keep working, so this hurts people who read email on one device and sign in on another, such as at an event kiosk. To get both a lower takeover rate and a lockout that takes more networks, use 8-digit codes. Then the email cap alone (1,000 a day, 5 tries each) bounds guessing at about one takeover in 55 years at full spend. The wrong-code limit could rise to, for example, 500 per 15 minutes, and the lockout would then need 17 networks.
+- **R9, the `test.todo` check.** `tools/generators/security-todo` catches `test.skip`, `test.only`, literal `skip`/`todo`/`only` options, and `t.skip()`. It does not catch a skip option set from a variable (`{ skip: !process.env.X }`), an early `return` inside a test, or a CLI skip pattern. It also lets any red script be parked under any open card. Allow `test.todo` only for findings this report lists as Open, and keep reviewing changes to `tests/security`.
 
 ## Not covered yet
 

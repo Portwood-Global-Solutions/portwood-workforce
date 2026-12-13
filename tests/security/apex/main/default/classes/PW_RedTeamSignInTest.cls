@@ -1,8 +1,9 @@
 /**
  * M0 red team findings against magic-link sign-in requests and codes (RT-01, RT-07, RT-08,
- * RT-10, and from the re-test RT-11 and RT-12 in docs/security/m0-red-team.md). Each method
- * asserts the secure behavior, so it FAILS until its finding is fixed; after that it stays as a
- * regression test (move it into the owning package with the fix).
+ * RT-10, from the first re-test RT-11 and RT-12, and from the second RT-13 in
+ * docs/security/m0-red-team.md). Each rt method asserts the secure behavior, so it FAILS until its
+ * finding is fixed; after that it stays as a regression test (move it into the owning package
+ * with the fix). The r2 method is a guard for re-test note R2: an attack that was tried and held.
  *
  * Needs the platform identity classes from m0/platform. Records come from PW_TestDataFactory.
  */
@@ -10,6 +11,21 @@
 private class PW_RedTeamSignInTest {
     private static final String SOURCE_IP = '203.0.113.5';
     private static final String LOCKED_CODE = '777777';
+    // Portal Address values an admin might type or be tricked into: {0} is one of the org's site
+    // hosts, {1} its first label, {2} the shared domain after it.
+    private static final List<String> ATTEMPTED_PORTAL_ADDRESSES = new List<String>{
+        'http://{0}/volunteer',
+        'https://evil.{0}/volunteer',
+        'https://{0}.evil.example/volunteer',
+        'https://{1}-evil.{2}/volunteer',
+        'https://someone-else.{2}/volunteer',
+        'https://{0}./volunteer',
+        'https://{0}:443/volunteer',
+        'https://{0}@evil.example/volunteer',
+        'https://{0}\\@evil.example/volunteer',
+        'https://{0}%2F@evil.example/volunteer',
+        'https://{0}/volunteer\nhttps://evil.example/'
+    };
 
     private static User admin() {
         return new User(Id = UserInfo.getUserId());
@@ -266,6 +282,70 @@ private class PW_RedTeamSignInTest {
             '20 sign-in requests for addresses that belong to no one queued ' +
                 queued +
                 ' jobs: every anonymous request uses one of the org\'s daily async Apex executions'
+        );
+    }
+
+    /**
+     * The database work one sign-in request does: what a caller feels in the answer time and,
+     * when requests overlap, in the wait for a row another request has locked.
+     * @param email the address asked for
+     * @param sourceIp the request's IP address
+     * @return rows written and write statements, as text
+     */
+    private static String workFor(String email, String sourceIp) {
+        Integer rows = Limits.getDmlRows();
+        Integer statements = Limits.getDmlStatements();
+        requested(email, sourceIp);
+        return (Limits.getDmlRows() - rows) + ' rows in ' + (Limits.getDmlStatements() - statements) + ' writes';
+    }
+
+    @IsTest
+    static void rt13KnownAndUnknownAddressesDoTheSameDatabaseWork() {
+        Contact person;
+        Contact earlier;
+        System.runAs(admin()) {
+            person = volunteer('known.work@example.org');
+            earlier = volunteer('earlier.work@example.org');
+        }
+        String known;
+        String unknown;
+        // No Test.startTest/stopTest, so the queued email jobs never run.
+        System.runAs(admin()) {
+            // An earlier sign-in today, so the org's daily email count already exists, as it does
+            // after the first sign-in of any day.
+            requested(earlier.Email, '203.0.113.20');
+            known = workFor(person.Email, '203.0.113.21');
+            unknown = workFor('nobody.work@example.org', '203.0.113.22');
+        }
+        Assert.areEqual(
+            unknown,
+            known,
+            'A request for a volunteer\'s address locks and writes a row that one for a made-up address does not, so its answer time, and its wait behind other sign-ins for that row, tells the two apart'
+        );
+    }
+
+    @IsTest
+    static void r2PortalAddressStaysOnTheOrgsOwnSiteHosts() {
+        Set<String> hosts = PW_IdentitySystem.siteHosts();
+        Assert.isFalse(hosts.isEmpty(), 'This org has no site domains to check Portal Address against');
+        // Any one of the org's site hosts will do: the check is the same for each.
+        String host = new List<String>(hosts)[0];
+        List<Object> parts = new List<Object>{ host, host.substringBefore('.'), host.substringAfter('.') };
+        Map<String, Boolean> acceptedByAddress = new Map<String, Boolean>();
+        System.runAs(admin()) {
+            for (String form : ATTEMPTED_PORTAL_ADDRESSES) {
+                String address = String.format(form, parts);
+                acceptedByAddress.put(address, PW_PortalAddress.isOrgSiteAddress(address));
+            }
+            // Built the same way as the attempts, so a String.format slip cannot pass the test.
+            Assert.isTrue(
+                PW_PortalAddress.isOrgSiteAddress(String.format('https://{0}/volunteer', parts)),
+                'The org\'s own site address must still be accepted'
+            );
+        }
+        Assert.isFalse(
+            acceptedByAddress.values().contains(true),
+            'Portal Address accepted a host the org does not own: ' + acceptedByAddress
         );
     }
 }
