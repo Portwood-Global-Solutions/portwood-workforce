@@ -34,9 +34,11 @@ global with sharing class PW_ConsoleIntakeResource {
 
     /**
      * The JSON body of Intake.submitPaperApplication: staff type in a paper application; same
-     * matching rules, but staff see the duplicates.
+     * matching rules, but staff see the duplicates. With Make Households on, inserting a Contact
+     * adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing
+     * Person when the email matched a Contact already in the org.
      *
-     * Callers: staff. Budget: 8 SOQL, 4 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
+     * Callers: staff. Budget: 12 SOQL, 6 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      */
     public class SubmitPaperApplicationCall implements PW_ContractSupport.Call {

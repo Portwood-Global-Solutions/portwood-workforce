@@ -93,7 +93,7 @@ cards:
       and write through PW_IntakeApplicationsSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestIntakeResource already
       resolves the session. Calls Screening.enrollVolunteers, Messaging.sendTemplated through the generated
-      PW_*Services accessors."
+      PW_*Services accessors. A22: submitApplication and submitPaperApplication set PW_Matched_Existing__c when the email matched a Contact already in the org; a Multi-Select (Pick some) answer arrives as its choices joined by ; with no spaces, and is saved that way."
     score_slices:
       - score/contracts/intake.yaml#Applications
       - score/model/people.yaml#Contact
@@ -149,9 +149,9 @@ cards:
     test_plan:
       unit:
         - 'submitApplication: Take a public application; match or create the Contact; the answer is the same
-          for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU'
+          for known and unknown emails; budget 12 SOQL, 7 DML, 2000 ms CPU'
         - 'submitPaperApplication: Staff type in a paper application; same matching rules, but staff see the
-          duplicates; budget 8 SOQL, 4 DML, 2000 ms CPU'
+          duplicates; budget 12 SOQL, 6 DML, 2000 ms CPU'
         - 'listReviewQueue: List applications waiting for a decision; budget 3 SOQL, 0 DML, 1000 ms CPU'
         - 'getApplicationDetail: Read one application with its answers and possible duplicate Contacts; budget
           5 SOQL, 0 DML, 800 ms CPU'
@@ -293,7 +293,7 @@ cards:
     screens:
       - review-queue
     goal: 'The application review queue: read answers, approve or decline many at once, enter a paper application,
-      and start screening for approved people.'
+      and start screening for approved people. A22: show "matched an existing person" from ApplicationSummary.matchedExisting, not from the duplicates list, and split a Multi-Select answer on ; to show its choices.'
     score_slices:
       - score/contracts/intake.yaml#listReviewQueue
       - score/contracts/intake.yaml#getApplicationDetail
@@ -496,6 +496,7 @@ cards:
       - score/acceptance/int.feature
     depends_on:
       - INT-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/int.feature
       scenarios:

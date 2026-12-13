@@ -136,8 +136,9 @@ Feature: Console shell
   Scenario: A refused Publish with no mapping shows the general message on the review step
     Given a wizard that maps no label keys
     When Publish is refused with "PW_Error_Stale_Record"
-    Then the review step shows the message for "PW_Error_Stale_Record" in plain words, not the raw error
+    Then the review step shows the message for "PW_Error_Stale_Record" in plain words (apiErrorMessage), not the raw error and not common.wizard.publishFailed
     And every answer is kept
+    And when Publish fails with no label key, such as a lost connection, the review step shows common.wizard.publishFailed
 
   @card:CON-004 @ui
   Scenario: A wizard whose draft cannot be saved says so in its own words

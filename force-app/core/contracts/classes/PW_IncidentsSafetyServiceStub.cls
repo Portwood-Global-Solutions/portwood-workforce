@@ -10,7 +10,9 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
     /**
      * Not built yet: file an incident from the Console and tell the safety contacts. The service
      * checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because
-     * reporters write the private details but cannot read them back.
+     * reporters write the private details but cannot read them back. A23: Location is filled from
+     * the Shift's Location, else the Event's, else the draft's locationId. Its budget counts
+     * notifySafetyContacts, which it calls.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -19,7 +21,8 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
     }
 
     /**
-     * Not built yet: a shift lead files an incident for a shift they lead.
+     * Not built yet: a shift lead files an incident for a shift they lead. A23: Location is the
+     * shift's Location. Its budget counts notifySafetyContacts.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -39,7 +42,10 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
     }
 
     /**
-     * Not built yet: the safety officer records follow-up and moves an incident toward closed.
+     * Not built yet: the safety officer records follow-up and moves an incident toward closed. A23:
+     * it first checks the caller may edit Incidents (a describe check: safety officers and admins),
+     * then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer
+     * follows up incidents others reported; no Modify All and no sharing.
      * @param followUp Follow up.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -50,7 +56,8 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
     /**
      * Not built yet: tell the safety contacts about new or escalated incidents, by email (template
      * PW_Incident_Alert) and in-app notification (custom notification type PW_Safety_Alert).
-     * Returns how many people were told.
+     * Returns how many people were told. A23: its budget counts Messaging.sendTemplated (4 SOQL, 1
+     * DML) and the notification type lookup.
      * @param incidentIds Incident ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

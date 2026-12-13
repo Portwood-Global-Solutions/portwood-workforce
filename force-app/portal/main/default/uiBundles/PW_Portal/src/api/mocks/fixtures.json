@@ -208,6 +208,9 @@
         }
       ]
     },
+    "EmailChangeAck": {
+      "messageKey": "sample.key"
+    },
     "EmergencyContact": {
       "contactId": "003PW0003125692781",
       "name": "Sample name",
@@ -234,7 +237,8 @@
       "receipt": {
         "fileName": "Sample file name",
         "fileBase64": "U2FtcGxl"
-      }
+      },
+      "assignmentId": "a0PPW0003518557015"
     },
     "ExpenseClaimView": {
       "claimId": "a0PPW0004114996879",
@@ -334,6 +338,7 @@
     "IncidentDraft": {
       "shiftId": "a0PPW0002889133517",
       "eventId": "a0PPW0002202439377",
+      "locationId": "a0PPW0000310819166",
       "occurredAt": "2027-03-06T15:00:00.000Z",
       "kind": "Injury",
       "severity": "Low",
@@ -525,13 +530,15 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "en_US",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
     },
     "MyScreeningStep": {
       "stepName": "Sample step name",
       "stepType": "Interview",
       "status": "Not Started",
-      "actionKey": "sample.key"
+      "actionKey": "attendInterview"
     },
     "MyWaitlistPlace": {
       "assignmentId": "a0PPW0003446720685",
@@ -829,7 +836,8 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "RequirementStatus": {
       "requirementId": "a0PPW0002808290858",
@@ -881,6 +889,23 @@
         "fileName": "Sample file name",
         "downloadUrl": "/sample"
       }
+    },
+    "ShiftView": {
+      "shiftId": "a0PPW0000441304205",
+      "roleId": "a0PPW0000681786721",
+      "roleName": "Sample role name",
+      "programName": "Sample program name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "capacity": 3,
+      "filled": 3,
+      "openSpots": 3,
+      "openEnded": true,
+      "status": "Open",
+      "visibility": "Same as Role",
+      "locationId": "a0PPW0001813698846",
+      "locationName": "Sample location name",
+      "leadName": "Sample lead name"
     },
     "SignInAck": {
       "messageKey": "sample.key",
@@ -1053,7 +1078,7 @@
       "lead": true,
       "groupLeader": true,
       "householdManager": true,
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "minor": true
     }
   },
@@ -1128,6 +1153,25 @@
         "checkedInAt": "2027-03-06T15:00:00.000Z",
         "checkedOutAt": "2027-03-06T18:00:00.000Z",
         "firstShift": true
+      }
+    ],
+    "Assignment.listMyLedShifts": [
+      {
+        "shiftId": "a0PPW0000441304205",
+        "roleId": "a0PPW0000681786721",
+        "roleName": "Sample role name",
+        "programName": "Sample program name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "capacity": 3,
+        "filled": 3,
+        "openSpots": 3,
+        "openEnded": true,
+        "status": "Open",
+        "visibility": "Same as Role",
+        "locationId": "a0PPW0001813698846",
+        "locationName": "Sample location name",
+        "leadName": "Sample lead name"
       }
     ],
     "Assignment.listLedRoster": [
@@ -1286,14 +1330,16 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "EventRegistration.cancelMyRegistration": {
       "registrationId": "a0PPW0001141887149",
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "EventRegistration.listMyTickets": [
       {
@@ -1921,7 +1967,7 @@
       "lead": true,
       "groupLeader": true,
       "householdManager": true,
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "minor": true
     },
     "PortalIdentity.listMySessions": [
@@ -1951,7 +1997,9 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "en_US",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
     },
     "PortalIdentity.saveMyProfile": {
       "firstName": "Sample first name",
@@ -1962,7 +2010,12 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "en_US",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
+    },
+    "PortalIdentity.confirmEmailChange": {
+      "messageKey": "sample.key"
     },
     "PortalIdentity.referFriend": {
       "accepted": true,
@@ -2037,7 +2090,7 @@
         "stepName": "Sample step name",
         "stepType": "Interview",
         "status": "Not Started",
-        "actionKey": "sample.key"
+        "actionKey": "attendInterview"
       }
     ],
     "Setup.getPortalBranding": {

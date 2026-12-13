@@ -228,7 +228,7 @@ Feature: Event registration
     And a Registration on the Event for Maya has Source "Walk-Up", Status "Registered", and Party Size 1
     And it has one Attendee for Maya with Ticket Type "Adult"
     And the answer has status "Registered", a ticketCode, and paymentRequired false
-    And the call stays within 6 SOQL queries and 3 DML statements
+    And the call stays within 10 SOQL queries and 5 DML statements
 
   @card:EVT-002 @api @op:EventRegistration.registerWalkUp
   Scenario: A walk-up with a known email uses the existing contact
@@ -323,7 +323,7 @@ Feature: Event registration
     When anyone books one "Supporter" ticket with email "noa.park@example.org", first name "Noa", last name "Park"
     Then the answer has accepted true
     And Noa's Registration has Amount Due 25.00 and Payment Status "Pending"
-    And a PW_Provider_Request__e event is published for the Registration
+    And a checkout request is saved for the Registration: a Payment with Status "Pending", a Request ID, and Request Sent On blank, for the flow to send (PRV-013)
 
   @card:EVT-003 @api @op:EventRegistration.registerPublic @public @negative
   Scenario: Register public is refused: Sign-ups for this event are closed
@@ -435,7 +435,7 @@ Feature: Event registration
     Given a Published Event "Board Dinner" with Who Can See It "Invite Only" and no Invite for Ana
     And a volunteer "Ana Ruiz" is signed in to the portal
     When Ana books one ticket on "Board Dinner"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And no Registration is created
 
   @card:EVT-003 @api @op:EventRegistration.cancelMyRegistration @guest
@@ -459,7 +459,7 @@ Feature: Event registration
     Given a Published Event "Spring Fun Run" with a Registration for "Ben Cole" with Status "Registered"
     And a volunteer "Ana Ruiz" is signed in to the portal
     When Ana cancels Ben's Registration by its Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And Ben's Registration still has Status "Registered"
     And no email is queued
 
@@ -763,3 +763,55 @@ Feature: Event registration
     When the coordinator runs each report in the Portwood Events folder
     Then every report finishes inside the standard report limits
     And no report uses a field that a Portwood permission set hides
+
+  # ---------------------------------------------------------------------------------------------
+  # A12: ticket types for staff, the waitlist place, sold out, and paid seats from the waitlist
+  # ---------------------------------------------------------------------------------------------
+
+  @card:EVT-009 @api @op:EventRegistration.listEvents
+  Scenario: Staff see each ticket type with the seats it has left
+    Given a Published Event "Spring Fun Run" today with Ticket Types "Adult" at price 0 with Capacity 50 and "Supporter" at price 25.00 with no capacity
+    And 12 Registered seats on "Adult" and an inactive Ticket Type "Staff Comp"
+    And event staff with the PW_Event_Staff permission set group
+    When the event staff list today's events
+    Then "Spring Fun Run" has ticketTypes "Adult" (price 0, remaining 38) and "Supporter" (price 25.00, remaining blank), and not "Staff Comp"
+    And the call stays within 4 SOQL queries
+
+  @card:EVT-010 @api @op:EventRegistration.registerMe @guest
+  Scenario: Joining the waitlist answers the place in line
+    Given a Published Event "Spring Fun Run" with Capacity 2, Waitlist checked, 2 Registered seats, and one person already waiting
+    And Portwood Settings has Waitlists On checked
+    And Ana is signed in to the portal
+    When Ana books one "Adult" ticket for herself with joinWaitlist true
+    Then the answer has status "Waitlisted" and waitlistPosition 2
+
+  @card:EVT-010 @api @op:EventRegistration.registerPublic @public @negative
+  Scenario: A sold-out public booking is refused when the guest did not ask to wait
+    Given a Published Event "Spring Fun Run" with Ticket Type "Adult" with Capacity 2 and 2 sold
+    And no session
+    When anyone books one "Adult" ticket with email "noa.park@example.org" and joinWaitlist false
+    Then the call is refused with "PW_Error_Evt_Sold_Out" and status 400
+    And no Contact, Registration, or Message is created
+    And a known volunteer's email gets the same answer
+
+  @card:EVT-011 @api @op:EventRegistration.promoteEventWaitlists @system
+  Scenario: A paid seat from the waitlist is held until it is paid
+    Given a Published Event "Spring Fun Run" with Ticket Type "Supporter" at price 25.00, Capacity 2, and Waitlist checked
+    And the payments slot is set up and Portwood Settings has Paid Seat Hold Hours 48
+    And Cara is first on the waitlist for "Supporter"
+    When a "Supporter" seat is cancelled and the system runs promoteEventWaitlists
+    Then Cara's Registration has Status "Registered", Payment Status "Pending", Amount Due 25.00, and Hold Expires 48 hours from now
+      """
+      Registration = PW_Registration__c (PW_Status__c, PW_Payment_Status__c, PW_Amount_Due__c, PW_Hold_Expires__c)
+      """
+    And a checkout request is saved for Cara's Registration (a Pending Payment with a Request ID), for the flow to send (PRV-013)
+    And a PW_Event_Seat_Held email is queued for Cara with the deadline, and no PW_Event_Ticket yet
+
+  @card:EVT-011 @api @op:EventRegistration.promoteEventWaitlists @system @negative
+  Scenario: An unpaid held seat goes to the next person
+    Given Cara's held "Supporter" seat has Hold Expires 1 hour ago and Payment Status "Pending"
+    And Dev is next on the waitlist
+    When PW_EventHoldJob runs
+    Then Cara's Registration has Status "Cancelled" and Payment Status "Expired", and a PW_Event_Hold_Expired email is queued for her
+    And Dev's Registration is now held for payment, with a PW_Event_Seat_Held email
+

@@ -51,7 +51,11 @@ global with sharing class PW_ConsoleDataRequestsResource {
      * download from My data; the email holds no data); a correction means staff already fixed the
      * details and sends PW_Data_Corrected; a deletion anonymizes the person through
      * anonymizeContacts and sends nothing, because the email address is gone. Declining needs a
-     * note, saved to Notes, and sends PW_Data_Request_Declined.
+     * note, saved to Notes, and sends PW_Data_Request_Declined. A23: Data Requests are never
+     * shared. decideDataRequests checks the caller may edit Data Requests (a describe check:
+     * coordinators and admins), reads the requests in user mode (coordinators have View All, so
+     * requests made in the portal are found), then updates them through
+     * PW_DataRequestsRequestsSystem; anyone else gets PW_Error_Not_Authorized.
      *
      * Callers: staff. Budget: 9 SOQL, 7 DML, 6000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation, PW_Error_Drq_Waiver_Hold.

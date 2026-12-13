@@ -51,7 +51,7 @@ function cap(level: FieldAccessLevel, max: FieldAccessLevel): FieldAccessLevel {
 /** The access a permission set gets on one field. */
 export function fieldLevel(object: ObjectDef, field: FieldDef, permissionSet: PermissionSetDef): FieldAccessLevel {
     const letters = objectLetters(object, permissionSet);
-    if (!letters.has('R') || field.apexOnly) {
+    if (!letters.has('R') || field.apexOnly || permissionSet.recordsOnly) {
         return 'none';
     }
     const objectMax: FieldAccessLevel =

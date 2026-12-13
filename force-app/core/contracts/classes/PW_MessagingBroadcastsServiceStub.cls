@@ -18,7 +18,14 @@ public inherited sharing class PW_MessagingBroadcastsServiceStub implements PW_I
 
     /**
      * Not built yet: queue a bulk message, held for Bulk Send Wait (five minutes by default) so it
-     * can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message.
+     * can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message
+     * (optOut operational). The Bulk Send keeps its Kind (PW_Kind__c). A blank kind is Operational
+     * for a Shift, Event, Role, or Program audience (a roster) and News for NoShiftInDays and
+     * Contacts. Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News
+     * Email Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both.
+     * Operational is refused with PW_Error_Validation for an audience that is not a roster, so news
+     * never skips the opt-in. The Tag audience has no tag model yet (a later card, MSG-010, after
+     * Movement 1), so it is refused with PW_Error_Validation.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -27,7 +34,10 @@ public inherited sharing class PW_MessagingBroadcastsServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: stop a held bulk send (the red Stop sending button on Home).
+     * Not built yet: stop a held bulk send (the red Stop sending button on Home). A23: the caller
+     * must be able to edit Bulk Sends (a describe check) and read this one in user mode
+     * (coordinators have View All; others only their own); its held Messages, which others may own,
+     * are then stopped in system mode.
      * @param batchId Batch id.
      * @return never returns; throws PW_Error_Not_Implemented
      */

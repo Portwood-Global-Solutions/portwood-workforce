@@ -17,8 +17,13 @@ public inherited sharing class PW_PortalIdentityProfileServiceStub implements PW
     }
 
     /**
-     * Not built yet: save the signed-in volunteer's contact details; a new email must not belong to
-     * someone else.
+     * Not built yet: save the signed-in volunteer's contact details. A changed email is never
+     * written here: the save starts a pending change (a Login Challenge with Purpose Email Change
+     * and Stage Awaiting Current, which cancels any earlier one) and emails
+     * PW_Address_Change_Approve to the current address, and the answer carries messageKey
+     * myProfile.email.checkCurrent and pendingEmail. A new email that belongs to another Contact
+     * answers PW_Error_Idn_Email_Taken; those answers count through PW_RateLimiter per Contact, 5 a
+     * day, and past that the answer is PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param profile Profile.
      * @return never returns; throws PW_Error_Not_Implemented

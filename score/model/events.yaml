@@ -383,15 +383,21 @@ objects:
       PW_Payment_Status__c:
         type: Picklist
         label: Payment Status
-        values: [Not Needed, Pending, Paid, Refunded, Failed]
+        values: [Not Needed, Pending, Paid, Refunded, Failed, Expired]
         default: Not Needed
-        help: Set by the payment provider slot. Portwood never handles card numbers.
-        sample: { kind: pick, weights: [70, 5, 22, 2, 1] }
+        help: Set by the payment provider slot. Portwood never handles card numbers. Expired means a held seat was not paid in time.
+        sample: { kind: pick, weights: [70, 5, 22, 2, 1, 0] }
       PW_Payment_Ref__c:
         type: Text(255)
         label: Payment Reference
         staffOnly: true
         help: The payment provider's reference for this booking.
+        sample: { kind: blank }
+      PW_Hold_Expires__c:
+        type: DateTime
+        label: Hold Expires
+        systemManaged: true
+        help: For a paid seat given from the waitlist, when the hold ends if it is not paid. Blank otherwise.
         sample: { kind: blank }
       PW_Reminders_Sent__c:
         type: Number(1,0)

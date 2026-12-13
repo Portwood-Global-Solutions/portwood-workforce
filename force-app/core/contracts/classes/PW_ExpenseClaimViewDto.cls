@@ -14,7 +14,7 @@ public inherited sharing class PW_ExpenseClaimViewDto {
     public Id claimId;
 
     /**
-     * Contact name.
+     * Blank in the claimant's own answer from submitMyExpenseClaim. Optional.
      */
     @AuraEnabled
     public String contactName;

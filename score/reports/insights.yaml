@@ -1,0 +1,14 @@
+# Names for INS-006 (Watch volunteer engagement on a dashboard), as score/acceptance/ins.feature describes
+# them. PW_Metric_Snapshots is also the source of HRS-012's Hours by Program (A21).
+card: INS-006
+folders:
+  reports: { name: PW_Engagement_Reports, label: Portwood Engagement }
+  dashboards: { name: PW_Engagement_Dashboards, label: Portwood Engagement }
+reportTypes:
+  PW_Metric_Snapshots: { label: Portwood Metric Snapshots, base: PW_Metric_Snapshot__c }
+  PW_Contacts_With_Assignments: { label: Portwood People with Assignments, base: Contact }
+reports:
+  PW_Active_People_By_Month: { label: Active Volunteers by Month, type: PW_Metric_Snapshots }
+  PW_New_And_Lapsed_By_Quarter: { label: New and Lapsed Volunteers by Quarter, type: PW_Metric_Snapshots }
+dashboards:
+  PW_Engagement_Dashboard: { label: Portwood Engagement }
