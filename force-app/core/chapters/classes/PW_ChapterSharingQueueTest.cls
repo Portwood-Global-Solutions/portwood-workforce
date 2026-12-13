@@ -12,12 +12,12 @@ private class PW_ChapterSharingQueueTest {
                     .keySet()
             );
             PW_IChaptersSharingService sharing = new PW_ChaptersSharingService();
+            List<Id> firstBatch = new List<Id>();
+            for (Integer index = 0; index < 200; index++) {
+                firstBatch.add(programs[index]);
+            }
             Test.startTest();
-            Assert.areEqual(
-                200,
-                sharing.queueSharing(programs.clone().subList(0, 200)),
-                'Two hundred records are queued'
-            );
+            Assert.areEqual(200, sharing.queueSharing(firstBatch), 'Two hundred records are queued');
             Assert.areEqual(1, sharing.queueSharing(new List<Id>{ programs[200] }), 'A second call joins the same run');
             Assert.areEqual(0, sharing.queueSharing(null), 'No records, nothing queued');
             Assert.areEqual(0, Limits.getQueries(), 'queueSharing reads nothing');
