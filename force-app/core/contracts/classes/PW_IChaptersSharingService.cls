@@ -35,18 +35,20 @@ public interface PW_IChaptersSharingService {
      * ContactShare; with Controlled by Parent, where ContactShare and
      * AccountShare.ContactAccessLevel cannot be written and Contact access follows Account access,
      * a Manual AccountShare on the volunteer's Account (AccountAccessLevel Edit on a household
-     * Account, Read on any other Account so a company's other Contacts are not opened for editing;
-     * Opportunity and Case None); with Public Read/Write, nothing. Object permissions still cap
-     * what each user can do (Shift Leads and Event Staff read Accounts only). A volunteer with no
-     * Account is never shared, because Salesforce takes the share and gives no access;
-     * People.assignHouseholds gives them an Account first. Manual shares go when a record changes
-     * owner, and the nightly job writes them again. Takes Programs, Contacts, Time Entries,
-     * Applications, Placements, Team Day Requests, Background Checks, and Expense Claims (the last
-     * two take the chapter of their Person); answers the number of shares written or removed.
+     * Account or the volunteer's own person account, Read on any other Account so a company's other
+     * Contacts are not opened for editing; Opportunity and Case None); with Public Read/Write,
+     * nothing. Object permissions still cap what each user can do (Shift Leads and Event Staff read
+     * Accounts only). A volunteer with no Account is never shared, because Salesforce takes the
+     * share and gives no access; People.assignHouseholds gives them an Account first. Manual shares
+     * go when a record changes owner, and the nightly job writes them again. Takes Programs,
+     * Contacts, Time Entries, Applications, Placements, Team Day Requests, Background Checks,
+     * Expense Claims (these two take the chapter of their Person), and Impact Metrics (A20; the
+     * chapter of their Program, or all staff when they have none), so any coordinator can log
+     * entries on a metric someone else made; answers the number of shares written or removed.
      * Besides ContactShare and AccountShare it writes the share objects PW_Program__Share,
      * PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share, PW_Team_Day_Request__Share,
-     * PW_Background_Check__Share, and PW_Expense_Claim__Share (the contract rules do not take
-     * __Share names under objects).
+     * PW_Background_Check__Share, PW_Expense_Claim__Share, and PW_Impact_Metric__Share (the
+     * contract rules do not take __Share names under objects).
      *
      * Callers: system. Budget: 12 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Chp_Wrong_Object.
@@ -54,4 +56,18 @@ public interface PW_IChaptersSharingService {
      * @return the integer result
      */
     Integer shareChapterRecords(List<Id> recordIds);
+
+    /**
+     * Share the given records soon instead of at the nightly run: queue one PW_ChapterSharingQueue
+     * run per transaction that calls shareChapterRecords for them, so a Program, Time Entry,
+     * Application, Placement, Team Day Request, Background Check, Expense Claim, or Impact Metric
+     * that was just made or moved to another chapter reaches its chapter group or PW_All_Staff in
+     * seconds. Services that make or move those records call it after their DML. Answers how many
+     * records were queued.
+     *
+     * Callers: system. Budget: 0 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Too_Many.
+     * @param recordIds Record ids. At most 200 items.
+     * @return the integer result
+     */
+    Integer queueSharing(List<Id> recordIds);
 }

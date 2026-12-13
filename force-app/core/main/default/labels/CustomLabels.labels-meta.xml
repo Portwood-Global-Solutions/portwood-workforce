@@ -418,6 +418,14 @@
         <value>{senderName} thinks you would like to volunteer</value>
     </labels>
     <labels>
+        <fullName>PW_Email_Hidden_Value</fullName>
+        <categories>email-messaging</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Stands in for a secret value, such as a sign-in link, in logged email copies.</shortDescription>
+        <value>(hidden for security)</value>
+    </labels>
+    <labels>
         <fullName>PW_Email_Incident_Alert_Body</fullName>
         <categories>email-incidents</categories>
         <language>en_US</language>

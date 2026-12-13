@@ -941,3 +941,15 @@ Feature: Shift generation
     Then every control is reachable with Tab and shows a visible focus ring
     And every button has words and an icon
     And axe finds no WCAG 2.1 AA violations
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-012 Share new programs at once
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-012 @api @op:ShiftGeneration.saveProgramDraft
+  Scenario: Another coordinator can edit a program as soon as it is saved
+    Given Chapters is off, and coordinators "Kim Diaz" and "Lee Park" with the "Portwood Coordinator" permission set group
+    And an active Requirement "General waiver" made by an admin
+    When "Kim Diaz" saves a new Program "Book Drive" with a Role "Sorter" that needs "General waiver"
+    And the queued sharing job runs
+    Then "Lee Park" can change "Book Drive", add a Shift to "Sorter", and link "General waiver" to "Sorter"

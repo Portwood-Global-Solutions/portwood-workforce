@@ -20,7 +20,12 @@ cards:
       merge fields) goes in PW_MessagingSendsComposer, kept apart to hold cognitive complexity under the
       Code Analyzer threshold. releaseHeldSends sends the Bulk Sends (PW_Broadcast__c) with Status
       Scheduled whose Send At (PW_Send_At__c) has passed, as MSG-007's sendMessage leaves them. Also build
-      the hourly job PW_HeldSendJob (it runs hourly, not every 5 minutes). Bulk messages, audiences, Stop, and reminders are MSG-007."
+      the hourly job PW_HeldSendJob (it runs hourly, not every 5 minutes). Bulk messages, audiences, Stop, and reminders are MSG-007.
+      RT-18 (docs/security/m0-red-team.md): urgent templates (optOut urgent in score/templates) go at once to
+      anyone with an address; merge values marked secret go only into the email handed to Salesforce, and the
+      Message body, PW_ErrorLog, and debug output get the label email.hiddenValue instead; a send with a
+      secret value is never held to send later (it goes now or fails its row). Keep the secret names in step with SECRET_MERGE_NAMES (score/templates/README.md) and the urgent templates with optOut urgent: today PW_Login_Link, PW_Address_Change_Approve, PW_Address_Change_Verify, and PW_Address_Changed. An emailAddress send uses
+      TemplatedSend.language (blank is English)."
     score_slices:
       - score/contracts/messaging.yaml#Sends
       - score/model/people.yaml#Contact
@@ -58,6 +63,8 @@ cards:
         - Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit
         - Send bulk batches whose five-minute hold has passed
         - Merge values are HTML-escaped, and links are removed from a person's note
+        - Sign-in and email-change mail goes at once, and its secrets reach only the email
+        - Mail to a plain address is written in the language the sender names
     test_plan:
       unit:
         - 'sendTemplated: Send templated emails for other services, honoring opt-in, quiet hours, language,
@@ -66,6 +73,8 @@ cards:
           more than one fails its row with PW_Error_Validation'
         - 'sendTemplated from a guest or portal context goes through PW_MessagingSendsSystem and still honors
           opt-in, quiet hours, and the daily limit'
+        - 'RT-18: for every template with a secret merge value, the logged Message body, the Error Log, and
+          debug output hold the placeholder and never the value; urgent templates are never held or skipped'
         - 'releaseHeldSends: Send bulk batches whose five-minute hold has passed; budget 3 SOQL, 2 DML, 8000
           ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -559,7 +568,7 @@ cards:
       through the generated PW_MessagingServices accessor. sendMessage saves the Bulk Send (PW_Broadcast__c)
       with Status Scheduled and Send At (PW_Send_At__c) set to now plus Bulk Send Wait (Minutes), or to the
       chosen send time; MSG-001's releaseHeldSends and PW_HeldSendJob send it once Send At passes, and stopSend
-      sets Status Stopped before then. Also build the hourly job PW_ReminderJob. Each Bulk Send has a Kind (A16): Operational for roster audiences, News for wider ones, which also needs News Email Opt-In; the Tag audience is refused until MSG-010."
+      sets Status Stopped before then. Also build the hourly job PW_ReminderJob. Each Bulk Send has a Kind (A16): Operational for roster audiences, News for wider ones, which also needs News Email Opt-In; the Tag audience is refused until a later tag card (MSG-010, written with the tag amendment after Movement 1)."
     score_slices:
       - score/contracts/messaging.yaml#Broadcasts
       - score/model/people.yaml#Contact
@@ -703,56 +712,6 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 150
-  - id: MSG-010
-    title: 'Messaging service: tags for message audiences'
-    section: service
-    effort: high
-    user_facing: false
-    goal: 'A later card. The Tag audience kind has no tag model yet, so MSG-007 refuses it. Do not start until the
-      score has a tag model (an amendment the planner adds first: which people carry which tags, who may tag
-      them, and how staff pick a tag). Then previewAudience and sendMessage take a Tag audience by tag name: News
-      by default, so only people with News Email Opt-In get it. A follow-up of MSG-007, in its broadcasts
-      files.'
-    score_slices:
-      - score/contracts/messaging.yaml#sendMessage
-      - score/contracts/messaging.yaml#previewAudience
-    implements: []
-    consumes: []
-    follows:
-      - MSG-007
-    files:
-      - force-app/core/messaging/classes/PW_MessagingBroadcastsService.cls
-      - force-app/core/messaging/classes/PW_MessagingBroadcastsSelector.cls
-    test_files:
-      - force-app/core/messaging/classes/PW_MessagingBroadcastsServiceTest.cls
-      - tests/regression/api/msg/MSG-010.spec.ts
-    read_only:
-      - score/contracts/messaging.yaml
-      - force-app/core/contracts/classes/
-      - force-app/core/main/default/classes/PW_TestDataFactory.cls
-      - score/acceptance/msg.feature
-    depends_on:
-      - MSG-007
-    acceptance:
-      feature: score/acceptance/msg.feature
-      scenarios:
-        - Send news to everyone with a tag
-    test_plan:
-      unit:
-        - previewAudience and sendMessage count and queue the tagged people, News by default
-        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
-          @IsTest(testFor=...)
-      bulk:
-        - a tag on 200 people queues 200 held Messages within the sendMessage budget
-      negative:
-        - an unknown tag refuses with PW_Error_Validation; Operational for a Tag audience is still refused
-      guest: []
-      blue_button: []
-      regression:
-        api: tests/regression/api/msg/MSG-010.spec.ts
-    budget:
-      ci_attempts: 3
-      changed_lines: 200
   - id: MSG-008
     title: 'Catch up the MSG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -773,7 +732,6 @@ cards:
       - MSG-006
       - MSG-007
       - MSG-009
-      - MSG-010
     files: []
     test_files: []
     read_only:
@@ -787,7 +745,6 @@ cards:
       - MSG-006
       - MSG-007
       - MSG-009
-      - MSG-010
     acceptance:
       feature: score/acceptance/msg.feature
       scenarios: []
@@ -801,7 +758,6 @@ cards:
         - 'MSG-006: tests written apart from the code (MyMessagesScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-006.spec.ts and tests/regression/api/msg/MSG-006.spec.ts pass every scenario, with no fixme; the article read-messages-and-choose-how-we-reach-you with a screenshot of every step; a red team pass over its guest and public paths'
         - 'MSG-007: tests written apart from the code (PW_MessagingBroadcastsServiceTest.cls, PW_MessagingBroadcastsSelectorTest.cls, PW_ReminderJobTest.cls); regression scripts tests/regression/api/msg/MSG-007.spec.ts pass every scenario, with no fixme'
         - 'MSG-009: tests written apart from the code (PW_MessagingSendsComposerTest.cls); regression scripts tests/regression/api/msg/MSG-009.spec.ts pass every scenario, with no fixme'
-        - 'MSG-010: tests written apart from the code (PW_MessagingBroadcastsServiceTest.cls); regression scripts tests/regression/api/msg/MSG-010.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -810,4 +766,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3600
+      changed_lines: 3200

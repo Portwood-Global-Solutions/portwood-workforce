@@ -54,6 +54,13 @@ objects:
         help: Best phone number.
         sample: { kind: phone, blank: 0.2 }
         sensitive: { level: Confidential, compliance: [PII] }
+      MobilePhone:
+        type: Phone
+        label: Mobile
+        help: Mobile phone number. Coordinators read it to match a walk-in to the right person.
+        sample: { kind: phone, blank: 0.5 }
+        access: { '*': none, admin: edit, coordinator: read, chapterCoordinator: read }
+        sensitive: { level: Confidential, compliance: [PII] }
       Birthdate:
         type: Date
         label: Birthdate
@@ -252,6 +259,11 @@ objects:
         type: Number(3,0)
         label: First Reminder (Hours Before)
         help: Hours before a shift for this person's first reminder. Blank uses Portwood Settings.
+        sample: { kind: blank }
+      PW_Max_Distance_Km__c:
+        type: Number(5,0)
+        label: Max Travel Distance (km)
+        help: How far, in kilometers, this person will travel to a shift. Blank means any distance.
         sample: { kind: blank }
       PW_Preferred_Language__c:
         type: Picklist

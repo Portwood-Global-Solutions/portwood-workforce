@@ -271,6 +271,7 @@ cards:
     implements: []
     consumes:
       - Setup.getSetupStatus
+      - Setup.listStaffUsers
       - Setup.saveOrgProfile
       - Setup.verifySetupStep
       - Setup.assignPermissions
@@ -309,6 +310,7 @@ cards:
         - An admin finishes setup with only the required answers
         - Stop saves a draft and the wizard opens where it stopped
         - A failed step check says what to fix
+        - The Your team step lists the active staff to choose from
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
@@ -316,6 +318,7 @@ cards:
         - calls Setup.saveOrgProfile through the generated client and shows its answer
         - calls Setup.verifySetupStep through the generated client and shows its answer
         - calls Setup.assignPermissions through the generated client and shows its answer
+        - calls Setup.listStaffUsers through the generated client and shows its answer on the Your team step
         - calls Setup.loadSampleData through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
@@ -669,6 +672,65 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SET-011
+    title: 'Setup service: list staff users'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A20: the Your team step of Set up Portwood needs the staff to choose from. Implement
+      Setup.listStaffUsers in SET-001's wizard service: the active Standard users (UserType Standard, never
+      portal, guest, or integration users), at most 200, sorted by name, each with the Portwood permission set
+      groups they hold, in 2 queries (users, then their PermissionSetAssignments for the six Portwood groups).
+      Only a Portwood admin may call it (PW_Error_Set_Not_Admin), like the other wizard operations. A follow-up
+      of SET-001 and SET-010, in their wizard files."
+    score_slices:
+      - score/contracts/setup.yaml#listStaffUsers
+    implements:
+      - Setup.listStaffUsers
+    consumes: []
+    follows:
+      - SET-001
+      - SET-010
+    files:
+      - force-app/core/setup/classes/PW_SetupWizardService.cls
+      - force-app/core/setup/classes/PW_SetupWizardSelector.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SetupWizardServiceTest.cls
+      - force-app/core/setup/classes/PW_SetupWizardSelectorTest.cls
+      - tests/regression/api/set/SET-011.spec.ts
+    read_only:
+      - score/contracts/setup.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - SET-010
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - List the staff users an admin can give Portwood groups to
+        - A coordinator cannot list staff users
+        - List staff users stops at 200
+    test_plan:
+      unit:
+        - 'listStaffUsers: active Standard users only, sorted by name, each with their Portwood groups; budget 2
+          SOQL, 0 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - with 250 active Standard users, listStaffUsers answers the first 200 by name within its budget
+      negative:
+        - listStaffUsers refuses with PW_Error_Set_Not_Admin ("Only a Portwood admin can change setup.")
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
   - id: SET-006
     title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -690,6 +752,7 @@ cards:
       - SET-008
       - SET-009
       - SET-010
+      - SET-011
     files: []
     test_files: []
     read_only:
@@ -704,6 +767,7 @@ cards:
       - SET-008
       - SET-009
       - SET-010
+      - SET-011
     acceptance:
       feature: score/acceptance/set.feature
       scenarios: []
@@ -718,6 +782,7 @@ cards:
         - 'SET-008: tests written apart from the code (PW_SampleDataJobTest.cls, PW_SampleDataRulesTest.cls); regression scripts tests/regression/api/set/SET-008.spec.ts pass every scenario, with no fixme'
         - 'SET-009: tests written apart from the code (PW_SampleDataPeopleTest.cls, PW_SampleDataPlacesTest.cls, PW_SampleDataWordsTest.cls); regression scripts tests/regression/api/set/SET-009.spec.ts pass every scenario, with no fixme'
         - 'SET-010: tests written apart from the code (PW_SampleDataPlannerTest.cls); regression scripts tests/regression/api/set/SET-010.spec.ts pass every scenario, with no fixme'
+        - 'SET-011: tests written apart from the code (PW_SetupWizardServiceTest.cls, PW_SetupWizardSelectorTest.cls); regression scripts tests/regression/api/set/SET-011.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -726,4 +791,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3600
+      changed_lines: 4000

@@ -132,6 +132,13 @@ types:
       stepKey: SetupStepKey
       passed: Boolean
       messageKey: String
+  StaffUserView:
+    description: One active staff user the admin can give Portwood groups to, with the groups they have.
+    fields:
+      userId: Id
+      name: String
+      email: String
+      groups: List<PortwoodGroup>
   PermissionAssignment:
     description: Give a user a Portwood permission set group.
     fields:
@@ -244,6 +251,19 @@ operations:
     reads: [Network, OrgWideEmailAddress, PermissionSetAssignment]
     writes: []
     budget: { soql: 3, dml: 0, cpuMs: 500 }
+  listStaffUsers:
+    part: Wizard
+    summary: >-
+      The active Standard users (internal staff, never portal, guest, or integration users), at most 200,
+      sorted by name, each with the Portwood permission set groups they have, for the Your team step.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: List<StaffUserView>
+    errors: [PW_Error_Set_Not_Admin]
+    reads: [User, PermissionSetAssignment]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
   assignPermissions:
     part: Wizard
     summary: >-

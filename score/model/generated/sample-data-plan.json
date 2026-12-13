@@ -164,6 +164,15 @@
           }
         },
         {
+          "apiName": "MobilePhone",
+          "type": "Phone",
+          "required": false,
+          "rule": {
+            "kind": "phone",
+            "blank": 0.5
+          }
+        },
+        {
           "apiName": "Birthdate",
           "type": "Date",
           "required": false,
@@ -492,6 +501,16 @@
           "apiName": "PW_Reminder_Lead_Hours__c",
           "type": "Number",
           "precision": 3,
+          "scale": 0,
+          "required": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Max_Distance_Km__c",
+          "type": "Number",
+          "precision": 5,
           "scale": 0,
           "required": false,
           "rule": {

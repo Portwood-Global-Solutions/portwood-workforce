@@ -61,7 +61,7 @@ Feature: People
 
   @card:PPL-003 @api @op:People.assignHouseholds @system
   Scenario: A new volunteer gets a household Account of their own
-    Given an org with no Person Accounts and no NPSP
+    Given an org without the NPSP household model, with Person Accounts on or off
     And Portwood Settings has Make Households checked and Household Owner "Hana Owner", an active user with a role
     And no session
     When anyone signs up as "Noa Park" with email "noa.park@example.org", and staff add a volunteer "Ava Reed"
@@ -86,13 +86,26 @@ Feature: People
     And 200 volunteers made by the factory with no Account, as if loaded with triggers off
     When PW_HouseholdJob runs
     Then each of the 200 has a household Account of their own, and no two share one
-    And each batch stays within 3 SOQL queries, 2 DML statements, and 2000 ms of CPU
+    And each batch stays within 4 SOQL queries, 2 DML statements, and 2000 ms of CPU
+
+  @card:PPL-003 @api @op:People.assignHouseholds @system
+  Scenario: In an org with Person Accounts, plain volunteers get a business household Account
+    Given an org with Person Accounts and an active business Account record type
+    And Portwood Settings has Make Households checked and a Household Owner
+    And a volunteer Contact "Noa Park" with no Account, and a volunteer "Pat Gray" who is a person account
+      """
+      Account (Name, RecordTypeId, IsPersonAccount)
+      """
+    When the system runs assignHouseholds for Noa and Pat
+    Then the answer is 1
+    And Noa's Contact has Account "Park Household" with a business record type, set explicitly, and Household checked
+    And Pat's person account is unchanged, and no other Account is created
 
   @card:PPL-003 @api @op:People.assignHouseholds @system @negative
-  Scenario: Orgs with Person Accounts or NPSP households keep their own model
-    Given an org with Person Accounts
+  Scenario: Orgs with NPSP households keep their own model, and Make Households off makes none
+    Given an org with the NPSP household model on
     And a volunteer Contact with no Account
     When the system runs assignHouseholds for that Contact
     Then the answer is 0 and no Account is created
-    And with Make Households unchecked, an org with neither also answers 0
+    And with Make Households unchecked, an org without NPSP also answers 0
 

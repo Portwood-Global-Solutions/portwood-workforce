@@ -1012,7 +1012,7 @@ export interface EligibilityReason {
   requirementId?: RecordId | null;
   /** message key */
   messageKey: string;
-  /** action key */
+  /** The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention for ELG-001 and ELG-003; screens show the elg.* label for it) */
   actionKey?: string | null;
   /** action url */
   actionUrl?: string | null;
@@ -2770,7 +2770,7 @@ export interface RequirementStatus {
   blocking: boolean;
   /** expires on */
   expiresOn?: IsoDate | null;
-  /** action key */
+  /** The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention for ELG-001 and ELG-003; screens show the elg.* label for it) */
   actionKey?: string | null;
 }
 
@@ -3422,6 +3422,18 @@ export interface StaffReply {
   inReplyToId?: RecordId | null;
   /** body text (at most 32768 characters) */
   bodyText: string;
+}
+
+/** One active staff user the admin can give Portwood groups to, with the groups they have. */
+export interface StaffUserView {
+  /** user id */
+  userId: RecordId;
+  /** name */
+  name: string;
+  /** email */
+  email: string;
+  /** groups (at most 200 items) */
+  groups: PortwoodGroup[];
 }
 
 /** Move volunteers on a step to a new status. */
@@ -4153,6 +4165,7 @@ export interface ContractTypes {
   StaffNoteInput: StaffNoteInput;
   StaffNoteView: StaffNoteView;
   StaffReply: StaffReply;
+  StaffUserView: StaffUserView;
   StepDecision: StepDecision;
   SubmitResult: SubmitResult;
   SurveyComment: SurveyComment;

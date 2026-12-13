@@ -204,7 +204,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.addWalkIn', input);
   }
 
-  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. */
+  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. */
   closeOutShift(input: InputOf<'Hours.closeOutShift'>): Promise<OutputOf<'Hours.closeOutShift'>> {
     return this.transport.invoke('Hours.closeOutShift', input);
   }
@@ -307,7 +307,7 @@ export class ImportClient {
     return this.transport.invoke('Import.detectV4s', {});
   }
 
-  /** Stage a migration of V4S jobs, shifts, and hours to Portwood objects. */
+  /** Stage a migration of V4S jobs, shifts, and hours to Portwood objects. More than 3,000 records of one kind (jobs, shifts, or hours) is refused with PW_Error_Too_Many before anything is staged. */
   stageV4sMigration(): Promise<OutputOf<'Import.stageV4sMigration'>> {
     return this.transport.invoke('Import.stageV4sMigration', {});
   }
@@ -486,7 +486,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.previewAudience', input);
   }
 
-  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message (optOut operational). The Bulk Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a Shift, Event, Role, or Program audience (a roster) and News for NoShiftInDays and Contacts. Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News Email Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both. Operational is refused with PW_Error_Validation for an audience that is not a roster, so news never skips the opt-in. The Tag audience has no tag model yet (MSG-010), so it is refused with PW_Error_Validation. */
+  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message (optOut operational). The Bulk Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a Shift, Event, Role, or Program audience (a roster) and News for NoShiftInDays and Contacts. Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News Email Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both. Operational is refused with PW_Error_Validation for an audience that is not a roster, so news never skips the opt-in. The Tag audience has no tag model yet (a later card, MSG-010, after Movement 1), so it is refused with PW_Error_Validation. */
   sendMessage(input: InputOf<'Messaging.sendMessage'>): Promise<OutputOf<'Messaging.sendMessage'>> {
     return this.transport.invoke('Messaging.sendMessage', input);
   }
@@ -796,6 +796,11 @@ export class SetupClient {
   /** Check that a Salesforce click (for example turning on Digital Experiences) worked. */
   verifySetupStep(input: InputOf<'Setup.verifySetupStep'>): Promise<OutputOf<'Setup.verifySetupStep'>> {
     return this.transport.invoke('Setup.verifySetupStep', input);
+  }
+
+  /** The active Standard users (internal staff, never portal, guest, or integration users), at most 200, sorted by name, each with the Portwood permission set groups they have, for the Your team step. */
+  listStaffUsers(): Promise<OutputOf<'Setup.listStaffUsers'>> {
+    return this.transport.invoke('Setup.listStaffUsers', {});
   }
 
   /** Give users Portwood permission set groups. A user who is inactive or cannot be found fails alone (PW_Error_Not_Found in its RecordResult); the other rows still save. */

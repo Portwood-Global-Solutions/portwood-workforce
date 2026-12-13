@@ -30,6 +30,11 @@ export class AssignmentClient {
     return this.transport.invoke('Assignment.listMySchedule', input);
   }
 
+  /** The shifts the signed-in lead leads (Lead Volunteer is the session's Contact) from fromDate to toDate, soonest first, at most 50, for the lead tools' list of shifts. A range over 31 days, or one that ends before it starts, is refused with PW_Error_Validation. */
+  listMyLedShifts(input: InputOf<'Assignment.listMyLedShifts'>): Promise<OutputOf<'Assignment.listMyLedShifts'>> {
+    return this.transport.invoke('Assignment.listMyLedShifts', input);
+  }
+
   /** The roster of a shift the signed-in lead leads today, first-timers flagged. */
   listLedRoster(input: InputOf<'Assignment.listLedRoster'>): Promise<OutputOf<'Assignment.listLedRoster'>> {
     return this.transport.invoke('Assignment.listLedRoster', input);

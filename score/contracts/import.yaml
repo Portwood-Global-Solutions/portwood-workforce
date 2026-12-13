@@ -183,12 +183,14 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 1500 }
   stageV4sMigration:
     part: V4s
-    summary: Stage a migration of V4S jobs, shifts, and hours to Portwood objects.
+    summary: >-
+      Stage a migration of V4S jobs, shifts, and hours to Portwood objects. More than 3,000 records of one
+      kind (jobs, shifts, or hours) is refused with PW_Error_Too_Many before anything is staged.
     callers: [staff]
     exposure: [aura]
     inputs: {}
     output: ImportPreview
-    errors: [PW_Error_Mig_No_V4s]
+    errors: [PW_Error_Mig_No_V4s, PW_Error_Too_Many]
     reads: [Contact]
     writes: [ImportBatch, ImportRow]
     budget: { soql: 6, dml: 2, cpuMs: 9000, heapKb: 10000 }

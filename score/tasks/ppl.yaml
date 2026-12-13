@@ -80,9 +80,12 @@ cards:
       from score/contracts/people.yaml: assignHouseholds gives each volunteer with no Account a household
       Account of their own, owned by the Household Owner setting (an active user with a role). The work runs in
       PW_PeopleHouseholdsSystem (without sharing, with a header comment), because portal sign-ups create
-      Contacts as the site guest; queries go in PW_PeopleHouseholdsSelector with bind variables. Detect Person
-      Accounts (Schema describe of Account.IsPersonAccount) and the NPSP household model (a dynamic query of
-      its settings, guarded by describe; no type reference) and skip those orgs. Extend PW_ContactTrigger
+      Contacts as the site guest; queries go in PW_PeopleHouseholdsSelector with bind variables. Detect the
+      NPSP household model (a dynamic query of its settings, guarded by describe; no type reference) and skip
+      those orgs. Person Account orgs (Schema describe of Account.IsPersonAccount), which our scratch orgs and
+      pwv-preview are, still get household business Accounts for plain volunteer Contacts with no Account, with
+      the business record type set explicitly (found with a dynamic query of RecordType.IsPersonType, a field
+      only those orgs have); a Contact that is already a person account is left alone. Extend PW_ContactTrigger
       (after insert, after update) and PW_ContactTriggerHandler to call assignHouseholds for Contacts that
       have a Volunteer Status and no Account, keeping the sign-in rules already there. Build the nightly
       PW_HouseholdJob, which gives an Account to every volunteer still without one (the backfill for Contacts
@@ -126,11 +129,14 @@ cards:
         - A new volunteer gets a household Account of their own
         - People who are not volunteers, or already have an Account, are left alone
         - The nightly job gives 200 volunteers without an Account a household
-        - Orgs with Person Accounts or NPSP households keep their own model
+        - In an org with Person Accounts, plain volunteers get a business household Account
+        - Orgs with NPSP households keep their own model, and Make Households off makes none
     test_plan:
       unit:
         - 'assignHouseholds: one Account per Contact, named from the last name, Household checked, owned by the
-          Household Owner; budget 3 SOQL, 2 DML, 2000 ms CPU'
+          Household Owner; budget 4 SOQL, 2 DML, 2000 ms CPU'
+        - in a Person Account org the household Account gets a business record type, set explicitly, and a person
+          account Contact is untouched; the code compiles and runs in orgs without Person Accounts too
         - the Contact trigger still ends sign-ins on delete, merge, and email change, and now also calls
           assignHouseholds after insert and when a Volunteer Status is set
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -141,7 +147,7 @@ cards:
       negative:
         - a Household Owner who is inactive or has no role, or a guest running user with the setting blank,
           makes no Account and logs PW_Error_Validation naming the setting
-        - Make Households off, Person Accounts on, or NPSP households on make no Account
+        - Make Households off, or NPSP households on, make no Account
       guest: []
       blue_button: []
       regression:

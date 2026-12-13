@@ -128,6 +128,31 @@ Feature: Setup
     When the admin checks a step named "Bogus"
     Then the call is refused with "PW_Error_Validation"
 
+  @card:SET-011 @api @op:Setup.listStaffUsers
+  Scenario: List the staff users an admin can give Portwood groups to
+    Given an admin
+    And active staff users "Dev Shah" with no Portwood group and "Cara Diaz" with the "PW_Coordinator" group
+    And an inactive staff user "Ina Old", a portal user "Pat Gray", and the site guest user
+    When the admin calls Setup.listStaffUsers
+    Then the answer lists "Cara Diaz" with groups ["PW_Coordinator"] and then "Dev Shah" with no groups, each with userId, name, and email
+      """
+      StaffUserView = { userId, name, email, groups: List<PortwoodGroup> }
+      """
+    And it lists the admin too, and never "Ina Old", "Pat Gray", or the guest user
+
+  @card:SET-011 @api @op:Setup.listStaffUsers @negative
+  Scenario: A coordinator cannot list staff users
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Setup.listStaffUsers
+    Then the call is refused with "PW_Error_Set_Not_Admin"
+
+  @card:SET-011 @api @op:Setup.listStaffUsers @bulk
+  Scenario: List staff users stops at 200
+    Given an admin and 250 active staff users
+    When the admin calls Setup.listStaffUsers
+    Then the answer has 200 StaffUserViews, the first 200 by name
+    And the call stays within 2 SOQL queries and 0 DML statements
+
   @card:SET-001 @api @op:Setup.assignPermissions
   Scenario: Give users Portwood permission set groups
     Given an admin
@@ -487,6 +512,14 @@ Feature: Setup
     Then a Program "Food Rescue" with Status "Active" and a Role "Food Sort" exist
     And an Active Waiver Template "General Waiver" is required for "Food Sort"
     And Where Set up Portwood stands shows the FirstProgram and FirstWaiver steps as done
+
+  @card:SET-004 @api @ui @op:Setup.listStaffUsers @op:Setup.assignPermissions
+  Scenario: The Your team step lists the active staff to choose from
+    Given an admin has the Console open on Set up Portwood at the Your team step
+    And active staff users "Cara Diaz" with the "PW_Coordinator" group and "Dev Shah" with none
+    When the step opens
+    Then it lists "Cara Diaz" (shown as a coordinator already) and "Dev Shah", by name, from Setup.listStaffUsers
+    And choosing "Dev Shah" as a shift lead and pressing the blue button gives Dev the "PW_Shift_Lead" group
 
   @card:SET-004 @api @ui @op:Setup.verifySetupStep
   Scenario: A failed step check says what to fix

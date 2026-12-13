@@ -799,3 +799,14 @@ Feature: Waiver
     When the coordinator runs each report in the Portwood compliance folder
     Then every report runs inside the standard report limits
     And each dashboard component shows the same number as its source report
+
+  # ---------------------------------------------------------------------------------------------
+  # WVR-008 Compliance report folders are for staff only
+  # ---------------------------------------------------------------------------------------------
+
+  @card:WVR-008 @api
+  Scenario: Only staff can open the compliance reports
+    Given a coordinator "Kim Diaz" in PW_All_Staff and a user "Una Unlisted" with no Portwood permission set group
+    When each looks for the Compliance report and dashboard folders
+    Then "Kim Diaz" can open both folders and run the reports, but not change the folders
+    And "Una Unlisted" sees neither folder

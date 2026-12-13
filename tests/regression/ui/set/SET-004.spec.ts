@@ -46,6 +46,15 @@ test.describe('SET-004 Set up Portwood', () => {
         }
     );
 
+    test.fixme('The Your team step lists the active staff to choose from @card:SET-004', { tag: '@ui' }, async () => {
+        // Tags: @card:SET-004 @api @ui @op:Setup.listStaffUsers @op:Setup.assignPermissions
+        // Given an admin has the Console open on Set up Portwood at the Your team step
+        // And active staff users "Cara Diaz" with the "PW_Coordinator" group and "Dev Shah" with none
+        // When the step opens
+        // Then it lists "Cara Diaz" (shown as a coordinator already) and "Dev Shah", by name, from Setup.listStaffUsers
+        // And choosing "Dev Shah" as a shift lead and pressing the blue button gives Dev the "PW_Shift_Lead" group
+    });
+
     test.fixme('A failed step check says what to fix @card:SET-004', { tag: '@ui' }, async () => {
         // Tags: @card:SET-004 @api @ui @op:Setup.verifySetupStep
         // Given an admin has the Console open on Set up Portwood at the Portal step

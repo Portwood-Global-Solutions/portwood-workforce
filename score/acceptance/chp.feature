@@ -474,3 +474,20 @@ Feature: Chapters
     Then no share is written for Eli and the call does not fail
     And when Eli gets a household Account and PW_ChapterSharingJob runs, Eli's Contact has an Edit share with PW_All_Staff
 
+  @card:CHP-008 @api @op:Chapters.queueSharing @system
+  Scenario: A new program is shared with staff in seconds, not at night
+    Given Chapters is off, and a coordinator "Kim Diaz" and a coordinator "Lee Park", both in PW_All_Staff
+    When "Kim Diaz" saves a new Program "Book Drive" and the service calls Chapters.queueSharing for it
+    Then one PW_ChapterSharingQueue job is queued
+    And when the job runs, "Book Drive" has an Edit share with PW_All_Staff and "Lee Park" can edit it
+
+  @card:CHP-009 @api @op:Chapters.shareChapterRecords @system
+  Scenario: Any coordinator can log entries on a metric another coordinator made
+    Given Chapters is off, and coordinators "Kim Diaz" and "Lee Park", both in PW_All_Staff
+    And "Kim Diaz" saved an Impact Metric "Meals Served" with no Program, and the queued sharing job ran
+      """
+      Impact Metric = PW_Impact_Metric__c, Impact Entry = PW_Impact_Entry__c
+      """
+    When "Lee Park" logs an Impact Entry of 120 on "Meals Served"
+    Then the entry is saved, and "Meals Served" has an Edit share with PW_All_Staff (reason PW_All_Staff__c)
+    And with Chapters on, a metric whose Program is in chapter "North" is shared with North's group instead
