@@ -48,7 +48,9 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
                 Database.insert(leader, AccessLevel.USER_MODE);
             }
         } catch (DmlException error) {
-            throw PW_GroupsGroupsRules.invalid('The group could not be saved: ' + error.getDmlType(0));
+            throw PW_GroupsGroupsRules.invalid(
+                'The group could not be saved: ' + error.getDmlType(0) + ' ' + error.getDmlMessage(0)
+            );
         }
         PW_Volunteer_Group__c saved = selector.groupsWithMembers(new Set<Id>{ record.Id })[0];
         return PW_GroupsGroupsViews.groupView(saved, saved.PW_Members__r);
@@ -78,7 +80,9 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
             insertUserMode(plan.newContacts());
             insertUserMode(plan.newMembers());
         } catch (DmlException error) {
-            throw PW_GroupsGroupsRules.invalid('A member could not be saved: ' + error.getDmlType(0));
+            throw PW_GroupsGroupsRules.invalid(
+                'A member could not be saved: ' + error.getDmlType(0) + ' ' + error.getDmlMessage(0)
+            );
         }
         return plan.views(selector.contactsWithCurrentWaiver(plan.contactIds()));
     }
