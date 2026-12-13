@@ -1,0 +1,110 @@
+# Words the Setup service (SET-001) names for Set up Portwood: the title of each setup step, and
+# what a step check says. The service answers these keys; the Console shows the words.
+# Errors from the service use errors-common.yaml and errors-setup.yaml.
+
+setupWizard.step.organization:
+  en: Your organization
+  es: Tu organización
+  es_review: true
+  note: Title of the setup step for the organization name, logo, and time zone.
+setupWizard.step.signIn:
+  en: How volunteers sign in
+  es: Cómo entran los voluntarios
+  es_review: true
+  note: Title of the setup step that picks the sign-in mode.
+setupWizard.step.features:
+  en: Parts of Portwood to use
+  es: Partes de Portwood que vas a usar
+  es_review: true
+  note: Title of the setup step that turns parts of Portwood on or off.
+setupWizard.step.sender:
+  en: Email sender
+  es: Quién envía los correos
+  es_review: true
+  note: Title of the setup step that picks the address Portwood sends email from.
+setupWizard.step.firstProgram:
+  en: Your first program
+  es: Tu primer programa
+  es_review: true
+  note: Title of the setup step that makes the first program.
+setupWizard.step.firstWaiver:
+  en: Your first waiver
+  es: Tu primera exención
+  es_review: true
+  note: Title of the setup step that makes the first waiver.
+setupWizard.step.portal:
+  en: Volunteer portal
+  es: Portal de voluntarios
+  es_review: true
+  note: Title of the setup step for the portal site.
+setupWizard.step.permissions:
+  en: Who can do what
+  es: Quién puede hacer qué
+  es_review: true
+  note: Title of the setup step that gives staff Portwood access.
+setupWizard.step.sampleData:
+  en: Sample data
+  es: Datos de ejemplo
+  es_review: true
+  note: Title of the setup step that loads sample programs and people.
+setupWizard.step.documents:
+  en: Documents
+  es: Documentos
+  es_review: true
+  note: Title of the setup step for Portwood DocGen documents.
+
+setupWizard.check.passed:
+  en: That worked. This step is done.
+  es: Funcionó. Este paso está listo.
+  es_review: true
+  note: Shown when a step check passed.
+setupWizard.check.organization:
+  en: Add your organization's name first.
+  es: Primero agrega el nombre de tu organización.
+  es_review: true
+  note: Shown when the organization step check did not pass.
+setupWizard.check.signIn:
+  en: Pick how volunteers sign in first.
+  es: Primero elige cómo entran los voluntarios.
+  es_review: true
+  note: Shown when the sign-in step check did not pass.
+setupWizard.check.features:
+  en: Portwood Settings are not there yet. Save this step again.
+  es: Los ajustes de Portwood todavía no están. Guarda este paso otra vez.
+  es_review: true
+  note: Shown when the features step check did not pass.
+setupWizard.check.sender:
+  en: Pick an email address to send from. Add it in Salesforce Setup if you don't see it.
+  es: Elige un correo para enviar. Agrégalo en la Configuración de Salesforce si no lo ves.
+  es_review: true
+  note: Shown when the sender step check did not pass.
+setupWizard.check.firstProgram:
+  en: Make a program and set it to Active.
+  es: Crea un programa y ponlo en Activo.
+  es_review: true
+  note: Shown when the first program step check did not pass.
+setupWizard.check.firstWaiver:
+  en: Make a waiver and set it to Active.
+  es: Crea una exención y ponla en Activa.
+  es_review: true
+  note: Shown when the first waiver step check did not pass.
+setupWizard.check.portal:
+  en: Turn on Digital Experiences in Salesforce Setup, then check again.
+  es: Activa Digital Experiences en la Configuración de Salesforce y vuelve a revisar.
+  es_review: true
+  note: Shown when the portal site is not there yet.
+setupWizard.check.permissions:
+  en: Give at least one staff member a Portwood group.
+  es: Da un grupo de Portwood al menos a una persona del equipo.
+  es_review: true
+  note: Shown when no staff member has a Portwood group besides the admin.
+setupWizard.check.sampleData:
+  en: No sample data yet. Load it, or skip this step.
+  es: Todavía no hay datos de ejemplo. Cárgalos o salta este paso.
+  es_review: true
+  note: Shown when no sample data is loaded.
+setupWizard.check.documents:
+  en: Install Portwood Workforce for DocGen to make documents.
+  es: Instala Portwood Workforce for DocGen para hacer documentos.
+  es_review: true
+  note: Shown when the DocGen add-on is not installed.
