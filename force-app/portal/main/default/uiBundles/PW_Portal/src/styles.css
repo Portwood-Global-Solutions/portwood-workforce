@@ -1,0 +1,15 @@
+/*
+ * Page-level portal styles. Every value is a variable from the generated
+ * src/styles/tokens.css and theme.css (score/design/tokens.json).
+ */
+body {
+  margin: 0;
+  font-family: var(--pw-font-family-sans);
+  font-size: var(--pw-portal-body-size);
+  color: var(--pw-color-text-default);
+  background: var(--pw-portal-page-bg);
+}
+
+#pw-main {
+  padding: var(--pw-space-6) var(--pw-space-4);
+}
