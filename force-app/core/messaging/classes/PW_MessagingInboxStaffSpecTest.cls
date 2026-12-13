@@ -57,6 +57,16 @@ private class PW_MessagingInboxStaffSpecTest {
         return PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Coordinator' });
     }
 
+    // A volunteer the coordinator can see. In an org, Chapters.shareChapterRecords shares every
+    // volunteer with PW_All_Staff; that service is not built yet, so the coordinator owns this one.
+    private static Contact personFor(User staff, String lastName) {
+        Contact result;
+        System.runAs(staff) {
+            result = person(lastName);
+        }
+        return result;
+    }
+
     private static Contact person(String lastName) {
         return PW_TestDataFactoryPeople.contact().put('FirstName', 'Test').put('LastName', lastName).insertOne();
     }
@@ -203,12 +213,13 @@ private class PW_MessagingInboxStaffSpecTest {
     @IsTest
     static void aCoordinatorAnswersAVolunteerOnTheThread() {
         RecordingSends sends = recordSends();
-        Contact ava = person('Reed');
+        User staff = coordinator();
+        Contact ava = personFor(staff, 'Reed');
         PW_Message__c question = inbound(ava.Id, 1, false);
         PW_MessageViewDto view;
         Integer queries;
         Integer saves;
-        System.runAs(coordinator()) {
+        System.runAs(staff) {
             Test.startTest();
             view = service().replyToVolunteer(reply(ava.Id, question.Id, 'Yes, if he is 12 or older.'));
             queries = Limits.getQueries();
@@ -237,10 +248,11 @@ private class PW_MessagingInboxStaffSpecTest {
     static void replyIsRefusedAtTheDailyEmailLimit() {
         RecordingSends sends = recordSends();
         sends.failWith = DAILY_LIMIT;
-        Contact ava = person('Reed');
+        User staff = coordinator();
+        Contact ava = personFor(staff, 'Reed');
         PW_Message__c question = inbound(ava.Id, 1, false);
         String refusal;
-        System.runAs(coordinator()) {
+        System.runAs(staff) {
             refusal = refusalOf(reply(ava.Id, question.Id, 'Yes.'));
         }
         Assert.areEqual(DAILY_LIMIT, refusal, 'The daily limit is reached');
@@ -249,9 +261,10 @@ private class PW_MessagingInboxStaffSpecTest {
     @IsTest
     static void replyIsRefusedWhenEmpty() {
         RecordingSends sends = recordSends();
-        Contact ava = person('Reed');
+        User staff = coordinator();
+        Contact ava = personFor(staff, 'Reed');
         List<String> refusals = new List<String>();
-        System.runAs(coordinator()) {
+        System.runAs(staff) {
             refusals.add(refusalOf(reply(ava.Id, null, ' ')));
             refusals.add(refusalOf(reply(ava.Id, null, null)));
             refusals.add(refusalOf(reply(null, null, 'Yes.')));
