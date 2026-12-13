@@ -376,7 +376,9 @@ public with sharing class PW_SetupSettingsService implements PW_ISetupSettingsSe
 
         private Double linear(Integer channel) {
             Double c = channel / 255.0;
-            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+            Double base = (c + 0.055) / 1.055;
+            Double exponent = 2.4;
+            return c <= 0.03928 ? c / 12.92 : Math.pow(base, exponent);
         }
 
         private List<Integer> scale(List<Double> channels, Double factor) {
@@ -491,22 +493,22 @@ public with sharing class PW_SetupSettingsService implements PW_ISetupSettingsSe
         }
 
         private Decimal parseNumber(Schema.DescribeFieldResult field, String value) {
-            Decimal number;
+            Decimal amount;
             try {
-                number = Decimal.valueOf(value);
+                amount = Decimal.valueOf(value);
             } catch (TypeException error) {
                 throw badValue(field, value);
             }
-            Decimal highest = Decimal.valueOf(Math.pow(10, field.getPrecision() - field.getScale())) - 1;
+            Decimal highest = Decimal.valueOf('1' + '0'.repeat(field.getPrecision() - field.getScale())) - 1;
             List<Decimal> range = RANGES.containsKey(field.getName())
                 ? RANGES.get(field.getName())
                 : new List<Decimal>{ 0, highest };
             requireMatch(
                 field,
                 value,
-                number.scale() <= field.getScale() && number >= range[0] && number <= Math.min(range[1], highest)
+                amount.scale() <= field.getScale() && amount >= range[0] && amount <= Math.min(range[1], highest)
             );
-            return number;
+            return amount;
         }
 
         private String parsePicklist(Schema.DescribeFieldResult field, String value) {
