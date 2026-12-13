@@ -382,7 +382,9 @@ private class PW_MessagingSendsServiceTest {
     @IsTest
     static void dueBulkSendsAreReleasedAndHeldOnesWait() {
         System.runAs(runner()) {
-            Contact ava = PW_TestDataFactory.createContacts(1)[0];
+            Contact ava = PW_TestDataFactory.createContacts(
+                new List<Map<SObjectField, Object>>{ person('ava@example.org', 'en_US') }
+            )[0];
             List<PW_Broadcast__c> bulkSends = PW_TestDataFactoryEngagement.broadcast()
                 .insertRows(
                     new List<Map<SObjectField, Object>>{
@@ -429,9 +431,13 @@ private class PW_MessagingSendsServiceTest {
     @IsTest
     static void aBulkSendMessageWaitsForItsSendAt() {
         System.runAs(runner()) {
-            Map<SObjectField, Object> newsReader = person('ava@example.org', 'en_US');
-            newsReader.put(Contact.PW_Email_Opt_In__c, true);
-            Contact ava = PW_TestDataFactory.createContacts(new List<Map<SObjectField, Object>>{ newsReader })[0];
+            // A bulk message to a roster is operational: no news opt-in, but Portal Only is honored.
+            Map<SObjectField, Object> portalOnly = person('ben@example.org', 'en_US');
+            portalOnly.put(Contact.PW_Preferred_Channel__c, 'Portal Only');
+            List<Contact> people = PW_TestDataFactory.createContacts(
+                new List<Map<SObjectField, Object>>{ person('ava@example.org', 'en_US'), portalOnly }
+            );
+            Contact ava = people[0];
             PW_Broadcast__c bulkSend = PW_TestDataFactoryEngagement.broadcast()
                 .insertRows(
                     new List<Map<SObjectField, Object>>{
@@ -446,8 +452,13 @@ private class PW_MessagingSendsServiceTest {
             send.templateKey = 'PW_Bulk_Message';
             send.relatedRecordId = bulkSend.Id;
             send.mergeValues = new Map<String, String>{ 'subject' => 'Parking', 'message' => 'Park behind.' };
+            PW_TemplatedSendDto toBen = (PW_TemplatedSendDto) JSON.deserialize(
+                JSON.serialize(send),
+                PW_TemplatedSendDto.class
+            );
+            toBen.contactId = people[1].Id;
             Test.startTest();
-            List<PW_RecordResultDto> results = service().sendTemplated(new List<PW_TemplatedSendDto>{ send });
+            List<PW_RecordResultDto> results = service().sendTemplated(new List<PW_TemplatedSendDto>{ send, toBen });
             Integer queuedJobs = Limits.getQueueableJobs();
             Test.stopTest();
             Assert.areEqual(0, queuedJobs, 'Nothing goes out before Send At');
@@ -459,6 +470,11 @@ private class PW_MessagingSendsServiceTest {
             ];
             Assert.areEqual(bulkSend.Id, saved.PW_Broadcast__c, 'Tied to its Bulk Send');
             Assert.areEqual('Queued', saved.PW_Status__c, 'Held until Send At');
+            Assert.areEqual(
+                PW_MessagingSendsComposer.LABEL_NO_RECIPIENT,
+                results[1].errorKey,
+                'Portal Only people get no bulk email'
+            );
         }
     }
 }
