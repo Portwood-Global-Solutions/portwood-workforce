@@ -57,7 +57,7 @@ global without sharing class PW_GuestGroupsResource {
      * The JSON body of Groups.addMyGroupMembers: a group leader or household manager adds members.
      *
      * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation.
+     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation, PW_Error_Not_Found.
      */
     public class AddMyGroupMembersCall implements PW_ContractSupport.Call {
         public String session;

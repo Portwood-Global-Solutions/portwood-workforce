@@ -72,6 +72,17 @@ private class PW_ConsoleTrainingResourceTest {
     }
 
     @IsTest
+    static void listCourseRosterAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listCourseRoster', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listCourseRoster should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_CourseEnrollmentViewDto>{ new PW_CourseEnrollmentViewDto() }), response.responseBody.toString(), 'listCourseRoster should answer with the JSON of its result');
+            Assert.areEqual('listCourseRoster', RECORDER.operation, 'The resource should hand listCourseRoster to its part');
+        }
+    }
+
+    @IsTest
     static void enrollInCourseAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -203,6 +214,16 @@ private class PW_ConsoleTrainingResourceTest {
          */
         public List<PW_CourseViewDto> listCourses() {
             return (List<PW_CourseViewDto>) RECORDER.answer('listCourses', new List<Object>(), new List<PW_CourseViewDto>{ new PW_CourseViewDto() });
+        }
+
+        /**
+         * Records Training.listCourseRoster and answers with a sample.
+         * @param courseId Course id.
+         * @return one entry per item: one person enrolled in a course, for the course roster staff
+         *     see.
+         */
+        public List<PW_CourseEnrollmentViewDto> listCourseRoster(Id courseId) {
+            return (List<PW_CourseEnrollmentViewDto>) RECORDER.answer('listCourseRoster', new List<Object>{ courseId }, new List<PW_CourseEnrollmentViewDto>{ new PW_CourseEnrollmentViewDto() });
         }
 
         /**

@@ -37,7 +37,7 @@ global without sharing class PW_GuestWaiverResource {
      * they sign for) must sign now.
      *
      * Callers: guestToken, kioskToken. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors:
-     * PW_Error_Not_Authorized.
+     * PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Ksk_Not_Here.
      */
     public class ListWaiversToSignCall implements PW_ContractSupport.Call {
         public String session;
@@ -59,7 +59,8 @@ global without sharing class PW_GuestWaiverResource {
      *
      * Callers: guestToken, kioskToken. Budget: 6 SOQL, 4 DML, 3000 ms CPU, 4000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Wvr_Text_Changed, PW_Error_Wvr_Consent_Missing,
-     * PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required.
+     * PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required, PW_Error_Not_Found,
+     * PW_Error_Ksk_Not_Here.
      */
     public class SignWaiverCall implements PW_ContractSupport.Call {
         public String session;

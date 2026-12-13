@@ -53,7 +53,7 @@ global without sharing class PW_GuestPlacementsResource {
      * their own placement, for the supervisor to approve.
      *
      * Callers: guestToken. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Plc_Ended, PW_Error_Hrs_Hours_Too_High.
+     * PW_Error_Plc_Ended, PW_Error_Hrs_Hours_Too_High, PW_Error_Not_Found.
      */
     public class LogMyPlacementHoursCall implements PW_ContractSupport.Call {
         public String session;

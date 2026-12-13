@@ -181,21 +181,21 @@ cards:
         - "searchRoster: returns only people on today's roster at the kiosk's own place or event, never others"
         - 'kioskCheckIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - 'kioskCheckIn: a real Assignment at another place or day answers PW_Error_Ksk_Not_Here; an Id that is not
-          an Assignment answers PW_Error_Not_Authorized'
+        - 'kioskCheckIn: a real Assignment at another place or day answers PW_Error_Ksk_Not_Here; an Id that is not an
+          Assignment answers PW_Error_Ksk_Not_Here too; PW_Error_Not_Authorized is only for a failed session'
         - 'kioskCheckOut: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskCheckOut: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskCheckOut: a record Id outside the signed-in identity's scope answers PW_Error_Ksk_Not_Here; PW_Error_Not_Authorized is only for a failed session"
         - 'kioskWalkIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Ksk_Not_Here; PW_Error_Not_Authorized is only for a failed session"
         - 'kioskScanTicket: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskScanTicket: a ticket for another event than the kiosk's answers PW_Error_Not_Authorized and checks
-          in nobody"
+        - "kioskScanTicket: a ticket for another event than the kiosk's answers PW_Error_Ksk_Not_Here and checks in
+          nobody; PW_Error_Not_Authorized is only for a failed session"
         - 'kioskEquipment: no session, a blank, expired, revoked, or forged session, or one without the kiosk
           scope answers 401 before any query'
-        - "kioskEquipment: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "kioskEquipment: a record Id outside the signed-in identity's scope answers PW_Error_Ksk_Not_Here; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/ksk/KSK-002.spec.ts
@@ -267,16 +267,14 @@ cards:
       guest:
         - 'getOfflineRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "getOfflineRoster: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "getOfflineRoster: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'getKioskOfflineRoster: no session, a blank, expired, revoked, or forged session, or one without the
           kiosk scope answers 401 before any query'
         - "getKioskOfflineRoster: returns only shifts today at the kiosk's own place, with no emergency contacts"
         - 'syncOfflineActions: no session, a blank, expired, revoked, or forged session, or one without the
           lead or kiosk scope answers 401 before any query'
         - 'syncOfflineActions: a clientRef already applied is skipped, across calls'
-        - "syncOfflineActions: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "syncOfflineActions: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/ksk/KSK-003.spec.ts

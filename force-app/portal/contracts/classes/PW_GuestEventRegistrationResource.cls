@@ -99,7 +99,8 @@ global without sharing class PW_GuestEventRegistrationResource {
      *
      * Callers: guestToken. Budget: 9 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Evt_Sold_Out,
-     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Session_Full.
+     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Session_Full,
+     * PW_Error_Not_Found.
      */
     public class RegisterMeCall implements PW_ContractSupport.Call {
         public String session;

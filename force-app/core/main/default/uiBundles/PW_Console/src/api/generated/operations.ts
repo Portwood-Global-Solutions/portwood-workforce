@@ -14,7 +14,7 @@ export type OperationMap = {
     input: { request: T.AssignRequest; };
     output: T.AssignmentResult[];
   };
-  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
+  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a call. */
   'Assignment.cancelAssignments': {
     input: { request: T.CancelRequest; };
     output: T.AssignmentResult[];
@@ -139,7 +139,7 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; };
     output: T.ServiceRequirementView[];
   };
-  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit. */
+  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. */
   'Hours.applyRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
@@ -584,10 +584,15 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.SettingsView;
   };
-  /** Change settings (deployed in the background, since they are custom metadata). */
+  /** Change settings (deployed in the background, since they are custom metadata). In a subscriber org, deploying from Apex needs Customize Application or the org setting Deploy Metadata from Non-Certified Package Versions via Apex; when the org refuses the deployment, the answer is PW_Error_Set_Save_Failed. getSettingsSaveStatus says when it is done. */
   'Setup.saveSettings': {
     input: { changes: T.SettingChange[]; };
     output: T.SettingsSaveResult;
+  };
+  /** Whether a settings save is still Saving, Saved, or Failed, from the deploymentId saveSettings answered. The deployment's callback writes one Portwood Error Log entry whose Context ID is the deployment Id: INFO when it saved, ERROR with the problem when it failed (messageKey PW_Error_Set_Save_Failed). No entry yet means Saving; the screen stops asking after two minutes and says the save is taking longer than usual. */
+  'Setup.getSettingsSaveStatus': {
+    input: { jobId: string; };
+    output: T.SettingsSaveStatus;
   };
   /** Switch parts of Portwood on or off; menus show only what is on. The last toggle for a feature key wins. */
   'Setup.setFeatures': {
@@ -629,7 +634,7 @@ export type OperationMap = {
     input: { size: T.SampleSize; };
     output: number;
   };
-  /** Write the website sign-up snippet the admin pastes into their own site. */
+  /** Write the website sign-up snippet the admin pastes into their own site: one frame of the portal site's open-shifts page. No script, so nothing needs serving and no code from the org runs on the admin's site. */
   'Setup.buildEmbedSnippet': {
     input: { kind: T.EmbedKind; };
     output: string;
@@ -669,7 +674,7 @@ export type OperationMap = {
     input: { query: T.CalendarQuery; };
     output: T.ShiftView[];
   };
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext for that shift. */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. */
   'ShiftGeneration.updateShifts': {
     input: { change: T.ShiftChange; };
     output: T.ShiftView[];
@@ -724,6 +729,11 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CourseView[];
   };
+  /** Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course page where staff enroll people, record in-person results, and give more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. */
+  'Training.listCourseRoster': {
+    input: { courseId: T.RecordId; };
+    output: T.CourseEnrollmentView[];
+  };
   /** Enroll volunteers in a course and email them the link. */
   'Training.enrollInCourse': {
     input: { courseId: T.RecordId; contactIds: T.RecordId[]; };
@@ -739,7 +749,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CredentialView[];
   };
-  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note. Eligibility sees the new status at once. */
+  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note, which needs a third query for the portal address it links to. Eligibility sees the new status at once. */
   'Training.decideCredentials': {
     input: { decision: T.CredentialDecision; };
     output: T.RecordResult[];

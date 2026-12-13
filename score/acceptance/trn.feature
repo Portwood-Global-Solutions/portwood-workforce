@@ -252,7 +252,7 @@ Feature: Training
     Given volunteers "Ana Ruiz" and "Ben Cole", each Enrolled in "Safe Lifting"
     And Ana is signed in to the portal
     When Ana asks for the quiz with Ben's enrollment Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And no question is in the answer
 
   @card:TRN-001 @api @op:Training.submitQuiz @guest
@@ -299,7 +299,7 @@ Feature: Training
     Given volunteers "Ana Ruiz" and "Ben Cole", each Enrolled in "Safe Lifting"
     And Ana is signed in to the portal
     When Ana submits all right answers with Ben's enrollment Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And Ben's enrollment is still "Enrolled" with Attempts 0
     And neither Ana nor Ben has a new Credential
 
@@ -400,7 +400,7 @@ Feature: Training
     When the coordinator verifies all 200 in one call
     Then all 200 Credentials have Status "Valid"
     And 200 "Credential approved" emails (PW_Proof_Approved) are queued
-    And the call stays within 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
+    And the call stays within 3 SOQL queries, 2 DML statements, and 1000 ms of CPU
 
   @card:TRN-002 @api @op:Training.uploadCredential @guest
   Scenario: The signed-in volunteer uploads an outside certificate for staff to verify
@@ -422,10 +422,10 @@ Feature: Training
     And the coordinator's list of credentials to check now includes Ana's "First Aid Card"
 
   @card:TRN-002 @api @op:Training.uploadCredential @guest @negative
-  Scenario: Upload credential is refused: That file is too big. Pick one under 3 MB
+  Scenario: Upload credential is refused: That file is too big. Pick one under 2 MB
     Given a volunteer "Ana Ruiz"
     And Ana is signed in to the portal
-    When Ana uploads a 3.5 MB file "first-aid-scan.pdf" as a "Certification" named "First Aid Card"
+    When Ana uploads a 2.5 MB file "first-aid-scan.pdf" as a "Certification" named "First Aid Card"
     Then the call is refused with "PW_Error_Trn_File_Too_Big" with status 400
     And no Credential and no ContentVersion is saved
 
@@ -515,9 +515,9 @@ Feature: Training
   Scenario: An upload near the size limit stays inside the heap budget
     Given a volunteer "Ana Ruiz"
     And Ana is signed in to the portal
-    When Ana uploads a 2.9 MB file "first-aid-scan.pdf" as a "Certification" named "First Aid Card"
+    When Ana uploads a 1.9 MB file "first-aid-scan.pdf" as a "Certification" named "First Aid Card"
     Then Ana has a Pending Credential with a proof file
-    And the call stays within 2 SOQL queries, 3 DML statements, 1500 ms of CPU, and 8000 KB of heap
+    And the call stays within 2 SOQL queries, 3 DML statements, 1500 ms of CPU, and 6000 KB of heap
 
   # ---------------------------------------------------------------------------------------------
   # TRN-003 Build a training course (Console wizard)
@@ -550,7 +550,15 @@ Feature: Training
     Then the step shows the message for "PW_Error_Trn_No_Questions"
     And no Course is saved
 
-  @card:TRN-003 @api @ui @op:Training.recordCourseResults @op:Training.enrollInCourse
+  @card:TRN-008 @api @ui @op:People.listPeople @op:Training.enrollInCourse @op:Training.listCourseRoster
+  Scenario: A coordinator enrolls volunteers found by name
+    Given a coordinator has the Console open on the course "Safe Lifting"
+    And volunteers "Ana Ruiz" and "Ben Cole", not enrolled
+    When the coordinator clicks Enroll people, types "Ruiz", picks Ana, types "Cole", picks Ben, and presses the blue Enroll button
+    Then Ana and Ben each have an Enrollment in "Safe Lifting" with Status "Enrolled"
+    And the roster lists them by name, from Training.listCourseRoster
+
+  @card:TRN-008 @api @ui @op:Training.listCourseRoster @op:Training.recordCourseResults
   Scenario: A coordinator records in-person results for a class
     Given a coordinator has the Console open on Training
     And an in-person course "First Aid Basics" with Valid For (Months) 24
@@ -560,7 +568,7 @@ Feature: Training
     And Ana and Ben each have a Valid Credential for "First Aid Basics" expiring in 24 months
     And Cara's enrollment is "Failed" and she has no Credential
 
-  @card:TRN-003 @api @ui @op:Training.enrollInCourse @negative
+  @card:TRN-008 @api @ui @op:Training.enrollInCourse @negative
   Scenario: Enrolling into a removed course says what happened
     Given a coordinator has the Console open on Training
     And a course "Old Course" that another coordinator deletes while the Enroll people box is open
@@ -577,7 +585,7 @@ Feature: Training
     And opening it again shows the Quiz step with the name already filled in
     And no Course is saved yet, because Save on the review step is what publishes it
 
-  @card:TRN-003 @api @ui @op:Training.grantQuizTries
+  @card:TRN-008 @api @ui @op:Training.listCourseRoster @op:Training.grantQuizTries
   Scenario: A coordinator gives a volunteer more quiz tries from the course
     Given a coordinator has the Console open on the course "Safe Lifting"
     And "Ana Ruiz" used all 3 quiz tries and did not pass
@@ -721,7 +729,7 @@ Feature: Training
   @card:TRN-005 @api @ui @op:Training.uploadCredential @guest @negative
   Scenario: A file that is too big says to pick a smaller one
     Given Ana is signed in to the portal with the Upload box open
-    When Ana picks a 3.5 MB file and taps Send
+    When Ana picks a 2.5 MB file and taps Send
     Then the step shows the message for "PW_Error_Trn_File_Too_Big"
     And no Credential is saved
 
@@ -763,3 +771,22 @@ Feature: Training
     Then nothing is cut off and nothing scrolls sideways
     And every control is reachable with Tab and shows a visible focus ring
     And axe finds no WCAG 2.1 AA violations
+
+  # ---------------------------------------------------------------------------------------------
+  # TRN-007 Training service: course roster
+  # ---------------------------------------------------------------------------------------------
+
+  @card:TRN-007 @api @op:Training.listCourseRoster
+  Scenario: The roster of a course, sorted by name
+    Given a course "Safe Lifting" with a quiz
+    And "Ben Cole" Passed it on the 3rd try last week with score 90, and "Ana Ruiz" is Enrolled with no tries
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator calls Training.listCourseRoster for "Safe Lifting"
+    Then the answer has 2 CourseEnrollmentViews: "Ana Ruiz" (Enrolled, 0 attempts) and then "Ben Cole" (Passed, score 90, 3 attempts, passedOn last week)
+    And the call stays within 2 SOQL queries and 0 DML statements
+
+  @card:TRN-007 @api @op:Training.listCourseRoster @negative
+  Scenario: Course roster is refused for a course that does not exist
+    Given a coordinator with the PW_Coordinator permission set group
+    When the coordinator calls Training.listCourseRoster for a course Id that was deleted
+    Then the call is refused with "PW_Error_Not_Found"

@@ -282,7 +282,7 @@ operations:
       bodyText: { type: String, maxLength: 32768 }
       inReplyToId: Id?
     output: MessageView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Not_Found]
     reads: [Message]
     writes: [Message]
     budget: { soql: 2, dml: 1, cpuMs: 500 }
