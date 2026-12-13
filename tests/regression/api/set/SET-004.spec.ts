@@ -11,7 +11,7 @@ test.describe('SET-004 Set up Portwood', () => {
         // Tags: @card:SET-004 @api @ui @op:Setup.getSetupStatus @op:Setup.saveOrgProfile @op:Setup.assignPermissions @op:Setup.verifySetupStep
         // Given an admin has the Console open on Set up Portwood
         //   """
-        //   {{org}}/lightning/n/PW_Console#/setup
+        //   {{org}}/app/c__PW_Console#/setup
         //   """
         // And staff users "Cara Diaz" and "Dev Shah"
         // When the admin types "Riverside Food Bank", keeps the suggested time zone, keeps Magic link for sign-in, picks Cara as a coordinator and Dev as a shift lead, and presses only the blue button through to Finish

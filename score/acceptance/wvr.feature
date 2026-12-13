@@ -501,7 +501,7 @@ Feature: Waiver
   Scenario: An admin activates a yearly waiver for one program
     Given an admin has the Console open on New Waiver
       """
-      {{org}}/lightning/n/PW_Console#/waivers/new
+      {{org}}/app/c__PW_Console#/waivers/new
       """
     And a Program "Food Rescue" with a Role "Food Sort"
     When the admin types the waiver text, picks "Food Rescue", picks "Every year", reviews it, and clicks Activate
@@ -575,7 +575,7 @@ Feature: Waiver
   Scenario: A coordinator sees who has not signed for Saturday
     Given a coordinator has the Console open on Waivers, Signed
       """
-      {{org}}/lightning/n/PW_Console#/waivers/signed
+      {{org}}/app/c__PW_Console#/waivers/signed
       """
     And a Saturday Shift "Saturday Food Sort" whose role requires the Active "Warehouse Waiver"
     And Ana Ruiz, Ben Cole, and Cara Diaz have Confirmed Assignments on it

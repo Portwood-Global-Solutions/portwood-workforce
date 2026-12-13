@@ -559,7 +559,7 @@ Feature: Shift generation
   Scenario: A coordinator publishes a program with one role
     Given a coordinator has the Console open on New Program
       """
-      {{org}}/lightning/n/PW_Console#/programs/new
+      {{org}}/app/c__PW_Console#/programs/new
       """
     When the coordinator names the program "Food Rescue", adds the role "Sorter", and presses only the blue button through to Publish
     Then the review step read back the program name and the role "Sorter" before Publish
@@ -624,7 +624,7 @@ Feature: Shift generation
     Given an Active program "Food Rescue" with Role "Sorter" at "Main Warehouse"
     And a coordinator has the Console open on New Schedule
       """
-      {{org}}/lightning/n/PW_Console#/schedules/new
+      {{org}}/app/c__PW_Console#/schedules/new
       """
     When the coordinator picks "Food Rescue" and "Sorter", picks Saturday from 9:00 to 12:00 with 6 people for 8 weeks, and presses only the blue button through to Publish
     Then the Role step offered only the roles of "Food Rescue", from the program list
@@ -713,7 +713,7 @@ Feature: Shift generation
     Given three "Sorter" shifts last week on Monday, Wednesday, and Saturday, each with People Needed 6
     And a coordinator has the Console open on the Calendar on last week
       """
-      {{org}}/lightning/n/PW_Console#/calendar
+      {{org}}/app/c__PW_Console#/calendar
       """
     When the coordinator picks the three shifts and copies them 14 days ahead
     Then three new Open shifts exist next week on Monday, Wednesday, and Saturday at the same times with People Needed 6
@@ -883,7 +883,7 @@ Feature: Shift generation
   Scenario: A coordinator picks where a new program happens
     Given a coordinator has the Console open on New Program
       """
-      {{org}}/lightning/n/PW_Console#/programs/new
+      {{org}}/app/c__PW_Console#/programs/new
       """
     And active locations "Main Warehouse" and "Eastside Pantry" and an inactive location "Old Warehouse"
     When the coordinator names the program "Food Rescue", picks "Main Warehouse" on the Where step, adds the role "Sorter", and presses only the blue button through to Publish

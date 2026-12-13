@@ -466,7 +466,7 @@ Feature: Screening
   Scenario: An admin saves a plan with an interview and two references
     Given an admin has the Console open on New Plan
       """
-      {{org}}/lightning/n/PW_Console#/screening/plans/new
+      {{org}}/app/c__PW_Console#/screening/plans/new
       """
     And a program "Youth Mentoring" with a role "Mentor"
     When the admin names the plan "Mentor Screening", adds an Interview step and a Reference step needing 2 references, picks the role "Mentor", and clicks Save on the review step
@@ -539,7 +539,7 @@ Feature: Screening
   Scenario: A coordinator passes an interview and the person moves on
     Given a coordinator has the Console open on Screening
       """
-      {{org}}/lightning/n/PW_Console#/screening
+      {{org}}/app/c__PW_Console#/screening
       """
     And a plan "Mentor Screening" with steps "Interview" and "Two references"
     And a volunteer "Ana Ruiz" in the "Interview" column
