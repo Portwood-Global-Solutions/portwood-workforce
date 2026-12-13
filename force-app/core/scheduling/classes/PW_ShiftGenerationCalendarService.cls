@@ -5,8 +5,13 @@
  * Messaging.sendTemplated and waitlist moves through Waitlist.promoteNext.
  */
 public with sharing class PW_ShiftGenerationCalendarService implements PW_IShiftGenerationCalendarService {
-    // The fewest People Needed: a drop-in (Open-Ended) shift sends 0.
-    private static final Map<Boolean, Integer> FEWEST_PEOPLE = new Map<Boolean, Integer>{ true => 0, false => 1 };
+    // 1 when a shift counts people, 0 for a drop-in (Open-Ended) one, keyed by openEnded (blank
+    // means not a drop-in): the fewest People Needed, and what People Needed is multiplied by.
+    private static final Map<Boolean, Integer> COUNTS_PEOPLE = new Map<Boolean, Integer>{
+        true => 0,
+        false => 1,
+        null => 1
+    };
     private static final String LABEL_VALIDATION = PW_Exception.LABEL_VALIDATION;
     private static final String LABEL_ENDS_BEFORE_START = 'PW_Error_Shf_Ends_Before_Start';
     private static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
@@ -55,7 +60,7 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
         require(
             draft.startsAt != null &&
                 draft.endsAt != null &&
-                (draft.capacity ?? 0) >= FEWEST_PEOPLE.get(Boolean.TRUE.equals(draft.openEnded)) &&
+                (draft.capacity ?? 0) >= COUNTS_PEOPLE.get(draft.openEnded) &&
                 isVisibility(draft.visibility),
             LABEL_VALIDATION
         );
@@ -65,7 +70,7 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
             PW_Event__c = draft.eventId,
             PW_Start__c = draft.startsAt,
             PW_End__c = draft.endsAt,
-            PW_Capacity__c = draft.openEnded == true ? 0 : draft.capacity,
+            PW_Capacity__c = (draft.capacity ?? 0) * COUNTS_PEOPLE.get(draft.openEnded),
             PW_Open_Ended__c = draft.openEnded == true,
             PW_Location__c = draft.locationId,
             PW_Visibility__c = String.isBlank(draft.visibility) ? 'Same as Role' : draft.visibility,
