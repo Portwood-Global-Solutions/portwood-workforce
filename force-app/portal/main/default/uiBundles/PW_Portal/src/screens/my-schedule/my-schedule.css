@@ -1,0 +1,40 @@
+.pw-schedule {
+  display: grid;
+  gap: var(--pw-space-4);
+  max-width: 64rem;
+}
+
+.pw-schedule__section {
+  display: grid;
+  gap: var(--pw-space-2);
+}
+
+.pw-schedule__todos {
+  display: grid;
+  gap: var(--pw-space-2);
+  margin: 0;
+  padding-inline-start: var(--pw-space-4);
+}
+
+.pw-schedule__status {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-1);
+}
+
+.pw-schedule__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
+
+.pw-schedule__feed {
+  display: grid;
+  gap: var(--pw-space-2);
+  justify-items: start;
+}
+
+.pw-schedule__feed-url {
+  overflow-wrap: anywhere;
+}
