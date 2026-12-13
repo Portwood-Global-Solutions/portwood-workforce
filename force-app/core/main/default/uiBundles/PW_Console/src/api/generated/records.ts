@@ -2781,6 +2781,10 @@ export interface SettingsMetadata {
   PW_Max_Wrong_Tries__c: number | null;
   /** Paid Seat Hold Hours. Hours a paid seat given from an event waitlist is held for payment before it goes to the next person. */
   PW_Paid_Hold_Hours__c: number | null;
+  /** Make Households. Give each volunteer with no Account a household Account, so staff can be given access to them. Turn off only if another app gives every Contact an Account. */
+  PW_Make_Households__c: boolean;
+  /** Household Owner. Username of the active user, with a role, who owns the household Accounts Portwood makes. Blank means the user who adds the person. */
+  PW_Household_Owner__c: string | null;
   /** Sign-In Requests per Hour. Sign-in emails allowed per email address or IP address each hour. */
   PW_Requests_Per_Hour__c: number | null;
   /** Sign-In Emails per Day. The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person's first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day. */

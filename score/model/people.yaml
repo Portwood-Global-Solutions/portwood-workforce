@@ -18,6 +18,7 @@ objects:
       safetyOfficer: R
       portal: RE
       demographics: RE
+      contactViewAll: RV
     sample: { count: 120, fixtures: 6 }
     factory:
       with: [Email, PW_Volunteer_Status__c]

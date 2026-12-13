@@ -3158,6 +3158,8 @@ export const settingsFixtures: readonly SettingsMetadata[] = [
     PW_Link_Minutes__c: 15,
     PW_Max_Wrong_Tries__c: 5,
     PW_Paid_Hold_Hours__c: 48,
+    PW_Make_Households__c: true,
+    PW_Household_Owner__c: null,
     PW_Requests_Per_Hour__c: 10,
     PW_Daily_Link_Emails__c: 1000,
     PW_Org_Wrong_Tries__c: 50,
