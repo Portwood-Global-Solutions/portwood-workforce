@@ -315,10 +315,10 @@ private class PW_TrainingCredentialsStaffSpecTest {
             .withStatus('Passed')
             .put('PW_Expires_On__c', today.addDays(-1))
             .insertOne();
-        Integer expired;
+        Integer expiredCount;
         System.runAs(nightly()) {
             Test.startTest();
-            expired = service().expireCredentials(today);
+            expiredCount = service().expireCredentials(today);
             Test.stopTest();
         }
         Map<Id, PW_Qualification__c> saved = reread(new List<Id>{ ana.Id, ben.Id, cara.Id, dev.Id });
@@ -334,7 +334,7 @@ private class PW_TrainingCredentialsStaffSpecTest {
         Assert.isTrue(sends.to(EXPIRED).contains(people[0].Id), 'Ana gets the expired email');
         Assert.areEqual(new Set<Id>{ people[1].Id }, sends.to(EXPIRING), 'Only Ben gets the expiring-soon email');
         Assert.isFalse(sends.to(EXPIRED).contains(people[2].Id), 'No email for Cara');
-        Assert.areEqual(2, expired, 'Two records expired');
+        Assert.areEqual(2, expiredCount, 'Two records expired');
     }
 
     @IsTest
