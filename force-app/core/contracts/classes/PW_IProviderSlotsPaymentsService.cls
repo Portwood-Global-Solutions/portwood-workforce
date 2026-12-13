@@ -26,7 +26,8 @@ public interface PW_IProviderSlotsPaymentsService {
      * only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed.
      *
      * Callers: system. Budget: 3 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result.
+     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Not_Authorized,
+     * PW_Error_Prv_Bad_Status_Change.
      * @param results Results. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

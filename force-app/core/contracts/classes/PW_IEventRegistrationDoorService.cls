@@ -22,9 +22,10 @@ public interface PW_IEventRegistrationDoorService {
     PW_ScanResultDto scanTicket(Id eventId, String ticketCode);
 
     /**
-     * Staff register someone at the door.
+     * Staff register someone at the door. With Make Households on, inserting a Contact adds the
+     * household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: staff. Budget: 6 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 10 SOQL, 5 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Evt_Sold_Out.
      * @param request Request.
      * @return the booking, or the waitlist place, and whether payment is still needed.

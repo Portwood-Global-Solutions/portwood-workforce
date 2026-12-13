@@ -38,6 +38,7 @@ enums:
   OneClickAction: [Confirm, Cancel, Unsubscribe]
   PreferredChannel: [Email, Portal Only]
   Language: [en_US, es]
+  BulkSendKind: [Operational, News]
 
 picklists:
   # A held bulk message is Queued until its hold ends; Stopped is a send stopped in time.
@@ -45,6 +46,7 @@ picklists:
   MessageDirection: PW_Message__c.PW_Direction__c
   PreferredChannel: Contact.PW_Preferred_Channel__c
   Language: Contact.PW_Preferred_Language__c
+  BulkSendKind: PW_Broadcast__c.PW_Kind__c
 
 types:
   AudienceQuery:
@@ -70,6 +72,10 @@ types:
       subject: { type: String, maxLength: 255 }
       bodyHtml: { type: String, maxLength: 32768 }
       sendAt: Datetime?
+      kind:
+        type: BulkSendKind
+        optional: true
+        description: Blank means Operational for a Shift, Event, Role, or Program audience and News for any other
   SendResult:
     description: A held bulk send and when it can no longer be stopped.
     fields:
@@ -85,6 +91,7 @@ types:
       recipients: Integer
       createdByName: String
       sendsAt: Datetime
+      kind: BulkSendKind?
   MessageView:
     description: One logged message.
     fields:
@@ -146,14 +153,28 @@ types:
   TemplatedSend:
     description: >-
       One email another service asks Messaging to send, to exactly one of a Contact, a staff User, or a
-      plain email address (for someone not in Salesforce yet, such as a referee or a referred friend).
-      templateKey is a key from score/templates; mergeValues fill its {placeholders}.
+      plain email address (for someone not in Salesforce yet, such as a referee or a referred friend, or
+      the new address in an email change). templateKey is a key from score/templates; mergeValues fill its
+      {placeholders}.
     fields:
       contactId: Id?
       userId: Id?
       emailAddress: { type: String, optional: true, maxLength: 80, format: email }
+      language:
+        type: Language
+        optional: true
+        description: >-
+          For an emailAddress send only: the language to write it in (identity mail to a new address passes
+          the person's own). Blank is English. A Contact or User always gets their own language.
       templateKey: { type: String, maxLength: 80 }
       relatedRecordId: Id?
+      threadRef:
+        type: String
+        optional: true
+        maxLength: 80
+        description: >-
+          The Thread Ref (PW_Message__c.PW_Thread_Ref__c) of the conversation this email answers, so the logged
+          Message joins it. Used with a conversation template (A21).
       mergeValues: Map<String,String>
   CalendarFeedLink:
     description: The volunteer's private calendar link.
@@ -185,7 +206,13 @@ operations:
     part: Broadcasts
     summary: >-
       Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The
-      coordinator's own subject and words go inside template PW_Bulk_Message.
+      coordinator's own subject and words go inside template PW_Bulk_Message (optOut operational). The Bulk
+      Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a Shift, Event, Role, or Program
+      audience (a roster) and News for NoShiftInDays and Contacts. Operational skips Email Opt Out and
+      Preferred Channel Portal Only and ignores News Email Opt-In; News also skips everyone without News
+      Email Opt-In; quiet hours apply to both. Operational is refused with PW_Error_Validation for an
+      audience that is not a roster, so news never skips the opt-in. The Tag audience has no tag model yet
+      (a later card, MSG-010, after Movement 1), so it is refused with PW_Error_Validation.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -232,7 +259,11 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 1500, rows: 5000 }
   replyToVolunteer:
     part: Inbox
-    summary: A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
+    summary: >-
+      A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
+      A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a
+      conversation template, so the logged Message holds only the reply text, it is never held, and at the
+      daily limit it fails with PW_Error_Msg_Daily_Limit.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -262,7 +293,7 @@ operations:
       bodyText: { type: String, maxLength: 32768 }
       inReplyToId: Id?
     output: MessageView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Not_Found]
     reads: [Message]
     writes: [Message]
     budget: { soql: 2, dml: 1, cpuMs: 500 }
@@ -304,7 +335,10 @@ operations:
     part: Preferences
     summary: >-
       Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the
-      Message's Link Digest, expires at Link Expires On, and works once (Link Used On).
+      Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with
+      PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21: a
+      one-click Cancel of a shift goes through Assignment.cancelAssignments as the system, so the spot goes
+      to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -332,7 +366,15 @@ operations:
     summary: >-
       Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily
       limit. Each send names exactly one recipient (Contact, User, or email address) or its row fails
-      with PW_Error_Validation; a Message is logged with the Contact or the staff User it went to.
+      with PW_Error_Validation; a Message is logged with the Contact or the staff User it went to. An
+      urgent template (score/templates, optOut urgent: sign-in and email-change mail) goes at once to
+      anyone with an address: Email Opt Out, Preferred Channel, and quiet hours never hold or skip it.
+      Merge values marked secret (sign-in codes and links, email-change links) go only into the email
+      handed to Salesforce: the logged Message (PW_Message__c.PW_Body__c), PW_ErrorLog, and debug output
+      get the label email.hiddenValue in their place (RT-18). Secret values live only in memory, so a send
+      that carries one is never held to send later from its Message: it goes now, or its row fails (with
+      PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its language
+      (blank is English).
     callers: [system]
     exposure: [internal]
     inputs:
@@ -372,5 +414,5 @@ operations:
     budget: { soql: 5, dml: 2, cpuMs: 8000 }
 
 jobs:
-  PW_HeldSendJob: { schedule: 'every 5 minutes', calls: releaseHeldSends, batchSize: 200 }
+  PW_HeldSendJob: { schedule: 'hourly', calls: releaseHeldSends, batchSize: 200 }
   PW_ReminderJob: { schedule: 'hourly', calls: sendReminders, batchSize: 200 }

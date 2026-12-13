@@ -60,6 +60,14 @@
         <value xsi:type="xsd:double">5</value>
     </values>
     <values>
+        <field>PW_Paid_Hold_Hours__c</field>
+        <value xsi:type="xsd:double">48</value>
+    </values>
+    <values>
+        <field>PW_Make_Households__c</field>
+        <value xsi:type="xsd:boolean">true</value>
+    </values>
+    <values>
         <field>PW_Requests_Per_Hour__c</field>
         <value xsi:type="xsd:double">10</value>
     </values>

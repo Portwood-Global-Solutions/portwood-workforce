@@ -105,8 +105,7 @@ cards:
           self scope answers 401 before any query'
         - 'logMyPlacementHours: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "logMyPlacementHours: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "logMyPlacementHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/plc/PLC-001.spec.ts
@@ -310,6 +309,7 @@ cards:
       - score/acceptance/plc.feature
     depends_on:
       - PLC-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/plc.feature
       scenarios:

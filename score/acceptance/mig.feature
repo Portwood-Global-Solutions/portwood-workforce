@@ -75,6 +75,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Import.stageFile with "people.csv"
     Then the call is refused
+    And the refusal comes from class access: only Portwood Admin's set has PW_ConsoleImportResource (score/permissions/contracts.yaml), so no Portwood code runs
     And no Import Batch is saved
 
   @card:MIG-001 @api @op:Import.saveMapping
@@ -262,7 +263,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And a staged, mapped, and trialed Import Batch with 210 people rows
     When the system calls Import.importChunk with the Ids of the 200 rows still pending
     Then 200 Contacts are created
-    And the call uses at most 10 SOQL queries, 8 DML statements, and 9000 ms of CPU
+    And the call uses at most 14 SOQL queries, 10 DML statements, and 9000 ms of CPU
 
   @card:MIG-001 @api @op:Import.importChunk @system @bulk
   Scenario: The import job handles 200 rows in one batch
@@ -377,6 +378,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Import.detectV4s
     Then the call is refused
+    And the refusal comes from class access: only Portwood Admin's set has PW_ConsoleImportResource (score/permissions/contracts.yaml), so no Portwood code runs
 
   @card:MIG-002 @api @op:Import.detectV4s @bulk
   Scenario: Detect V4S with 200 records of each kind stays in budget
@@ -408,6 +410,14 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     And one Import Batch is saved with Source "Volunteers for Salesforce"
     And 154 Import Rows are saved under it with Status "Pending"
     And no Program, Role, Shift, Assignment, or Time Entry was created yet
+
+  @card:MIG-002 @api @op:Import.stageV4sMigration @negative
+  Scenario: Stage V4S migration is refused for more than 3,000 records of one kind
+    Given Volunteers for Salesforce is installed with 3,001 Volunteer Hours records and 10 jobs and shifts
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+    When "Ada Admin" calls Import.stageV4sMigration
+    Then the call is refused with "PW_Error_Too_Many"
+    And no Import Batch or Import Row is saved
 
   @card:MIG-002 @api @op:Import.stageV4sMigration @negative
   Scenario: Stage v4s migration is refused: Volunteers for Salesforce isn't installed in this org

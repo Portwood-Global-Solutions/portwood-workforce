@@ -149,9 +149,9 @@ cards:
     test_plan:
       unit:
         - 'submitApplication: Take a public application; match or create the Contact; the answer is the same
-          for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU'
+          for known and unknown emails; budget 12 SOQL, 7 DML, 2000 ms CPU'
         - 'submitPaperApplication: Staff type in a paper application; same matching rules, but staff see the
-          duplicates; budget 8 SOQL, 4 DML, 2000 ms CPU'
+          duplicates; budget 12 SOQL, 6 DML, 2000 ms CPU'
         - 'listReviewQueue: List applications waiting for a decision; budget 3 SOQL, 0 DML, 1000 ms CPU'
         - 'getApplicationDetail: Read one application with its answers and possible duplicate Contacts; budget
           5 SOQL, 0 DML, 800 ms CPU'
@@ -496,6 +496,7 @@ cards:
       - score/acceptance/int.feature
     depends_on:
       - INT-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/int.feature
       scenarios:

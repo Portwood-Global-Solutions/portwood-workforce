@@ -316,7 +316,12 @@ cards:
     screens:
       - insights
     goal: 'The Insights page: trends from metric snapshots, ready-made questions with answers, and a CSV; admins
-      also get Rebuild past days (others do not see it).'
+      also get Rebuild past days (others do not see it). A21: score/labels/insights.yaml carries the keys
+      INS-002 answers with: insights.metric.activePeople, .hours, .shiftsFilled, .fillRate, .noShowRate,
+      .newPeople, .lapsedPeople, and .retentionRate, and insights.question.<key> for each QuestionKey with
+      its dashes turned to dots, as INS-002 builds it (insights.question.how.many.active.people,
+      how.many.hours, how.many.shifts.filled, how.full.are.shifts, how.many.no.shows, how.many.new.volunteers,
+      how.many.lapsed, and how.many.come.back).'
     score_slices:
       - score/contracts/insights.yaml#getInsights
       - score/contracts/insights.yaml#exportInsightsCsv
@@ -426,6 +431,7 @@ cards:
       - force-app/core/main/default/dashboards/PW_Engagement_Dashboards/
       - docs/how-to/watch-volunteer-engagement-on-a-dashboard.md
       - docs/how-to/images/watch-volunteer-engagement-on-a-dashboard/
+      - score/reports/insights.yaml
     test_files:
       - tests/regression/ui/ins/INS-006.spec.ts
       - tests/regression/api/ins/INS-006.spec.ts

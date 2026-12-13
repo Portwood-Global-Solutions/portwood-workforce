@@ -4,8 +4,8 @@
  *
  * One shift on the calendar or a list.
  *
- * Used by ShiftGeneration.createShift, ShiftGeneration.listCalendar, ShiftGeneration.updateShifts,
- * ShiftGeneration.copyShifts.
+ * Used by Assignment.listMyLedShifts, ShiftGeneration.createShift, ShiftGeneration.listCalendar,
+ * ShiftGeneration.updateShifts, ShiftGeneration.copyShifts.
  */
 public inherited sharing class PW_ShiftViewDto {
     /**
@@ -73,6 +73,12 @@ public inherited sharing class PW_ShiftViewDto {
      */
     @AuraEnabled
     public String visibility;
+
+    /**
+     * Location id. Optional.
+     */
+    @AuraEnabled
+    public Id locationId;
 
     /**
      * Location name. Optional.

@@ -36,4 +36,10 @@ public inherited sharing class PW_PendingSendDto {
      */
     @AuraEnabled
     public Datetime sendsAt;
+
+    /**
+     * Kind. One of: Operational, News. Optional.
+     */
+    @AuraEnabled
+    public String kind;
 }
