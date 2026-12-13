@@ -208,6 +208,9 @@
         }
       ]
     },
+    "EmailChangeAck": {
+      "messageKey": "sample.key"
+    },
     "EmergencyContact": {
       "contactId": "003PW0003125692781",
       "name": "Sample name",
@@ -525,7 +528,9 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "Sample preferred language",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
     },
     "MyScreeningStep": {
       "stepName": "Sample step name",
@@ -1951,7 +1956,9 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "Sample preferred language",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
     },
     "PortalIdentity.saveMyProfile": {
       "firstName": "Sample first name",
@@ -1962,7 +1969,12 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language"
+      "preferredLanguage": "Sample preferred language",
+      "messageKey": "sample.key",
+      "pendingEmail": "pat.lee@example.org"
+    },
+    "PortalIdentity.confirmEmailChange": {
+      "messageKey": "sample.key"
     },
     "PortalIdentity.referFriend": {
       "accepted": true,

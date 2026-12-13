@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_PortalIdentityServices, ApexClass:PW_PortalIdentitySignInServiceStub, ApexClass:PW_PortalIdentityProfileServiceStub, ApexClass:PW_PortalIdentityLoginServiceStub')
+@IsTest(testFor='ApexClass:PW_PortalIdentityServices, ApexClass:PW_PortalIdentitySignInServiceStub, ApexClass:PW_PortalIdentityProfileServiceStub, ApexClass:PW_PortalIdentityLoginServiceStub, ApexClass:PW_PortalIdentityEmailChangeServiceStub')
 private class PW_PortalIdentityContractTest {
 
     private static User runner() {
@@ -17,6 +17,7 @@ private class PW_PortalIdentityContractTest {
         PW_ServiceRegistry.setOverride('PW_PortalIdentitySignInService', new PW_PortalIdentitySignInServiceStub());
         PW_ServiceRegistry.setOverride('PW_PortalIdentityProfileService', new PW_PortalIdentityProfileServiceStub());
         PW_ServiceRegistry.setOverride('PW_PortalIdentityLoginService', new PW_PortalIdentityLoginServiceStub());
+        PW_ServiceRegistry.setOverride('PW_PortalIdentityEmailChangeService', new PW_PortalIdentityEmailChangeServiceStub());
     }
 
     @IsTest
@@ -25,6 +26,7 @@ private class PW_PortalIdentityContractTest {
             Assert.isInstanceOfType(PW_PortalIdentityServices.signIn(), PW_IPortalIdentitySignInService.class, 'The registry should hand out the SignIn part');
             Assert.isInstanceOfType(PW_PortalIdentityServices.profile(), PW_IPortalIdentityProfileService.class, 'The registry should hand out the Profile part');
             Assert.isInstanceOfType(PW_PortalIdentityServices.login(), PW_IPortalIdentityLoginService.class, 'The registry should hand out the Login part');
+            Assert.isInstanceOfType(PW_PortalIdentityServices.emailChange(), PW_IPortalIdentityEmailChangeService.class, 'The registry should hand out the EmailChange part');
         }
     }
 

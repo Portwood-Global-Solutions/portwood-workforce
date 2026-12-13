@@ -1029,6 +1029,12 @@ export interface EligibilityResult {
   reasons: EligibilityReason[];
 }
 
+/** Where an email change stands after a link from it was used. */
+export interface EmailChangeAck {
+  /** myProfile.email.checkNew after the current address approved, myProfile.email.changed once the new address is verified */
+  messageKey: string;
+}
+
 /** Who to call for one person on the roster. */
 export interface EmergencyContact {
   /** contact id */
@@ -2035,6 +2041,10 @@ export interface MyProfile {
   emergencyContactPhone?: string | null;
   /** preferred language (at most 10 characters) */
   preferredLanguage: string;
+  /** Answer only, ignored when sent: myProfile.email.checkCurrent when the save started an email change (at most 80 characters) */
+  messageKey?: string | null;
+  /** Answer only (at most 80 characters) */
+  pendingEmail?: string | null;
 }
 
 /** A step as the volunteer sees it. */
@@ -3956,6 +3966,7 @@ export interface ContractTypes {
   EarlyLeave: EarlyLeave;
   EligibilityReason: EligibilityReason;
   EligibilityResult: EligibilityResult;
+  EmailChangeAck: EmailChangeAck;
   EmergencyContact: EmergencyContact;
   EquipmentRequest: EquipmentRequest;
   EquipmentView: EquipmentView;
