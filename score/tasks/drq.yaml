@@ -18,7 +18,7 @@ cards:
       generated PW_*Services accessors, with the keys in score/templates/data-requests.yaml. downloadMyData
       builds the JSON in memory and returns it; it stores no file and the resource answers with
       Cache-Control no-store. Waiver hold uses the setting waiverRetentionYears; the download limit uses
-      formsPerHour through PW_RateLimiter."
+      formsPerHour through PW_RateLimiter. A23: a coordinator does not own the requests made in the portal and has no Modify All, and Data Requests are not shared. So decideDataRequests checks the caller may edit Data Requests (a describe check), reads them in user mode (View All), then saves the decision through PW_DataRequestsRequestsSystem (without sharing); a caller without edit gets PW_Error_Not_Authorized."
     score_slices:
       - score/contracts/data-requests.yaml#Requests
       - score/model/people.yaml#Contact

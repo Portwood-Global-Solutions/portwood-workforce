@@ -131,7 +131,7 @@ cards:
       unit:
         - 'scanTicket: Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app); budget 3
           SOQL, 2 DML, 500 ms CPU'
-        - 'registerWalkUp: Staff register someone at the door; budget 6 SOQL, 3 DML, 1500 ms CPU'
+        - 'registerWalkUp: Staff register someone at the door; budget 10 SOQL, 5 DML, 1500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -164,7 +164,7 @@ cards:
       ProviderSlots.requestCheckout, Messaging.sendTemplated through the generated PW_*Services accessors.
       Emails use the keys in score/templates/event-registration.yaml. registerMe honors joinWaitlist and is
       limited by the setting registrationsPerHour; registerPublic by formsPerHour, both through
-      PW_RateLimiter."
+      PW_RateLimiter. A27: the builder split the service for Code Analyzer's complexity limit (17:55) into PW_EventRegistrationOnlineBooking, Demand, Inputs, Limits, Notices, and Rules, with the shared test setup in PW_EventOnlineTestKit; all are this card's files."
     score_slices:
       - score/contracts/event-registration.yaml#Online
       - score/model/people.yaml#Contact
@@ -193,10 +193,17 @@ cards:
       - force-app/core/events/classes/PW_EventRegistrationOnlineService.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSelector.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSystem.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineBooking.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineDemand.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineInputs.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineLimits.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineNotices.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineRules.cls
     test_files:
       - force-app/core/events/classes/PW_EventRegistrationOnlineServiceTest.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSelectorTest.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSystemTest.cls
+      - force-app/core/events/classes/PW_EventOnlineTestKit.cls
       - tests/regression/api/evt/EVT-003.spec.ts
     read_only:
       - score/contracts/event-registration.yaml
@@ -235,7 +242,7 @@ cards:
           0 DML, 1000 ms CPU'
         - 'getPublicEvent: One published event page; budget 4 SOQL, 0 DML, 500 ms CPU'
         - 'registerPublic: Book an event with only an email address; the ticket arrives by email, and the
-          answer is the same for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU'
+          answer is the same for known and unknown emails; budget 12 SOQL, 7 DML, 2000 ms CPU'
         - 'registerMe: The signed-in volunteer books an event for themselves and their party; budget 9 SOQL, 5
           DML, 2000 ms CPU'
         - "cancelMyRegistration: The signed-in volunteer cancels a booking; the event's waitlist moves up;
@@ -272,11 +279,10 @@ cards:
         - 'registerPublic: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
         - 'registerMe: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'cancelMyRegistration: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'listMyTickets: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
       blue_button: []
@@ -598,6 +604,7 @@ cards:
       - force-app/core/main/default/dashboards/PW_Event_Dashboards/
       - docs/how-to/report-on-event-registrations.md
       - docs/how-to/images/report-on-event-registrations/
+      - score/reports/event-registration.yaml
     test_files:
       - tests/regression/ui/evt/EVT-007.spec.ts
       - tests/regression/api/evt/EVT-007.spec.ts
@@ -759,7 +766,7 @@ cards:
     section: service
     effort: xhigh
     user_facing: false
-    goal: 'A12 decision: promotion to a paid ticket does not book it outright. promoteEventWaitlists holds the
+    goal: "A12 decision: promotion to a paid ticket does not book it outright. promoteEventWaitlists holds the
       seat: Registered, Payment Status Pending, Hold Expires paidHoldHours ahead (setting, default 48), calls
       ProviderSlots.requestCheckout so the payment app sends its pay link (Portwood never builds or keeps a
       payment address), and sends PW_Event_Seat_Held with the deadline. Each run first releases held seats
@@ -767,12 +774,13 @@ cards:
       gives them to the next in line. Add PW_EventHoldJob, an hourly Schedulable that runs promoteEventWaitlists
       for events with an expired hold, registered in the job catalog. A paid result from the payment slot
       confirms the seat as for any paid booking. A follow-up of EVT-003 and EVT-010, in the online service
-      files.'
+      files. A25: cancelMyRegistration no longer promotes in its own transaction. It enqueues PW_EventWaitlistQueue for that event (check Limits.getQueueableJobs() first; with none left the hourly job fills the spot), which runs promoteEventWaitlists: a free ticket is booked, a paid one held. PW_EventHoldJob also finds events with a free spot and someone waiting, as the safety net. In a scratch org, check that the guest-token path enqueues it, and record the answer in the pull request. EVT-003's cancel scenario now checks Cara once the queued run finishes, so update its regression script (EVT-003.spec.ts, in your files) to wait for the run."
     score_slices:
       - score/contracts/event-registration.yaml#promoteEventWaitlists
       - score/model/events.yaml#PW_Registration__c
       - score/model/settings.yaml#PW_Settings__mdt
       - score/templates/event-registration.yaml
+      - score/contracts/event-registration.yaml#cancelMyRegistration
     implements: []
     consumes:
       - ProviderSlots.requestCheckout
@@ -784,10 +792,13 @@ cards:
       - force-app/core/events/classes/PW_EventRegistrationOnlineService.cls
       - force-app/core/events/classes/PW_EventRegistrationOnlineSelector.cls
       - force-app/core/events/classes/PW_EventHoldJob.cls
+      - force-app/core/events/classes/PW_EventWaitlistQueue.cls
     test_files:
       - force-app/core/events/classes/PW_EventRegistrationOnlineServiceTest.cls
       - force-app/core/events/classes/PW_EventHoldJobTest.cls
+      - force-app/core/events/classes/PW_EventWaitlistQueueTest.cls
       - tests/regression/api/evt/EVT-011.spec.ts
+      - tests/regression/api/evt/EVT-003.spec.ts
     read_only:
       - score/contracts/event-registration.yaml
       - force-app/core/contracts/classes/
@@ -806,12 +817,17 @@ cards:
       scenarios:
         - A paid seat from the waitlist is held until it is paid
         - An unpaid held seat goes to the next person
+        - A cancelled seat goes to the next person through a queued run
+        - The hourly hold job fills a free spot someone is waiting for
     test_plan:
       unit:
         - 'promoteEventWaitlists: a free seat is booked at once; a paid seat is held; budget 9 SOQL, 5 DML,
           4000 ms CPU'
         - Hold Expires is paidHoldHours from now, read from Portwood Settings
-        - PW_EventHoldJob finds only events with an expired hold and runs promoteEventWaitlists for them
+        - PW_EventHoldJob finds events with an expired hold, and events with a free spot and someone waiting,
+          and runs promoteEventWaitlists for them (A25)
+        - cancelMyRegistration enqueues one PW_EventWaitlistQueue for its event, which books a free ticket or
+          holds a paid one for the next in line; with no Queueable left it queues nothing and the cancel still works
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:

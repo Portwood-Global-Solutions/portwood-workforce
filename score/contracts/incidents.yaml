@@ -6,7 +6,8 @@ summary: >-
   Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to
   closure; and post-shift and post-event surveys that feed a satisfaction score per program and per
   lead. Safety contacts are the active users in the Safety Officer permission set group, plus the
-  Safety Inbox address in Portwood Settings when one is set.
+  Safety Inbox address in Portwood Settings when one is set. A23: Incidents get no sharing and no new Modify All, so
+  everyone sees only the ones they reported; updateIncident reaches the rest through a system path.
 access: [Admin, Coordinator, SafetyOfficer, ShiftLead, EventStaff, ChapterCoordinator]
 
 parts:
@@ -49,6 +50,12 @@ types:
     fields:
       shiftId: Id?
       eventId: Id?
+      locationId:
+        {
+          type: Id,
+          optional: true,
+          description: "A23: where it happened, for an incident at no shift or event; otherwise the Location is the Shift's or Event's"
+        }
       occurredAt: Datetime
       kind: IncidentKind
       severity: IncidentSeverity
@@ -153,7 +160,7 @@ operations:
     summary: >-
       File an incident from the Console and tell the safety contacts. The service checks the caller may
       create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private
-      details but cannot read them back.
+      details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -162,19 +169,20 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Not_Authorized]
     reads: [Shift, Event, Contact, User, PermissionSetAssignment, Settings]
     writes: [Incident, Message]
-    budget: { soql: 4, dml: 2, cpuMs: 800 }
+    budget: { soql: 10, dml: 2, cpuMs: 800 }
   reportLedIncident:
     part: Safety
-    summary: A shift lead files an incident for a shift they lead.
+    summary: >-
+      A shift lead files an incident for a shift they lead. A23: Location is the shift's Location. Its budget counts notifySafetyContacts.
     callers: [leadToken]
     exposure: [rest]
     inputs:
       draft: IncidentDraft
     output: IncidentView
-    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation]
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Not_Found]
     reads: [Shift, Contact, Assignment]
     writes: [Incident, Message]
-    budget: { soql: 5, dml: 2, cpuMs: 800 }
+    budget: { soql: 12, dml: 2, cpuMs: 800 }
   listIncidents:
     part: Safety
     summary: Incidents for staff and the safety officer; others see the ones they reported, without private details.
@@ -190,7 +198,8 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 500 }
   updateIncident:
     part: Safety
-    summary: The safety officer records follow-up and moves an incident toward closed.
+    summary: >-
+      The safety officer records follow-up and moves an incident toward closed. A23: it first checks the caller may edit Incidents (a describe check: safety officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no Modify All and no sharing.
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
@@ -205,7 +214,7 @@ operations:
     summary: >-
       Tell the safety contacts about new or escalated incidents, by email (template PW_Incident_Alert)
       and in-app notification (custom notification type PW_Safety_Alert). Returns how many people
-      were told.
+      were told. A23: its budget counts Messaging.sendTemplated (4 SOQL, 1 DML) and the notification type lookup.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -214,7 +223,7 @@ operations:
     errors: [PW_Error_Inc_No_Safety_Contact]
     reads: [Incident, User, PermissionSetAssignment, Settings]
     writes: [Message]
-    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+    budget: { soql: 7, dml: 1, cpuMs: 1500 }
   listMySurveys:
     part: Surveys
     summary: Surveys waiting for the signed-in volunteer.
@@ -234,20 +243,21 @@ operations:
     inputs:
       input: SurveyInput
     output: SubmitResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating]
+    errors: [PW_Error_Not_Authorized, PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating, PW_Error_Not_Found]
     reads: [Assignment, Registration, SurveyResponse]
     writes: [SurveyResponse]
     budget: { soql: 3, dml: 1, cpuMs: 300 }
   getSatisfaction:
     part: Surveys
-    summary: Average ratings per program or lead, small groups hidden.
+    summary: >-
+      Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access.
     callers: [staff]
     exposure: [aura]
     cacheable: true
     inputs:
       query: SatisfactionQuery
     output: List<SatisfactionRow>
-    errors: [PW_Error_Validation]
+    errors: [PW_Error_Validation, PW_Error_Not_Authorized]
     reads: [SurveyResponse, Program, Shift]
     writes: []
     budget: { soql: 3, dml: 0, cpuMs: 1500 }
@@ -255,7 +265,11 @@ operations:
     part: Surveys
     summary: >-
       After shifts and events end, email the survey link (template PW_Survey_Invite) to people who came,
-      once: it stamps Survey Sent On on the Assignment or Registration.
+      once: it stamps Survey Sent On on the Assignment or Registration. A23: it stamps only rows whose send
+      went (or was held to send later) and rows that can never get one (no email, or opted out); a row that
+      failed (such as the daily limit) stays unstamped and is tried again, and only shifts and events that
+      ended in the last 3 days are read, so a row that keeps failing stops. It takes 200 rows a call;
+      PW_SurveyInviteJob queues itself again while rows are left, at most 10 runs an hour.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -264,7 +278,7 @@ operations:
     errors: []
     reads: [Assignment, Registration, Shift, Event]
     writes: [Message, Assignment, Registration]
-    budget: { soql: 4, dml: 3, cpuMs: 5000 }
+    budget: { soql: 6, dml: 3, cpuMs: 5000 }
 
 jobs:
   PW_SurveyInviteJob: { schedule: 'hourly', calls: sendSurveyInvites, batchSize: 200 }

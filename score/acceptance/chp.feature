@@ -208,7 +208,7 @@ Feature: Chapters
     And another volunteer "Ben Cole"
     And Ana is signed in to the portal
     When Ana sets the chapters she follows to Ben's Contact Id
-    Then the call is refused with "PW_Error_Not_Authorized" and status 400
+    Then the call is refused with "PW_Error_Validation" and status 400
     And Ana still follows "North Chapter" only
 
   @card:CHP-001 @api @op:Chapters.followChapters @guest @negative
@@ -480,3 +480,86 @@ Feature: Chapters
     When "Kim Diaz" saves a new Program "Book Drive" and the service calls Chapters.queueSharing for it
     Then one PW_ChapterSharingQueue job is queued
     And when the job runs, "Book Drive" has an Edit share with PW_All_Staff and "Lee Park" can edit it
+
+  @card:CHP-009 @api @op:Chapters.shareChapterRecords @system
+  Scenario: Any coordinator can log entries on a metric another coordinator made
+    Given Chapters is off, and coordinators "Kim Diaz" and "Lee Park", both in PW_All_Staff
+    And "Kim Diaz" saved an Impact Metric "Meals Served" with no Program, and the queued sharing job ran
+      """
+      Impact Metric = PW_Impact_Metric__c, Impact Entry = PW_Impact_Entry__c
+      """
+    When "Lee Park" logs an Impact Entry of 120 on "Meals Served"
+    Then the entry is saved, and "Meals Served" has an Edit share with PW_All_Staff (reason PW_All_Staff__c)
+    And with Chapters on, a metric whose Program is in chapter "North" is shared with North's group instead
+
+  @card:CHP-010 @api @op:Chapters.shareChapterRecords @system
+  Scenario: A safety officer decides a step on Screening Progress a coordinator made
+    Given Chapters is off, a coordinator "Kim Diaz", and a safety officer "Sam Ortiz", both in PW_All_Staff
+    And "Kim Diaz" put "Ana Ruiz" on "Mentor Screening", and the queued sharing job ran
+      """
+      Screening Progress = PW_Volunteer_Screening__c, reason PW_All_Staff__c
+      """
+    When "Sam Ortiz" passes Ana's "Background check" step
+    Then the step is Passed, though "Kim Diaz" owns the record
+
+  @card:CHP-010 @api @op:Chapters.shareChapterRecords @system @security
+  Scenario: A Chapter Coordinator sees the screenings of their own chapter only
+    Given Chapters is on, with chapters "North" and "South", and "Nia Hall" the Chapter Coordinator of North
+    And "Ana Ruiz" of North and "Ben Cole" of South are on "Mentor Screening", made by a coordinator
+    When the sharing job has run and "Nia Hall" opens the Screening Board
+    Then she sees Ana and can decide her steps
+    And she does not see Ben
+
+  @card:CHP-010 @api @op:Chapters.queueSharing @guest @system
+  Scenario: A reference answered on the public form is shared with staff
+    Given a coordinator asked "Pat Lee" for a reference for "Ana Ruiz"
+    When Pat answers on the public reference form, saved as the site guest
+    Then the Reference is queued for sharing, or shared by the nightly run when the guest cannot queue it
+    And a second coordinator can read Pat's answers
+
+  @card:CHP-010 @api @op:Chapters.queueSharing @bulk
+  Scenario: Save 200 Screening Progress records and they are shared in one queued job
+    Given a coordinator and 200 volunteers
+    When the coordinator puts all 200 on "Mentor Screening" in one call
+    Then one PW_ChapterSharingQueue job is queued for them
+    And when it runs, every record has a PW_All_Staff share
+
+  @card:CHP-011 @api @op:Chapters.shareChapterRecords @system
+  Scenario: Any coordinator can change an intake form another coordinator made
+    Given coordinators "Kim Diaz" and "Lee Park", both in PW_All_Staff
+    And "Kim Diaz" made the intake form "Food Bank Volunteers", and the queued sharing job ran
+    When "Lee Park" renames it "Food Bank Helpers"
+    Then the form is saved with the new name
+
+  @card:CHP-011 @api @op:Chapters.shareChapterRecords @system @security
+  Scenario: A Chapter Coordinator reads the staff notes of their own chapter's volunteers
+    Given Chapters is on, and "Nia Hall" the Chapter Coordinator of North
+    And a coordinator wrote a staff note on "Ana Ruiz" of North and one on "Ben Cole" of South
+    When the sharing job has run and "Nia Hall" opens the notes
+    Then she reads Ana's note and not Ben's
+
+  @card:CHP-011 @api @op:Chapters.shareChapterRecords @system
+  Scenario: A coordinator decides a swap a volunteer asked for in the portal
+    Given "Ana Ruiz" offered her Saturday booking for a swap in the portal
+    When the queued sharing job has run and a coordinator approves the swap
+    Then the swap is saved as approved
+
+  @card:CHP-011 @api @op:Chapters.queueSharing @bulk
+  Scenario: Save 200 Volunteer Skills and they are shared in one queued job
+    Given 200 volunteers who each add a skill in one import
+    Then one PW_ChapterSharingQueue job is queued for the 200 Volunteer Skills
+    And when it runs, each has a share with its Person's chapter group or PW_All_Staff
+
+  @card:CHP-012 @api @op:Chapters.shareChapterRecords @system
+  Scenario: Any coordinator can change a waiver template another coordinator made
+    Given coordinators "Kim Diaz" and "Lee Park", both in PW_All_Staff, and a Chapter Coordinator "Nia Hall"
+    And "Kim Diaz" made the waiver template "Youth Waiver", and the queued sharing job ran
+    When "Lee Park" edits its text
+    Then the template is saved
+    And "Nia Hall" can read it but cannot change it
+
+  @card:CHP-012 @api @op:Chapters.queueSharing @bulk
+  Scenario: Save 200 tags and they are shared in one queued job
+    Given a coordinator who adds 200 tags in one call
+    Then one PW_ChapterSharingQueue job is queued for them
+    And when it runs, each tag has a PW_All_Staff share

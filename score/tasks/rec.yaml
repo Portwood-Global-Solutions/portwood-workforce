@@ -9,11 +9,11 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_RecognitionAwardsService, implementing PW_IRecognitionAwardsService from
+    goal: "Build PW_RecognitionAwardsService, implementing PW_IRecognitionAwardsService from
       score/contracts/recognition.yaml: milestones, badges, certificates, and the nightly award pass. Queries
       go in PW_RecognitionAwardsSelector with bind variables and WITH USER_MODE. Also build the nightly 03:00
       job PW_RecognitionJob. Calls Hours.getHoursTotals, Messaging.sendTemplated through the generated
-      PW_*Services accessors.'
+      PW_*Services accessors. A22: insert awards in user mode, then call PW_RecognitionAwardsSystem.markThanked(ids) (without sharing, with a header comment) to set PW_Notified__c; evaluateAwards is 4 DML. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Milestone_Certificate. A27: the builder split the work for Code Analyzer's complexity limit (17:55) into PW_RecognitionAwardsPass, Badges, Certificates, and Milestones, with test doubles in PW_RecognitionAwardsDoubles; all are this card's files. Certificates reach the document provider through an interim System.Callable until PLT-009 merges; the REC-005 catch-up switches it to PW_DocumentProviders.resolve()."
     score_slices:
       - score/contracts/recognition.yaml#Awards
       - score/model/people.yaml#Contact
@@ -35,11 +35,19 @@ cards:
       - force-app/core/recognition/classes/PW_RecognitionAwardsService.cls
       - force-app/core/recognition/classes/PW_RecognitionAwardsSelector.cls
       - force-app/core/recognition/classes/PW_RecognitionJob.cls
+      - force-app/core/recognition/classes/PW_RecognitionAwardsSystem.cls
+      - force-app/core/recognition/classes/PW_RecognitionAwardsPass.cls
+      - force-app/core/recognition/classes/PW_RecognitionAwardsBadges.cls
+      - force-app/core/recognition/classes/PW_RecognitionAwardsCertificates.cls
+      - force-app/core/recognition/classes/PW_RecognitionAwardsMilestones.cls
     test_files:
       - force-app/core/recognition/classes/PW_RecognitionAwardsServiceTest.cls
       - force-app/core/recognition/classes/PW_RecognitionAwardsSelectorTest.cls
       - force-app/core/recognition/classes/PW_RecognitionJobTest.cls
       - tests/regression/api/rec/REC-001.spec.ts
+      - force-app/core/recognition/classes/PW_RecognitionAwardsSystemTest.cls
+      - force-app/core/recognition/classes/PW_RecognitionAwardsDoubles.cls
+      - force-app/core/recognition/classes/PW_RecognitionAwardsCertificatesTest.cls
     read_only:
       - score/contracts/recognition.yaml
       - force-app/core/contracts/classes/
@@ -65,7 +73,7 @@ cards:
     test_plan:
       unit:
         - 'evaluateAwards: Give any milestones and badges volunteers have newly earned (after hours approval,
-          and nightly for anniversaries); budget 6 SOQL, 3 DML, 3000 ms CPU'
+          and nightly for anniversaries); budget 6 SOQL, 4 DML, 3000 ms CPU'
         - 'saveMilestone: Save a milestone; budget 1 SOQL, 1 DML, 300 ms CPU'
         - 'saveMilestone takes exactly one of thresholdHours, thresholdShifts, thresholdYears; it sets Type
           (Hours, Shifts, Years) and Threshold. None, or more than one, answers PW_Error_Rec_No_Threshold'
@@ -404,6 +412,7 @@ cards:
       - score/acceptance/rec.feature
     depends_on:
       - REC-001
+      - PLT-009
       - REC-002
       - REC-003
       - REC-004
@@ -413,6 +422,7 @@ cards:
     test_plan:
       unit:
         - 'REC-001: tests written apart from the code (PW_RecognitionAwardsServiceTest.cls, PW_RecognitionAwardsSelectorTest.cls, PW_RecognitionJobTest.cls); regression scripts tests/regression/api/rec/REC-001.spec.ts pass every scenario, with no fixme'
+        - 'REC-001: once PLT-009 has merged, PW_RecognitionAwardsCertificates makes the certificate through PW_DocumentProviders.resolve().renderPdf, not the interim System.Callable, and a test proves it (A27)'
         - 'REC-002: tests written apart from the code (PW_RecognitionViewsServiceTest.cls, PW_RecognitionViewsSelectorTest.cls, PW_RecognitionViewsSystemTest.cls); regression scripts tests/regression/api/rec/REC-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'REC-003: tests written apart from the code (RecognitionScreen.test.tsx); regression scripts tests/regression/ui/rec/REC-003.spec.ts and tests/regression/api/rec/REC-003.spec.ts pass every scenario, with no fixme; the article thank-volunteers-with-badges-and-milestones with a screenshot of every step'
         - 'REC-004: tests written apart from the code (MyRecognitionScreen.test.tsx); regression scripts tests/regression/ui/rec/REC-004.spec.ts and tests/regression/api/rec/REC-004.spec.ts pass every scenario, with no fixme; the article see-your-badges-and-milestones with a screenshot of every step; a red team pass over its guest and public paths'
