@@ -103,7 +103,7 @@ public with sharing class PW_HoursEntryLines {
             entry.placementId == null || entry.placementId.getSObjectType() == PW_Placement__c.SObjectType,
             'PW_Error_Validation'
         );
-        if (entry.hours > PW_HoursEntryTotals.dailyLimit()) {
+        if (entry.hours > PW_HoursRules.dailyLimit()) {
             throw PW_Exception.validation('PW_Error_Hrs_Hours_Too_High', 'More hours than fit in one day');
         }
     }
@@ -111,30 +111,29 @@ public with sharing class PW_HoursEntryLines {
     /**
      * Refuses hours that would put a person past the daily limit on a day.
      * @param rows the new Time Entries
-     * @param people the people with their hours near those days
+     * @param people the people read with PW_HoursRules.withHoursNear
      */
     public static void checkDailyLimit(List<PW_Time_Entry__c> rows, List<Contact> people) {
-        Map<String, Decimal> byDay = new Map<String, Decimal>();
-        for (Contact person : people) {
-            for (PW_Time_Entry__c existing : person.PW_Time_Entries__r) {
-                addTo(byDay, person.Id + '|' + existing.PW_Date__c, existing.PW_Hours__c);
-            }
-            for (PW_Assignment__c shift : person.PW_Assignments__r) {
-                addTo(byDay, person.Id + '|' + shift.PW_Shift__r.PW_Start__c.date(), shift.PW_Hours__c);
-            }
-        }
-        Decimal dailyLimit = PW_HoursEntryTotals.dailyLimit();
+        PW_HoursRules.HoursByDay byDay = PW_HoursRules.hoursByPersonDay(people);
         for (PW_Time_Entry__c row : rows) {
-            if (addTo(byDay, row.PW_Contact__c + '|' + row.PW_Date__c, row.PW_Hours__c) > dailyLimit) {
+            if (!byDay.fitsInDay(row.PW_Contact__c, row.PW_Date__c, row.PW_Hours__c)) {
                 throw PW_Exception.validation('PW_Error_Hrs_Hours_Too_High', 'More hours than fit in one day');
             }
+            byDay.add(row.PW_Contact__c, row.PW_Date__c, row.PW_Hours__c);
         }
     }
 
-    private static Decimal addTo(Map<String, Decimal> byDay, String key, Decimal hours) {
-        Decimal total = (byDay.get(key) ?? 0) + (hours ?? 0);
-        byDay.put(key, total);
-        return total;
+    /**
+     * The days from one day to another, for PW_HoursRules.
+     * @param fromDay the first day
+     * @param toDay the last day
+     * @return the range
+     */
+    public static PW_DateRangeDto range(Date fromDay, Date toDay) {
+        PW_DateRangeDto days = new PW_DateRangeDto();
+        days.startDate = fromDay;
+        days.endDate = toDay;
+        return days;
     }
 
     /**

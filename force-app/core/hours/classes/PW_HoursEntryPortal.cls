@@ -8,8 +8,6 @@ public with sharing class PW_HoursEntryPortal {
     private static final String LABEL_VALIDATION = 'PW_Error_Validation';
     private static final String APPROVED = 'Approved';
     private static final String PENDING = 'Pending';
-    private static final String AUTOMATIC = 'Automatic';
-    private static final String ORG_DEFAULT = 'Org Default';
 
     private final PW_HoursEntrySystem data = new PW_HoursEntrySystem();
 
@@ -37,7 +35,7 @@ public with sharing class PW_HoursEntryPortal {
             throw PW_Exception.notAuthorized('The signed-in person was not found');
         }
         PW_HoursEntryLines.checkDailyLimit(new List<PW_Time_Entry__c>{ row }, new List<Contact>{ person });
-        if (modeOf(program) == AUTOMATIC) {
+        if (PW_HoursRules.hoursStatus(program?.PW_Hours_Approval_Mode__c) == APPROVED) {
             row.PW_Status__c = APPROVED;
             row.PW_Approved_On__c = Datetime.now();
         }
@@ -102,11 +100,6 @@ public with sharing class PW_HoursEntryPortal {
         row.PW_Program__c = program.Id;
         row.PW_Chapter__c = program.PW_Chapter__c;
         return program;
-    }
-
-    private static String modeOf(PW_Program__c program) {
-        String mode = program?.PW_Hours_Approval_Mode__c;
-        return String.isBlank(mode) || mode == ORG_DEFAULT ? PW_HoursEntryTotals.approvalMode() : mode;
     }
 
     private static Id signedIn(PW_Identity identity) {

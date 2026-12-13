@@ -26,31 +26,11 @@ public without sharing class PW_HoursEntrySystem {
      * @return the person with Time Entries and Assignments near that day, or null
      */
     public Contact withHoursNear(Id contactId, Date day) {
-        Datetime fromAt = Datetime.newInstance(day.addDays(-1), Time.newInstance(0, 0, 0, 0));
-        Datetime toAt = Datetime.newInstance(day.addDays(2), Time.newInstance(0, 0, 0, 0));
-        List<Contact> found = [
-            SELECT
-                Id,
-                Name,
-                (
-                    SELECT PW_Date__c, PW_Hours__c
-                    FROM PW_Time_Entries__r
-                    WHERE PW_Date__c = :day AND PW_Status__c != 'Rejected'
-                ),
-                (
-                    SELECT PW_Hours__c, PW_Shift__r.PW_Start__c
-                    FROM PW_Assignments__r
-                    WHERE
-                        PW_Hours__c != NULL
-                        AND PW_Hours_Status__c != 'Rejected'
-                        AND PW_Shift__r.PW_Start__c >= :fromAt
-                        AND PW_Shift__r.PW_Start__c < :toAt
-                )
-            FROM Contact
-            WHERE Id = :contactId
-            WITH SYSTEM_MODE
-            LIMIT 1
-        ];
+        List<Contact> found = PW_HoursRules.withHoursNear(
+            new Set<Id>{ contactId },
+            PW_HoursEntryLines.range(day, day),
+            AccessLevel.SYSTEM_MODE
+        );
         return found.isEmpty() ? null : found[0];
     }
 

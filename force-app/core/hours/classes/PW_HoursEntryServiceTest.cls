@@ -161,7 +161,7 @@ private class PW_HoursEntryServiceTest {
             Contact ana = person('Ruiz');
             PW_TestDataFactoryScheduling.timeEntry()
                 .insertRows(new List<Map<SObjectField, Object>>{ approvedEntry(ana.Id, yesterday().addDays(-1), 10) });
-            Decimal dailyLimit = PW_HoursEntryTotals.dailyLimit();
+            Decimal dailyLimit = PW_HoursRules.dailyLimit();
 
             Assert.areEqual(
                 'PW_Error_Hrs_Hours_Too_High',

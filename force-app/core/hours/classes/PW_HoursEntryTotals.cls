@@ -6,7 +6,6 @@
 public with sharing class PW_HoursEntryTotals {
     private static final String SETTINGS_RECORD = 'Default';
     private static final Decimal DEFAULT_HOUR_VALUE = 34.79;
-    private static final Decimal DEFAULT_DAILY_LIMIT = 12;
 
     private final Integer thisYear = Date.today().year();
     private final Map<Id, Contact> fresh = new Map<Id, Contact>();
@@ -103,22 +102,6 @@ public with sharing class PW_HoursEntryTotals {
      */
     public static Decimal hourValue() {
         return settings()?.PW_Volunteer_Hour_Value__c ?? DEFAULT_HOUR_VALUE;
-    }
-
-    /**
-     * The most hours one person may have on one day, from Portwood Settings.
-     * @return the daily limit
-     */
-    public static Decimal dailyLimit() {
-        return settings()?.PW_Daily_Hours_Limit__c ?? DEFAULT_DAILY_LIMIT;
-    }
-
-    /**
-     * Who approves hours in the org, from Portwood Settings.
-     * @return Automatic, Coordinator, or Shift Lead
-     */
-    public static String approvalMode() {
-        return settings()?.PW_Hours_Approval_Mode__c ?? 'Coordinator';
     }
 
     private static PW_Settings__mdt settings() {

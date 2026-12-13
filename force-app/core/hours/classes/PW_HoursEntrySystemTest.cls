@@ -122,11 +122,7 @@ private class PW_HoursEntrySystemTest {
                 'The program comes from the placement'
             );
             Assert.isNull(loose.programName, 'Hours need not name a program');
-            Assert.areEqual(
-                PW_HoursEntryTotals.approvalMode() == 'Automatic' ? 'Approved' : 'Pending',
-                loose.status,
-                'With no program, the org decides'
-            );
+            Assert.areEqual(PW_HoursRules.hoursStatus('Org Default'), loose.status, 'With no program, the org decides');
         }
     }
 
@@ -147,7 +143,7 @@ private class PW_HoursEntrySystemTest {
             );
             Assert.areEqual(
                 'PW_Error_Hrs_Hours_Too_High',
-                refusalOf(signedIn(ana.Id), entryOf(null, PW_HoursEntryTotals.dailyLimit() + 1)),
+                refusalOf(signedIn(ana.Id), entryOf(null, PW_HoursRules.dailyLimit() + 1)),
                 'Too many hours are refused'
             );
             Assert.areEqual(

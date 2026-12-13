@@ -7,38 +7,14 @@ public with sharing class PW_HoursEntrySelector {
 
     /**
      * Reads people with the hours already on their record near some days, so the daily limit can be
-     * checked: Time Entries that are not rejected, and shift hours that are not rejected.
+     * checked; PW_HoursRules says which hours count.
      * @param contactIds the people
      * @param fromDay the first day
      * @param toDay the last day
      * @return the people with their Time Entries and Assignments in the window
      */
     public List<Contact> selectWithHoursNear(Set<Id> contactIds, Date fromDay, Date toDay) {
-        Datetime fromAt = Datetime.newInstance(fromDay.addDays(-1), Time.newInstance(0, 0, 0, 0));
-        Datetime toAt = Datetime.newInstance(toDay.addDays(2), Time.newInstance(0, 0, 0, 0));
-        return [
-            SELECT
-                Id,
-                Name,
-                (
-                    SELECT PW_Date__c, PW_Hours__c
-                    FROM PW_Time_Entries__r
-                    WHERE PW_Date__c >= :fromDay AND PW_Date__c <= :toDay AND PW_Status__c != 'Rejected'
-                ),
-                (
-                    SELECT PW_Hours__c, PW_Shift__r.PW_Start__c
-                    FROM PW_Assignments__r
-                    WHERE
-                        PW_Hours__c != NULL
-                        AND PW_Hours_Status__c != 'Rejected'
-                        AND PW_Shift__r.PW_Start__c >= :fromAt
-                        AND PW_Shift__r.PW_Start__c < :toAt
-                )
-            FROM Contact
-            WHERE Id IN :contactIds
-            WITH USER_MODE
-            LIMIT :MAX_ROWS
-        ];
+        return PW_HoursRules.withHoursNear(contactIds, PW_HoursEntryLines.range(fromDay, toDay), AccessLevel.USER_MODE);
     }
 
     /**
