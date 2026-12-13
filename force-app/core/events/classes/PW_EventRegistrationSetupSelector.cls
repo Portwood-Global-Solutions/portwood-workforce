@@ -5,6 +5,8 @@
  * selector writes its own SOQL instead of using PW_Selector's field list.
  */
 public inherited sharing class PW_EventRegistrationSetupSelector {
+    /** Registration statuses that take a seat. */
+    private static final Set<String> SEATED = new Set<String>{ 'Registered', 'Attended' };
     /** Registration statuses that count toward an event's numbers. */
     private static final Set<String> COUNTED = new Set<String>{ 'Registered', 'Waitlisted', 'Attended' };
     /** The most events one staff list returns. */
@@ -15,7 +17,8 @@ public inherited sharing class PW_EventRegistrationSetupSelector {
         'SELECT Id, Name, PW_Program__c, PW_Event_Type__c, PW_Status__c, PW_Start__c, PW_End__c, ' +
         'PW_Capacity__c, {campaign}PW_Location__r.Name, ' +
         '(SELECT Id FROM PW_Sessions__r), ' +
-        '(SELECT Id, PW_Price__c, PW_Active__c FROM PW_Ticket_Types__r), ' +
+        '(SELECT Id, Name, PW_Price__c, PW_Capacity__c, PW_Active__c FROM PW_Ticket_Types__r ' +
+        'ORDER BY PW_Price__c ASC, Name ASC), ' +
         '(SELECT PW_Status__c, PW_Party_Size__c FROM PW_Registrations__r WHERE PW_Status__c IN :counted) ' +
         'FROM PW_Event__c WHERE ';
 
@@ -147,5 +150,31 @@ public inherited sharing class PW_EventRegistrationSetupSelector {
             WHERE CampaignId IN :campaignIds AND ContactId IN :contactIds
             WITH USER_MODE
         ];
+    }
+
+    /**
+     * Seats taken on each ticket type: Registered and Attended bookings, party size included (a
+     * booking with no party size is one seat).
+     * @param ticketTypeIds the ticket types
+     * @return seats taken by ticket type Id; a ticket type with none is left out
+     */
+    public Map<Id, Integer> selectSeatsTaken(Set<Id> ticketTypeIds) {
+        Map<Id, Integer> taken = new Map<Id, Integer>();
+        for (AggregateResult row : [
+            SELECT
+                PW_Ticket_Type__c ticket,
+                SUM(PW_Party_Size__c) people,
+                COUNT(Id) bookings,
+                COUNT(PW_Party_Size__c) sized
+            FROM PW_Registration__c
+            WHERE PW_Ticket_Type__c IN :ticketTypeIds AND PW_Status__c IN :SEATED
+            WITH USER_MODE
+            GROUP BY PW_Ticket_Type__c
+        ]) {
+            Decimal people = (Decimal) row.get('people');
+            Integer unsized = (Integer) row.get('bookings') - (Integer) row.get('sized');
+            taken.put((Id) row.get('ticket'), (people == null ? 0 : people.intValue()) + unsized);
+        }
+        return taken;
     }
 }

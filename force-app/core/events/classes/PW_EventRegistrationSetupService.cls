@@ -31,7 +31,8 @@ public with sharing class PW_EventRegistrationSetupService implements PW_IEventR
             Database.insert(event, AccessLevel.USER_MODE);
         }
         children.save(event, draft);
-        return views.toView(event, locationName, children.registrations());
+        PW_EventTicketTypeViews tickets = new PW_EventTicketTypeViews(event.Id, children.tickets);
+        return views.withTickets(tickets).toView(event, locationName, children.registrations());
     }
 
     /**
@@ -54,7 +55,8 @@ public with sharing class PW_EventRegistrationSetupService implements PW_IEventR
         Database.update(updates, AccessLevel.USER_MODE);
         Database.insert(inserts, AccessLevel.USER_MODE);
         event.PW_Status__c = STATUS_PUBLISHED;
-        return views.toView(event, event.PW_Location__r?.Name, event.PW_Registrations__r);
+        PW_EventTicketTypeViews tickets = new PW_EventTicketTypeViews(new List<PW_Event__c>{ event });
+        return views.withTickets(tickets).toView(event, event.PW_Location__r?.Name, event.PW_Registrations__r);
     }
 
     /**
@@ -68,7 +70,9 @@ public with sharing class PW_EventRegistrationSetupService implements PW_IEventR
         Datetime fromTime = Datetime.newInstance(checked.range.startDate, Time.newInstance(0, 0, 0, 0));
         Datetime toTime = Datetime.newInstance(checked.range.endDate.addDays(1), Time.newInstance(0, 0, 0, 0));
         List<PW_EventViewDto> answer = new List<PW_EventViewDto>();
-        for (PW_Event__c event : selector.selectStartingBetween(fromTime, toTime, checked)) {
+        List<PW_Event__c> events = selector.selectStartingBetween(fromTime, toTime, checked);
+        views.withTickets(new PW_EventTicketTypeViews(events));
+        for (PW_Event__c event : events) {
             answer.add(views.toView(event, event.PW_Location__r?.Name, event.PW_Registrations__r));
         }
         return answer;
@@ -248,6 +252,8 @@ public with sharing class PW_EventRegistrationSetupService implements PW_IEventR
 
         private final Set<Id> oldSessions = new Set<Id>();
         private final Set<Id> oldTickets = new Set<Id>();
+        /** The event's ticket types as saved, for the answer. */
+        private final List<PW_Ticket_Type__c> tickets = new List<PW_Ticket_Type__c>();
 
         private Children(PW_Event__c existing) {
             this.existing = existing;
@@ -321,6 +327,7 @@ public with sharing class PW_EventRegistrationSetupService implements PW_IEventR
                 ticket.PW_Requires_Waiver__c = row.requiresWaiver == true;
                 ticket.PW_Minimum_Age__c = row.minimumAge;
                 ticket.PW_Active__c = true;
+                tickets.add(ticket);
                 route(ticket, event.Id);
             }
             oldTickets.removeAll(keptIds);
@@ -350,6 +357,13 @@ public with sharing class PW_EventRegistrationSetupService implements PW_IEventR
     private inherited sharing class Views {
         private String portalBase;
 
+        private PW_EventTicketTypeViews tickets;
+
+        private Views withTickets(PW_EventTicketTypeViews tickets) {
+            this.tickets = tickets;
+            return this;
+        }
+
         private PW_EventViewDto toView(PW_Event__c event, String locationName, List<PW_Registration__c> registrations) {
             PW_EventViewDto view = new PW_EventViewDto();
             view.eventId = event.Id;
@@ -363,6 +377,7 @@ public with sharing class PW_EventRegistrationSetupService implements PW_IEventR
             view.registered = 0;
             view.waitlisted = 0;
             view.checkedIn = 0;
+            view.ticketTypes = tickets.forEvent(event.Id);
             for (PW_Registration__c registration : registrations) {
                 count(view, registration.PW_Status__c, registration.PW_Party_Size__c);
             }
