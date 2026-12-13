@@ -1,4 +1,6 @@
 import { createElement } from 'lwc';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import * as recordApi from 'lightning/uiRecordApi';
 import listShiftRoster from '@salesforce/apex/PW_AssignmentController.listShiftRoster';
 import assignPeople from '@salesforce/apex/PW_AssignmentController.assignPeople';
@@ -236,5 +238,20 @@ describe('c-pw-shift-roster', () => {
         const link = element.shadowRoot.querySelector('a');
         link.focus();
         expect(element.shadowRoot.activeElement).toBe(link);
+    });
+});
+
+describe('PW_Shift_Record_Page', () => {
+    it('puts the roster under the shift details', () => {
+        const xml = readFileSync(
+            join(__dirname, '../../../flexipages/PW_Shift_Record_Page.flexipage-meta.xml'),
+            'utf8'
+        );
+        const page = new DOMParser().parseFromString(xml, 'application/xml');
+        const main = [...page.querySelectorAll('flexiPageRegions')].find(
+            (region) => region.querySelector(':scope > name').textContent === 'main'
+        );
+        const components = [...main.querySelectorAll('componentName')].map((node) => node.textContent);
+        expect(components).toEqual(['force:detailPanel', 'pwShiftRoster']);
     });
 });
