@@ -35,20 +35,4 @@ public inherited sharing class PW_KioskDevicesSelector {
         ];
         return devices.isEmpty() ? null : devices[0];
     }
-
-    /**
-     * Says whether the user may edit one kiosk, by sharing.
-     * @param deviceId the kiosk
-     * @return true when the user has edit access
-     */
-    public Boolean mayEdit(Id deviceId) {
-        List<UserRecordAccess> access = [
-            SELECT RecordId, HasEditAccess
-            FROM UserRecordAccess
-            WHERE UserId = :UserInfo.getUserId() AND RecordId = :deviceId
-            WITH USER_MODE
-            LIMIT 1
-        ];
-        return !access.isEmpty() && access[0].HasEditAccess;
-    }
 }

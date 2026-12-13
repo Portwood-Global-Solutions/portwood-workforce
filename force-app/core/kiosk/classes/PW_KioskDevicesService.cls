@@ -34,14 +34,10 @@ public with sharing class PW_KioskDevicesService implements PW_IKioskDevicesServ
             PW_Location__c = draft.locationId,
             PW_Event__c = draft.eventId,
             PW_Kiosk_Mode__c = String.join(draft.modes, ';'),
-            PW_Active__c = true,
-            PW_Device_Digest__c = PW_Digest.sha256Hex(deviceKey),
-            PW_Unlock_Digest__c = PW_Digest.sha256Hex(unlockCode),
-            PW_Paired_On__c = Datetime.now(),
-            PW_Paired_By__c = UserInfo.getUserId(),
-            PW_Unlocked_On__c = null
+            PW_Active__c = true
         );
         save(device);
+        PW_KioskDevicesSystem.stampPairing(device.Id, PW_Digest.sha256Hex(deviceKey), PW_Digest.sha256Hex(unlockCode));
         PW_KioskSetupResultDto result = new PW_KioskSetupResultDto();
         result.deviceId = device.Id;
         String base = PW_PortalAddress.baseUrl();
@@ -104,40 +100,21 @@ public with sharing class PW_KioskDevicesService implements PW_IKioskDevicesServ
         }
     }
 
-    // Staff may not see the digests or edit Paired On, Paired By, or Unlocked On, so the pairing is
-    // saved in system mode, but only after checking, in user mode, that this user may create (or
-    // edit) the kiosk and every field staff set. A bad location, event, or kiosk Id is refused by the save.
-    private void save(PW_Kiosk_Device__c device) {
-        PW_Kiosk_Device__c staffPart = new PW_Kiosk_Device__c(
-            Name = device.Name,
-            PW_Location__c = device.PW_Location__c,
-            PW_Event__c = device.PW_Event__c,
-            PW_Kiosk_Mode__c = device.PW_Kiosk_Mode__c,
-            PW_Active__c = device.PW_Active__c
-        );
-        if (!mayWrite(device.Id, staffPart)) {
-            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'No access to save this kiosk');
-        }
+    // The fields staff set are saved in user mode, so the user's object, field, and record access
+    // decide. A bad location, event, or kiosk Id, or no access, is refused here; the digests and
+    // pairing stamps are written afterwards by PW_KioskDevicesSystem.stampPairing.
+    private static void save(PW_Kiosk_Device__c device) {
         try {
-            PW_KioskDevicesSystem.savePairing(device);
+            if (device.Id == null) {
+                Database.insert(device, AccessLevel.USER_MODE);
+            } else {
+                Database.update(device, AccessLevel.USER_MODE);
+            }
         } catch (DmlException error) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, error.getMessage());
+        } catch (SecurityException error) {
+            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, error.getMessage());
         }
-    }
-
-    private Boolean mayWrite(Id deviceId, PW_Kiosk_Device__c staffPart) {
-        Schema.DescribeSObjectResult describe = PW_Kiosk_Device__c.SObjectType.getDescribe(
-            SObjectDescribeOptions.DEFERRED
-        );
-        Boolean objectAllowed = deviceId == null ? describe.isCreateable() : describe.isUpdateable();
-        if (!objectAllowed) {
-            return false;
-        }
-        AccessType access = deviceId == null ? AccessType.CREATABLE : AccessType.UPDATABLE;
-        if (!Security.stripInaccessible(access, new List<SObject>{ staffPart }).getRemovedFields().isEmpty()) {
-            return false;
-        }
-        return deviceId == null || selector.mayEdit(deviceId);
     }
 
     private static PW_KioskDeviceViewDto view(PW_Kiosk_Device__c device) {

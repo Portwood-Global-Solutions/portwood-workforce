@@ -5,11 +5,11 @@
  * object permissions and no sharing by design (see the guest-safe endpoint standards). The tablet
  * proves itself only with its device key and one-time unlock code, which are matched as SHA-256
  * digests, so this class must read the Kiosk Device and write its Portal Session itself. Retiring a
- * kiosk revokes sessions the guest user made, which staff cannot see. Pairing saves the digests,
- * which staff cannot see, stamps Paired On and Paired By, and clears Unlocked On, which staff may
- * not edit; PW_KioskDevicesService first checks
- * in user mode that the user may create or edit the kiosk and every field staff set. Nothing here takes an Id
- * from the client, and the answer is an allow-listed DTO.
+ * kiosk revokes sessions the guest user made, which staff cannot see. Pairing has
+ * PW_KioskDevicesService save the fields staff set in user mode first; only then does
+ * stampPairing write, in system mode, just the fields staff may not: the two digests, Paired On,
+ * Paired By, and Unlocked On. Nothing here takes an Id from the client, and the answer is an
+ * allow-listed DTO.
  */
 public without sharing class PW_KioskDevicesSystem {
     /** Label key: a wrong, used, or unknown code, or kiosks are off. */
@@ -43,15 +43,25 @@ public without sharing class PW_KioskDevicesSystem {
     }
 
     /**
-     * Saves a kiosk's pairing, new or again. The caller has checked the user's access.
-     * @param device the kiosk, with its digests and Paired On, Paired By, and Unlocked On
+     * Stamps a kiosk's pairing after staff saved it in user mode: the device key and unlock code
+     * digests, Paired On now, Paired By the user, and Unlocked On cleared, so the new code works
+     * once and older sessions stop working. Writes no other field.
+     * @param deviceId the kiosk the user just saved
+     * @param deviceDigest the SHA-256 digest of the new device key
+     * @param unlockDigest the SHA-256 digest of the new unlock code
      */
-    public static void savePairing(PW_Kiosk_Device__c device) {
-        if (device.Id == null) {
-            Database.insert(device, AccessLevel.SYSTEM_MODE);
-        } else {
-            Database.update(device, AccessLevel.SYSTEM_MODE);
-        }
+    public static void stampPairing(Id deviceId, String deviceDigest, String unlockDigest) {
+        Database.update(
+            new PW_Kiosk_Device__c(
+                Id = deviceId,
+                PW_Device_Digest__c = deviceDigest,
+                PW_Unlock_Digest__c = unlockDigest,
+                PW_Paired_On__c = Datetime.now(),
+                PW_Paired_By__c = UserInfo.getUserId(),
+                PW_Unlocked_On__c = null
+            ),
+            AccessLevel.SYSTEM_MODE
+        );
     }
 
     /**

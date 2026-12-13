@@ -116,7 +116,7 @@ private class PW_KioskDevicesServiceTest {
             Integer statements = Limits.getDmlStatements();
             Test.stopTest();
             Assert.isTrue(queries <= 2, 'At most 2 queries, used ' + queries);
-            Assert.areEqual(1, statements, 'One DML statement');
+            Assert.areEqual(2, statements, 'The user-mode save and the pairing stamp');
             Assert.areEqual(201, deviceCount(), 'Tablet 201 is saved');
         }
     }
