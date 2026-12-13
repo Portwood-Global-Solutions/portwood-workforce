@@ -2,9 +2,10 @@
  * The References part of the Screening service (SCR-002): staff ask referees for a reference, and
  * referees answer on a public form behind a single-use link.
  *
- * `requestReferences` runs as the staff caller, in user mode. Each link key is 32 random bytes; the
- * Reference keeps only its SHA-256 digest, and the key itself goes only into the emailed link, after
- * "#" in the portal address, so it never reaches a server log. The emails go from a queued job after
+ * `requestReferences` saves the References as the staff caller, in user mode. Each link key is 32
+ * random bytes; the Reference keeps only its SHA-256 digest, which staff can neither read nor set,
+ * so `PW_ScreeningReferencesSystem` writes it onto the References just saved. The key itself goes
+ * only into the emailed link, after "#" in the portal address, so it never reaches a server log. The emails go from a queued job after
  * the References save (`PW_ScreeningReferenceEmails`), because finding the portal's address costs
  * queries this call's budget does not have; the keys live only in that job.
  *
@@ -44,11 +45,7 @@ public with sharing class PW_ScreeningReferencesService implements PW_IScreening
         if (asked.isEmpty()) {
             return new List<PW_RecordResultDto>();
         }
-        Set<Id> contactIds = new Set<Id>();
-        for (PW_ReferenceRequestDto request : asked) {
-            contactIds.add(request.contactId);
-        }
-        Map<Id, Contact> people = selector.peopleWithReferenceSteps(contactIds);
+        Map<Id, Contact> people = selector.peopleWithReferenceSteps(contactIdsOf(asked));
         Datetime expiresAt = Datetime.now().addDays(PW_ScreeningReferencesSystem.linkDays());
         PW_ScreeningReferenceEmails emails = new PW_ScreeningReferenceEmails(expiresAt);
         List<PW_RecordResultDto> results = new List<PW_RecordResultDto>();
@@ -63,7 +60,7 @@ public with sharing class PW_ScreeningReferencesService implements PW_IScreening
                 String key = PW_Digest.randomUrlValue();
                 saving.add(result);
                 keys.add(key);
-                PW_Reference__c reference = referenceFor(request, person, key);
+                PW_Reference__c reference = referenceFor(request, person);
                 reference.PW_Link_Expires_At__c = expiresAt;
                 references.add(reference);
             }
@@ -71,14 +68,13 @@ public with sharing class PW_ScreeningReferencesService implements PW_IScreening
         List<Database.SaveResult> saved = Database.insert(references, false, AccessLevel.USER_MODE);
         for (Integer i = 0; i < saved.size(); i++) {
             if (saved[i].isSuccess()) {
-                saving[i].recordId = saved[i].getId();
-                saving[i].success = true;
-                saving[i].errorKey = null;
+                succeeded(saving[i], saved[i].getId());
                 emails.add(references[i], people.get(references[i].PW_Contact__c).Name, keys[i]);
             } else {
                 saving[i].errorKey = PW_Exception.LABEL_VALIDATION;
             }
         }
+        PW_ScreeningReferencesSystem.keepLinkDigests(emails.digests());
         emails.enqueue();
         return results;
     }
@@ -135,6 +131,20 @@ public with sharing class PW_ScreeningReferencesService implements PW_IScreening
         return String.isNotBlank(value) && value.trim().length() <= maxLength;
     }
 
+    private static Set<Id> contactIdsOf(List<PW_ReferenceRequestDto> asked) {
+        Set<Id> contactIds = new Set<Id>();
+        for (PW_ReferenceRequestDto request : asked) {
+            contactIds.add(request.contactId);
+        }
+        return contactIds;
+    }
+
+    private static void succeeded(PW_RecordResultDto result, Id recordId) {
+        result.recordId = recordId;
+        result.success = true;
+        result.errorKey = null;
+    }
+
     private static PW_RecordResultDto failed(String errorKey) {
         PW_RecordResultDto result = new PW_RecordResultDto();
         result.success = false;
@@ -142,7 +152,7 @@ public with sharing class PW_ScreeningReferencesService implements PW_IScreening
         return result;
     }
 
-    private static PW_Reference__c referenceFor(PW_ReferenceRequestDto request, Contact person, String key) {
+    private static PW_Reference__c referenceFor(PW_ReferenceRequestDto request, Contact person) {
         List<PW_Volunteer_Screening__c> steps = person.PW_Screening_Progress__r;
         return new PW_Reference__c(
             PW_Contact__c = person.Id,
@@ -150,8 +160,7 @@ public with sharing class PW_ScreeningReferencesService implements PW_IScreening
             PW_Referee_Name__c = request.refereeName.trim(),
             PW_Referee_Email__c = request.refereeEmail.trim(),
             PW_Status__c = STATUS_REQUESTED,
-            PW_Requested_On__c = Datetime.now(),
-            PW_Form_Link_Digest__c = PW_Digest.sha256Hex(key)
+            PW_Requested_On__c = Datetime.now()
         );
     }
 }

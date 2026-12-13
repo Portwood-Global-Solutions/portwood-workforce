@@ -13,6 +13,8 @@
  *   active Reference Check intake form, and the last day the link works.
  * - Sending answers changes only that Reference (and uses its link up) and moves its screening
  *   step from Not Started to In Progress.
+ * - For staff, it writes only the link digest of References the staff caller has just saved,
+ *   because staff have no access to the digest field.
  */
 public without sharing class PW_ScreeningReferencesSystem {
     /** The rate-limit subject prefix; the caller's network follows it. */
@@ -91,6 +93,23 @@ public without sharing class PW_ScreeningReferencesSystem {
         result.accepted = true;
         result.messageKey = MESSAGE_THANKS;
         return result;
+    }
+
+    /**
+     * Keeps the link digests of References the staff caller has just saved. Staff have no access to
+     * the digest field, so that no one can read or copy a link's fingerprint; only this write sets it.
+     * @param digestByReference the SHA-256 digest of each new Reference's link key, by Reference Id
+     */
+    public static void keepLinkDigests(Map<Id, String> digestByReference) {
+        List<PW_Reference__c> references = new List<PW_Reference__c>();
+        for (Id referenceId : digestByReference.keySet()) {
+            references.add(
+                new PW_Reference__c(Id = referenceId, PW_Form_Link_Digest__c = digestByReference.get(referenceId))
+            );
+        }
+        if (!references.isEmpty()) {
+            Database.update(references, AccessLevel.SYSTEM_MODE);
+        }
     }
 
     /**

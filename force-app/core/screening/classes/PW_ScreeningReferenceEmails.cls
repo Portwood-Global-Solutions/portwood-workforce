@@ -52,6 +52,18 @@ public with sharing class PW_ScreeningReferenceEmails implements Queueable {
         keys.add(key);
     }
 
+    /**
+     * The SHA-256 digest of each added Reference's link key, for the References to keep.
+     * @return the digests, by Reference Id
+     */
+    public Map<Id, String> digests() {
+        Map<Id, String> digestByReference = new Map<Id, String>();
+        for (Integer i = 0; i < sends.size(); i++) {
+            digestByReference.put(sends[i].relatedRecordId, PW_Digest.sha256Hex(keys[i]));
+        }
+        return digestByReference;
+    }
+
     /** Queues the job when there is anything to send. */
     public void enqueue() {
         if (!sends.isEmpty()) {
