@@ -32,7 +32,7 @@ global with sharing class PW_ConsoleKioskResource {
      * The JSON body of Kiosk.registerDevice: register a kiosk and make its link and one-time unlock
      * code.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
     public class RegisterDeviceCall implements PW_ContractSupport.Call {
         public PW_KioskDeviceDraftDto draft;

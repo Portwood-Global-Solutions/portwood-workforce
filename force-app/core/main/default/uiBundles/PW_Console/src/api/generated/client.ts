@@ -36,7 +36,7 @@ export class AssignmentClient {
   }
 }
 
-/** Chapters: Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their program. Chapter coordinators see their own chapter through Apex-managed sharing (reason PW_Chapter_Member__c, and Manual ContactShares for volunteers) to the chapter's public group, while national staff see all Portwood records through View All and volunteers through the org's own Contact sharing (Portwood never grants View All on Contact); volunteers can follow several chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off, except the Sharing part's all-staff work. Staff edit by chapter (sharing decision, option A): each chapter's group holds its Chapter Coordinator and the users on its Chapter Staff list, so they can change the chapter's programs and everything under them. Records with no chapter, and every record while the chapters feature is off, are shared with the packaged all-staff group PW_All_Staff (reason PW_All_Staff__c), whose members are the users with an org-wide staff group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Safety_Officer), never a Chapter Coordinator alone. */
+/** Chapters: Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their program. Chapter coordinators see their own chapter through Apex-managed sharing (reason PW_Chapter_Member__c) to the chapter's public group, while national staff see all Portwood records through View All. Volunteers are Contacts, which Portwood never opens with View All: each volunteer is shared with the all-staff group and with their chapter's group, through a Manual ContactShare or, when Contact sharing is Controlled by Parent, a Manual AccountShare on their household Account (A15); volunteers can follow several chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off, except the Sharing part's all-staff work. Staff edit by chapter (sharing decision, option A): each chapter's group holds its Chapter Coordinator and the users on its Chapter Staff list, so they can change the chapter's programs and everything under them. Records with no chapter, and every record while the chapters feature is off, are shared with the packaged all-staff group PW_All_Staff (reason PW_All_Staff__c), whose members are the users with an org-wide staff group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Safety_Officer), never a Chapter Coordinator alone. */
 export class ChaptersClient {
   private readonly transport: PwTransport;
 
@@ -126,7 +126,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.publishEvent', input);
   }
 
-  /** Events for staff, with registration counts. */
+  /** Events for staff, with registration counts and each ticket type with the seats it has left. */
   listEvents(input: InputOf<'EventRegistration.listEvents'>): Promise<OutputOf<'EventRegistration.listEvents'>> {
     return this.transport.invoke('EventRegistration.listEvents', input);
   }
@@ -486,7 +486,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.previewAudience', input);
   }
 
-  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message. */
+  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message (optOut operational). The Bulk Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a Shift, Event, Role, or Program audience (a roster) and News for NoShiftInDays and Contacts. Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News Email Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both. Operational is refused with PW_Error_Validation for an audience that is not a roster, so news never skips the opt-in. The Tag audience has no tag model yet (a later card, MSG-010, after Movement 1), so it is refused with PW_Error_Validation. */
   sendMessage(input: InputOf<'Messaging.sendMessage'>): Promise<OutputOf<'Messaging.sendMessage'>> {
     return this.transport.invoke('Messaging.sendMessage', input);
   }
@@ -512,7 +512,7 @@ export class MessagingClient {
   }
 }
 
-/** People: Finds people for staff screens. Many staff wizards start by picking who: log hours for someone, add people to a shift, send a message, record a training. They all search the same way, by part of a name or an email, a page at a time, and see only the people their access lets them see (user mode, so a Chapter Coordinator finds only their own chapter's people). */
+/** People: Finds people for staff screens. Many staff wizards start by picking who: log hours for someone, add people to a shift, send a message, record a training. They all search the same way, by part of a name or an email, a page at a time, and see only the people their access lets them see (user mode, so a Chapter Coordinator finds only their own chapter's people). Every volunteer has an Account (A15). Salesforce makes a Contact with no Account private: only its owner and users with View All on Contact see it, and no share reaches it. A15 checked this in a scratch org: with Contact sharing Private, a Manual ContactShare on such a Contact is saved but gives no access; with Contact sharing Controlled by Parent it cannot be written at all. So assignHouseholds gives each volunteer with no Account a household Account of their own, and Chapters.shareChapterRecords shares volunteers through it. */
 export class PeopleClient {
   private readonly transport: PwTransport;
 

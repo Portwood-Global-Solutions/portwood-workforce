@@ -200,6 +200,8 @@ export interface ContactRecord {
   PW_Quiet_End_Hour__c: number | null;
   /** First Reminder (Hours Before). Hours before a shift for this person's first reminder. Blank uses Portwood Settings. */
   PW_Reminder_Lead_Hours__c: number | null;
+  /** Max Travel Distance (km). How far, in kilometers, this person will travel to a shift. Blank means any distance. */
+  PW_Max_Distance_Km__c: number | null;
   /** Preferred Language. The language for the portal and volunteer emails. */
   PW_Preferred_Language__c: ContactPreferredLanguage | null;
   /** Referred By. The volunteer who brought this person in. */
@@ -589,6 +591,11 @@ export const BROADCAST_STATUS_VALUES = [
 /** One Status value on Bulk Send. */
 export type BroadcastStatus = (typeof BROADCAST_STATUS_VALUES)[number];
 
+/** Kind values on Bulk Send (PW_Broadcast__c.PW_Kind__c). */
+export const BROADCAST_KIND_VALUES = ["Operational", "News"] as const;
+/** One Kind value on Bulk Send. */
+export type BroadcastKind = (typeof BROADCAST_KIND_VALUES)[number];
+
 /** Bulk Send (PW_Broadcast__c). A message to many people. It waits five minutes after Send so a mistake can be stopped before anyone reads it. */
 export interface BroadcastRecord {
   /** Record Id. */
@@ -607,6 +614,8 @@ export interface BroadcastRecord {
   PW_Audience_Json__c: string | null;
   /** Status. Scheduled sends wait for Send At. Stopped means staff pressed Stop sending. */
   PW_Status__c: BroadcastStatus;
+  /** Kind. Operational goes to everyone on the roster who can get email; News goes only to people who opted in to news email. */
+  PW_Kind__c: BroadcastKind | null;
   /** Send At. When sending starts. At least five minutes after Send is pressed. */
   PW_Send_At__c: string | null;
   /** Recipients. How many people it went to. */
@@ -2409,6 +2418,7 @@ export const REGISTRATION_PAYMENT_STATUS_VALUES = [
   "Paid",
   "Refunded",
   "Failed",
+  "Expired",
 ] as const;
 /** One Payment Status value on Registration. */
 export type RegistrationPaymentStatus = (typeof REGISTRATION_PAYMENT_STATUS_VALUES)[number];
@@ -2439,10 +2449,12 @@ export interface RegistrationRecord {
   PW_Waitlist_Position__c: number | null;
   /** Amount Due. What the booking costs. 0 for free events. */
   PW_Amount_Due__c: number | null;
-  /** Payment Status. Set by the payment provider slot. Portwood never handles card numbers. */
+  /** Payment Status. Set by the payment provider slot. Portwood never handles card numbers. Expired means a held seat was not paid in time. */
   PW_Payment_Status__c: RegistrationPaymentStatus | null;
   /** Payment Reference. The payment provider's reference for this booking. */
   PW_Payment_Ref__c: string | null;
+  /** Hold Expires. For a paid seat given from the waitlist, when the hold ends if it is not paid. Blank otherwise. */
+  PW_Hold_Expires__c: string | null;
   /** Reminders Sent. How many event reminders went out (0, 1, or 2), so each is sent only once. */
   PW_Reminders_Sent__c: number | null;
   /** Survey Sent On. When the after-event survey email went out, so it is sent only once. */
@@ -2776,6 +2788,12 @@ export interface SettingsMetadata {
   PW_Link_Minutes__c: number | null;
   /** Max Code Tries. Wrong codes allowed before a sign-in locks. */
   PW_Max_Wrong_Tries__c: number | null;
+  /** Paid Seat Hold Hours. Hours a paid seat given from an event waitlist is held for payment before it goes to the next person. */
+  PW_Paid_Hold_Hours__c: number | null;
+  /** Make Households. Give each volunteer with no Account a household Account, so staff can be given access to them. Turn off only if another app gives every Contact an Account. */
+  PW_Make_Households__c: boolean;
+  /** Household Owner. Username of the active user, with a role, who owns the household Accounts Portwood makes. Blank means the user who adds the person. */
+  PW_Household_Owner__c: string | null;
   /** Sign-In Requests per Hour. Sign-in emails allowed per email address or IP address each hour. */
   PW_Requests_Per_Hour__c: number | null;
   /** Sign-In Emails per Day. The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person's first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day. */

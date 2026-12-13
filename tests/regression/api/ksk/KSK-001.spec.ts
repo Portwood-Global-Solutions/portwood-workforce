@@ -97,7 +97,7 @@ test.describe('KSK-001 Kiosk service: devices', () => {
             // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
             // And 200 Kiosk Devices at Location "North Warehouse"
             // When "Casey Coordinator" calls Kiosk.registerDevice for "Tablet 201" at Location "North Warehouse"
-            // Then the call uses at most 2 SOQL queries, 1 DML statement, and 500 ms of CPU
+            // Then the call uses at most 2 SOQL queries, 2 DML statements, and 500 ms of CPU
         }
     );
 

@@ -18,6 +18,7 @@ objects:
       safetyOfficer: R
       portal: R
       demographics: R
+      contactViewAll: R
     sample: { count: 15, fixtures: 3 }
     standardFields:
       Name:
