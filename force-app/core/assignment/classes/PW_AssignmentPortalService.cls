@@ -6,11 +6,14 @@
  * the same rules as a staff booking (PW_AssignmentBooking): eligible people fill the open spots,
  * then join the waitlist, and each gets PW_Shift_Confirmation or PW_Waitlist_Joined.
  *
- * Cancel, My Schedule, and the lead roster are not built yet; they answer the labeled not-built-yet
- * error, as the generated stub did.
+ * The person can also cancel one of their own bookings until the cancel cutoff, list their own
+ * schedule, and, as a shift lead, see the roster of a shift they lead today.
  */
 public with sharing class PW_AssignmentPortalService implements PW_IAssignmentPortalService {
     private static final String OVERLAP = 'Overlap';
+    private static final Integer MAX_REASON = 255;
+    private static final Decimal DEFAULT_CUTOFF_HOURS = 2;
+    private static final Set<String> CANCELLABLE = new Set<String>{ 'Requested', 'Confirmed', 'Waitlisted' };
     private static final Set<String> CLOSED = new Set<String>{ 'Cancelled', 'Completed' };
 
     private final PW_AssignmentPortalSystem data = new PW_AssignmentPortalSystem();
@@ -47,39 +50,80 @@ public with sharing class PW_AssignmentPortalService implements PW_IAssignmentPo
     }
 
     /**
-     * Not built yet.
+     * The signed-in person cancels one of their own bookings until the cancel cutoff (Cancel
+     * Cutoff Hours Before, default 2). PW_Booking_Cancelled and the waitlist fill run in a
+     * Queueable after the cancel commits.
      * @param identity the resolved portal identity
      * @param assignmentId the booking
-     * @param reason why
-     * @return never returns
+     * @param reason why, up to 255 characters
+     * @return the booking as it now is
      */
     public PW_AssignmentResultDto cancelMyAssignment(PW_Identity identity, Id assignmentId, String reason) {
-        signedIn(identity);
-        throw PW_ContractSupport.notImplemented('Assignment.cancelMyAssignment');
+        Id me = signedIn(identity);
+        if (reason != null && reason.length() > MAX_REASON) {
+            throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'The reason is over 255 characters');
+        }
+        PW_Assignment__c booking = selector.ownBooking(me, assignmentId);
+        String oldStatus = booking.PW_Status__c;
+        if (oldStatus == PW_AssignmentBooking.CANCELLED) {
+            return PW_AssignmentBooking.resultOf(booking);
+        }
+        if (!CANCELLABLE.contains(oldStatus) || Datetime.now() > cutoff(booking.PW_Shift__r.PW_Start__c)) {
+            throw PW_Exception.validation('PW_Error_Asg_Too_Late_To_Cancel', 'Past the cancel cutoff');
+        }
+        data.saveCancel(
+            new PW_Assignment__c(
+                Id = booking.Id,
+                PW_Status__c = PW_AssignmentBooking.CANCELLED,
+                PW_Cancelled_On__c = Datetime.now(),
+                PW_Cancel_Reason__c = reason,
+                PW_Waitlist_Position__c = null
+            )
+        );
+        booking.PW_Status__c = PW_AssignmentBooking.CANCELLED;
+        PW_AssignmentResultDto answer = PW_AssignmentBooking.resultOf(booking);
+        PW_AssignmentBooking.publish(
+            new List<PW_Assignment_Changed__e>{ PW_AssignmentBooking.changeEvent(answer, oldStatus) }
+        );
+        PW_AssignmentNotices notices = new PW_AssignmentNotices();
+        notices.cancelled(booking, PW_AssignmentBooking.NOTIFY_EMAIL, oldStatus);
+        notices.enqueue();
+        return answer;
     }
 
     /**
-     * Not built yet.
+     * The signed-in person's own bookings on shifts that start in a date range, cancelled ones
+     * left out.
      * @param identity the resolved portal identity
-     * @param range the date range
-     * @return never returns
+     * @param range the first and last day, both included
+     * @return one line per booking, by start time
      */
     public List<PW_AssignmentViewDto> listMySchedule(PW_Identity identity, PW_DateRangeDto range) {
-        signedIn(identity);
-        throw PW_ContractSupport.notImplemented('Assignment.listMySchedule');
+        Id me = signedIn(identity);
+        PW_AssignmentChecks.schedule(me, range);
+        Datetime fromTime = Datetime.newInstance(range.startDate, Time.newInstance(0, 0, 0, 0));
+        Datetime toTime = Datetime.newInstance(range.endDate.addDays(1), Time.newInstance(0, 0, 0, 0));
+        return PW_AssignmentViews.of(data.scheduleOf(me, fromTime, toTime));
     }
 
     /**
-     * Not built yet.
-     * @param identity the resolved portal identity
+     * The roster of a shift the signed-in lead leads today, first-timers flagged.
+     * @param identity the resolved portal identity, with the lead scope
      * @param shiftId the shift
-     * @return never returns
+     * @return one line per booking, cancelled ones left out
      */
     public List<PW_AssignmentViewDto> listLedRoster(PW_Identity identity, Id shiftId) {
         if (identity == null || !identity.hasScope(PW_Identity.SCOPE_LEAD)) {
             throw PW_Exception.notAuthorized('The session lacks the lead scope');
         }
-        throw PW_ContractSupport.notImplemented('Assignment.listLedRoster');
+        selector.ledToday(identity.contactId, shiftId);
+        return PW_AssignmentViews.of(data.rosterOfLed(shiftId));
+    }
+
+    // The latest time a booking on a shift that starts then can be cancelled here.
+    private static Datetime cutoff(Datetime startsAt) {
+        Decimal hours = PW_Settings__mdt.getInstance('Default')?.PW_Cancel_Cutoff_Hours__c ?? DEFAULT_CUTOFF_HOURS;
+        return startsAt.addMinutes(-(hours * 60).intValue());
     }
 
     // Books checked people on one shift by the shared booking rules.

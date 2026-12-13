@@ -6,9 +6,11 @@
  * yet a signed-in volunteer must be able to book a shift. The generated PW_GuestAssignmentResource
  * resolves the session through PW_IdentityResolver and checks its scope before
  * PW_AssignmentPortalService runs, and every method here is limited to the Contact that session
- * resolved to, or to the members of a group or household that Contact may book for. Nothing here
- * takes a client Id without checking it against that scope: shifts are read only to be booked, and
- * bookings are written only for checked people. Values always go in bind variables.
+ * resolved to, or to the members of a group or household that Contact may book for, or to a shift
+ * that Contact leads. Nothing here takes a client Id without checking it against that scope:
+ * shifts are read only to be booked or to check who leads them, a booking read by Id is checked
+ * against its owner by PW_AssignmentPortalSelector before anything is done with it, and bookings
+ * are written only for checked people. Values always go in bind variables.
  */
 public without sharing class PW_AssignmentPortalSystem {
     private static final Integer MAX_ROWS = 2000;
@@ -120,6 +122,147 @@ public without sharing class PW_AssignmentPortalSystem {
      */
     public void insertBookings(List<PW_Assignment__c> bookings) {
         Database.insert(bookings, AccessLevel.SYSTEM_MODE);
+    }
+
+    /**
+     * Reads one booking by Id, locked until the cancel commits, with what its email needs. The
+     * caller checks the owner before using it.
+     * @param assignmentId the booking
+     * @return the booking, or null
+     */
+    public PW_Assignment__c bookingToCancel(Id assignmentId) {
+        List<PW_Assignment__c> rows = [
+            SELECT
+                Id,
+                PW_Shift__c,
+                PW_Contact__c,
+                PW_Status__c,
+                PW_Waitlist_Position__c,
+                PW_Shift__r.Name,
+                PW_Shift__r.PW_Start__c,
+                PW_Shift__r.PW_Location__r.Name,
+                PW_Shift__r.PW_Location__r.PW_Time_Zone__c,
+                PW_Shift__r.PW_Role__r.PW_Location__r.Name,
+                PW_Shift__r.PW_Role__r.PW_Location__r.PW_Time_Zone__c
+            FROM PW_Assignment__c
+            WHERE Id = :assignmentId
+            WITH SYSTEM_MODE
+            LIMIT 1
+            FOR UPDATE
+        ];
+        return rows.isEmpty() ? null : rows[0];
+    }
+
+    /**
+     * Saves a cancelled booking of the signed-in person.
+     * @param booking the booking, already checked to be theirs
+     */
+    public void saveCancel(PW_Assignment__c booking) {
+        Database.update(booking, AccessLevel.SYSTEM_MODE);
+    }
+
+    /**
+     * Reads the signed-in person's own bookings on shifts that start in a time span.
+     * @param contactId the signed-in person's Contact
+     * @param fromTime the start of the span, included
+     * @param toTime the end of the span, excluded
+     * @return the bookings, cancelled ones left out, by start time
+     */
+    public List<PW_Assignment__c> scheduleOf(Id contactId, Datetime fromTime, Datetime toTime) {
+        return [
+            SELECT
+                Id,
+                PW_Shift__c,
+                PW_Contact__c,
+                PW_Status__c,
+                PW_Worker_Type__c,
+                PW_Hours__c,
+                PW_Check_In_Time__c,
+                PW_Check_Out_Time__c,
+                PW_First_Shift__c,
+                PW_Held_For_Name__c,
+                PW_Waitlist_Position__c,
+                PW_Contact__r.Name,
+                PW_Contact__r.PW_Shifts_Completed__c,
+                PW_Shift__r.Name,
+                PW_Shift__r.PW_Start__c,
+                PW_Shift__r.PW_End__c,
+                PW_Shift__r.PW_Role__r.Name,
+                PW_Shift__r.PW_Location__r.Name,
+                PW_Shift__r.PW_Location__r.PW_Time_Zone__c,
+                PW_Shift__r.PW_Role__r.PW_Location__r.Name,
+                PW_Shift__r.PW_Role__r.PW_Location__r.PW_Time_Zone__c
+            FROM PW_Assignment__c
+            WHERE
+                PW_Contact__c = :contactId
+                AND PW_Status__c != 'Cancelled'
+                AND PW_Shift__r.PW_Start__c >= :fromTime
+                AND PW_Shift__r.PW_Start__c < :toTime
+            WITH SYSTEM_MODE
+            ORDER BY PW_Shift__r.PW_Start__c, Id
+            LIMIT :MAX_ROWS
+        ];
+    }
+
+    /**
+     * Reads a shift with who leads it and when, so the caller can check the lead.
+     * @param shiftId the shift
+     * @return the shift, or null
+     */
+    public PW_Shift__c shiftToLead(Id shiftId) {
+        List<PW_Shift__c> shifts = [
+            SELECT
+                Id,
+                PW_Lead_Contact__c,
+                PW_Start__c,
+                PW_End__c,
+                PW_Location__r.Name,
+                PW_Location__r.PW_Time_Zone__c,
+                PW_Role__r.PW_Location__r.Name,
+                PW_Role__r.PW_Location__r.PW_Time_Zone__c
+            FROM PW_Shift__c
+            WHERE Id = :shiftId
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        return shifts.isEmpty() ? null : shifts[0];
+    }
+
+    /**
+     * Reads everyone on a shift the signed-in lead leads, cancelled bookings left out.
+     * @param shiftId the shift, already checked to be led by the signed-in person
+     * @return the bookings, by name
+     */
+    public List<PW_Assignment__c> rosterOfLed(Id shiftId) {
+        return [
+            SELECT
+                Id,
+                PW_Shift__c,
+                PW_Contact__c,
+                PW_Status__c,
+                PW_Worker_Type__c,
+                PW_Hours__c,
+                PW_Check_In_Time__c,
+                PW_Check_Out_Time__c,
+                PW_First_Shift__c,
+                PW_Held_For_Name__c,
+                PW_Waitlist_Position__c,
+                PW_Contact__r.Name,
+                PW_Contact__r.PW_Shifts_Completed__c,
+                PW_Shift__r.Name,
+                PW_Shift__r.PW_Start__c,
+                PW_Shift__r.PW_End__c,
+                PW_Shift__r.PW_Role__r.Name,
+                PW_Shift__r.PW_Location__r.Name,
+                PW_Shift__r.PW_Location__r.PW_Time_Zone__c,
+                PW_Shift__r.PW_Role__r.PW_Location__r.Name,
+                PW_Shift__r.PW_Role__r.PW_Location__r.PW_Time_Zone__c
+            FROM PW_Assignment__c
+            WHERE PW_Shift__c = :shiftId AND PW_Status__c != 'Cancelled'
+            WITH SYSTEM_MODE
+            ORDER BY PW_Contact__r.Name, Id
+            LIMIT :MAX_ROWS
+        ];
     }
 
     // The asked-for people who share a household Account with a leader who manages that household.
