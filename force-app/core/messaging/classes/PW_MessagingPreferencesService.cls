@@ -13,6 +13,8 @@
  * or Registration that Confirm and Cancel act on.
  */
 public with sharing class PW_MessagingPreferencesService implements PW_IMessagingPreferencesService {
+    /** The portal page that opens a one-click link; the key follows it after the #, so no server logs it. */
+    public static final String ONE_CLICK_PATH = '/#/one-click/';
     /** The path of the calendar feed under the portal's address. */
     public static final String FEED_PATH = '/services/apexrest/portwood/v1/calendar/';
     /** One-click tries one network may make in one window. */
@@ -169,6 +171,17 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
             }
         }
         throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown one-click action');
+    }
+
+    /**
+     * The address a one-click link opens: the portal page with the key after the #.
+     * @param portalUrl the portal's address, from PW_PortalAddress.baseUrl()
+     * @param secret the link's secret, from PW_Digest.randomUrlValue()
+     * @param action Confirm, Cancel, or Unsubscribe
+     * @return the address
+     */
+    public static String oneClickLink(String portalUrl, String secret, String action) {
+        return portalUrl.removeEnd('/') + ONE_CLICK_PATH + oneClickKey(secret, action);
     }
 
     /**
