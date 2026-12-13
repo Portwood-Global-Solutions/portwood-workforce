@@ -8,46 +8,18 @@
  */
 public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessagingSendsService {
     /**
-     * Not built yet: count who a message would reach, and who is skipped for opt-out or no email.
-     * @param query Query.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public PW_AudiencePreviewDto previewAudience(PW_AudienceQueryDto query) {
-        throw PW_ContractSupport.notImplemented('Messaging.previewAudience');
-    }
-
-    /**
-     * Not built yet: queue a bulk message, held for Bulk Send Wait (five minutes by default) so it
-     * can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message.
-     * @param draft Draft.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public PW_SendResultDto sendMessage(PW_MessageDraftDto draft) {
-        throw PW_ContractSupport.notImplemented('Messaging.sendMessage');
-    }
-
-    /**
-     * Not built yet: stop a held bulk send (the red Stop sending button on Home).
-     * @param batchId Batch id.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public Integer stopSend(Id batchId) {
-        throw PW_ContractSupport.notImplemented('Messaging.stopSend');
-    }
-
-    /**
-     * Not built yet: held bulk sends that can still be stopped.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public List<PW_PendingSendDto> listPendingSends() {
-        throw PW_ContractSupport.notImplemented('Messaging.listPendingSends');
-    }
-
-    /**
      * Not built yet: send templated emails for other services, honoring opt-in, quiet hours,
      * language, and the daily limit. Each send names exactly one recipient (Contact, User, or email
      * address) or its row fails with PW_Error_Validation; a Message is logged with the Contact or
-     * the staff User it went to.
+     * the staff User it went to. An urgent template (score/templates, optOut urgent: sign-in and
+     * email-change mail) goes at once to anyone with an address: Email Opt Out, Preferred Channel,
+     * and quiet hours never hold or skip it. Merge values marked secret (sign-in codes and links,
+     * email-change links) go only into the email handed to Salesforce: the logged Message
+     * (PW_Message__c.PW_Body__c), PW_ErrorLog, and debug output get the label email.hiddenValue in
+     * their place (RT-18). Secret values live only in memory, so a send that carries one is never
+     * held to send later from its Message: it goes now, or its row fails (with
+     * PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its
+     * language (blank is English).
      * @param sends Sends. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -62,18 +34,5 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
      */
     public Integer releaseHeldSends(Datetime asOf) {
         throw PW_ContractSupport.notImplemented('Messaging.releaseHeldSends');
-    }
-
-    /**
-     * Not built yet: send shift and event reminders whose lead time has come: First Reminder (48
-     * hours by default, or the volunteer's own lead time) and Second Reminder (3 hours by default)
-     * in Portwood Settings, with templates PW_Shift_Reminder and PW_Event_Reminder. Reminders Sent
-     * on each Assignment and Registration keeps each reminder to once; volunteers with Shift
-     * Reminders off get none.
-     * @param asOf As of.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public Integer sendReminders(Datetime asOf) {
-        throw PW_ContractSupport.notImplemented('Messaging.sendReminders');
     }
 }

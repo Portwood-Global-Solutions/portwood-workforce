@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_ShiftGenerationServices, ApexClass:PW_ShiftGenerationProgramsServiceStub, ApexClass:PW_ShiftGenerationPatternsServiceStub, ApexClass:PW_ShiftGenerationCalendarServiceStub')
+@IsTest(testFor='ApexClass:PW_ShiftGenerationServices, ApexClass:PW_ShiftGenerationProgramsServiceStub, ApexClass:PW_ShiftGenerationPatternsServiceStub, ApexClass:PW_ShiftGenerationCalendarServiceStub, ApexClass:PW_ShiftGenerationOpeningsServiceStub, ApexClass:PW_ShiftGenerationLocationsServiceStub')
 private class PW_ShiftGenerationContractTest {
 
     private static User runner() {
@@ -17,6 +17,8 @@ private class PW_ShiftGenerationContractTest {
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationProgramsService', new PW_ShiftGenerationProgramsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationPatternsService', new PW_ShiftGenerationPatternsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ShiftGenerationCalendarService', new PW_ShiftGenerationCalendarServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ShiftGenerationOpeningsService', new PW_ShiftGenerationOpeningsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ShiftGenerationLocationsService', new PW_ShiftGenerationLocationsServiceStub());
     }
 
     @IsTest
@@ -25,6 +27,8 @@ private class PW_ShiftGenerationContractTest {
             Assert.isInstanceOfType(PW_ShiftGenerationServices.programs(), PW_IShiftGenerationProgramsService.class, 'The registry should hand out the Programs part');
             Assert.isInstanceOfType(PW_ShiftGenerationServices.patterns(), PW_IShiftGenerationPatternsService.class, 'The registry should hand out the Patterns part');
             Assert.isInstanceOfType(PW_ShiftGenerationServices.calendar(), PW_IShiftGenerationCalendarService.class, 'The registry should hand out the Calendar part');
+            Assert.isInstanceOfType(PW_ShiftGenerationServices.openings(), PW_IShiftGenerationOpeningsService.class, 'The registry should hand out the Openings part');
+            Assert.isInstanceOfType(PW_ShiftGenerationServices.locations(), PW_IShiftGenerationLocationsService.class, 'The registry should hand out the Locations part');
         }
     }
 
@@ -180,6 +184,19 @@ private class PW_ShiftGenerationContractTest {
                 Assert.fail('cancelLocationDay should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('ShiftGeneration.cancelLocationDay', PW_ContractSupport.lastNotImplemented, 'The Calendar part should answer cancelLocationDay');
+            }
+        }
+    }
+
+    @IsTest
+    static void listLocationsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ShiftGenerationServices.locations().listLocations(null);
+                Assert.fail('listLocations should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('ShiftGeneration.listLocations', PW_ContractSupport.lastNotImplemented, 'The Locations part should answer listLocations');
             }
         }
     }

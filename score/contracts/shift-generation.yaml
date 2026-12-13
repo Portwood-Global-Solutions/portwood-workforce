@@ -14,6 +14,8 @@ parts:
   Programs: Programs and roles.
   Patterns: Recurring schedules and the generator that makes shifts ahead.
   Calendar: One-off shifts, the calendar, bulk edit, copy, and cancel.
+  Openings: Open shifts anyone can see on the portal, before or after signing in.
+  Locations: The places staff pick from when they set up a program or close a place for a day.
 
 objects:
   Program: PW_Program__c
@@ -73,6 +75,18 @@ types:
           description: Org Default follows Portwood Settings; any other value wins for this program
         }
       roles: List<RoleDraft>
+  RoleSummary:
+    description: One role of a program, for the wizards that pick a role after a program.
+    fields:
+      roleId: Id
+      name: String
+      visibility: RoleVisibility
+  LocationSummary:
+    description: One location, for the steps and boxes where staff pick a place.
+    fields:
+      locationId: Id
+      name: String
+      active: Boolean
   ProgramView:
     description: A program at a glance.
     fields:
@@ -83,6 +97,7 @@ types:
       upcomingShifts: Integer
       openSpots: Integer
       hoursToDate: Decimal
+      roles: { type: List<RoleSummary>, description: "The program's roles, by name" }
   ShiftPatternDraft:
     description: The New shift schedule wizard's answers. The rule is RRULE-style, for example FREQ=WEEKLY;BYDAY=SA.
     fields:
@@ -98,6 +113,12 @@ types:
       weeksAhead: Integer
       skipDates: List<Date>
       visibility: { type: ShiftVisibility, description: Saved on the pattern and copied to every shift it makes }
+      eventId:
+        {
+          type: Id,
+          optional: true,
+          description: Saved as the pattern's Event and copied to every shift it makes; blank for shifts of no event
+        }
   ShiftPreview:
     description: One shift the pattern would make, or skip, shown before Publish.
     fields:
@@ -138,6 +159,7 @@ types:
       openSpots: Integer
       status: ShiftStatus
       visibility: ShiftVisibility
+      locationId: Id?
       locationName: String?
       leadName: String?
   CalendarQuery:
@@ -147,6 +169,25 @@ types:
       programIds: List<Id>
       locationIds: List<Id>
       chapterId: Id?
+  OpenShiftQuery:
+    description: Which open shifts the portal lists. Empty lists mean every program or chapter.
+    fields:
+      range: { type: DateRange, optional: true, description: Blank means the next 60 days }
+      programIds: { type: List<Id>, maxItems: 50 }
+      chapterIds: { type: List<Id>, maxItems: 50 }
+  OpenShiftView:
+    description: >-
+      One open shift on the portal, with allow-listed fields only. It never names the people booked on
+      the shift or its lead, and gives no count of them beyond the spots left.
+    fields:
+      shiftId: Id
+      roleName: String
+      programName: String
+      startsAt: Datetime
+      endsAt: Datetime
+      locationName: String?
+      eventName: String?
+      spotsLeft: Integer
   ShiftChange:
     description: One bulk change to many shifts. Empty fields stay as they are.
     fields:
@@ -237,9 +278,9 @@ operations:
       draft: ShiftPatternDraft
     output: List<ShiftPreview>
     errors: [PW_Error_Validation, PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts]
-    reads: [Role, Location, ClosedDate, Settings]
+    reads: [Role, Location, ClosedDate, Event, Settings]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 2000 }
+    budget: { soql: 4, dml: 0, cpuMs: 2000 }
   publishPattern:
     part: Patterns
     summary: Save a schedule and generate its shifts for the weeks ahead.
@@ -249,9 +290,9 @@ operations:
       draft: ShiftPatternDraft
     output: GenerationResult
     errors: [PW_Error_Validation, PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts]
-    reads: [Role, Location, ClosedDate, ShiftPattern, Settings]
+    reads: [Role, Location, ClosedDate, ShiftPattern, Event, Settings]
     writes: [ShiftPattern, Shift]
-    budget: { soql: 4, dml: 2, cpuMs: 4000 }
+    budget: { soql: 5, dml: 3, cpuMs: 4000 }
   generateShifts:
     part: Patterns
     summary: >-
@@ -264,8 +305,8 @@ operations:
     output: List<GenerationResult>
     errors: [PW_Error_Too_Many]
     reads: [ShiftPattern, Shift, ClosedDate, Location]
-    writes: [Shift]
-    budget: { soql: 4, dml: 1, cpuMs: 8000, rows: 20000 }
+    writes: [Shift, ShiftPattern]
+    budget: { soql: 4, dml: 2, cpuMs: 8000, rows: 20000 }
   createShift:
     part: Calendar
     summary: Make one shift by hand.
@@ -348,6 +389,37 @@ operations:
     reads: [Location, Shift, Event, Assignment, Registration]
     writes: [Shift, Event, Assignment, Registration, Message]
     budget: { soql: 8, dml: 4, cpuMs: 6000 }
+  listOpenShifts:
+    part: Openings
+    summary: >-
+      Open shifts for the portal's Sign Up for Shifts page, soonest first: only shifts with Status Open
+      and spots left, starting in the future, whose visibility resolves to Public (Same as Role follows
+      the role, and the role's Same as Program follows the program), in Active programs. Volunteers Only
+      and Invite Only shifts never appear here. At most 200 rows.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      query: OpenShiftQuery
+    output: List<OpenShiftView>
+    errors: [PW_Error_Validation]
+    reads: [Shift, Role, Program, Location, Event]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 1500, rows: 2000 }
 
+  listLocations:
+    part: Locations
+    summary: >-
+      Locations for staff to pick from, active ones first and then by name. Inactive locations stay in
+      the list, marked, so an old program or shift still shows its place.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      chapterId: { type: Id, optional: true, description: Blank lists the locations of every chapter }
+    output: List<LocationSummary>
+    errors: []
+    reads: [Location]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 1000, rows: 2000 }
 jobs:
   PW_ShiftGenerationJob: { schedule: 'nightly 00:30', calls: generateShifts, batchSize: 50 }

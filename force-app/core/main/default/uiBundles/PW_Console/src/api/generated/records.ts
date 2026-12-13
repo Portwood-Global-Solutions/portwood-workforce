@@ -138,6 +138,8 @@ export interface ContactRecord {
   Email: string | null;
   /** Phone. Best phone number. */
   Phone: string | null;
+  /** Mobile. Mobile phone number. Coordinators read it to match a walk-in to the right person. */
+  MobilePhone: string | null;
   /** Birthdate. Date of birth. Used for minimum ages and the minor check. */
   Birthdate: string | null;
   /** Mailing City. City for mail and distance matching. */
@@ -200,6 +202,8 @@ export interface ContactRecord {
   PW_Quiet_End_Hour__c: number | null;
   /** First Reminder (Hours Before). Hours before a shift for this person's first reminder. Blank uses Portwood Settings. */
   PW_Reminder_Lead_Hours__c: number | null;
+  /** Max Travel Distance (km). How far, in kilometers, this person will travel to a shift. Blank means any distance. */
+  PW_Max_Distance_Km__c: number | null;
   /** Preferred Language. The language for the portal and volunteer emails. */
   PW_Preferred_Language__c: ContactPreferredLanguage | null;
   /** Referred By. The volunteer who brought this person in. */
@@ -589,6 +593,11 @@ export const BROADCAST_STATUS_VALUES = [
 /** One Status value on Bulk Send. */
 export type BroadcastStatus = (typeof BROADCAST_STATUS_VALUES)[number];
 
+/** Kind values on Bulk Send (PW_Broadcast__c.PW_Kind__c). */
+export const BROADCAST_KIND_VALUES = ["Operational", "News"] as const;
+/** One Kind value on Bulk Send. */
+export type BroadcastKind = (typeof BROADCAST_KIND_VALUES)[number];
+
 /** Bulk Send (PW_Broadcast__c). A message to many people. It waits five minutes after Send so a mistake can be stopped before anyone reads it. */
 export interface BroadcastRecord {
   /** Record Id. */
@@ -607,6 +616,8 @@ export interface BroadcastRecord {
   PW_Audience_Json__c: string | null;
   /** Status. Scheduled sends wait for Send At. Stopped means staff pressed Stop sending. */
   PW_Status__c: BroadcastStatus;
+  /** Kind. Operational goes to everyone on the roster who can get email; News goes only to people who opted in to news email. */
+  PW_Kind__c: BroadcastKind | null;
   /** Send At. When sending starts. At least five minutes after Send is pressed. */
   PW_Send_At__c: string | null;
   /** Recipients. How many people it went to. */
@@ -1658,7 +1669,24 @@ export interface LocationRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Login Challenge (PW_Login_Challenge__c). One magic-link or code sign-in attempt. Only digests are stored; each challenge works once and expires. */
+/** Purpose values on Login Challenge (PW_Login_Challenge__c.PW_Purpose__c). */
+export const LOGIN_CHALLENGE_PURPOSE_VALUES = [
+  "Sign In",
+  "Email Change",
+] as const;
+/** One Purpose value on Login Challenge. */
+export type LoginChallengePurpose = (typeof LOGIN_CHALLENGE_PURPOSE_VALUES)[number];
+
+/** Stage values on Login Challenge (PW_Login_Challenge__c.PW_Stage__c). */
+export const LOGIN_CHALLENGE_STAGE_VALUES = [
+  "Awaiting Current",
+  "Awaiting New",
+  "Done",
+] as const;
+/** One Stage value on Login Challenge. */
+export type LoginChallengeStage = (typeof LOGIN_CHALLENGE_STAGE_VALUES)[number];
+
+/** Login Challenge (PW_Login_Challenge__c). One magic-link or code sign-in attempt, or one portal email change. Only digests are stored; each key works once and expires. */
 export interface LoginChallengeRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1670,7 +1698,7 @@ export interface LoginChallengeRecord {
   PW_Contact__c: SalesforceId | null;
   /** Email Digest. SHA-256 fingerprint of the email typed, lower-cased. */
   PW_Email_Digest__c: string | null;
-  /** Code Digest. Keyed SHA-256 fingerprint (HMAC) of the six-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed. */
+  /** Code Digest. Keyed SHA-256 fingerprint (HMAC) of the eight-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed. */
   PW_Otp_Digest__c: string | null;
   /** Link Digest. SHA-256 fingerprint of the magic link value. */
   PW_Link_Digest__c: string | null;
@@ -1680,6 +1708,12 @@ export interface LoginChallengeRecord {
   PW_Attempts__c: number | null;
   /** Used. Checked once the link or code was used. */
   PW_Consumed__c: boolean;
+  /** Purpose. Sign In for a magic link or code; Email Change for a portal email change. A key works only for its purpose. */
+  PW_Purpose__c: LoginChallengePurpose | null;
+  /** Stage. For an email change, which address must answer next. Blank for a sign-in. */
+  PW_Stage__c: LoginChallengeStage | null;
+  /** New Email. The address a pending email change moves to. Cleared when the change is done or cancelled. */
+  PW_New_Email__c: string | null;
 }
 
 /** Direction values on Message (PW_Message__c.PW_Direction__c). */
@@ -2386,6 +2420,7 @@ export const REGISTRATION_PAYMENT_STATUS_VALUES = [
   "Paid",
   "Refunded",
   "Failed",
+  "Expired",
 ] as const;
 /** One Payment Status value on Registration. */
 export type RegistrationPaymentStatus = (typeof REGISTRATION_PAYMENT_STATUS_VALUES)[number];
@@ -2416,10 +2451,12 @@ export interface RegistrationRecord {
   PW_Waitlist_Position__c: number | null;
   /** Amount Due. What the booking costs. 0 for free events. */
   PW_Amount_Due__c: number | null;
-  /** Payment Status. Set by the payment provider slot. Portwood never handles card numbers. */
+  /** Payment Status. Set by the payment provider slot. Portwood never handles card numbers. Expired means a held seat was not paid in time. */
   PW_Payment_Status__c: RegistrationPaymentStatus | null;
   /** Payment Reference. The payment provider's reference for this booking. */
   PW_Payment_Ref__c: string | null;
+  /** Hold Expires. For a paid seat given from the waitlist, when the hold ends if it is not paid. Blank otherwise. */
+  PW_Hold_Expires__c: string | null;
   /** Reminders Sent. How many event reminders went out (0, 1, or 2), so each is sent only once. */
   PW_Reminders_Sent__c: number | null;
   /** Survey Sent On. When the after-event survey email went out, so it is sent only once. */
@@ -2753,6 +2790,12 @@ export interface SettingsMetadata {
   PW_Link_Minutes__c: number | null;
   /** Max Code Tries. Wrong codes allowed before a sign-in locks. */
   PW_Max_Wrong_Tries__c: number | null;
+  /** Paid Seat Hold Hours. Hours a paid seat given from an event waitlist is held for payment before it goes to the next person. */
+  PW_Paid_Hold_Hours__c: number | null;
+  /** Make Households. Give each volunteer with no Account a household Account, so staff can be given access to them. Turn off only if another app gives every Contact an Account. */
+  PW_Make_Households__c: boolean;
+  /** Household Owner. Username of the active user, with a role, who owns the household Accounts Portwood makes. Blank means the user who adds the person. */
+  PW_Household_Owner__c: string | null;
   /** Sign-In Requests per Hour. Sign-in emails allowed per email address or IP address each hour. */
   PW_Requests_Per_Hour__c: number | null;
   /** Sign-In Emails per Day. The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person's first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day. */
@@ -2905,6 +2948,8 @@ export interface ShiftPatternRecord {
   PW_Skip_Dates__c: string | null;
   /** Location. Where the shifts happen. Leave blank to use the role's location. */
   PW_Location__c: SalesforceId | null;
+  /** Event. The event these shifts staff, if any. Each new shift gets it. */
+  PW_Event__c: SalesforceId | null;
   /** Usual Lead. The lead volunteer who usually runs these shifts. */
   PW_Lead_Contact__c: SalesforceId | null;
   /** Shifts Made Through. The last date the nightly job has made shifts for. */

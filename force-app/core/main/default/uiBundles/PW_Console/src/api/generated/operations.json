@@ -292,7 +292,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["request"],
-    "errors": ["PW_Error_Validation", "PW_Error_Not_Found"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Not_Found",
+      "PW_Error_Hrs_Shift_Not_Today"
+    ]
   },
   "Hours.logHours": {
     "service": "Hours",
@@ -457,7 +461,7 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": [],
-    "errors": ["PW_Error_Mig_No_V4s"]
+    "errors": ["PW_Error_Mig_No_V4s", "PW_Error_Too_Many"]
   },
   "Incidents.reportIncident": {
     "service": "Incidents",
@@ -744,6 +748,15 @@
     "cacheable": false,
     "inputs": ["reply"],
     "errors": ["PW_Error_Validation", "PW_Error_Msg_Daily_Limit"]
+  },
+  "People.listPeople": {
+    "service": "People",
+    "operation": "listPeople",
+    "path": "/portwood/v1/console/people/listPeople",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
   },
   "Placements.savePlacement": {
     "service": "Placements",
@@ -1152,6 +1165,15 @@
     "inputs": ["stepKey"],
     "errors": ["PW_Error_Validation"]
   },
+  "Setup.listStaffUsers": {
+    "service": "Setup",
+    "operation": "listStaffUsers",
+    "path": "/portwood/v1/console/setup/listStaffUsers",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Set_Not_Admin"]
+  },
   "Setup.assignPermissions": {
     "service": "Setup",
     "operation": "assignPermissions",
@@ -1320,6 +1342,15 @@
     "cacheable": false,
     "inputs": ["request"],
     "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+  },
+  "ShiftGeneration.listLocations": {
+    "service": "ShiftGeneration",
+    "operation": "listLocations",
+    "path": "/portwood/v1/console/shift-generation/listLocations",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["chapterId"],
+    "errors": []
   },
   "Swaps.listSwapsForApproval": {
     "service": "Swaps",

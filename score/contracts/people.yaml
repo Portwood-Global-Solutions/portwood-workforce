@@ -1,0 +1,102 @@
+service: People
+module: PPL
+folder: people
+summary: >-
+  Finds people for staff screens. Many staff wizards start by picking who: log hours for someone, add
+  people to a shift, send a message, record a training. They all search the same way, by part of a
+  name or an email, a page at a time, and see only the people their access lets them see (user mode,
+  so a Chapter Coordinator finds only their own chapter's people).
+
+  Every volunteer has an Account (A15). Salesforce makes a Contact with no Account private: only its
+  owner and users with View All on Contact see it, and no share reaches it. A15 checked this in a scratch
+  org: with Contact sharing Private, a Manual ContactShare on such a Contact is saved but gives no access;
+  with Contact sharing Controlled by Parent it cannot be written at all. So assignHouseholds gives each
+  volunteer with no Account a household Account of their own, and Chapters.shareChapterRecords shares
+  volunteers through it.
+access: [Admin, Coordinator, ShiftLead, ChapterCoordinator]
+
+parts:
+  Directory: Search people by name or email for the steps where staff pick who.
+  Households: A household Account for every volunteer, so staff can be given access to them.
+
+objects:
+  Contact: Contact
+  Chapter: PW_Chapter__c
+  Account: Account
+  RecordType: RecordType
+  Settings: PW_Settings__mdt
+
+types:
+  PeopleQuery:
+    description: Who to look for, and which page of the answer.
+    fields:
+      text: { type: String, maxLength: 80, description: 'Part of a name or an email, at least 2 letters' }
+      chapterId: { type: Id, optional: true, description: Blank searches every chapter the user can see }
+      pageSize: { type: Integer, optional: true, description: 1 to 50; blank means 25 }
+      pageNumber: { type: Integer, optional: true, description: 1 is the first page; blank means 1 }
+  PersonSummary:
+    description: One person in a search answer, with allow-listed fields only.
+    fields:
+      contactId: Id
+      name: String
+      email: String?
+      volunteerStatus: { type: String, optional: true, description: The person's Volunteer Status }
+      chapterName: String?
+  PeoplePage:
+    description: One page of people, sorted by last name and then first name.
+    fields:
+      people: List<PersonSummary>
+      pageNumber: Integer
+      hasMore: Boolean
+
+errors: {}
+
+operations:
+  listPeople:
+    part: Directory
+    summary: >-
+      Search people by part of a name or an email, a page at a time, sorted by last name and then
+      first name. Runs in user mode, so each person sees only the people they may see.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      query: PeopleQuery
+    output: PeoplePage
+    errors: [PW_Error_Validation]
+    reads: [Contact, Chapter]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 1000, rows: 51 }
+
+  assignHouseholds:
+    part: Households
+    summary: >-
+      Give each given Contact that has a Volunteer Status and no Account a household Account of its own:
+      named "{LastName} Household", Household (PW_Is_Household__c) checked, and Manages Household checked
+      on the Contact. Never one shared Account for everyone: over 10,000 Contacts on one Account lock and
+      slow every save. The owner is the user named by the Household Owner setting, who must be active and
+      have a role (portal users need an Account owner with a role); blank means the running user, unless
+      that is the site guest, which answers 0 and logs PW_Error_Validation. Orgs with Person Accounts get
+      the same household Accounts for plain volunteer Contacts with no Account (Portwood inserts plain
+      Contacts, which stay Account-less there), each with a business record type set explicitly: the
+      default Account record type when it is a business one, otherwise the first active business type by
+      DeveloperName (RecordType.IsPersonType false, read with a dynamic query, because the field exists
+      only in Person Account orgs). A Contact that is already a person account has an Account and is left
+      alone. Skipped, answering 0, when Make Households is off, or when NPSP's household account model is
+      on (found through describe and a dynamic query, never a type reference), because NPSP gives Contacts
+      their own households. Runs in system mode in PW_PeopleHouseholdsSystem, because portal sign-ups create Contacts
+      as the site guest. The Contact trigger calls it after insert and when a Volunteer Status is set, and
+      the nightly PW_HouseholdJob gives an Account to any volunteer still without one. Answers the number of
+      Contacts given an Account.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      contactIds: { type: List<Id>, maxItems: 200 }
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Contact, Account, RecordType, Settings]
+    writes: [Account, Contact]
+    budget: { soql: 4, dml: 2, cpuMs: 2000 }
+
+jobs:
+  PW_HouseholdJob: { schedule: 'nightly 01:30', calls: assignHouseholds, batchSize: 200 }

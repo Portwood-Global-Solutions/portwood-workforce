@@ -25,7 +25,8 @@ global with sharing class PW_ConsoleShiftGenerationResource {
         'updateShifts' => UpdateShiftsCall.class,
         'copyShifts' => CopyShiftsCall.class,
         'cancelShifts' => CancelShiftsCall.class,
-        'cancelLocationDay' => CancelLocationDayCall.class
+        'cancelLocationDay' => CancelLocationDayCall.class,
+        'listLocations' => ListLocationsCall.class
     };
 
     /**
@@ -94,7 +95,7 @@ global with sharing class PW_ConsoleShiftGenerationResource {
      * The JSON body of ShiftGeneration.previewPattern: show the shifts a schedule would make, with
      * skipped closed dates, before Publish (up to the shift limit).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
      */
     public class PreviewPatternCall implements PW_ContractSupport.Call {
@@ -113,7 +114,7 @@ global with sharing class PW_ConsoleShiftGenerationResource {
      * The JSON body of ShiftGeneration.publishPattern: save a schedule and generate its shifts for
      * the weeks ahead.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 3 DML, 4000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
      */
     public class PublishPatternCall implements PW_ContractSupport.Call {
@@ -239,6 +240,25 @@ global with sharing class PW_ConsoleShiftGenerationResource {
          */
         public Object call() {
             return PW_ShiftGenerationServices.calendar().cancelLocationDay(request);
+        }
+    }
+
+    /**
+     * The JSON body of ShiftGeneration.listLocations: locations for staff to pick from, active ones
+     * first and then by name. Inactive locations stay in the list, marked, so an old program or
+     * shift still shows its place.
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 1000 ms CPU, 2000 rows.
+     */
+    public class ListLocationsCall implements PW_ContractSupport.Call {
+        public Id chapterId;
+
+        /**
+         * Calls ShiftGeneration.listLocations.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_ShiftGenerationServices.locations().listLocations(chapterId);
         }
     }
 }

@@ -80,4 +80,11 @@ public inherited sharing class PW_ShiftPatternDraftDto {
      */
     @AuraEnabled
     public String visibility;
+
+    /**
+     * Saved as the pattern's Event and copied to every shift it makes; blank for shifts of no
+     * event. Optional.
+     */
+    @AuraEnabled
+    public Id eventId;
 }

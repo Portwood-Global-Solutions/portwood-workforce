@@ -44,7 +44,8 @@ public inherited sharing class PW_RequirementStatusDto {
     public Date expiresOn;
 
     /**
-     * Action key. Optional.
+     * The next step: signWaiver, takeCourse, addCredential, or startBackgroundCheck (the convention
+     * for ELG-001 and ELG-003; screens show the elg.* label for it). Optional.
      */
     @AuraEnabled
     public String actionKey;

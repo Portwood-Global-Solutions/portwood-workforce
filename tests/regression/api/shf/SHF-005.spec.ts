@@ -18,13 +18,25 @@ test.describe('SHF-005 Plan a recurring schedule', () => {
             //   {{org}}/lightning/n/PW_Console#/schedules/new
             //   """
             // When the coordinator picks "Food Rescue" and "Sorter", picks Saturday from 9:00 to 12:00 with 6 people for 8 weeks, and presses only the blue button through to Publish
-            // Then the Preview step listed the first eight Saturdays before Publish
+            // Then the Role step offered only the roles of "Food Rescue", from the program list
+            // And the Preview step listed the first eight Saturdays before Publish
             // And the review step read back "Every Saturday, 9 a.m. to noon, 6 people each" before Publish
             // And a Shift Pattern for "Sorter" exists with Weeks Ahead 8
             // And 8 Open Shifts exist for "Sorter" on the next 8 Saturdays
             // And the screen shows the first shifts, with a link to the calendar
         }
     );
+
+    test.fixme('A schedule made for an event puts its shifts on the event @card:SHF-005', { tag: '@api' }, async () => {
+        // Tags: @card:SHF-005 @api @ui @op:EventRegistration.listEvents @op:ShiftGeneration.publishPattern
+        // Given an Active program "Food Rescue" with Role "Sorter"
+        // And a Published Event "Spring Food Drive" on the next two Saturdays
+        // And a coordinator has the Console open on New Schedule
+        // When the coordinator picks "Food Rescue" and "Sorter", picks "Spring Food Drive" on the optional Which event step, picks Saturday from 9:00 to 12:00 with 6 people for 2 weeks, and publishes
+        // Then the review step read back the event's name before Publish
+        // And 2 Open Shifts exist for "Sorter", each with Event "Spring Food Drive"
+        // And skipping the Which event step makes shifts with no event
+    });
 
     test.fixme('Closed dates are skipped in the preview @card:SHF-005', { tag: '@api' }, async () => {
         // Tags: @card:SHF-005 @api @ui @op:ShiftGeneration.previewPattern

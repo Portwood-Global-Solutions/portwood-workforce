@@ -126,6 +126,26 @@ test.describe('SHF-002 Shift generation service: patterns', () => {
     );
 
     test.fixme(
+        'A schedule for an event puts the event on the pattern and on every shift it makes @card:SHF-002',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:SHF-002 @api @op:ShiftGeneration.publishPattern
+            // Given a coordinator
+            // And a Role "Sorter" and a Published Event "Spring Food Drive" on the next two Saturdays
+            // When the coordinator publishes a schedule for "Spring Food Drive" every Saturday from 9:00 for 180 minutes, 6 people, starting next Saturday, 2 weeks ahead
+            // Then the Shift Pattern for "Sorter" has Event "Spring Food Drive"
+            //   """
+            //   PW_Shift_Pattern__c.PW_Event__c -> PW_Event__c by Name
+            //   """
+            // And both Shifts it made have Event "Spring Food Drive"
+            //   """
+            //   PW_Shift__c.PW_Event__c -> PW_Event__c by Name
+            //   """
+            // And a schedule published with no event leaves Event blank on the pattern and its shifts
+        }
+    );
+
+    test.fixme(
         'Publish pattern is refused for an unreadable rule and saves nothing @card:SHF-002',
         { tag: '@api' },
         async () => {
@@ -180,7 +200,7 @@ test.describe('SHF-002 Shift generation service: patterns', () => {
         // When the system generates shifts for all 200 patterns in one call
         // Then each pattern gains one Shift
         // And the answer has 200 GenerationResults, each with created 1
-        // And the call stays within 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
+        // And the call stays within 4 SOQL queries, 2 DML statements, 8000 ms of CPU, and 20000 rows
     });
 
     test.fixme(
@@ -194,7 +214,7 @@ test.describe('SHF-002 Shift generation service: patterns', () => {
             //   """
             // When PW_ShiftGenerationJob runs one batch of 50 patterns
             // Then each pattern gains one Shift and its Shifts Made Through moves forward one week
-            // And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
+            // And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 2 DML statements, 8000 ms of CPU, and 20000 rows
         }
     );
 });

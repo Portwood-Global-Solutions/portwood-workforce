@@ -5,13 +5,16 @@ summary: >-
   The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and
   PW_IdentityResolver from the platform track: request a link and code (same answer for every
   email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer
-  a friend, and portal users for large org mode. Operations that take no record Id act only on the
+  a friend, an email change approved from the current address and verified at the new one, and portal
+  users for large org mode. Operations that take no record Id act only on the
   signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation.
 access: [Admin, Coordinator]
 
 parts:
   SignIn: Sign-in, sign-out, who am I, and sessions.
   Profile: My profile, referrals, and portal users for large org mode.
+  Login: The large org mode password sign-in, through Site.login (decision record 0001, F1).
+  EmailChange: Confirm a portal email change from the emailed links (approve at the current address, then verify the new one).
 
 objects:
   Contact: Contact
@@ -41,10 +44,10 @@ types:
       messageKey: String
       codeLength: Integer
   CodeExchange:
-    description: The email and the 6-digit code from the sign-in email.
+    description: The email and the 8-digit code from the sign-in email.
     fields:
       email: { type: String, maxLength: 80, format: email }
-      code: { type: String, maxLength: 6 }
+      code: { type: String, maxLength: 8, description: Exactly 8 digits; anything else answers as a wrong code }
   PortalSessionInfo:
     description: A new session. The key is shown once; the org stores only its digest.
     fields:
@@ -63,7 +66,7 @@ types:
       lead: Boolean
       groupLeader: Boolean
       householdManager: Boolean
-      preferredLanguage: String
+      preferredLanguage: Language
       minor: Boolean
   MyProfile:
     description: Contact details the volunteer may see and change. Date of birth is never sent back.
@@ -76,7 +79,31 @@ types:
       mailingPostalCode: { type: String, optional: true, maxLength: 20 }
       emergencyContactName: { type: String, optional: true, maxLength: 120 }
       emergencyContactPhone: { type: String, optional: true, maxLength: 40 }
-      preferredLanguage: { type: String, maxLength: 10 }
+      preferredLanguage: Language
+      messageKey:
+        {
+          type: String,
+          optional: true,
+          maxLength: 80,
+          description: 'Answer only, ignored when sent: myProfile.email.checkCurrent when the save started an email change'
+        }
+      pendingEmail:
+        {
+          type: String,
+          optional: true,
+          maxLength: 80,
+          format: email,
+          description: Answer only,
+          ignored when sent; the address an open email change moves to
+        }
+  EmailChangeAck:
+    description: Where an email change stands after a link from it was used.
+    fields:
+      messageKey:
+        {
+          type: String,
+          description: 'myProfile.email.checkNew after the current address approved, myProfile.email.changed once the new address is verified'
+        }
   DeviceSessionView:
     description: One signed-in device.
     fields:
@@ -109,7 +136,7 @@ operations:
   requestSignIn:
     part: SignIn
     summary: >-
-      Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email;
+      Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email;
       rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one
       rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge
       has no Contact, so it can never be traded for a session, and the Queueable sends nothing.
@@ -137,7 +164,7 @@ operations:
     budget: { soql: 4, dml: 3, cpuMs: 800 }
   exchangeCode:
     part: SignIn
-    summary: Trade the email and 6-digit code for a session; attempts are counted and limited.
+    summary: Trade the email and 8-digit code for a session; attempts are counted and limited.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -218,16 +245,43 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 200 }
   saveMyProfile:
     part: Profile
-    summary: Save the signed-in volunteer's contact details; a new email must not belong to someone else.
+    summary: >-
+      Save the signed-in volunteer's contact details. A changed email is never written here: the save starts
+      a pending change (a Login Challenge with Purpose Email Change and Stage Awaiting Current, which cancels
+      any earlier one) and emails PW_Address_Change_Approve to the current address, and the answer carries
+      messageKey myProfile.email.checkCurrent and pendingEmail. A new email that belongs to another Contact
+      answers PW_Error_Idn_Email_Taken; those answers count through PW_RateLimiter per Contact, 5 a day, and
+      past that the answer is PW_Error_Rate_Limited.
     callers: [guestToken]
     exposure: [rest]
     inputs:
       profile: MyProfile
     output: MyProfile
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Idn_Email_Taken]
-    reads: [Contact]
-    writes: [Contact]
-    budget: { soql: 2, dml: 1, cpuMs: 300 }
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Idn_Email_Taken, PW_Error_Rate_Limited]
+    reads: [Contact, LoginChallenge, RateLimitBucket]
+    writes: [Contact, LoginChallenge, Message, RateLimitBucket]
+    budget: { soql: 4, dml: 4, cpuMs: 800 }
+  confirmEmailChange:
+    part: EmailChange
+    summary: >-
+      Use a link from an email change, with the key from the link's #link= part in the POST body. A key at
+      Stage Awaiting Current (sent to the current address) approves: the stage moves to Awaiting New, a new key
+      goes to the new address in PW_Address_Change_Verify, and the first key stops working. A key at Stage
+      Awaiting New verifies: the new email is checked again, the Contact's Email changes, the stage is Done,
+      the pending email is cleared, every portal session of the Contact ends (RT-02, through the Contact
+      trigger), and PW_Address_Changed goes to the old address. Keys are SHA-256 digests, single use, compared
+      in constant time, and expire after 30 minutes. Every failure (unknown, used, expired, or cancelled key,
+      a sign-in key, an email taken meanwhile, a malformed key) gets the same answer. Attempts count through
+      PW_RateLimiter per network, as exchangeLink does.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      linkKey: { type: String, maxLength: 64 }
+    output: EmailChangeAck
+    errors: [PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited]
+    reads: [LoginChallenge, Contact, PortalSession, RateLimitBucket]
+    writes: [LoginChallenge, Contact, PortalSession, Message, RateLimitBucket]
+    budget: { soql: 5, dml: 5, cpuMs: 1500 }
   referFriend:
     part: Profile
     summary: >-
@@ -242,7 +296,7 @@ operations:
     errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited]
     reads: [Contact, RateLimitBucket, Settings]
     writes: [Message, RateLimitBucket]
-    budget: { soql: 2, dml: 2, cpuMs: 500 }
+    budget: { soql: 4, dml: 2, cpuMs: 500 }
   issueWelcomeLinks:
     part: SignIn
     summary: >-
@@ -272,3 +326,26 @@ operations:
     reads: [Contact, User, Settings]
     writes: [User]
     budget: { soql: 3, dml: 1, cpuMs: 3000 }
+  loginLargeOrg:
+    part: Login
+    summary: >-
+      Large org mode sign-in for volunteers with Experience Cloud users, served by the hand-built
+      PW_GuestLoginResource from a plain HTML form POST (RT-06; decision record 0001, F1). Every attempt
+      is counted through PW_RateLimiter before Site.login, by the username's SHA-256 digest (5 per 15
+      minutes, 20 per day) and by network (PW_SourceNetwork from the connection, IPv6 by /64, never
+      X-Forwarded-For; 30 per 15 minutes); over either limit answers 429 without calling Site.login.
+      Every failure gets the same answer, and no log holds the username or password. On success the
+      resource answers 303 See Other with the frontdoor address in Location, never in a body page
+      script can read. Every answer carries Cache-Control no-store. Sign-In Mode Small answers
+      PW_Error_Feature_Off.
+    callers: [public]
+    exposure: [rest]
+    rest: PW_GuestLoginResource
+    inputs:
+      username: { type: String, maxLength: 80 }
+      credential: { type: String, maxLength: 128, description: The password, read from the POST body only }
+    output: String
+    errors: [PW_Error_Not_Authorized, PW_Error_Rate_Limited, PW_Error_Validation, PW_Error_Feature_Off]
+    reads: [User, RateLimitBucket, Settings]
+    writes: [RateLimitBucket]
+    budget: { soql: 3, dml: 1, cpuMs: 1500 }

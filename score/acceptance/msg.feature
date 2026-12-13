@@ -13,170 +13,6 @@ Feature: Messages, reminders, and how volunteers want to hear from us
   # MSG-001: Sends part (PW_MessagingSendsService)
   # ---------------------------------------------------------------------------
 
-  @card:MSG-001 @api @op:Messaging.previewAudience
-  Scenario: Count who a message would reach, and who is skipped for opt-out or no email
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And Shift "Saturday Sort" has Confirmed Assignments for these volunteers:
-      | name       | Email            | Email Opt Out (HasOptedOutOfEmail) |
-      | Ava Reed   | ava@example.org  | false                              |
-      | Ben Ortiz  | ben@example.org  | false                              |
-      | Cy Lane    | cy@example.org   | true                               |
-      | Ned Nomail |                  | false                              |
-    When "Casey Coordinator" calls Messaging.previewAudience with:
-      """json
-      { "query": { "kind": "Shift", "recordId": "{Shift Saturday Sort}", "contactIds": [] } }
-      """
-    Then the call succeeds and returns an AudiencePreview with count 2, optedOut 1, and noEmail 1
-    And sampleNames holds "Ava Reed" and "Ben Ortiz"
-    And no Message was logged
-
-  @card:MSG-001 @api @op:Messaging.previewAudience @negative
-  Scenario: Preview audience is refused when the audience has no record
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    When "Casey Coordinator" calls Messaging.previewAudience with kind "Shift" and no recordId
-    Then the call is refused with "PW_Error_Validation"
-
-  @card:MSG-001 @api @op:Messaging.previewAudience @negative @security
-  Scenario: Preview audience runs in user mode
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And a staff user "Una Unlisted" with no Portwood permission set
-    And Shift "Saturday Sort" has 3 Confirmed Assignments
-    When "Una Unlisted" calls Messaging.previewAudience for Shift "Saturday Sort"
-    Then the call returns count 0 or is refused
-
-  @card:MSG-001 @api @op:Messaging.sendMessage
-  Scenario: Queue a bulk message, held five minutes so it can be stopped
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And the Portwood Settings Bulk Send Wait (Minutes) is 5
-    And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", and "Cy Lane", and "Cy Lane" has Email Opt Out checked
-    When "Casey Coordinator" calls Messaging.sendMessage with:
-      """json
-      {
-        "draft": {
-          "audience": { "kind": "Shift", "recordId": "{Shift Saturday Sort}", "contactIds": [] },
-          "subject": "Parking has moved",
-          "bodyHtml": "<p>Please park behind the warehouse.</p>"
-        }
-      }
-      """
-    Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 1, and stopUntil 5 minutes from now
-    And one Bulk Send (PW_Broadcast__c) is saved with:
-      | field                          | value               |
-      | Subject (PW_Subject__c)        | Parking has moved   |
-      | Status (PW_Status__c)          | Scheduled           |
-      | Send At (PW_Send_At__c)        | 5 minutes from now  |
-      | Recipients (PW_Recipient_Count__c) | 2               |
-      | Shift (PW_Shift__c)            | Saturday Sort       |
-    And a Message with Status "Queued" and Bulk Send set to it is logged for "Ava Reed" and "Ben Ortiz"
-    And no email has been handed to Salesforce yet
-
-  @card:MSG-001 @api @op:Messaging.sendMessage @negative
-  Scenario: Send message is refused: Nobody in that group can get email right now
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And Shift "Saturday Sort" has Confirmed Assignments only for "Cy Lane", who has Email Opt Out checked, and "Ned Nomail", who has no email
-    When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with subject "Hello" and a body
-    Then the call is refused with "PW_Error_Msg_No_Recipients"
-    And no Bulk Send is saved
-
-  @card:MSG-001 @api @op:Messaging.sendMessage @negative
-  Scenario: Send message is refused: Add a subject and a message
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
-    And these cases, each tried on its own:
-      | subject | body          |
-      |         | <p>Hello</p>  |
-      | Hello   |               |
-      |         |               |
-    When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with subject the case's subject and bodyHtml the case's body
-    Then the call is refused with "PW_Error_Msg_Empty_Message"
-    And no Bulk Send is saved
-
-  @card:MSG-001 @api @op:Messaging.sendMessage @negative
-  Scenario: Send message is refused for a send time in the past
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
-    When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with sendAt yesterday
-    Then the call is refused with "PW_Error_Validation"
-
-  @card:MSG-001 @api @op:Messaging.stopSend
-  Scenario: Stop a held bulk send (the red Stop sending button on Home)
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And "Casey Coordinator" queued a Bulk Send "Parking has moved" to 2 people 1 minute ago
-    When "Casey Coordinator" calls Messaging.stopSend with:
-      """json
-      { "batchId": "{Bulk Send Parking has moved}" }
-      """
-    Then the call returns 2
-    And Bulk Send "Parking has moved" has Status "Stopped"
-    And both of its Messages have Status "Stopped"
-    And no email is sent when the held sends are released later
-
-  @card:MSG-001 @api @op:Messaging.stopSend @negative
-  Scenario: Stop send is refused when the messages already went out
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And a Bulk Send "Parking has moved" with Status "Sent" whose Messages have Status "Sent"
-    When "Casey Coordinator" calls Messaging.stopSend for Bulk Send "Parking has moved"
-    Then the call is refused with "PW_Error_Msg_Too_Late_To_Stop"
-
-  @card:MSG-001 @api @op:Messaging.stopSend @negative
-  Scenario: Stop send is refused for a send that does not exist
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    When "Casey Coordinator" calls Messaging.stopSend with the Id of a deleted Bulk Send
-    Then the call is refused with "PW_Error_Not_Found"
-
-  @card:MSG-001 @api @op:Messaging.listPendingSends
-  Scenario: Held bulk sends that can still be stopped
-    Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    And a Bulk Send "Parking has moved" queued 1 minute ago to 2 people by "Casey Coordinator"
-    And a Bulk Send "Old news" with Status "Sent"
-    And a Bulk Send "Never mind" with Status "Stopped"
-    When "Casey Coordinator" calls Messaging.listPendingSends
-    Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", and sendsAt 4 minutes from now
-
   @card:MSG-001 @api @op:Messaging.sendTemplated @system
   Scenario: Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit
     Given the default Portwood Settings
@@ -218,6 +54,40 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     When the system calls Messaging.sendTemplated with one send to "Cy Lane" for template "PW_Shift_Confirmation"
     Then the call returns one RecordResult with success false and an errorKey
     And no email is handed to Salesforce for "Cy Lane"
+
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system @security
+  Scenario: Merge values are HTML-escaped, and links are removed from a person's note
+    Given an Active volunteer "Dev Shah" with Email "dev.shah@example.org" and Preferred Language "en_US"
+    When the system calls Messaging.sendTemplated with templateKey "PW_Friend_Invite" for Dev, senderName "Ana <b>Ruiz</b>", and note "Join me! <a href='https://evil.example.com'>here</a> https://evil.example.com/x www.evil.example.com mailto:x@evil.example.com"
+    Then the queued Message's HTML body shows "Ana &lt;b&gt;Ruiz&lt;/b&gt;" as text, never as markup
+    And the note keeps "Join me!" and holds no http, https, www, or mailto link, and no anchor
+    And the plain-text body holds no link from the note either
+    And the email handed to Salesforce has the template's own joinLink, and the logged Message has "(hidden for security)" in its place, because joinLink is secret
+
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system @security
+  Scenario: Sign-in and email-change mail goes at once, and its secrets reach only the email
+    Given the Portwood Settings Quiet Hours Start is 21 and Quiet Hours End is 8, and it is 22:30 in the org's Default Time Zone
+    And a volunteer "Ava Reed" with Email "ava@example.org", Email Opt Out checked, and Preferred Channel "Portal Only"
+    When the system calls Messaging.sendTemplated with:
+      """json
+      {
+        "sends": [
+          { "contactId": "{Contact Ava Reed}", "templateKey": "PW_Login_Link", "mergeValues": { "loginDigits": "48213907", "loginLink": "https://portal.example.org/sign-in#link=K7Q2M9XA", "minutes": "15" } },
+          { "contactId": "{Contact Ava Reed}", "templateKey": "PW_Address_Change_Approve", "mergeValues": { "newEmail": "ava.new@example.org", "approveLink": "https://portal.example.org/confirm-email#link=P3W8R2TZ", "minutes": "30" } }
+        ]
+      }
+      """
+    Then both rows succeed and both emails are handed to Salesforce now, not held for quiet hours or skipped for Email Opt Out or Portal Only
+    And the emails hold "48213907", "K7Q2M9XA", and "P3W8R2TZ"
+    And neither logged Message (PW_Message__c.PW_Body__c), no Error Log, and no debug output holds "48213907", "K7Q2M9XA", or "P3W8R2TZ"; each logged Message has "(hidden for security)" in their place
+    And when the daily email limit is used up, the same sends fail their rows with "PW_Error_Msg_Daily_Limit" and nothing is held to send later
+
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system
+  Scenario: Mail to a plain address is written in the language the sender names
+    Given no Contact or User has the address "eva.nueva@example.org"
+    When the system calls Messaging.sendTemplated with one send to emailAddress "eva.nueva@example.org", language "es", and template "PW_Address_Change_Verify"
+    Then the email uses the Spanish version of the template
+    And the same send with no language uses the English version
 
   @card:MSG-001 @api @op:Messaging.sendTemplated @system @negative
   Scenario: Send templated is refused when Salesforce's daily email limit is reached
@@ -281,7 +151,201 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then the batch stays within 3 SOQL queries, 2 DML statements, and 8000 ms of CPU
     And all 200 Messages have Status "Sent"
 
-  @card:MSG-001 @api @op:Messaging.sendReminders @system
+  # ---------------------------------------------------------------------------
+  # MSG-007: Broadcasts part (PW_MessagingBroadcastsService)
+  # ---------------------------------------------------------------------------
+
+  @card:MSG-007 @api @op:Messaging.previewAudience
+  Scenario: Count who a message would reach, and who is skipped for opt-out or no email
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And Shift "Saturday Sort" has Confirmed Assignments for these volunteers:
+      | name       | Email            | Email Opt Out (HasOptedOutOfEmail) |
+      | Ava Reed   | ava@example.org  | false                              |
+      | Ben Ortiz  | ben@example.org  | false                              |
+      | Cy Lane    | cy@example.org   | true                               |
+      | Ned Nomail |                  | false                              |
+    When "Casey Coordinator" calls Messaging.previewAudience with:
+      """json
+      { "query": { "kind": "Shift", "recordId": "{Shift Saturday Sort}", "contactIds": [] } }
+      """
+    Then the call succeeds and returns an AudiencePreview with count 2, optedOut 1, and noEmail 1
+    And sampleNames holds "Ava Reed" and "Ben Ortiz"
+    And no Message was logged
+
+  @card:MSG-007 @api @op:Messaging.previewAudience @negative
+  Scenario: Preview audience is refused when the audience has no record
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Messaging.previewAudience with kind "Shift" and no recordId
+    Then the call is refused with "PW_Error_Validation"
+
+  @card:MSG-007 @api @op:Messaging.previewAudience @negative @security
+  Scenario: Preview audience runs in user mode
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Una Unlisted" with no Portwood permission set
+    And Shift "Saturday Sort" has 3 Confirmed Assignments
+    When "Una Unlisted" calls Messaging.previewAudience for Shift "Saturday Sort"
+    Then the call returns count 0 or is refused
+
+  @card:MSG-007 @api @op:Messaging.sendMessage
+  Scenario: Queue a bulk message, held five minutes so it can be stopped
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And the Portwood Settings Bulk Send Wait (Minutes) is 5
+    And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", "Cy Lane", and "Dee Diaz"
+    And "Cy Lane" has Email Opt Out checked, "Dee Diaz" has Preferred Channel "Portal Only", and "Ava Reed" has News Email Opt-In unchecked
+    When "Casey Coordinator" calls Messaging.sendMessage with:
+      """json
+      {
+        "draft": {
+          "audience": { "kind": "Shift", "recordId": "{Shift Saturday Sort}", "contactIds": [] },
+          "subject": "Parking has moved",
+          "bodyHtml": "<p>Please park behind the warehouse.</p>"
+        }
+      }
+      """
+    Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 2, and stopUntil 5 minutes from now
+    And one Bulk Send (PW_Broadcast__c) is saved with:
+      | field                          | value               |
+      | Subject (PW_Subject__c)        | Parking has moved   |
+      | Kind (PW_Kind__c)              | Operational         |
+      | Status (PW_Status__c)          | Scheduled           |
+      | Send At (PW_Send_At__c)        | 5 minutes from now  |
+      | Recipients (PW_Recipient_Count__c) | 2               |
+      | Shift (PW_Shift__c)            | Saturday Sort       |
+    And a Message with Status "Queued" and Bulk Send set to it is logged for "Ava Reed" and "Ben Ortiz"
+    And no email has been handed to Salesforce yet
+
+  @card:MSG-007 @api @op:Messaging.sendMessage @negative
+  Scenario: Send message is refused: Nobody in that group can get email right now
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And Shift "Saturday Sort" has Confirmed Assignments only for "Cy Lane", who has Email Opt Out checked, and "Ned Nomail", who has no email
+    When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with subject "Hello" and a body
+    Then the call is refused with "PW_Error_Msg_No_Recipients"
+    And no Bulk Send is saved
+
+  @card:MSG-007 @api @op:Messaging.sendMessage @negative
+  Scenario: Send message is refused: Add a subject and a message
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
+    And these cases, each tried on its own:
+      | subject | body          |
+      |         | <p>Hello</p>  |
+      | Hello   |               |
+      |         |               |
+    When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with subject the case's subject and bodyHtml the case's body
+    Then the call is refused with "PW_Error_Msg_Empty_Message"
+    And no Bulk Send is saved
+
+  @card:MSG-007 @api @op:Messaging.sendMessage @negative
+  Scenario: Send message is refused for a send time in the past
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
+    When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with sendAt yesterday
+    Then the call is refused with "PW_Error_Validation"
+
+  @card:MSG-007 @api @op:Messaging.sendMessage
+  Scenario: A News bulk send goes only to people who opted in to news email
+    Given the default Portwood Settings
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And volunteers "Ava Reed" with News Email Opt-In checked, "Ben Ortiz" with it unchecked, and "Dee Diaz" with it checked and Preferred Channel "Portal Only", none with a shift in 90 days
+    When "Casey Coordinator" calls Messaging.sendMessage to the NoShiftInDays audience with days 90, subject "We miss you", a body, and no kind
+    Then the call succeeds and returns a SendResult with queued 1 and skippedOptOut 2
+    And the Bulk Send has Kind "News", and only "Ava Reed" has a Queued Message
+    And the same send with kind "News" to Shift "Saturday Sort" also skips everyone without News Email Opt-In
+
+  @card:MSG-007 @api @op:Messaging.sendMessage @negative
+  Scenario: Operational is only for a roster, and the Tag audience waits for tags
+    Given the default Portwood Settings
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a volunteer "Ava Reed" with no shift in 90 days
+    And these cases, each tried on its own:
+      | audience kind  | kind        |
+      | NoShiftInDays  | Operational |
+      | Contacts       | Operational |
+      | Tag            |             |
+    When "Casey Coordinator" calls Messaging.sendMessage with the case's audience kind and kind, a subject, and a body
+    Then the call is refused with "PW_Error_Validation"
+    And no Bulk Send is saved
+
+  @card:MSG-007 @api @op:Messaging.stopSend
+  Scenario: Stop a held bulk send (the red Stop sending button on Home)
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And "Casey Coordinator" queued a Bulk Send "Parking has moved" to 2 people 1 minute ago
+    When "Casey Coordinator" calls Messaging.stopSend with:
+      """json
+      { "batchId": "{Bulk Send Parking has moved}" }
+      """
+    Then the call returns 2
+    And Bulk Send "Parking has moved" has Status "Stopped"
+    And both of its Messages have Status "Stopped"
+    And no email is sent when the held sends are released later
+
+  @card:MSG-007 @api @op:Messaging.stopSend @negative
+  Scenario: Stop send is refused when the messages already went out
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a Bulk Send "Parking has moved" with Status "Sent" whose Messages have Status "Sent"
+    When "Casey Coordinator" calls Messaging.stopSend for Bulk Send "Parking has moved"
+    Then the call is refused with "PW_Error_Msg_Too_Late_To_Stop"
+
+  @card:MSG-007 @api @op:Messaging.stopSend @negative
+  Scenario: Stop send is refused for a send that does not exist
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Messaging.stopSend with the Id of a deleted Bulk Send
+    Then the call is refused with "PW_Error_Not_Found"
+
+  @card:MSG-007 @api @op:Messaging.listPendingSends
+  Scenario: Held bulk sends that can still be stopped
+    Given the default Portwood Settings
+    And a Program "Food Bank" with Status "Active"
+    And a Role "Sorter" in Program "Food Bank"
+    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a Bulk Send "Parking has moved" queued 1 minute ago to 2 people by "Casey Coordinator"
+    And a Bulk Send "Old news" with Status "Sent"
+    And a Bulk Send "Never mind" with Status "Stopped"
+    When "Casey Coordinator" calls Messaging.listPendingSends
+    Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", sendsAt 4 minutes from now, and kind "Operational"
+
+  @card:MSG-007 @api @op:Messaging.sendReminders @system
   Scenario: Send shift and event reminders whose lead time has come
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
@@ -299,7 +363,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ava Reed"'s Assignment has Reminders Sent (PW_Reminders_Sent__c) 1
     And no reminder Message is logged for "Ben Ortiz" or "Cy Lane"
 
-  @card:MSG-001 @api @op:Messaging.sendReminders @system
+  @card:MSG-007 @api @op:Messaging.sendReminders @system
   Scenario: Each reminder is sent only once per lead time
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
@@ -313,7 +377,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then the call returns 0
     And "Ava Reed" has exactly one reminder Message for that Assignment
 
-  @card:MSG-001 @api @op:Messaging.sendReminders @system @bulk
+  @card:MSG-007 @api @op:Messaging.sendReminders @system @bulk
   Scenario: The reminder job handles 200 assignments in one batch
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
@@ -1032,3 +1096,15 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/my-messages"
     Then the conversation is paged, newest at the bottom, and every message is reachable by keyboard
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-009 Email greeting and footer labels
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-009 @api @op:Messaging.sendTemplated @system
+  Scenario: Every email has a greeting and a footer in the person's language
+    Given volunteers "Ava Reed" with Preferred Language "en_US" and "Eva Ruiz" with Preferred Language "es"
+    When the system sends PW_Shift_Reminder to both
+    Then Ava's email starts with the English greeting with "Ava" and ends with the English footer and its unsubscribe link
+    And Eva's email has the Spanish greeting and footer
+    And no greeting or footer text is written in Apex; each comes from a custom label

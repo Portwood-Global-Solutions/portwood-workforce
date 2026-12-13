@@ -39,4 +39,21 @@ public inherited sharing class PW_ShiftGenerationServices {
     public static PW_IShiftGenerationCalendarService calendar() {
         return (PW_IShiftGenerationCalendarService) PW_ServiceRegistry.resolve('PW_ShiftGenerationCalendarService', PW_ShiftGenerationCalendarServiceStub.class);
     }
+
+    /**
+     * The Openings part: open shifts anyone can see on the portal, before or after signing in.
+     * @return PW_ShiftGenerationOpeningsService once it is built, else its generated stub
+     */
+    public static PW_IShiftGenerationOpeningsService openings() {
+        return (PW_IShiftGenerationOpeningsService) PW_ServiceRegistry.resolve('PW_ShiftGenerationOpeningsService', PW_ShiftGenerationOpeningsServiceStub.class);
+    }
+
+    /**
+     * The Locations part: the places staff pick from when they set up a program or close a place
+     * for a day.
+     * @return PW_ShiftGenerationLocationsService once it is built, else its generated stub
+     */
+    public static PW_IShiftGenerationLocationsService locations() {
+        return (PW_IShiftGenerationLocationsService) PW_ServiceRegistry.resolve('PW_ShiftGenerationLocationsService', PW_ShiftGenerationLocationsServiceStub.class);
+    }
 }

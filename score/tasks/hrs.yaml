@@ -18,7 +18,7 @@ cards:
       Contact or what it may act for; the generated PW_GuestHoursResource already resolves the session. Calls
       Waitlist.promoteNext (queued after a no-show) and Messaging.sendTemplated (PW_Thank_You, from
       score/templates/hours.yaml) through the generated PW_*Services accessors. Self check-in tries are
-      limited by the setting checkInsPerHour through PW_RateLimiter."
+      limited by the setting checkInsPerHour through PW_RateLimiter. The work is split for Code Analyzer's complexity limit into PW_HoursRosterRules, PW_HoursRosterChecks, PW_HoursRosterRun, PW_HoursRosterCloseOut, and PW_HoursRosterWalkIn, with the Queueable PW_HoursPromoteNextJob; walk-in matching reads Contact.MobilePhone, which coordinators can read (A20)."
     score_slices:
       - score/contracts/hours.yaml#Roster
       - score/model/people.yaml#Contact
@@ -44,6 +44,12 @@ cards:
       - force-app/core/hours/classes/PW_HoursRosterService.cls
       - force-app/core/hours/classes/PW_HoursRosterSelector.cls
       - force-app/core/hours/classes/PW_HoursRosterSystem.cls
+      - force-app/core/hours/classes/PW_HoursRosterRules.cls
+      - force-app/core/hours/classes/PW_HoursRosterChecks.cls
+      - force-app/core/hours/classes/PW_HoursRosterRun.cls
+      - force-app/core/hours/classes/PW_HoursRosterCloseOut.cls
+      - force-app/core/hours/classes/PW_HoursRosterWalkIn.cls
+      - force-app/core/hours/classes/PW_HoursPromoteNextJob.cls
     test_files:
       - force-app/core/hours/classes/PW_HoursRosterServiceTest.cls
       - force-app/core/hours/classes/PW_HoursRosterSelectorTest.cls
@@ -94,6 +100,7 @@ cards:
         - applyRosterActions with 200 items in one call stays within its budget
         - applyLedRosterActions with 200 items in one call stays within its budget
       negative:
+        - closeOutShift refuses any day but the shift's own with PW_Error_Hrs_Shift_Not_Today and changes nothing
         - applyRosterActions refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
         - applyRosterActions refuses with PW_Error_Hrs_Not_Checked_In ("Check this person in before you check
@@ -313,6 +320,8 @@ cards:
           approve; budget 4 SOQL, 0 DML, 600 ms CPU'
         - 'decideLedHours: A lead approves or rejects hours on a shift they lead, when the org lets leads
           approve; budget 5 SOQL, 1 DML, 1500 ms CPU'
+        - every HoursApprovalItem carries programId and programName, from its shift's program or the program
+          of the logged hours; both blank when there is none
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -463,6 +472,7 @@ cards:
     consumes:
       - Hours.listHoursForApproval
       - Hours.decideHours
+      - ShiftGeneration.listPrograms
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/hours-approval/
       - score/screens/hours-approval.yaml
@@ -494,6 +504,8 @@ cards:
         - renders from the generated fixtures on the mock transport
         - calls Hours.listHoursForApproval through the generated client and shows its answer
         - calls Hours.decideHours through the generated client and shows its answer
+        - calls ShiftGeneration.listPrograms through the generated client and offers the programs as a
+          filter; each line shows its program name
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from listHoursForApproval stays usable: paged, sorted, and reachable by keyboard'
@@ -544,6 +556,7 @@ cards:
       - score/contracts/hours.yaml#getHoursTotals
       - score/contracts/setup.yaml#saveWizardDraft
       - score/contracts/setup.yaml#listWizardDrafts
+      - score/contracts/people.yaml#listPeople
       - score/labels/log-hours.yaml
     implements: []
     consumes:
@@ -551,6 +564,7 @@ cards:
       - Hours.getHoursTotals
       - Setup.saveWizardDraft
       - Setup.listWizardDrafts
+      - People.listPeople
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/log-hours/
       - score/screens/log-hours.yaml
@@ -583,6 +597,8 @@ cards:
         - calls Hours.logHours through the generated client and shows its answer
         - Stop calls Setup.saveWizardDraft, and reopening finds the draft through Setup.listWizardDrafts
         - calls Hours.getHoursTotals through the generated client and shows its answer
+        - the Who step searches People.listPeople through the generated client as the person types, a page
+          at a time
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from logHours stays usable: paged, sorted, and reachable by keyboard'
@@ -804,6 +820,7 @@ cards:
     goal: 'Lead tools on the day: the roster for shifts you lead, check people in and out, add walk-ins, log
       impact, report an incident, and close out.'
     score_slices:
+      - score/contracts/assignment.yaml#listMyLedShifts
       - score/contracts/assignment.yaml#listLedRoster
       - score/contracts/hours.yaml#applyLedRosterActions
       - score/contracts/hours.yaml#addLedWalkIn
@@ -814,6 +831,7 @@ cards:
       - score/labels/lead-day-of.yaml
     implements: []
     consumes:
+      - Assignment.listMyLedShifts
       - Assignment.listLedRoster
       - Hours.applyLedRosterActions
       - Hours.addLedWalkIn
@@ -846,10 +864,12 @@ cards:
       scenarios:
         - A lead checks in the team and closes out
         - A lead cannot open a shift they do not lead
+        - A lead picks today's shift from the shifts they lead
         - A lead logs impact and an incident
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
+        - calls Assignment.listMyLedShifts through the generated client and lists the shifts the lead leads, soonest first
         - calls Assignment.listLedRoster through the generated client and shows its answer
         - calls Hours.applyLedRosterActions through the generated client and shows its answer
         - calls Hours.addLedWalkIn through the generated client and shows its answer
@@ -1034,6 +1054,7 @@ cards:
       - ELG-002
       - HRS-002
       - REC-002
+      - PLT-004
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios:
@@ -1154,3 +1175,70 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: HRS-013
+    title: 'Catch up the HRS cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the HRS cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/hrs.yaml
+      - score/acceptance/hrs.feature
+    implements: []
+    consumes: []
+    covers:
+      - HRS-001
+      - HRS-002
+      - HRS-003
+      - HRS-004
+      - HRS-005
+      - HRS-006
+      - HRS-007
+      - HRS-008
+      - HRS-009
+      - HRS-010
+      - HRS-011
+      - HRS-012
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/hrs.feature
+    depends_on:
+      - HRS-001
+      - HRS-002
+      - HRS-003
+      - HRS-004
+      - HRS-005
+      - HRS-006
+      - HRS-007
+      - HRS-008
+      - HRS-009
+      - HRS-010
+      - HRS-011
+      - HRS-012
+    acceptance:
+      feature: score/acceptance/hrs.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'HRS-001: tests written apart from the code (PW_HoursRosterServiceTest.cls, PW_HoursRosterSelectorTest.cls, PW_HoursRosterSystemTest.cls); regression scripts tests/regression/api/hrs/HRS-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'HRS-002: tests written apart from the code (PW_HoursEntryServiceTest.cls, PW_HoursEntrySelectorTest.cls, PW_HoursEntrySystemTest.cls, PW_HoursRollupJobTest.cls); regression scripts tests/regression/api/hrs/HRS-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'HRS-003: tests written apart from the code (PW_HoursApprovalServiceTest.cls, PW_HoursApprovalSelectorTest.cls, PW_HoursApprovalSystemTest.cls, PW_ApproveHoursActionTest.cls); regression scripts tests/regression/api/hrs/HRS-003.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'HRS-004: tests written apart from the code (DayOfRosterScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-004.spec.ts and tests/regression/api/hrs/HRS-004.spec.ts pass every scenario, with no fixme; the article check-people-in-on-the-day with a screenshot of every step'
+        - 'HRS-005: tests written apart from the code (HoursApprovalScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-005.spec.ts and tests/regression/api/hrs/HRS-005.spec.ts pass every scenario, with no fixme; the article approve-hours with a screenshot of every step'
+        - 'HRS-006: tests written apart from the code (LogHoursScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-006.spec.ts and tests/regression/api/hrs/HRS-006.spec.ts pass every scenario, with no fixme; the article log-hours-for-someone with a screenshot of every step'
+        - 'HRS-007: tests written apart from the code (MyHoursScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-007.spec.ts and tests/regression/api/hrs/HRS-007.spec.ts pass every scenario, with no fixme; the article log-and-see-your-hours with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'HRS-008: tests written apart from the code (SelfCheckInScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-008.spec.ts and tests/regression/api/hrs/HRS-008.spec.ts pass every scenario, with no fixme; the article check-yourself-in-with-a-qr-code with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'HRS-009: tests written apart from the code (LeadDayOfScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-009.spec.ts and tests/regression/api/hrs/HRS-009.spec.ts pass every scenario, with no fixme; the article run-your-shift-as-a-shift-lead with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'HRS-010: tests written apart from the code (LeadApprovalsScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-010.spec.ts and tests/regression/api/hrs/HRS-010.spec.ts pass every scenario, with no fixme; the article approve-hours-and-find-cover-as-a-shift-lead with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'HRS-011: tests written apart from the code (pwVolunteerSummary.test.js); regression scripts tests/regression/ui/hrs/HRS-011.spec.ts and tests/regression/api/hrs/HRS-011.spec.ts pass every scenario, with no fixme; the article see-a-volunteer-at-a-glance with a screenshot of every step'
+        - 'HRS-012: tests written apart from the code; regression scripts tests/regression/ui/hrs/HRS-012.spec.ts and tests/regression/api/hrs/HRS-012.spec.ts pass every scenario, with no fixme; the article report-on-volunteer-hours with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 4800

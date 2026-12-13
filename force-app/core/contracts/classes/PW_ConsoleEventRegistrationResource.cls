@@ -34,7 +34,7 @@ global with sharing class PW_ConsoleEventRegistrationResource {
      * The JSON body of EventRegistration.saveEventDraft: save the New event wizard's answers with
      * sessions and ticket types.
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 6 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Ends_Before_Start.
      */
     public class SaveEventDraftCall implements PW_ContractSupport.Call {
@@ -56,7 +56,7 @@ global with sharing class PW_ConsoleEventRegistrationResource {
      * Member Statuses are set to the registration statuses (Registered, Waitlisted, Attended as
      * responded, No Show, Cancelled).
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 6 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Evt_No_Tickets, PW_Error_Prv_Slot_Not_Ready.
      */
     public class PublishEventCall implements PW_ContractSupport.Call {
@@ -72,9 +72,10 @@ global with sharing class PW_ConsoleEventRegistrationResource {
     }
 
     /**
-     * The JSON body of EventRegistration.listEvents: events for staff, with registration counts.
+     * The JSON body of EventRegistration.listEvents: events for staff, with registration counts and
+     * each ticket type with the seats it has left.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Validation.
      */
     public class ListEventsCall implements PW_ContractSupport.Call {
         public PW_EventQueryDto query;

@@ -49,6 +49,15 @@
     "inputs": ["range"],
     "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
   },
+  "Assignment.listMyLedShifts": {
+    "service": "Assignment",
+    "operation": "listMyLedShifts",
+    "path": "/portwood/v1/assignment/listMyLedShifts",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["fromDate", "toDate"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
   "Assignment.listLedRoster": {
     "service": "Assignment",
     "operation": "listLedRoster",
@@ -163,6 +172,7 @@
       "PW_Error_Rate_Limited",
       "PW_Error_Evt_Registration_Closed",
       "PW_Error_Evt_Too_Young",
+      "PW_Error_Evt_Sold_Out",
       "PW_Error_Validation"
     ]
   },
@@ -813,8 +823,18 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Validation",
-      "PW_Error_Idn_Email_Taken"
+      "PW_Error_Idn_Email_Taken",
+      "PW_Error_Rate_Limited"
     ]
+  },
+  "PortalIdentity.confirmEmailChange": {
+    "service": "PortalIdentity",
+    "operation": "confirmEmailChange",
+    "path": "/portwood/v1/portal-identity/confirmEmailChange",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["linkKey"],
+    "errors": ["PW_Error_Idn_Link_Expired", "PW_Error_Rate_Limited"]
   },
   "PortalIdentity.referFriend": {
     "service": "PortalIdentity",
@@ -917,6 +937,15 @@
     "cacheable": false,
     "inputs": [],
     "errors": []
+  },
+  "ShiftGeneration.listOpenShifts": {
+    "service": "ShiftGeneration",
+    "operation": "listOpenShifts",
+    "path": "/portwood/v1/shift-generation/listOpenShifts",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
   },
   "Swaps.offerMyShift": {
     "service": "Swaps",

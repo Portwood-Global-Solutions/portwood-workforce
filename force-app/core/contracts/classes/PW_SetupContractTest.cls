@@ -107,6 +107,19 @@ private class PW_SetupContractTest {
     }
 
     @IsTest
+    static void listStaffUsersReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_SetupServices.wizard().listStaffUsers();
+                Assert.fail('listStaffUsers should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Setup.listStaffUsers', PW_ContractSupport.lastNotImplemented, 'The Wizard part should answer listStaffUsers');
+            }
+        }
+    }
+
+    @IsTest
     static void assignPermissionsReachesItsPart() {
         useStub();
         System.runAs(runner()) {

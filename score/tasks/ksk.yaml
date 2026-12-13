@@ -44,7 +44,8 @@ cards:
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - force-app/core/main/default/classes/PW_RateLimiter.cls
       - score/acceptance/ksk.feature
-    depends_on: []
+    depends_on:
+      - PLT-001
     acceptance:
       feature: score/acceptance/ksk.feature
       scenarios:
@@ -56,8 +57,9 @@ cards:
         - 'Unlock kiosk is refused: This kiosk was turned off. Ask a coordinator to set it up again'
     test_plan:
       unit:
-        - 'registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 1 DML,
-          500 ms CPU'
+        - 'registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 2 DML
+          (the staff save in user mode, then the system-managed pairing fields stamped in system mode), 500 ms
+          CPU'
         - 'listDevices: Registered kiosks; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'retireDevice: Turn a kiosk off and revoke its sessions; budget 2 SOQL, 2 DML, 500 ms CPU'
         - 'unlockKiosk: Turn a tablet into a kiosk with its device key and unlock code; rate-limited; budget 3
@@ -559,3 +561,52 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: KSK-007
+    title: 'Catch up the KSK cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the KSK cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/ksk.yaml
+      - score/acceptance/ksk.feature
+    implements: []
+    consumes: []
+    covers:
+      - KSK-001
+      - KSK-002
+      - KSK-003
+      - KSK-004
+      - KSK-005
+      - KSK-006
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/ksk.feature
+    depends_on:
+      - KSK-001
+      - KSK-002
+      - KSK-003
+      - KSK-004
+      - KSK-005
+      - KSK-006
+    acceptance:
+      feature: score/acceptance/ksk.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'KSK-001: tests written apart from the code (PW_KioskDevicesServiceTest.cls, PW_KioskDevicesSelectorTest.cls, PW_KioskDevicesSystemTest.cls); regression scripts tests/regression/api/ksk/KSK-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'KSK-002: tests written apart from the code (PW_KioskCheckInServiceTest.cls, PW_KioskCheckInSelectorTest.cls, PW_KioskCheckInSystemTest.cls); regression scripts tests/regression/api/ksk/KSK-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'KSK-003: tests written apart from the code (PW_KioskOfflineServiceTest.cls, PW_KioskOfflineSelectorTest.cls, PW_KioskOfflineSystemTest.cls); regression scripts tests/regression/api/ksk/KSK-003.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'KSK-004: tests written apart from the code (KioskDevicesScreen.test.tsx); regression scripts tests/regression/ui/ksk/KSK-004.spec.ts and tests/regression/api/ksk/KSK-004.spec.ts pass every scenario, with no fixme; the article set-up-a-check-in-kiosk with a screenshot of every step'
+        - 'KSK-005: tests written apart from the code (KioskCheckInScreen.test.tsx); regression scripts tests/regression/ui/ksk/KSK-005.spec.ts and tests/regression/api/ksk/KSK-005.spec.ts pass every scenario, with no fixme; the article check-in-at-the-kiosk with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'KSK-006: tests written apart from the code (KioskOfflineScreen.test.tsx); regression scripts tests/regression/ui/ksk/KSK-006.spec.ts and tests/regression/api/ksk/KSK-006.spec.ts pass every scenario, with no fixme; the article keep-checking-in-when-the-internet-drops with a screenshot of every step; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2400

@@ -142,7 +142,8 @@ test.describe('SHF-001 Shift generation service: programs', () => {
             // When the coordinator lists the programs
             // Then the answer has 2 ProgramViews
             // And "Food Rescue" has status "Active", roleCount 2, upcomingShifts 3, openSpots 8, and hoursToDate 42
-            // And "Garden Days" has status "Draft", roleCount 0, upcomingShifts 0, and openSpots 0
+            // And "Food Rescue" lists its roles "Driver" and "Sorter" by name, each with its Who Can See It
+            // And "Garden Days" has status "Draft", roleCount 0, upcomingShifts 0, openSpots 0, and no roles
         }
     );
 

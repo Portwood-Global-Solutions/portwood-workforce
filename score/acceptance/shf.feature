@@ -115,7 +115,8 @@ Feature: Shift generation
     When the coordinator lists the programs
     Then the answer has 2 ProgramViews
     And "Food Rescue" has status "Active", roleCount 2, upcomingShifts 3, openSpots 8, and hoursToDate 42
-    And "Garden Days" has status "Draft", roleCount 0, upcomingShifts 0, and openSpots 0
+    And "Food Rescue" lists its roles "Driver" and "Sorter" by name, each with its Who Can See It
+    And "Garden Days" has status "Draft", roleCount 0, upcomingShifts 0, openSpots 0, and no roles
 
   @card:SHF-001 @api @op:ShiftGeneration.listPrograms
   Scenario: Programs filtered to one chapter
@@ -214,6 +215,21 @@ Feature: Shift generation
     And the pattern's Shifts Made Through is the last of the 4 Saturdays
     And the answer is a GenerationResult with created 3, skipped 1, and firstShiftId the next Saturday's shift
 
+  @card:SHF-002 @api @op:ShiftGeneration.publishPattern
+  Scenario: A schedule for an event puts the event on the pattern and on every shift it makes
+    Given a coordinator
+    And a Role "Sorter" and a Published Event "Spring Food Drive" on the next two Saturdays
+    When the coordinator publishes a schedule for "Spring Food Drive" every Saturday from 9:00 for 180 minutes, 6 people, starting next Saturday, 2 weeks ahead
+    Then the Shift Pattern for "Sorter" has Event "Spring Food Drive"
+      """
+      PW_Shift_Pattern__c.PW_Event__c -> PW_Event__c by Name
+      """
+    And both Shifts it made have Event "Spring Food Drive"
+      """
+      PW_Shift__c.PW_Event__c -> PW_Event__c by Name
+      """
+    And a schedule published with no event leaves Event blank on the pattern and its shifts
+
   @card:SHF-002 @api @op:ShiftGeneration.publishPattern @negative
   Scenario: Publish pattern is refused for an unreadable rule and saves nothing
     Given a coordinator
@@ -253,7 +269,7 @@ Feature: Shift generation
     When the system generates shifts for all 200 patterns in one call
     Then each pattern gains one Shift
     And the answer has 200 GenerationResults, each with created 1
-    And the call stays within 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
+    And the call stays within 4 SOQL queries, 2 DML statements, 8000 ms of CPU, and 20000 rows
 
   @card:SHF-002 @api @op:ShiftGeneration.generateShifts @system @bulk
   Scenario: The nightly shift generation job extends 50 patterns in one batch
@@ -263,7 +279,7 @@ Feature: Shift generation
       """
     When PW_ShiftGenerationJob runs one batch of 50 patterns
     Then each pattern gains one Shift and its Shifts Made Through moves forward one week
-    And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 1 DML statement, 8000 ms of CPU, and 20000 rows
+    And the batch stays within the budget of ShiftGeneration.generateShifts: 4 SOQL queries, 2 DML statements, 8000 ms of CPU, and 20000 rows
 
   # ---------------------------------------------------------------------------------------------
   # SHF-003 Shift generation service: calendar
@@ -545,9 +561,8 @@ Feature: Shift generation
       """
       {{org}}/lightning/n/PW_Console#/programs/new
       """
-    And a location "Main Warehouse"
-    When the coordinator names the program "Food Rescue", picks "Main Warehouse", adds the role "Sorter", and presses only the blue button through to Publish
-    Then the review step read back the program name, the location, and the role "Sorter" before Publish
+    When the coordinator names the program "Food Rescue", adds the role "Sorter", and presses only the blue button through to Publish
+    Then the review step read back the program name and the role "Sorter" before Publish
     And a Program "Food Rescue" exists with Status "Active" and one Role "Sorter"
     And the Programs list shows "Food Rescue" as Active
     And the wizard shows what to do next as blue buttons, such as making a schedule
@@ -612,11 +627,22 @@ Feature: Shift generation
       {{org}}/lightning/n/PW_Console#/schedules/new
       """
     When the coordinator picks "Food Rescue" and "Sorter", picks Saturday from 9:00 to 12:00 with 6 people for 8 weeks, and presses only the blue button through to Publish
-    Then the Preview step listed the first eight Saturdays before Publish
+    Then the Role step offered only the roles of "Food Rescue", from the program list
+    And the Preview step listed the first eight Saturdays before Publish
     And the review step read back "Every Saturday, 9 a.m. to noon, 6 people each" before Publish
     And a Shift Pattern for "Sorter" exists with Weeks Ahead 8
     And 8 Open Shifts exist for "Sorter" on the next 8 Saturdays
     And the screen shows the first shifts, with a link to the calendar
+
+  @card:SHF-005 @api @ui @op:EventRegistration.listEvents @op:ShiftGeneration.publishPattern
+  Scenario: A schedule made for an event puts its shifts on the event
+    Given an Active program "Food Rescue" with Role "Sorter"
+    And a Published Event "Spring Food Drive" on the next two Saturdays
+    And a coordinator has the Console open on New Schedule
+    When the coordinator picks "Food Rescue" and "Sorter", picks "Spring Food Drive" on the optional Which event step, picks Saturday from 9:00 to 12:00 with 6 people for 2 weeks, and publishes
+    Then the review step read back the event's name before Publish
+    And 2 Open Shifts exist for "Sorter", each with Event "Spring Food Drive"
+    And skipping the Which event step makes shifts with no event
 
   @card:SHF-005 @api @ui @op:ShiftGeneration.previewPattern
   Scenario: Closed dates are skipped in the preview
@@ -702,15 +728,6 @@ Feature: Shift generation
     And "Sat Sort" shows as Cancelled on the Calendar, in words and not only by color
     And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben
 
-  @card:SHF-006 @api @ui @op:ShiftGeneration.cancelLocationDay
-  Scenario: Closing a location for a day cancels its shifts
-    Given at "Main Warehouse" this Saturday: two shifts with 3 Confirmed Assignments between them
-    And a coordinator has the Console open on the Calendar on this week
-    When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, types "Ice storm", and confirms
-    Then the screen says 2 shifts were cancelled and 3 people were told
-    And both shifts show as Cancelled on the Calendar
-    And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people
-
   @card:SHF-006 @api @ui @op:ShiftGeneration.updateShifts
   Scenario: A coordinator changes a shift's time and spots in the side panel
     Given a "Sorter" shift "Sat Sort" this Saturday from 9:00 to 12:00 with People Needed 6 and 2 Confirmed Assignments
@@ -772,3 +789,167 @@ Feature: Shift generation
     Then every control is reachable with Tab and shows a visible focus ring
     And moving a shift to another day works without dragging
     And axe finds no WCAG 2.1 AA violations on the calendar, the side panel, or the Close for a day box
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-007 Shift generation service: open shifts
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest
+  Scenario: Open shifts for the portal's Sign Up for Shifts page
+    Given an Active program "Food Rescue" with a Public Role "Sorter" at "Main Warehouse"
+    And "Sorter" has these shifts:
+      | Shift      | Starts       | Status    | People Needed | Confirmed | Who Can See It  |
+      | Sat Sort   | next Sat 9am | Open      | 6             | 2         | Same as Role    |
+      | Sun Sort   | next Sun 9am | Open      | 6             | 0         | Public          |
+      | Full Sort  | next Sat 1pm | Full      | 2             | 2         | Public          |
+      | Gone Sort  | next Mon 9am | Cancelled | 6             | 0         | Public          |
+      | Past Sort  | yesterday    | Open      | 6             | 1         | Public          |
+      | Team Sort  | next Tue 9am | Open      | 6             | 0         | Volunteers Only |
+      | Quiet Sort | next Wed 9am | Open      | 6             | 0         | Invite Only     |
+    And a Draft program "Garden Days" with a Public Role "Weeder" and an Open shift next Saturday
+    When a person with no session lists open shifts
+    Then the answer has 2 OpenShiftViews, "Sat Sort" then "Sun Sort", soonest first
+    And "Sat Sort" has roleName "Sorter", programName "Food Rescue", locationName "Main Warehouse", and spotsLeft 4
+    And no answer names a person booked on a shift or a shift lead
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest @security
+  Scenario: A shift set to Same as Role follows its role, and its role follows the program
+    Given an Active program "Food Rescue" with Who Can See It "Volunteers Only"
+    And a Role "Sorter" in it with Who Can See It "Same as Program"
+    And an Open shift next Saturday for "Sorter" with Who Can See It "Same as Role"
+    When a person with no session lists open shifts
+    Then the answer has no OpenShiftViews
+    And after the program is set to "Public", the same call lists the shift
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest
+  Scenario: Open shifts filtered by program, chapter, and dates
+    Given Active programs "North Pantry" in chapter "North" and "South Pantry" in chapter "South", each with a Public Role and an Open shift next Saturday and in five weeks
+    When a person with no session lists open shifts for program "North Pantry" from today to two weeks ahead
+    Then the answer has 1 OpenShiftView, the "North Pantry" shift next Saturday
+    And listing for chapter "South" with no dates gives both "South Pantry" shifts, the next 60 days by default
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest @negative
+  Scenario: List open shifts is refused for a range that ends before it starts
+    When a person with no session lists open shifts from next Monday to last Monday
+    Then the call is refused with "PW_Error_Validation"
+    And the answer gives the labelKey and plain words, and no stack trace or field names
+
+  @card:SHF-007 @api @op:ShiftGeneration.listOpenShifts @guest @bulk
+  Scenario: Open shifts with 250 public shifts ahead stays within budget
+    Given an Active program "Food Rescue" with a Public Role and 250 Open shifts over the next 60 days
+    When a person with no session lists open shifts
+    Then the answer has the first 200 OpenShiftViews, soonest first
+    And the call uses at most 2 SOQL queries and 1500 ms of CPU
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-009 Shift generation service: locations
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-009 @api @op:ShiftGeneration.listLocations
+  Scenario: Locations to pick from, active ones first and then by name
+    Given a coordinator
+    And active locations "Main Warehouse" and "Eastside Pantry" and an inactive location "Old Warehouse"
+      """
+      PW_Location__c (Name, PW_Active__c)
+      """
+    When the coordinator lists the locations
+    Then the answer is 3 LocationSummaries in this order: "Eastside Pantry", "Main Warehouse", "Old Warehouse"
+    And "Old Warehouse" has active false and the others have active true
+    And each LocationSummary has only locationId, name, and active
+
+  @card:SHF-009 @api @op:ShiftGeneration.listLocations
+  Scenario: Locations filtered to one chapter
+    Given a coordinator
+    And a location "North Pantry" in chapter "North" and a location "South Pantry" in chapter "South"
+      """
+      PW_Location__c.PW_Chapter__c -> PW_Chapter__c by Name
+      """
+    When the coordinator lists the locations for chapter "North"
+    Then the answer is 1 LocationSummary, "North Pantry"
+
+  @card:SHF-009 @api @op:ShiftGeneration.listLocations @bulk
+  Scenario: Listing 200 locations stays within budget
+    Given a coordinator
+    And 200 active locations
+    When the coordinator lists the locations
+    Then the answer has 200 LocationSummaries sorted by name
+    And the call stays within 1 SOQL query, 0 DML statements, 1000 ms of CPU, and 2000 rows
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-010 Start a new program: pick where it happens (Console wizard step)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-010 @api @ui @op:ShiftGeneration.listLocations @op:ShiftGeneration.saveProgramDraft @op:ShiftGeneration.publishProgram
+  Scenario: A coordinator picks where a new program happens
+    Given a coordinator has the Console open on New Program
+      """
+      {{org}}/lightning/n/PW_Console#/programs/new
+      """
+    And active locations "Main Warehouse" and "Eastside Pantry" and an inactive location "Old Warehouse"
+    When the coordinator names the program "Food Rescue", picks "Main Warehouse" on the Where step, adds the role "Sorter", and presses only the blue button through to Publish
+    Then the Where step offered "Eastside Pantry" and "Main Warehouse" by name, and not "Old Warehouse"
+    And the review step read back "Main Warehouse" before Publish
+    And the Role "Sorter" has Location "Main Warehouse"
+
+  @card:SHF-010 @ui @op:ShiftGeneration.listLocations @negative
+  Scenario: A program can be made before any location exists
+    Given a coordinator has the Console open on New Program
+    And the org has no active location
+    When the coordinator reaches the Where step
+    Then the step says in plain words that there are no places yet and that one can be added later
+    And the blue button still goes on to the next step
+
+  @card:SHF-010 @ui @op:ShiftGeneration.listLocations @bulk
+  Scenario: A list of 200 locations stays usable on the Where step
+    Given a coordinator has the Console open on New Program
+    And the org has 200 active locations
+    When the coordinator reaches the Where step
+    Then the locations are sorted by name and can be searched by typing
+    And the coordinator can reach every location with the keyboard alone
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-011 Close a location for a day (Console calendar)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-011 @api @ui @op:ShiftGeneration.listLocations @op:ShiftGeneration.cancelLocationDay
+  Scenario: Closing a location for a day cancels its shifts
+    Given at "Main Warehouse" this Saturday: two shifts with 3 Confirmed Assignments between them
+    And a coordinator has the Console open on the Calendar on this week
+    When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, types "Ice storm", and confirms
+    Then the screen says 2 shifts were cancelled and 3 people were told
+    And both shifts show as Cancelled on the Calendar
+    And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people
+
+  @card:SHF-011 @api @ui @op:ShiftGeneration.cancelLocationDay @negative
+  Scenario: Closing a day with no reason is caught in the box
+    Given a coordinator has the Console open on the Calendar on this week
+    When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, leaves the reason empty, and confirms
+    Then the box shows the message for "PW_Error_Validation" next to the reason
+    And no shift is cancelled
+
+  @card:SHF-011 @api @ui @op:ShiftGeneration.cancelLocationDay @negative
+  Scenario: Closing a location someone deleted says so
+    Given a coordinator has the Close for a day box open with "Old Warehouse" picked
+    And another coordinator deletes "Old Warehouse"
+    When the coordinator confirms
+    Then the box shows the message for "PW_Error_Not_Found"
+
+  @card:SHF-011 @ui @a11y
+  Scenario: Close for a day works with the keyboard alone
+    Given a coordinator has the Console open on the Calendar
+    When the coordinator closes a location for a day using only the keyboard
+    Then every control is reachable with Tab and shows a visible focus ring
+    And every button has words and an icon
+    And axe finds no WCAG 2.1 AA violations
+
+  # ---------------------------------------------------------------------------------------------
+  # SHF-012 Share new programs at once
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SHF-012 @api @op:ShiftGeneration.saveProgramDraft
+  Scenario: Another coordinator can edit a program as soon as it is saved
+    Given Chapters is off, and coordinators "Kim Diaz" and "Lee Park" with the "Portwood Coordinator" permission set group
+    And an active Requirement "General waiver" made by an admin
+    When "Kim Diaz" saves a new Program "Book Drive" with a Role "Sorter" that needs "General waiver"
+    And the queued sharing job runs
+    Then "Lee Park" can change "Book Drive", add a Shift to "Sorter", and link "General waiver" to "Sorter"
