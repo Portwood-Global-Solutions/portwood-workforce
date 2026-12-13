@@ -10,7 +10,7 @@
     testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_SignInLimits, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_SourceNetwork'
 )
 private class PW_MagicLinkServiceAbuseTest {
-    private static final String CODE = '123456';
+    private static final String CODE = '12345678';
 
     private static User runner() {
         return new User(Id = UserInfo.getUserId());
@@ -72,12 +72,15 @@ private class PW_MagicLinkServiceAbuseTest {
             PW_Login_Challenge__c older = challengeFor(
                 person,
                 new Map<Schema.SObjectField, Object>{
-                    PW_Login_Challenge__c.PW_Otp_Digest__c => PW_LoginChallengeDomain.codeDigest(emailDigest, '654321')
+                    PW_Login_Challenge__c.PW_Otp_Digest__c => PW_LoginChallengeDomain.codeDigest(
+                        emailDigest,
+                        '65432100'
+                    )
                 }
             );
             PW_Login_Challenge__c newer = challengeFor(person, new Map<Schema.SObjectField, Object>());
             Assert.isFalse(
-                PW_MagicLinkService.exchangeCode(person.Email, '654321', null).success,
+                PW_MagicLinkService.exchangeCode(person.Email, '65432100', null).success,
                 'An older challenge\'s code no longer works'
             );
             Map<Id, PW_Login_Challenge__c> after = new Map<Id, PW_Login_Challenge__c>(
@@ -213,7 +216,7 @@ private class PW_MagicLinkServiceAbuseTest {
             );
             fillBucket(PW_SignInLimits.ORG_WRONG_CODES_KEY, PW_SignInLimits.orgWrongCodeCap() - 1);
             Assert.isFalse(
-                PW_MagicLinkService.exchangeCode(person.Email, '000000', null).success,
+                PW_MagicLinkService.exchangeCode(person.Email, '00000000', null).success,
                 'The last wrong code'
             );
             List<String> refused = new List<String>();
@@ -237,7 +240,7 @@ private class PW_MagicLinkServiceAbuseTest {
             challengeFor(person, new Map<Schema.SObjectField, Object>());
             String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));
             List<String> refused = new List<String>();
-            for (String code : new List<String>{ '000000', CODE }) {
+            for (String code : new List<String>{ '00000000', CODE }) {
                 PW_SharedLimit orgWrongCodes = PW_SignInLimits.countCodeCheck(emailDigest);
                 // As if parallel checks used up the limit after this one found it open.
                 fillBucket(PW_SignInLimits.ORG_WRONG_CODES_KEY, PW_SignInLimits.orgWrongCodeCap());
@@ -248,7 +251,7 @@ private class PW_MagicLinkServiceAbuseTest {
                 }
             }
             Assert.areEqual(
-                new List<String>{ '000000', CODE },
+                new List<String>{ '00000000', CODE },
                 refused,
                 'Counted before its code is compared, a check the limit refuses is refused, right code or not (red team RT-17)'
             );
@@ -279,7 +282,7 @@ private class PW_MagicLinkServiceAbuseTest {
             Contact person = PW_TestDataFactory.createContacts(1)[0];
             challengeFor(person, new Map<Schema.SObjectField, Object>());
             fillBucket(PW_SignInLimits.ORG_WRONG_CODES_KEY, cap - 1);
-            for (String code : new List<String>{ CODE, '000000' }) {
+            for (String code : new List<String>{ CODE, '00000000' }) {
                 Boolean success = PW_MagicLinkService.exchangeCode(person.Email, code, null).success;
                 seen.add(
                     success +
@@ -304,7 +307,7 @@ private class PW_MagicLinkServiceAbuseTest {
             challengeFor(person, new Map<Schema.SObjectField, Object>());
             RestContext.request = new RestRequest();
             RestContext.request.remoteAddress = '198.51.100.9';
-            Assert.isFalse(PW_MagicLinkService.exchangeCode(person.Email, '000000', null).success, 'Wrong code');
+            Assert.isFalse(PW_MagicLinkService.exchangeCode(person.Email, '00000000', null).success, 'Wrong code');
             Assert.isTrue(PW_MagicLinkService.exchangeCode(person.Email, CODE, null).success, 'Right code');
             Assert.areEqual(
                 1,

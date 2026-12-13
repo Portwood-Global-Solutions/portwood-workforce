@@ -11,7 +11,7 @@ private class PW_MagicLinkEmailJobTest {
 
     private static PW_LoginChallengeDomain.Issued issued() {
         PW_LoginChallengeDomain.Issued result = new PW_LoginChallengeDomain.Issued();
-        result.code = '123456';
+        result.code = '01234567';
         result.linkValue = 'abc';
         return result;
     }
@@ -70,9 +70,9 @@ private class PW_MagicLinkEmailJobTest {
                 'No target record: the guest user who sends it cannot see Contacts'
             );
             Assert.areEqual(
-                'Code 123456 link ' + PORTAL + '/sign-in#link=abc minutes ' + PW_MagicLinkService.CHALLENGE_MINUTES,
+                'Code 0123 4567 link ' + PORTAL + '/sign-in#link=abc minutes ' + PW_MagicLinkService.CHALLENGE_MINUTES,
                 messages[0].getPlainTextBody(),
-                'The body fills in the code, the portal link, and minutes'
+                'The body fills in the code in two groups of 4, the portal link, and minutes'
             );
             Assert.isFalse(messages[0].getSaveAsActivity(), 'Sign-in emails are not saved as activities');
         }

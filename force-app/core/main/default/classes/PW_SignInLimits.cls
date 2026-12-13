@@ -26,6 +26,13 @@
  * requests per day count only requests its 15-minute and network limits allowed, so a refused
  * request does not use up its first email of the day (R3). Each step (80% of the emails, all of
  * them, the wrong-code limit) logs one warning to the error log per window.
+ *
+ * What the limits allow a guesser (IDN-009, red team note R8): a code is 8 digits, 100,000,000
+ * values, and a code of any other form counts as a wrong one. One address has at most 30 codes
+ * compared a day (`CODE_CHECKS_PER_DAY`), a 1 in 3,333,333 chance; the most the default settings
+ * could ever allow (10 emails an hour, 5 wrong tries each, 1,200 a day) is still 1 in 83,333. The
+ * whole org compares at most 54 wrong codes a window (50 plus the 4 above), 5,184 a day: about one
+ * right guess in 53 years with every guess spent, against one every 193 days with 6 digits.
  */
 public inherited sharing class PW_SignInLimits {
     /** Wrong codes allowed across the whole org per window when Portwood Settings has none. */

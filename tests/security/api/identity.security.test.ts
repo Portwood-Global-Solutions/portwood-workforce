@@ -41,7 +41,7 @@ function foldVariant(email: string): string {
     return `${local.replace(/s/g, 'ſ').replace(/i/g, 'ı')}@${domain}`;
 }
 
-const wrongCode = (n: number): string => String(100000 + n);
+const wrongCode = (n: number): string => String(10000000 + n);
 
 test('[RT-01] code checks must be limited per source, not only per address', async () => {
     resetRateLimits();
@@ -158,8 +158,8 @@ test('[RT-04] staff must not be able to read a live sign-in code back out of its
     const codeDigest = row?.code ?? '';
     const started = performance.now();
     let recovered = '';
-    for (let n = 0; codeDigest && n < 1_000_000 && !recovered; n++) {
-        const code = String(n).padStart(6, '0');
+    for (let n = 0; codeDigest && n < 100_000_000 && !recovered; n++) {
+        const code = String(n).padStart(8, '0');
         if (createHash('sha256').update(`${emailDigest}:${code}`).digest('hex') === codeDigest) {
             recovered = code;
         }
@@ -303,16 +303,35 @@ test('[RT-14] a flood of refused sign-in requests from one network must not slow
 test('[guard] a magic link works once; replaying it or its code afterwards fails', async () => {
     resetRateLimits();
     const volunteer = createVolunteer(`replay.${runTag()}@example.com`);
-    const { link } = seedChallenge(volunteer.contactId, volunteer.email, '135790');
+    const { link } = seedChallenge(volunteer.contactId, volunteer.email, '13579024');
     const first = await signIn('link', { link });
     assert.equal(first.body.ok, true);
     assert.match(first.body.sessionValue ?? '', /^[A-Za-z0-9_-]{43}$/);
     assert.notEqual((await signIn('link', { link })).body.ok, true, 'link replay');
     assert.notEqual(
-        (await signIn('code', { email: volunteer.email, code: '135790' })).body.ok,
+        (await signIn('code', { email: volunteer.email, code: '13579024' })).body.ok,
         true,
         'code after link'
     );
+});
+
+test('[guard] a code that is not 8 digits is answered and counted like a wrong code (IDN-009)', async () => {
+    resetRateLimits();
+    const volunteer = createVolunteer(`length.${runTag()}@example.com`);
+    seedChallenge(volunteer.contactId, volunteer.email, '24681357');
+    const wrong = await signIn('code', { email: volunteer.email, code: '24681350' });
+    for (const code of ['246813', '246813579', '2468135x']) {
+        const answer = await signIn('code', { email: volunteer.email, code });
+        assert.deepEqual(
+            { status: answer.status, body: answer.body },
+            { status: wrong.status, body: wrong.body },
+            `the code ${code} is answered unlike a wrong code`
+        );
+    }
+    const [tries] = adminApex(
+        `System.debug(LoggingLevel.ERROR, 'OUT ' + [SELECT PW_Attempts__c FROM PW_Login_Challenge__c WHERE PW_Contact__c = '${volunteer.contactId}' ORDER BY CreatedDate DESC LIMIT 1].PW_Attempts__c);`
+    ) as number[];
+    assert.equal(tries, 4, 'a code that is not 8 digits did not use up a try on the volunteer code');
 });
 
 test('[guard] a Unicode look-alike of a volunteer address reaches no one', async () => {
@@ -330,7 +349,7 @@ test('[guard] a Unicode look-alike of a volunteer address reaches no one', async
 
 test('[guard] parallel exchanges of one link issue exactly one session', async () => {
     const volunteer = createVolunteer(`race.${runTag()}@example.com`);
-    const { link } = seedChallenge(volunteer.contactId, volunteer.email, '975310');
+    const { link } = seedChallenge(volunteer.contactId, volunteer.email, '97531086');
     const answers = await Promise.all(Array.from({ length: 12 }, () => signIn('link', { link })));
     assert.equal(answers.filter((answer) => answer.body.ok).length, 1);
 });
