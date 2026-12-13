@@ -12,7 +12,7 @@ public interface PW_IKioskDevicesService {
     /**
      * Register a kiosk and make its link and one-time unlock code.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.
      * @return the kiosk link and its one-time unlock code. The code is shown once, stored only as a
      *     digest, and works once: Unlocked On records its use.

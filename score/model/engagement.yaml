@@ -208,6 +208,13 @@ objects:
         history: true
         help: Scheduled sends wait for Send At. Stopped means staff pressed Stop sending.
         sample: { kind: pick, weights: [10, 10, 5, 70, 5] }
+      PW_Kind__c:
+        type: Picklist
+        label: Kind
+        values: [Operational, News]
+        default: Operational
+        help: Operational goes to everyone on the roster who can get email; News goes only to people who opted in to news email.
+        sample: { kind: pick, weights: [75, 25] }
       PW_Send_At__c:
         type: DateTime
         label: Send At

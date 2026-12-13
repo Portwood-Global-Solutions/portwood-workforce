@@ -28,6 +28,9 @@ export type AudienceKind = 'Shift' | 'Event' | 'Role' | 'Program' | 'NoShiftInDa
 /** background check status (from score/contracts/provider-slots.yaml). */
 export type BackgroundCheckStatus = 'Consent Needed' | 'Requested' | 'In Progress' | 'Clear' | 'Needs Review' | 'Not Eligible' | 'Cancelled' | 'Expired';
 
+/** bulk send kind (from score/contracts/messaging.yaml). */
+export type BulkSendKind = 'Operational' | 'News';
+
 /** chapter scope (from score/contracts/matching.yaml). */
 export type ChapterScope = 'All' | 'Followed';
 
@@ -713,11 +716,11 @@ export interface ClosedDayFlag {
   reason?: string | null;
 }
 
-/** The email and the 6-digit code from the sign-in email. */
+/** The email and the 8-digit code from the sign-in email. */
 export interface CodeExchange {
   /** email (at most 80 characters) */
   email: string;
-  /** code (at most 6 characters) */
+  /** Exactly 8 digits; anything else answers as a wrong code (at most 8 characters) */
   code: string;
 }
 
@@ -1029,6 +1032,12 @@ export interface EligibilityResult {
   reasons: EligibilityReason[];
 }
 
+/** Where an email change stands after a link from it was used. */
+export interface EmailChangeAck {
+  /** myProfile.email.checkNew after the current address approved, myProfile.email.changed once the new address is verified */
+  messageKey: string;
+}
+
 /** Who to call for one person on the roster. */
 export interface EmergencyContact {
   /** contact id */
@@ -1107,6 +1116,18 @@ export interface EventQuery {
   chapterId?: RecordId | null;
 }
 
+/** A ticket type as staff see it, for walk-up registration at the door. */
+export interface EventTicketTypeView {
+  /** ticket type id */
+  ticketTypeId: RecordId;
+  /** name */
+  name: string;
+  /** price */
+  price: number;
+  /** Seats left; blank when the ticket type has no capacity */
+  remaining?: number | null;
+}
+
 /** An event for staff. */
 export interface EventView {
   /** event id */
@@ -1133,6 +1154,8 @@ export interface EventView {
   checkedIn: number;
   /** public url */
   publicUrl?: string | null;
+  /** ticket types (at most 200 items) */
+  ticketTypes: EventTicketTypeView[];
 }
 
 /** Mileage or an out-of-pocket cost with a receipt photo. */
@@ -1145,18 +1168,20 @@ export interface ExpenseClaimInput {
   amount?: number | null;
   /** miles */
   miles?: number | null;
-  /** description (at most 1000 characters) */
+  /** description (at most 255 characters) */
   description: string;
   /** receipt */
   receipt?: FileInput | null;
+  /** The shift the claim is for; it must be the claimant's own Assignment */
+  assignmentId?: RecordId | null;
 }
 
 /** A claim and its status. */
 export interface ExpenseClaimView {
   /** claim id */
   claimId: RecordId;
-  /** contact name */
-  contactName: string;
+  /** Blank in the claimant's own answer from submitMyExpenseClaim */
+  contactName?: string | null;
   /** kind */
   kind: ClaimKind;
   /** claim date */
@@ -1309,6 +1334,10 @@ export interface HoursApprovalItem {
   contactName: string;
   /** shift name */
   shiftName?: string | null;
+  /** The program of the shift */
+  programId?: RecordId | null;
+  /** program name */
+  programName?: string | null;
   /** work date */
   workDate: IsoDate;
   /** hours */
@@ -1813,6 +1842,16 @@ export interface LetterResult {
   letter: LetterFile;
 }
 
+/** One location, for the steps and boxes where staff pick a place. */
+export interface LocationSummary {
+  /** location id */
+  locationId: RecordId;
+  /** name */
+  name: string;
+  /** active */
+  active: boolean;
+}
+
 /** Staff log the same hours for one or more people (the Log hours wizard and the Log Hours quick action). People times entries is at most 200 Time Entries. */
 export interface LogHoursRequest {
   /** contact ids (at most 200 items) */
@@ -1887,6 +1926,8 @@ export interface MessageDraft {
   bodyHtml: string;
   /** send at */
   sendAt?: IsoDateTime | null;
+  /** Blank means Operational for a Shift, Event, Role, or Program audience and News for any other */
+  kind?: BulkSendKind | null;
 }
 
 /** One logged message. */
@@ -2019,8 +2060,12 @@ export interface MyProfile {
   emergencyContactName?: string | null;
   /** emergency contact phone (at most 40 characters) */
   emergencyContactPhone?: string | null;
-  /** preferred language (at most 10 characters) */
-  preferredLanguage: string;
+  /** preferred language */
+  preferredLanguage: Language;
+  /** Answer only, ignored when sent: myProfile.email.checkCurrent when the save started an email change (at most 80 characters) */
+  messageKey?: string | null;
+  /** Answer only (at most 80 characters) */
+  pendingEmail?: string | null;
 }
 
 /** A step as the volunteer sees it. */
@@ -2203,6 +2248,30 @@ export interface PendingSend {
   createdByName: string;
   /** sends at */
   sendsAt: IsoDateTime;
+  /** kind */
+  kind?: BulkSendKind | null;
+}
+
+/** One page of people, sorted by last name and then first name. */
+export interface PeoplePage {
+  /** people (at most 200 items) */
+  people: PersonSummary[];
+  /** page number */
+  pageNumber: number;
+  /** has more */
+  hasMore: boolean;
+}
+
+/** Who to look for, and which page of the answer. */
+export interface PeopleQuery {
+  /** Part of a name or an email, at least 2 letters (at most 80 characters) */
+  text: string;
+  /** Blank searches every chapter the user can see */
+  chapterId?: RecordId | null;
+  /** 1 to 50; blank means 25 */
+  pageSize?: number | null;
+  /** 1 is the first page; blank means 1 */
+  pageNumber?: number | null;
 }
 
 /** Give a user a Portwood permission set group. */
@@ -2211,6 +2280,20 @@ export interface PermissionAssignment {
   userId: RecordId;
   /** group name */
   groupName: PortwoodGroup;
+}
+
+/** One person in a search answer, with allow-listed fields only. */
+export interface PersonSummary {
+  /** contact id */
+  contactId: RecordId;
+  /** name */
+  name: string;
+  /** email */
+  email?: string | null;
+  /** The person's Volunteer Status */
+  volunteerStatus?: string | null;
+  /** chapter name */
+  chapterName?: string | null;
 }
 
 /** A commitment, its schedule, and its term. */
@@ -2669,6 +2752,8 @@ export interface RegistrationResult {
   paymentRequired: boolean;
   /** checkout request id */
   checkoutRequestId?: string | null;
+  /** The place in line when the status is Waitlisted */
+  waitlistPosition?: number | null;
 }
 
 /** Where one person stands on one requirement. */
@@ -3185,6 +3270,8 @@ export interface ShiftView {
   status: ShiftStatus;
   /** visibility */
   visibility: ShiftVisibility;
+  /** location id */
+  locationId?: RecordId | null;
   /** location name */
   locationName?: string | null;
   /** lead name */
@@ -3810,7 +3897,7 @@ export interface WhoAmI {
   /** household manager */
   householdManager: boolean;
   /** preferred language */
-  preferredLanguage: string;
+  preferredLanguage: Language;
   /** minor */
   minor: boolean;
 }
@@ -3904,11 +3991,13 @@ export interface ContractTypes {
   EarlyLeave: EarlyLeave;
   EligibilityReason: EligibilityReason;
   EligibilityResult: EligibilityResult;
+  EmailChangeAck: EmailChangeAck;
   EmergencyContact: EmergencyContact;
   EquipmentRequest: EquipmentRequest;
   EquipmentView: EquipmentView;
   EventDraft: EventDraft;
   EventQuery: EventQuery;
+  EventTicketTypeView: EventTicketTypeView;
   EventView: EventView;
   ExpenseClaimInput: ExpenseClaimInput;
   ExpenseClaimView: ExpenseClaimView;
@@ -3956,6 +4045,7 @@ export interface ContractTypes {
   LeaderboardEntry: LeaderboardEntry;
   LetterFile: LetterFile;
   LetterResult: LetterResult;
+  LocationSummary: LocationSummary;
   LogHoursRequest: LogHoursRequest;
   MappingInput: MappingInput;
   MatchCandidate: MatchCandidate;
@@ -3982,7 +4072,10 @@ export interface ContractTypes {
   PartnerReportRow: PartnerReportRow;
   PayoutBatchView: PayoutBatchView;
   PendingSend: PendingSend;
+  PeoplePage: PeoplePage;
+  PeopleQuery: PeopleQuery;
   PermissionAssignment: PermissionAssignment;
+  PersonSummary: PersonSummary;
   PlacementDraft: PlacementDraft;
   PlacementFilter: PlacementFilter;
   PlacementHoursInput: PlacementHoursInput;

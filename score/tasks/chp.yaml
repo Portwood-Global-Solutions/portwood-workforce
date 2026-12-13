@@ -311,6 +311,7 @@ cards:
       - score/acceptance/chp.feature
     depends_on:
       - CHP-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/chp.feature
       scenarios:
@@ -407,7 +408,8 @@ cards:
     test_plan:
       unit:
         - "recalculateSharing: Keep each chapter's public group membership in step with its Chapter
-          Coordinator; budget 3 SOQL, 3 DML, 2000 ms CPU"
+          Coordinator; budget 5 SOQL, 3 DML, 3000 ms CPU (CHP-007 adds the Chapter Staff and all-staff
+          group)"
         - 'shareChapterRecords: share chapter records with the chapter group and remove stale Portwood shares;
           budget 8 SOQL, 2 DML, 3000 ms CPU'
         - a chapter coordinator user sees a shared Program, its Shifts, and a shared Contact, and not another
@@ -430,6 +432,167 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: CHP-007
+    title: 'Chapters service: chapter staff and the all-staff group'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: 'A follow-up of CHP-005 for the sharing decision (option A; docs/build/m1-first-slice.md, "Sharing
+      fix"), after PLT-002 adds PW_Chapter_Staff__c, the PW_All_Staff group, and the PW_All_Staff__c sharing
+      reason. In PW_ChaptersSharingService and its selector, system class, and job: recalculateSharing keeps
+      each chapter''s group membership in step with its Chapter Coordinator and its Chapter Staff users, and the
+      PW_All_Staff group''s membership in step with the users who hold PW_Admin, PW_Coordinator, PW_Shift_Lead,
+      PW_Event_Staff, or PW_Safety_Officer (never a user who holds only PW_Chapter_Coordinator);
+      shareChapterRecords shares a record with no chapter, and every record while Chapters is off, Read/Edit
+      with PW_All_Staff (reason PW_All_Staff__c, never a Contact) and removes that share once the record has a
+      chapter. The all-staff work runs while Chapters is off; the rest still answers PW_Error_Feature_Off. Add
+      a trigger on Chapter Staff whose handler queues PW_ChapterStaffSyncJob, which runs recalculateSharing for
+      the changed chapters in its own transaction (GroupMember is a setup object), and have the nightly
+      PW_ChapterSharingJob run recalculateSharing for every chapter and the all-staff group before it shares
+      records. Background Checks and Expense Claims join the chapter and all-staff sharing too, by the chapter of their Person (A14).'
+    score_slices:
+      - score/contracts/chapters.yaml#Sharing
+      - score/contracts/chapters.yaml#recalculateSharing
+      - score/contracts/chapters.yaml#shareChapterRecords
+      - score/model/programs.yaml#PW_Chapter__c
+      - score/model/programs.yaml#PW_Chapter_Staff__c
+      - score/model/permission-sets.yaml
+    implements: []
+    consumes: []
+    follows:
+      - CHP-005
+    files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
+      - force-app/core/chapters/classes/PW_ChapterSharingJob.cls
+      - force-app/core/chapters/classes/PW_ChapterStaffSyncJob.cls
+      - force-app/core/chapters/classes/PW_ChapterStaffTriggerHandler.cls
+      - force-app/core/chapters/triggers/PW_ChapterStaffTrigger.trigger
+    test_files:
+      - force-app/core/chapters/classes/PW_ChapterStaffSyncJobTest.cls
+      - force-app/core/chapters/classes/PW_ChapterStaffTriggerHandlerTest.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
+      - tests/regression/api/chp/CHP-007.spec.ts
+    read_only:
+      - score/contracts/chapters.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TriggerHandler.cls
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/chp.feature
+    depends_on:
+      - CHP-005
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/chp.feature
+      scenarios:
+        - A chapter's staff join the chapter's group
+        - The all-staff group follows the staff permission set groups
+        - A record with no chapter is shared with all staff until it has one
+        - With Chapters off, every record is shared with all staff
+        - Keep 200 chapters' staff in step in one call
+    test_plan:
+      unit:
+        - "recalculateSharing: a chapter's group holds its Chapter Coordinator and its Chapter Staff users, and
+          nobody else; the all-staff group holds every user with an org-wide staff group, and nobody who holds
+          only PW_Chapter_Coordinator; budget 5 SOQL, 3 DML, 3000 ms CPU"
+        - 'shareChapterRecords: a record with no chapter, and every record while Chapters is off, has one
+          PW_All_Staff__c Edit share with PW_All_Staff, and loses it once it has a chapter; volunteer Contacts are CHP-008 (A15)'
+        - adding or removing a Chapter Staff record queues PW_ChapterStaffSyncJob once per transaction, and the
+          job brings those chapters' groups in step
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - recalculateSharing for 200 chapters, each with 5 Chapter Staff, stays within its budget
+        - inserting 200 Chapter Staff records queues one job
+      negative:
+        - a user who holds only PW_Chapter_Coordinator is never in the all-staff group, so they still see only
+          their chapter
+        - removing a user's last staff group, or their Chapter Staff record, removes them from the group at the
+          next run
+        - while Chapters is off, recalculateSharing still keeps the all-staff group and answers no
+          PW_Error_Feature_Off for that part
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/chp/CHP-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: CHP-008
+    title: 'Chapters sharing: share volunteers through their Account'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: 'A15: change shareChapterRecords as score/contracts/chapters.yaml now says. Every volunteer Contact is
+      shared Read/Edit with PW_All_Staff, and with their chapter group when they have one. Read the Contact
+      default from Organization.DefaultContactAccess (not EntityDefinition, which answered Private for
+      Controlled by Parent in the A15 check): Private or Read gives a Manual ContactShare; Controlled by Parent
+      gives a Manual AccountShare on the Account of the person (Edit on a household Account, Read on any other;
+      Opportunity and Case None); Public Read/Write gives nothing. Build both kinds of share as SObjects from
+      the describe (SObjectType.newSObject and put), never as typed ContactShare or AccountShare fields: the
+      A15 check found that new ContactShare(ContactId = ...) and AccountShare.ContactAccessLevel do not
+      compile in an org whose Contact sharing is Controlled by Parent, which is the default of most orgs and of
+      our scratch orgs, so typed code would break the deploy and the package install there. A volunteer with
+      no Account is skipped (the share would be saved and give no access); PW_HouseholdJob runs at 01:30,
+      before PW_ChapterSharingJob at 02:30, so the nightly run shares them once they have one. A follow-up of
+      CHP-005 and CHP-007, in their sharing files.'
+    score_slices:
+      - score/contracts/chapters.yaml#shareChapterRecords
+      - score/model/README.md
+    implements: []
+    consumes: []
+    follows:
+      - CHP-005
+      - CHP-007
+    files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
+    test_files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
+      - tests/regression/api/chp/CHP-008.spec.ts
+    read_only:
+      - score/contracts/chapters.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/chp.feature
+    depends_on:
+      - CHP-005
+      - CHP-007
+      - PPL-003
+    acceptance:
+      feature: score/acceptance/chp.feature
+      scenarios:
+        - Volunteers are shared with all staff and their chapter through a Contact share
+        - When Contact sharing follows the Account, volunteers are shared through their household Account
+        - A volunteer with no Account gets no share until they have one
+    test_plan:
+      unit:
+        - 'shareChapterRecords: a volunteer gets an Edit share with PW_All_Staff and, with a chapter, with the
+          chapter group, of the kind the Contact default calls for; budget 12 SOQL, 2 DML, 3000 ms CPU'
+        - our scratch orgs use Controlled by Parent, so the tests there cover the AccountShare path; before this
+          card is done, run them once more in a scratch org whose Account and Contact sharing are deployed as
+          Private (as the A15 check did) to cover the ContactShare path
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 volunteers with household Accounts are shared in one call within the budget
+      negative:
+        - a company Account gets a Read share only, so the other Contacts of the company are not opened for
+          editing
+        - a volunteer with no Account gets no share and is not an error
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/chp/CHP-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
   - id: CHP-006
     title: 'Catch up the CHP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -447,6 +610,8 @@ cards:
       - CHP-003
       - CHP-004
       - CHP-005
+      - CHP-007
+      - CHP-008
     files: []
     test_files: []
     read_only:
@@ -457,6 +622,8 @@ cards:
       - CHP-003
       - CHP-004
       - CHP-005
+      - CHP-007
+      - CHP-008
     acceptance:
       feature: score/acceptance/chp.feature
       scenarios: []
@@ -467,6 +634,8 @@ cards:
         - 'CHP-003: tests written apart from the code (FollowChaptersScreen.test.tsx); regression scripts tests/regression/ui/chp/CHP-003.spec.ts and tests/regression/api/chp/CHP-003.spec.ts pass every scenario, with no fixme; the article follow-chapters-near-you with a screenshot of every step; a red team pass over its guest and public paths'
         - 'CHP-004: tests written apart from the code (pwAssignChapter.test.js); regression scripts tests/regression/ui/chp/CHP-004.spec.ts and tests/regression/api/chp/CHP-004.spec.ts pass every scenario, with no fixme; the article move-a-record-to-a-chapter with a screenshot of every step'
         - 'CHP-005: tests written apart from the code (PW_ChaptersSharingServiceTest.cls, PW_ChaptersSharingSelectorTest.cls, PW_ChaptersSharingSystemTest.cls, PW_ChapterSharingJobTest.cls); regression scripts tests/regression/api/chp/CHP-005.spec.ts pass every scenario, with no fixme'
+        - 'CHP-007: tests written apart from the code (PW_ChapterStaffSyncJobTest.cls, PW_ChapterStaffTriggerHandlerTest.cls, PW_ChaptersSharingServiceTest.cls); regression scripts tests/regression/api/chp/CHP-007.spec.ts pass every scenario, with no fixme; a red team pass over who can read and change what'
+        - 'CHP-008: tests written apart from the code (PW_ChaptersSharingServiceTest.cls); regression scripts tests/regression/api/chp/CHP-008.spec.ts pass every scenario, with no fixme, in a scratch org with Controlled by Parent and one with Private Contact sharing'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -475,4 +644,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2000
+      changed_lines: 2800

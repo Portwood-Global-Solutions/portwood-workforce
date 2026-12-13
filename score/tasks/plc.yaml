@@ -310,6 +310,7 @@ cards:
       - score/acceptance/plc.feature
     depends_on:
       - PLC-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/plc.feature
       scenarios:

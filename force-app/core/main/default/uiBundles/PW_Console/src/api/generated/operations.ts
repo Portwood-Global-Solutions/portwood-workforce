@@ -89,7 +89,7 @@ export type OperationMap = {
     input: { eventId: T.RecordId; };
     output: T.EventView;
   };
-  /** Events for staff, with registration counts. */
+  /** Events for staff, with registration counts and each ticket type with the seats it has left. */
   'EventRegistration.listEvents': {
     input: { query: T.EventQuery; };
     output: T.EventView[];
@@ -359,7 +359,7 @@ export type OperationMap = {
     input: { query: T.AudienceQuery; };
     output: T.AudiencePreview;
   };
-  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message. */
+  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message (optOut operational). The Bulk Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a Shift, Event, Role, or Program audience (a roster) and News for NoShiftInDays and Contacts. Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News Email Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both. Operational is refused with PW_Error_Validation for an audience that is not a roster, so news never skips the opt-in. The Tag audience has no tag model yet (MSG-010), so it is refused with PW_Error_Validation. */
   'Messaging.sendMessage': {
     input: { draft: T.MessageDraft; };
     output: T.SendResult;
@@ -383,6 +383,11 @@ export type OperationMap = {
   'Messaging.replyToVolunteer': {
     input: { reply: T.StaffReply; };
     output: T.MessageView;
+  };
+  /** Search people by part of a name or an email, a page at a time, sorted by last name and then first name. Runs in user mode, so each person sees only the people they may see. */
+  'People.listPeople': {
+    input: { query: T.PeopleQuery; };
+    output: T.PeoplePage;
   };
   /** Save a placement. */
   'Placements.savePlacement': {
@@ -678,6 +683,11 @@ export type OperationMap = {
   'ShiftGeneration.cancelLocationDay': {
     input: { request: T.CancelDayRequest; };
     output: T.CancelOutcome;
+  };
+  /** Locations for staff to pick from, active ones first and then by name. Inactive locations stay in the list, marked, so an old program or shift still shows its place. */
+  'ShiftGeneration.listLocations': {
+    input: { chapterId?: T.RecordId | null; };
+    output: T.LocationSummary[];
   };
   /** Claimed swaps waiting for a coordinator. */
   'Swaps.listSwapsForApproval': {

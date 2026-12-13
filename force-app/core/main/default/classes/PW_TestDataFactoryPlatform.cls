@@ -118,7 +118,8 @@ public class PW_TestDataFactoryPlatform {
 
     /**
      * @description Builds Login Challenge records (PW_Login_Challenge__c). One magic-link or code
-     * sign-in attempt. Only digests are stored; each challenge works once and expires.
+     * sign-in attempt, or one portal email change. Only digests are stored; each key works once and
+     * expires.
      */
     public class LoginChallengeBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Login_Challenge__c.SObjectType)

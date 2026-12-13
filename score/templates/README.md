@@ -27,9 +27,13 @@ templates:
 | `audience` | yes | Who gets it: `volunteer`, `guardian`, `staff`, `referee`, `supervisor`, `contact`, or `requester`. |
 | `when` | yes | One sentence: what makes Portwood send it. |
 | `sentBy` | yes | The operations (`Service.operation`) that send it. |
-| `optOut` | yes | `transactional` (always sent: confirmations, links a person asked for, safety), `reminder` (skipped when the person turned reminders off), or `news` (skipped unless the person opted in to email). |
+| `optOut` | yes | `transactional` (always sent: confirmations, links a person asked for, safety), `reminder` (skipped when the person turned reminders off), `operational` (skipped for Email Opt Out and Preferred Channel Portal Only; quiet hours apply; a News bulk send also needs News Email Opt-In, checked by the Broadcasts part), or `news` (skipped unless the person opted in to email). |
 | `merge` | yes | The merge values the sender passes in `mergeValues`. Every `{name}` in the subject and body must be listed. |
 | `subject`, `body` | yes | Label keys in `score/labels/email-<contract>.yaml`. Each label needs a `customLabel` (`PW_Email_<Words>_Subject`, `PW_Email_<Words>_Body`), because Apex reads it. The body is one short paragraph of plain text with no line breaks (the validator rejects them: a line break in a catalog string leaves part of the built Console bundle without a source map); Messaging adds the greeting, the organization's logo and name, and the footer with the unsubscribe link. |
+
+**Merge values are text, never markup.** Messaging HTML-escapes every merge value. A value a person
+typed, the merge value `note`, also loses its links (http, https, www, and mailto addresses, and any
+anchor), so a message can carry only the links its template puts there.
 
 `npm run contracts:validate` checks every template: the key's shape, the audience and opt-out
 values, that each `sentBy` operation exists, that both labels exist with a custom label, that every

@@ -44,7 +44,8 @@ cards:
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - force-app/core/main/default/classes/PW_RateLimiter.cls
       - score/acceptance/ksk.feature
-    depends_on: []
+    depends_on:
+      - PLT-001
     acceptance:
       feature: score/acceptance/ksk.feature
       scenarios:
@@ -56,8 +57,9 @@ cards:
         - 'Unlock kiosk is refused: This kiosk was turned off. Ask a coordinator to set it up again'
     test_plan:
       unit:
-        - 'registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 1 DML,
-          500 ms CPU'
+        - 'registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 2 DML
+          (the staff save in user mode, then the system-managed pairing fields stamped in system mode), 500 ms
+          CPU'
         - 'listDevices: Registered kiosks; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'retireDevice: Turn a kiosk off and revoke its sessions; budget 2 SOQL, 2 DML, 500 ms CPU'
         - 'unlockKiosk: Turn a tablet into a kiosk with its device key and unlock code; rate-limited; budget 3
