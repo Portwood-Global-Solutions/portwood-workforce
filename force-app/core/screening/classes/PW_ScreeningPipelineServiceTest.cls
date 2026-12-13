@@ -429,6 +429,11 @@ private class PW_ScreeningPipelineServiceTest {
             );
             Test.stopTest();
             Assert.isNotNull(refusal, 'The call is refused');
+            Assert.areEqual(
+                'PW_Error_Not_Authorized',
+                GIVEN.refusalOf(new Enroll(UserInfo.getUserId(), new List<Id>{ UserInfo.getUserId() })),
+                'Nor may they put anyone on a plan'
+            );
         }
         Assert.areEqual(0, GIVEN.planCount(), 'No plan or step is saved');
     }
@@ -589,6 +594,11 @@ private class PW_ScreeningPipelineServiceTest {
             service().enrollVolunteers(plan.Id, new List<Id>{ ana });
             Test.startTest();
             List<PW_RecordResultDto> results = service().enrollVolunteers(plan.Id, new List<Id>{ ana, ben });
+            Assert.areEqual(
+                'PW_Error_Scr_Already_Enrolled',
+                service().enrollVolunteers(plan.Id, new List<Id>{ ana, ben })[1].errorKey,
+                'Asking again: Ben is on it now too'
+            );
             Test.stopTest();
             Assert.areEqual(ana, results[0].recordId, 'Rows keep the order given');
             Assert.areEqual('PW_Error_Scr_Already_Enrolled', results[0].errorKey, 'Ana is already on the plan');
@@ -613,13 +623,30 @@ private class PW_ScreeningPipelineServiceTest {
             Test.startTest();
             Assert.areEqual('PW_Error_Too_Many', GIVEN.refusalOf(new Enroll(plan.Id, many)), 'At most 200');
             List<PW_RecordResultDto> retiredPlan = service().enrollVolunteers(retired.Id, GIVEN.idsOf(ana));
-            List<PW_RecordResultDto> stranger = service().enrollVolunteers(plan.Id, new List<Id>{ plan.Id });
+            // Not a person, then a Contact Id for no one (its save fails), then Ana.
+            List<PW_RecordResultDto> mixed = service()
+                .enrollVolunteers(
+                    plan.Id,
+                    new List<Id>{
+                        plan.Id,
+                        Id.valueOf(
+                            Contact.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix() +
+                                '0'.repeat(11) +
+                                '1'
+                        ),
+                        ana[0].Id
+                    }
+                );
             List<PW_RecordResultDto> gone = service().enrollVolunteers(ana[0].Id, GIVEN.idsOf(ana));
             Test.stopTest();
             Assert.areEqual('PW_Error_Validation', retiredPlan[0].errorKey, 'Nobody goes on an inactive plan');
             Assert.areEqual('PW_Error_Not_Found', gone[0].errorKey, 'Nor on a plan that is not there');
-            Assert.areEqual(0, GIVEN.progressCount(ana[0].Id), 'Ana is on no plan');
-            Assert.areEqual('PW_Error_Not_Found', stranger[0].errorKey, 'An Id that is not a person is not found');
+            Assert.isTrue(
+                new Set<String>{ 'PW_Error_Not_Found', 'PW_Error_Validation' }.contains(mixed[1].errorKey),
+                'Nobody goes on the plan for an Id that is no one, and the row says why: ' + mixed[1].errorKey
+            );
+            Assert.areEqual(1, GIVEN.progressCount(ana[0].Id), 'Ana is only on the active plan, with its one step');
+            Assert.areEqual('PW_Error_Not_Found', mixed[0].errorKey, 'An Id that is not a person is not found');
             Assert.isTrue(service().enrollVolunteers(plan.Id, new List<Id>()).isEmpty(), 'Nobody, nothing');
         }
     }
