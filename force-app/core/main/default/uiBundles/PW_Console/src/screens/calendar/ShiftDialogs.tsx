@@ -27,7 +27,7 @@ export type DialogDone = (message: string) => void;
 type Errors = Record<string, MessageKey | undefined>;
 
 /** Runs one service call: blocks double clicks and keeps the plain error for the dialog. */
-function useAction() {
+export function useAction() {
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<MessageKey | null>(null);
   async function run(call: () => Promise<void>) {
@@ -45,7 +45,7 @@ function useAction() {
   return { busy, failure, setFailure, run };
 }
 
-function ActionDialog({
+export function ActionDialog({
   title,
   description,
   failure,

@@ -1,0 +1,86 @@
+# Strings of Close for a day on the Calendar (card SHF-011, screen calendar).
+# Format: score/labels/README.md.
+
+calendar.closeDay.open:
+  en: Close for a day
+  es: Cerrar por un día
+  es_review: true
+  description: Button on the Calendar that opens Close for a day.
+
+calendar.closeDay.title:
+  en: Close a place for a day
+  es: Cerrar un lugar por un día
+  es_review: true
+  description: Title of the Close for a day box.
+
+calendar.closeDay.hint:
+  en: We call off every shift and event there that day. We tell the people on them.
+  es: Se cancelan todos los turnos y eventos de ese día ahí, y avisamos a la gente.
+  es_review: true
+  description: Line under the Close for a day title.
+
+calendar.closeDay.place:
+  en: Place
+  es: Lugar
+  es_review: true
+  description: Label of the list of places.
+
+calendar.closeDay.noPlaces:
+  en: There are no places to close.
+  es: No hay lugares para cerrar.
+  es_review: true
+  description: Shown when the org has no active place.
+
+calendar.closeDay.day:
+  en: Day
+  es: Día
+  es_review: true
+  description: Label of the day box.
+
+calendar.closeDay.reason:
+  en: Why is it closed?
+  es: ¿Por qué está cerrado?
+  es_review: true
+  description: Label of the reason box. The reason goes in the email to people.
+
+calendar.closeDay.reasonHint:
+  en: We put this in the email, such as Ice storm.
+  es: Lo ponemos en el correo, por ejemplo Tormenta de hielo.
+  es_review: true
+  description: Hint under the reason box.
+
+calendar.closeDay.save:
+  en: Close for a day
+  es: Cerrar por un día
+  es_review: true
+  description: Blue button that shows what will be called off before anything changes.
+
+calendar.closeDay.checking:
+  en: Checking
+  es: Revisando
+  es_review: true
+  description: Button words while the shifts that day are counted.
+
+calendar.closeDay.confirm:
+  en: 'Close {place} on {day}? This calls off {shifts} shifts with {people} people on them, and any events there. It cannot be undone.'
+  es: '¿Cerrar {place} el {day}? Esto cancela {shifts} turnos con {people} personas, y los eventos de ahí. No se puede deshacer.'
+  es_review: true
+  description: The question asked once before closing.
+
+calendar.closeDay.yes:
+  en: Yes, close it
+  es: Sí, cerrarlo
+  es_review: true
+  description: Red button that closes the place for the day.
+
+calendar.closeDay.back:
+  en: Change the answers
+  es: Cambiar las respuestas
+  es_review: true
+  description: Link back from the question to the answers.
+
+calendar.closeDay.done:
+  en: '{place} is closed on {day}. {shifts} shifts and {events} events were called off. {people} people were told.'
+  es: '{place} está cerrado el {day}. Se cancelaron {shifts} turnos y {events} eventos. Avisamos a {people} personas.'
+  es_review: true
+  description: Message on the Calendar after a place is closed for a day.

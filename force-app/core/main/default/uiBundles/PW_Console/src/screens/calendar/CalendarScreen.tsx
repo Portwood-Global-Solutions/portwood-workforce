@@ -28,6 +28,7 @@ import {
   CopyShiftsDialog,
   EditShiftDialog,
 } from './ShiftDialogs';
+import { CloseForADayDialog } from './CloseForADay';
 import './calendar.css';
 
 /** The answer for one request; a request with no answer yet shows as loading. */
@@ -41,6 +42,7 @@ type Open =
   | { kind: 'edit'; shift: ShiftView }
   | { kind: 'copy' }
   | { kind: 'cancel' }
+  | { kind: 'closeDay' }
   | null;
 
 export interface CalendarScreenProps {
@@ -235,6 +237,11 @@ export function CalendarScreen({
           label={t('calendar.week.next')}
           onClick={() => showWeek(addDays(start, 7))}
         />
+        <Button
+          icon="close"
+          label={t('calendar.closeDay.open')}
+          onClick={() => setOpen({ kind: 'closeDay' })}
+        />
       </div>
       {done && (
         <Notice tone="success" role="status">
@@ -323,6 +330,14 @@ export function CalendarScreen({
         <CopyShiftsDialog
           client={client}
           shiftIds={pickedIds}
+          onClose={() => setOpen(null)}
+          onDone={finished}
+        />
+      )}
+      {open?.kind === 'closeDay' && (
+        <CloseForADayDialog
+          client={client}
+          day={today()}
           onClose={() => setOpen(null)}
           onDone={finished}
         />
