@@ -15,8 +15,8 @@ public with sharing class PW_WaiverTemplatesService implements PW_IWaiverTemplat
     /** Label key for a call over MAX_ITEMS. */
     public static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
 
-    private static final String DRAFT = 'Draft';
-    private static final String ACTIVE = 'Active';
+    private static final String STATUS_DRAFT = 'Draft';
+    private static final String STATUS_ACTIVE = 'Active';
     private static final String TEMPLATE_REQUEST = 'PW_Waiver_Request';
     private static final Integer MAX_NAME = 80;
     private static final Integer MAX_BODY = 131072;
@@ -116,7 +116,7 @@ public with sharing class PW_WaiverTemplatesService implements PW_IWaiverTemplat
         refuseIf(contactIds.size() > MAX_ITEMS, PW_Exception.validation(LABEL_TOO_MANY, 'More than 200 at once'));
         PW_Waiver_Template__c template = selector.selectForSending(templateId);
         refuseIf(template == null, PW_Exception.validation(LABEL_NOT_FOUND, 'No such waiver'));
-        refuseIf(template.PW_Status__c != ACTIVE, PW_Exception.validation(LABEL_NOT_ACTIVE, 'The waiver is not live'));
+        refuseIf(template.PW_Status__c != STATUS_ACTIVE, PW_Exception.validation(LABEL_NOT_ACTIVE, 'The waiver is not live'));
         if (contactIds.isEmpty()) {
             return new List<PW_RecordResultDto>();
         }
@@ -137,7 +137,7 @@ public with sharing class PW_WaiverTemplatesService implements PW_IWaiverTemplat
     // Sets the series, version, and Id: the draft itself, the live waiver's open draft or next
     // version, or a new waiver.
     private void placeInSeries(PW_Waiver_Template__c saved, Id fromId) {
-        saved.PW_Status__c = DRAFT;
+        saved.PW_Status__c = STATUS_DRAFT;
         PW_Waiver_Template__c source = fromId == null ? null : selector.selectTemplate(fromId);
         refuseIf(fromId != null && source == null, PW_Exception.validation(LABEL_NOT_FOUND, 'No such waiver'));
         if (source == null) {
@@ -148,7 +148,7 @@ public with sharing class PW_WaiverTemplatesService implements PW_IWaiverTemplat
         saved.PW_Series__c = source.PW_Series__c;
         List<PW_Waiver_Template__c> versions = selector.selectSeries(source.PW_Series__c);
         for (PW_Waiver_Template__c version : versions) {
-            if (version.PW_Status__c == DRAFT) {
+            if (version.PW_Status__c == STATUS_DRAFT) {
                 saved.Id = version.Id;
                 saved.PW_Version__c = version.PW_Version__c;
                 return;
