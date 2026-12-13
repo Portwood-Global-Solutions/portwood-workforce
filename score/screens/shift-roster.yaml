@@ -1,0 +1,37 @@
+# Screen: the shift roster (card ASG-003).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/shift-roster/
+key: shift-roster
+card: ASG-003
+labels: score/labels/shift-roster.yaml
+article: fill-a-shift
+routes:
+  - path: /shifts/roster
+    title: shiftRoster.title
+    kind: list
+    opens: 'with ?shift=<Shift Id>, from a shift; with no shift it points to the Calendar'
+    calls:
+      [
+        Assignment.listShiftRoster,
+        Assignment.assignPeople,
+        Assignment.cancelAssignments,
+        Assignment.rateAssignments,
+        Eligibility.checkEligibility,
+        People.listPeople
+      ]
+    list: { rows: 'everyone on the shift, by name', page: 50, status: in words and color, firstShift: badge }
+    actions:
+      - id: add
+        dialog: search people by name or email (People.listPeople), pick, and see who can come (checkEligibility) before saving
+        calls: assignPeople
+      - id: cancel
+        dialog: reason, and whether to email the picked people
+        calls: cancelAssignments
+      - id: rate
+        inline: 1 to 5 stars for people Checked In or Done
+        calls: rateAssignments
+    errors:
+      PW_Error_Not_Found: the page or the dialog that sent it
+      PW_Error_Validation: the dialog that sent it
+      PW_Error_Too_Many: the dialog that sent it
+      PW_Error_Asg_Shift_Full: add dialog
+      PW_Error_Elg_Unknown_Shift: add dialog
