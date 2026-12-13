@@ -1,0 +1,10 @@
+REST sobjects via site API proxy: HTTP 404 <html><body><table cellspacing=10> <tr><td><span style="font-weight: bold; font-size: 12pt;">URL No Longer Exists</span></td></tr> <tr><td>You have attempted to
+REST query via site API proxy: HTTP 404 <html><body><table cellspacing=10> <tr><td><span style="font-weight: bold; font-size: 12pt;">URL No Longer Exists</span></td></tr> <tr><td>You have attempted to
+UI API record via site API proxy: HTTP 401 [{"errorCode":"INSUFFICIENT_ACCESS","message":"This feature is not currently enabled for this user."}]
+GraphQL via site API proxy: HTTP 401  
+REST sobjects on site path: HTTP 401 [{"message":"Authorization required","errorCode":"INVALID_SESSION_ID"}]
+REST query on site path: HTTP 401 [{"message":"Authorization required","errorCode":"INVALID_SESSION_ID"}]
+REST query on vforcesite path: HTTP 401 [{"message":"Authorization required","errorCode":"INVALID_SESSION_ID"}]
+GraphQL on site path: HTTP 401 [{"errorCode":"INSUFFICIENT_ACCESS","message":"This feature is not currently enabled for this user."}]
+Aura getRecord on site path: HTTP 200 <!doctype html> <html lang="en"> <head> <meta charset="UTF-8"><base href="/volunteer/"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <
+Aura getRecord on vforcesite path: HTTP 401  <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd"> <html> <head> <meta HTTP-EQUIV="PRAGMA" CONTENT="NO-CACH

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>PW_GuestSpikeController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>PW_GuestSpikeLoginController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <description>Portwood Workforce guest: for the PW_Volunteer_Portal site guest user. Grants access to the portal's guest Apex classes only and no object permissions; every read and write goes through Apex that checks the session first.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Portwood Guest</label>
+</PermissionSet>

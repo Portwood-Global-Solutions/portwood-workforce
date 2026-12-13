@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PW_Revoked__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>SPIKE ONLY. A revoked session stops working at once.</description>
+    <label>Revoked</label>
+    <type>Checkbox</type>
+</CustomField>

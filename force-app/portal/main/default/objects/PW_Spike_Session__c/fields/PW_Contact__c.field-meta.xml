@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>PW_Contact__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>SPIKE ONLY. The volunteer this session belongs to.</description>
+    <label>Contact</label>
+    <referenceTo>Contact</referenceTo>
+    <relationshipLabel>PW Spike Sessions</relationshipLabel>
+    <relationshipName>PW_Spike_Sessions</relationshipName>
+    <required>false</required>
+    <type>Lookup</type>
+</CustomField>

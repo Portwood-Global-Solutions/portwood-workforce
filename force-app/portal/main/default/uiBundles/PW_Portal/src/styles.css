@@ -1,0 +1,69 @@
+/*
+ * SPIKE ONLY. Values live in --pw-* custom properties, the way the real portal will use the
+ * CSS variables generated from score/design/tokens.json.
+ */
+:root {
+  --pw-color-text: #1b2430;
+  --pw-color-text-muted: #4a5565;
+  --pw-color-page: #f7f8fa;
+  --pw-color-surface: #ffffff;
+  --pw-color-border: #d5dae1;
+  --pw-color-field-border: #8a94a3;
+  --pw-color-action: #0b5cad;
+  --pw-color-on-action: #ffffff;
+  --pw-color-focus: #f5a623;
+  --pw-width-page: 48rem;
+  --pw-width-field: 20rem;
+  --pw-space-2: 0.5rem;
+  --pw-space-3: 0.75rem;
+  --pw-space-4: 1rem;
+  --pw-space-5: 1.5rem;
+  --pw-radius-1: 0.25rem;
+  --pw-radius-2: 0.5rem;
+  --pw-border-1: 1px;
+  --pw-border-focus: 3px;
+
+  font-family: system-ui, sans-serif;
+  color: var(--pw-color-text);
+  background: var(--pw-color-page);
+}
+main {
+  max-width: var(--pw-width-page);
+  margin: 0 auto;
+  padding: var(--pw-space-5);
+}
+.pw-note {
+  color: var(--pw-color-text-muted);
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+li {
+  display: grid;
+  padding: var(--pw-space-3) var(--pw-space-4);
+  margin-bottom: var(--pw-space-2);
+  background: var(--pw-color-surface);
+  border: var(--pw-border-1) solid var(--pw-color-border);
+  border-radius: var(--pw-radius-2);
+}
+form {
+  display: grid;
+  max-width: var(--pw-width-field);
+  gap: var(--pw-space-2);
+}
+input {
+  padding: var(--pw-space-2);
+  border: var(--pw-border-1) solid var(--pw-color-field-border);
+  border-radius: var(--pw-radius-1);
+}
+button {
+  padding: var(--pw-space-2) var(--pw-space-4);
+  color: var(--pw-color-on-action);
+  background: var(--pw-color-action);
+  border: none;
+  border-radius: var(--pw-radius-1);
+}
+:focus-visible {
+  outline: var(--pw-border-focus) solid var(--pw-color-focus);
+}

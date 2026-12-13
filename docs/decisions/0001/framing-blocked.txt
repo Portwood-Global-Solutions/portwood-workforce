@@ -1,0 +1,5 @@
+frame-ancestors 'self'
+x-frame-options: (none)
+rendered in outside frame: false
+Framing 'https://<my-domain>.scratch.my.site.com/' violates the following Content Security Policy directive: "frame-ancestors 'self'". The request has been blocked.
+
