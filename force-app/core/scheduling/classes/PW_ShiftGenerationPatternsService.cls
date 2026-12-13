@@ -34,8 +34,13 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
     private static final String SHIFT_OPEN = 'Open';
     private static final String DEFAULT_VISIBILITY = 'Same as Role';
     private static final Integer NAME_MAX = 80;
-    // The fewest People Needed: a drop-in (Open-Ended) schedule sends 0.
-    private static final Map<Boolean, Integer> FEWEST_PEOPLE = new Map<Boolean, Integer>{ true => 0, false => 1 };
+    // 1 when a schedule counts people, 0 for a drop-in (Open-Ended) one, keyed by openEnded (blank
+    // means not a drop-in): the fewest People Needed, and what People Needed is multiplied by.
+    private static final Map<Boolean, Integer> COUNTS_PEOPLE = new Map<Boolean, Integer>{
+        true => 0,
+        false => 1,
+        null => 1
+    };
 
     private final PW_ShiftGenerationPatternsSelector selector = new PW_ShiftGenerationPatternsSelector();
 
@@ -320,7 +325,7 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
             this.zone = zone;
             List<String> parts = draft.startTime.split(':');
             this.startTime = Time.newInstance(Integer.valueOf(parts[0]), Integer.valueOf(parts[1]), 0, 0);
-            this.capacity = draft.openEnded == true ? 0 : draft.capacity;
+            this.capacity = draft.capacity * COUNTS_PEOPLE.get(draft.openEnded);
             for (Date day : draft.skipDates) {
                 skips.put(day, null);
             }
@@ -523,7 +528,7 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
             require(timeFormat.matcher(draft.startTime ?? '').matches(), 'Start time is HH:mm');
             require(inRange(draft.durationMinutes, 1, 1440), 'Length is 1 to 1440 minutes');
             require(
-                inRange(draft.capacity, FEWEST_PEOPLE.get(Boolean.TRUE.equals(draft.openEnded)), 99999),
+                inRange(draft.capacity, COUNTS_PEOPLE.get(draft.openEnded), 99999),
                 'People needed is 1 to 99999, or 0 for a drop-in schedule'
             );
             require(inRange(draft.weeksAhead, 1, 999), 'Weeks ahead is 1 to 999');
