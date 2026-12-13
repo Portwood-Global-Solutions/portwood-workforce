@@ -1,0 +1,19 @@
+.pw-stipends__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block: var(--pw-space-4);
+}
+
+.pw-stipends__inline {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
+
+.pw-stipends__note {
+  display: grid;
+  gap: var(--pw-space-1);
+  min-inline-size: 16rem;
+}

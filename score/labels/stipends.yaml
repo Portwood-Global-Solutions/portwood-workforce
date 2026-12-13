@@ -1,0 +1,355 @@
+# Strings of Stipends and expenses (card PRV-007, screen stipends).
+# Format: score/labels/README.md.
+
+stipendsScreen.menu:
+  en: 'Stipends'
+  es: 'Estipendios'
+  es_review: true
+  description: 'Menu item that opens Stipends and expenses.'
+
+stipendsScreen.list.title:
+  en: 'Stipends and expenses'
+  es: 'Estipendios y gastos'
+  es_review: true
+  description: 'Heading of the claims page.'
+
+stipendsScreen.list.intro:
+  en: 'Check the claims people sent. Then build a payout and download it for your payment tool.'
+  es: 'Revisa los reclamos que envió la gente. Luego arma un pago y descárgalo para tu herramienta de pagos.'
+  es_review: true
+  description: 'Line under the heading.'
+
+stipendsScreen.list.caption:
+  en: 'Expense claims to check'
+  es: 'Reclamos de gastos por revisar'
+  es_review: true
+  description: 'Caption of the claims table.'
+
+stipendsScreen.list.empty:
+  en: 'No claims are waiting. New claims show up here.'
+  es: 'No hay reclamos esperando. Los nuevos aparecen aquí.'
+  es_review: true
+  description: 'Shown when no claim waits.'
+
+stipendsScreen.list.pick:
+  en: 'Pick'
+  es: 'Elegir'
+  es_review: true
+  description: 'Header of the check box column.'
+
+stipendsScreen.list.pickOne:
+  en: 'Pick the claim from {person} on {date}'
+  es: 'Elegir el reclamo de {person} del {date}'
+  es_review: true
+  description: 'Check box that picks one claim.'
+
+stipendsScreen.list.person:
+  en: 'Person'
+  es: 'Persona'
+  es_review: true
+  description: 'Column: who sent the claim.'
+
+stipendsScreen.list.kind:
+  en: 'Kind'
+  es: 'Tipo'
+  es_review: true
+  description: 'Column: the kind of claim.'
+
+stipendsScreen.list.date:
+  en: 'Date'
+  es: 'Fecha'
+  es_review: true
+  description: 'Column: the date of the claim.'
+
+stipendsScreen.list.amount:
+  en: 'Amount'
+  es: 'Monto'
+  es_review: true
+  description: 'Column: the amount.'
+
+stipendsScreen.list.unknown:
+  en: 'Someone'
+  es: 'Alguien'
+  es_review: true
+  description: 'Shown when a claim has no name.'
+
+stipendsScreen.list.sort:
+  en: 'Sort by'
+  es: 'Ordenar por'
+  es_review: true
+  description: 'Label of the sort choice.'
+
+stipendsScreen.list.sortDate:
+  en: 'Date'
+  es: 'Fecha'
+  es_review: true
+  description: 'Sort choice: by date.'
+
+stipendsScreen.list.sortPerson:
+  en: 'Person'
+  es: 'Persona'
+  es_review: true
+  description: 'Sort choice: by person.'
+
+stipendsScreen.list.sortAmount:
+  en: 'Amount, largest first'
+  es: 'Monto, el mayor primero'
+  es_review: true
+  description: 'Sort choice: by amount.'
+
+stipendsScreen.list.note:
+  en: 'Note (needed when a claim puts someone over the yearly limit)'
+  es: 'Nota (hace falta si un reclamo pasa el límite del año)'
+  es_review: true
+  description: 'Label of the decision note.'
+
+stipendsScreen.list.approve:
+  en: 'Approve'
+  es: 'Aprobar'
+  es_review: true
+  description: 'Button that approves the picked claims.'
+
+stipendsScreen.list.approving:
+  en: 'Approving'
+  es: 'Aprobando'
+  es_review: true
+  description: 'Shown while approving.'
+
+stipendsScreen.list.reject:
+  en: 'Reject'
+  es: 'Rechazar'
+  es_review: true
+  description: 'Button that rejects the picked claims.'
+
+stipendsScreen.list.rejecting:
+  en: 'Rejecting'
+  es: 'Rechazando'
+  es_review: true
+  description: 'Shown while rejecting.'
+
+stipendsScreen.list.buildPayout:
+  en: 'Build a payout'
+  es: 'Armar un pago'
+  es_review: true
+  description: 'Link that opens the payout wizard.'
+
+stipendsScreen.list.pager:
+  en: 'Pages of claims'
+  es: 'Páginas de reclamos'
+  es_review: true
+  description: 'Name of the page buttons.'
+
+stipendsScreen.list.previous:
+  en: 'Previous page'
+  es: 'Página anterior'
+  es_review: true
+  description: 'Button: previous page.'
+
+stipendsScreen.list.next:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  description: 'Button: next page.'
+
+stipendsScreen.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page is showing.'
+
+stipendsScreen.kind.mileage:
+  en: 'Mileage'
+  es: 'Millaje'
+  es_review: true
+  description: 'Claim kind: mileage.'
+
+stipendsScreen.kind.supplies:
+  en: 'Supplies'
+  es: 'Materiales'
+  es_review: true
+  description: 'Claim kind: supplies.'
+
+stipendsScreen.kind.meals:
+  en: 'Meals'
+  es: 'Comidas'
+  es_review: true
+  description: 'Claim kind: meals.'
+
+stipendsScreen.kind.other:
+  en: 'Other'
+  es: 'Otro'
+  es_review: true
+  description: 'Claim kind: other.'
+
+stipendsScreen.payout.title:
+  en: 'Build a payout'
+  es: 'Armar un pago'
+  es_review: true
+  description: 'Heading of the payout wizard.'
+
+stipendsScreen.payout.range.name:
+  en: 'Dates'
+  es: 'Fechas'
+  es_review: true
+  description: 'Step name: the dates.'
+
+stipendsScreen.payout.range.question:
+  en: 'Which dates does this payout cover?'
+  es: '¿Qué fechas cubre este pago?'
+  es_review: true
+  description: 'Question: the dates.'
+
+stipendsScreen.payout.range.hint:
+  en: 'Approved stipends and claims in these dates are paid.'
+  es: 'Se pagan los estipendios y reclamos aprobados en estas fechas.'
+  es_review: true
+  description: 'Hint: the dates.'
+
+stipendsScreen.payout.range.start:
+  en: 'First day'
+  es: 'Primer día'
+  es_review: true
+  description: 'Field: the first day.'
+
+stipendsScreen.payout.range.end:
+  en: 'Last day'
+  es: 'Último día'
+  es_review: true
+  description: 'Field: the last day.'
+
+stipendsScreen.payout.range.endBeforeStart:
+  en: "The last day can't come before the first day."
+  es: 'El último día no puede ser antes del primero.'
+  es_review: true
+  description: 'The end date is before the start date.'
+
+stipendsScreen.payout.review.range:
+  en: 'Pay what was approved from {start} to {end}.'
+  es: 'Pagar lo aprobado del {start} al {end}.'
+  es_review: true
+  description: 'Review: the dates.'
+
+stipendsScreen.payout.stopped:
+  en: 'Your payout is saved as a draft.'
+  es: 'Tu pago se guardó como borrador.'
+  es_review: true
+  description: 'Message after Stop.'
+
+stipendsScreen.payout.next.batch:
+  en: 'Download the CSV'
+  es: 'Descargar el CSV'
+  es_review: true
+  description: "What's next: open the batch to download its CSV."
+
+stipendsScreen.payout.next.list:
+  en: 'Back to claims'
+  es: 'Volver a los reclamos'
+  es_review: true
+  description: "What's next: back to the claims."
+
+stipendsScreen.batch.title:
+  en: 'Payout batch'
+  es: 'Lote de pagos'
+  es_review: true
+  description: 'Heading of the payout batch page.'
+
+stipendsScreen.batch.intro:
+  en: 'Download the CSV and load it into your payment tool.'
+  es: 'Descarga el CSV y cárgalo en tu herramienta de pagos.'
+  es_review: true
+  description: 'Line under the batch heading.'
+
+stipendsScreen.batch.download:
+  en: 'Download CSV'
+  es: 'Descargar CSV'
+  es_review: true
+  description: "Button that makes the batch's CSV."
+
+stipendsScreen.batch.making:
+  en: 'Making the CSV'
+  es: 'Preparando el CSV'
+  es_review: true
+  description: 'Shown while the CSV is made.'
+
+stipendsScreen.batch.ready:
+  en: 'Your CSV is ready: {file}'
+  es: 'Tu CSV está listo: {file}'
+  es_review: true
+  description: 'Link to the CSV file.'
+
+stipendsScreen.batch.back:
+  en: 'Back to claims'
+  es: 'Volver a los reclamos'
+  es_review: true
+  description: 'Link back to the claims.'
+
+wizard.prvPayoutWizard.draftFailed:
+  en: 'We could not save your payout. Try again.'
+  es: 'No pudimos guardar tu pago. Inténtalo de nuevo.'
+  es_review: true
+  description: 'Stop failed for the payout wizard.'
+
+stipendsScreen.list.approved:
+  plural:
+    one: { en: '1 claim approved.', es: '1 reclamo aprobado.' }
+    other: { en: '{count} claims approved.', es: '{count} reclamos aprobados.' }
+  es_review: true
+  description: 'Message after claims are approved.'
+
+stipendsScreen.list.rejected:
+  plural:
+    one: { en: '1 claim rejected.', es: '1 reclamo rechazado.' }
+    other: { en: '{count} claims rejected.', es: '{count} reclamos rechazados.' }
+  es_review: true
+  description: 'Message after claims are rejected.'
+
+stipendsScreen.list.notChanged:
+  plural:
+    one: { en: '1 claim was not changed: {reason}', es: '1 reclamo no cambió: {reason}' }
+    other: { en: '{count} claims were not changed: {reason}', es: '{count} reclamos no cambiaron: {reason}' }
+  es_review: true
+  description: 'Message when some claims could not be decided.'
+
+stipendsScreen.list.picked:
+  plural:
+    one: { en: '1 picked', es: '1 elegido' }
+    other: { en: '{count} picked', es: '{count} elegidos' }
+  es_review: true
+  description: 'How many claims are picked.'
+
+stipendsScreen.list.pickAll:
+  plural:
+    one: { en: 'Pick the claim', es: 'Elegir el reclamo' }
+    other: { en: 'Pick all {count} claims', es: 'Elegir los {count} reclamos' }
+  es_review: true
+  description: 'Check box that picks every claim.'
+
+stipendsScreen.payout.done:
+  plural:
+    one:
+      {
+        en: '1 payout is ready, for {total} in all. Download the CSV next.',
+        es: '1 pago está listo, por {total} en total. Luego descarga el CSV.'
+      }
+    other:
+      {
+        en: '{count} payouts are ready, for {total} in all. Download the CSV next.',
+        es: '{count} pagos están listos, por {total} en total. Luego descarga el CSV.'
+      }
+  es_review: true
+  description: 'Message after the payout batch is built.'
+
+stipendsScreen.payout.overLimit:
+  plural:
+    one:
+      {
+        en: '1 payout puts someone over the yearly limit. Check it before you pay.',
+        es: '1 pago pasa el límite del año de alguien. Revísalo antes de pagar.'
+      }
+    other:
+      {
+        en: '{count} payouts put people over the yearly limit. Check them before you pay.',
+        es: '{count} pagos pasan el límite del año. Revísalos antes de pagar.'
+      }
+  es_review: true
+  description: 'Warning about payouts over the yearly limit.'
