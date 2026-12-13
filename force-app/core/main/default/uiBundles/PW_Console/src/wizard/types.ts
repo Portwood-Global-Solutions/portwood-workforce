@@ -87,10 +87,13 @@ export interface WizardStep<A extends Answers = Answers> {
   id: string;
   /** Short name for the progress list, such as "When". */
   nameKey: MessageKey;
-  /** The one question, such as "When does it start?". */
-  questionKey: MessageKey;
+  /**
+   * The one question, such as "When does it start?". A step with `content` (a preview, a count, a
+   * read-back) may leave it out and ask nothing; its name is the heading then.
+   */
+  questionKey?: MessageKey;
   /** One line under the question that says why it matters. */
-  hintKey: MessageKey;
+  hintKey?: MessageKey;
   /** Usually one field; a few only when they answer one question together (day, start, end). */
   fields: FieldSpec<A>[];
   /**

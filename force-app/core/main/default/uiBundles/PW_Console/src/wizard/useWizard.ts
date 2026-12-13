@@ -5,6 +5,8 @@ import {
   buildSteps,
   REVIEW_STEP_ID,
   applyDefaults,
+  draftErrorKey,
+  labeledErrorKey,
   mapWizardError,
   pruneInvalidChoices,
   resolveOptions,
@@ -207,10 +209,13 @@ export function useWizard<A extends Answers>({
 
   /**
    * Shows a failed Publish or Stop in plain words: on the step a mapper names
-   * (reopened, with the message on its field), else above the buttons.
+   * (reopened, with the message on its field), else above the buttons. With no
+   * mapping, a failed Publish shows the catalog message for the service's label
+   * key, or the general one; a failed Stop shows the wizard's own draft message
+   * (draftErrorKey), or the general one. Every answer is kept.
    */
   const showError = useCallback(
-    async (error: unknown, phase: WizardErrorPhase, fallback: MessageKey) => {
+    async (error: unknown, phase: WizardErrorPhase) => {
       const target: WizardErrorTarget<A> | null = mapWizardError<A>(
         error,
         { phase, answers: answersRef.current },
@@ -221,7 +226,11 @@ export function useWizard<A extends Answers>({
         ]
       );
       if (!target) {
-        setFailure(fallback);
+        setFailure(
+          phase === 'publish'
+            ? (labeledErrorKey(error) ?? 'common.wizard.publishFailed')
+            : draftErrorKey(definition.id)
+        );
         setStatus('ready');
         return;
       }
@@ -253,6 +262,7 @@ export function useWizard<A extends Answers>({
       setIssueVersion(v => v + 1);
     },
     [
+      definition.id,
       definition.errorKey,
       errorKey,
       adapters.errorKey,
@@ -277,7 +287,7 @@ export function useWizard<A extends Answers>({
       setStatus('published');
       setStepVersion(v => v + 1);
     } catch (error: unknown) {
-      await showError(error, 'publish', 'common.wizard.publishFailed');
+      await showError(error, 'publish');
     }
   }, [adapters.drafts, definition, draftId, setFailure, showError]);
 
@@ -346,7 +356,7 @@ export function useWizard<A extends Answers>({
       setStatus('ready');
       onExit?.({ reason: 'stopped', draftId: saved.draftId });
     } catch (error: unknown) {
-      await showError(error, 'save', 'common.wizard.draftFailed');
+      await showError(error, 'save');
     }
   }, [
     status,
