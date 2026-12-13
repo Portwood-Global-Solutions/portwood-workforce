@@ -18,6 +18,9 @@ public with sharing class PW_SetupSettingsService implements PW_ISetupSettingsSe
     public static final String LABEL_SITE_MISSING = 'PW_Error_Set_Site_Missing';
     /** Label key for too many changes in one call. */
     public static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
+    /** Custom permission that PW_Admin holds; checking it costs no query. */
+    public static final String MANAGE_SETUP = 'PW_Manage_Setup';
+
     /** Embed kinds. */
     public static final String EMBED_FRAME = 'Frame';
     public static final String EMBED_SCRIPT = 'Script';
@@ -97,6 +100,18 @@ public with sharing class PW_SetupSettingsService implements PW_ISetupSettingsSe
         requireAdmin();
         requireCount(changes == null ? 0 : changes.size(), MAX_CHANGES);
         return deploy(new SettingParser().valuesFor(changes, new SettingKeys().all()));
+    }
+
+    /**
+     * Whether a settings save is still Saving, Saved, or Failed. The deployment's callback logs one
+     * entry whose Context ID is the deployment Id; no entry yet means it is still saving.
+     * @param jobId the deploymentId saveSettings answered
+     * @return the state, with PW_Error_Set_Save_Failed when it failed
+     */
+    public PW_SettingsSaveStatusDto getSettingsSaveStatus(String jobId) {
+        requireAdmin();
+        Set<String> deploymentIds = PW_SetupSettingsSaveLog.deploymentIds(jobId);
+        return PW_SetupSettingsSaveLog.statusOf(selector.saveLogFor(deploymentIds));
     }
 
     /**
@@ -185,7 +200,10 @@ public with sharing class PW_SetupSettingsService implements PW_ISetupSettingsSe
     }
 
     private static void requireAdmin() {
-        if (!PW_SetupSettingsSystem.isPortwoodAdmin(UserInfo.getUserId())) {
+        if (
+            !FeatureManagement.checkPermission(MANAGE_SETUP) &&
+            !PW_SetupSettingsSystem.isPortwoodAdmin(UserInfo.getUserId())
+        ) {
             throw PW_Exception.notAuthorized('Not a Portwood admin').withLabelKey(LABEL_NOT_ADMIN);
         }
     }
@@ -555,7 +573,8 @@ public with sharing class PW_SetupSettingsService implements PW_ISetupSettingsSe
     }
 
     /**
-     * Deploys through the Apex Metadata API and logs a failed deployment to PW_ErrorLog.
+     * Deploys through the Apex Metadata API and logs how each deployment ended to PW_ErrorLog, with
+     * the deployment Id as the Context ID, so getSettingsSaveStatus can answer.
      */
     public class MetadataDeployer implements Deployer, Metadata.DeployCallback {
         /**
@@ -568,18 +587,13 @@ public with sharing class PW_SetupSettingsService implements PW_ISetupSettingsSe
         }
 
         /**
-         * Logs a deployment that did not succeed, so an admin can see why a setting did not change.
+         * Logs how the deployment ended: INFO when it saved, ERROR with the problem when it did not,
+         * so an admin can see why a setting did not change.
          * @param result the deployment result
          * @param context the callback context
          */
         public void handleResult(Metadata.DeployResult result, Metadata.DeployCallbackContext context) {
-            if (result?.status != Metadata.DeployStatus.SUCCEEDED) {
-                PW_ErrorLog.log(
-                    'PW_SetupSettingsService',
-                    'Settings deployment ' + result.id + ' ended ' + result.status + ': ' + result.errorMessage,
-                    PW_ErrorLog.SEVERITY_ERROR
-                );
-            }
+            PW_ErrorLog.log(new List<PW_ErrorLog.Entry>{ PW_SetupSettingsSaveLog.entryFor(result) });
         }
     }
 }
