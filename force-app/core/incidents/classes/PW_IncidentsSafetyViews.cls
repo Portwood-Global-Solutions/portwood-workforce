@@ -15,6 +15,7 @@ public inherited sharing class PW_IncidentsSafetyViews {
         return new PW_Incident__c(
             PW_Shift__c = draft.shiftId,
             PW_Event__c = draft.eventId,
+            PW_Location__c = draft.locationId,
             PW_Contact__c = draft.involvedContactId,
             PW_Occurred_At__c = draft.occurredAt,
             PW_Incident_Type__c = draft.kind,

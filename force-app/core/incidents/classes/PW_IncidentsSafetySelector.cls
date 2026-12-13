@@ -83,39 +83,6 @@ public inherited sharing class PW_IncidentsSafetySelector {
         );
     }
 
-    /**
-     * One incident with everything a safety officer's follow-up changes and shows.
-     * @param incidentId the incident
-     * @return the incident, or null when the caller cannot see it or it is gone
-     */
-    public static PW_Incident__c forFollowUp(Id incidentId) {
-        List<PW_Incident__c> incidents = [
-            SELECT
-                Id,
-                Name,
-                PW_Incident_Type__c,
-                PW_Severity__c,
-                PW_Status__c,
-                PW_Occurred_At__c,
-                PW_Follow_Up_On__c,
-                PW_Shift__r.Name,
-                PW_Shift__r.PW_Event__r.Name,
-                PW_Event__r.Name,
-                PW_Reported_By__r.Name,
-                CreatedBy.Name,
-                PW_Description__c,
-                PW_Action_Taken__c,
-                PW_Medical_Care__c,
-                PW_Follow_Up_Notes__c,
-                PW_Outcome__c
-            FROM PW_Incident__c
-            WHERE Id = :incidentId
-            WITH USER_MODE
-            LIMIT 1
-        ];
-        return incidents.isEmpty() ? null : incidents[0];
-    }
-
     /** Which incidents a list shows. */
     public class Filter {
         /** The statuses to show. */

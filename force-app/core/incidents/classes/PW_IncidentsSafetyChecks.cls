@@ -30,6 +30,7 @@ public inherited sharing class PW_IncidentsSafetyChecks {
         checkLength(draft.whatWasDone);
         requireType(draft.shiftId, PW_Shift__c.SObjectType);
         requireType(draft.eventId, PW_Event__c.SObjectType);
+        requireType(draft.locationId, PW_Location__c.SObjectType);
         requireType(draft.involvedContactId, Contact.SObjectType);
     }
 

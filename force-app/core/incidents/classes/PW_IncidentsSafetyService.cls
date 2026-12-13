@@ -6,10 +6,11 @@
  * What Was Done but cannot read them back. Staff reports first check, as the caller, that they may
  * create incidents and can see the shift, event, and person they name; a lead's report first checks
  * that the lead runs the shift and the person named is on it (an Id outside the shift answers
- * PW_Error_Not_Found, as if it did not exist). Lists and follow-ups run as the
- * caller, so sharing and field access decide what they see. A follow-up checks, as the caller,
- * that they may edit the private details and can read the incident, then saves through
- * PW_IncidentsSafetySystem, because safety officers follow up incidents others reported.
+ * PW_Error_Not_Found, as if it did not exist). A report's Location is the Shift's, else the
+ * Event's, else the place the reporter picked. Lists run as the caller, so sharing and field
+ * access decide what they see. Incidents are never shared and nobody has Modify All (A23), so a
+ * follow-up checks, as the caller, that they may edit Incidents and their private details (safety
+ * officers and admins), then reads and saves the incident through PW_IncidentsSafetySystem.
  */
 public inherited sharing class PW_IncidentsSafetyService implements PW_IIncidentsSafetyService {
     private static final String SOURCE = 'PW_IncidentsSafetyService';
@@ -35,12 +36,14 @@ public inherited sharing class PW_IncidentsSafetyService implements PW_IIncident
             throw PW_Exception.notAuthorized('The caller may not create incidents');
         }
         PW_IncidentsSafetyChecks.checkDraft(draft);
-        Set<Id> named = new Set<Id>{ draft.shiftId, draft.eventId, draft.involvedContactId };
+        Set<Id> named = new Set<Id>{ draft.shiftId, draft.eventId, draft.locationId, draft.involvedContactId };
         named.remove(null);
         if (!named.isEmpty() && !PW_IncidentsSafetySelector.readable(named).containsAll(named)) {
-            throw PW_Exception.notAuthorized('The caller cannot see a shift, event, or person the report names');
+            throw PW_Exception.notAuthorized('The caller cannot see a shift, event, place, or person the report names');
         }
-        return saveAndTell(PW_IncidentsSafetyViews.newIncident(draft));
+        PW_Incident__c incident = PW_IncidentsSafetyViews.newIncident(draft);
+        incident.PW_Location__c = PW_IncidentsSafetySystem.placeOf(draft.shiftId, draft.eventId) ?? draft.locationId;
+        return saveAndTell(incident);
     }
 
     /**
@@ -102,9 +105,9 @@ public inherited sharing class PW_IncidentsSafetyService implements PW_IIncident
             throw PW_Exception.notAuthorized('Only a safety officer or admin follows up an incident');
         }
         PW_IncidentsSafetyChecks.checkUpdate(followUp);
-        PW_Incident__c current = PW_IncidentsSafetySelector.forFollowUp(followUp.incidentId);
+        PW_Incident__c current = PW_IncidentsSafetySystem.forFollowUp(followUp.incidentId);
         if (current == null) {
-            throw new PW_Exception('No incident the caller can see has this Id').withLabelKey(LABEL_NOT_FOUND);
+            throw new PW_Exception('No incident has this Id').withLabelKey(LABEL_NOT_FOUND);
         }
         PW_Incident__c change = new PW_Incident__c(
             Id = current.Id,
@@ -121,7 +124,7 @@ public inherited sharing class PW_IncidentsSafetyService implements PW_IIncident
             throw new PW_Exception('Closing needs an outcome').withLabelKey(LABEL_NEEDS_OUTCOME);
         }
         PW_IncidentsSafetySystem.updateIncidents(new List<PW_Incident__c>{ change });
-        PW_Incident__c saved = PW_IncidentsSafetySelector.forFollowUp(current.Id);
+        PW_Incident__c saved = PW_IncidentsSafetySystem.forFollowUp(current.Id);
         return PW_IncidentsSafetyViews.view(saved, saved);
     }
 

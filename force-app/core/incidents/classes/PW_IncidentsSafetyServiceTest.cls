@@ -27,7 +27,9 @@ private class PW_IncidentsSafetyServiceTest {
                 'The incident is on the shift'
             );
         }
-        Assert.isTrue(queries <= 4 && writes <= 2, 'Within 4 SOQL and 2 DML: ' + queries + ', ' + writes);
+        // The budget is 10 SOQL and 2 DML, counting Messaging.sendTemplated (4 SOQL, 1 DML), which a
+        // double stands in for here.
+        Assert.isTrue(queries <= 6 && writes <= 1, 'Within 10 SOQL and 2 DML: ' + queries + ', ' + writes);
         Assert.areEqual('Injury', view.kind, 'Kind');
         Assert.areEqual('High', view.severity, 'Severity');
         Assert.areEqual('Open', view.status, 'A new report is Open');
@@ -250,5 +252,52 @@ private class PW_IncidentsSafetyServiceTest {
                 'Both are refused'
             );
         }
+    }
+
+    @IsTest
+    static void aReportTakesItsPlaceFromTheShiftElseTheEventElseThePick() {
+        User casey = PW_IncidentsSafetyTestSupport.staff(PW_IncidentsSafetyTestSupport.COORDINATOR);
+        PW_IncidentsSafetyTestSupport.staff(PW_IncidentsSafetyTestSupport.SAFETY_OFFICER);
+        List<Id> places = new List<Id>();
+        List<Id> reported = new List<Id>();
+        String refusal;
+        System.runAs(casey) {
+            for (String name : new List<String>{ 'North Warehouse', 'Riverside Park', 'Main Office' }) {
+                places.add(PW_TestDataFactoryPrograms.location().put('Name', name).insertOne().Id);
+            }
+            PW_Shift__c sorting = PW_TestDataFactoryScheduling.shift()
+                .withStart(Datetime.now().addHours(-2))
+                .withEnd(Datetime.now().addHours(1))
+                .put('PW_Location__c', places[0])
+                .insertOne();
+            PW_Event__c fair = PW_TestDataFactoryEvents.event().put('PW_Location__c', places[1]).insertOne();
+            PW_IncidentDraftDto onShift = PW_IncidentsSafetyTestSupport.draft(sorting.Id);
+            onShift.locationId = places[2];
+            PW_IncidentDraftDto atEvent = PW_IncidentsSafetyTestSupport.draft(null);
+            atEvent.eventId = fair.Id;
+            atEvent.locationId = places[2];
+            PW_IncidentDraftDto picked = PW_IncidentsSafetyTestSupport.draft(null);
+            picked.locationId = places[2];
+            PW_IncidentDraftDto wrongKind = PW_IncidentsSafetyTestSupport.draft(null);
+            wrongKind.locationId = sorting.Id;
+            PW_IIncidentsSafetyService safety = PW_IncidentsSafetyTestSupport.service();
+            Test.startTest();
+            for (PW_IncidentDraftDto draft : new List<PW_IncidentDraftDto>{ onShift, atEvent, picked }) {
+                reported.add(safety.reportIncident(draft).incidentId);
+            }
+            try {
+                safety.reportIncident(wrongKind);
+            } catch (Exception error) {
+                refusal = PW_IncidentsSafetyTestSupport.labelKeyOf(error);
+            }
+            Test.stopTest();
+        }
+        Map<Id, PW_Incident__c> saved = new Map<Id, PW_Incident__c>(
+            [SELECT PW_Location__c FROM PW_Incident__c WHERE Id IN :reported WITH SYSTEM_MODE]
+        );
+        Assert.areEqual(places[0], saved.get(reported[0]).PW_Location__c, 'The shift\'s place wins');
+        Assert.areEqual(places[1], saved.get(reported[1]).PW_Location__c, 'Then the event\'s place');
+        Assert.areEqual(places[2], saved.get(reported[2]).PW_Location__c, 'Then the place the reporter picked');
+        Assert.areEqual(PW_Exception.LABEL_VALIDATION, refusal, 'A place that is not a Location is refused');
     }
 }

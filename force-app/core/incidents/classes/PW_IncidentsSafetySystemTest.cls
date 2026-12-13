@@ -74,4 +74,33 @@ private class PW_IncidentsSafetySystemTest {
             Assert.areEqual(200, told.size(), 'Sam is told about every incident');
         }
     }
+
+    @IsTest
+    static void theSafetyOfficerFollowsUpAnIncidentACoordinatorReported() {
+        User casey = PW_IncidentsSafetyTestSupport.staff(PW_IncidentsSafetyTestSupport.COORDINATOR);
+        User sam = PW_IncidentsSafetyTestSupport.staff(PW_IncidentsSafetyTestSupport.SAFETY_OFFICER);
+        Id incidentId;
+        System.runAs(casey) {
+            incidentId = PW_IncidentsSafetyTestSupport.service()
+                .reportIncident(PW_IncidentsSafetyTestSupport.draft(PW_IncidentsSafetyTestSupport.shift().Id))
+                .incidentId;
+        }
+        PW_IncidentViewDto view;
+        System.runAs(sam) {
+            Test.startTest();
+            view = PW_IncidentsSafetyTestSupport.service()
+                .updateIncident(PW_IncidentsSafetyTestSupport.followUp(incidentId, 'Investigating', 'Called them.'));
+            Test.stopTest();
+        }
+        Assert.areEqual('Investigating', view.status, 'The follow-up is saved');
+        Assert.areEqual('A volunteer cut a hand on a box cutter.', view.whatHappened, 'with the private details');
+        PW_Incident__c record = [
+            SELECT OwnerId, PW_Status__c
+            FROM PW_Incident__c
+            WHERE Id = :incidentId
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual('Investigating', record.PW_Status__c, 'Saved');
+        Assert.areEqual(casey.Id, record.OwnerId, 'Still the reporter\'s: nothing was shared');
+    }
 }
