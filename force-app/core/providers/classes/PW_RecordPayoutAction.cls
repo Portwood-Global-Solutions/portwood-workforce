@@ -1,8 +1,10 @@
 /**
  * The Flow action the org's payment tool answers a payout request with. It is the only way payout
  * results come in: Portwood has no web endpoint for them and never stores bank or tax details.
- * Each result must bring back the Correlation ID from the Provider Request event. Takes any number
- * of results and passes them to `ProviderSlots.recordPayoutResults` 200 at a time.
+ * Only a user holding the `PW_Provider_Intake` custom permission may run it; anyone else gets every
+ * result back refused. Each result must bring back the Correlation ID from the Provider Request
+ * event. Takes any number of results and passes them to `ProviderSlots.recordPayoutResults` 200 at
+ * a time.
  */
 public with sharing class PW_RecordPayoutAction {
     /**
@@ -23,15 +25,22 @@ public with sharing class PW_RecordPayoutAction {
             }
             groups[groups.size() - 1].add(requests[i].toDto());
         }
+        Boolean allowed = FeatureManagement.checkPermission(PW_ProviderSlotsStipendsService.INTAKE_PERMISSION);
         List<Result> answers = new List<Result>();
         for (List<PW_PayoutResultDto> grouped : groups) {
-            answers.addAll(answer(grouped));
+            answers.addAll(answer(grouped, allowed));
         }
         return answers;
     }
 
-    private static List<Result> answer(List<PW_PayoutResultDto> grouped) {
+    private static List<Result> answer(List<PW_PayoutResultDto> grouped, Boolean allowed) {
         List<Result> answers = new List<Result>();
+        if (!allowed) {
+            for (PW_PayoutResultDto item : grouped) {
+                answers.add(answerFor(item.payoutId, PW_Exception.LABEL_NOT_AUTHORIZED));
+            }
+            return answers;
+        }
         try {
             for (PW_RecordResultDto stored : PW_ProviderSlotsServices.stipends().recordPayoutResults(grouped)) {
                 answers.add(answerFor(stored.recordId, stored.errorKey));

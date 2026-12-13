@@ -1149,6 +1149,8 @@ export interface ExpenseClaimInput {
   description: string;
   /** receipt */
   receipt?: FileInput | null;
+  /** The claimant's own shift assignment the claim is for; mileage uses that program's rule */
+  assignmentId?: RecordId | null;
 }
 
 /** A claim and its status. */

@@ -1,7 +1,9 @@
 /**
- * Tests for PW_ProviderSlotsStipendsService: a volunteer's own claims, the staff review with the
- * Yearly Stipend Limit, payout batches with their requests and CSV, and payout results stored only
- * against a Correlation ID Portwood sent. The Slots part and Messaging are test doubles.
+ * Tests for PW_ProviderSlotsStipendsService: a volunteer's own claims, on their own assignments
+ * only, the staff review with the Yearly Stipend Limit, payout batches with their requests and CSV,
+ * and payout results stored only against the Correlation ID of an open Payout, as an allowed next
+ * step, by a holder of the PW_Provider_Intake custom permission. The Slots part and Messaging are
+ * test doubles.
  */
 @IsTest(testFor='ApexClass:PW_ProviderSlotsStipendsService')
 private class PW_ProviderSlotsStipendsServiceTest {
@@ -9,7 +11,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
     private static final PW_IProviderSlotsStipendsService SERVICE = new PW_ProviderSlotsStipendsService();
     private static Boolean stipendSlotOn = true;
 
-    private static void useSettings(Boolean stipendsOn, Decimal yearlyLimit) {
+    private static void stubOut(Boolean stipendsOn, Decimal yearlyLimit) {
         PW_ProviderSlotsStipendsService.settingsOverride = (PW_Settings__mdt) JSON.deserialize(
             JSON.serialize(
                 new Map<String, Object>{
@@ -19,10 +21,6 @@ private class PW_ProviderSlotsStipendsServiceTest {
             ),
             PW_Settings__mdt.class
         );
-    }
-
-    private static void stubOut(Decimal yearlyLimit) {
-        useSettings(true, yearlyLimit);
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new StipendSlot());
         PW_ServiceRegistry.setOverride('PW_MessagingSendsService', new Mailbox());
     }
@@ -112,7 +110,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void aVolunteerClaimsMileageWithAReceipt() {
-        stubOut(null);
+        stubOut(true, null);
         PW_TestDataFactoryProviderSlots.stipendRule()
             .insertRows(
                 new List<Map<SObjectField, Object>>{
@@ -123,19 +121,29 @@ private class PW_ProviderSlotsStipendsServiceTest {
                 }
             );
         Contact ava = PW_TestDataFactory.createContacts(1)[0];
+        PW_ExpenseClaimInputDto claim = mileage(24);
+        claim.assignmentId = PW_TestDataFactoryScheduling.assignment().withContact(ava.Id).insertOne().Id;
         PW_ExpenseClaimViewDto view;
+        Integer queries;
+        Integer statements;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>())) {
-            view = SERVICE
-                .submitMyExpenseClaim(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null), mileage(24));
+            Test.startTest();
+            view = SERVICE.submitMyExpenseClaim(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null), claim);
+            queries = Limits.getQueries();
+            statements = Limits.getDmlStatements();
+            Test.stopTest();
         }
+        Assert.isTrue(queries <= 3, 'At most 3 queries: ' + queries);
+        Assert.isTrue(statements <= 3, 'At most 3 DML statements: ' + statements);
         Assert.areEqual('Mileage', view.kind, 'Mileage');
         Assert.areEqual('Submitted', view.status, 'Waiting for approval');
         PW_Expense_Claim__c saved = [
-            SELECT PW_Contact__c, PW_Miles__c, PW_Amount__c, PW_Description__c, PW_Receipt_File_Id__c
+            SELECT PW_Contact__c, PW_Miles__c, PW_Amount__c, PW_Description__c, PW_Receipt_File_Id__c, PW_Booking__c
             FROM PW_Expense_Claim__c
             WITH SYSTEM_MODE
         ];
         Assert.areEqual(ava.Id, saved.PW_Contact__c, 'For the signed-in volunteer');
+        Assert.areEqual(claim.assignmentId, saved.PW_Booking__c, 'On the volunteer\'s own assignment');
         Assert.areEqual(24, saved.PW_Miles__c, 'The miles');
         Assert.areEqual(12.00, saved.PW_Amount__c, 'Miles times the rate');
         Assert.areEqual(
@@ -147,7 +155,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void badClaimsAreRefused() {
-        stubOut(null);
+        stubOut(true, null);
         PW_Identity ava = new PW_Identity(
             PW_TestDataFactory.createContacts(1)[0].Id,
             PW_Identity.MODE_MAGIC_LINK,
@@ -166,6 +174,10 @@ private class PW_ProviderSlotsStipendsServiceTest {
         bad[6].claimDate = Date.today().addDays(5);
         bad[7].receipt.fileBase64 = 'a'.repeat(4194305);
         bad[8].receipt.fileName = 'receipt.exe';
+        PW_ExpenseClaimInputDto notMine = mileage(null);
+        notMine.kind = 'Supplies';
+        notMine.amount = 30;
+        notMine.assignmentId = PW_TestDataFactoryScheduling.assignment().insertOne().Id;
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>())) {
             for (Integer i = 0; i < bad.size(); i++) {
                 Assert.areEqual('PW_Error_Validation', submitRefusal(ava, bad[i]), 'Case ' + i);
@@ -177,7 +189,8 @@ private class PW_ProviderSlotsStipendsServiceTest {
                 'A kiosk is not a volunteer'
             );
             Assert.areEqual('PW_Error_Not_Authorized', submitRefusal(null, mileage(10)), 'No identity');
-            useSettings(false, null);
+            Assert.areEqual('PW_Error_Not_Authorized', submitRefusal(ava, notMine), 'Someone else\'s assignment');
+            stubOut(false, null);
             Assert.areEqual('PW_Error_Feature_Off', submitRefusal(ava, mileage(10)), 'Stipends off');
         }
         Assert.areEqual(0, [SELECT COUNT() FROM PW_Expense_Claim__c WITH SYSTEM_MODE], 'Nothing saved');
@@ -185,7 +198,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void aSuppliesClaimKeepsItsAmount() {
-        stubOut(null);
+        stubOut(true, null);
         PW_ExpenseClaimInputDto supplies = mileage(null);
         supplies.kind = 'Supplies';
         supplies.amount = 30;
@@ -202,7 +215,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void staffListClaimsByStatus() {
-        stubOut(null);
+        stubOut(true, null);
         List<Contact> people = PW_TestDataFactory.createContacts(3);
         claims(new List<Contact>{ people[0], people[1] }, 'Submitted', Date.today());
         claims(new List<Contact>{ people[2] }, 'Approved', Date.today());
@@ -228,7 +241,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void twoHundredClaimsAreListedAndDecidedWithinBudget() {
-        stubOut(null);
+        stubOut(true, null);
         User casey = staff('PW_Coordinator');
         List<Id> claimIds = new List<Id>();
         System.runAs(casey) {
@@ -252,7 +265,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void approvingAndRejectingClaims() {
-        stubOut(null);
+        stubOut(true, null);
         User casey = staff('PW_Coordinator');
         System.runAs(casey) {
             List<PW_Expense_Claim__c> given = claims(PW_TestDataFactory.createContacts(2), 'Submitted', Date.today());
@@ -281,7 +294,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void badDecisionCallsAreRefused() {
-        stubOut(null);
+        stubOut(true, null);
         List<Id> tooMany = new Id[201];
         List<String> refusals = new List<String>();
         System.runAs(staff('PW_Coordinator')) {
@@ -314,7 +327,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void approvingPastTheYearlyLimitNeedsANote() {
-        stubOut(600);
+        stubOut(true, 600);
         Contact ava = PW_TestDataFactory.createContacts(1)[0];
         sentPayouts(new List<Contact>{ ava }, 590);
         User casey = staff('PW_Coordinator');
@@ -339,15 +352,20 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void aBatchGathersLastMonthsApprovedClaims() {
-        stubOut(null);
+        stubOut(true, null);
         List<Contact> people = PW_TestDataFactory.createContacts(3);
         Date lastMonth = Date.today().toStartOfMonth().addMonths(-1);
         claims(new List<Contact>{ people[0], people[0], people[1] }, 'Approved', lastMonth.addDays(3));
         PW_Expense_Claim__c thisMonth = claims(new List<Contact>{ people[2] }, 'Approved', Date.today())[0];
         PW_PayoutBatchViewDto view;
+        Integer statements;
         System.runAs(staff('PW_Admin')) {
+            Test.startTest();
             view = SERVICE.buildPayoutBatch(lastMonth());
+            statements = Limits.getDmlStatements();
+            Test.stopTest();
         }
+        Assert.isTrue(statements <= 4, 'Batch, payouts, publish, claims: ' + statements);
         Assert.areEqual(2, view.payouts, 'One payout per person');
         Assert.areEqual(60, view.total, 'The total');
         Assert.areEqual('Draft', view.status, 'A draft');
@@ -373,7 +391,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void aBatchFlagsPayoutsPastTheYearlyLimit() {
-        stubOut(30);
+        stubOut(true, 30);
         List<Contact> people = PW_TestDataFactory.createContacts(2);
         claims(people, 'Approved', Date.today().toStartOfMonth().addMonths(-1));
         PW_Payout_Batch__c earlier = PW_TestDataFactoryProviderSlots.payoutBatch()
@@ -414,7 +432,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void badBatchCallsAreRefused() {
-        stubOut(null);
+        stubOut(true, null);
         PW_DateRangeDto backwards = lastMonth();
         backwards.endDate = backwards.startDate.addDays(-1);
         List<String> refusals = new List<String>();
@@ -440,7 +458,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void aBatchExportsAsCsv() {
-        stubOut(null);
+        stubOut(true, null);
         List<Contact> people = PW_TestDataFactory.createContacts(
             new List<Map<SObjectField, Object>>{
                 new Map<SObjectField, Object>{ Contact.LastName => 'Reed' },
@@ -470,7 +488,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void paidResultsCompleteTheBatch() {
-        stubOut(null);
+        stubOut(true, null);
         List<PW_Payout__c> payouts = sentPayouts(PW_TestDataFactory.createContacts(2), 30);
         PW_PayoutResultDto first = payoutResult('key-0', 'Paid');
         first.payoutId = payouts[0].Id;
@@ -479,7 +497,8 @@ private class PW_ProviderSlotsStipendsServiceTest {
             outcomes = SERVICE
                 .recordPayoutResults(new List<PW_PayoutResultDto>{ first, payoutResult('key-1', 'Paid') });
         }
-        Assert.isTrue(outcomes[0].success && outcomes[1].success, 'Both stored');
+        Assert.isTrue(outcomes[0].success, 'The first stored');
+        Assert.isTrue(outcomes[1].success, 'The second stored');
         PW_Payout__c paid = [
             SELECT PW_Status__c, PW_Provider_Ref__c, PW_Paid_On__c
             FROM PW_Payout__c
@@ -500,7 +519,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void unknownRepeatedAndBadPayoutResultsAreRefused() {
-        stubOut(null);
+        stubOut(true, null);
         List<PW_Payout__c> payouts = sentPayouts(PW_TestDataFactory.createContacts(3), 30);
         PW_PayoutResultDto wrongPayout = payoutResult('key-1', 'Paid');
         wrongPayout.payoutId = payouts[0].Id;
@@ -515,17 +534,28 @@ private class PW_ProviderSlotsStipendsServiceTest {
                         wrongPayout,
                         payoutResult('key-1', 'Lost'),
                         payoutResult('key-2', 'Sent'),
-                        null
+                        null,
+                        payoutResult('key-1', 'Pending')
                     }
                 );
         }
+        String refused;
+        System.runAs(staff('PW_Coordinator')) {
+            try {
+                SERVICE.recordPayoutResults(new List<PW_PayoutResultDto>{ payoutResult('key-2', 'Paid') });
+            } catch (PW_Exception error) {
+                refused = error.getLabelKey();
+            }
+        }
+        Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, refused, 'No intake permission');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[0].errorKey, 'Unknown key');
         Assert.isTrue(outcomes[1].success, 'A failure is stored');
         Assert.areEqual('PW_Error_Prv_Replayed_Result', outcomes[2].errorKey, 'Same key twice');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[3].errorKey, 'Wrong payout');
         Assert.areEqual('PW_Error_Validation', outcomes[4].errorKey, 'Not a status');
-        Assert.isTrue(outcomes[5].success, 'Still on its way');
+        Assert.areEqual('PW_Error_Prv_Replayed_Result', outcomes[5].errorKey, 'Sent again is a replay');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[6].errorKey, 'No result');
+        Assert.areEqual('PW_Error_Validation', outcomes[7].errorKey, 'Back to Pending is not a next step');
         Assert.areEqual(
             'Sent',
             [SELECT PW_Status__c FROM PW_Payout_Batch__c WITH SYSTEM_MODE].PW_Status__c,
@@ -536,7 +566,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
 
     @IsTest
     static void twoHundredPayoutResultsStayWithinBudget() {
-        stubOut(null);
+        stubOut(true, null);
         sentPayouts(PW_TestDataFactory.createContacts(200), 10);
         List<PW_PayoutResultDto> results = new List<PW_PayoutResultDto>();
         for (Integer i = 0; i < 200; i++) {

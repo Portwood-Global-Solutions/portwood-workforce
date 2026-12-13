@@ -56,12 +56,6 @@ private class PW_ProviderSlotsStipendsSelectorTest {
                 'Paid this year, by claim'
             );
             Assert.areEqual(1, selector.selectBatchWithPayouts(batch.Id)[0].PW_Payouts__r.size(), 'With payouts');
-            Assert.areEqual(
-                batch.Id,
-                selector.selectPayoutsByRequestIds(new Set<String>{ 'selector-key' })[0].PW_Payout_Batch__c,
-                'By Request ID'
-            );
-            Assert.areEqual(1, selector.selectPayoutStatuses(new Set<Id>{ batch.Id }).size(), 'Statuses');
         }
     }
 

@@ -1,6 +1,7 @@
 /**
  * Tests for PW_RecordPayoutAction: a Flow's payout results reach the Stipends part 200 at a time,
- * one answer per result, and a refused group answers each of its results with the reason.
+ * one answer per result, only for a holder of the PW_Provider_Intake custom permission, and a
+ * refused group answers each of its results with the reason.
  */
 @IsTest(testFor='ApexClass:PW_RecordPayoutAction')
 private class PW_RecordPayoutActionTest {
@@ -13,6 +14,11 @@ private class PW_RecordPayoutActionTest {
         request.status = 'Sent';
         request.providerReference = 'REF-' + key;
         return request;
+    }
+
+    // An admin holds the PW_Provider_Intake custom permission.
+    private static User intakeUser() {
+        return PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' });
     }
 
     @IsTest
@@ -29,7 +35,7 @@ private class PW_RecordPayoutActionTest {
         PW_RecordPayoutAction.Request request = sentResult('flow-key');
         request.payoutId = payout.Id;
         List<PW_RecordPayoutAction.Result> answers;
-        System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
+        System.runAs(intakeUser()) {
             answers = PW_RecordPayoutAction.record(new List<PW_RecordPayoutAction.Request>{ request });
         }
         Assert.isTrue(answers[0].success, 'Stored');
@@ -44,7 +50,7 @@ private class PW_RecordPayoutActionTest {
             requests.add(sentResult('g' + requests.size()));
         }
         List<PW_RecordPayoutAction.Result> answers;
-        System.runAs(new User(Id = UserInfo.getUserId())) {
+        System.runAs(intakeUser()) {
             answers = PW_RecordPayoutAction.record(requests);
         }
         Assert.areEqual(new List<Integer>{ 200, 200, 50 }, GROUP_SIZES, 'Three groups');
@@ -56,7 +62,7 @@ private class PW_RecordPayoutActionTest {
         refuseAll = true;
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new GroupCounter());
         List<PW_RecordPayoutAction.Result> answers;
-        System.runAs(new User(Id = UserInfo.getUserId())) {
+        System.runAs(intakeUser()) {
             answers = PW_RecordPayoutAction.record(
                 new List<PW_RecordPayoutAction.Request>{ sentResult('x'), sentResult('y') }
             );
@@ -64,6 +70,24 @@ private class PW_RecordPayoutActionTest {
         Assert.areEqual(2, answers.size(), 'Both answered');
         Assert.isFalse(answers[0].success, 'Refused');
         Assert.areEqual('PW_Error_Too_Many', answers[1].errorKey, 'With the reason');
+    }
+
+    @IsTest
+    static void aUserWithoutTheIntakePermissionIsRefused() {
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new GroupCounter());
+        List<PW_RecordPayoutAction.Result> answers;
+        System.runAs(PW_TestDataFactory.createUser(
+            'Minimum Access - Salesforce',
+            new List<String>{ 'PW_Coordinator' }
+        )) {
+            answers = PW_RecordPayoutAction.record(
+                new List<PW_RecordPayoutAction.Request>{ sentResult('x'), sentResult('y') }
+            );
+        }
+        Assert.areEqual(2, answers.size(), 'Both answered');
+        Assert.isFalse(answers[0].success || answers[1].success, 'Both refused');
+        Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, answers[1].errorKey, 'Not authorized');
+        Assert.isTrue(GROUP_SIZES.isEmpty(), 'The service was never called');
     }
 
     /** The Stipends part, faked: notes each group's size and stores it, or refuses it. */

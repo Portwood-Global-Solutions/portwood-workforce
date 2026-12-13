@@ -42,4 +42,11 @@ public inherited sharing class PW_ExpenseClaimInputDto {
      */
     @AuraEnabled
     public PW_FileInputDto receipt;
+
+    /**
+     * The claimant's own shift assignment the claim is for; mileage uses that program's rule.
+     * Optional.
+     */
+    @AuraEnabled
+    public Id assignmentId;
 }

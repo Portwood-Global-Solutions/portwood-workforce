@@ -33,6 +33,7 @@ objects:
   ProviderRequest: PW_Provider_Request__e
   Message: PW_Message__c
   Settings: PW_Settings__mdt
+  Assignment: PW_Assignment__c
 
 enums:
   ProviderSlot: [Background Check, Payment, Donation, Stipend]
@@ -158,6 +159,12 @@ types:
       miles: Decimal?
       description: { type: String, maxLength: 1000 }
       receipt: FileInput?
+      assignmentId:
+        {
+          type: Id,
+          optional: true,
+          description: The claimant's own shift assignment the claim is for; mileage uses that program's rule
+        }
   ExpenseClaimView:
     description: A claim and its status.
     fields:
@@ -355,9 +362,9 @@ operations:
       claim: ExpenseClaimInput
     output: ExpenseClaimView
     errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off]
-    reads: [StipendRule]
+    reads: [StipendRule, Assignment]
     writes: [ExpenseClaim, ContentVersion]
-    budget: { soql: 2, dml: 3, cpuMs: 1500, heapKb: 6000 }
+    budget: { soql: 3, dml: 3, cpuMs: 1500, heapKb: 6000 }
   listExpenseClaims:
     part: Stipends
     summary: Claims waiting for approval.
@@ -403,7 +410,7 @@ operations:
     reads: [StipendRule, ExpenseClaim, Contact, Payout, Settings]
     writes: [PayoutBatch, Payout, ExpenseClaim]
     publishes: [ProviderRequest]
-    budget: { soql: 5, dml: 3, cpuMs: 6000 }
+    budget: { soql: 5, dml: 4, cpuMs: 6000 }
   exportPayoutCsv:
     part: Stipends
     summary: A CSV of a payout batch for the org's accounts payable tool.

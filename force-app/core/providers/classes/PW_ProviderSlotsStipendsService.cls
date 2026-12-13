@@ -5,14 +5,17 @@
  * Volunteers claim mileage or costs from the portal; staff approve or reject them, checking the
  * Yearly Stipend Limit; a coordinator gathers approved claims for a period into a payout batch.
  * Portwood never calls out and never stores bank or tax details: building a batch publishes a
- * Provider Request event per payout, and the org's payment tool answers only through
- * `PW_RecordPayoutAction`, bringing back the Correlation ID saved as the Payout's Request ID.
+ * Provider Request event per payout through `PW_ProviderSlotsStipendsSystem`, and the org's payment
+ * tool answers only through `PW_RecordPayoutAction`, as a user holding the `PW_Provider_Intake`
+ * custom permission, bringing back the Correlation ID saved as the Payout's Request ID.
  */
 public with sharing class PW_ProviderSlotsStipendsService implements PW_IProviderSlotsStipendsService {
     /** The slot this part fills. */
     public static final String SLOT = 'Stipend';
     /** The most items one call takes. */
     public static final Integer MAX_ITEMS = 200;
+    /** The custom permission an adapter's user needs to store results. */
+    public static final String INTAKE_PERMISSION = 'PW_Provider_Intake';
 
     private static final String MILEAGE = 'Mileage';
     private static final Set<String> KINDS = new Set<String>{ MILEAGE, 'Supplies', 'Meals', 'Other' };
@@ -29,11 +32,8 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
     private static final Integer MAX_RECEIPT_CHARS = 4194304;
     private static final String SUBMITTED = 'Submitted';
     private static final String APPROVED = 'Approved';
-    private static final String PAID = 'Paid';
-    private static final String FAILED = 'Failed';
     private static final String PENDING = 'Pending';
-    private static final String SENT = 'Sent';
-    private static final Set<String> CLAIM_STATUSES = new Set<String>{ SUBMITTED, APPROVED, 'Rejected', PAID };
+    private static final Set<String> CLAIM_STATUSES = new Set<String>{ SUBMITTED, APPROVED, 'Rejected', 'Paid' };
     private static final Map<String, String> STATUS_BY_OUTCOME = new Map<String, String>{
         APPROVED => APPROVED,
         'Declined' => 'Rejected'
@@ -42,8 +42,6 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
         APPROVED => 'PW_Claim_Approved',
         'Declined' => 'PW_Claim_Rejected'
     };
-    private static final Set<String> PAYOUT_STATUSES = new Set<String>{ PENDING, SENT, PAID, FAILED };
-    private static final Set<String> OPEN_PAYOUT_STATUSES = new Set<String>{ PENDING, SENT };
     private static final Set<String> FORMULA_STARTS = new Set<String>{ '=', '+', '-', '@', '\t', '\r' };
     private static final Map<Boolean, Integer> ONE_IF = new Map<Boolean, Integer>{ true => 1, false => 0 };
     private static final Map<Boolean, String> ERROR_BY_SAVED = new Map<Boolean, String>{
@@ -55,8 +53,6 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
     private static final String LABEL_NOT_READY = 'PW_Error_Prv_Slot_Not_Ready';
     private static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
     private static final String LABEL_NEEDS_NOTE = 'PW_Error_Prv_Needs_Note';
-    private static final String LABEL_UNKNOWN = 'PW_Error_Prv_Unknown_Request';
-    private static final String LABEL_REPLAYED = 'PW_Error_Prv_Replayed_Result';
     private static final String LOG_SOURCE = 'PW_ProviderSlotsStipendsService';
     private static final PW_ProviderSlotsStipendsSelector SELECTOR = new PW_ProviderSlotsStipendsSelector();
 
@@ -65,7 +61,8 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
 
     /**
      * The signed-in volunteer claims mileage or an expense. Mileage is paid at the active Per Mile
-     * Stipend Rule's rate; other kinds need an amount and a receipt photo.
+     * Stipend Rule's rate, the rule for the assignment's program when the claim names one; other
+     * kinds need an amount and a receipt photo. A named assignment must be the volunteer's own.
      * @param identity the resolved portal identity; the claim is always for its Contact
      * @param claim the claim
      * @return the saved claim
@@ -76,7 +73,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
         }
         require(settings()?.PW_Stipends_Enabled__c == true, LABEL_FEATURE_OFF);
         validateClaim(claim);
-        Decimal amount = PW_ProviderSlotsStipendsSystem.claimAmount(claim);
+        Decimal amount = PW_ProviderSlotsStipendsSystem.claimAmount(claim, identity.contactId);
         require(amount != null, PW_Exception.LABEL_VALIDATION);
         PW_Expense_Claim__c saved = PW_ProviderSlotsStipendsSystem.saveClaim(
             new PW_Expense_Claim__c(
@@ -86,6 +83,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
                 PW_Amount__c = amount,
                 PW_Miles__c = claim.miles,
                 PW_Description__c = claim.description,
+                PW_Booking__c = claim.assignmentId,
                 PW_Status__c = SUBMITTED
             ),
             claim.receipt
@@ -197,16 +195,22 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
     }
 
     /**
-     * Stores payout results from the org's payment tool. Each result must bring back the
-     * Correlation ID Portwood sent; one bad result never stops the others. A Paid result sends
-     * PW_Payout_Paid. A batch whose payouts are all paid is Completed.
+     * Stores payout results from the org's payment tool. Only a holder of the `PW_Provider_Intake`
+     * custom permission may call it. Each result must bring back the Correlation ID of an open
+     * Payout and move it to an allowed next status; one bad result never stops the others. A Paid
+     * result sends PW_Payout_Paid. A batch whose payouts are all paid is Completed.
      * @param results the results, at most 200
      * @return one outcome per result, in order
      */
     public List<PW_RecordResultDto> recordPayoutResults(List<PW_PayoutResultDto> results) {
+        require(FeatureManagement.checkPermission(INTAKE_PERMISSION), PW_Exception.LABEL_NOT_AUTHORIZED);
         List<PW_PayoutResultDto> items = results ?? new List<PW_PayoutResultDto>();
         require(items.size() <= MAX_ITEMS, LABEL_TOO_MANY);
-        return new Intake().run(items);
+        PW_ProviderSlotsStipendsSystem.Recorded recorded = PW_ProviderSlotsStipendsSystem.recordResults(items);
+        if (!recorded.sends.isEmpty()) {
+            deliver(recorded.sends);
+        }
+        return recorded.outcomes;
     }
 
     private static PW_Settings__mdt settings() {
@@ -420,35 +424,16 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
                         PW_Contact__c = contactId,
                         PW_Amount__c = owed.get(contactId),
                         PW_Status__c = PENDING,
-                        PW_Request_Id__c = EncodingUtil.convertToHex(Crypto.generateAesKey(128)),
                         PW_Over_Year_Limit__c = over
                     )
                 );
             }
-            PW_ProviderSlotsStipendsSystem.insertPayouts(byContact.values());
+            PW_ProviderSlotsStipendsSystem.payOut(byContact.values(), adapter);
             for (PW_Expense_Claim__c claim : claims) {
                 claim.PW_Payout__c = byContact.get(claim.PW_Contact__c).Id;
             }
             Database.update(claims, AccessLevel.USER_MODE);
-            publish(byContact.values(), adapter);
             return view;
-        }
-
-        private void publish(List<PW_Payout__c> payouts, String adapter) {
-            List<PW_Provider_Request__e> events = new List<PW_Provider_Request__e>();
-            for (PW_Payout__c payout : payouts) {
-                events.add(
-                    new PW_Provider_Request__e(
-                        PW_Slot__c = SLOT,
-                        PW_Adapter_Name__c = adapter,
-                        PW_Action__c = 'Payout',
-                        PW_Record_Id__c = payout.Id,
-                        PW_Correlation_Id__c = payout.PW_Request_Id__c,
-                        PW_Payload_Json__c = JSON.serialize(new Map<String, Object>{ 'amount' => payout.PW_Amount__c })
-                    )
-                );
-            }
-            EventBus.publish(events);
         }
 
         private PW_PayoutBatchViewDto view(PW_Payout_Batch__c batch, Integer payouts) {
@@ -460,108 +445,6 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
             view.overYearLimit = 0;
             view.status = batch.PW_Status__c;
             return view;
-        }
-    }
-
-    /** One call to recordPayoutResults. */
-    private inherited sharing class Intake {
-        private final Map<String, PW_Payout__c> byKey = new Map<String, PW_Payout__c>();
-        private final Set<String> used = new Set<String>();
-        private final List<PW_RecordResultDto> outcomes = new List<PW_RecordResultDto>();
-        private final List<PW_Payout__c> changes = new List<PW_Payout__c>();
-        private final List<PW_RecordResultDto> changeRows = new List<PW_RecordResultDto>();
-        private final List<PW_Payout__c> matched = new List<PW_Payout__c>();
-
-        private List<PW_RecordResultDto> run(List<PW_PayoutResultDto> items) {
-            Set<String> keys = new Set<String>();
-            for (PW_PayoutResultDto item : items) {
-                keys.add(item?.requestKey);
-            }
-            for (PW_Payout__c payout : SELECTOR.selectPayoutsByRequestIds(keys)) {
-                byKey.put(payout.PW_Request_Id__c, payout);
-            }
-            for (PW_PayoutResultDto item : items) {
-                judge(item);
-            }
-            Set<Id> batchIds = new Set<Id>();
-            List<PW_TemplatedSendDto> sends = new List<PW_TemplatedSendDto>();
-            for (Integer i : keep(changeRows, Database.update(changes, false, AccessLevel.USER_MODE))) {
-                PW_Payout__c payout = matched[i];
-                batchIds.add(payout.PW_Payout_Batch__c);
-                PW_TemplatedSendDto message = send(payout.PW_Contact__c, 'PW_Payout_Paid', payout.Id);
-                message.mergeValues.put('amount', String.valueOf(payout.PW_Amount__c?.setScale(2)));
-                sends.addAll(
-                    new Map<Boolean, List<PW_TemplatedSendDto>>{
-                            true => new List<PW_TemplatedSendDto>{ message },
-                            false => new List<PW_TemplatedSendDto>()
-                        }
-                        .get(changes[i].PW_Status__c == PAID)
-                );
-            }
-            Database.update(batchUpdates(batchIds), false, AccessLevel.USER_MODE);
-            deliver(sends);
-            return outcomes;
-        }
-
-        private void judge(PW_PayoutResultDto item) {
-            PW_Payout__c payout = byKey.get(item?.requestKey);
-            String errorKey = unknown(item, payout) ?? invalid(item) ?? replayed(item, payout);
-            PW_RecordResultDto row = outcomeRow(payout?.Id, errorKey);
-            outcomes.add(row);
-            if (row.success) {
-                used.add(item.requestKey);
-                PW_Payout__c change = new PW_Payout__c(
-                    Id = payout.Id,
-                    PW_Status__c = item.status,
-                    PW_Provider_Ref__c = item.providerReference ?? payout.PW_Provider_Ref__c
-                );
-                change.PW_Paid_On__c = new Map<Boolean, Date>{ true => Date.today(), false => null }
-                    .get(item.status == PAID);
-                changes.add(change);
-                matched.add(payout);
-                changeRows.add(row);
-            }
-        }
-
-        private String unknown(PW_PayoutResultDto item, PW_Payout__c payout) {
-            Boolean known = payout != null && (item.payoutId ?? payout.Id) == payout.Id;
-            return new Map<Boolean, String>{ true => null, false => LABEL_UNKNOWN }.get(known);
-        }
-
-        private String invalid(PW_PayoutResultDto item) {
-            Boolean valid = PAYOUT_STATUSES.contains(item.status) && (item.providerReference?.length() ?? 0) <= 255;
-            return new Map<Boolean, String>{ true => null, false => PW_Exception.LABEL_VALIDATION }.get(valid);
-        }
-
-        private String replayed(PW_PayoutResultDto item, PW_Payout__c payout) {
-            Boolean open = OPEN_PAYOUT_STATUSES.contains(payout.PW_Status__c) && !used.contains(item.requestKey);
-            return new Map<Boolean, String>{ true => null, false => LABEL_REPLAYED }.get(open);
-        }
-
-        // A batch is Sent while any payout is open, Failed when none is open but one failed, and
-        // Completed when every payout is paid.
-        private List<PW_Payout_Batch__c> batchUpdates(Set<Id> batchIds) {
-            Map<Id, Set<String>> statusesByBatch = new Map<Id, Set<String>>();
-            for (PW_Payout__c payout : SELECTOR.selectPayoutStatuses(batchIds)) {
-                Set<String> statuses = statusesByBatch.get(payout.PW_Payout_Batch__c) ?? new Set<String>();
-                statuses.add(payout.PW_Status__c);
-                statusesByBatch.put(payout.PW_Payout_Batch__c, statuses);
-            }
-            List<PW_Payout_Batch__c> batches = new List<PW_Payout_Batch__c>();
-            for (Id batchId : statusesByBatch.keySet()) {
-                Set<String> statuses = statusesByBatch.get(batchId);
-                Set<String> open = new Set<String>(statuses);
-                open.retainAll(OPEN_PAYOUT_STATUSES);
-                String settled = new Map<Boolean, String>{ true => FAILED, false => 'Completed' }
-                    .get(statuses.contains(FAILED));
-                batches.add(
-                    new PW_Payout_Batch__c(
-                        Id = batchId,
-                        PW_Status__c = new Map<Boolean, String>{ true => settled, false => SENT }.get(open.isEmpty())
-                    )
-                );
-            }
-            return batches;
         }
     }
 }

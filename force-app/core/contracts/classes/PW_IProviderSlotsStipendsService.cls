@@ -13,7 +13,7 @@ public interface PW_IProviderSlotsStipendsService {
     /**
      * The signed-in volunteer claims mileage or an expense with a receipt photo.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
+     * Callers: guestToken. Budget: 3 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param claim Claim.
@@ -51,7 +51,7 @@ public interface PW_IProviderSlotsStipendsService {
      * year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over
      * Yearly Limit on any payout that goes over.
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 6000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 4 DML, 6000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Prv_Slot_Not_Ready.
      * @param range Range.
      * @return a batch of payouts for a period.

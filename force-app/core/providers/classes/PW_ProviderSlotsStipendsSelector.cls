@@ -128,41 +128,4 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
             LIMIT 1
         ];
     }
-
-    /**
-     * The Payouts a provider's results point to.
-     * @param requestIds the Correlation IDs the results brought back
-     * @return the matching Payouts
-     */
-    public List<PW_Payout__c> selectPayoutsByRequestIds(Set<String> requestIds) {
-        return [
-            SELECT
-                Id,
-                PW_Status__c,
-                PW_Amount__c,
-                PW_Contact__c,
-                PW_Payout_Batch__c,
-                PW_Request_Id__c,
-                PW_Provider_Ref__c
-            FROM PW_Payout__c
-            WHERE PW_Request_Id__c IN :requestIds
-            WITH USER_MODE
-            LIMIT 200
-        ];
-    }
-
-    /**
-     * The status of every payout in some batches, to tell whether each batch is done.
-     * @param batchIds the batches
-     * @return the payouts
-     */
-    public List<PW_Payout__c> selectPayoutStatuses(Set<Id> batchIds) {
-        return [
-            SELECT PW_Payout_Batch__c, PW_Status__c
-            FROM PW_Payout__c
-            WHERE PW_Payout_Batch__c IN :batchIds
-            WITH USER_MODE
-            LIMIT 10000
-        ];
-    }
 }
