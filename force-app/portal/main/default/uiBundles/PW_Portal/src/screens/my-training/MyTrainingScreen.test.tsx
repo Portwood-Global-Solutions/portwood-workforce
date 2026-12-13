@@ -253,6 +253,7 @@ describe('My training (TRN-005)', () => {
 
   it.each([
     ['getQuiz', 'PW_Error_Trn_Quiz_Closed', 'training.error.quizClosed'],
+    ['getQuiz', 'PW_Error_Not_Found', 'shared.error.notFound'],
     [
       'submitQuiz',
       'PW_Error_Trn_Answers_Missing',
@@ -319,10 +320,10 @@ describe('My training (TRN-005)', () => {
     );
   });
 
-  it('says to pick a smaller file over 3 MB, and sends nothing', async () => {
+  it('says to pick a smaller file over 2 MB, and sends nothing', async () => {
     const { transport } = open();
     const { user, dialog } = await openUpload();
-    await fillUpload(user, dialog, { file: fileOf(3.5 * 1024 * 1024) });
+    await fillUpload(user, dialog, { file: fileOf(2.5 * 1024 * 1024) });
     await user.click(within(dialog).getByRole('button', { name: 'Send' }));
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       en['training.error.fileTooBig']
@@ -493,5 +494,16 @@ describe('My training (TRN-005)', () => {
       file: 'shared.error.validation',
     });
     expect(errorKey(new Error('x'))).toBe('shared.error.unexpected');
+    const nearLimit = {
+      credentialType: 'Certification',
+      name: 'First Aid Card',
+      issuedOn: '2026-12-01',
+      expiresOn: '',
+      file: fileOf(1.9 * 1024 * 1024),
+    };
+    expect(checkUpload(nearLimit)).toEqual({});
+    expect(
+      checkUpload({ ...nearLimit, file: fileOf(2.5 * 1024 * 1024) }).file
+    ).toBe('training.error.fileTooBig');
   });
 });

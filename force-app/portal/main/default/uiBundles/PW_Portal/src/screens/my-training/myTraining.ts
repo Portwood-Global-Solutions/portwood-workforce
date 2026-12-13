@@ -10,8 +10,8 @@ import { keyByCustomLabel } from '@/i18n/generated/catalog';
 
 /** Courses per page: easy to scroll on a phone. */
 export const PAGE_SIZE = 25;
-/** FileInput.fileBase64 holds a file up to 3 MB. */
-export const MAX_FILE_BYTES = 3 * 1024 * 1024;
+/** FileInput.fileBase64 holds a file up to 2 MB (A21). */
+export const MAX_FILE_BYTES = 2 * 1024 * 1024;
 /** CredentialUpload.name holds at most 80 characters. */
 export const NAME_MAX = 80;
 

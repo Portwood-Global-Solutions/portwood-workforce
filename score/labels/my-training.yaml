@@ -350,8 +350,8 @@ myTraining.upload.file:
   description: 'File box: the picture of the card.'
 
 myTraining.upload.fileHint:
-  en: 'A photo or PDF, up to 3 MB.'
-  es: 'Una foto o PDF, de hasta 3 MB.'
+  en: 'A photo or PDF, up to 2 MB.'
+  es: 'Una foto o PDF, de hasta 2 MB.'
   es_review: true
   description: 'Help under the file box.'
 

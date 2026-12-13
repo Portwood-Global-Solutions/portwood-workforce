@@ -32,7 +32,7 @@ routes:
           - { field: name, required: true, max: 80 }
           - { field: issuedOn, required: true }
           - { field: expiresOn, checks: [not before Issued On] }
-          - { field: file, required: true, checks: [up to 3 MB] }
+          - { field: file, required: true, checks: [up to 2 MB] }
         errors:
           PW_Error_Validation: upload
           PW_Error_Trn_File_Too_Big: upload
