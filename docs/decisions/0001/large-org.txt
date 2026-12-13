@@ -1,0 +1,14 @@
+GET /volunteer/sf/api/services/data/v67.0/ui-api/session/csrf -> 401
+POST /volunteer/sf/api/services/apexrest/pw/spike/whoami -> 401
+GET /volunteer/sf/api/services/apexrest/pw/spike/opportunities -> 200
+POST /volunteer/sf/api/services/data/v65.0/connect/proxy/ui-telemetry -> 401
+POST /volunteer/sf/api/services/apexrest/pw/spike/login -> 200
+POST /volunteer/sf/api/services/data/v65.0/connect/proxy/ui-telemetry -> 401
+GET /volunteer/sf/api/services/data/v67.0/ui-api/session/csrf -> 200
+POST /volunteer/sf/api/services/apexrest/pw/spike/whoami -> 200
+GET /volunteer/sf/api/services/apexrest/pw/spike/opportunities -> 200
+POST /volunteer/sf/api/services/data/v65.0/connect/proxy/ui-telemetry -> 201
+CSRF token endpoint for the logged-in user: HTTP 200
+Apex REST POST with X-CSRF-Token for the logged-in user: HTTP 200 {"signedIn":true,"mode":"large","firstName":"Casey","contactId":"<id>"}
+Apex REST POST without X-CSRF-Token for the logged-in user: HTTP 401 
+GraphQL read of the spike object as the portal user: HTTP 200 {"data":{},"errors":[{"extensions":{"ErrorType":"ValidationError"},"locations":[{"column":25,"line":1}],"message":"Validation error (FieldUndefined@[uiapi/query
