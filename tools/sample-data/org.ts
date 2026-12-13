@@ -17,6 +17,7 @@ export interface OrgInfo {
 export interface FieldDescribe {
     readonly name: string;
     readonly createable: boolean;
+    readonly updateable: boolean;
     readonly nillable: boolean;
     readonly defaultedOnCreate: boolean;
     readonly type: string;
@@ -73,6 +74,7 @@ function readDescribe(name: string, raw: unknown): ObjectDescribe | undefined {
         fields: {
             name: string;
             createable: boolean;
+            updateable: boolean;
             nillable: boolean;
             defaultedOnCreate: boolean;
             type: string;
@@ -85,6 +87,7 @@ function readDescribe(name: string, raw: unknown): ObjectDescribe | undefined {
         fields.set(field.name, {
             name: field.name,
             createable: field.createable,
+            updateable: field.updateable,
             nillable: field.nillable,
             defaultedOnCreate: field.defaultedOnCreate,
             type: field.type,

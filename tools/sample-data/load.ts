@@ -1,7 +1,9 @@
-// Loads generated records into an org through the sObject Tree API (`sf api request rest`), one
-// request of up to 200 records per call. Each request is all-or-nothing, and the record Ids it returns go into the manifest
-// right away, so --reset can always find what was created. Requests run in parallel as soon as every
-// record they point at has an Id.
+// Loads generated records into an org through the REST sObject Collections API (`sf api request
+// rest`), one request of up to 200 records of one object per call. Objects with a sample key
+// (PW_Seed_Ref__c) are upserted on it, so a request retried after a dropped connection updates the
+// records it already made instead of making them twice; the few objects without one are inserted.
+// Each request is all-or-nothing, and the record Ids it returns go into the manifest right away.
+// Requests run in parallel as soon as every record they point at has an Id.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,6 +12,7 @@ import type { Manifest } from './manifest.ts';
 import { saveManifest } from './manifest.ts';
 import type { ObjectDescribe, OrgInfo } from './org.ts';
 import type { Plan } from './plan.ts';
+import { sampleKeyField } from './plan.ts';
 import { API_VERSION } from './org.ts';
 import { query, runSf, sf } from './sf.ts';
 import { TREE_LIMIT, groupRecords, treeRecord } from './tree.ts';
@@ -68,14 +71,18 @@ export interface LoadOptions {
 async function sendChunk(chunk: Chunk, options: LoadOptions): Promise<void> {
     const { manifest, org } = options;
     const allowed = createableFields(options.describes);
-    const records = chunk.records.map((record) =>
-        treeRecord(record, { resolve: (ref) => manifest.ids[ref], userId: org.userId, allowed })
-    );
+    const records = chunk.records.map((record) => {
+        const row = treeRecord(record, { resolve: (ref) => manifest.ids[ref], userId: org.userId, allowed });
+        // sObject Collections takes only the type in attributes.
+        return { ...row, attributes: { type: record.type } };
+    });
+    const object = options.plan.objects.find((candidate) => candidate.apiName === chunk.type);
+    const keyField = object === undefined ? undefined : sampleKeyField(object);
     const file = join(options.workDir, `request-${String(chunk.number).padStart(4, '0')}-${chunk.type}.json`);
-    writeFileSync(file, JSON.stringify({ records }));
+    writeFileSync(file, JSON.stringify({ allOrNone: true, records }));
     for (let attempt = 1; ; attempt += 1) {
         const started = Date.now();
-        const outcome = await postTree(org.alias, chunk.type, file);
+        const outcome = await saveCollection(org.alias, chunk, keyField, file);
         if (outcome.ids !== undefined) {
             for (const [ref, id] of outcome.ids) {
                 manifest.ids[ref] = id;
@@ -97,32 +104,35 @@ async function sendChunk(chunk: Chunk, options: LoadOptions): Promise<void> {
     }
 }
 
-interface TreeResponse {
-    hasErrors?: boolean;
-    results?: {
-        referenceId: string;
-        id?: string;
-        errors?: { statusCode?: string; message?: string; fields?: string[] }[];
-    }[];
+interface SaveResult {
+    id?: string;
+    success?: boolean;
+    errors?: { statusCode?: string; message?: string; fields?: string[] }[];
 }
 
 /**
- * Sends one sObject Tree request (all-or-nothing) through `sf api request rest`. The
- * Sforce-Duplicate-Rule-Header lets a duplicate rule whose action is Alert save the record, as it would
- * in the app; a rule set to Block still blocks.
+ * Sends one sObject Collections request (all-or-nothing) through `sf api request rest`: an upsert on
+ * the sample key when the object has one, else an insert. The Sforce-Duplicate-Rule-Header lets a
+ * duplicate rule whose action is Alert save the record, as it would in the app; a rule set to Block
+ * still blocks.
  */
-async function postTree(
+async function saveCollection(
     alias: string,
-    type: string,
+    chunk: Chunk,
+    keyField: string | undefined,
     file: string
 ): Promise<{ ids?: Map<string, string>; message: string }> {
+    const path =
+        keyField === undefined
+            ? `/services/data/${API_VERSION}/composite/sobjects`
+            : `/services/data/${API_VERSION}/composite/sobjects/${chunk.type}/${keyField}`;
     const result = await runSf([
         'api',
         'request',
         'rest',
-        `/services/data/${API_VERSION}/composite/tree/${type}`,
+        path,
         '--method',
-        'POST',
+        keyField === undefined ? 'POST' : 'PATCH',
         '--body',
         `@${file}`,
         '--header',
@@ -131,15 +141,23 @@ async function postTree(
         alias
     ]);
     const response = result.result as { statusCode?: number; body?: unknown } | undefined;
-    const body = (response?.body ?? {}) as TreeResponse;
-    if (result.status === 0 && body.hasErrors === false && Array.isArray(body.results)) {
-        return { ids: new Map(body.results.map((row) => [row.referenceId, row.id ?? ''])), message: '' };
+    const rows = Array.isArray(response?.body) ? (response.body as SaveResult[]) : undefined;
+    if (
+        result.status === 0 &&
+        rows !== undefined &&
+        rows.length === chunk.records.length &&
+        rows.every((row) => row.success === true && typeof row.id === 'string')
+    ) {
+        return { ids: new Map(chunk.records.map((record, index) => [record.ref, rows[index]?.id ?? ''])), message: '' };
     }
-    const errors = (body.results ?? [])
-        .filter((row) => (row.errors ?? []).length > 0)
+    const errors = (rows ?? [])
+        .map((row, index) => ({ row, ref: chunk.records[index]?.ref ?? `row ${index}` }))
+        .filter(({ row }) =>
+            (row.errors ?? []).some((error) => error.statusCode !== 'ALL_OR_NONE_OPERATION_ROLLED_BACK')
+        )
         .map(
-            (row) =>
-                `${row.referenceId}: ${(row.errors ?? []).map((e) => `${e.statusCode} ${e.message} ${(e.fields ?? []).join(',')}`).join('; ')}`
+            ({ row, ref }) =>
+                `${ref}: ${(row.errors ?? []).map((e) => `${e.statusCode} ${e.message} ${(e.fields ?? []).join(',')}`).join('; ')}`
         );
     const message =
         errors.length > 0

@@ -16,7 +16,9 @@ import { generate } from './generate.ts';
 import type { Dataset } from './generate.ts';
 import { bypassOff, bypassOn, loadDataset } from './load.ts';
 import type { Log } from './load.ts';
-import { defaultOutHome, manifestPath, readManifest, removeManifest, saveManifest } from './manifest.ts';
+import { findSampleRecords, foundCount } from './find.ts';
+import type { Found } from './find.ts';
+import { defaultOutHome, idsByType, manifestPath, readManifest, removeManifest, saveManifest } from './manifest.ts';
 import type { Manifest } from './manifest.ts';
 import { describeObjects, orgInfo } from './org.ts';
 import type { OrgInfo } from './org.ts';
@@ -37,6 +39,8 @@ Options
   --seed <text>              Same seed, same data (default: portwood)
   --reset                    Remove the records this tool made in the org, then load fresh
   --remove                   Remove the records this tool made in the org, and load nothing
+                             (both find the records by their sample key, PW_Seed_Ref__c, so they
+                             work without the local manifest)
   --generate-only            Write tree-import files and a plan, and load nothing
   --out <folder>             Where to write files (default: a folder in the system temp folder)
   --today <YYYY-MM-DD>       Day the dates count from (default: today)
@@ -155,29 +159,69 @@ function generateOnly(options: Options, plan: Plan): number {
     const planFile = writeTreeFiles(dataset, plan, folder);
     log(`Made ${dataset.records.length} records (${options.size}, seed "${options.seed}", ${dataset.today}).`);
     log(countsLine(dataset));
+    dataset.notes.forEach((note) => log(`Note: ${note}`));
     log(`Tree files and plan: ${planFile}`);
     log('Fields that take the loading user (owners, reviewers) are left out of these files; the loader fills them.');
     return 0;
 }
 
-async function removeExisting(org: OrgInfo, manifest: Manifest, plan: Plan, options: Options): Promise<boolean> {
+function stamp(): string {
+    return new Date().toISOString().replace(/[:.]/g, '-');
+}
+
+/** Record Ids to remove: what the org says the tool made, plus what the manifest remembers. */
+function removalTargets(found: Found, manifest: Manifest | undefined): Map<string, string[]> {
+    const targets = new Map<string, Set<string>>();
+    const add = (type: string, ids: readonly string[]): void => {
+        const set = targets.get(type) ?? new Set<string>();
+        ids.forEach((id) => set.add(id));
+        targets.set(type, set);
+    };
+    found.ids.forEach((ids, type) => add(type, ids));
+    if (manifest !== undefined) {
+        idsByType(manifest).forEach((ids, type) => add(type, ids));
+    }
+    return new Map([...targets].filter(([, ids]) => ids.size > 0).map(([type, ids]) => [type, [...ids]]));
+}
+
+async function findInOrg(org: OrgInfo, plan: Plan, options: Options, label: string): Promise<Found> {
+    const started = Date.now();
+    const workDir = join(options.out ?? defaultOutHome(), `${label}-${stamp()}`);
+    mkdirSync(workDir, { recursive: true });
+    const found = await findSampleRecords(org, plan, workDir);
+    log(`Found ${foundCount(found)} records this tool made in the org, by sample key (${seconds(started)}).`);
+    found.problems.forEach((problem) => log(`  Could not look in ${problem}`));
+    return found;
+}
+
+async function removeExisting(
+    org: OrgInfo,
+    manifest: Manifest,
+    targets: ReadonlyMap<string, readonly string[]>,
+    plan: Plan,
+    options: Options
+): Promise<boolean> {
     const started = Date.now();
     await bypassOn(org, manifest, log);
     let problems: string[];
     try {
-        const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-        const workDir = join(options.out ?? defaultOutHome(), `remove-${stamp}`);
-        problems = await removeRecords(org, manifest, plan, options.concurrency, workDir, log);
+        const workDir = join(options.out ?? defaultOutHome(), `remove-${stamp()}`);
+        problems = await removeRecords(org, targets, manifest, plan, options.concurrency, workDir, log);
     } finally {
         await bypassOff(org, manifest, log);
     }
     if (problems.length > 0) {
-        log(`Could not remove ${problems.length} records; they stay in ${manifestPath(org.orgId)}:`);
+        log(`Could not remove some records; run --remove again after fixing the cause (${manifestPath(org.orgId)}):`);
         problems.slice(0, 20).forEach((problem) => log(`  ${problem}`));
         return false;
     }
-    removeManifest(org.orgId);
     log(`Removed in ${seconds(started)}.`);
+    const after = await findInOrg(org, plan, options, 'check');
+    if (foundCount(after) > 0 || after.problems.length > 0) {
+        log(`${foundCount(after)} records with a sample key are still in the org.`);
+        return false;
+    }
+    removeManifest(org.orgId);
     return true;
 }
 
@@ -194,16 +238,35 @@ async function seed(options: Options, plan: Plan): Promise<number> {
         log('An earlier run stopped with Portwood triggers off. Turning them back on.');
         await bypassOff(org, existing, log);
     }
-    const hasRecords = existing !== undefined && Object.keys(existing.ids).length > 0;
-    if (hasRecords && !options.reset && !options.remove) {
+    const found = await findInOrg(org, plan, options, 'find');
+    const targets = removalTargets(found, existing);
+    const total = [...targets.values()].reduce((sum, ids) => sum + ids.length, 0);
+    if (total > 0 && !options.reset && !options.remove) {
         throw new UsageError(
-            `${org.alias} already has sample data from this tool (${Object.keys(existing.ids).length} records). ` +
+            `${org.alias} already has sample data from this tool (${total} records). ` +
                 'Run with --reset to replace it, or --remove to take it out.'
         );
     }
     if (options.reset || options.remove) {
-        if (existing !== undefined && hasRecords) {
-            if (!(await removeExisting(org, existing, plan, options))) {
+        if (found.problems.length > 0) {
+            log('Stopped: the tool could not look in every object, so it cannot be sure it finds all its records.');
+            return 1;
+        }
+        if (total > 0) {
+            const manifest: Manifest = existing ?? {
+                version: 1,
+                orgId: org.orgId,
+                size: options.size,
+                seed: options.seed,
+                today: '',
+                timeZone: '',
+                startedAt: new Date().toISOString(),
+                ids: {}
+            };
+            if (existing === undefined) {
+                log('No local manifest for this org: removing the records found by sample key.');
+            }
+            if (!(await removeExisting(org, manifest, targets, plan, options))) {
                 return 1;
             }
         } else {
@@ -225,6 +288,7 @@ async function seed(options: Options, plan: Plan): Promise<number> {
         `Made ${dataset.records.length} records (${options.size}, seed "${options.seed}", ${dataset.today}, ${timeZone}) in ${seconds(started)}.`
     );
     log(`Files: ${folder}`);
+    dataset.notes.forEach((note) => log(`Note: ${note}`));
 
     started = Date.now();
     let bodies = 0;
@@ -234,7 +298,7 @@ async function seed(options: Options, plan: Plan): Promise<number> {
         writeFileSync(file, body);
         return file;
     });
-    const checks = preflight(dataset, describes);
+    const checks = preflight(dataset, describes, plan);
     log(`Checked ${describes.size} objects in the org in ${seconds(started)}.`);
     if (checks.skipped.length > 0) {
         log(`Left out ${checks.skipped.length} field values the org will not take:`);

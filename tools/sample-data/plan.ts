@@ -22,6 +22,8 @@ export interface PlanField {
     readonly scale?: number;
     readonly unique?: boolean;
     readonly systemManaged?: boolean;
+    /** False when no Portwood permission set can edit the field: the tool never writes it. */
+    readonly writable: boolean;
     readonly referenceTo?: string;
     readonly values?: readonly string[];
     readonly rule: PlanRule;
@@ -38,6 +40,10 @@ export interface PlanObject {
     readonly area: string;
     readonly label: string;
     readonly count: number;
+    /** The count stays the same at every size. */
+    readonly fixedCount: boolean;
+    /** Lookup fields whose values together never repeat (a join object's pair). Empty when none. */
+    readonly unique: readonly string[];
     readonly dependsOn: readonly string[];
     readonly name: PlanName;
     readonly fields: readonly PlanField[];
@@ -81,6 +87,7 @@ function readField(value: unknown, where: string): PlanField {
         scale: typeof value['scale'] === 'number' ? value['scale'] : undefined,
         unique: value['unique'] === true,
         systemManaged: value['systemManaged'] === true,
+        writable: value['writable'] !== false,
         referenceTo: typeof value['referenceTo'] === 'string' ? value['referenceTo'] : undefined,
         values: readValues(value['values']),
         rule: readRule(value['rule'], `${where}.${value['apiName']}`)
@@ -100,6 +107,8 @@ function readObject(value: unknown, index: number): PlanObject {
         area: String(value['area'] ?? ''),
         label: String(value['label'] ?? apiName),
         count: typeof value['count'] === 'number' ? value['count'] : 0,
+        fixedCount: value['fixedCount'] === true,
+        unique: Array.isArray(value['unique']) ? value['unique'].map(String) : [],
         dependsOn: Array.isArray(value['dependsOn']) ? value['dependsOn'].map(String) : [],
         name: {
             type: String(name['type'] ?? 'Standard'),
@@ -124,10 +133,53 @@ export function readPlan(path: string): Plan {
     if (!isRecord(parsed) || parsed['version'] !== 1 || !Array.isArray(parsed['objects'])) {
         throw new PlanError(`The sample-data plan at ${path} is not version 1.`);
     }
-    return { version: 1, objects: parsed['objects'].map(readObject) };
+    const plan: Plan = { version: 1, objects: parsed['objects'].map(readObject) };
+    checkPlan(plan, path);
+    return plan;
+}
+
+/** Checks the object-level flags against the fields they name. */
+function checkPlan(plan: Plan, path: string): void {
+    for (const object of plan.objects) {
+        for (const name of object.unique) {
+            const field = object.fields.find((candidate) => candidate.apiName === name);
+            if (field === undefined || !isReference(field)) {
+                throw new PlanError(`${path}: ${object.apiName}.unique names ${name}, which is not a lookup field.`);
+            }
+        }
+    }
 }
 
 /** Field types whose value is a record Id. */
 export function isReference(field: PlanField): boolean {
     return field.type === 'Lookup' || field.type === 'MasterDetail';
+}
+
+/** The field that holds the tool's own key (rule kind sampleKey, PW_Seed_Ref__c), if the object has one. */
+export function sampleKeyField(object: PlanObject): string | undefined {
+    return object.fields.find((field) => field.rule.kind === 'sampleKey')?.apiName;
+}
+
+/**
+ * Object API names in the order the tool makes records: plan order, except that the object a
+ * household rule makes accounts in comes just before the object that has the rule (household
+ * accounts are made before the people who live in them).
+ */
+export function loadOrder(plan: Plan): string[] {
+    const order = plan.objects.map((object) => object.apiName);
+    for (const object of plan.objects) {
+        for (const field of object.fields) {
+            const target = field.rule.kind === 'household' ? field.referenceTo : undefined;
+            if (target === undefined || target === object.apiName || !order.includes(target)) {
+                continue;
+            }
+            const from = order.indexOf(target);
+            const at = order.indexOf(object.apiName);
+            if (from > at) {
+                order.splice(from, 1);
+                order.splice(at, 0, target);
+            }
+        }
+    }
+    return order;
 }

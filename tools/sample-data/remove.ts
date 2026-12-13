@@ -1,16 +1,17 @@
-// Deletes exactly the records in the manifest, children before parents, 200 Ids a request through
-// the REST sObject Collections delete (`sf api request rest`). Records someone else made are never
-// touched, because only Ids this tool created are sent.
+// Deletes the records this tool made, children before parents, 200 Ids a request through the REST
+// sObject Collections delete (`sf api request rest`). The Ids come from the manifest and from the org
+// itself (find.ts: records with a sample key, a sample digest, or a parent with a sample key), so
+// records someone else made are never sent.
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Log } from './load.ts';
 import type { Manifest } from './manifest.ts';
-import { saveManifest, typeOfRef } from './manifest.ts';
+import { saveManifest } from './manifest.ts';
 import { API_VERSION } from './org.ts';
 import type { OrgInfo } from './org.ts';
 import type { Plan } from './plan.ts';
-import { isReference } from './plan.ts';
+import { isReference, loadOrder } from './plan.ts';
 import { sf } from './sf.ts';
 
 const DELETE_LIMIT = 200;
@@ -31,31 +32,28 @@ interface DeleteResult {
 
 interface TypeWork {
     readonly type: string;
-    readonly refs: string[];
+    readonly ids: string[];
     /** Object types that must be emptied first (they point at this one). */
     readonly after: Set<string>;
 }
 
 /**
- * Orders the work: a type waits for every type that points at it and was loaded after it. Load order
- * comes from the manifest (Ids are saved in the order they were created), which breaks loops such as
- * Contact and Account pointing at each other.
+ * Orders the work: a type waits for every type that points at it and is made after it. The order the
+ * tool makes objects in (plan order, household accounts before their people) breaks loops such as
+ * Contact and Account pointing at each other: people go before their household accounts, because
+ * deleting an account deletes its contacts.
  */
-function planWork(manifest: Manifest, plan: Plan): TypeWork[] {
-    const firstSeen = new Map<string, number>();
-    const refsByType = new Map<string, string[]>();
-    Object.keys(manifest.ids).forEach((ref, position) => {
-        const type = typeOfRef(ref);
-        if (!firstSeen.has(type)) {
-            firstSeen.set(type, position);
-        }
-        const list = refsByType.get(type) ?? [];
-        list.push(ref);
-        refsByType.set(type, list);
-    });
+function planWork(remaining: ReadonlyMap<string, ReadonlySet<string>>, plan: Plan): TypeWork[] {
+    const order = loadOrder(plan);
+    const position = (type: string): number => {
+        const at = order.indexOf(type);
+        return at < 0 ? order.length : at;
+    };
     const work = new Map<string, TypeWork>();
-    for (const [type, refs] of refsByType) {
-        work.set(type, { type, refs, after: new Set() });
+    for (const [type, ids] of remaining) {
+        if (ids.size > 0) {
+            work.set(type, { type, ids: [...ids], after: new Set() });
+        }
     }
     for (const object of plan.objects) {
         const child = work.get(object.apiName);
@@ -67,12 +65,12 @@ function planWork(manifest: Manifest, plan: Plan): TypeWork[] {
             if (!isReference(field) || parent === undefined || parent === child) {
                 continue;
             }
-            if ((firstSeen.get(child.type) ?? 0) > (firstSeen.get(parent.type) ?? 0)) {
+            if (position(child.type) > position(parent.type)) {
                 parent.after.add(child.type);
             }
         }
     }
-    return [...work.values()].sort((a, b) => (firstSeen.get(b.type) ?? 0) - (firstSeen.get(a.type) ?? 0));
+    return [...work.values()].sort((a, b) => position(b.type) - position(a.type));
 }
 
 async function deleteIds(
@@ -109,9 +107,11 @@ async function deleteIds(
 }
 
 /**
- * Deletes every record in the manifest. Returns the Ids it could not delete (left in the manifest).
+ * Deletes the given records. Returns the problems for the records it could not delete (their Ids stay
+ * in the manifest when the manifest had them).
  * @param org the target org
- * @param manifest what this tool created
+ * @param targets record Ids to delete, by object
+ * @param manifest what this tool created (Ids it deletes are taken out)
  * @param plan the plan, for which objects point at which
  * @param concurrency requests at a time
  * @param workDir where to write request files
@@ -119,6 +119,7 @@ async function deleteIds(
  */
 export async function removeRecords(
     org: OrgInfo,
+    targets: ReadonlyMap<string, readonly string[]>,
     manifest: Manifest,
     plan: Plan,
     concurrency: number,
@@ -131,30 +132,35 @@ export async function removeRecords(
         requests += 1;
         return join(workDir, `delete-${String(requests).padStart(4, '0')}.json`);
     };
-    const work = planWork(manifest, plan);
-    const total = Object.keys(manifest.ids).length;
+    const refById = new Map(Object.entries(manifest.ids).map(([ref, id]) => [id, ref]));
+    const remaining = new Map<string, Set<string>>();
+    for (const [type, ids] of targets) {
+        remaining.set(type, new Set(ids));
+    }
+    const work = planWork(remaining, plan);
+    const total = work.reduce((sum, item) => sum + item.ids.length, 0);
     log(`Removing ${total} records this tool created, in ${work.length} objects.`);
     const done = new Set<string>();
     const problems: string[] = [];
-    const tasks: { type: string; refs: string[] }[] = [];
+    const tasks: { type: string; ids: string[] }[] = [];
     const queued = new Set<string>();
     let running = 0;
     const busy = new Set<string>();
     const startedTypes = new Map<string, number>();
 
-    const forget = (refs: readonly string[], gone: readonly string[]): void => {
-        const goneIds = new Set(gone);
-        for (const ref of refs) {
-            const id = manifest.ids[ref];
-            if (id !== undefined && goneIds.has(id)) {
+    const forget = (type: string, gone: readonly string[]): void => {
+        for (const id of gone) {
+            remaining.get(type)?.delete(id);
+            const ref = refById.get(id);
+            if (ref !== undefined) {
                 delete manifest.ids[ref];
             }
         }
         saveManifest(manifest);
     };
 
-    const runTask = async (task: { type: string; refs: string[] }): Promise<void> => {
-        let ids = task.refs.map((ref) => manifest.ids[ref]).filter((id): id is string => id !== undefined);
+    const runTask = async (task: { type: string; ids: string[] }): Promise<void> => {
+        let ids = task.ids;
         let removed = 0;
         // Retries cover row locks: parallel deletes can briefly lock the same parent or lookup record.
         for (let attempt = 1; attempt <= 3 && ids.length > 0; attempt += 1) {
@@ -162,7 +168,7 @@ export async function removeRecords(
                 await sleep(1500 * attempt);
             }
             const result = await deleteIds(org, ids, nextFile());
-            forget(task.refs, result.gone);
+            forget(task.type, result.gone);
             removed += result.gone.length;
             ids = result.failed;
         }
@@ -176,9 +182,9 @@ export async function removeRecords(
                     continue;
                 }
                 queued.add(item.type);
-                const pieces: { type: string; refs: string[] }[] = [];
-                for (let start = 0; start < item.refs.length; start += DELETE_LIMIT) {
-                    pieces.push({ type: item.type, refs: item.refs.slice(start, start + DELETE_LIMIT) });
+                const pieces: { type: string; ids: string[] }[] = [];
+                for (let start = 0; start < item.ids.length; start += DELETE_LIMIT) {
+                    pieces.push({ type: item.type, ids: item.ids.slice(start, start + DELETE_LIMIT) });
                 }
                 startedTypes.set(item.type, pieces.length);
                 tasks.push(...pieces);
@@ -221,18 +227,17 @@ export async function removeRecords(
 
     // Final pass, one request at a time, children first: whatever the parallel pass could not remove.
     for (let round = 1; round <= 3; round += 1) {
-        const left = planWork(manifest, plan);
+        const left = planWork(remaining, plan);
         if (left.length === 0) {
             break;
         }
         problems.length = 0;
         for (const item of left) {
-            for (let start = 0; start < item.refs.length; start += DELETE_LIMIT) {
-                const refs = item.refs.slice(start, start + DELETE_LIMIT);
-                const ids = refs.map((ref) => manifest.ids[ref]).filter((id): id is string => id !== undefined);
+            for (let start = 0; start < item.ids.length; start += DELETE_LIMIT) {
+                const ids = item.ids.slice(start, start + DELETE_LIMIT);
                 try {
                     const result = await deleteIds(org, ids, nextFile());
-                    forget(refs, result.gone);
+                    forget(item.type, result.gone);
                     problems.push(...result.messages);
                     log(`  ${item.type}: ${result.gone.length} removed in final pass ${round}`);
                 } catch (error) {
@@ -244,5 +249,9 @@ export async function removeRecords(
             await sleep(3000);
         }
     }
-    return Object.keys(manifest.ids).length === 0 ? [] : problems;
+    const left = [...remaining.values()].reduce((sum, ids) => sum + ids.size, 0);
+    if (left === 0) {
+        return [];
+    }
+    return problems.length > 0 ? problems : [`${left} records could not be removed.`];
 }

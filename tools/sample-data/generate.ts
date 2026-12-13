@@ -1,13 +1,19 @@
 // Turns the sample-data plan into records. Deterministic: the same plan, seed, size, day, and time
 // zone always give the same records. References between records are kept as reference Ids
 // (`ContactRef12`) until load time, when the loader swaps in the real record Ids.
+//
+// Each record goes through these steps: parent rules (then the object's unique pair, if it has one),
+// the other per-field rules, offsets (which read other fields of the same record), the story's
+// adjustments, the rules that look at other records (household, guardian, byAge, copy), and the
+// story's finishing touches. Fields the plan marks writable: false are never written.
 
 import { createHash } from 'node:crypto';
 import type { Plan, PlanField, PlanObject, PlanRule } from './plan.ts';
 import { Streams } from './random.ts';
 import type { Random } from './random.ts';
 import type { Size } from './sizes.ts';
-import { applyStoryAfter, applyStoryBefore } from './story.ts';
+import { householdOf, joinHousehold, planHouseholds } from './households.ts';
+import { applyStoryAdjust, applyStoryAfter } from './story.ts';
 import {
     AREA_CODES,
     CODE_ALPHABET,
@@ -62,6 +68,26 @@ export interface Dataset {
     readonly byRef: Map<string, GenRecord>;
     /** Object API names in plan order. */
     readonly types: string[];
+    /** Things the run changed from what was asked (a count capped by a unique pair, say). */
+    readonly notes: string[];
+}
+
+/**
+ * Every sample digest starts with these hex digits, so the tool can find records of objects with no
+ * sample key (portal sessions, login challenges, rate limit buckets) without its manifest. A real
+ * SHA-256 digest starts with them about once in 2^64 values.
+ */
+export const SAMPLE_DIGEST_MARK = '5a3b1eda7a5eed00';
+
+/** Rules that read other records or the record's age; they run after the story's adjustments. */
+const RELATIONAL_KINDS = new Set(['household', 'guardian', 'byAge', 'copy']);
+/** Order the relational rules run in: a minor's guardian needs the household, byAge needs the guardian. */
+const RELATIONAL_ORDER = ['household', 'guardian', 'byAge', 'copy'];
+
+/** Who counts as a minor on an object with a guardian rule. */
+export interface AgeRule {
+    readonly birthdate: string;
+    readonly minorBelow: number;
 }
 
 export const DAY_MS = 86_400_000;
@@ -140,10 +166,36 @@ export class Generator {
     readonly nowMs: number;
     private readonly streams: Streams;
     private readonly used = new Map<string, Set<string>>();
+    /** The sample key field per object, for objects that have one. */
+    private readonly keyFields = new Map<string, string>();
+    private readonly keyPrefixes = new Map<string, string>();
+    /** The guardian rule's birthdate field and minor age, per object. */
+    private readonly ageRules = new Map<string, AgeRule>();
+    /** Objects whose household accounts carry a flag: the flag field, false on every other record. */
+    private readonly householdFlags = new Map<string, string>();
+    private readonly objects = new Map<string, PlanObject>();
 
     constructor(options: GenerateOptions) {
         this.options = options;
         this.streams = new Streams(options.seed);
+        for (const object of options.plan.objects) {
+            this.objects.set(object.apiName, object);
+            for (const field of object.fields) {
+                if (field.rule.kind === 'sampleKey') {
+                    this.keyFields.set(object.apiName, field.apiName);
+                }
+                if (field.rule.kind === 'guardian') {
+                    this.ageRules.set(object.apiName, {
+                        birthdate: String(field.rule['birthdate'] ?? 'Birthdate'),
+                        minorBelow: num(field.rule, 'minorBelow', 18)
+                    });
+                }
+                const flag = field.rule['accountFlag'];
+                if (field.rule.kind === 'household' && field.referenceTo !== undefined && typeof flag === 'string') {
+                    this.householdFlags.set(field.referenceTo, flag);
+                }
+            }
+        }
         this.todayMs = Date.parse(`${options.today}T00:00:00.000Z`);
         this.nowMs = localToUtc(this.todayMs, 12, 0, options.timeZone);
         this.dataset = {
@@ -154,8 +206,48 @@ export class Generator {
             records: [],
             byType: new Map(),
             byRef: new Map(),
-            types: options.plan.objects.map((object) => object.apiName)
+            types: options.plan.objects.map((object) => object.apiName),
+            notes: []
         };
+    }
+
+    objectOf(type: string): PlanObject | undefined {
+        return this.objects.get(type);
+    }
+
+    /** The guardian rule's birthdate field and minor age for an object, if it has one. */
+    ageRuleOf(type: string): AgeRule | undefined {
+        return this.ageRules.get(type);
+    }
+
+    /** True when the record is younger than its object's minor age (by the guardian rule's birthdate). */
+    isMinor(record: GenRecord | undefined): boolean {
+        if (record === undefined) {
+            return false;
+        }
+        const rule = this.ageRules.get(record.type) ?? { birthdate: 'Birthdate', minorBelow: 18 };
+        const age = this.ageOf(record.values.get(rule.birthdate));
+        return age !== undefined && age < rule.minorBelow;
+    }
+
+    /**
+     * The tool's own key for a record: `sd-`, 12 hex digits from the seed and object, and the record's
+     * number. Unique within an object, the same for the same seed, and different for another seed.
+     */
+    seedRef(type: string, index: number): string {
+        let prefix = this.keyPrefixes.get(type);
+        if (prefix === undefined) {
+            prefix = createHash('sha256').update(`${this.options.seed}|${type}`).digest('hex').slice(0, 12);
+            this.keyPrefixes.set(type, prefix);
+        }
+        return `sd-${prefix}-${index + 1}`;
+    }
+
+    /** A birthdate that makes someone between minAge and maxAge years old today. */
+    birthdateForAge(minAge: number, maxAge: number): string {
+        const random = this.random('rules.birthdate');
+        const days = random.int(minAge * 365 + 10, maxAge * 365 + 300);
+        return this.date(-days);
     }
 
     random(key: string): Random {
@@ -187,6 +279,10 @@ export class Generator {
         list.push(record);
         this.dataset.records.push(record);
         this.dataset.byRef.set(record.ref, record);
+        const keyField = this.keyFields.get(type);
+        if (keyField !== undefined) {
+            record.values.set(keyField, this.seedRef(type, record.index));
+        }
         return record;
     }
 
@@ -237,22 +333,46 @@ export class Generator {
         throw new Error(`Could not make a unique value for ${key}.`);
     }
 
+    /** A 64-hex-digit digest that starts with SAMPLE_DIGEST_MARK. */
     digest(key: string, index: number): string {
-        return createHash('sha256').update(`${this.options.seed}|${key}|${index}`).digest('hex');
+        const hash = createHash('sha256').update(`${this.options.seed}|${key}|${index}`).digest('hex');
+        return `${SAMPLE_DIGEST_MARK}${hash}`.slice(0, 64);
     }
 
     run(): Dataset {
         for (const object of this.options.plan.objects) {
-            applyStoryBefore(this, object.apiName);
-            const count = this.options.counts.get(object.apiName) ?? 0;
+            const count = this.prepare(object, this.options.counts.get(object.apiName) ?? 0);
             for (let index = 0; index < count; index += 1) {
                 const record = this.newRecord(object.apiName);
                 this.fill(object, record);
+                applyStoryAdjust(this, record);
+                this.relate(object, record);
                 applyStoryAfter(this, record);
             }
         }
+        this.scrub();
         this.computeDepths();
         return this.dataset;
+    }
+
+    /** Plans households and caps a unique pair's count. Returns how many records to make. */
+    private prepare(object: PlanObject, count: number): number {
+        for (const field of object.fields) {
+            if (field.rule.kind === 'household') {
+                planHouseholds(this, object, field, count);
+            }
+        }
+        if (object.unique.length === 0 || count === 0) {
+            return count;
+        }
+        const combinations = this.pairLists(object).reduce((product, list) => product * list.length, 1);
+        if (combinations < count) {
+            this.dataset.notes.push(
+                `${object.apiName}: ${count} asked, ${combinations} made (${object.unique.join(' and ')} pairs never repeat).`
+            );
+            return combinations;
+        }
+        return count;
     }
 
     private fill(object: PlanObject, record: GenRecord): void {
@@ -263,17 +383,114 @@ export class Generator {
                 record.values.set('Name', value);
             }
         }
-        const offsets: PlanField[] = [];
-        for (const field of object.fields) {
-            if (field.rule.kind === 'offset') {
-                offsets.push(field);
-            } else {
-                this.fillField(object, field, record);
-            }
-        }
-        for (const field of offsets) {
+        const parents = object.fields.filter((field) => field.rule.kind === 'parent');
+        const offsets = object.fields.filter((field) => field.rule.kind === 'offset');
+        const others = object.fields.filter(
+            (field) =>
+                field.rule.kind !== 'parent' && field.rule.kind !== 'offset' && !RELATIONAL_KINDS.has(field.rule.kind)
+        );
+        for (const field of parents) {
             this.fillField(object, field, record);
         }
+        this.pairUp(object, record);
+        for (const field of [...others, ...offsets]) {
+            this.fillField(object, field, record);
+        }
+    }
+
+    /** Runs the rules that look at other records, in RELATIONAL_ORDER. */
+    private relate(object: PlanObject, record: GenRecord): void {
+        for (const kind of RELATIONAL_ORDER) {
+            for (const field of object.fields) {
+                if (field.rule.kind === kind && field.writable) {
+                    this.applyRule(object, field, field.rule, record, `${object.apiName}.${field.apiName}`);
+                }
+            }
+        }
+        const flag = this.householdFlags.get(object.apiName);
+        if (flag !== undefined && !record.fromStory) {
+            // Household accounts are made by the household rule; every other account is not one.
+            record.values.set(flag, false);
+        }
+    }
+
+    /** The records each field of the object's unique pair can point at. */
+    private pairLists(object: PlanObject): GenRecord[][] {
+        return object.unique.map((name) => {
+            const field = object.fields.find((candidate) => candidate.apiName === name);
+            return this.dataset.byType.get(field?.referenceTo ?? '') ?? [];
+        });
+    }
+
+    /**
+     * Keeps a join object's pair from repeating: when the parents the rules picked are taken, moves to
+     * the next free pair, changing the last field first (so a spread first field stays spread).
+     */
+    private pairUp(object: PlanObject, record: GenRecord): void {
+        if (object.unique.length === 0) {
+            return;
+        }
+        const lists = this.pairLists(object);
+        if (lists.some((list) => list.length === 0)) {
+            return;
+        }
+        const start = object.unique.map((name) => this.get(record.refs.get(name))?.index ?? 0);
+        const total = lists.reduce((product, list) => product * list.length, 1);
+        let used = this.used.get(`pair:${object.apiName}`);
+        if (used === undefined) {
+            used = new Set();
+            this.used.set(`pair:${object.apiName}`, used);
+        }
+        for (let step = 0; step < total; step += 1) {
+            const tuple = [...start];
+            let carry = step;
+            for (let position = tuple.length - 1; position >= 0 && carry > 0; position -= 1) {
+                const size = lists[position]?.length ?? 1;
+                const sum = (tuple[position] ?? 0) + carry;
+                tuple[position] = sum % size;
+                carry = Math.floor(sum / size);
+            }
+            const refs = tuple.map((at, position) => lists[position]?.[at]?.ref ?? '');
+            const key = refs.join('|');
+            if (!used.has(key)) {
+                used.add(key);
+                object.unique.forEach((name, position) => record.refs.set(name, refs[position] ?? ''));
+                return;
+            }
+        }
+        throw new Error(`${object.apiName}: no ${object.unique.join(' and ')} pair is left for ${record.ref}.`);
+    }
+
+    /** Removes every value of a field the plan marks writable: false, whoever set it. */
+    private scrub(): void {
+        for (const object of this.options.plan.objects) {
+            const locked = object.fields.filter((field) => !field.writable).map((field) => field.apiName);
+            if (locked.length === 0) {
+                continue;
+            }
+            for (const record of this.dataset.byType.get(object.apiName) ?? []) {
+                for (const name of locked) {
+                    record.values.delete(name);
+                    record.refs.delete(name);
+                    record.userFields.delete(name);
+                }
+            }
+        }
+    }
+
+    /** Sets a field again from its own rule (used when a household name must change). */
+    refill(object: PlanObject, fieldName: string, record: GenRecord): void {
+        const field = object.fields.find((candidate) => candidate.apiName === fieldName);
+        if (field !== undefined) {
+            this.clear(record, fieldName);
+            this.applyRule(object, field, field.rule, record, `${object.apiName}.${field.apiName}.again`);
+        }
+    }
+
+    private clear(record: GenRecord, fieldName: string): void {
+        record.values.delete(fieldName);
+        record.refs.delete(fieldName);
+        record.userFields.delete(fieldName);
     }
 
     private nameValue(object: PlanObject, rule: PlanRule, record: GenRecord): string | undefined {
@@ -286,45 +503,157 @@ export class Generator {
         if (rule.kind === 'pattern') {
             return String(rule['pattern'] ?? '').replace(/\{n\}/g, String(record.index + 1));
         }
-        const value = this.value(object, { apiName: 'Name', type: 'Text', required: true, rule }, rule, record);
+        const nameField: PlanField = { apiName: 'Name', type: 'Text', required: true, writable: true, rule };
+        const value = this.value(object, nameField, rule, record, `${object.apiName}.Name`);
         return typeof value === 'string' ? value : undefined;
     }
 
     private fillField(object: PlanObject, field: PlanField, record: GenRecord): void {
-        const rule = field.rule;
-        const random = this.random(`${object.apiName}.${field.apiName}`);
+        if (!field.writable) {
+            return;
+        }
         const covered = this.coverage(field, record.index);
         if (covered !== undefined) {
             record.values.set(field.apiName, covered);
             return;
         }
+        this.applyRule(object, field, field.rule, record, `${object.apiName}.${field.apiName}`);
+    }
+
+    /**
+     * Sets one field by one rule: the field's own rule, or a rule nested in byAge. `key` names the
+     * random stream, so a nested rule never shifts the field's own stream.
+     */
+    private applyRule(object: PlanObject, field: PlanField, rule: PlanRule, record: GenRecord, key: string): void {
+        if (!field.writable) {
+            return;
+        }
+        const random = this.random(key);
         const blank = num(rule, 'blank', 0);
         if (blank > 0 && random.chance(blank)) {
             return;
         }
-        if (rule.kind === 'blank' || rule.kind === 'derived') {
-            return;
-        }
-        if (rule.kind === 'currentUser') {
-            record.userFields.add(field.apiName);
-            return;
-        }
-        if (rule.kind === 'parent') {
-            const target = this.chooseParent(field, rule, record, random);
-            if (target !== undefined) {
-                record.refs.set(field.apiName, target);
+        switch (rule.kind) {
+            case 'blank':
+            case 'derived':
+                return;
+            case 'currentUser':
+                record.userFields.add(field.apiName);
+                return;
+            case 'sampleKey':
+                record.values.set(field.apiName, this.seedRef(object.apiName, record.index));
+                return;
+            case 'parent': {
+                const target = this.chooseParent(field, rule, record, random);
+                if (target !== undefined) {
+                    record.refs.set(field.apiName, target);
+                }
+                return;
             }
+            case 'geo': {
+                const base = field.apiName.replace(/__c$/, '');
+                record.values.set(`${base}__Latitude__s`, Math.round((41.8 + (random.next() - 0.5) * 0.4) * 1e6) / 1e6);
+                record.values.set(
+                    `${base}__Longitude__s`,
+                    Math.round((-87.7 + (random.next() - 0.5) * 0.4) * 1e6) / 1e6
+                );
+                return;
+            }
+            case 'household':
+                joinHousehold(this, object, field, record);
+                return;
+            case 'guardian':
+                this.guardian(object, field, rule, record, random);
+                return;
+            case 'byAge':
+                this.byAge(object, field, rule, record, key);
+                return;
+            case 'copy':
+                this.copy(field, rule, record);
+                return;
+            default:
+                break;
+        }
+        const make = (attempt: number): string => {
+            const value = this.value(object, field, rule, record, key);
+            const text = value === undefined ? '' : String(this.coerce(field, value));
+            return attempt < 10 ? text : this.withSuffix(field, text, attempt);
+        };
+        const value = this.value(object, field, rule, record, key);
+        if (value === undefined) {
             return;
         }
-        if (rule.kind === 'geo') {
-            const base = field.apiName.replace(/__c$/, '');
-            record.values.set(`${base}__Latitude__s`, Math.round((41.8 + (random.next() - 0.5) * 0.4) * 1e6) / 1e6);
-            record.values.set(`${base}__Longitude__s`, Math.round((-87.7 + (random.next() - 0.5) * 0.4) * 1e6) / 1e6);
+        const coerced = this.coerce(field, value);
+        if (field.unique === true && typeof coerced === 'string') {
+            // A unique field never repeats: try the rule again, then add a number.
+            record.values.set(
+                field.apiName,
+                this.unique(`unique:${key}`, (attempt) => (attempt === 0 ? coerced : make(attempt)))
+            );
             return;
         }
-        const value = this.value(object, field, rule, record);
-        if (value !== undefined) {
+        record.values.set(field.apiName, coerced);
+    }
+
+    private withSuffix(field: PlanField, text: string, attempt: number): string {
+        const suffix = `-${attempt}`;
+        const room = (field.length ?? 255) - suffix.length;
+        return `${text.slice(0, Math.max(0, room))}${suffix}`;
+    }
+
+    /**
+     * guardian: a minor (younger than minorBelow by the birthdate field) gets the adult who manages
+     * their household, else an adult made earlier. Everyone else has none. A minor made before any
+     * adult becomes an adult, so no minor is left without a guardian.
+     */
+    private guardian(object: PlanObject, field: PlanField, rule: PlanRule, record: GenRecord, random: Random): void {
+        const birthdate = String(rule['birthdate'] ?? 'Birthdate');
+        const minorBelow = num(rule, 'minorBelow', 18);
+        const isAdult = (other: GenRecord): boolean => (this.ageOf(other.values.get(birthdate)) ?? 0) >= minorBelow;
+        this.clear(record, field.apiName);
+        if (!this.isMinor(record)) {
+            return;
+        }
+        const manager = householdOf(this, record)?.manager;
+        if (manager !== undefined && manager !== record && isAdult(manager)) {
+            record.refs.set(field.apiName, manager.ref);
+            return;
+        }
+        const adults = this.recordsOf(object.apiName).slice(0, record.index).filter(isAdult);
+        if (adults.length > 0) {
+            record.refs.set(field.apiName, random.pick(adults).ref);
+            return;
+        }
+        record.values.set(birthdate, this.birthdateForAge(minorBelow, 70));
+    }
+
+    /** byAge: the minor rule when the Contact in the `contact` field is a minor, else the adult rule. */
+    private byAge(object: PlanObject, field: PlanField, rule: PlanRule, record: GenRecord, key: string): void {
+        const contact = this.get(record.refs.get(String(rule['contact'] ?? '')));
+        const minorBelow = num(rule, 'minorBelow', 18);
+        const ageRule = contact === undefined ? undefined : this.ageRules.get(contact.type);
+        const age = contact?.values.get(ageRule?.birthdate ?? 'Birthdate');
+        const minor = (this.ageOf(age) ?? minorBelow) < minorBelow;
+        const branch = rule[minor ? 'minor' : 'adult'];
+        this.clear(record, field.apiName);
+        if (typeof branch === 'object' && branch !== null && typeof (branch as PlanRule).kind === 'string') {
+            this.applyRule(object, field, branch as PlanRule, record, `${key}.${minor ? 'minor' : 'adult'}`);
+        }
+    }
+
+    /** copy: the value of `field` on the record the `from` lookup points at. */
+    private copy(field: PlanField, rule: PlanRule, record: GenRecord): void {
+        const source = this.get(record.refs.get(String(rule['from'] ?? '')));
+        const name = String(rule['field'] ?? '');
+        this.clear(record, field.apiName);
+        const ref = source?.refs.get(name);
+        const value = source?.values.get(name);
+        if (ref !== undefined) {
+            record.refs.set(field.apiName, ref);
+        } else if (value !== undefined) {
             record.values.set(field.apiName, this.coerce(field, value));
+        } else if (source?.userFields.has(name) === true) {
+            record.userFields.add(field.apiName);
         }
     }
 
@@ -370,8 +699,13 @@ export class Generator {
         return value;
     }
 
-    private value(object: PlanObject, field: PlanField, rule: PlanRule, record: GenRecord): Scalar | undefined {
-        const key = `${object.apiName}.${field.apiName}`;
+    private value(
+        object: PlanObject,
+        field: PlanField,
+        rule: PlanRule,
+        record: GenRecord,
+        key: string
+    ): Scalar | undefined {
         const random = this.random(key);
         const n = record.index + 1;
         switch (rule.kind) {
@@ -436,8 +770,13 @@ export class Generator {
                 }
                 return rule['unique'] === true ? values[record.index % values.length] : random.pick(values);
             }
-            case 'pick':
-                return field.values === undefined ? undefined : random.weighted(field.values, numbers(rule, 'weights'));
+            case 'pick': {
+                // A rule may list its own values (a byAge branch picks from part of the picklist).
+                const values = strings(rule, 'values') ?? field.values;
+                return values === undefined || values.length === 0
+                    ? undefined
+                    : random.weighted(values, numbers(rule, 'weights'));
+            }
             case 'picks':
                 return this.picks(field, rule, random);
             case 'code':

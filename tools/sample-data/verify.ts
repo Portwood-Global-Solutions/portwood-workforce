@@ -1,11 +1,12 @@
-// Checks a load: every record is in the org, and every reference field holds the Id of the record the
-// generator meant (so nothing points at the wrong parent or at nothing).
+// Checks a load: every record is in the org with the sample key the generator gave it, and every
+// reference field holds the Id of the record the generator meant (so nothing points at the wrong
+// parent or at nothing).
 
 import type { Dataset } from './generate.ts';
 import type { Manifest } from './manifest.ts';
 import type { ObjectDescribe, OrgInfo } from './org.ts';
 import type { Plan } from './plan.ts';
-import { isReference } from './plan.ts';
+import { isReference, sampleKeyField } from './plan.ts';
 import { pool, query } from './sf.ts';
 
 export interface VerifyRow {
@@ -14,6 +15,8 @@ export interface VerifyRow {
     readonly found: number;
     readonly links: number;
     readonly wrongLinks: number;
+    /** Records whose sample key in the org is not the one the generator gave them. */
+    readonly wrongKeys: number;
 }
 
 export interface VerifyReport {
@@ -48,11 +51,14 @@ export async function verifyLoad(
             .filter((field) => isReference(field) && field.referenceTo !== 'User')
             .map((field) => field.apiName)
             .filter((field) => describes.get(object.apiName)?.fields.get(field)?.createable === true);
-        const soql = `SELECT ${['Id', ...fields].join(', ')} FROM ${object.apiName} WHERE CreatedById = '${org.userId}' AND CreatedDate >= ${since}`;
+        const keyField = sampleKeyField(object);
+        const selected = keyField === undefined ? ['Id', ...fields] : ['Id', keyField, ...fields];
+        const soql = `SELECT ${selected.join(', ')} FROM ${object.apiName} WHERE CreatedById = '${org.userId}' AND CreatedDate >= ${since}`;
         const inOrg = new Map((await query(org.alias, soql)).map((row) => [String(row['Id']), row]));
         let found = 0;
         let links = 0;
         let wrongLinks = 0;
+        let wrongKeys = 0;
         for (const record of records) {
             const id = manifest.ids[record.ref];
             const row = id === undefined ? undefined : inOrg.get(id);
@@ -61,6 +67,10 @@ export async function verifyLoad(
                 continue;
             }
             found += 1;
+            if (keyField !== undefined && row[keyField] !== record.values.get(keyField)) {
+                wrongKeys += 1;
+                problems.push(`${object.apiName} ${id}.${keyField} is ${String(row[keyField])}.`);
+            }
             for (const field of fields) {
                 const target = record.refs.get(field);
                 const expected = target === undefined ? null : (manifest.ids[target] ?? 'missing');
@@ -76,27 +86,32 @@ export async function verifyLoad(
                 }
             }
         }
-        return { type: object.apiName, expected: records.length, found, links, wrongLinks };
+        return { type: object.apiName, expected: records.length, found, links, wrongLinks, wrongKeys };
     });
-    const ok = rows.every((row) => row.expected === row.found && row.wrongLinks === 0);
+    const ok = rows.every((row) => row.expected === row.found && row.wrongLinks === 0 && row.wrongKeys === 0);
     return { rows, ok, problems };
 }
 
 /** Counts per object as a plain text table. */
 export function formatReport(report: VerifyReport): string {
     const width = Math.max(...report.rows.map((row) => row.type.length), 6);
-    const lines = [`${'Object'.padEnd(width)}  Expected  In org  Links  Wrong`];
-    for (const row of report.rows) {
-        lines.push(
-            `${row.type.padEnd(width)}  ${String(row.expected).padStart(8)}  ${String(row.found).padStart(6)}  ${String(row.links).padStart(5)}  ${String(row.wrongLinks).padStart(5)}`
+    const lines = [`${'Object'.padEnd(width)}  Expected  In org  Links  Wrong  Bad keys`];
+    const line = (name: string, values: readonly number[]): string =>
+        [name.padEnd(width), ...values.map((value, index) => String(value).padStart([8, 6, 5, 5, 8][index] ?? 5))].join(
+            '  '
         );
+    for (const row of report.rows) {
+        lines.push(line(row.type, [row.expected, row.found, row.links, row.wrongLinks, row.wrongKeys]));
     }
-    const expected = report.rows.reduce((sum, row) => sum + row.expected, 0);
-    const found = report.rows.reduce((sum, row) => sum + row.found, 0);
-    const links = report.rows.reduce((sum, row) => sum + row.links, 0);
-    const wrong = report.rows.reduce((sum, row) => sum + row.wrongLinks, 0);
+    const sum = (pick: (row: VerifyRow) => number): number => report.rows.reduce((total, row) => total + pick(row), 0);
     lines.push(
-        `${'Total'.padEnd(width)}  ${String(expected).padStart(8)}  ${String(found).padStart(6)}  ${String(links).padStart(5)}  ${String(wrong).padStart(5)}`
+        line('Total', [
+            sum((row) => row.expected),
+            sum((row) => row.found),
+            sum((row) => row.links),
+            sum((row) => row.wrongLinks),
+            sum((row) => row.wrongKeys)
+        ])
     );
     return lines.join('\n');
 }
