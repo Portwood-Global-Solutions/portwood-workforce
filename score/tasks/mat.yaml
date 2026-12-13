@@ -109,7 +109,7 @@ cards:
         - 'acceptInvite: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
         - 'recommendShifts: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "recommendShifts: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "recommendShifts: takes no record Id; it answers only the signed-in person's own records"
       blue_button: []
       regression:
         api: tests/regression/api/mat/MAT-001.spec.ts
@@ -195,8 +195,7 @@ cards:
           without the self scope answers 401 before any query'
         - 'saveMySkillsAndAvailability: no session, a blank, expired, revoked, or forged session, or one
           without the self scope answers 401 before any query'
-        - "saveMySkillsAndAvailability: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "saveMySkillsAndAvailability: a record Id outside the signed-in identity's scope answers PW_Error_Validation; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/mat/MAT-002.spec.ts
@@ -451,6 +450,65 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: MAT-007
+    title: 'Matching service: save how far a volunteer will travel'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'SkillsAndAvailability.maxDistanceKm had no field to keep it. Save it to the new Contact field
+      PW_Max_Distance_Km__c (Max Travel Distance (km)) in saveMySkillsAndAvailability, and return it from
+      getMySkillsAndAvailability and getSkillsAndAvailability; blank means any distance, and a value must be 1 to
+      99999 (else PW_Error_Validation). The portal save runs through PW_MatchingSkillsSystem for the resolved
+      Contact only. A follow-up of MAT-002, in its skills files; ranking by distance can use the field later.'
+    score_slices:
+      - score/contracts/matching.yaml#SkillsAndAvailability
+      - score/model/people.yaml#Contact
+    implements: []
+    consumes: []
+    follows:
+      - MAT-002
+    files:
+      - force-app/core/matching/classes/PW_MatchingSkillsService.cls
+      - force-app/core/matching/classes/PW_MatchingSkillsSelector.cls
+      - force-app/core/matching/classes/PW_MatchingSkillsSystem.cls
+    test_files:
+      - force-app/core/matching/classes/PW_MatchingSkillsServiceTest.cls
+      - force-app/core/matching/classes/PW_MatchingSkillsSystemTest.cls
+      - tests/regression/api/mat/MAT-007.spec.ts
+    read_only:
+      - score/contracts/matching.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/mat.feature
+    depends_on:
+      - MAT-002
+    acceptance:
+      feature: score/acceptance/mat.feature
+      scenarios:
+        - A volunteer saves how far they will travel
+    test_plan:
+      unit:
+        - saveMySkillsAndAvailability saves maxDistanceKm to PW_Max_Distance_Km__c, and both get operations return
+          it, within their budgets
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getSkillsAndAvailability for 200 people returns each distance within its budget
+      negative:
+        - a distance of 0, a negative one, or one over 99999 refuses with PW_Error_Validation and saves nothing
+      guest:
+        - 'saveMySkillsAndAvailability: the distance is saved only on the Contact the session resolves to, never
+          one named by the client'
+      blue_button: []
+      regression:
+        api: tests/regression/api/mat/MAT-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
   - id: MAT-006
     title: 'Catch up the MAT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -468,6 +526,7 @@ cards:
       - MAT-003
       - MAT-004
       - MAT-005
+      - MAT-007
     files: []
     test_files: []
     read_only:
@@ -478,6 +537,7 @@ cards:
       - MAT-003
       - MAT-004
       - MAT-005
+      - MAT-007
     acceptance:
       feature: score/acceptance/mat.feature
       scenarios: []
@@ -488,6 +548,7 @@ cards:
         - 'MAT-003: tests written apart from the code (FindPeopleScreen.test.tsx); regression scripts tests/regression/ui/mat/MAT-003.spec.ts and tests/regression/api/mat/MAT-003.spec.ts pass every scenario, with no fixme; the article find-the-right-people-for-a-shift with a screenshot of every step'
         - 'MAT-004: tests written apart from the code (MySkillsScreen.test.tsx); regression scripts tests/regression/ui/mat/MAT-004.spec.ts and tests/regression/api/mat/MAT-004.spec.ts pass every scenario, with no fixme; the article tell-us-your-skills-and-when-you-are-free with a screenshot of every step; a red team pass over its guest and public paths'
         - 'MAT-005: tests written apart from the code (pwSkillsAvailability.test.js); regression scripts tests/regression/ui/mat/MAT-005.spec.ts and tests/regression/api/mat/MAT-005.spec.ts pass every scenario, with no fixme; the article see-skills-and-free-times-on-a-record with a screenshot of every step'
+        - 'MAT-007: tests written apart from the code (PW_MatchingSkillsServiceTest.cls, PW_MatchingSkillsSystemTest.cls); regression scripts tests/regression/api/mat/MAT-007.spec.ts pass every scenario, with no fixme; a red team pass over the portal save'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -496,4 +557,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2000
+      changed_lines: 2400

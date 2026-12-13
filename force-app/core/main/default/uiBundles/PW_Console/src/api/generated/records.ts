@@ -138,6 +138,8 @@ export interface ContactRecord {
   Email: string | null;
   /** Phone. Best phone number. */
   Phone: string | null;
+  /** Mobile. Mobile phone number. Coordinators read it to match a walk-in to the right person. */
+  MobilePhone: string | null;
   /** Birthdate. Date of birth. Used for minimum ages and the minor check. */
   Birthdate: string | null;
   /** Mailing City. City for mail and distance matching. */
@@ -200,6 +202,8 @@ export interface ContactRecord {
   PW_Quiet_End_Hour__c: number | null;
   /** First Reminder (Hours Before). Hours before a shift for this person's first reminder. Blank uses Portwood Settings. */
   PW_Reminder_Lead_Hours__c: number | null;
+  /** Max Travel Distance (km). How far, in kilometers, this person will travel to a shift. Blank means any distance. */
+  PW_Max_Distance_Km__c: number | null;
   /** Preferred Language. The language for the portal and volunteer emails. */
   PW_Preferred_Language__c: ContactPreferredLanguage | null;
   /** Referred By. The volunteer who brought this person in. */
@@ -589,6 +593,11 @@ export const BROADCAST_STATUS_VALUES = [
 /** One Status value on Bulk Send. */
 export type BroadcastStatus = (typeof BROADCAST_STATUS_VALUES)[number];
 
+/** Kind values on Bulk Send (PW_Broadcast__c.PW_Kind__c). */
+export const BROADCAST_KIND_VALUES = ["Operational", "News"] as const;
+/** One Kind value on Bulk Send. */
+export type BroadcastKind = (typeof BROADCAST_KIND_VALUES)[number];
+
 /** Bulk Send (PW_Broadcast__c). A message to many people. It waits five minutes after Send so a mistake can be stopped before anyone reads it. */
 export interface BroadcastRecord {
   /** Record Id. */
@@ -607,6 +616,8 @@ export interface BroadcastRecord {
   PW_Audience_Json__c: string | null;
   /** Status. Scheduled sends wait for Send At. Stopped means staff pressed Stop sending. */
   PW_Status__c: BroadcastStatus;
+  /** Kind. Operational goes to everyone on the roster who can get email; News goes only to people who opted in to news email. */
+  PW_Kind__c: BroadcastKind | null;
   /** Send At. When sending starts. At least five minutes after Send is pressed. */
   PW_Send_At__c: string | null;
   /** Recipients. How many people it went to. */
@@ -2600,24 +2611,6 @@ export interface RoleRecord {
   PW_Seed_Ref__c: string | null;
 }
 
-/** Scheduled Job (PW_Scheduled_Job__mdt). The job catalog. The Setup Assistant schedules every active job here; each class is a PW_*Job. */
-export interface ScheduledJobMetadata {
-  /** Record name. */
-  DeveloperName: string;
-  /** Record label. */
-  MasterLabel: string;
-  /** Job Class. The PW_*Job Apex class to schedule. */
-  PW_Job_Class__c: string;
-  /** Schedule. When it runs, as a Salesforce cron expression such as 0 0 2 * * ?. */
-  PW_Cron__c: string;
-  /** Batch Size. Records per batch, for batch jobs. */
-  PW_Batch_Size__c: number | null;
-  /** Description. What the job does, in plain words. */
-  PW_Description__c: string | null;
-  /** Active. Clear this to stop scheduling the job. */
-  PW_Active__c: boolean;
-}
-
 /** Screening Plan (PW_Screening_Plan__c). The ordered steps a program or role needs before someone is cleared, like a hiring pipeline. */
 export interface ScreeningPlanRecord {
   /** Record Id. */
@@ -2781,6 +2774,10 @@ export interface SettingsMetadata {
   PW_Max_Wrong_Tries__c: number | null;
   /** Paid Seat Hold Hours. Hours a paid seat given from an event waitlist is held for payment before it goes to the next person. */
   PW_Paid_Hold_Hours__c: number | null;
+  /** Make Households. Give each volunteer with no Account a household Account, so staff can be given access to them. Turn off only if another app gives every Contact an Account. */
+  PW_Make_Households__c: boolean;
+  /** Household Owner. Username of the active user, with a role, who owns the household Accounts Portwood makes. Blank means the user who adds the person. */
+  PW_Household_Owner__c: string | null;
   /** Sign-In Requests per Hour. Sign-in emails allowed per email address or IP address each hour. */
   PW_Requests_Per_Hour__c: number | null;
   /** Sign-In Emails per Day. The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person's first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day. */
@@ -3647,6 +3644,8 @@ export interface WaiverTemplateRecord {
   PW_Body__c: string | null;
   /** Text Hash. SHA-256 fingerprint of the waiver text, set when the version is activated. */
   PW_Body_Digest__c: string | null;
+  /** Picked Programs and Roles. The programs and roles picked in the waiver wizard, saved by the wizard. Activating the waiver turns them into requirements. */
+  PW_Scope_Json__c: string | null;
   /** Valid For (Months). How long a signature lasts before the person must sign again. Leave blank for no end date. */
   PW_Validity_Months__c: number | null;
   /** Guardian Signs for Minors. When checked, a parent or guardian must sign for anyone under 18. */
@@ -3748,7 +3747,6 @@ export const OBJECT_API_NAMES = {
   roleRequirement: "PW_Role_Requirement__c",
   roleSkill: "PW_Role_Skill__c",
   role: "PW_Role__c",
-  scheduledJob: "PW_Scheduled_Job__mdt",
   screeningPlan: "PW_Screening_Plan__c",
   screeningStep: "PW_Screening_Step__c",
   serviceRequirement: "PW_Service_Requirement__c",

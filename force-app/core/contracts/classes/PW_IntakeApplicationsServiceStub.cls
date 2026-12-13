@@ -10,7 +10,8 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
     /**
      * Not built yet: take a public application; match or create the Contact (a new one gets
      * Volunteer Status Applicant); the answer is the same for known and unknown emails, and for
-     * spam caught by the honeypot or the Fastest Human Form setting.
+     * spam caught by the honeypot or the Fastest Human Form setting. With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -20,7 +21,8 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
 
     /**
      * Not built yet: staff type in a paper application; same matching rules, but staff see the
-     * duplicates.
+     * duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and
+     * 2 DML, counted here (A21).
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */

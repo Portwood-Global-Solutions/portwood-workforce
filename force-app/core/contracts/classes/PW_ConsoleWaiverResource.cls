@@ -33,7 +33,8 @@ global with sharing class PW_ConsoleWaiverResource {
 
     /**
      * The JSON body of Waiver.saveTemplateDraft: save the waiver wizard's draft (a new waiver, or a
-     * new version of a live one).
+     * new version of a live one). The picked programIds and roleIds are saved as JSON in Picked
+     * Programs and Roles (PW_Scope_Json__c, A21).
      *
      * Callers: staff. Budget: 2 SOQL, 1 DML, 600 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Wvr_Empty_Body.
@@ -53,9 +54,11 @@ global with sharing class PW_ConsoleWaiverResource {
     /**
      * The JSON body of Waiver.activateTemplate: publish a waiver version; the old version retires
      * and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement
-     * per picked role, or moves them from the old version.
+     * per picked role, or moves them from the old version. The picks come from the draft's Picked
+     * Programs and Roles (PW_Scope_Json__c): every current role of a picked program, plus each
+     * picked role (A21).
      *
-     * Callers: staff. Budget: 4 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 5 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Wvr_Empty_Body.
      */
     public class ActivateTemplateCall implements PW_ContractSupport.Call {
@@ -71,9 +74,10 @@ global with sharing class PW_ConsoleWaiverResource {
     }
 
     /**
-     * The JSON body of Waiver.listTemplates: list waivers and their versions for the Waiver Editor.
+     * The JSON body of Waiver.listTemplates: list waivers and their versions for the Waiver Editor,
+     * with the roles each one is required for.
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU.
      */
     public class ListTemplatesCall implements PW_ContractSupport.Call {
         /**

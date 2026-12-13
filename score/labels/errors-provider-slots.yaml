@@ -50,3 +50,10 @@ providerSlots.error.needsNote:
   es: Esto supera el límite anual de pagos para esta persona. Agrega una nota para aprobarlo.
   es_review: true
   description: Staff approved a claim over the yearly stipend limit without a note.
+
+providerSlots.error.badStatusChange:
+  customLabel: PW_Error_Prv_Bad_Status_Change
+  en: That status change isn't allowed for this record.
+  es: Ese cambio de estado no está permitido para este registro.
+  es_review: true
+  description: A provider result tried a status change the record cannot take.

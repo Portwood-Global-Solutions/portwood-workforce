@@ -25,7 +25,7 @@ public interface PW_IHoursEntryService {
      * The signed-in person submits off-site hours for approval.
      *
      * Callers: guestToken. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Hrs_Hours_Too_High.
+     * PW_Error_Validation, PW_Error_Hrs_Hours_Too_High, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param entry Entry.
      * @return one hours line for a person.

@@ -62,7 +62,32 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then the queued Message's HTML body shows "Ana &lt;b&gt;Ruiz&lt;/b&gt;" as text, never as markup
     And the note keeps "Join me!" and holds no http, https, www, or mailto link, and no anchor
     And the plain-text body holds no link from the note either
-    And the template's own joinLink is still in the body
+    And the email handed to Salesforce has the template's own joinLink, and the logged Message has "(hidden for security)" in its place, because joinLink is secret
+
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system @security
+  Scenario: Sign-in and email-change mail goes at once, and its secrets reach only the email
+    Given the Portwood Settings Quiet Hours Start is 21 and Quiet Hours End is 8, and it is 22:30 in the org's Default Time Zone
+    And a volunteer "Ava Reed" with Email "ava@example.org", Email Opt Out checked, and Preferred Channel "Portal Only"
+    When the system calls Messaging.sendTemplated with:
+      """json
+      {
+        "sends": [
+          { "contactId": "{Contact Ava Reed}", "templateKey": "PW_Login_Link", "mergeValues": { "loginDigits": "48213907", "loginLink": "https://portal.example.org/sign-in#link=K7Q2M9XA", "minutes": "15" } },
+          { "contactId": "{Contact Ava Reed}", "templateKey": "PW_Address_Change_Approve", "mergeValues": { "newEmail": "ava.new@example.org", "approveLink": "https://portal.example.org/confirm-email#link=P3W8R2TZ", "minutes": "30" } }
+        ]
+      }
+      """
+    Then both rows succeed and both emails are handed to Salesforce now, not held for quiet hours or skipped for Email Opt Out or Portal Only
+    And the emails hold "48213907", "K7Q2M9XA", and "P3W8R2TZ"
+    And neither logged Message (PW_Message__c.PW_Body__c), no Error Log, and no debug output holds "48213907", "K7Q2M9XA", or "P3W8R2TZ"; each logged Message has "(hidden for security)" in their place
+    And when the daily email limit is used up, the same sends fail their rows with "PW_Error_Msg_Daily_Limit" and nothing is held to send later
+
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system
+  Scenario: Mail to a plain address is written in the language the sender names
+    Given no Contact or User has the address "eva.nueva@example.org"
+    When the system calls Messaging.sendTemplated with one send to emailAddress "eva.nueva@example.org", language "es", and template "PW_Address_Change_Verify"
+    Then the email uses the Spanish version of the template
+    And the same send with no language uses the English version
 
   @card:MSG-001 @api @op:Messaging.sendTemplated @system @negative
   Scenario: Send templated is refused when Salesforce's daily email limit is reached
@@ -181,7 +206,8 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the Portwood Settings Bulk Send Wait (Minutes) is 5
-    And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", and "Cy Lane", and "Cy Lane" has Email Opt Out checked
+    And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", "Cy Lane", and "Dee Diaz"
+    And "Cy Lane" has Email Opt Out checked, "Dee Diaz" has Preferred Channel "Portal Only", and "Ava Reed" has News Email Opt-In unchecked
     When "Casey Coordinator" calls Messaging.sendMessage with:
       """json
       {
@@ -192,10 +218,11 @@ Feature: Messages, reminders, and how volunteers want to hear from us
         }
       }
       """
-    Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 1, and stopUntil 5 minutes from now
+    Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 2, and stopUntil 5 minutes from now
     And one Bulk Send (PW_Broadcast__c) is saved with:
       | field                          | value               |
       | Subject (PW_Subject__c)        | Parking has moved   |
+      | Kind (PW_Kind__c)              | Operational         |
       | Status (PW_Status__c)          | Scheduled           |
       | Send At (PW_Send_At__c)        | 5 minutes from now  |
       | Recipients (PW_Recipient_Count__c) | 2               |
@@ -242,6 +269,30 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
     When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with sendAt yesterday
     Then the call is refused with "PW_Error_Validation"
+
+  @card:MSG-007 @api @op:Messaging.sendMessage
+  Scenario: A News bulk send goes only to people who opted in to news email
+    Given the default Portwood Settings
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And volunteers "Ava Reed" with News Email Opt-In checked, "Ben Ortiz" with it unchecked, and "Dee Diaz" with it checked and Preferred Channel "Portal Only", none with a shift in 90 days
+    When "Casey Coordinator" calls Messaging.sendMessage to the NoShiftInDays audience with days 90, subject "We miss you", a body, and no kind
+    Then the call succeeds and returns a SendResult with queued 1 and skippedOptOut 2
+    And the Bulk Send has Kind "News", and only "Ava Reed" has a Queued Message
+    And the same send with kind "News" to Shift "Saturday Sort" also skips everyone without News Email Opt-In
+
+  @card:MSG-007 @api @op:Messaging.sendMessage @negative
+  Scenario: Operational is only for a roster, and the Tag audience waits for tags
+    Given the default Portwood Settings
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a volunteer "Ava Reed" with no shift in 90 days
+    And these cases, each tried on its own:
+      | audience kind  | kind        |
+      | NoShiftInDays  | Operational |
+      | Contacts       | Operational |
+      | Tag            |             |
+    When "Casey Coordinator" calls Messaging.sendMessage with the case's audience kind and kind, a subject, and a body
+    Then the call is refused with "PW_Error_Validation"
+    And no Bulk Send is saved
 
   @card:MSG-007 @api @op:Messaging.stopSend
   Scenario: Stop a held bulk send (the red Stop sending button on Home)
@@ -292,7 +343,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Bulk Send "Old news" with Status "Sent"
     And a Bulk Send "Never mind" with Status "Stopped"
     When "Casey Coordinator" calls Messaging.listPendingSends
-    Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", and sendsAt 4 minutes from now
+    Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", sendsAt 4 minutes from now, and kind "Operational"
 
   @card:MSG-007 @api @op:Messaging.sendReminders @system
   Scenario: Send shift and event reminders whose lead time has come
@@ -479,7 +530,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ben Ortiz" has a Message "Private note to Ben"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with bodyText "Hi" and inReplyToId the Id of "Private note to Ben"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Message is logged
 
   @card:MSG-002 @api @op:Messaging.replyAsVolunteer @guest @negative
@@ -1058,3 +1109,22 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And Eva's email has the Spanish greeting and footer
     And no greeting or footer text is written in Apex; each comes from a custom label
 
+  # ---------------------------------------------------------------------------------------------
+  # MSG-011 Messaging service: one-click links in reminders (A21)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-011 @api @op:Messaging.sendReminders @system
+  Scenario: A shift reminder carries one-click Confirm and Cancel links
+    Given a Confirmed Assignment for "Ana Ruiz" on a Shift "Saturday Sort" whose reminder time has come
+    When the reminder job runs
+    Then Ana gets a PW_Shift_Reminder email with a confirmLink and a cancelLink
+    And her reminder's Message has a Link Digest and Link Expires On the shift's start
+    And the Message body shows "(hidden for security)" in place of both links
+
+  @card:MSG-011 @api @op:Messaging.applyOneClick @op:Assignment.cancelAssignments @public
+  Scenario: A one-click Cancel from a reminder hands the spot to the waitlist
+    Given Ana's reminder for the full Shift "Saturday Sort" and "Ben Cole" first on its waitlist
+    When someone opens the reminder's cancelLink
+    Then Ana's Assignment has Status "Cancelled" and she gets the usual cancel notice
+    And Ben's Assignment becomes "Confirmed" through Waitlist.promoteNext
+    And opening the same link again answers "PW_Error_Msg_Link_Used"

@@ -676,7 +676,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
       | kind is "Mileage" and miles is missing           |
       | amount is -10                                    |
       | claimDate is 5 days from today                   |
-      | the receipt file is larger than 3 MB             |
+      | the receipt file is larger than 2 MB             |
     When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a claim where the case's problem
     Then the answer is HTTP 400 with label key "PW_Error_Validation"
     And no Expense Claim is saved
@@ -733,7 +733,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a volunteer "Ben Ortiz" with an Assignment "A-9" on a Shift that ended yesterday
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a complete mileage claim that names Assignment "A-9"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Expense Claim is saved
 
   @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims

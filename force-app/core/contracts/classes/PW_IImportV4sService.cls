@@ -19,10 +19,12 @@ public interface PW_IImportV4sService {
     PW_V4sDetectionDto detectV4s();
 
     /**
-     * Stage a migration of V4S jobs, shifts, and hours to Portwood objects.
+     * Stage a migration of V4S jobs, shifts, and hours to Portwood objects. More than 3,000 records
+     * of one kind (jobs, shifts, or hours) is refused with PW_Error_Too_Many before anything is
+     * staged.
      *
      * Callers: staff. Budget: 6 SOQL, 2 DML, 9000 ms CPU, 10000 KB heap. Errors:
-     * PW_Error_Mig_No_V4s.
+     * PW_Error_Mig_No_V4s, PW_Error_Too_Many.
      * @return what the import will do, before it runs.
      */
     PW_ImportPreviewDto stageV4sMigration();
