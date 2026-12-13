@@ -98,7 +98,7 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
         // When no Queueable slot is left in this transaction, the Messages stay Queued and the
         // next release sends them.
         if (!messageIds.isEmpty() && Limits.getQueueableJobs() < Limits.getLimitQueueableJobs()) {
-            System.enqueueJob(new PW_HeldSendJob(messageIds));
+            System.enqueueJob(new PW_HeldSendJob.Run(messageIds));
         }
     }
 
