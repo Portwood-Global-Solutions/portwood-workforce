@@ -59,18 +59,21 @@ public with sharing class PW_KioskDevicesService implements PW_IKioskDevicesServ
     }
 
     /**
-     * Turns a kiosk off and revokes its Portal Sessions.
+     * Turns a kiosk off and revokes its Portal Sessions. Kiosk Devices are never shared (A23), so a
+     * coordinator could not save one someone else made in user mode. Instead the caller must be able
+     * to edit Kiosk Devices and their Active field (a describe check), the device is read in user
+     * mode (coordinators reach every device through View All; Chapter Coordinators and event staff
+     * only their own), and only then PW_KioskDevicesSystem saves it.
      * @param deviceId the kiosk
      * @return the kiosk, now Retired
      */
     public PW_KioskDeviceViewDto retireDevice(Id deviceId) {
-        PW_Kiosk_Device__c device = deviceId == null ? null : selector.deviceById(deviceId);
+        PW_Kiosk_Device__c device = mayRetire() && deviceId != null ? selector.deviceById(deviceId) : null;
         if (device == null) {
             throw new PW_Exception('No such kiosk, or no access to it').withLabelKey('PW_Error_Not_Found');
         }
+        PW_KioskDevicesSystem.retire(device.Id);
         device.PW_Active__c = false;
-        Database.update(new PW_Kiosk_Device__c(Id = device.Id, PW_Active__c = false), AccessLevel.USER_MODE);
-        PW_KioskDevicesSystem.revokeSessions(device.Id);
         return view(device);
     }
 
@@ -81,6 +84,11 @@ public with sharing class PW_KioskDevicesService implements PW_IKioskDevicesServ
      */
     public PW_KioskSessionInfoDto unlockKiosk(PW_KioskUnlockRequestDto request) {
         return PW_KioskDevicesSystem.unlock(request);
+    }
+
+    private static Boolean mayRetire() {
+        return Schema.SObjectType.PW_Kiosk_Device__c.isUpdateable() &&
+            Schema.SObjectType.PW_Kiosk_Device__c.fields.PW_Active__c.isUpdateable();
     }
 
     private static void validate(PW_KioskDeviceDraftDto draft) {

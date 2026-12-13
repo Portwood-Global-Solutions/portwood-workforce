@@ -228,4 +228,72 @@ private class PW_KioskDevicesServiceTest {
             }
         }
     }
+
+    @IsTest
+    static void aCoordinatorRetiresAKioskSomeoneElseMade() {
+        User maker = coordinator();
+        User other = coordinator();
+        PW_Kiosk_Device__c device;
+        System.runAs(maker) {
+            device = PW_TestDataFactoryOperations.kioskDevice()
+                .put('PW_Location__c', PW_TestDataFactoryPrograms.location().insertOne().Id)
+                .insertOne();
+        }
+        System.runAs(other) {
+            Test.startTest();
+            PW_KioskDeviceViewDto view = service().retireDevice(device.Id);
+            Test.stopTest();
+            Assert.areEqual('Retired', view.status, 'Answered as Retired');
+        }
+        PW_Kiosk_Device__c saved = [
+            SELECT OwnerId, PW_Active__c
+            FROM PW_Kiosk_Device__c
+            WHERE Id = :device.Id
+            WITH SYSTEM_MODE
+        ];
+        Assert.isFalse(saved.PW_Active__c, 'Turned off, though another coordinator made it');
+        Assert.areEqual(maker.Id, saved.OwnerId, 'Still owned by its maker: nothing was shared');
+    }
+
+    @IsTest
+    static void retireRefusesAUserWhoCannotEditKiosks() {
+        User lead = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Shift_Lead' });
+        PW_Kiosk_Device__c device;
+        System.runAs(coordinator()) {
+            device = PW_TestDataFactoryOperations.kioskDevice()
+                .put('PW_Location__c', PW_TestDataFactoryPrograms.location().insertOne().Id)
+                .insertOne();
+        }
+        System.runAs(lead) {
+            try {
+                service().retireDevice(device.Id);
+                Assert.fail('Refused');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PW_Error_Not_Found', error.getLabelKey(), 'Refused as not found');
+            }
+        }
+        Assert.isTrue(
+            [SELECT PW_Active__c FROM PW_Kiosk_Device__c WHERE Id = :device.Id WITH SYSTEM_MODE].PW_Active__c,
+            'Still on'
+        );
+    }
+
+    @IsTest
+    static void eventStaffCannotRetireAKioskTheyDoNotOwn() {
+        User staff = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Event_Staff' });
+        PW_Kiosk_Device__c device;
+        System.runAs(coordinator()) {
+            device = PW_TestDataFactoryOperations.kioskDevice()
+                .put('PW_Location__c', PW_TestDataFactoryPrograms.location().insertOne().Id)
+                .insertOne();
+        }
+        System.runAs(staff) {
+            try {
+                service().retireDevice(device.Id);
+                Assert.fail('Refused');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PW_Error_Not_Found', error.getLabelKey(), 'Not found: not theirs to read');
+            }
+        }
+    }
 }

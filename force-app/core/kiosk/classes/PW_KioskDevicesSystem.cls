@@ -8,8 +8,10 @@
  * kiosk revokes sessions the guest user made, which staff cannot see. Pairing has
  * PW_KioskDevicesService save the fields staff set in user mode first; only then does
  * stampPairing write, in system mode, just the fields staff may not: the two digests, Paired On,
- * Paired By, and Unlocked On. Nothing here takes an Id from the client, and the answer is an
- * allow-listed DTO.
+ * Paired By, and Unlocked On. Kiosk Devices are never shared (A23), so retire saves a device
+ * someone else made, but only after PW_KioskDevicesService.retireDevice checked the caller may edit
+ * Kiosk Devices and read the device in user mode. Nothing here takes an Id from the client, and the
+ * answer is an allow-listed DTO.
  */
 public without sharing class PW_KioskDevicesSystem {
     /** Label key: a wrong, used, or unknown code, or kiosks are off. */
@@ -62,6 +64,16 @@ public without sharing class PW_KioskDevicesSystem {
             ),
             AccessLevel.SYSTEM_MODE
         );
+    }
+
+    /**
+     * Turns a kiosk off and revokes its open Portal Sessions. The caller has already checked the
+     * user may edit Kiosk Devices and can read this one.
+     * @param deviceId the kiosk the user read in user mode
+     */
+    public static void retire(Id deviceId) {
+        Database.update(new PW_Kiosk_Device__c(Id = deviceId, PW_Active__c = false), AccessLevel.SYSTEM_MODE);
+        revokeSessions(deviceId);
     }
 
     /**
