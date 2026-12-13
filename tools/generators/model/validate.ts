@@ -553,6 +553,35 @@ export function builderWithFields(object: ObjectDef): readonly FieldDef[] {
         .sort((a, b) => (a.apiName < b.apiName ? -1 : 1));
 }
 
+/**
+ * A Network's `networkMemberGroups` accepts only plain permission sets, and Salesforce makes someone a
+ * site member only when that set is assigned to them directly (inside a group it does not count). The
+ * set grants nothing itself, ships in the portal package, and stays out of every group, so no admin is
+ * led to think the group alone makes a member.
+ */
+function checkNetworkMember(model: Model, set: PermissionSetDef, problems: Problems): void {
+    if (!set.networkMember) {
+        return;
+    }
+    const where = `permission-sets.yaml ${set.alias}`;
+    if (set.group) {
+        problems.add(where, 'networkMember must be a plain permission set: a Network cannot name a group');
+    }
+    if (set.package !== 'portal') {
+        problems.add(where, 'networkMember must ship in the portal package (package: portal)');
+    }
+    if (!set.noDataAccess) {
+        problems.add(where, 'networkMember must grant nothing (noDataAccess: true)');
+    }
+    const groups = model.permissionSets.filter((other) => other.group && other.includes.includes(set.alias));
+    if (groups.length > 0) {
+        problems.add(
+            where,
+            `networkMember must be assigned directly, not through ${groups.map((group) => group.apiName).join(', ')}: a set inside a group does not make a site member`
+        );
+    }
+}
+
 /** Runs every check and returns the problems found, sorted. */
 export function validate(model: Model): string[] {
     const problems = new Problems();
@@ -565,6 +594,7 @@ export function validate(model: Model): string[] {
         if (set.label.length > 80) {
             problems.add(`permission-sets.yaml ${set.alias}`, 'label is longer than 80 characters');
         }
+        checkNetworkMember(model, set, problems);
     }
     for (const object of model.objects) {
         checkObjectNames(object, problems);

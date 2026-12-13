@@ -187,6 +187,11 @@ export interface PermissionSetDef {
     readonly short: string;
     /** Other aliases (plain permission sets) the group also includes, such as guest for portal. */
     readonly includes: readonly string[];
+    /**
+     * True for the plain set the portal Network names in `networkMemberGroups` (network.ts). A Network
+     * accepts only permission sets there, not groups, so the portal group includes this set.
+     */
+    readonly networkMember: boolean;
 }
 
 export interface Model {
@@ -651,7 +656,8 @@ function readPermissionSets(root: string): PermissionSetDef[] {
             package: packageOf(item['package'], `${where}.package`),
             group: optBool(item['group'], `${where}.group`),
             short: optStr(item['short'], `${where}.short`) ?? alias,
-            includes: strList(item['includes'], `${where}.includes`)
+            includes: strList(item['includes'], `${where}.includes`),
+            networkMember: optBool(item['networkMember'], `${where}.networkMember`)
         };
     });
 }

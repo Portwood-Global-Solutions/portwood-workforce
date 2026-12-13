@@ -393,7 +393,7 @@ Feature: Portal identity
     When the coordinator makes portal users for Ana and Ben
     Then the answer has 2 results, both with success true
     And each of them has an active User linked to their Contact, with their email and the profile "Portwood Portal User"
-    And each new User has the permission set "PW_Volunteer_Portal"
+    And each new User has the permission set group "PW_Volunteer_Portal" and the permission set "PW_Portal_Member", so the User is a member of the portal site
     And the call stays within 3 SOQL queries and 1 DML statement
 
   @card:IDN-002 @api @op:PortalIdentity.createPortalUsers @bulk

@@ -1898,6 +1898,12 @@
       "fieldPermissions": [],
       "objectPermissions": []
     },
+    "PW_Portal_Member": {
+      "customMetadataTypes": [],
+      "customSettings": [],
+      "fieldPermissions": [],
+      "objectPermissions": []
+    },
     "PW_Demographics": {
       "customMetadataTypes": [],
       "customSettings": [],

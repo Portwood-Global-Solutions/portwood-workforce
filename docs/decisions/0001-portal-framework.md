@@ -22,7 +22,7 @@ The portal build must follow these rules. The spike found each one the hard way:
 1. **Guest calls use plain same-origin `fetch` to Apex REST** through the site's API proxy: `${SFDC_ENV.apiPath}/services/apexrest/...`. Do not use the Data SDK's `sdk.fetch` for guest calls. It always asks `/ui-api/session/csrf` for a token first, and that endpoint answers guests with `401 INSUFFICIENT_ACCESS`. Turning on "API Enabled" for the guest did not change that.
 2. **Guest endpoints are `global` `@RestResource` classes** (`PW_Guest*Resource`, `without sharing`, header comment). CLAUDE.md now says so, and the contracts track generates them for every guest, lead, and kiosk operation. Aura endpoints on the React site path return the app's HTML, not data.
 3. **Logged-in calls send `X-CSRF-Token`.** For a logged-in user, the CSRF endpoint answers 200, and an Apex REST POST without the header is refused with 401. The generated client fetches the token once and sends it when it has one, as `src/api/spikeClient.ts` does.
-4. **Site membership comes from a packaged permission set**, listed in the Network's `networkMemberGroups`, not from member profiles an admin adds by hand (see Upgrade risks).
+4. **Site membership comes from a packaged permission set**, listed in the Network's `networkMemberGroups`, not from member profiles an admin adds by hand (see Upgrade risks). Since Gate 0 that set is `PW_Portal_Member`, assigned directly next to the `PW_Volunteer_Portal` permission set group (see "Gate 0: membership and permission set groups" below).
 5. **The Network metadata must not carry `newSenderAddress`.** It is a pending sender change; once the org's sender differs, every later Network deploy fails with "operation is not allowed".
 6. **Large org mode logins go through our own Apex REST login endpoint**, which calls `Site.login` and returns the frontdoor URL. React sites have no built-in login page and cannot be edited in Experience Builder. The only editor offered is "Agentforce Vibes", which admins never need to use.
 
@@ -59,6 +59,23 @@ Each of these left the response at `frame-ancestors 'self'`:
 
 So a website can link to the portal or use a script embed, but it cannot put the portal in a frame.
 
+## Gate 0: membership and permission set groups
+
+The score reconciliation turned every persona into a permission set group, so the portal persona is now the group `PW_Volunteer_Portal` (its access is split across small `PW_Grants_*` sets plus `PW_Guest`). The integrator tried it in a fresh scratch org with `force-app/core` and `force-app/portal` deployed and the spike's site (`Network`, `CustomSite`, `DigitalExperienceBundle`, `UIBundle`):
+
+| Try | Result |
+| --- | --- |
+| Network `networkMemberGroups` names the group `PW_Volunteer_Portal` | **Deploy refused**: "In field: permissionSet - no PermissionSet named PW_Volunteer_Portal found". A Network names permission sets and profiles only. |
+| Network names a plain, empty set `PW_Portal_Member` | Deploys. One `NetworkMemberGroup` row points at the set. |
+| A portal user (High Volume Customer Portal) gets the group `PW_Volunteer_Portal` with `PW_Portal_Member` inside it | **Not a member**: no `NetworkMember` row, after a wait and after removing and assigning the group again. |
+| A second portal user gets `PW_Portal_Member` assigned directly | **Member**: a `NetworkMember` row appears at once. |
+
+So:
+
+- `PW_Portal_Member` (`score/model/permission-sets.yaml`, `networkMember: true`) is a plain permission set in the portal package that grants nothing. It stays out of every group, because a set inside a group does not make a site member and would mislead an admin. The model generator refuses a `networkMember` set that is a group, grants anything, ships outside the portal package, or sits in a group.
+- The model generator writes the `networkMemberGroups` block of every Network in `force-app/portal/main/default/networks/` from the sets marked `networkMember` (`tools/generators/model/network.ts`); `generate:check` fails when the block drifts. The rest of the Network file belongs to the portal site's card. The block has no `profile` entry, because `admin` may not resolve in a subscriber org (Upgrade risks).
+- A portal login gets two assignments: the `PW_Volunteer_Portal` group for access and the `PW_Portal_Member` set for membership (step 9; `PortalIdentity.createPortalUsers`, IDN-002).
+
 ## Guest permissions actually needed
 
 - **`PW_Guest` permission set**: Apex class access to the guest classes. **Nothing else**: no object permissions, no field permissions, and no "API Enabled".
@@ -69,7 +86,7 @@ So a website can link to the portal or use a script embed, but it cannot put the
 
 - Apex class access to the portal classes.
 - The **"Apex REST Services"** user permission (`ApexRestServices`). Without it, every call answers `403 APEX_REST_SERVICES_DISABLED`. "API Enabled" is **not** needed.
-- Site membership. The spike ships it as a `networkMemberGroups` entry for the portal permission set, so assigning the permission set is enough. Users who held the permission set before the member group was added got access only after the set was removed and assigned again.
+- Site membership. The spike ships it as a `networkMemberGroups` entry for the portal permission set, so assigning the permission set is enough. Users who held the permission set before the member group was added got access only after the set was removed and assigned again. Since Gate 0 the member set is `PW_Portal_Member`, and it must be assigned directly (see below).
 - The license the spike used was **High Volume Customer Portal**. It is the same user type (`CspLitePortal`) as Customer Community, which the scratch org does not offer. Customer Community Plus and Partner Community were not tested.
 
 ## After install: what an admin clicks
@@ -92,7 +109,7 @@ So a website can link to the portal or use a script embed, but it cannot put the
 8. Pick the external profile:
    - Either Setup > Digital Experiences > **Settings** > check **Allow using standard external profiles for self-registration, user creation, and login** > Save,
    - or clone the Customer Community User profile and use the clone.
-9. For each volunteer: open the Contact > **Enable Customer User** > choose the license and profile from step 8 > Save. Then on the new user: **Permission Set Group Assignments** > add **Portwood Volunteer (Portal)** (`PW_Volunteer_Portal`) > Save. Do **not** add members under Workspaces > Administration > Members; see Upgrade risks.
+9. For each volunteer: open the Contact > **Enable Customer User** > choose the license and profile from step 8 > Save. Then on the new user: **Permission Set Group Assignments** > add **Portwood Volunteer (Portal)** (`PW_Volunteer_Portal`) > Save, and **Permission Set Assignments** > add **Portwood Portal Member** (`PW_Portal_Member`) > Save. The group gives access; only the directly assigned set makes the user a site member. Do **not** add members under Workspaces > Administration > Members; see Upgrade risks.
 
 **Optional**
 
@@ -105,7 +122,7 @@ Apex can do these, so the setup assistant should do them instead of the admin:
 - **Assign `PW_Guest` to the site guest user** (a `PermissionSetAssignment` insert; step 3 above).
 - **Check the site is active** and show step 4 if it is not.
 - **Check portal account owners have a role**, and list the accounts that fail (step 7).
-- **Assign the `PW_Volunteer_Portal` permission set group** when a volunteer gets a site login (step 9).
+- **Assign the `PW_Volunteer_Portal` permission set group and the `PW_Portal_Member` permission set** when a volunteer gets a site login (step 9).
 
 Apex cannot do these, so the assistant must guide the admin through the clicks:
 

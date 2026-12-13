@@ -10,6 +10,11 @@
 # in the shared sets' names. A persona without `group` stays one plain permission set (PW_Guest,
 # and PW_Demographics, which is assigned on top of a group). `package: portal` puts a set or group
 # in the portal package (force-app/portal) instead of core; `includes` adds plain sets to a group.
+# `networkMember: true` marks the plain set the portal Network names in `networkMemberGroups`. A
+# Network accepts only permission sets there, never a group, and Salesforce makes someone a site
+# member only when the set is assigned to them directly: the same set inside a group does not count.
+# So a portal login gets the PW_Volunteer_Portal group for access plus PW_Portal_Member for membership
+# (docs/decisions/0001-portal-framework.md).
 permissionSets:
   admin:
     group: true
@@ -62,6 +67,13 @@ permissionSets:
     description: The portal site guest user. No object or field permissions at all; Apex class access only, added by the portal fragments.
     noDataAccess: true
     # Ships in the portal package, because it grants the portal's REST resource classes.
+    package: portal
+  portalMember:
+    apiName: PW_Portal_Member
+    label: Portwood Portal Member
+    description: Site membership for the PW_Volunteer_Portal Experience site, named in the Network's member groups. Grants nothing else. Assign it directly with the Portwood Volunteer (Portal) group; inside a group it does not make a member.
+    noDataAccess: true
+    networkMember: true
     package: portal
   demographics:
     apiName: PW_Demographics

@@ -1,5 +1,5 @@
 // Model generator: score/model/*.yaml in, metadata, permission sets, the Apex factory,
-// TypeScript records, React fixtures, and the sample data plan out.
+// TypeScript records, React fixtures, the sample data plan, and the portal Network's member block out.
 //   node tools/generators/model/index.ts          write every output
 //   node tools/generators/model/index.ts --check  exit 1 if a fresh run would change any file
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { apexFiles } from './apex.ts';
 import { METADATA_ROOT, PORTAL_METADATA_ROOT, metadataFiles } from './metadata.ts';
 import { ScoreError, compare, loadModel } from './model.ts';
+import { networkFiles } from './network.ts';
 import { MODEL_FRAGMENT_DIR, permissionFiles } from './permissions.ts';
 import { sampleFiles } from './samples.ts';
 import { FIXTURES_FILE, RECORDS_FILE, typescriptFiles } from './typescript.ts';
@@ -73,6 +74,7 @@ function buildOutputs(): Map<string, string> {
     const parts = [
         metadataFiles(model),
         permissionFiles(ROOT, model),
+        networkFiles(ROOT, model),
         apexFiles(model),
         typescriptFiles(model),
         sampleFiles(model)
