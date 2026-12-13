@@ -23,12 +23,16 @@ Severity is security severity. Type says what kind of harm. "Live" means the att
 | RT-10 | Low | Rate-limit bypass | The per-IP request limit is skipped when no IP is passed, and an IPv6 host gets a fresh limit for every address in its /64 | `PW_MagicLinkService.cls` L62-64 | Apex | Fixed, verified (Apex) |
 | RT-11 | Medium | Account takeover | Re-test: nothing caps wrong codes across the org, so guesses spread over many volunteers and networks still add up (the org-wide part of RT-01's fix) | `PW_MagicLinkService.cls` L141-174 (fixed branch) | Apex | Fixed, verified (Apex): capped at 4,800 code checks a day for the org; trade-off in note R8 |
 | RT-12 | Medium | Availability | Re-test: every anonymous sign-in request, even for a made-up address, uses one of the org's daily async Apex executions | `PW_MagicLinkService.cls` L103-107; `PW_MagicLinkEmailJob.cls` L48-52 (fixed branch) | Apex | Fixed, verified (live + Apex) |
-| RT-13 | Low | Account enumeration | Re-test 2: a sign-in request for a volunteer's address locks and writes a row that one for a made-up address does not, so overlapping requests tell the two apart, and single requests still differ by about 8 ms | `PW_SignInLimits.cls` L57-66; `PW_MagicLinkService.cls` L63-68, L91-113 (`106e81b`) | Live + Apex | Open |
+| RT-13 | Low | Account enumeration | Re-test 2: a sign-in request for a volunteer's address locks and writes a row that one for a made-up address does not, so overlapping requests tell the two apart, and single requests still differ by about 8 ms | `PW_SignInLimits.cls` L57-66; `PW_MagicLinkService.cls` L63-68, L91-113 (`106e81b`) | Live + Apex | Fixed, verified (live + Apex) in re-test 3; the fix caused RT-14. Still fixed in re-test 4 |
+| RT-14 | **High** | Availability | Re-test 3: every sign-in request, even one its own address or network limit refuses, now locks one org-wide row, so a flood of refused requests from one network slows or fails sign-in from every network and can use up the org's limit on long-running requests | `PW_SignInLimits.cls` L57-74; `PW_RateLimiter.cls` L64-67; `PW_RateLimitSystem.cls` L24 (`9aebdb8`) | Live | Fixed, verified (live + Apex) in re-test 4; requests their own limits allow still queue: RT-15 |
+| RT-15 | Medium | Availability | Re-test 4: every sign-in request its own limits allow still holds one org-wide row while it makes its challenge, so a flood spread over a few hundred IPv4 addresses slows sign-in for everyone and can use up the org's limit on long-running requests | `PW_RateLimiter.cls` L80-90; `PW_SignInLimits.cls` L73-76; `PW_MagicLinkService.cls` L95-121, L243-249 (`57cfefa`) | Live (simulated networks) | Fixed, verified (live + Apex) in re-test 5, except while the org's email count sits just under a warning threshold: RT-16 |
+| RT-16 | Medium | Availability | Re-test 5: while the org's daily email count is within 16 of the 80% mark or of the cap, every sign-in request locks one warning-marker row as it ends, so a flood of made-up addresses spread over many networks queues again and can use up the org's limit on long-running requests | `PW_SharedLimit.cls` L98-116; `PW_SignInLimits.cls` L96-109, L201-205 (`20d60ba`) | Live (simulated networks) | Open: needs a fix, or the product owner's written acceptance, before a portal goes live |
+| RT-17 | Low | Account takeover | Re-test 5: a wrong code compared just as the org's wrong-code limit fills is refused and undone, its try on the code included, so the limit bounds counted wrong codes but not compared ones: each address with a live code gets one uncounted guess each time the limit fills | `PW_MagicLinkService.cls` L165-186; `PW_SignInLimits.cls` L119-168; `PW_SharedLimit.cls` L80-86 (`20d60ba`) | Live (simulated networks) | Open: Low; raises note R8's ceiling by up to about half |
 | RT-18 | Medium | Insider impersonation | Planned identity mail would log its secrets: sign-in codes and links, and email-change links, would be stored in the Message log staff can read, and a held send would keep them until it went out; the address-change mail could wait for quiet hours or be skipped for an opt-out | `score/templates/portal-identity.yaml`; `PW_MessagingSendsComposer.cls` (MSG-001 branch, before merge) | Review | Open: owner MSG-001. Secret merge values and the `urgent` class are in the score, and the template validator checks them |
 
-**Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. Nothing here blocks merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2).
+**Gate 0**: at first report, RT-01, RT-02, and RT-03 were open highs and blocked the gate. **Re-test (below): all three are fixed and verified; no high or critical is open, so the red team no longer blocks Gate 0.** **Re-test 2: RT-11 and RT-12 are fixed and verified, so no medium is open in shipped code. At that point nothing blocked merging `m0/security-fixes` into main.** Open: RT-06 (spike only, carried as rules for the portal card) and RT-13 (Low, found in re-test 2). **Re-test 3: RT-13 is fixed, but its fix introduced RT-14, a High: one network can slow or stop sign-in for the whole org, and with enough concurrent requests hit the org's limit on long-running requests, which refuses everyone's requests. RT-14 blocks merging `m0/security-fixes` into main until it is fixed.** **Re-test 4: RT-14 is fixed and verified, and no high is open, so no finding blocks merging `m0/security-fixes` into main.** The risk the builder accepted with the fix is RT-15 (Medium): requests that pass their own limits still go through the org one at a time, so a flood from a few hundred IPv4 addresses does what RT-14 did from one. It needs a fix, or the product owner's written acceptance, before a portal goes live. **Re-test 5 (`20d60ba`): RT-15 is fixed and RT-13 and RT-14 stay fixed, and no high is open. One medium is open: RT-16, which brings RT-15's queue back while the org's email count sits in one of two 16-email bands just under a warning threshold. Under the rule used so far it does not block the merge; it needs a fix (small) or the product owner's written acceptance before a portal goes live.** Also open: RT-17 (Low), RT-06 (portal card), and the choice of 8-digit codes (note R8).
 
-Paths are relative to `force-app/core/main/default/` on `m0/platform` (classes under `classes/`, objects under `objects/`, permission sets under `permissionsets/`) and to `force-app/portal/main/default/` on `m0/spike` for spike files. Line numbers are from `m0/platform` at `341bdab` and `m0/spike` at `59fd079`, except RT-11 and RT-12, which are from `m0/security-fixes` at `001c236`, and RT-13, from `106e81b`.
+Paths are relative to `force-app/core/main/default/` on `m0/platform` (classes under `classes/`, objects under `objects/`, permission sets under `permissionsets/`) and to `force-app/portal/main/default/` on `m0/spike` for spike files. Line numbers are from `m0/platform` at `341bdab` and `m0/spike` at `59fd079`, except RT-11 and RT-12, which are from `m0/security-fixes` at `001c236`, RT-13, from `106e81b`, RT-14, from `9aebdb8`, RT-15, from `57cfefa`, and RT-16 and RT-17, from `20d60ba`.
 
 ## Re-test: `m0/security-fixes` (2026-12-13)
 
@@ -119,6 +123,144 @@ After the live runs the org held 257 challenges with no Contact and 281 with one
 | Port, user name (`<site-host>@evil.example`), backslash, `%2F@`, a line break | Refused (Apex) |
 | The org's Salesforce Sites domain (`<my-domain>.scratch.my.salesforce-sites.com`) | Accepted (live). It is the org's own host, so no link value leaves the org, but it does not serve the portal, so links would break (RT-08's symptom). See note R2. |
 
+## Re-test 3: `m0/security-fixes` at `9aebdb8` (2026-12-13)
+
+**Scope.** The builder's answer to RT-13 and notes R2, R3, and R9: commit `9aebdb8`, read as a diff from `939719d`, with the code and not the builder's reasoning. Every sign-in request now locks and saves the org's daily email row, and an unknown address saves it with nothing added (`countNothing`). The wait is 18 ms, tuned end to end. Portal Address accepts only the domains of the portal site (`DomainSite`). 20% of Sign-In Emails per Day is kept for each address's first email of the day; requests the cap refuses are not counted; past the cap no challenge is made, so nothing already sent is cancelled. The `test.todo` check now parses TypeScript and ties each todo to an Open finding. Everything ran in a fresh scratch org.
+
+**Changes to tests.** None weakens what a test proves.
+
+| Change | Verdict |
+| --- | --- |
+| `[RT-04]`: the early `return` when the digest cannot be read is gone. The script now goes on with empty digests, skips the reversal, and signs in with an empty code, then makes the same final assertion | Proves the same thing. In the secure case the empty code can never sign in (`exchangeCode` refuses anything that is not 6 digits, before any count), so the test passes as before. If a digest is readable, the reversal runs as before and a recovered code fails the test. It passed live. |
+| `onceTheOrgsEmailsAreUsedUpNoChallengeOrJobIsIssued` replaced by `onceTheOrgsEmailsAreUsedUpNothingChangesAndSentCodesStayOpen`, plus `theLastFifthOfTheDailyEmailsIsKeptForFirstEmails` and `knownAndUnknownAddressesDoTheSameDatabaseWork` | The old assertions described the behavior note R3 asked to change; the new ones check the new behavior. |
+| `PW_RateLimiterTest` expects 8 refused bad rules instead of 4; `security-todo.test.ts` rewritten for the parser | Coverage added for the new options and checks. |
+
+The red team added `[RT-14]` to `tests/security/api` and a helper, `adminApexWhileBusy`, to `lib.ts` (it runs anonymous Apex without stopping the script's own requests).
+
+**Results (fresh scratch org).**
+
+| Suite | Result |
+| --- | --- |
+| Red team Apex (`PW_RedTeamSignInTest`, `PW_RedTeamSessionTest`) | 17 of 17 pass, `rt13` included. |
+| The builder's sign-in tests (same five classes) | 48 of 48 pass. |
+| Live (`tests/security/api`), before `[RT-14]` was added | 18 pass, 0 fail, 2 todo (`[RT-06]`, still red against the spike). `[RT-03]` and the rewritten `[RT-04]` passed. |
+| `[RT-14]` | Fails on `9aebdb8` (twice: other networks' sign-ins took 2,208 to 2,485 ms, and in the other run one failed outright, against 121 to 134 ms quiet). Passes on `106e81b` (twice). |
+
+**RT-13: fixed.** End to end through the site, three runs of 120 known and 120 unknown addresses in random order gave median differences (known minus unknown) of -8.8 ms (95% interval -21.6 to 7.8), +4.5 ms (-5.2 to 12.8), and +3.0 ms (-7.4 to 11.2). Every interval includes 0. In the held-lock test, a second known address now waited 3,179 and 3,218 ms and a made-up address 3,334 and 3,208 ms: both wait the same, so the wait no longer tells them apart.
+
+**RT-14: the same lock, from the other side.** The held-lock test also shows the cost of the fix. Every sign-in request in the org now waits for every other one, including requests that their own address or network limit refuses, since the row is locked before any limit answers. A flood from one network, made-up addresses only, with concurrent requests timed from other networks (anonymous Apex as the admin, each with its own source IP):
+
+| Concurrent requests from one network | Sign-in from other networks, quiet | During the flood | Other effects |
+| --- | --- | --- | --- |
+| 10 | 101 to 118 ms | 522 to 580 ms | 187 of 217 flood requests refused (429), as they should be |
+| 40 | 104 to 151 ms | 2,050 to 2,202 ms in one run; in another, one failed with `Record Currently Unavailable` and the rest took 137 to 1,354 ms | In the second run, 80 of 170 flood requests failed with the same lock error |
+| 120 | 101 to 157 ms | 6,565 to 7,273 ms in one run; in another, one failed with the lock error and two of the admin's runs returned nothing at all | The org's limit on long-running requests (`ConcurrentPerOrgLongTxn Limit exceeded`) refused 2, then 127, requests |
+| 120, on `106e81b` | 75 to 192 ms | 72 to 100 ms | None |
+
+**Notes R2, R3, R9: closed as written.**
+
+- *R2.* `siteHosts()` now reads `DomainSite` for the active portal site only. Live: the portal's domain was accepted; the org's Salesforce Sites domain and a subdomain were refused, and guest Apex built no link. The re-test 2 Apex guard still passes.
+- *R3.* By review and the builder's tests: past 80% of the cap only an address's first request of the day may send; a request the cap refuses adds nothing; past the cap no challenge is made, so codes and links already sent stay open; a request for an unknown address counts nothing but gets the same answer. One small edge: an address's daily count also counts requests that a network limit refused, so a volunteer whose first try came from a flooded shared network loses the first-email share for that day.
+- *R9.* Every form named in R9 is now caught: a skip option set from a variable, an early `return`, `t.skip()`, and command lines with a name or skip pattern. A `test.todo` must name a finding that this report lists as Open, and that finding's row must name the card. Deliberate dodges still get through: a destructured `const { skip } = test`, or `process.exit()` at the top of a file. The README says changes to the folder still need review; that is the right backstop.
+
+## Re-test 4: `m0/security-fixes` at `57cfefa` (2026-12-13)
+
+**Scope.** The builder's answer to RT-14 and the edge left in note R3: commit `57cfefa`, read as a diff from `8869ffc`, with the code and not the builder's reasoning. `PW_RateLimiter.tryAcquire` now counts in two steps. It locks, counts, and saves the request's own rows first: the address and network limits, then the address's requests per day (a new `ifOthersAllow` option, counted only when those allow). Only when all of them allow does it lock the shared `afterOthers` row: the org's daily emails, or the org's wrong codes. A request that loses a race to make one of its own rows counts again on the saved row before it can reach the shared one. The checks ran in the re-test 3 scratch org and in a fresh one.
+
+**Changes to tests.** None weakens what a test proves.
+
+| Change | Verdict |
+| --- | --- |
+| `knownAndUnknownAddressesDoTheSameDatabaseWork` sends the known and the unknown address from networks of their own instead of one shared network | Proves the same thing. With a shared network the second request updates the network row the first one made, and since `57cfefa` saves its own rows and the org row in separate statements, that shows up as one extra write that has nothing to do with the address. The red team's `rt13` already used a network per request. |
+| New: `aRequestItsNetworkRefusesLeavesTheAddressDayAndTheOrgRowAlone`, `aRequestThatRacedForItsOwnRowReachesNoSharedRowUnlessItsRecountAllows`, `aSharedRowIsLockedOnlyOnceTheOtherRulesAllow`, `aRuleThatCountsIfOthersAllowSkipsWhatTheyRefuse` | Coverage added. Nothing was removed or loosened. |
+
+The red team added an Apex guard for note R3, `r3ARequestItsNetworkRefusesKeepsTheAddresssFirstEmail`. Past 80% of the daily emails, a volunteer's first try comes from a network over its limit, and the next try comes from another network. It fails on `8869ffc` (no email: the refused try used up the first-email share) and passes on `57cfefa`.
+
+**Results.**
+
+| Suite | Result |
+| --- | --- |
+| Red team Apex (`PW_RedTeamSignInTest`, `PW_RedTeamSessionTest`) | 18 of 18 pass in both orgs, `r3` included. |
+| The builder's sign-in tests (same five classes) | 52 of 52 pass in both orgs. |
+| Live (`tests/security/api`, fresh org) | 19 pass, 0 fail, 2 todo (`[RT-06]`, still red against the spike). `[RT-03]`, `[RT-09]`, and `[RT-14]` pass. |
+| `[RT-14]` | Passes 3 of 3 (twice in the re-test 3 org, once in the full run). |
+
+**RT-14: fixed.** The same one-network flood as in re-test 3, made-up addresses only, with sign-ins from other networks timed as before:
+
+| Concurrent requests from one network | Sign-in from other networks, quiet | During the flood | Other effects |
+| --- | --- | --- | --- |
+| 40 | 104 to 141 ms | 99 to 142 ms | Flood answers were 200 or 429 only |
+| 120 | 107 to 153 ms | 107 to 168 ms | The same; no lock errors, no refusals by the long-running limit |
+
+**RT-15: the queue is still there for requests that are allowed.** The scripts can send from only one address, so these floods went through a scratch-only endpoint that sets the source address the sign-in service sees (see How to reproduce). Each IPv4 address is its own network to the per-network limit. Every flood used made-up `example.org` addresses, so no email went out.
+
+| Flood | Sign-in from other networks, quiet | During the flood | Other effects |
+| --- | --- | --- | --- |
+| 10 concurrent, each request from a new address | 122 to 144 ms | 635 to 767 ms | None |
+| 40 concurrent, each from a new address | 104 to 296 ms | 3,018 to 3,288 ms | None |
+| 40 concurrent over 20 addresses (about 10 requests each) | 115 to 218 ms | 1,497 to 1,790 ms | None |
+| 120 concurrent over 20 addresses | 111 to 137 ms | 1,542 and 1,699 ms; the other three were refused | `ConcurrentPerOrgLongTxn Limit exceeded` refused 3 of the 5 sign-ins and 13 flood requests |
+| 80 concurrent over 400 addresses for a minute (fresh org) | 127 to 277 ms | 5,556 to 8,595 ms, every probe, the whole minute | The long-running limit refused 59 requests. Each address sent about 2 requests; its limit is 30 per 15 minutes. About 14 requests a second got through |
+| The same, with the org's daily emails already used up (45 s) | 104 to 131 ms | 3,574 to 6,107 ms | None refused. With no challenge to make, each request holds the row for less, so about 22 a second got through |
+| 80 concurrent wrong-code checks over 400 addresses (45 s) | 115 to 133 ms | 101 to 221 ms | After 50 wrong codes the org-wide cap refused the rest, as designed. Sign-in requests were not slowed |
+
+So the builder's accepted risk is real and cheaper than "many networks" sounds; see RT-15.
+
+**RT-13: still fixed.** End to end through the site, three runs of 120 known and 120 unknown addresses in random order gave median differences (known minus unknown) of -2.6 ms (95% interval -19.2 to 8.0), -9.8 ms (-22.4 to 0.5), and -3.9 ms (-14.9 to 14.9). In the held-lock test a second known address waited 3,284 and 3,248 ms and a made-up address 3,280 and 3,273 ms. The builder's run whose interval excluded 0 does not matter. Across eight runs (the builder's five and these three) the median difference went from -9.8 to +13.7 ms and changed sign. With eight 95% intervals, one that misses 0 happens about one time in three by chance alone. Each run's interval also ignores network drift during the run, so it is too narrow. An attacker gets at most 10 requests a day per address, against the hundreds it would take to see a 10 ms shift in about 50 ms of noise, and the shift does not even keep its sign. The held-lock test, the sharper probe, shows no difference. Past the daily cap, known and unknown addresses are both refused the same way: a rule that counts nothing still answers against the count.
+
+**Note R3: its last edge is closed.** An address's requests per day now count only requests that its 15-minute limit and its network allowed (`ifOthersAllow`). The red team's `r3` guard and the builder's `aRequestItsNetworkRefusesLeavesTheAddressDayAndTheOrgRowAlone` both cover it.
+
+**No new regression in the races.** `[RT-09]` (concurrent first use of one key) passes. All but one spread flood started from cleared rate limits, so dozens of requests raced to make the org's row in their first moment. Across about 2,800 spread sign-in requests, 1,500 spread code checks, and 530 one-network flood requests, no answer was a 500 or a lock error. By review: a request that loses the race for one of its own rows counts again on the saved row before it can reach the shared row, and is refused if that count refuses it. A shared or per-day rule counted on the first try stays counted if the recount then refuses, so a race can only count more, never let more through. The remembered set of shared rows a transaction holds only matters to callers that count many requests in one transaction, never to a guest request.
+
+## Re-test 5: `m0/security-fixes` at `20d60ba` (2026-12-13)
+
+**Scope.** The builder's answer to RT-15: commit `20d60ba`, read as a diff from `6893a29`, with the code and not the builder's reasoning. A new class, `PW_SharedLimit`, spreads each of the org's two limits over several rows: 16 for Sign-In Emails per Day, 5 for Wrong Codes per 15 Minutes. A request counts as its last step: it locks one row picked at random, reads the others without a lock, and checks the cap against the sum. Past the cap it rolls back to a savepoint taken just after its own limits were counted, which undoes its challenge and its queued email job. Requests counting at the same moment can pass the cap by at most one per row less one. Code checks now check the org's wrong codes without a lock before the code is compared, and count a wrong code last; the refund for a right code is gone. The email job's daily count uses the same class. The checks ran in the re-test 3 and re-test 4 scratch orgs and in a fresh one.
+
+**Changes to tests.** None weakens what a test proves.
+
+| Change | Verdict |
+| --- | --- |
+| The wrong-code limit test fills the org's count to one short of the cap and sends one more wrong code, instead of filling it to the cap | Proves the same thing (past the limit even a right code is refused) and also covers reaching the limit and its warning. |
+| Email jobs are counted from `AsyncApexJob` instead of `Limits.getQueueableJobs()` | Correct: a job queued and then rolled back still counts in `Limits`. |
+| Tests for `afterOthers` and `refund` removed; `PW_SharedLimitTest` (9 methods) and `aWrongCodeThatRacesPastTheOrgLimitIsRefusedAndUndone` added | The removed tests covered options that no longer exist. Coverage added. |
+
+**Results.**
+
+| Suite | Result |
+| --- | --- |
+| Red team Apex (`PW_RedTeamSignInTest`, `PW_RedTeamSessionTest`) | 18 of 18 pass. |
+| The builder's sign-in tests (the five classes, plus `PW_SharedLimitTest`) | 59 of 59 pass. |
+| Live (`tests/security/api`, fresh org) | 19 pass, 0 fail, 2 todo (`[RT-06]`, still red against the spike). `[RT-03]`, `[RT-09]`, and `[RT-14]` pass. |
+
+**RT-15: fixed.** The re-test 4 floods again, through the same kind of scratch-only endpoint, made-up addresses only:
+
+| Flood | Sign-in from other networks, quiet | During the flood | Other effects |
+| --- | --- | --- | --- |
+| 80 concurrent over 400 addresses, 60 s | 128 to 184 ms | 98 to 152 ms | The flood reused 320 made-up email addresses, whose 5 requests per 15 minutes ran out after 1,600 requests; the rest were refused by those limits |
+| 80 concurrent, a new made-up address each time, over 4,000 addresses, 30 s | 136 to 144 ms | 802 ms at 4 s, then 130 to 242 ms | About 280 allowed requests a second (14 in re-test 4) |
+| 120 concurrent, the same, with the org's count at 700 | 119 to 172 ms | 131 to 210 ms | About 350 a second |
+| 80 concurrent wrong-code checks over 400 addresses, 30 s | 114 to 145 ms | 96 to 149 ms | 54 counted (the cap of 50, plus 4), the rest refused before their code was compared |
+
+The one slow probe came as the flood started, while the rows were first made; the builder's single 906 ms probe looks the same.
+
+**RT-16: the queue comes back just under a warning threshold.** `firstToReach` logs the 80% and 100% warnings once. Every allowed request whose total lands within 16 below a threshold locks and saves one marker row, the same row for all of them, including requests for unknown addresses, which count nothing (so that they do the same work as known ones, RT-13). Since made-up addresses never move the count, the band stays open, and each request takes the one marker row as it ends:
+
+| Flood (a new made-up address each time) | Org's email count | Sign-in from other networks, quiet | During the flood | Other effects |
+| --- | --- | --- | --- | --- |
+| 80 concurrent, 30 s | 790 (band below 800) | 164 to 234 ms | 674 ms, 803 ms, 3,684 ms, 4,964 ms, 518 ms | About 36 requests a second got through, against 280 outside the band |
+| 120 concurrent, 30 s | 990 (band below 1,000) | 141 to 192 ms | 429 to 3,542 ms | About 37 a second |
+| 240 concurrent, 25 s | 790 | 145 to 202 ms | 6,979 and 7,293 ms; two refused | The long-running limit (`ConcurrentPerOrgLongTxn`) refused 1,415 requests; 47 failed with a lock error |
+
+**RT-14: still fixed.** One network, 120 concurrent requests: other networks' sign-ins took 119 to 152 ms, against 113 to 168 ms quiet. `[RT-14]` passes.
+
+**RT-13: still fixed.** End to end through the site, three runs of 120 known and 120 unknown addresses in random order gave median differences (known minus unknown) of -8.1 ms (95% interval -22.0 to 17.8), -1.7 ms (-17.7 to 9.3), and +2.3 ms (-11.2 to 12.2). Every interval includes 0. In the held-lock test, a known address and a made-up one both took 163 to 166 ms behind a request holding its org row for 7 seconds: each request now holds one of 16 rows, so neither waited.
+
+**The savepoint rollback.** On the request path it does what it says. With the org's emails used up, five requests for a volunteer with an open code queued no email job and made no challenge, the count stayed at the cap, and the open code still signed in afterwards. A sixth was refused by the address's own limit: counts taken before the savepoint stay. On the code path it undoes too much: see RT-17.
+
+**The overshoot bound holds.** With one email left under the cap, 60 volunteers asking at once got 12, then 10, emails (the bound is 16, the one left plus 15); the org's count ended at 1,011 and 1,009. 300 wrong codes at once from an empty count: 54 counted, the cap plus 4. Counted codes are bounded; compared codes are not (RT-17).
+
+**The builder's remaining risks.** Acceptable as documented: the overshoot of up to 15 emails and 4 wrong codes a window; the email job's own count passing its cap by as much, with the platform's email reserve as the hard stop; a transaction that counts many times reading the other rows once (tests and batch jobs only, never a guest request); and a slow first moment while a flood makes its rows. None is a finding.
+
 ## How to reproduce
 
 Everything below runs against your own throwaway scratch org. Nothing here is packaged.
@@ -148,11 +290,11 @@ Everything below runs against your own throwaway scratch org. Nothing here is pa
 
 The harness (`tests/security/harness`) is two small Apex REST classes: a probe that echoes what guest Apex sees (IP address, headers, `Site.getBaseUrl()`), and a thin sign-in wrapper that calls `PW_MagicLinkService` and `PW_IdentityResolver` the way CLAUDE.md says a guest endpoint should (IP from `RestContext.request.remoteAddress`, results returned rather than thrown, one generic body per `PW_Exception`). The real `PW_Guest*Resource` classes do not exist yet; when they land, point the API scripts at them and delete the wrapper. A third class, `PW_RedTeamSeed`, writes sign-in records with known values in system mode for the scripts, since no permission set may write them any more (RT-04). The sign-in email labels now ship in core, so the harness no longer carries its own copy.
 
-Results at first report: every `[RT-nn]` API script and every `rt0n`/`rt10` Apex method failed (the finding reproduced); every `[guard]` script and the Apex guard `rt03GuardTheSiteGuestStillCannotReadContacts` passed. Re-test results are in the two Re-test sections above.
+Results at first report: every `[RT-nn]` API script and every `rt0n`/`rt10` Apex method failed (the finding reproduced); every `[guard]` script and the Apex guard `rt03GuardTheSiteGuestStillCannotReadContacts` passed. Re-test results are in the Re-test sections above.
 
 The Apex tests (`tests/security/apex`) need the platform identity classes and the generated `PW_TestDataFactory` (`createContacts`, `createLoginChallenges`, `createPortalSessions`, `createUser`). They take every record from the factory and use updates, deletes, and merges only on records it made. The live scripts send sign-in emails only to `example.com` addresses, which are never delivered. A scratch org allows only 15 single emails a day and one full run sends about 20, so the RT-03 script, which now checks that an email really went out, needs a fresh org or a new day.
 
-To repeat the RT-13 lock wait, use two anonymous Apex scripts as the admin. The first calls `PW_MagicLinkService.requestLink` for one volunteer's address, spins for 7 seconds, and ends with an error so nothing commits. While it spins, the second times `requestLink` for another volunteer's address (then, in another round, a made-up one), with its own source IP, and ends with an error the same way. To try Portal Address values, deploy the `PW_Settings.Default` record with the value. To clear it again, deploy the field with `<value xsi:nil="true"/>`; leaving the field out keeps the old value.
+The `[RT-14]` script makes about 300 requests from your network in about 20 seconds, then clears the rate limits. The flood uses made-up `example.com` addresses, so it sends no email. To repeat the RT-13 lock wait, use two anonymous Apex scripts as the admin. The first calls `PW_MagicLinkService.requestLink` for one volunteer's address, spins for 7 seconds, and ends with an error so nothing commits. While it spins, the second times `requestLink` for another volunteer's address (then, in another round, a made-up one), with its own source IP, and ends with an error the same way. The re-test 4 spread floods (RT-15) need many source addresses, which the scripts do not have. In a scratch org only, deploy a small Apex REST class, open to the site guest, that reads an address from the request body, sets it as `remoteAddress` on a new `RestRequest` in `RestContext`, calls `requestLink` (or `exchangeCode`), and puts the real request back. Never deploy such a class anywhere else: it lets the caller choose its network. Send 80 concurrent requests for made-up `example.org` addresses, each from the next of 400 documentation-range addresses, and time sign-ins from other addresses every few seconds. Clear the rate limits before and after. To start past the daily cap, first count the org's row up to it in anonymous Apex (`tryAcquire` with the `request:all:day` rule and `withCost` of the cap). For RT-16, set the org's count just under a threshold first (anonymous Apex: count `withCost` of, for example, 790 on a `PW_SharedLimit` for the `request:all:day` rule), then flood with a new made-up address for each request. For RT-17, seed open codes for 20 volunteers through `PW_RedTeamSeed`, set the org's wrong codes to one short of the cap, and send one wrong code for each volunteer at once, each from its own address; the endpoint can report `Limits.getQueries()` to tell a refusal before the comparison from one after it. Clear the rate limits in batches of under 10,000 rows. To try Portal Address values, deploy the `PW_Settings.Default` record with the value. To clear it again, deploy the field with `<value xsi:nil="true"/>`; leaving the field out keeps the old value.
 
 The test, harness, and script files scan at zero with the project's Code Analyzer selectors and the no-connections rule, and pass the repo's ESLint, Prettier, and `tsc` settings.
 
@@ -330,6 +472,58 @@ who may send urgent mail. MSG-001 builds it; IDN-008 sends the address-change ma
 scenarios are in `score/acceptance/msg.feature` ("Sign-in and email-change mail goes at once, and its
 secrets reach only the email").
 
+### RT-14 (High, re-test 3): one network can stall sign-in for the whole org
+
+**What is wrong.** To fix RT-13, `PW_SignInLimits.countRequest` now puts the org's daily email rule (`request:all:day`) in every request (L57-74). `PW_RateLimiter.tryAcquire` locks every rule's row in one `FOR UPDATE` query (`PW_RateLimitSystem` L24) before any rule answers (L64-67). So every sign-in request in the org, including one its own address or network limit will refuse a moment later, queues for that one row and holds it until its transaction ends. Before `9aebdb8`, only requests for known addresses took it.
+
+**Reproduction (live).** From one network, made-up addresses only, all but the first 30 refused with 429 (see the table in Re-test 3). Sign-in from other networks went from about 110 ms to about 550 ms with 10 concurrent requests, about 2.1 s with 40, and about 6.8 s with 120. Some of those sign-ins failed with `Record Currently Unavailable`. With 120, the org's limit on long-running requests refused requests (`ConcurrentPerOrgLongTxn Limit exceeded`), and two of the admin's own Apex runs returned nothing. That limit counts every synchronous request in the org, not just sign-in. The same 120-request flood against `106e81b` changed nothing (72 to 100 ms).
+
+**Impact.** No knowledge and one IP address: while the flood lasts, sign-in for everyone is slow or fails. With enough concurrent requests, other long requests in the org are refused too, including staff screens. The per-network limit does not help, because refused requests still take the lock.
+
+**Failing test.** Live: `[RT-14] a flood of refused sign-in requests from one network must not slow sign-in from other networks`. It runs 40 concurrent requests from the script's network for about 20 seconds. It times five sign-ins from other networks in Apex, and fails if any fails or takes 500 ms longer than the quiet median.
+
+**Remediation.** Lock the org-wide row only for a request that its own address and network limits allowed. For example, `tryAcquire` locks and counts the other rules first, then locks the `afterOthers` rule's row only when they all allow, for known and unknown addresses alike. RT-13 stays fixed, since both kinds of address still do the same work. A refused request never touches the shared row, and one network can then take it at most 30 times in 15 minutes. Keep the lock short: the 18 ms wait and the job enqueue run while the row is held. Then re-run `[RT-14]`, the held-lock test, and the timing check.
+
+**Fixed in re-test 4** (`57cfefa`): a request its own limits refuse no longer reads or locks the row. See Re-test 4.
+
+### RT-15 (Medium, re-test 4): sign-in requests from many networks still queue on one org-wide row
+
+**What is wrong.** Since `57cfefa`, only a request that its own address and network limits allow locks the org's daily email row (`PW_RateLimiter.cls` L80-90, `PW_SignInLimits.cls` L73-76). It then holds the row until it ends, while it retires the address's open challenges, issues and saves a new one, and queues the email job or spins the 18 ms wait (`PW_MagicLinkService.cls` L95-121, L243-249). So allowed sign-in requests still go through the whole org one at a time: about 14 a second in a scratch org, or 22 a second once the daily emails are used up and no challenge is made. The per-network limit counts one IPv4 address (or IPv6 /64), so every address an attacker controls adds 30 allowed requests every 15 minutes.
+
+**Reproduction (live, simulated networks).** 80 concurrent requests for made-up addresses, spread over 400 addresses (about 2 requests from each, far under every limit), made sign-in from other networks take 5.6 to 8.6 seconds for the whole minute, and the org's limit on long-running requests refused 59 requests. With the daily emails already used up, sign-in took 3.6 to 6.1 seconds. Smaller floods are in the table in Re-test 4. Code-check floods did not slow sign-in.
+
+**Impact.** The harm of RT-14, at a higher price. At 14 to 22 requests a second, about 420 to 660 IPv4 addresses, each sending one request every 30 seconds, keep the queue full for as long as they like; a botnet or a rented proxy pool has that many. While it lasts, sign-in is slow or fails for everyone. Once waits pass 5 seconds, the org's limit on long-running requests refuses every synchronous request in the org, staff screens included. The cap warnings in the error log fire, but nothing stops the flood. The same row also caps genuine sign-in at about 14 requests a second for the whole org, which a large event could reach.
+
+**Failing test.** None committed. The live scripts send from one address, and the harness must not let a caller choose its network. Reproduce with the scratch-only endpoint in How to reproduce. `[RT-14]` stays as the guard for the one-network case.
+
+**Remediation.** Stop making every allowed sign-in in the org wait for one row. For example: count the org's daily emails on several rows (say 16, one picked at random per request), and check the cap against their sum read without a lock, accepting an overshoot of at most the requests in flight. Or count without any lock, from the day's challenges that have a Contact, and leave the hard stop to the email job's own reserve. If a lock stays, take it last, just before the transaction ends, so the challenge work and the 18 ms wait run before it rather than under it. Keep RT-13's rule: known and unknown addresses do the same work. Then re-run `[RT-14]`, the held-lock test, the timing check, and the spread flood. The flood passes when, with 80 concurrent requests over 400 addresses, sign-in from other networks stays within 500 ms of quiet.
+
+**Fixed in re-test 5** (`20d60ba`): the org's counts are spread over several rows and taken last. See Re-test 5; the warning marker is RT-16.
+
+### RT-16 (Medium, re-test 5): one marker row brings the queue back near a warning threshold
+
+**What is wrong.** `PW_SignInLimits.countOrgEmail` asks `PW_SharedLimit.firstToReach` whether this request is the first to reach 80% of the daily emails, and the cap (L96-109, L201-205). For every allowed request whose total lands within 16 (the number of rows) below either threshold, `firstToReach` locks and saves one marker row, `reached:<threshold>:request:all:day`, as the request ends (`PW_SharedLimit.cls` L98-116). The same row serves every request in the band. Requests for unknown addresses do the marker work too, so as to match known ones (RT-13), but count nothing, so they never move the total out of the band.
+
+**Reproduction (live, simulated networks).** With the org's count at 790 or 990, floods of made-up addresses spread over 4,000 addresses slowed sign-in from other networks to 0.4 to 5 seconds with 80 or 120 concurrent requests. With 240, sign-ins took about 7 seconds or were refused, and the org's limit on long-running requests refused 1,415 requests. The same flood with the count at 700 changed nothing. See the table in Re-test 5.
+
+**Impact.** RT-15's outage, for as long as the count stays in a band: until 16 more emails to volunteers go out. An org sending close to its cap passes through both bands every day. An attacker who knows about 80 volunteer addresses can push the count into the lower band with 10 requests each, which note R3 already allows, and then needs only made-up addresses: about 36 requests a second fill the queue, which takes about 1,100 IPv4 addresses for a sustained attack, or far fewer for bursts. Unlike R3, this stops staff screens and existing sessions too, once the long-running limit fills.
+
+**Failing test.** None committed, for the same reason as RT-15. Reproduce with the scratch-only endpoint in How to reproduce.
+
+**Remediation.** Stop every request in the band from locking one row. For example, read the marker without a lock; only a request that counted, and finds the marker not yet taken, locks and sets it, and once it is taken every request only reads it. Known and unknown addresses then do the same work except for the one request a window that takes the marker. Then re-run the band floods: they pass when sign-in from other networks stays within 500 ms of quiet with the count at 790 and at 990.
+
+### RT-17 (Low, re-test 5): wrong codes compared as the limit fills are not counted
+
+**What is wrong.** `exchangeCode` checks the org's wrong codes without a lock (`PW_SignInLimits.cls` L145), compares the code, adds a try to the code (`PW_MagicLinkService.cls` L179), and counts the wrong code last (L185). If the org's limit filled in between, the count refuses and rolls back to the savepoint (`PW_SharedLimit.cls` L80-86), which also takes back the try on the code. The guess was compared all the same.
+
+**Reproduction (live, simulated networks).** With the org's wrong codes one short of the cap, 20 volunteers with open codes each got one wrong code at once: 5 were counted, 13 were compared and then refused and undone, and 2 were refused before the comparison. Afterwards 15 of the 20 codes showed no tries, though 18 had been compared. A second round, and a round of right codes, were all refused before the comparison. From an empty count, 300 wrong codes at once: 54 counted, 246 compared and undone.
+
+**Impact.** Checks for one address run one at a time (its own rate-limit row is locked for the whole check), and the count only rises within a window, so each address with a live code gets at most one uncounted guess each time the limit fills, once a window. Codes come only from sign-in emails, and a code lives 15 minutes, so the uncounted guesses are at most about 2 for each email sent: about 2,000 a day at the default caps, on top of about 5,200 counted (54 a window). That raises note R8's ceiling of 4,800 compared codes a day by up to about half, and lets one code take up to 7 guesses instead of 5. Codes stay 6 digits, so the R8 decision covers it.
+
+**Failing test.** None committed: the race happens inside one request. Reproduce with the scratch-only endpoint in How to reproduce.
+
+**Remediation.** Count the wrong code before the code is compared, on one of the five rows, and take the count back (roll back to a savepoint set just before it) when the code is right. The unlocked check still turns a flood away once the limit is full, so the row is held only by the few checks that count. At the least, save the code's try again after the rollback, so five wrong codes still end a code.
+
 ## Attacks that held
 
 Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` that passes today and must keep passing.
@@ -366,14 +560,14 @@ Each has a `[guard]` script in `tests/security/api/identity.security.test.ts` th
 ### Re-test notes (no finding)
 
 - **R1, the pepper and "Protected".** `PW_Identity_Setting__c` is a protected custom setting, but protection does nothing in a package with no namespace: a System Administrator can read the pepper in Setup or with SOQL. A Portwood Admin cannot (tested). That is acceptable, since a System Administrator can run Apex anyway, but the setting's description should not say only Portwood Apex reads it.
-- **R2, Portal Address (fixed in re-test 2).** It used to accept any https URL, so a typo would hand link values to whoever owns the mistyped host. Since `106e81b`, `PW_PortalAddress` accepts only https on a host in the org's `Domain` table, checked before each use, and every bypass tried in Re-test 2 was refused. One gap remains: the `Domain` table also lists the org's Salesforce Sites domain, which does not serve the portal. Accept only the domains of the portal's own site (`DomainSite` for that site). The settings screen must call `isOrgSiteAddress` when Portal Address is saved, as the class says; no screen exists yet.
-- **R3, caps as a lever.** Anyone can use up one volunteer's 10 sign-in emails a day, or, with about 100 real addresses, the org's 1,000, and so stop sign-in by email until the window ends (up to 24 hours later). Since `106e81b` the cap also stops new codes, and each request past it still retires the volunteer's open challenge, so a link already sent stops working. Sessions (30 days) keep working. The trade-off is reasonable, since the cap protects the org's shared email allowance. To make it harder to use: keep some of the cap for the first email of the day to each address, so repeats cannot starve first sends, and show staff in the Console when the cap is hit (it is logged as a warning).
+- **R2, Portal Address (fixed in re-test 2; closed in re-test 3).** It used to accept any https URL, so a typo would hand link values to whoever owns the mistyped host. Since `106e81b`, `PW_PortalAddress` accepts only https on a host in the org's `Domain` table, checked before each use, and every bypass tried in Re-test 2 was refused. One gap remains: the `Domain` table also lists the org's Salesforce Sites domain, which does not serve the portal. Accept only the domains of the portal's own site (`DomainSite` for that site). The settings screen must call `isOrgSiteAddress` when Portal Address is saved, as the class says; no screen exists yet.
+- **R3, caps as a lever (closed in re-test 3; its last edge closed in re-test 4).** Anyone can use up one volunteer's 10 sign-in emails a day, or, with about 100 real addresses, the org's 1,000, and so stop sign-in by email until the window ends (up to 24 hours later). Since `106e81b` the cap also stops new codes, and each request past it still retires the volunteer's open challenge, so a link already sent stops working. Sessions (30 days) keep working. The trade-off is reasonable, since the cap protects the org's shared email allowance. To make it harder to use: keep some of the cap for the first email of the day to each address, so repeats cannot starve first sends, and show staff in the Console when the cap is hit (it is logged as a warning).
 - **R4, which address a merge keeps.** If staff merge a volunteer's record into an impostor's and keep the impostor's address, the impostor's session stays valid on a record that now holds the volunteer's history. No session check can catch that. The merge how-to should tell staff to keep the address the volunteer proved, and to look at sign-in sessions before merging.
 - **R5, guest log writes.** The RT-05 fix writes a `PW_Error_Log__c` row directly when the guest cannot publish. If some guest input can trigger an unexpected error on demand, each request becomes a stored row. Limit log writes per network.
 - **R6, the sender.** Sign-in emails go out as the site guest user, from its platform-generated address (not a person's). For trust and deliverability, send from an org-wide email address set in Portwood Settings.
 - **R7, the email reserve.** In the scratch org (15 single emails a day) the jobs sent 18 with no "allowance used up" warning: the platform reserve did not stop parallel jobs at the edge. The Portwood daily cap, a row-locked rate-limit bucket, is the control that holds; keep its default well under the org's allowance.
-- **R8, the org-wide wrong-code limit (re-test 2).** Wrong Codes per 15 Minutes (50) caps guessing at 4,800 code checks a day for the whole org. An attacker who spends all of it needs about 160 real addresses (30 checks each a day) and about 960 sign-in emails to them (5 wrong codes end a code), nearly the whole daily email cap. That is roughly a 1 in 200 chance of one takeover a day, or about 1.75 a year, while code sign-in and most sign-in email are off for everyone. Before `106e81b` there was no ceiling at all. The cost: two networks and made-up addresses can keep code sign-in off for the whole org around the clock (about 50 requests every 15 minutes). Links and existing sessions keep working, so this hurts people who read email on one device and sign in on another, such as at an event kiosk. To get both a lower takeover rate and a lockout that takes more networks, use 8-digit codes. Then the email cap alone (1,000 a day, 5 tries each) bounds guessing at about one takeover in 55 years at full spend. The wrong-code limit could rise to, for example, 500 per 15 minutes, and the lockout would then need 17 networks.
-- **R9, the `test.todo` check.** `tools/generators/security-todo` catches `test.skip`, `test.only`, literal `skip`/`todo`/`only` options, and `t.skip()`. It does not catch a skip option set from a variable (`{ skip: !process.env.X }`), an early `return` inside a test, or a CLI skip pattern. It also lets any red script be parked under any open card. Allow `test.todo` only for findings this report lists as Open, and keep reviewing changes to `tests/security`.
+- **R8, the org-wide wrong-code limit (re-test 2; open for a product decision on 8-digit codes; RT-17 raises the ceiling below by up to about half).** Wrong Codes per 15 Minutes (50) caps guessing at 4,800 code checks a day for the whole org. An attacker who spends all of it needs about 160 real addresses (30 checks each a day) and about 960 sign-in emails to them (5 wrong codes end a code), nearly the whole daily email cap. That is roughly a 1 in 200 chance of one takeover a day, or about 1.75 a year, while code sign-in and most sign-in email are off for everyone. Before `106e81b` there was no ceiling at all. The cost: two networks and made-up addresses can keep code sign-in off for the whole org around the clock (about 50 requests every 15 minutes). Links and existing sessions keep working, so this hurts people who read email on one device and sign in on another, such as at an event kiosk. To get both a lower takeover rate and a lockout that takes more networks, use 8-digit codes. Then the email cap alone (1,000 a day, 5 tries each) bounds guessing at about one takeover in 55 years at full spend. The wrong-code limit could rise to, for example, 500 per 15 minutes, and the lockout would then need 17 networks.
+- **R9, the `test.todo` check (closed in re-test 3).** `tools/generators/security-todo` catches `test.skip`, `test.only`, literal `skip`/`todo`/`only` options, and `t.skip()`. It does not catch a skip option set from a variable (`{ skip: !process.env.X }`), an early `return` inside a test, or a CLI skip pattern. It also lets any red script be parked under any open card. Allow `test.todo` only for findings this report lists as Open, and keep reviewing changes to `tests/security`.
 
 ## Not covered yet
 
