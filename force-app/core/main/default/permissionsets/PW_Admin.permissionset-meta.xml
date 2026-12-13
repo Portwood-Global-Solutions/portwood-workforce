@@ -1523,6 +1523,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>PW_Portal_Session__c.PW_Contact__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>PW_Portal_Session__c.PW_Device_Label__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1534,6 +1539,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>PW_Portal_Session__c.PW_Last_Used_At__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Portal_Session__c.PW_Mode__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1654,6 +1664,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>PW_Rate_Limit_Bucket__c.PW_Count__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>PW_Rate_Limit_Bucket__c.PW_Window_Start__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2957,9 +2972,9 @@
         <allowDelete>true</allowDelete>
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
-        <modifyAllRecords>false</modifyAllRecords>
+        <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Portal_Session__c</object>
-        <viewAllRecords>false</viewAllRecords>
+        <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>true</allowCreate>

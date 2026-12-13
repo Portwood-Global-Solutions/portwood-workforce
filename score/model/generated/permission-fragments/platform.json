@@ -54,6 +54,11 @@
           "editable": true
         },
         {
+          "field": "PW_Portal_Session__c.PW_Contact__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Portal_Session__c.PW_Device_Label__c",
           "readable": true,
           "editable": true
@@ -69,12 +74,22 @@
           "editable": true
         },
         {
+          "field": "PW_Portal_Session__c.PW_Mode__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Portal_Session__c.PW_Revoked__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Rate_Limit_Bucket__c.PW_Count__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Rate_Limit_Bucket__c.PW_Window_Start__c",
           "readable": true,
           "editable": true
         },
@@ -156,8 +171,8 @@
           "allowRead": true,
           "allowEdit": true,
           "allowDelete": true,
-          "viewAllRecords": false,
-          "modifyAllRecords": false
+          "viewAllRecords": true,
+          "modifyAllRecords": true
         },
         {
           "object": "PW_Rate_Limit_Bucket__c",

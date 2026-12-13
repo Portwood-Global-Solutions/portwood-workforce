@@ -114,17 +114,18 @@ objects:
     name: { type: AutoNumber, label: Session Number, format: 'SES-{0000000}' }
     sharing: Private
     access:
-      admin: RED
+      # View All and Modify All so admins can sign out any volunteer (sessions are owned by the site's guest user).
+      admin: REDVM
     sample: { count: 30, fixtures: 2 }
     fields:
       PW_Contact__c:
         type: Lookup(Contact)
         label: Person
-        required: true
         relationshipName: PW_Portal_Sessions
         relationshipLabel: Portal Sessions
-        help: The person signed in.
+        help: The person signed in. Blank once the person's record is deleted; a session with no person never works.
         sample: { kind: parent }
+        factoryCreate: true
       PW_Session_Digest__c:
         type: Text(64)
         label: Session Key Digest
@@ -163,8 +164,7 @@ objects:
         label: Sign-In Type
         values: [Magic Link, Kiosk, Lead]
         default: Magic Link
-        required: true
-        help: How the session started.
+        help: How the session started. Blank counts as Magic Link.
         sample: { kind: pick, weights: [85, 10, 5] }
       PW_Kiosk_Device__c:
         type: Lookup(PW_Kiosk_Device__c)
@@ -255,8 +255,7 @@ objects:
       PW_Window_Start__c:
         type: DateTime
         label: Window Start
-        required: true
-        help: When the current counting window started.
+        help: When the current counting window started. Blank starts a new window.
         sample: { kind: datetime, days: [-1, 0], hours: [0, 23] }
         factory: Datetime.now()
       PW_Count__c:

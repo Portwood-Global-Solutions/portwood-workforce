@@ -197,8 +197,7 @@ public class PW_TestDataFactoryPlatform {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Portal_Session__c.SObjectType)
             .byParent('PW_Contact__c', 'PW_TestDataFactoryPeople.ContactBuilder')
             .byPattern('PW_Session_Digest__c', '{digest}')
-            .byDefault('PW_Expires_At__c', Datetime.now().addDays(30))
-            .byDefault('PW_Mode__c', 'Magic Link');
+            .byDefault('PW_Expires_At__c', Datetime.now().addDays(30));
 
         /**
          * @description Sets PW_Contact__c (Person).

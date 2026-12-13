@@ -1862,8 +1862,8 @@ export interface PortalSessionRecord {
   Name: string;
   /** Owner. */
   OwnerId: SalesforceId;
-  /** Person. The person signed in. */
-  PW_Contact__c: SalesforceId;
+  /** Person. The person signed in. Blank once the person's record is deleted; a session with no person never works. */
+  PW_Contact__c: SalesforceId | null;
   /** Session Key Digest. SHA-256 fingerprint of the session value. The value itself is never stored. */
   PW_Session_Digest__c: string;
   /** Expires At. When the session stops working. */
@@ -1874,8 +1874,8 @@ export interface PortalSessionRecord {
   PW_Device_Label__c: string | null;
   /** Last Used At. The last time the session was used. */
   PW_Last_Used_At__c: string | null;
-  /** Sign-In Type. How the session started. */
-  PW_Mode__c: PortalSessionMode;
+  /** Sign-In Type. How the session started. Blank counts as Magic Link. */
+  PW_Mode__c: PortalSessionMode | null;
   /** Kiosk Device. The kiosk tablet, for Kiosk sessions. */
   PW_Kiosk_Device__c: SalesforceId | null;
 }
@@ -2072,8 +2072,8 @@ export interface RateLimitBucketRecord {
   OwnerId: SalesforceId;
   /** Key Digest. SHA-256 fingerprint of what is counted (an email or IP address) and the action. */
   PW_Bucket_Digest__c: string;
-  /** Window Start. When the current counting window started. */
-  PW_Window_Start__c: string;
+  /** Window Start. When the current counting window started. Blank starts a new window. */
+  PW_Window_Start__c: string | null;
   /** Count. Requests counted in this window. */
   PW_Count__c: number | null;
 }

@@ -6912,7 +6912,7 @@
         {
           "apiName": "PW_Contact__c",
           "type": "Lookup",
-          "required": true,
+          "required": false,
           "referenceTo": "Contact",
           "rule": {
             "kind": "parent"
@@ -6987,7 +6987,7 @@
         {
           "apiName": "PW_Mode__c",
           "type": "Picklist",
-          "required": true,
+          "required": false,
           "values": [
             "Magic Link",
             "Kiosk",
@@ -7282,7 +7282,7 @@
         {
           "apiName": "PW_Window_Start__c",
           "type": "DateTime",
-          "required": true,
+          "required": false,
           "rule": {
             "kind": "datetime",
             "days": [
