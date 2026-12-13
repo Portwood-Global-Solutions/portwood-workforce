@@ -228,7 +228,7 @@ Feature: Event registration
     And a Registration on the Event for Maya has Source "Walk-Up", Status "Registered", and Party Size 1
     And it has one Attendee for Maya with Ticket Type "Adult"
     And the answer has status "Registered", a ticketCode, and paymentRequired false
-    And the call stays within 6 SOQL queries and 3 DML statements
+    And the call stays within 10 SOQL queries and 5 DML statements
 
   @card:EVT-002 @api @op:EventRegistration.registerWalkUp
   Scenario: A walk-up with a known email uses the existing contact

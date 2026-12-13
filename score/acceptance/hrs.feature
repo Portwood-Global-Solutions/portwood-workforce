@@ -142,7 +142,7 @@ Feature: Hours
     Then a Contact "Tia Moss" exists with email "tia.moss@example.org"
     And Tia has an Assignment on the shift with Status "Checked In" and Source "Walk-In"
     And the answer has matchedExisting false and waiverNeeded true
-    And the call stays within 6 SOQL queries and 2 DML statements
+    And the call stays within 10 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.addLedWalkIn @lead @negative @security
   Scenario: A shift lead cannot add a walk-in to a shift they do not lead
@@ -357,7 +357,7 @@ Feature: Hours
     And Ana is signed in to the portal
     When Ana asks for her hours for the last 30 days
     Then the answer lists 3 lines, newest first
-    And the lines are source "Shift" status "Approved" 3.00, source "TimeEntry" status "Pending" 2.00, and source "TimeEntry" status "Rejected" 1.00
+    And the lines are source "TimeEntry" status "Rejected" 1.00 (3 days ago), source "TimeEntry" status "Pending" 2.00 (5 days ago), and source "Shift" status "Approved" 3.00 (10 days ago)
     And no line belongs to Ben
 
   @card:HRS-002 @api @op:Hours.listMyHours @guest @negative
@@ -468,7 +468,7 @@ Feature: Hours
     When the coordinator lists hours waiting for approval in Food Pantry for the last 7 days
     Then the answer has 3 items: Ana, Ben, and Dee
     And Ana's item has source "Shift", hours 3.00, expectedHours 3.00, and flagged false
-    And Ben's item has hours 9.00, expectedHours 3.00, flagged true, and a flagReason
+    And Ben's item has hours 9.00, expectedHours 3.00, flagged true, and flagReason "PW_Hrs_Flag_Longer_Than_Shift"
     And Dee's item has source "TimeEntry" and no expectedHours
     And Eli's approved entry is not listed
     And the call stays within 4 SOQL queries and 0 DML statements
@@ -998,8 +998,9 @@ Feature: Hours
   Scenario: Hours by program this year match the Console totals
     Given the Program "Food Pantry" has 30.00 approved hours this year from Assignments and 6.00 from Time Entries
     And the Program "Youth Mentoring" has 12.00 approved hours this year
+    And the nightly job has saved this year's Hours Metric Snapshots
     And a coordinator with the PW_Coordinator permission set group
-    When the coordinator opens the PW_Hours_By_Program report (Hours by Program) in the Portwood Hours folder
+    When the coordinator opens the PW_Hours_By_Program report (Hours by Program) in the Portwood Hours folder, which adds up those snapshots by program
     Then the report shows Food Pantry 36.00 and Youth Mentoring 12.00 for this year
     And those numbers match the hours the Console shows for each program
 

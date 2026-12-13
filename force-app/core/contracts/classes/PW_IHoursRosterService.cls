@@ -38,8 +38,10 @@ public interface PW_IHoursRosterService {
 
     /**
      * Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone.
+     * With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML,
+     * counted here (A21).
      *
-     * Callers: staff. Budget: 5 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 9 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Hrs_Shift_Not_Today.
      * @param request Request.
      * @return the walk-in's assignment and whether a waiver is still needed.
@@ -47,9 +49,10 @@ public interface PW_IHoursRosterService {
     PW_WalkInResultDto addWalkIn(PW_WalkInRequestDto request);
 
     /**
-     * A shift lead adds a walk-in to a shift they lead.
+     * A shift lead adds a walk-in to a shift they lead. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      *
-     * Callers: leadToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 10 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Hrs_Shift_Not_Today.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.

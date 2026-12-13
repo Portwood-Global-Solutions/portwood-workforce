@@ -163,7 +163,9 @@ errors:
 operations:
   saveTemplateDraft:
     part: Templates
-    summary: Save the waiver wizard's draft (a new waiver, or a new version of a live one).
+    summary: >-
+      Save the waiver wizard's draft (a new waiver, or a new version of a live one). The picked programIds
+      and roleIds are saved as JSON in Picked Programs and Roles (PW_Scope_Json__c, A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -178,6 +180,8 @@ operations:
     summary: >-
       Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes
       the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version.
+      The picks come from the draft's Picked Programs and Roles (PW_Scope_Json__c): every current role of a
+      picked program, plus each picked role (A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -186,10 +190,10 @@ operations:
     errors: [PW_Error_Not_Found, PW_Error_Wvr_Empty_Body]
     reads: [WaiverTemplate, Requirement, RoleRequirement, Role]
     writes: [WaiverTemplate, Requirement, RoleRequirement]
-    budget: { soql: 4, dml: 3, cpuMs: 1000 }
+    budget: { soql: 5, dml: 4, cpuMs: 1500 }
   listTemplates:
     part: Templates
-    summary: List waivers and their versions for the Waiver Editor.
+    summary: List waivers and their versions for the Waiver Editor, with the roles each one is required for.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -198,7 +202,7 @@ operations:
     errors: []
     reads: [WaiverTemplate, WaiverSignature]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 500 }
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
   listSignedWaivers:
     part: Signing
     summary: List signed waivers for volunteers (Volunteer 360 Waivers tab).

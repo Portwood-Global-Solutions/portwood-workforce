@@ -74,7 +74,7 @@ public inherited sharing class PW_HoursApprovalItemDto {
     public Boolean flagged;
 
     /**
-     * Flag reason. Optional.
+     * The label key that says why, such as PW_Hrs_Flag_Longer_Than_Shift. Optional.
      */
     @AuraEnabled
     public String flagReason;

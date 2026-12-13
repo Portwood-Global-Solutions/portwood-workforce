@@ -229,7 +229,9 @@ operations:
     budget: { soql: 4, dml: 0, cpuMs: 500 }
   addMyGroupMembers:
     part: Groups
-    summary: A group leader or household manager adds members.
+    summary: >-
+      A group leader or household manager adds members. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -245,7 +247,7 @@ operations:
       ]
     reads: [VolunteerGroup, GroupMember, Contact]
     writes: [Contact, GroupMember, Account]
-    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+    budget: { soql: 9, dml: 5, cpuMs: 1000 }
   removeMyGroupMember:
     part: Groups
     summary: A group leader takes someone out of their group (their Contact stays).

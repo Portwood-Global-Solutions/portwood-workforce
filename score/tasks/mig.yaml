@@ -78,10 +78,10 @@ cards:
           SOQL, 3 DML, 9000 ms CPU'
         - 'saveMapping: Save the column matches and what to do with duplicates; budget 3 SOQL, 1 DML, 4000 ms
           CPU'
-        - 'runTrial: Import the first 10 rows so the admin can check them; budget 8 SOQL, 6 DML, 4000 ms CPU'
+        - 'runTrial: Import the first 10 rows so the admin can check them; budget 12 SOQL, 8 DML, 4000 ms CPU'
         - 'runImport: Import the rest in the background, with triggers bypassed and rollups rebuilt after;
           budget 2 SOQL, 1 DML, 500 ms CPU'
-        - "importChunk: Import one chunk of rows (the batch job's work); budget 10 SOQL, 8 DML, 9000 ms CPU"
+        - "importChunk: Import one chunk of rows (the batch job's work); budget 14 SOQL, 10 DML, 9000 ms CPU"
         - "importChunk: each row records What It Did (Created or Updated); an Updated row saves the changed
           fields' old values in Values Before, and undoImport puts exactly those back"
         - 'undoImport: Remove every record one batch created and restore what it updated; budget 4 SOQL, 6

@@ -204,10 +204,15 @@ cards:
     files:
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarService.cls
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarSelector.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarChange.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarCopy.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarCancel.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarNotices.cls
     test_files:
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarServiceTest.cls
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarSelectorTest.cls
       - tests/regression/api/shf/SHF-003.spec.ts
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarEditsTest.cls
     read_only:
       - score/contracts/shift-generation.yaml
       - force-app/core/contracts/classes/

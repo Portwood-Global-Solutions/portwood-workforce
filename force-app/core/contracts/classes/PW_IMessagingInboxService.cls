@@ -20,7 +20,9 @@ public interface PW_IMessagingInboxService {
 
     /**
      * A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on
-     * the thread.
+     * the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef;
+     * PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text,
+     * it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.
