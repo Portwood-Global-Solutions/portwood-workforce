@@ -4,7 +4,7 @@
  * chapter's records. Chapters are read in user mode through PW_ChaptersSharingSelector; groups,
  * members, and shares are written through PW_ChaptersSharingSystem. Group members are setup records
  * that may not change in the same transaction as other records, so recalculateSharing makes the
- * groups and points the chapters at them, then PW_ChapterSharingJob brings the members in step in
+ * groups and points the chapters at them, then PW_ChapterMembersJob brings the members in step in
  * its own transaction.
  */
 public with sharing class PW_ChaptersSharingService implements PW_IChaptersSharingService {
@@ -51,7 +51,7 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
             }
         }
         PW_ChaptersSharingSystem.saveGroups(new List<Group>(), moved);
-        PW_ChapterSharingJob.syncMembersLater(new List<Id>(ids));
+        PW_ChapterMembersJob.syncMembersLater(new List<Id>(ids));
         return chapters.size();
     }
 

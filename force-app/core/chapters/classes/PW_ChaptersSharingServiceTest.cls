@@ -153,13 +153,14 @@ private class PW_ChaptersSharingServiceTest {
     @IsTest
     static void recordsAreSharedWithTheirChapterAndOldSharesTakenBack() {
         User runner = admin();
+        User casey = coordinatorUser();
         PW_Chapter__c riverCity;
         PW_Chapter__c north;
         PW_Program__c tutoring;
         Contact ana;
         PW_Time_Entry__c entry;
         System.runAs(runner) {
-            riverCity = chapter('River City Chapter', coordinatorUser().Id);
+            riverCity = chapter('River City Chapter', casey.Id);
             north = chapter('North Chapter', null);
             SERVICE.recalculateSharing(new List<Id>{ riverCity.Id, north.Id });
         }
