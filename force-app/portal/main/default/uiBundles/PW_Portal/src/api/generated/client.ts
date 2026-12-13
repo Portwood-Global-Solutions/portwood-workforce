@@ -92,7 +92,7 @@ export class EligibilityClient {
     this.transport = transport;
   }
 
-  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
+  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance. */
   checkMyEligibility(input: InputOf<'Eligibility.checkMyEligibility'>): Promise<OutputOf<'Eligibility.checkMyEligibility'>> {
     return this.transport.invoke('Eligibility.checkMyEligibility', input);
   }
@@ -254,7 +254,7 @@ export class ImpactClient {
   }
 }
 
-/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. */
+/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. A23: the Safety Officer set has Modify All on Incidents, so the safety officer follows up every incident whoever reported it; Incidents get no sharing, so everyone else sees only the ones they reported. */
 export class IncidentsClient {
   private readonly transport: PwTransport;
 
@@ -569,7 +569,7 @@ export class RecognitionClient {
   }
 }
 
-/** Screening: Screening plans and the onboarding pipeline: ordered steps per program or role, a board of volunteers by step, references answered on a public single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up. A plan covers one program or one role, never both. Enrolling someone never starts a background check: a Background Check step waits for a Safety Officer, who starts the check from the Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears. Only a Safety Officer or an admin can decide a Background Check step. Clearance counts a step as done when its Screening Progress is Passed or Waived; it never reads background check records. Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a role. */
+/** Screening: Screening plans and the onboarding pipeline: ordered steps per program or role, a board of volunteers by step, references answered on a public single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up. A plan covers one program or one role, never both. Enrolling someone never starts a background check: a Background Check step waits for a Safety Officer, who starts the check from the Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears. Only someone who may edit Background Checks (a describe check on PW_Background_Check__c: Safety Officers and admins) can decide a Background Check step. Clearance counts a step as done when its Screening Progress is Passed or Waived, or, for a Training step, when the person has a current Passed enrollment in the step's course (A23); it never reads background check records. Staff change Screening Progress others made through the A23 shares (CHP-010). Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a role. */
 export class ScreeningClient {
   private readonly transport: PwTransport;
 
@@ -587,7 +587,7 @@ export class ScreeningClient {
     return this.transport.invoke('Screening.submitReference', input);
   }
 
-  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step. */
   listMyScreeningSteps(): Promise<OutputOf<'Screening.listMyScreeningSteps'>> {
     return this.transport.invoke('Screening.listMyScreeningSteps', {});
   }

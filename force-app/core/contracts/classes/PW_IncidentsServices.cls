@@ -7,7 +7,9 @@
  * follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that
  * feed a satisfaction score per program and per lead. Safety contacts are the active users in the
  * Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one
- * is set.
+ * is set. A23: the Safety Officer set has Modify All on Incidents, so the safety officer follows up
+ * every incident whoever reported it; Incidents get no sharing, so everyone else sees only the ones
+ * they reported.
  *
  * Each part is built by one task card as a class in force-app/core/incidents/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

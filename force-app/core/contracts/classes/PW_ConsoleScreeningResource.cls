@@ -88,10 +88,15 @@ global with sharing class PW_ConsoleScreeningResource {
     /**
      * The JSON body of Screening.enrollVolunteers: put volunteers on a plan (by hand, or on
      * application approval): one Not Started Screening Progress per step. It never starts a
-     * background check.
+     * background check. A23: each person gets their own RecordResult and the call never fails as a
+     * whole for one of them: PW_Error_Scr_Already_Enrolled for someone already on the plan, while
+     * the rest enroll; a missing plan gives every row PW_Error_Not_Found and an inactive plan
+     * PW_Error_Validation. Each new Screening Progress links Application to the person's newest
+     * Approved application for the plan's program (for a role plan, the role's program); there is
+     * no role field on applications.
      *
      * Callers: staff, system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Scr_Already_Enrolled.
+     * PW_Error_Scr_Already_Enrolled, PW_Error_Not_Found, PW_Error_Validation.
      */
     public class EnrollVolunteersCall implements PW_ContractSupport.Call {
         public Id planId;
@@ -109,8 +114,8 @@ global with sharing class PW_ConsoleScreeningResource {
     /**
      * The JSON body of Screening.decideSteps: pass, fail, or waive volunteers on a step. A Failed
      * status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless
-     * the caller is a Safety Officer or an admin. A person who has now passed every required step
-     * for a role gets PW_Screening_Cleared.
+     * the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now
+     * passed every required step for a role gets PW_Screening_Cleared.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation, PW_Error_Scr_Check_Step_Locked.
@@ -169,7 +174,9 @@ global with sharing class PW_ConsoleScreeningResource {
 
     /**
      * The JSON body of Screening.getClearance: whether each volunteer has passed every required
-     * step for each role (Eligibility calls this).
+     * step for each role (Eligibility calls this). It reads in user mode, so a staff caller sees
+     * only what they may; a portal path uses getClearanceAsSystem. A Training step counts as done
+     * for a current Passed Course Enrollment in its course (A23).
      *
      * Callers: staff, system. Budget: 5 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Too_Many.
      */

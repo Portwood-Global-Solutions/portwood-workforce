@@ -64,7 +64,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.MyDataFile;
   };
-  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
+  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance. */
   'Eligibility.checkMyEligibility': {
     input: { shiftIds: T.RecordId[]; };
     output: T.EligibilityResult[];
@@ -424,7 +424,7 @@ export type OperationMap = {
     input: { response: T.ReferenceResponse; };
     output: T.SubmitResult;
   };
-  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step. */
   'Screening.listMyScreeningSteps': {
     input: Record<string, never>;
     output: T.MyScreeningStep[];

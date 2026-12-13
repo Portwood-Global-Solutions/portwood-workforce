@@ -8,7 +8,12 @@
  */
 public inherited sharing class PW_MessagingInboxServiceStub implements PW_IMessagingInboxService {
     /**
-     * Not built yet: conversations for the Messages screen.
+     * Not built yet: conversations for the Messages screen. A23: Messages are never shared (shift
+     * leads, event staff, and safety officers see only what they sent). A caller with View All on
+     * Message reads every thread. A caller who may edit Messages but has no View All (a Chapter
+     * Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's),
+     * whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone
+     * else gets only the threads they wrote in.
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */

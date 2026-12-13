@@ -24,7 +24,9 @@ public interface PW_IMessagingSendsService {
      * PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its
      * language (blank is English). A22: a conversation template (PW_Staff_Reply) is never skipped
      * for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own
-     * message.
+     * message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey,
+     * times in UTC) attached, and like one with a secret value it is never held: it goes now, or
+     * its row fails.
      *
      * Callers: system. Budget: 4 SOQL, 1 DML, 5000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Msg_Daily_Limit, PW_Error_Validation.

@@ -73,7 +73,11 @@ global without sharing class PW_GuestScreeningResource {
 
     /**
      * The JSON body of Screening.listMyScreeningSteps: the signed-in volunteer's progress through
-     * screening. It takes no record Id; it reads only their own Screening Progress.
+     * screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey
+     * says what to do next (ScreeningActionKey: Interview attendInterview, Reference
+     * shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation
+     * attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a
+     * Passed or Waived step.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
      */

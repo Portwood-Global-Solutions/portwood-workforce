@@ -323,7 +323,7 @@ export class ImportClient {
   }
 }
 
-/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. */
+/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. A23: the Safety Officer set has Modify All on Incidents, so the safety officer follows up every incident whoever reported it; Incidents get no sharing, so everyone else sees only the ones they reported. */
 export class IncidentsClient {
   private readonly transport: PwTransport;
 
@@ -501,7 +501,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.sendMessage', input);
   }
 
-  /** Stop a held bulk send (the red Stop sending button on Home). */
+  /** Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit the Bulk Send in user mode (Bulk Sends are shared with PW_All_Staff and the chapter, CHP-011); its held Messages, which others may own, are then stopped in system mode. */
   stopSend(input: InputOf<'Messaging.stopSend'>): Promise<OutputOf<'Messaging.stopSend'>> {
     return this.transport.invoke('Messaging.stopSend', input);
   }
@@ -511,7 +511,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.listPendingSends', {});
   }
 
-  /** Conversations for the Messages screen. */
+  /** Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. */
   listThreads(input: InputOf<'Messaging.listThreads'>): Promise<OutputOf<'Messaging.listThreads'>> {
     return this.transport.invoke('Messaging.listThreads', input);
   }
@@ -721,7 +721,7 @@ export class RetentionClient {
   }
 }
 
-/** Screening: Screening plans and the onboarding pipeline: ordered steps per program or role, a board of volunteers by step, references answered on a public single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up. A plan covers one program or one role, never both. Enrolling someone never starts a background check: a Background Check step waits for a Safety Officer, who starts the check from the Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears. Only a Safety Officer or an admin can decide a Background Check step. Clearance counts a step as done when its Screening Progress is Passed or Waived; it never reads background check records. Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a role. */
+/** Screening: Screening plans and the onboarding pipeline: ordered steps per program or role, a board of volunteers by step, references answered on a public single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up. A plan covers one program or one role, never both. Enrolling someone never starts a background check: a Background Check step waits for a Safety Officer, who starts the check from the Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears. Only someone who may edit Background Checks (a describe check on PW_Background_Check__c: Safety Officers and admins) can decide a Background Check step. Clearance counts a step as done when its Screening Progress is Passed or Waived, or, for a Training step, when the person has a current Passed enrollment in the step's course (A23); it never reads background check records. Staff change Screening Progress others made through the A23 shares (CHP-010). Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a role. */
 export class ScreeningClient {
   private readonly transport: PwTransport;
 
@@ -744,12 +744,12 @@ export class ScreeningClient {
     return this.transport.invoke('Screening.getBoard', input);
   }
 
-  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. */
+  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. A23: each person gets their own RecordResult and the call never fails as a whole for one of them: PW_Error_Scr_Already_Enrolled for someone already on the plan, while the rest enroll; a missing plan gives every row PW_Error_Not_Found and an inactive plan PW_Error_Validation. Each new Screening Progress links Application to the person's newest Approved application for the plan's program (for a role plan, the role's program); there is no role field on applications. */
   enrollVolunteers(input: InputOf<'Screening.enrollVolunteers'>): Promise<OutputOf<'Screening.enrollVolunteers'>> {
     return this.transport.invoke('Screening.enrollVolunteers', input);
   }
 
-  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety Officer or an admin. A person who has now passed every required step for a role gets PW_Screening_Cleared. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. */
   decideSteps(input: InputOf<'Screening.decideSteps'>): Promise<OutputOf<'Screening.decideSteps'>> {
     return this.transport.invoke('Screening.decideSteps', input);
   }
@@ -764,7 +764,7 @@ export class ScreeningClient {
     return this.transport.invoke('Screening.scheduleInterview', input);
   }
 
-  /** Whether each volunteer has passed every required step for each role (Eligibility calls this). */
+  /** Whether each volunteer has passed every required step for each role (Eligibility calls this). It reads in user mode, so a staff caller sees only what they may; a portal path uses getClearanceAsSystem. A Training step counts as done for a current Passed Course Enrollment in its course (A23). */
   getClearance(input: InputOf<'Screening.getClearance'>): Promise<OutputOf<'Screening.getClearance'>> {
     return this.transport.invoke('Screening.getClearance', input);
   }

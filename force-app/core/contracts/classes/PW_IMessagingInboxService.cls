@@ -10,7 +10,12 @@
  */
 public interface PW_IMessagingInboxService {
     /**
-     * Conversations for the Messages screen.
+     * Conversations for the Messages screen. A23: Messages are never shared (shift leads, event
+     * staff, and safety officers see only what they sent). A caller with View All on Message reads
+     * every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets
+     * the threads of the Contacts they can read in user mode (their chapter's), whose Messages are
+     * read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the
+     * threads they wrote in.
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      * @param query Query.

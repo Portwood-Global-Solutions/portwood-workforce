@@ -77,7 +77,9 @@ global with sharing class PW_ConsoleMessagingResource {
 
     /**
      * The JSON body of Messaging.stopSend: stop a held bulk send (the red Stop sending button on
-     * Home).
+     * Home). A23: the caller must be able to edit the Bulk Send in user mode (Bulk Sends are shared
+     * with PW_All_Staff and the chapter, CHP-011); its held Messages, which others may own, are
+     * then stopped in system mode.
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Msg_Too_Late_To_Stop.
@@ -110,7 +112,12 @@ global with sharing class PW_ConsoleMessagingResource {
     }
 
     /**
-     * The JSON body of Messaging.listThreads: conversations for the Messages screen.
+     * The JSON body of Messaging.listThreads: conversations for the Messages screen. A23: Messages
+     * are never shared (shift leads, event staff, and safety officers see only what they sent). A
+     * caller with View All on Message reads every thread. A caller who may edit Messages but has no
+     * View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode
+     * (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those
+     * Contact Ids. Anyone else gets only the threads they wrote in.
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      */

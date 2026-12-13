@@ -374,7 +374,7 @@ export type OperationMap = {
     input: { draft: T.MessageDraft; };
     output: T.SendResult;
   };
-  /** Stop a held bulk send (the red Stop sending button on Home). */
+  /** Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to edit the Bulk Send in user mode (Bulk Sends are shared with PW_All_Staff and the chapter, CHP-011); its held Messages, which others may own, are then stopped in system mode. */
   'Messaging.stopSend': {
     input: { batchId: T.RecordId; };
     output: number;
@@ -384,7 +384,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.PendingSend[];
   };
-  /** Conversations for the Messages screen. */
+  /** Conversations for the Messages screen. A23: Messages are never shared (shift leads, event staff, and safety officers see only what they sent). A caller with View All on Message reads every thread. A caller who may edit Messages but has no View All (a Chapter Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's), whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone else gets only the threads they wrote in. */
   'Messaging.listThreads': {
     input: { query: T.ThreadQuery; };
     output: T.ThreadView[];
@@ -554,12 +554,12 @@ export type OperationMap = {
     input: { planId: T.RecordId; };
     output: T.ScreeningBoardColumn[];
   };
-  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. */
+  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. A23: each person gets their own RecordResult and the call never fails as a whole for one of them: PW_Error_Scr_Already_Enrolled for someone already on the plan, while the rest enroll; a missing plan gives every row PW_Error_Not_Found and an inactive plan PW_Error_Validation. Each new Screening Progress links Application to the person's newest Approved application for the plan's program (for a role plan, the role's program); there is no role field on applications. */
   'Screening.enrollVolunteers': {
     input: { planId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.RecordResult[];
   };
-  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety Officer or an admin. A person who has now passed every required step for a role gets PW_Screening_Cleared. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. */
   'Screening.decideSteps': {
     input: { decision: T.StepDecision; };
     output: T.ScreeningCard[];
@@ -574,7 +574,7 @@ export type OperationMap = {
     input: { request: T.InterviewRequest; };
     output: T.ScreeningCard;
   };
-  /** Whether each volunteer has passed every required step for each role (Eligibility calls this). */
+  /** Whether each volunteer has passed every required step for each role (Eligibility calls this). It reads in user mode, so a staff caller sees only what they may; a portal path uses getClearanceAsSystem. A Training step counts as done for a current Passed Course Enrollment in its course (A23). */
   'Screening.getClearance': {
     input: { contactIds: T.RecordId[]; roleIds: T.RecordId[]; };
     output: T.ClearanceView[];

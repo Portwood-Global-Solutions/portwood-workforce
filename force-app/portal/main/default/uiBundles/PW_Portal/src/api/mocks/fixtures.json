@@ -537,7 +537,7 @@
       "stepName": "Sample step name",
       "stepType": "Interview",
       "status": "Not Started",
-      "actionKey": "sample.key"
+      "actionKey": "attendInterview"
     },
     "MyWaitlistPlace": {
       "assignmentId": "a0PPW0003446720685",
@@ -2087,7 +2087,7 @@
         "stepName": "Sample step name",
         "stepType": "Interview",
         "status": "Not Started",
-        "actionKey": "sample.key"
+        "actionKey": "attendInterview"
       }
     ],
     "Setup.getPortalBranding": {

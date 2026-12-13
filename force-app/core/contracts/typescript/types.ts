@@ -232,6 +232,9 @@ export type SatisfactionGrouping = 'Program' | 'Lead';
 /** scan outcome (from score/contracts/event-registration.yaml). */
 export type ScanOutcome = 'Admitted' | 'AlreadyAdmitted' | 'WrongEvent' | 'Cancelled' | 'NotFound';
 
+/** screening action key (from score/contracts/screening.yaml). */
+export type ScreeningActionKey = 'attendInterview' | 'shareReferences' | 'waitForBackgroundCheck' | 'takeCourse' | 'attendOrientation' | 'uploadDocument' | 'askStaff';
+
 /** screening status (from score/contracts/screening.yaml). */
 export type ScreeningStatus = 'Not Started' | 'In Progress' | 'Passed' | 'Failed' | 'Waived';
 
@@ -1732,7 +1735,7 @@ export interface IntakeFormView {
   questions: FormQuestionView[];
 }
 
-/** Book an interview with a volunteer; they get an email with a calendar file. */
+/** Book an interview with a volunteer; they get an email with a calendar file (TemplatedSend.calendarInvite, eventKey the Screening Progress Id, so a new time replaces the old one in their calendar). */
 export interface InterviewRequest {
   /** volunteer screening id */
   volunteerScreeningId: RecordId;
@@ -2116,8 +2119,8 @@ export interface MyScreeningStep {
   stepType: ScreeningStepType;
   /** status */
   status: ScreeningStatus;
-  /** action key */
-  actionKey?: string | null;
+  /** What the volunteer does next on this step (A23); blank when the step is done */
+  actionKey?: ScreeningActionKey | null;
 }
 
 /** Where the signed-in person stands in line. */
