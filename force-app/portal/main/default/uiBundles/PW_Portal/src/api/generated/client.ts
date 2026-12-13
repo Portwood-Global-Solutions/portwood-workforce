@@ -334,7 +334,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.kioskCheckIn', input);
   }
 
-  /** Check someone out at the kiosk; hours come from the times. */
+  /** Check someone out at the kiosk; hours come from the times. A28: it never refuses for the daily limit: past dailyHoursLimit, Hours is capped at what fits and Hours Status is Pending for approval, by the rules in PW_HoursRules (HRS-015). */
   kioskCheckOut(input: InputOf<'Kiosk.kioskCheckOut'>): Promise<OutputOf<'Kiosk.kioskCheckOut'>> {
     return this.transport.invoke('Kiosk.kioskCheckOut', input);
   }
@@ -364,7 +364,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.getKioskOfflineRoster', {});
   }
 
-  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), and a row that would take the person past dailyHoursLimit on that day fails with PW_Error_Hrs_Hours_Too_High. */
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28: a kiosk never refuses a check-out, online or offline: a row that would take the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015). */
   syncOfflineActions(input: InputOf<'Kiosk.syncOfflineActions'>): Promise<OutputOf<'Kiosk.syncOfflineActions'>> {
     return this.transport.invoke('Kiosk.syncOfflineActions', input);
   }

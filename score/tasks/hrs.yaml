@@ -1197,7 +1197,7 @@ cards:
       volunteers, and the same per program, for the impact report), and give getHoursTotals the optional
       range: with it, each HoursTotals also answers rangeHours, rangeValueOfTime, and rangeShifts from the same
       helper; without one those fields are blank and nothing else changes, so the Volunteer 360 header and
-      getMyHoursTotals keep working. A follow-up of HRS-002, in its entry service and selector.'
+      getMyHoursTotals keep working. A follow-up of HRS-002, in its entry service and selector. A28: take which records are hours on which day from PW_HoursRules (HRS-015), and add the Approved filter and your own grouping.'
     score_slices:
       - score/contracts/hours.yaml#getHoursTotals
       - score/contracts/hours.yaml#sumHours
@@ -1222,9 +1222,11 @@ cards:
       - force-app/core/main/default/classes/PW_Exception.cls
       - force-app/core/main/default/classes/PW_ErrorLog.cls
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_HoursRules.cls
       - score/acceptance/hrs.feature
     depends_on:
       - HRS-002
+      - HRS-015
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios:
@@ -1255,6 +1257,84 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: HRS-015
+    title: 'Hours rules: one place for Hours Status and the daily limit'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A28: Hours Status and the daily limit were worked out separately in HRS-002 (PW_HoursEntryLines),
+      KSK-002 (PW_KioskCheckInSystem keeps its own default of 12), and the coming KSK-008. Build PW_HoursRules
+      in force-app/core/main/default/classes, a shared helper like PW_RateLimiter, with inherited sharing:
+      hoursStatus(programMode) gives Approved when the program's Who Approves Hours is Automatic, or Org Default
+      with the setting hoursApprovalMode Automatic, and Pending otherwise; dailyLimit() reads Most Hours in a
+      Day (default 12); hoursByPersonDay(contactIds, fromDate, toDate, accessLevel) answers the hours already on
+      each person's days, from Completed Assignments plus Time Entries that are not Rejected, as aggregate
+      queries grouped by Contact and day (staff callers pass AccessLevel.USER_MODE, the kiosk and offline
+      system paths AccessLevel.SYSTEM_MODE after they have resolved the session and its scope); and
+      fitsInDay(already, adding) answers the hours that still fit. Switch HRS-002's entry (logHours keeps
+      refusing with PW_Error_Hrs_Hours_Too_High) and KSK-002's check-out (which caps instead, decision D15) to
+      it, so every path counts a day the same way. It answers per-day fit; PW_HoursTotalsAggregate (HRS-014)
+      answers Approved totals over a range. They group differently, so they stay separate queries, but
+      HRS-014 takes from PW_HoursRules which records are hours on which day. A follow-up of HRS-002 and
+      KSK-002, in the files below."
+    score_slices:
+      - score/contracts/hours.yaml#logHours
+      - score/contracts/kiosk.yaml#kioskCheckOut
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements: []
+    consumes: []
+    follows:
+      - HRS-002
+      - KSK-002
+    files:
+      - force-app/core/main/default/classes/PW_HoursRules.cls
+      - force-app/core/hours/classes/PW_HoursEntryLines.cls
+      - force-app/core/kiosk/classes/PW_KioskCheckInService.cls
+      - force-app/core/kiosk/classes/PW_KioskCheckInSystem.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_HoursRulesTest.cls
+      - tests/regression/api/hrs/HRS-015.spec.ts
+      - tests/regression/api/ksk/KSK-002.spec.ts
+    read_only:
+      - score/contracts/hours.yaml
+      - score/contracts/kiosk.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/hrs.feature
+      - score/acceptance/ksk.feature
+    depends_on:
+      - HRS-002
+      - KSK-002
+    acceptance:
+      feature: score/acceptance/hrs.feature
+      scenarios:
+        - Hours logged past the daily limit count the shifts already on that day
+    test_plan:
+      unit:
+        - hoursStatus gives Approved for Automatic, and for Org Default with the setting Automatic; Pending for
+          Coordinator and Shift Lead
+        - dailyLimit reads Most Hours in a Day, and 12 when it is blank
+        - hoursByPersonDay adds Completed Assignments and Time Entries per person and day, leaves out Rejected
+          ones, and runs in the access level it is given
+        - fitsInDay answers what still fits, never below 0
+        - KSK-002's kioskCheckOut past the limit is done, with Hours capped and Hours Status Pending (the new
+          KSK-002 scenario; write it in KSK-002.spec.ts)
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - hoursByPersonDay for 200 people over 7 days takes one aggregate query per object
+      negative:
+        - logHours past the limit is still refused with PW_Error_Hrs_Hours_Too_High and saves nothing
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/hrs/HRS-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: HRS-013
     title: 'Catch up the HRS cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1280,6 +1360,7 @@ cards:
       - HRS-011
       - HRS-012
       - HRS-014
+      - HRS-015
     files: []
     test_files: []
     read_only:
@@ -1298,6 +1379,7 @@ cards:
       - HRS-011
       - HRS-012
       - HRS-014
+      - HRS-015
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios: []
@@ -1316,6 +1398,7 @@ cards:
         - 'HRS-011: tests written apart from the code (pwVolunteerSummary.test.js); regression scripts tests/regression/ui/hrs/HRS-011.spec.ts and tests/regression/api/hrs/HRS-011.spec.ts pass every scenario, with no fixme; the article see-a-volunteer-at-a-glance with a screenshot of every step'
         - 'HRS-012: tests written apart from the code; regression scripts tests/regression/ui/hrs/HRS-012.spec.ts and tests/regression/api/hrs/HRS-012.spec.ts pass every scenario, with no fixme; the article report-on-volunteer-hours with a screenshot of every step'
         - 'HRS-014: tests written apart from the code (PW_HoursTotalsAggregateTest.cls); regression scripts tests/regression/api/hrs/HRS-014.spec.ts pass every scenario, with no fixme'
+        - 'HRS-015: tests written apart from the code (PW_HoursRulesTest.cls); regression scripts tests/regression/api/hrs/HRS-015.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1324,4 +1407,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 5200
+      changed_lines: 5600

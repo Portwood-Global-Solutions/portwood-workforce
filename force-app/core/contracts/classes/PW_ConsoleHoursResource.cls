@@ -96,7 +96,10 @@ global with sharing class PW_ConsoleHoursResource {
     /**
      * The JSON body of Hours.logHours: staff log hours for one or more people. Staff-logged hours
      * are saved Approved (Approved By and Approved On set), and the people's totals are brought up
-     * to date through recalculateTotals. A date in the future answers PW_Error_Validation.
+     * to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28:
+     * hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time
+     * Entries already on that day (PW_HoursRules), are still refused with
+     * PW_Error_Hrs_Hours_Too_High; only a kiosk check-out caps them instead.
      *
      * Callers: staff. Budget: 8 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High.

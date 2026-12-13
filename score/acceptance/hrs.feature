@@ -1065,3 +1065,13 @@ Feature: Hours
     Then the answer has volunteers 5000
     And the call stays within 2 SOQL queries, 0 DML statements, and 3000 ms of CPU
 
+  @card:HRS-015 @api @op:Hours.logHours @negative
+  Scenario: Hours logged past the daily limit count the shifts already on that day
+    Given a volunteer "Ana Ruiz" with a Completed Assignment of 8 hours yesterday
+    And a coordinator with the PW_Coordinator permission set group
+    And Portwood Settings has Most Hours in a Day 12, the default
+    When the coordinator logs 5 hours for Ana on yesterday's date
+    Then the call is refused with "PW_Error_Hrs_Hours_Too_High"
+    And no Time Entry is created
+    And logging 4 hours for Ana on yesterday's date works
+
