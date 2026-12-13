@@ -225,6 +225,7 @@ private class PW_MessagingSendsHiddenLinksTest {
                 new List<Map<SObjectField, Object>>{
                     new Map<SObjectField, Object>{
                         Contact.Email => 'ava@example.org',
+                        Contact.HasOptedOutOfEmail => true,
                         Contact.PW_Quiet_Start_Hour__c => hour,
                         Contact.PW_Quiet_End_Hour__c => Math.mod(hour + 1, 24)
                     }
@@ -235,13 +236,16 @@ private class PW_MessagingSendsHiddenLinksTest {
                 'PW_Staff_Reply',
                 new Map<String, String>{ 'message' => 'Yes, if he is 12 or older.', 'link' => 'https://x.example.org' }
             );
+            reply.threadRef = 'T-1';
             PW_MessagingSendsComposer.Composed composed = new PW_MessagingSendsComposer(
                     new List<PW_TemplatedSendDto>{ reply },
                     PW_MessagingSendsService.nowOverride
                 )
                 .compose(reply);
-            Assert.isTrue(composed.sendNow, 'A reply is not held for quiet hours');
+            Assert.isTrue(composed.sendNow, 'A reply reaches someone who opted out, and is not held for quiet hours');
             Assert.areEqual('Yes, if he is 12 or older.', composed.message.PW_Body__c, 'Only the words are stored');
+            Assert.areEqual('T-1', composed.message.PW_Thread_Ref__c, 'The reply joins its thread');
+            Assert.areEqual(UserInfo.getUserId(), composed.message.PW_Sent_By__c, 'The staff user sent it');
             Assert.isTrue(composed.hiddenBody.contains('Yes, if he is 12 or older.'), 'The email has the words');
             Assert.isTrue(composed.hiddenBody.contains('https://x.example.org'), 'and the link to the conversation');
             Assert.isNull(PW_MessagingHiddenLinks.storedBody('PW_Shift_Confirmation', null), 'Others store the email');

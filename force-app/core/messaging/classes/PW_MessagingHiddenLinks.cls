@@ -60,7 +60,27 @@ public inherited sharing class PW_MessagingHiddenLinks {
      * @return true when the full body is kept apart from the record
      */
     public static Boolean keepsApart(String templateKey, Map<String, String> stored) {
-        return stored != null || CONVERSATION_TEMPLATES.contains(templateKey);
+        return stored != null || isConversation(templateKey);
+    }
+
+    /**
+     * Whether a template is a conversation (score/templates `conversation: true`): a direct answer
+     * to someone who wrote, so it reaches them even with Email Opt Out, and its record stores only
+     * the words.
+     * @param templateKey the template
+     * @return true for PW_Staff_Reply
+     */
+    public static Boolean isConversation(String templateKey) {
+        return CONVERSATION_TEMPLATES.contains(templateKey);
+    }
+
+    /**
+     * Who sent an email, for its Message: the staff user who wrote a conversation reply.
+     * @param templateKey the template
+     * @return the running user for a conversation template; null for any other
+     */
+    public static Id sentBy(String templateKey) {
+        return isConversation(templateKey) ? UserInfo.getUserId() : null;
     }
 
     /**
@@ -71,7 +91,7 @@ public inherited sharing class PW_MessagingHiddenLinks {
      * @return the words for a conversation template; null for any other
      */
     public static String storedBody(String templateKey, Map<String, String> mergeValues) {
-        if (!CONVERSATION_TEMPLATES.contains(templateKey)) {
+        if (!isConversation(templateKey)) {
             return null;
         }
         return mergeValues?.get(WORDS) ?? '';
