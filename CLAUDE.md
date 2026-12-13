@@ -80,7 +80,10 @@ Every agent runs on Claude Opus 5.5 with effort set explicitly:
 
 ## Guest-safe endpoints (portal)
 
-- Guest classes are `PW_Guest*Controller`, `without sharing` with a header comment, and the guest profile and `PW_Guest` permission set grant **no object permissions**, only Apex class access.
+- Portal endpoints are `global` `@RestResource` classes named `PW_Guest*Resource` (Aura calls from a React Experience site return the app's HTML, not data, so `@AuraEnabled` does not work there). They are `without sharing` with a header comment saying why. The guest profile and the `PW_Guest` permission set grant **no object or field permissions and no API Enabled**, only Apex class access.
+- The React portal calls them with a plain same-origin `fetch` to `${SFDC_ENV.apiPath}/services/apexrest/portwood/v1/...`, never the Data SDK's `sdk.fetch` (it demands a CSRF token guests cannot get). Logged-in (large org mode) calls send the `X-CSRF-Token` header.
+- Magic links carry the key after `#` so it never reaches server logs; the page reads it and removes it from the address bar.
+- Site membership for portal users ships as a packaged permission set named in the Network metadata; the Network metadata never sets `newSenderAddress`.
 - Every method except the published-content reads (opportunities, events, apply form) starts with `PW_IdentityResolver.resolve(token)` and fails closed. Reads and writes are filtered to records tied to the resolved Contact (or the group, household, or led shifts it may act for).
 - Inputs: validate type, length, and format; Ids must belong to the resolved Contact's scope; never trust an Id from the client.
 - Outputs: DTOs with explicit field allow-lists; never return SObjects.
