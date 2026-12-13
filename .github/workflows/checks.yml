@@ -93,7 +93,14 @@ jobs:
         run: npm run docs:lint
 
       - name: Generator tests
-        run: npm run test:tokens
+        run: |
+          npm run test:tokens
+          npm run test:regression-tools
+
+      - name: Regression scripts cover every scenario, and done cards have no fixme
+        # Every @card:<ID> scenario has a test with the same title in that card's spec; a card marked
+        # status: done has no test.fixme or test.skip left (tests/regression/README.md).
+        run: node tools/generators/regression/index.ts --check
 
       - name: Vitest and build for the UI bundles
         # Code Analyzer's uibundle engine scans the built bundle, so every bundle is built here.
@@ -231,6 +238,14 @@ jobs:
         if: steps.credentials.outputs.ready == 'true'
         run: npm run --silent pool:lease -- --name "ci-${{ github.run_id }}-${{ github.run_attempt }}" --dev-hub pw-devhub --duration-days 1 --github-output
 
+      - name: Build the Console
+        # Only the built bundle deploys (.forceignore leaves out src/), and the UI regression flows open it.
+        if: steps.lease.outputs.alias != ''
+        working-directory: force-app/core/main/default/uiBundles/PW_Console
+        run: |
+          npm ci
+          npm run build
+
       - name: Deploy every package
         if: steps.lease.outputs.alias != ''
         run: sf project deploy start --target-org "${{ steps.lease.outputs.alias }}" --wait 60
@@ -262,13 +277,8 @@ jobs:
             echo "No task cards touched; no regression scripts to run."
             exit 0
           fi
-          status=0
-          for card in $cards; do
-            echo "::group::Regression $card"
-            npm run regression -- --card "$card" --org "${{ steps.lease.outputs.alias }}" || status=1
-            echo "::endgroup::"
-          done
-          exit $status
+          # One run for every touched card: one sample-data load, one report.
+          npm run regression -- --card "$(echo $cards | tr ' ' ',')" --org "${{ steps.lease.outputs.alias }}"
 
       - name: Full regression suite
         if: steps.lease.outputs.alias != '' && inputs.mode == 'queue'
@@ -280,6 +290,7 @@ jobs:
         with:
           name: playwright-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
+            reports/regression/
             playwright-report/
             test-results/
           if-no-files-found: ignore

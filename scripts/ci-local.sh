@@ -47,6 +47,7 @@ step "TypeScript" npm run --silent typecheck
 step "Generators (--check)" npm run --silent generate:check
 step "Contracts and task cards" npm run --silent contracts:validate
 step "Generator tests" npm run --silent test:tokens
+step "Regression generator tests" npm run --silent test:regression-tools
 step "Docs lint" npm run --silent docs:lint
 step "Code Analyzer" npm run --silent scan
 step "Code Analyzer custom rules" npm run --silent scan:test-rules
@@ -58,9 +59,7 @@ if [ -z "$CARDS" ]; then
     echo
     echo "=== Regression: no cards touched since $BASE"
 else
-    for card in $CARDS; do
-        step "Regression $card" npm run --silent regression -- --card "$card" --org "$ORG"
-    done
+    step "Regression $(echo $CARDS | tr ' ' ',')" npm run --silent regression -- --card "$(echo $CARDS | tr ' ' ',')" --org "$ORG"
 fi
 
 echo

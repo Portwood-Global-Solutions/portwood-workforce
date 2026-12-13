@@ -1,0 +1,55 @@
+# Movement 0 example card for the platform: the contract REST plumbing that already works.
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: PLAT
+cards:
+  - id: PLAT-000
+    example: true
+    status: done
+    title: Portal REST calls answer in plain JSON
+    section: service
+    effort: high
+    goal: 'Movement 0 example for the regression harness: the generated portal REST resources, the identity
+      resolver behind them, and the labeled error JSON they send, called over Apex REST in a scratch org.
+      It is the first real API regression script and the pattern every service card copies.'
+    score_slices:
+      - score/contracts/_common.yaml
+      - score/contracts/chapters.yaml#listPublicChapters
+      - score/contracts/portal-identity.yaml#whoAmI
+      - score/labels/errors-common.yaml
+    implements: []
+    consumes:
+      - Chapters.listPublicChapters
+      - PortalIdentity.whoAmI
+    files:
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_Exception.cls
+    test_files:
+      - tests/regression/api/platform/PLAT-000.spec.ts
+    read_only:
+      - force-app/core/contracts/
+      - force-app/portal/contracts/
+      - score/labels/errors-common.yaml
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/platform.feature
+      scenarios:
+        - An operation that is not built yet answers with its labeled error
+        - A portal call with no session is refused before the service runs
+        - An unknown operation or a malformed body is refused in plain JSON
+        - A call with no Salesforce session is refused
+    test_plan:
+      unit:
+        - PW_GuestRestSupportTest, PW_IdentityResolverTest, and PW_ExceptionTest keep covering the same paths in Apex
+      bulk: []
+      negative:
+        - no session, a forged session, an unknown operation, an unknown field, and no Salesforce session are each
+          refused with the right status and label key, and never with HTML or a stack trace
+      guest:
+        - a blank and a forged portal session both answer 401 PW_Error_Not_Authorized
+      blue_button: []
+      regression:
+        api: tests/regression/api/platform/PLAT-000.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
