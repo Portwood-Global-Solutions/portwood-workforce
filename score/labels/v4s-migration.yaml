@@ -1,0 +1,110 @@
+# Strings of the V4S move wizard (card MIG-004, screen v4s-migration).
+# Format: score/labels/README.md.
+
+v4sMigration.menu.title:
+  en: 'Move from Volunteers for Salesforce'
+  es: 'Pasar desde Volunteers for Salesforce'
+  es_review: true
+  description: 'Menu item and title of the V4S move wizard.'
+
+v4sMigration.stopped:
+  en: 'We saved your move. Open it from Home to go on.'
+  es: 'Guardamos tu traslado. Ábrelo desde Inicio para seguir.'
+  es_review: true
+  description: 'Toast after Stop saves the V4S move as a draft.'
+
+v4sMigration.checking:
+  en: 'Looking for Volunteers for Salesforce'
+  es: 'Buscando Volunteers for Salesforce'
+  es_review: true
+  description: 'Shown while the screen checks for V4S.'
+
+v4sMigration.none.title:
+  en: 'There is nothing to move.'
+  es: 'No hay nada que pasar.'
+  es_review: true
+  description: 'Heading when V4S is not installed.'
+
+v4sMigration.found.name:
+  en: 'What we found'
+  es: 'Lo que encontramos'
+  es_review: true
+  description: 'Progress list name of the counts step.'
+
+v4sMigration.found.question:
+  en: 'Here is what will move.'
+  es: 'Esto es lo que se pasará.'
+  es_review: true
+  description: 'Heading of the counts step.'
+
+v4sMigration.found.hint:
+  en: 'We counted your Volunteers for Salesforce records.'
+  es: 'Contamos tus registros de Volunteers for Salesforce.'
+  es_review: true
+  description: 'Hint under the counts heading.'
+
+v4sMigration.found.jobs:
+  en: 'Jobs'
+  es: 'Trabajos'
+  es_review: true
+  description: 'Tile: V4S jobs, which become roles.'
+
+v4sMigration.found.shifts:
+  en: 'Shifts'
+  es: 'Turnos'
+  es_review: true
+  description: 'Tile: V4S shifts.'
+
+v4sMigration.found.hours:
+  en: 'Hours records'
+  es: 'Registros de horas'
+  es_review: true
+  description: 'Tile: V4S hours records.'
+
+v4sMigration.found.volunteers:
+  en: 'Volunteers'
+  es: 'Voluntarios'
+  es_review: true
+  description: 'Tile: people with V4S hours.'
+
+v4sMigration.pause.name:
+  en: 'Pause'
+  es: 'Pausa'
+  es_review: true
+  description: 'Progress list name of the pause step.'
+
+v4sMigration.pause.question:
+  en: 'Did your team stop changing V4S?'
+  es: '¿Tu equipo dejó de cambiar V4S?'
+  es_review: true
+  description: 'Question of the pause step.'
+
+v4sMigration.pause.hint:
+  en: 'Changes made after you start will not move.'
+  es: 'Los cambios hechos después de empezar no se pasarán.'
+  es_review: true
+  description: 'Hint under the pause question.'
+
+v4sMigration.pause.field:
+  en: 'Yes, no one is changing V4S records now'
+  es: 'Sí, nadie está cambiando registros de V4S ahora'
+  es_review: true
+  description: 'Checkbox that confirms V4S is paused.'
+
+v4sMigration.review.counts:
+  en: 'Move {jobs} jobs, {shifts} shifts, and {hours} hours records.'
+  es: 'Pasar {jobs} trabajos, {shifts} turnos y {hours} registros de horas.'
+  es_review: true
+  description: 'Review sentence: what Start stages.'
+
+v4sMigration.review.after:
+  en: 'Start stages them. You check and import them next.'
+  es: 'Empezar los prepara. Después los revisas e importas.'
+  es_review: true
+  description: 'Review sentence: what happens after Start.'
+
+v4sMigration.done:
+  en: 'Staged {count} rows. Check them, then import.'
+  es: 'Se prepararon {count} filas. Revísalas y luego impórtalas.'
+  es_review: true
+  description: 'Done view after the move is staged.'
