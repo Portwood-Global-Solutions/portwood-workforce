@@ -329,7 +329,7 @@ export type OperationMap = {
     input: { entry: T.PlacementHoursInput; };
     output: T.TimeEntryView;
   };
-  /** Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
   'PortalIdentity.requestSignIn': {
     input: { request: T.SignInRequest; };
     output: T.SignInAck;
@@ -339,7 +339,7 @@ export type OperationMap = {
     input: { linkKey: string; deviceLabel: string; };
     output: T.PortalSessionInfo;
   };
-  /** Trade the email and 6-digit code for a session; attempts are counted and limited. */
+  /** Trade the email and 8-digit code for a session; attempts are counted and limited. */
   'PortalIdentity.exchangeCode': {
     input: { exchange: T.CodeExchange; deviceLabel: string; };
     output: T.PortalSessionInfo;
@@ -389,7 +389,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: string;
   };
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. */
   'ProviderSlots.submitMyExpenseClaim': {
     input: { claim: T.ExpenseClaimInput; };
     output: T.ExpenseClaimView;

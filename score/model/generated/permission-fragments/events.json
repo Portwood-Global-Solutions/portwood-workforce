@@ -157,6 +157,11 @@
           "editable": true
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": true
@@ -438,6 +443,11 @@
           "field": "PW_Registration__c.PW_Check_In_Ref__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Registration__c.PW_Party_Size__c",
@@ -883,6 +893,11 @@
           "editable": true
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": true
@@ -1156,6 +1171,11 @@
           "editable": true
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": true
@@ -1409,6 +1429,11 @@
           "editable": false
         },
         {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Registration__c.PW_Party_Size__c",
           "readable": true,
           "editable": false
@@ -1617,6 +1642,11 @@
           "field": "PW_Registration__c.PW_Check_In_Ref__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Registration__c.PW_Hold_Expires__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Registration__c.PW_Party_Size__c",

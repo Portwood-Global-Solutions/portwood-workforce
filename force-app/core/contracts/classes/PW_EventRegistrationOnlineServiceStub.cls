@@ -71,8 +71,14 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
     }
 
     /**
-     * Not built yet: fill freed spots on events from their waitlists; each person promoted gets
-     * PW_Event_Ticket.
+     * Not built yet: fill freed spots on events from their waitlists. A free ticket is booked at
+     * once and the person gets PW_Event_Ticket. A paid ticket is held instead: the Registration is
+     * Registered with Payment Status Pending and Hold Expires set paidHoldHours ahead (setting,
+     * default 48), ProviderSlots.requestCheckout sends the checkout request so the payment app
+     * sends its pay link, and PW_Event_Seat_Held tells the person the deadline. Each run first
+     * releases held seats whose Hold Expires has passed unpaid (Status Cancelled, Payment Status
+     * Expired, PW_Event_Hold_Expired) and gives them to the next in line. The hourly
+     * PW_EventHoldJob runs it for events with an expired hold.
      * @param eventIds Event ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
