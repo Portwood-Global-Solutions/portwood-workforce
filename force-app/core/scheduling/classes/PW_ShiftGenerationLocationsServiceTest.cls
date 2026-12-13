@@ -144,4 +144,90 @@ private class PW_ShiftGenerationLocationsServiceTest {
             );
         }
     }
+
+    // SHF-008: tests written apart from the code, from the SHF-009 contract, scenarios, and test plan.
+
+    @IsTest
+    static void activeLocationsComeFirstEvenWhenAnInactiveNameSortsEarlier() {
+        User staff = coordinator();
+        place('Aardvark Depot', false, null);
+        place('Zeta Hall', true, null);
+        place('Bay Kitchen', true, null);
+        System.runAs(staff) {
+            List<PW_LocationSummaryDto> places = PW_ShiftGenerationServices.locations().listLocations(null);
+            Assert.areEqual(
+                new List<String>{ 'Bay Kitchen', 'Zeta Hall', 'Aardvark Depot' },
+                names(places),
+                'Active ones first, then by name; not by name alone'
+            );
+            Assert.isFalse(places[2].active, 'The inactive one is marked');
+        }
+    }
+
+    @IsTest
+    static void aChapterListKeepsItsInactiveLocationsMarked() {
+        User staff = coordinator();
+        Id north = PW_TestDataFactoryPrograms.chapter().put('Name', 'North').insertOne().Id;
+        place('North Annex', false, north);
+        place('North Pantry', true, north);
+        place('Main Warehouse', true, null);
+        System.runAs(staff) {
+            List<PW_LocationSummaryDto> places = PW_ShiftGenerationServices.locations().listLocations(north);
+            Assert.areEqual(new List<String>{ 'North Pantry', 'North Annex' }, names(places), 'Both, active first');
+            Assert.isTrue(places[0].active, 'North Pantry is active');
+            Assert.isFalse(places[1].active, 'North Annex is marked inactive');
+        }
+    }
+
+    @IsTest
+    static void coordinatorsAndChapterCoordinatorsBothSeeLocations() {
+        User coordinator = PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne();
+        User chapterCoordinator = PW_TestDataFactory.user()
+            .withPermissionSetGroup('PW_Chapter_Coordinator')
+            .insertOne();
+        place('Main Warehouse', true, null);
+        System.runAs(coordinator) {
+            Assert.areEqual(
+                new List<String>{ 'Main Warehouse' },
+                names(PW_ShiftGenerationServices.locations().listLocations(null)),
+                'The Coordinator group sees it'
+            );
+        }
+        System.runAs(chapterCoordinator) {
+            Assert.areEqual(
+                new List<String>{ 'Main Warehouse' },
+                names(PW_ShiftGenerationServices.locations().listLocations(null)),
+                'The Chapter Coordinator group sees it'
+            );
+        }
+    }
+
+    @IsTest
+    static void listingStaysWithinItsCpuAndRowBudget() {
+        User staff = coordinator();
+        List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+        for (Integer i = 0; i < 200; i++) {
+            rows.add(
+                new Map<SObjectField, Object>{
+                    PW_Location__c.Name => 'Place ' + String.valueOf(i).leftPad(3, '0'),
+                    PW_Location__c.PW_Active__c => Math.mod(i, 2) == 0
+                }
+            );
+        }
+        PW_TestDataFactoryPrograms.location().insertRows(rows);
+        System.runAs(staff) {
+            Test.startTest();
+            Integer cpuBefore = Limits.getCpuTime();
+            List<PW_LocationSummaryDto> places = PW_ShiftGenerationServices.locations().listLocations(null);
+            Integer cpu = Limits.getCpuTime() - cpuBefore;
+            Integer queryRows = Limits.getQueryRows();
+            Test.stopTest();
+            Assert.areEqual(200, places.size(), 'All 200');
+            Assert.isTrue(places[99].active && !places[100].active, 'The 100 active ones come first');
+            Assert.areEqual('Place 000', places[0].name, 'Active ones by name');
+            Assert.areEqual('Place 001', places[100].name, 'Then inactive ones by name');
+            Assert.isTrue(cpu < 1000, 'Within 1000 ms of CPU: ' + cpu);
+            Assert.isTrue(queryRows <= 2000, 'Within 2000 rows: ' + queryRows);
+        }
+    }
 }
