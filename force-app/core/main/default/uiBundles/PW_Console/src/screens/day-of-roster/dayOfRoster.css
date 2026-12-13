@@ -1,13 +1,65 @@
+/* The day and shift pickers, with the shift's counts beside them. */
+.pw-roster__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--pw-space-4) var(--pw-space-6);
+}
+
 .pw-roster__pickers {
   display: flex;
   flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--pw-space-4);
-  margin-block-end: var(--pw-space-4);
+}
+
+.pw-roster__summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-roster__count {
+  display: flex;
+  flex-direction: column;
+  min-width: var(--pw-size-field-short);
+  padding: var(--pw-space-3) var(--pw-space-4);
+  background: var(--pw-color-surface-default);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-md);
+}
+
+.pw-roster__count-value {
+  font-size: var(--pw-font-size-2xl);
+  font-weight: var(--pw-font-weight-bold);
+  line-height: var(--pw-font-line-height-tight);
+}
+
+.pw-roster__count-label {
+  color: var(--pw-color-text-muted);
+  font-size: var(--pw-type-caption-size);
+}
+
+.pw-roster__none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pw-space-4);
+}
+
+/* Empty live regions keep their place in the page but add no gap. */
+.pw-roster__live:not(:has(.pw-notice)) {
+  margin-block-start: calc(-1 * var(--pw-space-6));
 }
 
 .pw-roster__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: var(--pw-space-2);
 }
 
