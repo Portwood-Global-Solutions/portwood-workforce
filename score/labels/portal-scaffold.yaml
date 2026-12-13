@@ -1,0 +1,13 @@
+# Strings of the portal scaffold (POR-002): the page the portal shows before any portal page is
+# plugged in. POR-001 replaces that page with the portal's own routes.
+
+portal.scaffold.title:
+  en: The volunteer portal is on
+  es: El portal de voluntarios está activo
+  es_review: true
+  note: Heading of the first portal page, before the portal pages are in place.
+portal.scaffold.body:
+  en: Pages for volunteers will show here soon.
+  es: Las páginas para voluntarios se verán aquí pronto.
+  es_review: true
+  note: The line under the heading of the first portal page.
