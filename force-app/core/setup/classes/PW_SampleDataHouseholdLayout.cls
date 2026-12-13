@@ -11,6 +11,8 @@ public with sharing class PW_SampleDataHouseholdLayout {
     /** The role of someone in a household of their own. */
     public static final String SOLO = 'solo';
 
+    private static final Double HALF = 0.5;
+
     /** Each record's role by its number: manager, partner, minor, or solo. */
     public Map<Integer, String> roles = new Map<Integer, String>();
     /** Each member's manager, by record number. */
@@ -56,7 +58,9 @@ public with sharing class PW_SampleDataHouseholdLayout {
         PW_SampleDataPlanReader.PlanObject planObject = draft.planObject;
         PW_SampleDataHouseholdLayout layout = new PW_SampleDataHouseholdLayout();
         Integer count = countOf(rules, planObject);
-        Integer people = Math.round(count * PW_SampleDataRules.num(rule, 'share', 0));
+        Integer people = Decimal.valueOf(count * PW_SampleDataRules.num(rule, 'share', 0))
+            .round(RoundingMode.HALF_UP)
+            .intValue();
         List<Integer> size = sizeRange(rule);
         PW_SampleDataRandom random = rules.random(planObject.apiName + '.' + draft.field.apiName + '.households', 0);
         Integer next = 0;
@@ -65,7 +69,7 @@ public with sharing class PW_SampleDataHouseholdLayout {
             if (next + members > count) {
                 break;
             }
-            Boolean partner = random.chance(0.5);
+            Boolean partner = random.chance(HALF);
             for (Integer member = 0; member < members; member++) {
                 layout.roles.put(next + member, roleOf(member, partner));
                 layout.managerOf.put(next + member, next);
