@@ -1,6 +1,7 @@
 /**
  * Tests for PW_ProviderSlotsPaymentsService: checkout requests published for paid registrations,
- * and payment results stored only against a Correlation ID Portwood sent. The Slots part and
+ * and payment results stored only against the Correlation ID of an open Payment, as an allowed
+ * next step, by a holder of the PW_Provider_Intake custom permission. The Slots part and
  * Messaging are test doubles.
  */
 @IsTest(testFor='ApexClass:PW_ProviderSlotsPaymentsService, ApexClass:PW_ProviderSlotsPaymentsSystem')
@@ -15,7 +16,8 @@ private class PW_ProviderSlotsPaymentsServiceTest {
     }
 
     // Request ID is read-only for every permission set, so a saved checkout shows the system-mode
-    // write. Admins also have Create on the Provider Request event, which publishing needs.
+    // write. Admins also have Create on the Provider Request event, which publishing needs, and
+    // hold the PW_Provider_Intake custom permission.
     private static User admin() {
         return PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' });
     }
@@ -95,6 +97,28 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         Assert.areEqual('Pending', payment.PW_Status__c, 'Waiting on the provider');
         Assert.areEqual(results[0].requestKey, payment.PW_Request_Id__c, 'The Correlation ID is the Request ID');
         Assert.areEqual('Demo', payment.PW_Provider__c, 'The slot adapter');
+    }
+
+    @IsTest
+    static void checkoutForSomeoneWithNoAccessStillSavesThePayment() {
+        useDoubles();
+        PW_Registration__c registration = registrations(1, 'Pending')[0];
+        User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
+        List<PW_ProviderRequestResultDto> results;
+        System.runAs(nobody) {
+            results = new PW_ProviderSlotsPaymentsService().requestCheckout(new List<Id>{ registration.Id });
+        }
+        PW_Payment__c payment = [
+            SELECT PW_Status__c, PW_Request_Id__c
+            FROM PW_Payment__c
+            WHERE PW_Registration__c = :registration.Id
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual('Pending', payment.PW_Status__c, 'The Payment is saved in system mode');
+        Assert.areEqual(results[0].requestKey, payment.PW_Request_Id__c, 'With its Correlation ID');
+        // The platform checks Create on the event for the running user even in system mode, so a
+        // user with no access at all gets the Payment but not the event; the entry says so.
+        Assert.isFalse(results[0].published, 'Not published without Create on the event');
     }
 
     @IsTest
@@ -208,7 +232,8 @@ private class PW_ProviderSlotsPaymentsServiceTest {
             wrongRegistration,
             result('key-1', 'Lost'),
             badReference,
-            null
+            null,
+            result('key-2', 'Refunded')
         };
         System.runAs(admin()) {
             outcomes = record(results);
@@ -220,6 +245,7 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         Assert.areEqual('PW_Error_Validation', outcomes[4].errorKey, 'Not a status');
         Assert.areEqual('PW_Error_Validation', outcomes[5].errorKey, 'Reference too long');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[6].errorKey, 'No result');
+        Assert.areEqual('PW_Error_Validation', outcomes[7].errorKey, 'A Pending Payment cannot be refunded');
         Assert.areEqual(
             'Pending',
             [SELECT PW_Payment_Status__c FROM PW_Registration__c WHERE Id = :given[1].Id WITH SYSTEM_MODE]
@@ -301,11 +327,15 @@ private class PW_ProviderSlotsPaymentsServiceTest {
             'Minimum Access - Salesforce',
             new List<String>{ 'PW_Coordinator' }
         );
-        List<PW_RecordResultDto> outcomes;
+        String refused;
         System.runAs(coordinator) {
-            outcomes = record(new List<PW_PaymentResultDto>{ result('key-0', 'Paid') });
+            try {
+                record(new List<PW_PaymentResultDto>{ result('key-0', 'Paid') });
+            } catch (PW_Exception error) {
+                refused = error.getLabelKey();
+            }
         }
-        Assert.isFalse(outcomes[0].success, 'Refused');
+        Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, refused, 'No intake permission');
         Assert.areEqual(
             'Pending',
             [SELECT PW_Payment_Status__c FROM PW_Registration__c WHERE Id = :given[0].Id WITH SYSTEM_MODE]

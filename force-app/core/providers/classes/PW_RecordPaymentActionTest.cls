@@ -1,6 +1,7 @@
 /**
  * Tests for PW_RecordPaymentAction: a Flow's payment results reach the Payments part 200 at a
- * time, one outcome per result, and a refused batch answers every result with the reason.
+ * time, one outcome per result, only for a holder of the PW_Provider_Intake custom permission, and
+ * a refused batch answers every result with the reason.
  */
 @IsTest(testFor='ApexClass:PW_RecordPaymentAction')
 private class PW_RecordPaymentActionTest {
@@ -74,6 +75,23 @@ private class PW_RecordPaymentActionTest {
             Assert.isFalse(outcome.success, 'Refused');
             Assert.areEqual('PW_Error_Too_Many', outcome.errorKey, 'With the reason');
         }
+    }
+
+    @IsTest
+    static void aUserWithoutTheIntakePermissionIsRefused() {
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsPaymentsService', new CountingPayments());
+        User coordinator = PW_TestDataFactory.createUser(
+            'Minimum Access - Salesforce',
+            new List<String>{ 'PW_Coordinator' }
+        );
+        List<PW_RecordPaymentAction.Result> outcomes;
+        System.runAs(coordinator) {
+            outcomes = PW_RecordPaymentAction.record(new List<PW_RecordPaymentAction.Request>{ paid('a'), paid('b') });
+        }
+        Assert.areEqual(2, outcomes.size(), 'Both answered');
+        Assert.isFalse(outcomes[0].success || outcomes[1].success, 'Both refused');
+        Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, outcomes[1].errorKey, 'Not authorized');
+        Assert.isTrue(CALLS.isEmpty(), 'The service was never called');
     }
 
     /** The Payments part, faked: counts each call, then stores everything or refuses. */

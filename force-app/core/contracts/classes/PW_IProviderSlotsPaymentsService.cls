@@ -13,7 +13,7 @@ public interface PW_IProviderSlotsPaymentsService {
     /**
      * Publish a checkout request for paid registrations.
      *
-     * Callers: system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: system. Budget: 3 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready.
      * @param registrationIds Registration ids. At most 200 items.
      * @return one entry per item: a published request and its Correlation ID, which the result must

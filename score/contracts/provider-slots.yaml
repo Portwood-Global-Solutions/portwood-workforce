@@ -306,7 +306,7 @@ operations:
     reads: [Registration, ProviderAdapter]
     writes: [Payment]
     publishes: [ProviderRequest]
-    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+    budget: { soql: 3, dml: 2, cpuMs: 1500 }
   recordPaymentResults:
     part: Payments
     summary: >-

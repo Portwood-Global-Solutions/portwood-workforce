@@ -1,8 +1,10 @@
 /**
  * The Flow action the org's payment app or Flow answers a checkout with. It is the only way
  * payment results come in: Portwood has no web endpoint for them and never sees a card number.
- * Each result must bring back the Correlation ID from the Provider Request event. Takes any
- * number of results and passes them to `ProviderSlots.recordPaymentResults` 200 at a time.
+ * Only a user holding the `PW_Provider_Intake` custom permission may run it; anyone else gets
+ * every result back refused. Each result must bring back the Correlation ID from the Provider
+ * Request event. Takes any number of results and passes them to
+ * `ProviderSlots.recordPaymentResults` 200 at a time.
  */
 public with sharing class PW_RecordPaymentAction {
     /**
@@ -17,30 +19,27 @@ public with sharing class PW_RecordPaymentAction {
     )
     public static List<Result> record(List<Request> requests) {
         List<Result> outcomes = new List<Result>();
+        Boolean allowed = FeatureManagement.checkPermission(PW_ProviderSlotsPaymentsService.INTAKE_PERMISSION);
         Integer size = PW_ProviderSlotsPaymentsService.MAX_ITEMS;
         for (Integer start = 0; start < requests.size(); start += size) {
             List<PW_PaymentResultDto> batch = new List<PW_PaymentResultDto>();
             for (Integer i = start; i < Math.min(start + size, requests.size()); i++) {
                 batch.add(requests[i].toDto());
             }
-            outcomes.addAll(recordBatch(batch));
+            outcomes.addAll(recordBatch(batch, allowed));
         }
         return outcomes;
     }
 
-    private static List<Result> recordBatch(List<PW_PaymentResultDto> batch) {
+    private static List<Result> recordBatch(List<PW_PaymentResultDto> batch, Boolean allowed) {
         List<Result> outcomes = new List<Result>();
-        List<PW_RecordResultDto> rows;
+        List<PW_RecordResultDto> rows = refusals(batch.size(), PW_Exception.LABEL_NOT_AUTHORIZED);
         try {
-            rows = PW_ProviderSlotsServices.payments().recordPaymentResults(batch);
-        } catch (PW_Exception error) {
-            rows = new List<PW_RecordResultDto>();
-            for (PW_PaymentResultDto item : batch) {
-                PW_RecordResultDto refused = new PW_RecordResultDto();
-                refused.success = false;
-                refused.errorKey = error.getLabelKey();
-                rows.add(refused);
+            if (allowed) {
+                rows = PW_ProviderSlotsServices.payments().recordPaymentResults(batch);
             }
+        } catch (PW_Exception error) {
+            rows = refusals(batch.size(), error.getLabelKey());
         }
         for (PW_RecordResultDto row : rows) {
             Result outcome = new Result();
@@ -50,6 +49,17 @@ public with sharing class PW_RecordPaymentAction {
             outcomes.add(outcome);
         }
         return outcomes;
+    }
+
+    private static List<PW_RecordResultDto> refusals(Integer count, String labelKey) {
+        List<PW_RecordResultDto> rows = new List<PW_RecordResultDto>();
+        for (Integer i = 0; i < count; i++) {
+            PW_RecordResultDto refused = new PW_RecordResultDto();
+            refused.success = false;
+            refused.errorKey = labelKey;
+            rows.add(refused);
+        }
+        return rows;
     }
 
     /** One payment result. */
