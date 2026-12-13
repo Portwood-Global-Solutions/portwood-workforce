@@ -1,0 +1,29 @@
+/* My hours: totals in a row that wraps on a phone, the form, and the page controls. */
+.pw-my-hours {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-4);
+}
+
+.pw-my-hours__totals {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--pw-size-card-min)), 1fr)
+  );
+  gap: var(--pw-space-4);
+}
+
+.pw-my-hours__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-3);
+}
+
+.pw-my-hours__actions,
+.pw-my-hours__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+}

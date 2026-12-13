@@ -1,0 +1,36 @@
+# Portal page: My hours. Card HRS-007.
+key: my-hours
+app: portal
+title: hours.mine.title
+route: '#/hours'
+link: '{{site}}/#/hours'
+audience: volunteer # any signed-in worker; nothing here assumes the person is a volunteer
+signed_in: true
+labels: score/labels/my-hours.yaml
+article: log-and-see-your-hours
+code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-hours/
+operations:
+  - Hours.getMyHoursTotals
+  - Hours.listMyHours
+  - Hours.submitTimeEntry
+views:
+  - id: totals
+    what: Hours this year, hours in all, and shifts done from getMyHoursTotals, with a note that hours waiting
+      for approval are not counted yet.
+  - id: list
+    what: This year's lines from listMyHours (January 1 to today), newest first, 20 to a page. Each line shows
+      the date, the program (else the description, else Shift or Other work), the hours, and the status in
+      words and an icon (Approved, Waiting for approval, Not approved).
+  - id: add
+    what: Add hours opens a form in place of the button. Day (today by default, no later than today), hours
+      (more than 0, at most 24), and what you did (at most 1000 characters). Send calls submitTimeEntry; the
+      new line goes on top as Waiting for approval. Cancel closes the form and sends nothing.
+errors:
+  form: PW_Error_Validation and anything else in plain words above the fields; PW_Error_Hrs_Hours_Too_High
+    on the hours field.
+session:
+  no_session: Sends the person to Sign in and calls nothing.
+  not_authorized: Clears the stored session, shows the message, and offers Sign in.
+  transport: The session goes only in the POST body (generated fetch transport).
+waits_on:
+  - POR-001 adds the route.tsx that puts this page at #/hours with the portal client and session.

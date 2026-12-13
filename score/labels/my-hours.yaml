@@ -1,0 +1,200 @@
+# Strings for the portal page My hours (score/screens/my-hours.yaml). Owner: HRS-007.
+
+hours.mine.title:
+  en: My hours
+  es: Mis horas
+  es_review: true
+  description: Page heading and menu item.
+hours.mine.loading:
+  en: Getting your hours…
+  es: Buscando tus horas…
+  es_review: true
+  description: Shown while the page loads.
+hours.mine.signIn.needed:
+  en: Sign in to see your hours.
+  es: Inicia sesión para ver tus horas.
+  es_review: true
+  description: Shown with no session.
+hours.mine.signIn.go:
+  en: Sign in
+  es: Iniciar sesión
+  es_review: true
+  description: Button to the Sign in page.
+
+hours.mine.totals:
+  en: Your totals
+  es: Tus totales
+  es_review: true
+  description: Heading over the totals.
+hours.mine.thisYear:
+  en: Hours this year
+  es: Horas este año
+  es_review: true
+  description: Total tile.
+hours.mine.allTime:
+  en: Hours in all
+  es: Horas en total
+  es_review: true
+  description: Total tile.
+hours.mine.shifts:
+  en: Shifts done
+  es: Turnos hechos
+  es_review: true
+  description: Total tile.
+hours.mine.totalsNote:
+  en: Hours still waiting for approval are not in these totals yet.
+  es: Las horas que esperan aprobación todavía no están en estos totales.
+  es_review: true
+  description: Note under the totals.
+
+hours.mine.list:
+  en: Your hours this year
+  es: Tus horas este año
+  es_review: true
+  description: Caption of the list.
+hours.mine.col.date:
+  en: Date
+  es: Fecha
+  es_review: true
+  description: Column header.
+hours.mine.col.work:
+  en: Work
+  es: Trabajo
+  es_review: true
+  description: Column header.
+hours.mine.col.hours:
+  en: Hours
+  es: Horas
+  es_review: true
+  description: Column header.
+hours.mine.col.status:
+  en: Status
+  es: Estado
+  es_review: true
+  description: Column header.
+hours.mine.status.approved:
+  en: Approved
+  es: Aprobadas
+  es_review: true
+  description: Status of approved hours.
+hours.mine.status.pending:
+  en: Waiting for approval
+  es: Esperando aprobación
+  es_review: true
+  description: Status of hours not yet decided.
+hours.mine.status.rejected:
+  en: Not approved
+  es: No aprobadas
+  es_review: true
+  description: Status of rejected hours.
+hours.mine.source.shift:
+  en: A shift
+  es: Un turno
+  es_review: true
+  description: Work column for shift hours with no program name.
+hours.mine.source.other:
+  en: Other work
+  es: Otro trabajo
+  es_review: true
+  description: Work column for other hours with no description.
+hours.mine.empty:
+  en: No hours yet this year. Add hours you gave off site.
+  es: Todavía no hay horas este año. Agrega las horas que diste fuera del sitio.
+  es_review: true
+  description: Shown when the list is empty.
+hours.mine.pages:
+  en: Pages
+  es: Páginas
+  es_review: true
+  description: Name of the page controls.
+hours.mine.pageStatus:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Where you are in the list.
+hours.mine.pagePrevious:
+  en: Newer hours
+  es: Horas más nuevas
+  es_review: true
+  description: Page button.
+hours.mine.pageNext:
+  en: Older hours
+  es: Horas más viejas
+  es_review: true
+  description: Page button.
+
+hours.mine.add:
+  en: Add hours
+  es: Agregar horas
+  es_review: true
+  description: Button that opens the form.
+hours.mine.add.title:
+  en: Add hours you gave
+  es: Agrega las horas que diste
+  es_review: true
+  description: Heading of the form.
+hours.mine.add.hint:
+  en: Staff will check them. You will see them here right away.
+  es: El personal las revisará. Las verás aquí enseguida.
+  es_review: true
+  description: Line under the form heading.
+hours.mine.add.date:
+  en: Day of the work
+  es: Día del trabajo
+  es_review: true
+  description: Form field.
+hours.mine.add.hours:
+  en: Hours
+  es: Horas
+  es_review: true
+  description: Form field.
+hours.mine.add.hoursHint:
+  en: Use .5 for half an hour.
+  es: Usa .5 para media hora.
+  es_review: true
+  description: Hint under the hours field.
+hours.mine.add.what:
+  en: What did you do?
+  es: ¿Qué hiciste?
+  es_review: true
+  description: Form field.
+hours.mine.add.send:
+  en: Send
+  es: Enviar
+  es_review: true
+  description: The blue button that sends the hours.
+hours.mine.add.sending:
+  en: Sending…
+  es: Enviando…
+  es_review: true
+  description: Button text while sending.
+hours.mine.add.cancel:
+  en: Cancel
+  es: Cancelar
+  es_review: true
+  description: Link that closes the form.
+hours.mine.add.needDate:
+  en: Pick the day of the work.
+  es: Elige el día del trabajo.
+  es_review: true
+  description: Error for a missing date.
+hours.mine.add.future:
+  en: That day has not come yet.
+  es: Ese día todavía no llega.
+  es_review: true
+  description: Error for a date in the future.
+hours.mine.add.needHours:
+  en: Type how many hours, like 2 or 1.5.
+  es: Escribe cuántas horas, como 2 o 1.5.
+  es_review: true
+  description: Error for missing or zero hours.
+hours.mine.add.needWhat:
+  en: Say what you did in a few words.
+  es: Di lo que hiciste en pocas palabras.
+  es_review: true
+  description: Error for a missing description.
+hours.mine.add.sent:
+  en: Thanks! Your hours are waiting for approval.
+  es: ¡Gracias! Tus horas esperan aprobación.
+  es_review: true
+  description: Shown after sending.
