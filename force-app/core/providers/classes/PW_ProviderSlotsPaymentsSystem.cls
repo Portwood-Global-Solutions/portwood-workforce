@@ -64,6 +64,10 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
         true => null,
         false => PW_Exception.LABEL_VALIDATION
     };
+    private static final Map<Boolean, String> BAD_CHANGE_IF_FALSE = new Map<Boolean, String>{
+        true => null,
+        false => 'PW_Error_Prv_Bad_Status_Change'
+    };
 
     /**
      * The registrations to take payment for.
@@ -236,7 +240,8 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
 
         private void judge(PW_PaymentResultDto item) {
             PW_Payment__c payment = byKey.get(item?.requestKey);
-            String errorKey = unknown(item, payment) ?? replayed(item, payment) ?? invalid(item, payment);
+            String errorKey = unknown(item, payment) ?? replayed(item, payment) ?? badChange(item, payment) ??
+                invalid(item, payment);
             PW_RecordResultDto row = new PW_RecordResultDto();
             row.recordId = payment?.Id;
             row.success = errorKey == null;
@@ -255,17 +260,20 @@ public without sharing class PW_ProviderSlotsPaymentsSystem {
             return UNKNOWN_IF_FALSE.get(known);
         }
 
-        // A Payment that is no longer open, already in the status the result brings, or already
-        // answered in this call.
+        // A Payment already in the status the result brings, or already answered in this call.
         private String replayed(PW_PaymentResultDto item, PW_Payment__c payment) {
-            Boolean open = NEXT_BY_STATUS.containsKey(payment.PW_Status__c) && item.status != payment.PW_Status__c;
-            return REPLAYED_IF_FALSE.get(open && !used.contains(item.requestKey));
+            return REPLAYED_IF_FALSE.get(item.status != payment.PW_Status__c && !used.contains(item.requestKey));
         }
 
-        // An allowed next step for the Payment's status, and a reference that fits the field.
+        // An allowed next step for the Payment's status; a closed Payment takes none.
+        private String badChange(PW_PaymentResultDto item, PW_Payment__c payment) {
+            Set<String> allowed = NEXT_BY_STATUS.get(payment.PW_Status__c) ?? new Set<String>();
+            return BAD_CHANGE_IF_FALSE.get(allowed.contains(item.status));
+        }
+
+        // A reference that fits the field.
         private String invalid(PW_PaymentResultDto item, PW_Payment__c payment) {
-            Boolean allowed = NEXT_BY_STATUS.get(payment.PW_Status__c).contains(item.status);
-            return INVALID_IF_FALSE.get(allowed && (item.providerReference?.length() ?? 0) <= 255);
+            return INVALID_IF_FALSE.get((item.providerReference?.length() ?? 0) <= 255);
         }
 
         // Saves the Payments first, then the registrations whose Payment saved.

@@ -242,10 +242,10 @@ private class PW_ProviderSlotsPaymentsServiceTest {
         Assert.isTrue(outcomes[1].success, 'First result stored');
         Assert.areEqual('PW_Error_Prv_Replayed_Result', outcomes[2].errorKey, 'Same result twice');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[3].errorKey, 'Wrong registration');
-        Assert.areEqual('PW_Error_Validation', outcomes[4].errorKey, 'Not a status');
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', outcomes[4].errorKey, 'Not a status');
         Assert.areEqual('PW_Error_Validation', outcomes[5].errorKey, 'Reference too long');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[6].errorKey, 'No result');
-        Assert.areEqual('PW_Error_Validation', outcomes[7].errorKey, 'A Pending Payment cannot be refunded');
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', outcomes[7].errorKey, 'A Pending Payment cannot be refunded');
         Assert.areEqual(
             'Pending',
             [SELECT PW_Payment_Status__c FROM PW_Registration__c WHERE Id = :given[1].Id WITH SYSTEM_MODE]
@@ -266,6 +266,11 @@ private class PW_ProviderSlotsPaymentsServiceTest {
             List<PW_RecordResultDto> again = record(new List<PW_PaymentResultDto>{ result('key-0', 'Paid') });
             Assert.areEqual('PW_Error_Prv_Replayed_Result', again[0].errorKey, 'Paid twice is a replay');
             Assert.isTrue(record(new List<PW_PaymentResultDto>{ refund })[0].success, 'Refund stored');
+            Assert.areEqual(
+                'PW_Error_Prv_Bad_Status_Change',
+                record(new List<PW_PaymentResultDto>{ result('key-0', 'Paid') })[0].errorKey,
+                'A refunded Payment takes no more results'
+            );
         }
         PW_Payment__c payment = [SELECT PW_Status__c, PW_Refunded_Amount__c FROM PW_Payment__c WITH SYSTEM_MODE];
         Assert.areEqual('Refunded', payment.PW_Status__c, 'Refunded');
