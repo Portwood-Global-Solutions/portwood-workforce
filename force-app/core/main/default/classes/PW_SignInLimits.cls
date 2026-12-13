@@ -1,6 +1,6 @@
 /**
  * The rate limits on portal sign-in, for `PW_MagicLinkService` (red team RT-01, RT-07, RT-10,
- * RT-11, RT-12, RT-13, RT-14, RT-15). The numbers per address and per network are constants on
+ * RT-11, RT-12, RT-13, RT-14, RT-15, RT-16, RT-17). The numbers per address and per network are constants on
  * `PW_MagicLinkService`; the two limits shared by the whole org come from Portwood Settings:
  *
  * - Sign-In Emails per Day (default 1000) counts the emails sign-in requests send. Once 80% is
@@ -11,12 +11,16 @@
  *   do the same database work (RT-13). A request refused by the cap is not counted.
  * - Wrong Codes per 15 Minutes (default 50) counts wrong codes from everyone together. Once it is
  *   used, every code check is refused until the window ends, before its code is looked at, while
- *   sign-in links keep working. This caps guessing spread over many addresses and networks.
+ *   sign-in links keep working. This caps guessing spread over many addresses and networks. A
+ *   check is counted as a wrong code before its code is compared, and the count is taken back
+ *   when the code is right, so every code compared is counted, even as the limit fills (RT-17).
  *
  * A request's own limits (its address and network) are counted first, and a request they refuse
- * never reaches the org's limits (RT-14). The org's limits are counted by `PW_SharedLimit` as the
- * request's last step, on one of several rows, so sign-in requests do not wait for each other on
- * one row (RT-15); past a limit, what the request did since its own limits is undone. Requests
+ * never reaches the org's limits (RT-14). The org's limits are counted by `PW_SharedLimit` on one
+ * of several rows, so sign-in requests do not wait for each other on one row (RT-15): the emails
+ * as the request's last step, and a wrong code just before the code is compared, after an unlocked
+ * check that turns a flood away once the limit is used up. Past a limit, what the request did
+ * since its own limits is undone. Requests
  * counting at the same moment do not see each other, so a limit can be passed by at most one
  * request per row less one: 15 for the default emails, 4 for the default wrong codes. An address's
  * requests per day count only requests its 15-minute and network limits allowed, so a refused
@@ -94,9 +98,9 @@ public inherited sharing class PW_SignInLimits {
      *   unknown address
      */
     public static Boolean countOrgEmail(PW_SharedLimit orgEmails) {
-        Boolean withinCap = orgEmails.count();
         Integer cap = orgEmails.rule.max;
         Integer kept = cap * FIRST_EMAILS_PERCENT / 100;
+        Boolean withinCap = orgEmails.watch(cap - kept).watch(cap).count();
         if (kept > 0) {
             warnOnReaching(
                 orgEmails,
@@ -112,7 +116,7 @@ public inherited sharing class PW_SignInLimits {
      * Counts a code check against the address and the network, and refuses it before its code is
      * looked at once the whole org's wrong codes are used up.
      * @param emailDigest the digest of the normalized address
-     * @return the org's wrong codes, to pass to `countWrongCode` when the code is wrong
+     * @return the org's wrong codes, to pass to `countWrongCode` before the code is compared
      * @throws PW_Exception.RateLimitedException when the address or network checked too many
      *   codes, or the whole org sent too many wrong codes in this window
      */
@@ -149,22 +153,40 @@ public inherited sharing class PW_SignInLimits {
     }
 
     /**
-     * Counts a wrong code against the whole org's wrong codes. Call it as the check's last step:
-     * past the limit, the check is undone and refused.
+     * Counts a code check against the whole org's wrong codes as if its code were wrong. Call it
+     * just before the code is compared, then `codeWasRight` or `codeWasWrong`, so no code is
+     * compared without being counted (red team RT-17). Past the limit, the check is undone and
+     * refused, and its code is never compared.
      * @param orgWrongCodes what `countCodeCheck` returned
      * @throws PW_Exception.RateLimitedException when the whole org sent too many wrong codes in
      *   this window
      */
     public static void countWrongCode(PW_SharedLimit orgWrongCodes) {
-        Boolean allowed = orgWrongCodes.count();
+        if (!orgWrongCodes.watch(orgWrongCodes.rule.max).count()) {
+            throw PW_Exception.rateLimited('Sign-in rate limit reached');
+        }
+    }
+
+    /**
+     * Takes back the wrong code `countWrongCode` counted, once the code turned out right. Call it
+     * before the check saves anything else: it undoes everything since `countCodeCheck`.
+     * @param orgWrongCodes what `countCodeCheck` returned
+     */
+    public static void codeWasRight(PW_SharedLimit orgWrongCodes) {
+        orgWrongCodes.takeBack();
+    }
+
+    /**
+     * Keeps the wrong code `countWrongCode` counted, and logs a warning once per window when it
+     * used up the org's wrong codes.
+     * @param orgWrongCodes what `countCodeCheck` returned
+     */
+    public static void codeWasWrong(PW_SharedLimit orgWrongCodes) {
         warnOnReaching(
             orgWrongCodes,
             orgWrongCodes.rule.max,
             'Wrong sign-in codes reached Wrong Codes per 15 Minutes: codes are off for everyone until the 15 minutes end; sign-in links still work'
         );
-        if (!allowed) {
-            throw PW_Exception.rateLimited('Sign-in rate limit reached');
-        }
     }
 
     /**

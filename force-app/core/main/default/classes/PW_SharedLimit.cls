@@ -16,6 +16,9 @@
  * row whose window ended starts again with the window of the rows still counting, so they end
  * together.
  *
+ * A request that turns out not to need its count, such as a code check that finds the code right,
+ * takes it back with `takeBack`, which undoes everything since the count was started.
+ *
  * In one transaction, each count after the first uses the row the transaction already holds and
  * the other rows as it first read them, so a transaction that counts many requests (tests, batch
  * jobs) locks one row and reads the others once. A guest request counts once.
@@ -33,6 +36,8 @@ public inherited sharing class PW_SharedLimit {
     /** How many rows the count is spread over. */
     public Integer rows { get; private set; }
     private final Savepoint start;
+    // The digests of the markers of the thresholds this request watches.
+    private final Set<String> watching = new Set<String>();
     private Rows used;
     private Boolean allowed;
 
@@ -57,6 +62,18 @@ public inherited sharing class PW_SharedLimit {
      */
     public static Integer rowsFor(Integer max) {
         return Math.max(1, Math.min(MAX_ROWS, max / LIMIT_PER_ROW));
+    }
+
+    /**
+     * Watches a threshold that `firstToReach` will be asked about. Call it before `count`: the count
+     * reads the threshold's marker in the same query as the limit's rows, so a request near the
+     * threshold makes no extra trip to the database while it holds its row (red team RT-16).
+     * @param threshold the total to watch for
+     * @return this count
+     */
+    public PW_SharedLimit watch(Integer threshold) {
+        watching.add(PW_ThresholdMarker.digest(rule.key, threshold));
+        return this;
     }
 
     /**
@@ -86,12 +103,29 @@ public inherited sharing class PW_SharedLimit {
     }
 
     /**
+     * Takes back the count of a request `count` allowed, for example a code check whose code was
+     * right: undoes everything since this count was started. Does nothing when nothing was counted.
+     */
+    public void takeBack() {
+        if (allowed != true) {
+            return;
+        }
+        Database.rollback(start);
+        // The rows this transaction held are as they were before the rollback; read them again.
+        HELD_BY_KEY.remove(rule.key);
+        allowed = false;
+    }
+
+    /**
      * True for the first request in the window that may have brought the total to a threshold, for
      * example to log a warning once. Whenever the total reaches the threshold, a request counted when
      * the total before it was less than the threshold by at most the number of rows has reached it.
-     * Every allowed request in that band reads and saves a marker row, whether it counted or not, so
-     * a request that counts nothing does the same work as one that does (red team RT-13); the first
-     * counted one takes the marker. Requests outside the band do neither.
+     * Every allowed request in that band looks at a marker row without a lock, as `count` read it
+     * when the threshold was watched (else it reads it now), whether it counted or not, so a request
+     * that counts nothing does the same work as one that does (red team RT-13). Only a counted
+     * request that finds the marker not yet taken in this window locks the marker and takes it, so
+     * requests in the band do not wait for each other on it (RT-16). Requests outside the band do
+     * neither.
      * @param threshold the total to watch for
      * @return true for the first counted request to reach it in this window
      */
@@ -99,21 +133,29 @@ public inherited sharing class PW_SharedLimit {
         if (allowed != true) {
             return false;
         }
-        Decimal before = rule.count - (rule.counted ? rule.cost : 0);
-        if (before >= threshold || before < threshold - rows) {
+        if (!PW_ThresholdMarker.isNear(rule.count - (rule.counted ? rule.cost : 0), threshold, rows)) {
             return false;
         }
-        Long secondsLeft =
-            (used.mine.PW_Window_Start__c.getTime() - Datetime.now().getTime()) / 1000 + rule.windowSeconds;
-        PW_RateLimiter.Rule marker = new PW_RateLimiter.Rule(
-            'reached:' + threshold + ':' + rule.key,
-            1,
-            (Integer) Math.max(1, secondsLeft)
-        );
-        if (!rule.counted) {
-            marker.countNothing();
+        String digest = PW_ThresholdMarker.digest(rule.key, threshold);
+        Datetime windowStart = used.mine.PW_Window_Start__c;
+        PW_Rate_Limit_Bucket__c marker = used.watched.contains(digest)
+            ? used.markers.get(digest)
+            : PW_ThresholdMarker.read(digest);
+        if (PW_ThresholdMarker.isTaken(marker, windowStart) || !rule.counted) {
+            return false;
         }
-        return PW_RateLimiter.tryAcquire(new List<PW_RateLimiter.Rule>{ marker }).get(marker.key) && rule.counted;
+        Boolean first = PW_ThresholdMarker.take(digest, windowStart);
+        // Taken now, by this request or a parallel one, as later counts in this transaction see it.
+        used.watched.add(digest);
+        used.markers.put(
+            digest,
+            new PW_Rate_Limit_Bucket__c(
+                PW_Bucket_Digest__c = digest,
+                PW_Window_Start__c = Datetime.now(),
+                PW_Count__c = 1
+            )
+        );
+        return first;
     }
 
     /**
@@ -155,7 +197,8 @@ public inherited sharing class PW_SharedLimit {
     }
 
     /**
-     * Counts on a row just locked, after reading the other rows, and saves it.
+     * Counts on a row just locked, after reading the other rows and the watched markers in one
+     * query, and saves it.
      * @param digest the row's digest
      * @param locked the row, read with a lock; empty when it does not exist yet
      * @return true when allowed and saved, false when refused, and null when a parallel request
@@ -163,7 +206,9 @@ public inherited sharing class PW_SharedLimit {
      */
     @TestVisible
     private Boolean countLocked(String digest, List<PW_Rate_Limit_Bucket__c> locked) {
-        Rows read = new Rows(digest, locked, PW_RateLimitSystem.readBuckets(new Set<String>(digests(rule.key))));
+        Set<String> wanted = new Set<String>(digests(rule.key));
+        wanted.addAll(watching);
+        Rows read = new Rows(digest, locked, PW_RateLimitSystem.readBuckets(wanted)).keepMarkers(watching);
         if (!countOn(read)) {
             return false;
         }
@@ -201,11 +246,15 @@ public inherited sharing class PW_SharedLimit {
     }
 
     /**
-     * One read of a limit's rows: the row this request counts on, locked, and every row by digest.
+     * One read of a limit's rows: the row this request counts on, locked, every row by digest, and
+     * the markers of the watched thresholds, read in the same query.
      */
     private class Rows {
         private final PW_Rate_Limit_Bucket__c mine;
         private final Map<String, PW_Rate_Limit_Bucket__c> byDigest = new Map<String, PW_Rate_Limit_Bucket__c>();
+        // The markers read, by digest; a watched marker with no row has none.
+        private final Set<String> watched = new Set<String>();
+        private final Map<String, PW_Rate_Limit_Bucket__c> markers = new Map<String, PW_Rate_Limit_Bucket__c>();
 
         private Rows(String digest, List<PW_Rate_Limit_Bucket__c> locked, List<PW_Rate_Limit_Bucket__c> read) {
             for (PW_Rate_Limit_Bucket__c bucket : read) {
@@ -213,6 +262,18 @@ public inherited sharing class PW_SharedLimit {
             }
             mine = locked.isEmpty() ? new PW_Rate_Limit_Bucket__c(PW_Bucket_Digest__c = digest) : locked[0];
             byDigest.put(digest, mine);
+        }
+
+        // Moves the watched markers, read in the same query, out of the limit's rows.
+        private Rows keepMarkers(Set<String> watching) {
+            watched.addAll(watching);
+            for (String digest : watching) {
+                PW_Rate_Limit_Bucket__c marker = byDigest.remove(digest);
+                if (marker != null) {
+                    markers.put(digest, marker);
+                }
+            }
+            return this;
         }
     }
 }

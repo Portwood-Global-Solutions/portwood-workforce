@@ -16,13 +16,14 @@
  *    email address, so it stops working if either changes.
  * 3. `signOut(sessionValue)`, `revokeSessions(ids)`, `revokeForContacts(ids)`: end sessions.
  *
- * Rate limits (red team RT-01, RT-07, RT-10, RT-11, RT-14, RT-15; counted by `PW_SignInLimits`):
+ * Rate limits (red team RT-01, RT-07, RT-10, RT-11, RT-14, RT-15, RT-17; counted by `PW_SignInLimits`):
  * sign-in requests per address (5 per 15 minutes, 10 a day) and per network (30 per 15 minutes);
  * code checks per address (10 per 15 minutes, 30 a day) and per network (30 per 15 minutes); and,
  * for the whole org, Sign-In Emails per Day and Wrong Codes per 15 Minutes from Portwood Settings.
  * Past the wrong-code limit, codes are off for everyone until the window ends while links keep
- * working. The org's two limits are counted as the request's last step, so sign-in requests across
- * the org do not wait for each other. The network is the caller's IP address as the platform reports it
+ * working. The org's two limits are counted late, the emails as the request's last step and a
+ * wrong code just before the code is compared, so sign-in requests across the org do not wait for
+ * each other, and every code compared is counted. The network is the caller's IP address as the platform reports it
  * (`RestContext.request.remoteAddress`), an IPv6 address counted per /64, and a request with no
  * address shares one count with every other such request.
  *
@@ -163,7 +164,24 @@ public inherited sharing class PW_MagicLinkService {
         String emailDigest = PW_Digest.sha256Hex(normalized);
         // Past the org's wrong codes, the check is refused here, before its code is looked at.
         PW_SharedLimit orgWrongCodes = PW_SignInLimits.countCodeCheck(emailDigest);
+        return consume(checkCode(orgWrongCodes, emailDigest, code), deviceLabel);
+    }
 
+    /**
+     * Checks a code against the address's newest open challenge, once `countCodeCheck` let the
+     * check through. The check counts as a wrong code across the org just before the code is
+     * compared, so as the org's limit fills, a check it refuses never has its code compared, and
+     * every code compared is counted (red team RT-17). The org's rows are locked only from then
+     * on (RT-15). A wrong code counts against the challenge; a right code takes the org's count
+     * back, before the session is made.
+     * @param orgWrongCodes what `countCodeCheck` returned
+     * @param emailDigest the digest of the normalized address
+     * @param code the 6-digit code
+     * @return the challenge the code opens, or null
+     * @throws PW_Exception.RateLimitedException when the whole org sent too many wrong codes
+     */
+    @TestVisible
+    private static PW_Login_Challenge__c checkCode(PW_SharedLimit orgWrongCodes, String emailDigest, String code) {
         List<PW_Login_Challenge__c> open = PW_IdentitySystem.openChallengesByEmailDigest(
             new Set<String>{ emailDigest }
         );
@@ -171,20 +189,18 @@ public inherited sharing class PW_MagicLinkService {
         List<PW_Login_Challenge__c> answered = newest == null
             ? new List<PW_Login_Challenge__c>()
             : new List<PW_Login_Challenge__c>{ newest };
+        PW_SignInLimits.countWrongCode(orgWrongCodes);
         PW_Login_Challenge__c match = PW_LoginChallengeDomain.matchCode(
             answered,
             PW_LoginChallengeDomain.codeDigest(emailDigest, code)
         );
         if (match == null) {
             PW_IdentitySystem.updateChallenges(PW_LoginChallengeDomain.countWrongCode(answered));
+            PW_SignInLimits.codeWasWrong(orgWrongCodes);
+        } else {
+            PW_SignInLimits.codeWasRight(orgWrongCodes);
         }
-        SessionResult result = consume(match, deviceLabel);
-        if (!result.success) {
-            // Counted last, so the org's rows are locked only as the check ends (red team RT-15).
-            // Past the limit, the check is undone and refused.
-            PW_SignInLimits.countWrongCode(orgWrongCodes);
-        }
-        return result;
+        return match;
     }
 
     /**
