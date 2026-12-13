@@ -34,13 +34,13 @@ private class PW_HoursApprovalStaffSpecTest {
     static void hoursWaitingForApprovalAreListedWithLinesThatLookWrongFlagged() {
         System.runAs(PW_HoursApprovalSpecData.coordinator()) {
             PW_Program__c pantry = PW_HoursApprovalSpecData.program('Food Pantry', 'Org Default');
-            PW_Shift__c sort = PW_HoursApprovalSpecData.shift(pantry.Id, 2, null);
+            PW_Shift__c foodSort = PW_HoursApprovalSpecData.shift(pantry.Id, 2, null);
             Contact ana = PW_HoursApprovalSpecData.person('Ana', 'Ruiz');
             Contact ben = PW_HoursApprovalSpecData.person('Ben', 'Cole');
             Contact dee = PW_HoursApprovalSpecData.person('Dee', 'Shah');
             Contact eli = PW_HoursApprovalSpecData.person('Eli', 'Stone');
-            PW_HoursApprovalSpecData.worked(sort, ana.Id, 3.00);
-            PW_HoursApprovalSpecData.worked(sort, ben.Id, 9.00);
+            PW_HoursApprovalSpecData.worked(foodSort, ana.Id, 3.00);
+            PW_HoursApprovalSpecData.worked(foodSort, ben.Id, 9.00);
             PW_HoursApprovalSpecData.entry(dee.Id, 2.00, 'Pending').put('PW_Program__c', pantry.Id).insertOne();
             PW_HoursApprovalSpecData.entry(eli.Id, 2.00, 'Approved').put('PW_Program__c', pantry.Id).insertOne();
             Test.startTest();
@@ -164,13 +164,13 @@ private class PW_HoursApprovalStaffSpecTest {
         PW_HoursApprovalSpecData.AwardsDouble awards = PW_HoursApprovalSpecData.recordAwards();
         Datetime before = Datetime.now().addSeconds(-1);
         System.runAs(coordinator) {
-            PW_Shift__c sort = PW_HoursApprovalSpecData.shift(
+            PW_Shift__c foodSort = PW_HoursApprovalSpecData.shift(
                 PW_HoursApprovalSpecData.program('Food Pantry', 'Org Default').Id,
                 2,
                 null
             );
             anaId = anaWithNineHours().Id;
-            anaLine = PW_HoursApprovalSpecData.worked(sort, anaId, 3.00).Id;
+            anaLine = PW_HoursApprovalSpecData.worked(foodSort, anaId, 3.00).Id;
             benLine = PW_HoursApprovalSpecData.logged(
                     PW_HoursApprovalSpecData.person('Ben', 'Cole').Id,
                     6.00,
@@ -222,13 +222,13 @@ private class PW_HoursApprovalStaffSpecTest {
         List<PW_ApproveHoursAction.Result> results;
         PW_HoursApprovalSpecData.AwardsDouble awards = PW_HoursApprovalSpecData.recordAwards();
         System.runAs(PW_HoursApprovalSpecData.coordinator()) {
-            PW_Shift__c sort = PW_HoursApprovalSpecData.shift(
+            PW_Shift__c foodSort = PW_HoursApprovalSpecData.shift(
                 PW_HoursApprovalSpecData.program('Food Pantry', 'Org Default').Id,
                 2,
                 null
             );
             anaId = anaWithNineHours().Id;
-            anaLine = PW_HoursApprovalSpecData.worked(sort, anaId, 3.00).Id;
+            anaLine = PW_HoursApprovalSpecData.worked(foodSort, anaId, 3.00).Id;
             benLine = PW_HoursApprovalSpecData.logged(
                     PW_HoursApprovalSpecData.person('Ben', 'Cole').Id,
                     6.00,

@@ -37,12 +37,12 @@ private class PW_HoursApprovalGuestSpecTest {
         System.runAs(runner()) {
             Contact lee = PW_HoursApprovalSpecData.person('Lee', 'Grant');
             Contact ana = PW_HoursApprovalSpecData.person('Ana', 'Ruiz');
-            PW_Shift__c sort = PW_HoursApprovalSpecData.shift(
+            PW_Shift__c foodSort = PW_HoursApprovalSpecData.shift(
                 PW_HoursApprovalSpecData.program('Food Pantry', 'Shift Lead').Id,
                 1,
                 lee.Id
             );
-            PW_Assignment__c line = PW_HoursApprovalSpecData.worked(sort, ana.Id, 3.00);
+            PW_Assignment__c line = PW_HoursApprovalSpecData.worked(foodSort, ana.Id, 3.00);
             String expired = PW_HoursApprovalSpecData.sessionValue('expired');
             String revoked = PW_HoursApprovalSpecData.sessionValue('revoked');
             String anaSelf = PW_HoursApprovalSpecData.sessionValue('anaself');
@@ -84,13 +84,13 @@ private class PW_HoursApprovalGuestSpecTest {
         PW_HoursApprovalSpecData.recordAwards();
         System.runAs(runner()) {
             Contact lee = PW_HoursApprovalSpecData.person('Lee', 'Grant');
-            PW_Shift__c sort = PW_HoursApprovalSpecData.shift(
+            PW_Shift__c foodSort = PW_HoursApprovalSpecData.shift(
                 PW_HoursApprovalSpecData.program('Food Pantry', 'Shift Lead').Id,
                 1,
                 lee.Id
             );
             PW_Assignment__c line = PW_HoursApprovalSpecData.worked(
-                sort,
+                foodSort,
                 PW_HoursApprovalSpecData.person('Ana', 'Ruiz').Id,
                 3.00
             );

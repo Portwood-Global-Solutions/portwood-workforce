@@ -35,11 +35,13 @@ private class PW_HoursApprovalLeadSpecTest {
         System.runAs(runner()) {
             Contact lee = PW_HoursApprovalSpecData.person('Lee', 'Grant');
             PW_Program__c pantry = PW_HoursApprovalSpecData.program('Food Pantry', 'Shift Lead');
-            PW_Shift__c sort = PW_HoursApprovalSpecData.shift(pantry.Id, 1, lee.Id);
-            Id ana = PW_HoursApprovalSpecData.worked(sort, PW_HoursApprovalSpecData.person('Ana', 'Ruiz').Id, 3.00).Id;
-            Id ben = PW_HoursApprovalSpecData.worked(sort, PW_HoursApprovalSpecData.person('Ben', 'Cole').Id, 3.00).Id;
+            PW_Shift__c foodSort = PW_HoursApprovalSpecData.shift(pantry.Id, 1, lee.Id);
+            Id ana = PW_HoursApprovalSpecData.worked(foodSort, PW_HoursApprovalSpecData.person('Ana', 'Ruiz').Id, 3.00)
+                .Id;
+            Id ben = PW_HoursApprovalSpecData.worked(foodSort, PW_HoursApprovalSpecData.person('Ben', 'Cole').Id, 3.00)
+                .Id;
             Test.startTest();
-            List<PW_HoursApprovalItemDto> items = approval().listLedHoursForApproval(lead(lee.Id), sort.Id);
+            List<PW_HoursApprovalItemDto> items = approval().listLedHoursForApproval(lead(lee.Id), foodSort.Id);
             Integer queries = Limits.getQueries();
             Integer statements = Limits.getDmlStatements();
             Test.stopTest();
@@ -106,13 +108,15 @@ private class PW_HoursApprovalLeadSpecTest {
         PW_HoursApprovalSpecData.recordAwards();
         System.runAs(runner()) {
             Contact lee = PW_HoursApprovalSpecData.person('Lee', 'Grant');
-            PW_Shift__c sort = PW_HoursApprovalSpecData.shift(
+            PW_Shift__c foodSort = PW_HoursApprovalSpecData.shift(
                 PW_HoursApprovalSpecData.program('Food Pantry', 'Shift Lead').Id,
                 1,
                 lee.Id
             );
-            Id ana = PW_HoursApprovalSpecData.worked(sort, PW_HoursApprovalSpecData.person('Ana', 'Ruiz').Id, 3.00).Id;
-            Id ben = PW_HoursApprovalSpecData.worked(sort, PW_HoursApprovalSpecData.person('Ben', 'Cole').Id, 3.00).Id;
+            Id ana = PW_HoursApprovalSpecData.worked(foodSort, PW_HoursApprovalSpecData.person('Ana', 'Ruiz').Id, 3.00)
+                .Id;
+            Id ben = PW_HoursApprovalSpecData.worked(foodSort, PW_HoursApprovalSpecData.person('Ben', 'Cole').Id, 3.00)
+                .Id;
             PW_HoursDecisionDto adjusted = PW_HoursApprovalSpecData.decision(new List<Id>{ ana }, 'Approved', null);
             adjusted.adjustedHours = 2.50;
             Test.startTest();
