@@ -19,6 +19,8 @@
 #   --deploy-all              with --fast, deploy every package instead of the changed files (after a
 #                             merge round, or when the change deletes files)
 #   --lock-wait <minutes>     how long --fast waits for the org's deploy lock (default 60)
+#   PW_DEPLOY_LOCK=<folder>   environment: take this lock folder instead of the clone's own lock for
+#                             the org, so --fast and other tools that deploy to it wait for each other
 #
 # GitHub CI runs the static checks only and never signs in to a Salesforce org: the Dev Hub is the
 # maintainer's production org, and no standing credential to it exists outside the maintainer's
@@ -180,7 +182,14 @@ if [ "$FAST" = 1 ]; then
     ' "$CARD_LIST" "$CHANGED" 2>/dev/null)"
 
     # One lock per org, shared by every worktree of this clone, so two runs never deploy at once.
-    LOCK_DIR="$(git rev-parse --git-common-dir)/pw-deploy-lock-$(printf '%s' "$ORG" | tr -c 'A-Za-z0-9._-' '_')"
+    # PW_DEPLOY_LOCK names another lock folder to take instead, one that other tools deploying to the
+    # same org also take.
+    if [ -n "${PW_DEPLOY_LOCK:-}" ]; then
+        LOCK_DIR="$PW_DEPLOY_LOCK"
+        mkdir -p "$(dirname "$LOCK_DIR")"
+    else
+        LOCK_DIR="$(git rev-parse --git-common-dir)/pw-deploy-lock-$(printf '%s' "$ORG" | tr -c 'A-Za-z0-9._-' '_')"
+    fi
     LOCKED=0
     release_lock() { if [ "$LOCKED" = 1 ]; then rm -rf "$LOCK_DIR"; LOCKED=0; fi; }
     trap release_lock EXIT INT TERM
