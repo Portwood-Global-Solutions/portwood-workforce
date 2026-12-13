@@ -107,25 +107,22 @@ private class PW_SampleDataJobTest {
             usePlan(5, '{"kind":"blank"}');
             PW_SampleDataJob job = new PW_SampleDataJob('42', null);
             Boolean moreAfterFirst = job.runStep();
-            Test.startTest();
+            Integer publishedBefore = Limits.getPublishImmediateDML();
             Boolean moreAfterFailure = job.runStep();
-            Test.stopTest();
-            Test.getEventBus().deliver();
+            Integer published = Limits.getPublishImmediateDML() - publishedBefore;
 
-            List<PW_Error_Log__c> logs = [SELECT PW_Source__c, PW_Message__c FROM PW_Error_Log__c WITH SYSTEM_MODE];
+            // The log goes out as PW_Error_Log_Event__e after the rollback to the step's savepoint. A
+            // test does not deliver an event published after a rollback, so the test checks the
+            // publish and the message rather than a PW_Error_Log__c record.
             Assert.isTrue(moreAfterFirst, 'the parents load first');
             Assert.isFalse(moreAfterFailure, 'a failed step ends the chain, so execute queues no further run');
             Assert.areEqual(3, sampleAccounts().size(), 'the step before the failure stays');
             Assert.isTrue(sampleContacts().isEmpty(), 'the failed step inserts nothing');
-            Assert.areEqual(
-                1,
-                logs.size(),
-                'the failure is logged once (entries dropped: ' + PW_ErrorLog.droppedCount() + ')'
-            );
-            Assert.areEqual('PW_SampleDataJob', logs[0].PW_Source__c, 'the log names the job');
+            Assert.areEqual(1, published, 'the failure is published to the error log once');
+            Assert.areEqual(0, PW_ErrorLog.droppedCount(), 'no log entry is dropped');
             Assert.isTrue(
-                logs[0].PW_Message__c.contains('step 2') && logs[0].PW_Message__c.contains('Contact'),
-                'the log names the step and the object: ' + logs[0].PW_Message__c
+                job.failure.contains('step 2') && job.failure.contains('Contact'),
+                'the log names the step and the object: ' + job.failure
             );
         }
     }

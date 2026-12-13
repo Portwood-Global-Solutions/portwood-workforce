@@ -32,6 +32,9 @@ public without sharing class PW_SampleDataJob implements Queueable {
     private Integer objectAt = 0;
     private Integer recordAt = 0;
     private Integer step = 1;
+    /** Why the chain stopped, when a step failed (also sent to PW_ErrorLog). */
+    @TestVisible
+    private String failure;
 
     /**
      * A load of the plan.
@@ -81,6 +84,7 @@ public without sharing class PW_SampleDataJob implements Queueable {
                 (recordAt + 1) +
                 ') failed: ' +
                 error.getMessage();
+            failure = message;
             PW_ErrorLog.log(SOURCE, message, PW_ErrorLog.SEVERITY_ERROR);
             return false;
         }
