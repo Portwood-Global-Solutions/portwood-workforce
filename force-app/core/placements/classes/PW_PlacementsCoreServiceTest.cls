@@ -5,6 +5,8 @@
 @IsTest(testFor='ApexClass:PW_PlacementsCoreService, ApexClass:PW_PlacementsCoreSelector')
 private class PW_PlacementsCoreServiceTest {
     private static Id mentorId;
+    // Placements, people, and programs are private, so the coordinator who acts owns them.
+    private static Id ownerId;
 
     private static PW_IPlacementsCoreService service() {
         return PW_PlacementsServices.core();
@@ -18,11 +20,22 @@ private class PW_PlacementsCoreServiceTest {
         return person;
     }
 
+    private static User actingCoordinator() {
+        User coordinator = staff('Casey', 'Coordinator');
+        ownerId = coordinator.Id;
+        return coordinator;
+    }
+
+    private static Id owner() {
+        return ownerId ?? UserInfo.getUserId();
+    }
+
     private static Contact person(String firstName, String lastName) {
         return PW_TestDataFactoryPeople.contact()
             .put('FirstName', firstName)
             .put('LastName', lastName)
             .withEmail(firstName.toLowerCase() + '@example.org')
+            .put('OwnerId', owner())
             .insertOne();
     }
 
@@ -30,6 +43,7 @@ private class PW_PlacementsCoreServiceTest {
         PW_Program__c program = PW_TestDataFactoryPrograms.program()
             .put('Name', 'Youth Mentoring')
             .put('PW_Status__c', 'Active')
+            .put('OwnerId', owner())
             .insertOne();
         PW_Role__c role = PW_TestDataFactoryPrograms.role().withProgram(program.Id).put('Name', 'Mentor').insertOne();
         mentorId = role.Id;
@@ -42,6 +56,7 @@ private class PW_PlacementsCoreServiceTest {
             .withRole(roleId)
             .put('PW_Status__c', status)
             .put('PW_Schedule__c', 'Tuesdays 4 to 6 pm')
+            .put('OwnerId', owner())
             .insertOne();
     }
 
@@ -121,7 +136,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void savePlacementSavesAProposedPlacement() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         User morgan = staff('Morgan', 'Supervisor');
         PW_Role__c role = mentor();
         Contact ava = person('Ava', 'Reed');
@@ -151,7 +166,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void savePlacementChangesTheOneWhoseIdIsGiven() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         PW_Role__c role = mentor();
         Contact ava = person('Ava', 'Reed');
         PW_Placement__c existing = placement(ava.Id, role.Id, 'Active');
@@ -169,7 +184,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void savePlacementRefusesAnswersThatNeedAFix() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         PW_Role__c role = mentor();
         Contact ava = person('Ava', 'Reed');
         List<PW_PlacementDraftDto> cases = new List<PW_PlacementDraftDto>();
@@ -207,7 +222,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void savePlacementRefusesAnOverlap() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         PW_Role__c role = mentor();
         Contact ava = person('Ava', 'Reed');
         PW_TestDataFactoryScheduling.placement()
@@ -216,6 +231,7 @@ private class PW_PlacementsCoreServiceTest {
             .put('PW_Status__c', 'Active')
             .put('PW_Start_Date__c', Date.today().addMonths(-1))
             .put('PW_End_Date__c', Date.today().addMonths(5))
+            .put('OwnerId', owner())
             .insertOne();
         String key;
         System.runAs(casey) {
@@ -248,7 +264,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void listPlacementsFiltersAndAddsTheHours() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         User morgan = staff('Morgan', 'Supervisor');
         PW_Role__c role = mentor();
         Contact ava = person('Ava', 'Reed');
@@ -286,7 +302,7 @@ private class PW_PlacementsCoreServiceTest {
         PW_PlacementFilterDto filter = new PW_PlacementFilterDto();
         filter.statuses = new List<String>{ 'Someday' };
         String key;
-        System.runAs(staff('Casey', 'Coordinator')) {
+        System.runAs(actingCoordinator()) {
             try {
                 service().listPlacements(filter);
             } catch (PW_Exception refused) {
@@ -298,12 +314,13 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void list200PlacementsInOneCall() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         PW_Role__c role = mentor();
         List<PW_Placement__c> many = PW_TestDataFactoryScheduling.placement()
             .withRole(role.Id)
             .put('PW_Status__c', 'Active')
             .put('PW_Schedule__c', 'Weekly')
+            .put('OwnerId', owner())
             .insertMany(200);
         List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
         for (PW_Placement__c each : many) {
@@ -327,7 +344,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void endPlacementEndsWithAReasonAndThanksOnce() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         PW_Role__c role = mentor();
         Contact ava = person('Ava', 'Reed');
         PW_Placement__c moving = placement(ava.Id, role.Id, 'Active');
@@ -357,7 +374,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void aFailedThankYouNeverUndoesTheEnd() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         PW_Placement__c moving = placement(person('Ava', 'Reed').Id, mentor().Id, 'Active');
         recorder().refuse = true;
         System.runAs(casey) {
@@ -370,7 +387,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void endPlacementRefusesWhatCannotEnd() {
-        User casey = staff('Casey', 'Coordinator');
+        User casey = actingCoordinator();
         PW_Role__c role = mentor();
         Contact ava = person('Ava', 'Reed');
         PW_Placement__c gone = placement(ava.Id, role.Id, 'Active');
@@ -381,6 +398,7 @@ private class PW_PlacementsCoreServiceTest {
             .withRole(role.Id)
             .put('PW_Status__c', 'Active')
             .put('PW_Start_Date__c', Date.today().addMonths(-1))
+            .put('OwnerId', owner())
             .insertOne();
         recorder();
         Map<String, String> keys = new Map<String, String>();
@@ -403,6 +421,7 @@ private class PW_PlacementsCoreServiceTest {
 
     @IsTest
     static void remindEndingPlacementsEmailsEachSupervisorOnce() {
+        User coordinator = actingCoordinator();
         User morgan = staff('Morgan', 'Supervisor');
         mentor();
         PW_Placement__c avas = ending(person('Ava', 'Reed'), 'Active', 20);
@@ -412,14 +431,14 @@ private class PW_PlacementsCoreServiceTest {
         update new PW_Placement__c(Id = avas.Id, PW_Supervisor_User__c = morgan.Id);
         Recorder sends = recorder();
         Integer sent;
-        System.runAs(staff('Casey', 'Coordinator')) {
+        System.runAs(coordinator) {
             Test.startTest();
             sent = service().remindEndingPlacements(Date.today());
             Test.stopTest();
         }
         Assert.areEqual(2, sent, 'Ava and Dee end within 30 days');
         Assert.areEqual(unsupervised.Id, sends.sent[0].relatedRecordId, 'The soonest end comes first');
-        Assert.areEqual(UserInfo.getUserId(), sends.sent[0].userId, 'With no supervisor, the owner hears');
+        Assert.areEqual(coordinator.Id, sends.sent[0].userId, 'With no supervisor, the owner hears');
         Assert.areEqual(avas.Id, sends.sent[1].relatedRecordId, 'Ava\'s placement is next');
         Assert.areEqual(morgan.Id, sends.sent[1].userId, 'Morgan supervises Ava');
         Assert.areEqual('PW_Placement_Ending', sends.sent[1].templateKey, 'The ending template');
@@ -433,6 +452,7 @@ private class PW_PlacementsCoreServiceTest {
             .withRole(mentorId)
             .put('PW_Status__c', status)
             .put('PW_End_Date__c', Date.today().addDays(days))
+            .put('OwnerId', owner())
             .insertOne();
     }
 
@@ -450,7 +470,8 @@ private class PW_PlacementsCoreServiceTest {
             PW_Time_Entry__c.PW_Contact__c => placement.PW_Contact__c,
             PW_Time_Entry__c.PW_Placement__c => placement.Id,
             PW_Time_Entry__c.PW_Hours__c => hours,
-            PW_Time_Entry__c.PW_Status__c => status
+            PW_Time_Entry__c.PW_Status__c => status,
+            PW_Time_Entry__c.OwnerId => owner()
         };
     }
 }

@@ -12,9 +12,7 @@ private class PW_PlacementsCoreSelectorTest {
     }
 
     private static User caller(String groupName) {
-        return groupName == null
-            ? PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>())
-            : PW_TestDataFactory.user().withPermissionSetGroup(groupName).insertOne();
+        return PW_TestDataFactory.user().withPermissionSetGroup(groupName).insertOne();
     }
 
     @IsTest
@@ -67,10 +65,13 @@ private class PW_PlacementsCoreSelectorTest {
 
     @IsTest
     static void findsOverlapsWithinTheTerm() {
+        // Placements are private: the coordinator who checks for overlaps owns this one.
+        User coordinator = caller('PW_Coordinator');
         PW_Role__c role = PW_TestDataFactoryPrograms.role().insertOne();
         PW_Placement__c open = placement(role.Id, 'Active', null);
-        System.runAs(caller(null)) {
-            PW_PlacementsCoreSelector selector = new PW_PlacementsCoreSelector(AccessLevel.SYSTEM_MODE);
+        update new PW_Placement__c(Id = open.Id, OwnerId = coordinator.Id);
+        System.runAs(coordinator) {
+            PW_PlacementsCoreSelector selector = new PW_PlacementsCoreSelector(AccessLevel.USER_MODE);
             PW_PlacementDraftDto draft = new PW_PlacementDraftDto();
             draft.contactId = open.PW_Contact__c;
             draft.roleId = role.Id;
