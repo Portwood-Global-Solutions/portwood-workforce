@@ -189,12 +189,12 @@ test('[guard] the change needs both inboxes, ends every session, and leaves no k
     assert.equal(after.holding.messages, 0, 'a Message holds a raw key');
 });
 
-// Open, for MSG-001: Messaging stores the rendered body of each templated send, so the approve and
-// verify links (and their keys) stay readable in PW_Message__c.PW_Body__c after the email is sent.
-// The card needs the key never to be in a Message. This fails until Messaging keeps no link keys
-// in the Messages it logs; it stays as a regression test after that. It checks the change above,
-// so the run sends no extra email.
-test('[finding] a Message must not keep an emailed email change link (MSG-001) @card:IDN-008', () => {
+// RT-18 (Open, owner MSG-001): Messaging stores the rendered body of each templated send, so the
+// approve and verify links (and their keys) stay readable in PW_Message__c.PW_Body__c after the
+// email is sent. This fails until Messaging puts the hidden-value label in the Message in place of
+// secret merge values; it stays as a regression test after that. It checks the change above, so
+// the run sends no extra email.
+test('[RT-18] a Message must not keep an emailed email change link', () => {
     assert.ok(emailedContactId, 'the full email change above ran first');
     let found = 0;
     for (let attempt = 0; attempt < 5 && found === 0; attempt++) {

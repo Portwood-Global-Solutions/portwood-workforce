@@ -13,13 +13,15 @@ private class PW_PortalIdentityEmailChangeServiceTest {
         return new User(Id = UserInfo.getUserId());
     }
 
+    // Ana reads Spanish, so each email change email must be written in it.
     private static Contact ana() {
         return PW_TestDataFactory.createContacts(
             new List<Map<Schema.SObjectField, Object>>{
                 new Map<Schema.SObjectField, Object>{
                     Contact.FirstName => 'Ana',
                     Contact.LastName => 'Ruiz',
-                    Contact.Email => OLD_EMAIL
+                    Contact.Email => OLD_EMAIL,
+                    Contact.PW_Preferred_Language__c => 'es'
                 }
             }
         )[0];
@@ -158,6 +160,7 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             Assert.areEqual(NEW_EMAIL, change.PW_New_Email__c, 'For the new email, trimmed');
             Assert.areEqual(1, box.sent.size(), 'One email goes out');
             Assert.areEqual(OLD_EMAIL, box.sent[0].emailAddress, 'Only to the current address');
+            Assert.areEqual('es', box.sent[0].language, 'In her Preferred Language');
         }
     }
 
@@ -242,7 +245,8 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             Contact self = ana();
             Mailbox box = useMailbox();
             Test.startTest();
-            new PW_PortalIdentityEmailChangeService().start(self.Id, OLD_EMAIL, NEW_EMAIL);
+            new PW_PortalIdentityEmailChangeService()
+                .start(new Contact(Id = self.Id, Email = OLD_EMAIL, PW_Preferred_Language__c = 'es'), NEW_EMAIL);
             Test.stopTest();
             PW_Login_Challenge__c change = changeOf(self.Id);
             Assert.areEqual('Awaiting Current', change.PW_Stage__c, 'The change waits for the current address');
@@ -261,6 +265,7 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             Assert.areEqual(OLD_EMAIL, approve.emailAddress, 'It goes to the current address only');
             Assert.isNull(approve.contactId, 'It goes to the address, not to whatever the Contact holds later');
             Assert.areEqual(self.Id, approve.relatedRecordId, 'It is filed under the volunteer');
+            Assert.areEqual('es', approve.language, 'It is written in her language');
             Assert.areEqual(NEW_EMAIL, approve.mergeValues.get('newEmail'), 'It names the new email');
             Assert.areEqual('30', approve.mergeValues.get('minutes'), 'It says how long the link works');
             String key = keyIn(approve.mergeValues.get('approveLink'));
@@ -289,11 +294,12 @@ private class PW_PortalIdentityEmailChangeServiceTest {
                 );
             }
             PW_TestDataFactory.createLoginChallenges(rows);
-            useMailbox();
+            Mailbox box = useMailbox();
             Test.startTest();
             Integer queries = Limits.getQueries();
             Integer dml = Limits.getDmlStatements();
-            new PW_PortalIdentityEmailChangeService().start(self.Id, OLD_EMAIL, NEW_EMAIL);
+            new PW_PortalIdentityEmailChangeService()
+                .start(new Contact(Id = self.Id, Email = OLD_EMAIL, PW_Preferred_Language__c = 'fr'), NEW_EMAIL);
             Assert.areEqual(1, Limits.getQueries() - queries, 'One query finds the earlier changes');
             Assert.areEqual(1, Limits.getDmlStatements() - dml, 'One save cancels them and adds the new one');
             Test.stopTest();
@@ -317,6 +323,7 @@ private class PW_PortalIdentityEmailChangeServiceTest {
                 ],
                 'Only the new change is open'
             );
+            Assert.isNull(box.sent[0].language, 'A language Messaging cannot write goes in English');
         }
     }
 
@@ -348,6 +355,8 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             PW_TemplatedSendDto verify = box.sent[0];
             Assert.areEqual('PW_Address_Change_Verify', verify.templateKey, 'The verify email');
             Assert.areEqual(NEW_EMAIL, verify.emailAddress, 'It goes to the new address');
+            Assert.isNull(verify.contactId, 'As a plain address: it is on no record yet');
+            Assert.areEqual('es', verify.language, 'In her Preferred Language (RT-18)');
             Assert.areEqual(
                 change.PW_Link_Digest__c,
                 PW_Digest.sha256Hex(keyIn(verify.mergeValues.get('verifyLink'))),
@@ -392,6 +401,7 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             PW_TemplatedSendDto notice = box.sent[0];
             Assert.areEqual('PW_Address_Changed', notice.templateKey, 'The changed notice');
             Assert.areEqual(OLD_EMAIL, notice.emailAddress, 'It goes to the old address');
+            Assert.areEqual('es', notice.language, 'In her Preferred Language');
             Assert.areEqual(NEW_EMAIL, notice.mergeValues.get('newEmail'), 'It names the new email');
             Assert.isFalse(notice.mergeValues.containsKey('minutes'), 'It carries no link');
         }
@@ -534,7 +544,11 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             String earlierKey = changeAt(self.Id, 'Awaiting Current');
             Mailbox box = useMailbox();
             Test.startTest();
-            new PW_PortalIdentityEmailChangeService().start(self.Id, OLD_EMAIL, 'ana.ruiz@example.com');
+            new PW_PortalIdentityEmailChangeService()
+                .start(
+                    new Contact(Id = self.Id, Email = OLD_EMAIL, PW_Preferred_Language__c = 'en_US'),
+                    'ana.ruiz@example.com'
+                );
             Exception error = refusalOf(earlierKey);
             Test.stopTest();
             Assert.areEqual(
@@ -594,7 +608,8 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             Mailbox box = useMailbox();
             PW_MagicLinkService.portalUrlOverride = '';
             Test.startTest();
-            new PW_PortalIdentityEmailChangeService().start(self.Id, OLD_EMAIL, NEW_EMAIL);
+            new PW_PortalIdentityEmailChangeService()
+                .start(new Contact(Id = self.Id, Email = OLD_EMAIL, PW_Preferred_Language__c = 'en_US'), NEW_EMAIL);
             Test.stopTest();
             Test.getEventBus().deliver();
             Assert.areEqual(0, box.sent.size(), 'A link with no portal address is not sent');
@@ -612,7 +627,8 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             Mailbox box = useMailbox();
             box.refusal = 'PW_Error_Validation';
             Test.startTest();
-            new PW_PortalIdentityEmailChangeService().start(self.Id, OLD_EMAIL, NEW_EMAIL);
+            new PW_PortalIdentityEmailChangeService()
+                .start(new Contact(Id = self.Id, Email = OLD_EMAIL, PW_Preferred_Language__c = 'en_US'), NEW_EMAIL);
             Test.stopTest();
             Test.getEventBus().deliver();
             List<PW_Error_Log__c> logs = [SELECT PW_Message__c, PW_Severity__c FROM PW_Error_Log__c WITH SYSTEM_MODE];
@@ -631,7 +647,8 @@ private class PW_PortalIdentityEmailChangeServiceTest {
             Contact self = ana();
             Mailbox box = useMailbox();
             Test.startTest();
-            new PW_PortalIdentityEmailChangeService().start(self.Id, null, NEW_EMAIL);
+            new PW_PortalIdentityEmailChangeService()
+                .start(new Contact(Id = self.Id, Email = null, PW_Preferred_Language__c = 'en_US'), NEW_EMAIL);
             Test.stopTest();
             Assert.areEqual(0, box.sent.size(), 'There is no current address to ask');
             Assert.areEqual('Awaiting Current', changeOf(self.Id).PW_Stage__c, 'So the change can never be approved');

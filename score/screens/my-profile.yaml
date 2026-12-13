@@ -22,7 +22,8 @@ routes:
       out, and Refer a friend. Sign out of this device is the shell's (POR-001, PortalIdentity.signOut).
     session: >-
       Signed-in calls carry the session in the POST body only. A 401 clears it and the route guard shows
-      Sign in; a saved new email clears it too, so the volunteer signs in with the new address.
+      Sign in. Saving a new email keeps the session: the change waits for both addresses, and when it is
+      verified every session of the Contact ends (RT-02), so the next call answers 401.
     errors:
       PW_Error_Idn_Email_Taken: email
       PW_Error_Validation: details

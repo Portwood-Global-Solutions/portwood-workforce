@@ -61,6 +61,8 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
     private static final String CONFIRM_KEY_PREFIX = 'email-change:ip:';
     private static final Integer DAY_SECONDS = 86400;
     private static final String LOG_SOURCE = 'PW_PortalIdentityEmailChangeService';
+    // The languages TemplatedSend.language takes; any other is sent in English.
+    private static final Set<String> SEND_LANGUAGES = new Set<String>{ 'en_US', 'es' };
 
     // The clock; tests move it to try expired keys.
     @TestVisible
@@ -79,11 +81,12 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
     /**
      * Starts an email change: cancels the Contact's earlier ones, saves the new one at Awaiting
      * Current, and emails the approve link to the current address. Never writes the Contact.
-     * @param contactId the resolved identity's Contact
-     * @param currentEmail the Contact's address now, which must approve
+     * @param person the resolved identity's Contact as saved: Id, Email (the address now, which
+     *   must approve), and PW_Preferred_Language__c (the email's language)
      * @param newEmail the checked new address
      */
-    public void start(Id contactId, String currentEmail, String newEmail) {
+    public void start(Contact person, String newEmail) {
+        Id contactId = person.Id;
         List<PW_Login_Challenge__c> changes = new List<PW_Login_Challenge__c>();
         for (PW_Login_Challenge__c earlier : PW_PortalIdentityEmailChangeSystem.openChangesFor(contactId)) {
             changes.add(closed(earlier));
@@ -102,7 +105,12 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
             )
         );
         PW_PortalIdentityEmailChangeSystem.saveChanges(changes);
-        mail(new Letter(APPROVE_TEMPLATE, currentEmail, contactId).put('newEmail', newEmail).link('approveLink', key));
+        mail(
+            new Letter(APPROVE_TEMPLATE, person.Email, contactId)
+                .writtenIn(person.PW_Preferred_Language__c)
+                .put('newEmail', newEmail)
+                .link('approveLink', key)
+        );
     }
 
     /**
@@ -161,7 +169,11 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
         change.PW_Stage__c = STAGE_AWAITING_NEW;
         change.PW_Expires_At__c = now().addMinutes(CHANGE_MINUTES);
         PW_PortalIdentityEmailChangeSystem.saveChanges(new List<PW_Login_Challenge__c>{ change });
-        mail(new Letter(VERIFY_TEMPLATE, change.PW_New_Email__c, change.PW_Contact__c).link('verifyLink', key));
+        mail(
+            new Letter(VERIFY_TEMPLATE, change.PW_New_Email__c, change.PW_Contact__c)
+                .writtenIn(languageOf(change))
+                .link('verifyLink', key)
+        );
         return ack(MESSAGE_CHECK_NEW);
     }
 
@@ -190,8 +202,12 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
         }
         change.PW_Stage__c = STAGE_DONE;
         PW_PortalIdentityEmailChangeSystem.saveChanges(new List<PW_Login_Challenge__c>{ change });
-        mail(new Letter(CHANGED_TEMPLATE, oldEmail, contactId).put('newEmail', newEmail));
+        mail(new Letter(CHANGED_TEMPLATE, oldEmail, contactId).writtenIn(languageOf(change)).put('newEmail', newEmail));
         return ack(MESSAGE_CHANGED);
+    }
+
+    private static String languageOf(PW_Login_Challenge__c change) {
+        return change.PW_Contact__r?.PW_Preferred_Language__c;
     }
 
     // Used, with the new address cleared: it is personal data and the change is over.
@@ -241,14 +257,17 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
     }
 
     /**
-     * One email change email, to a plain address so it goes out at once (a 30-minute key cannot
-     * wait for quiet hours) and only to the address the step names.
+     * One email change email, to the plain address the step names (the new address is on no
+     * record yet, and the "changed" notice goes to the old one), written in the person's language.
+     * Its link is a secret merge value (RT-18): Messaging puts it only in the email it hands to
+     * Salesforce, never in the Message it logs.
      */
     @TestVisible
     private class Letter {
         private final String templateKey;
         private final String toAddress;
         private final Id contactId;
+        private String language;
         private final Map<String, String> mergeValues = new Map<String, String>();
         private String linkName;
         private String linkKey;
@@ -257,6 +276,11 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
             this.templateKey = templateKey;
             this.toAddress = toAddress;
             this.contactId = contactId;
+        }
+
+        Letter writtenIn(String preferredLanguage) {
+            language = SEND_LANGUAGES.contains(preferredLanguage) ? preferredLanguage : null;
+            return this;
         }
 
         Letter put(String name, String value) {
@@ -283,6 +307,7 @@ public with sharing class PW_PortalIdentityEmailChangeService implements PW_IPor
             send.emailAddress = toAddress;
             send.templateKey = templateKey;
             send.relatedRecordId = contactId;
+            send.language = language;
             send.mergeValues = values;
             return send;
         }

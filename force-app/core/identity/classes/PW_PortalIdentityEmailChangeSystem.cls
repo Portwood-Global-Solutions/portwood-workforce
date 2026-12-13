@@ -39,7 +39,7 @@ public without sharing class PW_PortalIdentityEmailChangeSystem {
 
     /**
      * Reads and locks the open email changes (not used, not expired, with a Contact) whose link
-     * digest matches, with the Contact's current address.
+     * digest matches, with the Contact's current address and Preferred Language.
      * @param linkDigest SHA-256 hex digest of the key from the link
      * @param now the time the key is checked at
      * @return the matching changes; at most one, since Link Digest is unique
@@ -50,6 +50,7 @@ public without sharing class PW_PortalIdentityEmailChangeSystem {
                 Id,
                 PW_Contact__c,
                 PW_Contact__r.Email,
+                PW_Contact__r.PW_Preferred_Language__c,
                 PW_Link_Digest__c,
                 PW_Stage__c,
                 PW_New_Email__c,

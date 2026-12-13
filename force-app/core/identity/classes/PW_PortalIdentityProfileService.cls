@@ -85,7 +85,15 @@ public with sharing class PW_PortalIdentityProfileService implements PW_IPortalI
         }
         clean.email = currentEmail;
         if (changing) {
-            new PW_PortalIdentityEmailChangeService().start(contactId, currentEmail, newEmail);
+            new PW_PortalIdentityEmailChangeService()
+                .start(
+                    new Contact(
+                        Id = contactId,
+                        Email = currentEmail,
+                        PW_Preferred_Language__c = clean.preferredLanguage
+                    ),
+                    newEmail
+                );
             clean.messageKey = PW_PortalIdentityEmailChangeService.MESSAGE_CHECK_CURRENT;
             clean.pendingEmail = newEmail;
         }
