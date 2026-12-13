@@ -106,6 +106,7 @@ public inherited sharing class PW_ShiftGenerationPatternsSelector {
                 PW_Start_Time__c,
                 PW_Duration_Minutes__c,
                 PW_Capacity__c,
+                PW_Open_Ended__c,
                 PW_Starts_On__c,
                 PW_Ends_On__c,
                 PW_Generate_Weeks_Ahead__c,

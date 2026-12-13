@@ -9,6 +9,8 @@
  * SA) and INTERVAL (1 to 52). A weekly rule with no BYDAY repeats on the start date's weekday.
  * Shifts are made from the later of the start date and today, through Weeks Ahead weeks past the
  * later of today and the day before the start date, and never past the end date.
+ * A drop-in schedule (openEnded, A23) is saved as Open-Ended with People Needed 0, and every
+ * shift it makes copies both.
  *
  * Nightly, generateShifts extends each active pattern from the day after its Shifts Made Through
  * date, up to the shift limit per pattern and the rows left in the transaction. A pattern it cannot
@@ -32,6 +34,8 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
     private static final String SHIFT_OPEN = 'Open';
     private static final String DEFAULT_VISIBILITY = 'Same as Role';
     private static final Integer NAME_MAX = 80;
+    // The fewest People Needed: a drop-in (Open-Ended) schedule sends 0.
+    private static final Map<Boolean, Integer> FEWEST_PEOPLE = new Map<Boolean, Integer>{ true => 0, false => 1 };
 
     private final PW_ShiftGenerationPatternsSelector selector = new PW_ShiftGenerationPatternsSelector();
 
@@ -227,6 +231,7 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
             draft.startTime = String.valueOf(pattern.PW_Start_Time__c).left(5);
             draft.durationMinutes = pattern.PW_Duration_Minutes__c?.intValue();
             draft.capacity = pattern.PW_Capacity__c?.intValue();
+            draft.openEnded = pattern.PW_Open_Ended__c;
             draft.startsOn = pattern.PW_Starts_On__c;
             draft.endsOn = pattern.PW_Ends_On__c;
             draft.weeksAhead = pattern.PW_Generate_Weeks_Ahead__c?.intValue();
@@ -315,7 +320,7 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
             this.zone = zone;
             List<String> parts = draft.startTime.split(':');
             this.startTime = Time.newInstance(Integer.valueOf(parts[0]), Integer.valueOf(parts[1]), 0, 0);
-            this.capacity = draft.capacity;
+            this.capacity = draft.openEnded == true ? 0 : draft.capacity;
             for (Date day : draft.skipDates) {
                 skips.put(day, null);
             }
@@ -370,7 +375,8 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
                 PW_Recurrence_Rule__c = answers.rule.trim(),
                 PW_Start_Time__c = startTime,
                 PW_Duration_Minutes__c = answers.durationMinutes,
-                PW_Capacity__c = answers.capacity,
+                PW_Capacity__c = capacity,
+                PW_Open_Ended__c = answers.openEnded == true,
                 PW_Starts_On__c = answers.startsOn,
                 PW_Ends_On__c = answers.endsOn,
                 PW_Generate_Weeks_Ahead__c = answers.weeksAhead,
@@ -409,6 +415,7 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
                             PW_Start__c = occurrence.startsAt,
                             PW_End__c = occurrence.endsAt,
                             PW_Capacity__c = capacity,
+                            PW_Open_Ended__c = draft.openEnded == true,
                             PW_Status__c = SHIFT_OPEN,
                             PW_Location__c = draft.locationId ?? role.PW_Location__c,
                             PW_Visibility__c = visibility()
@@ -515,7 +522,10 @@ public with sharing class PW_ShiftGenerationPatternsService implements PW_IShift
             require(inRange(draft.rule?.trim()?.length(), 1, 255), 'The repeat rule is required');
             require(timeFormat.matcher(draft.startTime ?? '').matches(), 'Start time is HH:mm');
             require(inRange(draft.durationMinutes, 1, 1440), 'Length is 1 to 1440 minutes');
-            require(inRange(draft.capacity, 1, 99999), 'People needed is 1 to 99999');
+            require(
+                inRange(draft.capacity, FEWEST_PEOPLE.get(Boolean.TRUE.equals(draft.openEnded)), 99999),
+                'People needed is 1 to 99999, or 0 for a drop-in schedule'
+            );
             require(inRange(draft.weeksAhead, 1, 999), 'Weeks ahead is 1 to 999');
             require(draft.startsOn != null, 'The start date is required');
             require((draft.endsOn ?? draft.startsOn) >= draft.startsOn, 'The end date is before the start date');
