@@ -413,6 +413,7 @@ private class PW_ShiftGenerationOpeningsServiceTest {
 
         Assert.areEqual(1, views.size(), 'An open-ended shift always has spots left, so it is listed');
         Assert.areEqual(dropIn.Id, views[0].shiftId, 'The drop-in shift');
+        Assert.isNull(views[0].spotsLeft, 'A drop-in shift has no limit, so spotsLeft is blank');
     }
 
     @IsTest

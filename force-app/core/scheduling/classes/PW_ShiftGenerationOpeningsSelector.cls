@@ -1,9 +1,10 @@
 /**
  * Every query the Openings part of the ShiftGeneration service runs: open shifts anyone may see on
- * the portal. A shift is open when its Status is Open, it has spots left, it starts in the window,
- * its role is Active and shown on the portal, its program is Active and shown on the portal, and
- * its visibility resolves to Public: Public on the shift, or Same as Role with a Public role, or
- * Same as Role with a Same as Program role in a Public program.
+ * the portal. A shift is open when its Status is Open, it has spots left (an Open-Ended drop-in
+ * shift always does), it starts in the window, its role is Active and shown on the portal, its
+ * program is Active and shown on the portal, and its visibility resolves to Public: Public on the
+ * shift, or Same as Role with a Public role, or Same as Role with a Same as Program role in a Public
+ * program.
  *
  * The query text lives here so the portal's system-mode read in PW_ShiftGenerationOpeningsSystem
  * runs exactly the same query. It reads only the fields OpenShiftView needs: never a Contact, an
@@ -19,7 +20,7 @@ public inherited sharing class PW_ShiftGenerationOpeningsSelector {
         'PW_Role__r.PW_Program__r.Name, PW_Location__r.Name, PW_Role__r.PW_Location__r.Name, ' +
         'PW_Role__r.PW_Program__r.PW_Default_Location__r.Name, PW_Event__r.Name ' +
         'FROM PW_Shift__c ' +
-        'WHERE PW_Status__c = :open AND PW_Open_Spots__c > 0 ' +
+        'WHERE PW_Status__c = :open AND (PW_Open_Spots__c > 0 OR PW_Open_Ended__c = TRUE) ' +
         'AND PW_Start__c >= :fromTime AND PW_Start__c < :toTime ' +
         'AND PW_Role__r.PW_Status__c = :active AND PW_Role__r.PW_Show_On_Portal__c = TRUE ' +
         'AND PW_Role__r.PW_Program__r.PW_Status__c = :active ' +

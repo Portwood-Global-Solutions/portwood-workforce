@@ -78,7 +78,8 @@ public with sharing class PW_ShiftGenerationOpeningsService implements PW_IShift
         view.endsAt = shift.PW_End__c;
         view.locationName = placeOf(shift);
         view.eventName = shift.PW_Event__r?.Name;
-        view.spotsLeft = shift.PW_Open_Spots__c == null ? 0 : shift.PW_Open_Spots__c.intValue();
+        // Blank for an Open-Ended (drop-in) shift, which has no limit.
+        view.spotsLeft = shift.PW_Open_Spots__c?.intValue();
         return view;
     }
 

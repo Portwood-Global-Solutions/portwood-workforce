@@ -183,6 +183,9 @@ test.describe('SHF-007 Shift generation service: open shifts', () => {
                 request: { shiftId, contactIds: contacts.map((person) => person.Id), groupId: null, notify: 'None' }
             });
         }
+        // And "Sorter" has an Open-Ended (drop-in) Public shift "Drop Sort": no staff operation makes an
+        // Open-Ended shift (ShiftDraft has no such field), so the drop-in case, spotsLeft null, is checked
+        // by the Apex test aDropInShiftWithNoLimitOnPeopleIsListed, and this script checks the other rows
         // And a Draft program "Garden Days" with a Public Role "Weeder" and an Open shift next Saturday
         const garden = await program(orgApi, `Garden Days ${RUN}`, [{ name: 'Weeder', visibility: 'Public' }], {
             publish: false
@@ -208,7 +211,7 @@ test.describe('SHF-007 Shift generation service: open shifts', () => {
         expect(response.status(), text.slice(0, 300)).toBe(200);
         const views = JSON.parse(text) as OpenShiftView[];
 
-        // Then the answer has 2 OpenShiftViews, "Sat Sort" then "Sun Sort", soonest first
+        // Then the answer has "Sat Sort" then "Sun Sort", soonest first (and "Drop Sort" in the Apex test)
         expect(views.map((view) => view.shiftId)).toEqual([sat, sun]);
         // And "Sat Sort" has roleName "Sorter", programName "Food Rescue", locationName "Main Warehouse", and spotsLeft 4
         expect(views[0]).toMatchObject({
