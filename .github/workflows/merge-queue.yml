@@ -1,0 +1,17 @@
+# Merge queue: re-runs the static checks on the combined changes. A red check removes the change
+# from the queue. The org-backed checks are not run here: GitHub CI never signs in to a Salesforce
+# org. The maintainer runs `npm run ci:local` on a fresh scratch org before merging
+# (docs/build/org-checks.md).
+name: Portwood Workforce merge queue
+
+on:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    with:
+      base: ${{ github.event.merge_group.base_sha }}

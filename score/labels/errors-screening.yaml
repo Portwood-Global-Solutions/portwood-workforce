@@ -1,0 +1,31 @@
+# Error messages from score/contracts/screening.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+screening.error.linkUsed:
+  customLabel: PW_Error_Scr_Link_Used
+  en: This reference link was already used or has expired.
+  es: Este enlace de referencia ya se usó o ya venció.
+  es_review: true
+  description: A reference opened a link that was used or expired.
+
+screening.error.planHasNoSteps:
+  customLabel: PW_Error_Scr_Plan_Has_No_Steps
+  en: Add at least one step to the plan.
+  es: Agrega al menos un paso al plan.
+  es_review: true
+  description: Staff tried to save a screening plan with no steps.
+
+screening.error.alreadyEnrolled:
+  customLabel: PW_Error_Scr_Already_Enrolled
+  en: This person is already on this plan.
+  es: Esta persona ya está en este plan.
+  es_review: true
+  description: Someone tried to add a person to a screening plan twice.
+
+screening.error.checkStepLocked:
+  customLabel: PW_Error_Scr_Check_Step_Locked
+  en: Only a safety officer can decide a background check step.
+  es: Solo un oficial de seguridad puede decidir un paso de revisión de antecedentes.
+  es_review: true
+  description: Someone other than a safety officer tried to decide a background check step.

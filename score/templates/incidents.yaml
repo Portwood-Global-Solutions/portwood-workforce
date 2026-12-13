@@ -1,0 +1,18 @@
+# Emails the Incidents service sends. Format: score/templates/README.md.
+templates:
+  PW_Incident_Alert:
+    audience: staff
+    when: Someone reports an incident, or its severity goes up to High or Critical.
+    sentBy: [Incidents.notifySafetyContacts]
+    optOut: transactional
+    merge: [kind, level, place, when, who, link]
+    subject: email.incidentAlert.subject
+    body: email.incidentAlert.body
+  PW_Survey_Invite:
+    audience: volunteer
+    when: A shift or event the volunteer came to has ended.
+    sentBy: [Incidents.sendSurveyInvites]
+    optOut: reminder
+    merge: [what, day, link]
+    subject: email.surveyInvite.subject
+    body: email.surveyInvite.body

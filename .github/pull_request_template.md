@@ -6,6 +6,8 @@
 
 <!-- Commands you ran and what they showed: scratch org deploy, Apex tests, Vitest/Jest, Code Analyzer, docs lint. -->
 
+- [ ] Ran `npm run ci:local` on a fresh scratch org: passed
+
 ## Definition of done
 
 - [ ] The change stays inside the files its task card owns, and is about 400 changed lines or fewer.

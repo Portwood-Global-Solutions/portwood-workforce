@@ -1,0 +1,18 @@
+# Emails the Matching service sends. Format: score/templates/README.md.
+templates:
+  PW_Shift_Invite:
+    audience: volunteer
+    when: A coordinator uses Fill a shift to ask chosen volunteers to take an open spot.
+    sentBy: [Matching.inviteCandidates]
+    optOut: news
+    merge: [shift, when, place, note, link]
+    subject: email.shiftInvite.subject
+    body: email.shiftInvite.body
+  PW_Shift_Invite_Taken:
+    audience: volunteer
+    when: A volunteer says yes to a Fill a shift invite after someone else already took the spot.
+    sentBy: [Matching.acceptInvite]
+    optOut: transactional
+    merge: [shift, link]
+    subject: email.shiftInviteTaken.subject
+    body: email.shiftInviteTaken.body

@@ -1,0 +1,3 @@
+GET /volunteer/sf/api/services/data/v67.0/ui-api/session/csrf -> 401
+POST /volunteer/sf/api/services/apexrest/pw/spike/whoami -> 401
+GET /volunteer/sf/api/services/apexrest/pw/spike/opportunities -> 200

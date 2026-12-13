@@ -1,0 +1,31 @@
+# Error messages from score/contracts/incidents.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+incidents.error.noSafetyContact:
+  customLabel: PW_Error_Inc_No_Safety_Contact
+  en: No one gets safety alerts yet. Ask an admin to add a safety contact.
+  es: Nadie recibe alertas de seguridad todavía. Pide a un administrador que agregue un contacto de seguridad.
+  es_review: true
+  description: An incident was reported, but no safety contact is set.
+
+incidents.error.alreadyAnswered:
+  customLabel: PW_Error_Inc_Already_Answered
+  en: You already answered this survey. Thank you!
+  es: Ya respondiste esta encuesta. ¡Gracias!
+  es_review: true
+  description: A volunteer opened a survey link they already answered.
+
+incidents.error.badRating:
+  customLabel: PW_Error_Inc_Bad_Rating
+  en: Pick a rating from 1 to 5.
+  es: Elige una calificación del 1 al 5.
+  es_review: true
+  description: A survey rating was outside 1 to 5.
+
+incidents.error.needsOutcome:
+  customLabel: PW_Error_Inc_Needs_Outcome
+  en: Pick what came of it before you close this incident.
+  es: Elige cómo terminó antes de cerrar este incidente.
+  es_review: true
+  description: Staff tried to close an incident without picking an outcome.

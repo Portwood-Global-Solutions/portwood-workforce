@@ -1,0 +1,38 @@
+# Error messages from score/contracts/setup.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+setup.error.unknownSetting:
+  customLabel: PW_Error_Set_Unknown_Setting
+  en: We don't know that setting.
+  es: No conocemos ese ajuste.
+  es_review: true
+  description: A setup call named a setting that does not exist.
+
+setup.error.badValue:
+  customLabel: PW_Error_Set_Bad_Value
+  en: That value doesn't fit this setting.
+  es: Ese valor no sirve para este ajuste.
+  es_review: true
+  description: A setup value has the wrong type or is out of range.
+
+setup.error.notAdmin:
+  customLabel: PW_Error_Set_Not_Admin
+  en: Only a Portwood admin can change setup.
+  es: Solo un administrador de Portwood puede cambiar la configuración.
+  es_review: true
+  description: Someone who is not a Portwood admin tried to change setup.
+
+setup.error.draftGone:
+  customLabel: PW_Error_Set_Draft_Gone
+  en: Someone finished or deleted this draft.
+  es: Alguien terminó o borró este borrador.
+  es_review: true
+  description: A setup wizard draft no longer exists.
+
+setup.error.siteMissing:
+  customLabel: PW_Error_Set_Site_Missing
+  en: The portal site isn't there yet. Follow the steps to turn on Digital Experiences.
+  es: El sitio del portal todavía no existe. Sigue los pasos para activar Digital Experiences.
+  es_review: true
+  description: Portal setup ran before the Experience Cloud site exists.

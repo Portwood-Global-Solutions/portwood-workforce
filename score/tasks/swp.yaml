@@ -1,0 +1,461 @@
+# Movement 1 task cards for the Swaps service (score/contracts/swaps.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: SWP
+service: Swaps
+cards:
+  - id: SWP-001
+    title: 'Swaps service: swaps'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_SwapsSwapsService, implementing PW_ISwapsSwapsService from score/contracts/swaps.yaml:
+      offering, claiming, approving, and expiring shift swaps. Queries go in PW_SwapsSwapsSelector with bind
+      variables and WITH USER_MODE. Portal and public operations read and write through PW_SwapsSwapsSystem
+      (without sharing, with a header comment), filtered to the resolved identity's Contact or what it may act
+      for; the generated PW_GuestSwapsResource already resolves the session. Also build the hourly job
+      PW_SwapExpiryJob. Calls Eligibility.checkEligibility, Messaging.sendTemplated through the generated
+      PW_*Services accessors."
+    score_slices:
+      - score/contracts/swaps.yaml#Swaps
+      - score/model/people.yaml#Contact
+      - score/model/platform.yaml#PW_Assignment_Changed__e
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/scheduling.yaml#PW_Shift_Swap__c
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements:
+      - Swaps.offerMyShift
+      - Swaps.listSwapOffers
+      - Swaps.claimSwap
+      - Swaps.withdrawMyOffer
+      - Swaps.listSwapsForApproval
+      - Swaps.decideSwaps
+      - Swaps.expireSwaps
+    consumes:
+      - Eligibility.checkEligibility
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/swaps/classes/PW_SwapsSwapsService.cls
+      - force-app/core/swaps/classes/PW_SwapsSwapsSelector.cls
+      - force-app/core/swaps/classes/PW_SwapsSwapsSystem.cls
+      - force-app/core/swaps/classes/PW_SwapExpiryJob.cls
+    test_files:
+      - force-app/core/swaps/classes/PW_SwapsSwapsServiceTest.cls
+      - force-app/core/swaps/classes/PW_SwapsSwapsSelectorTest.cls
+      - force-app/core/swaps/classes/PW_SwapsSwapsSystemTest.cls
+      - force-app/core/swaps/classes/PW_SwapExpiryJobTest.cls
+      - tests/regression/api/swp/SWP-001.spec.ts
+    read_only:
+      - score/contracts/swaps.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/swp.feature
+    depends_on:
+      - ELG-001
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/swp.feature
+      scenarios:
+        - The signed-in volunteer offers one of their shifts to others
+        - Offered shifts the signed-in volunteer is eligible to claim
+        - The signed-in volunteer claims an offered shift; it waits for approval unless the org auto-approves
+        - The signed-in volunteer takes back an offer nobody has claimed
+        - Claimed swaps waiting for a coordinator
+        - Approve or decline claimed swaps; approval moves the assignment and tells both people
+        - Expire offers and claims for shifts that have started
+        - 'Offer my shift is refused: You can only offer your own shifts'
+        - 'Offer my shift is refused: This shift starts too soon to swap'
+        - Swaps swaps refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'offerMyShift: The signed-in volunteer offers one of their shifts to others; budget 3 SOQL, 1 DML,
+          500 ms CPU'
+        - 'listSwapOffers: Offered shifts the signed-in volunteer is eligible to claim; budget 12 SOQL, 0 DML,
+          2000 ms CPU'
+        - 'claimSwap: The signed-in volunteer claims an offered shift; it waits for approval unless the org
+          auto-approves; budget 14 SOQL, 3 DML, 2000 ms CPU'
+        - 'withdrawMyOffer: The signed-in volunteer takes back an offer nobody has claimed; budget 2 SOQL, 1
+          DML, 300 ms CPU'
+        - 'listSwapsForApproval: Claimed swaps waiting for a coordinator; budget 2 SOQL, 0 DML, 500 ms CPU'
+        - 'decideSwaps: Approve or decline claimed swaps; approval moves the assignment and tells both people;
+          budget 14 SOQL, 3 DML, 3000 ms CPU'
+        - 'expireSwaps: Expire offers and claims for shifts that have started; budget 1 SOQL, 1 DML, 1000 ms
+          CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - PW_SwapExpiryJob over 200 records in one batch stays within the budget of expireSwaps
+      negative:
+        - offerMyShift refuses with PW_Error_Swp_Not_Yours ("You can only offer your own shifts.")
+        - offerMyShift refuses with PW_Error_Swp_Too_Late ("This shift starts too soon to swap.")
+        - claimSwap refuses with PW_Error_Swp_Too_Late inside Swap Cutoff (Hours Before) (PW_Swap_Cutoff_Hours__c);
+          an offer exactly at the cutoff is still allowed
+        - claimSwap refuses with PW_Error_Swp_Already_Claimed ("Someone already claimed this shift.")
+        - claimSwap refuses with PW_Error_Swp_Own_Offer ("You can't claim your own shift.")
+        - claimSwap refuses with PW_Error_Asg_Not_Eligible ("You can't take this shift yet. See what's missing
+          below.")
+        - claimSwap refuses with PW_Error_Asg_Overlap ("You already have a shift at that time.")
+        - decideSwaps refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+        - 'listSwapsForApproval runs in user mode: a user with none of the Coordinator, ShiftLead,
+          ChapterCoordinator permission sets sees no records and changes none'
+      guest:
+        - 'offerMyShift: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - "offerMyShift: another person's Assignment Id answers PW_Error_Swp_Not_Yours (the module key wins;
+          PW_Error_Not_Authorized is only for a failed session)"
+        - 'listSwapOffers: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - 'claimSwap: no session, a blank, expired, revoked, or forged session, or one without the self scope
+          answers 401 before any query'
+        - 'claimSwap: a Shift Swap on a shift the volunteer cannot see (Invite Only, no invite) answers
+          PW_Error_Not_Authorized'
+        - 'withdrawMyOffer: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - "withdrawMyOffer: another person's Shift Swap Id answers PW_Error_Swp_Not_Yours"
+      blue_button: []
+      regression:
+        api: tests/regression/api/swp/SWP-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SWP-002
+    title: 'Swaps service: coverage'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_SwapsCoverageService, implementing PW_ISwapsCoverageService from score/contracts/swaps.yaml:
+      coverage requests, waves, and the nightly auto-fill. Queries go in PW_SwapsCoverageSelector with bind
+      variables and WITH USER_MODE. Portal and public operations read and write through PW_SwapsCoverageSystem
+      (without sharing, with a header comment), filtered to the resolved identity's Contact or what it may act
+      for; the generated PW_GuestSwapsResource already resolves the session. Also build the every 30 minutes
+      job PW_CoverageWaveJob, the nightly 18:00 job PW_AutoFillJob. Calls Matching.scoreForShift,
+      Messaging.sendTemplated through the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/swaps.yaml#Coverage
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/scheduling.yaml#PW_Coverage_Request__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements:
+      - Swaps.requestCoverage
+      - Swaps.requestLedCoverage
+      - Swaps.listCoverage
+      - Swaps.sendCoverageWaves
+      - Swaps.runAutoFill
+    consumes:
+      - Matching.scoreForShift
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/swaps/classes/PW_SwapsCoverageService.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageSelector.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageSystem.cls
+      - force-app/core/swaps/classes/PW_CoverageWaveJob.cls
+      - force-app/core/swaps/classes/PW_AutoFillJob.cls
+    test_files:
+      - force-app/core/swaps/classes/PW_SwapsCoverageServiceTest.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageSelectorTest.cls
+      - force-app/core/swaps/classes/PW_SwapsCoverageSystemTest.cls
+      - force-app/core/swaps/classes/PW_CoverageWaveJobTest.cls
+      - force-app/core/swaps/classes/PW_AutoFillJobTest.cls
+      - tests/regression/api/swp/SWP-002.spec.ts
+    read_only:
+      - score/contracts/swaps.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/swp.feature
+    depends_on:
+      - MAT-001
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/swp.feature
+      scenarios:
+        - Staff flag a gap; the first wave goes to the best-fit eligible volunteers
+        - A shift lead flags a gap on a shift they lead
+        - Coverage requests and their waves
+        - Send the next wave for open coverage requests whose wait has passed
+        - Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves
+        - Swaps coverage refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'requestCoverage: Staff flag a gap; the first wave goes to the best-fit eligible volunteers; budget
+          10 SOQL, 2 DML, 5000 ms CPU'
+        - 'requestLedCoverage: A shift lead flags a gap on a shift they lead; budget 11 SOQL, 2 DML, 5000 ms
+          CPU'
+        - 'listCoverage: Coverage requests and their waves; budget 2 SOQL, 0 DML, 500 ms CPU'
+        - 'sendCoverageWaves: Send the next wave for open coverage requests whose wait has passed; budget 12
+          SOQL, 2 DML, 8000 ms CPU'
+        - 'runAutoFill: Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked
+          waves; budget 12 SOQL, 2 DML, 9000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - PW_CoverageWaveJob over 200 records in one batch stays within the budget of sendCoverageWaves
+        - PW_AutoFillJob over 200 records in one batch stays within the budget of runAutoFill
+      negative:
+        - requestCoverage refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - requestCoverage refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - requestLedCoverage refuses with PW_Error_Hrs_Not_Your_Shift ("You can only do this for shifts you
+          lead.")
+        - runAutoFill refuses with PW_Error_Feature_Off ("This part of Portwood is turned off. An admin can
+          turn it on in Portwood Settings.")
+        - runAutoFill refuses with PW_Error_Feature_Off while Nightly Auto-Fill On (PW_Auto_Fill_Enabled__c) is off,
+          and looks only at shifts inside Auto-Fill Window (Hours) (PW_Auto_Fill_Hours__c)
+        - requestCoverage's first wave reaches at most People per Coverage Round (PW_Coverage_Wave_Size__c) and
+          sendCoverageWaves waits Minutes Between Coverage Rounds (PW_Coverage_Wave_Minutes__c) between waves
+        - 'requestCoverage runs in user mode: a user with none of the Coordinator, ShiftLead,
+          ChapterCoordinator permission sets sees no records and changes none'
+      guest:
+        - 'requestLedCoverage: no session, a blank, expired, revoked, or forged session, or one without the
+          lead scope answers 401 before any query'
+        - 'requestLedCoverage: a shift the signed-in lead does not lead answers PW_Error_Hrs_Not_Your_Shift
+          (the module key wins; PW_Error_Not_Authorized is only for a failed session)'
+      blue_button: []
+      regression:
+        api: tests/regression/api/swp/SWP-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SWP-003
+    title: Approve swaps and find cover
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - swaps-coverage
+    goal: 'Swap approvals and coverage: approve or deny swaps, ask for cover on a shift, and watch the coverage
+      waves.'
+    score_slices:
+      - score/contracts/swaps.yaml#listSwapsForApproval
+      - score/contracts/swaps.yaml#decideSwaps
+      - score/contracts/swaps.yaml#requestCoverage
+      - score/contracts/swaps.yaml#listCoverage
+      - score/labels/swaps-coverage.yaml
+    implements: []
+    consumes:
+      - Swaps.listSwapsForApproval
+      - Swaps.decideSwaps
+      - Swaps.requestCoverage
+      - Swaps.listCoverage
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/swaps-coverage/
+      - score/screens/swaps-coverage.yaml
+      - score/labels/swaps-coverage.yaml
+      - docs/how-to/approve-swaps-and-find-cover.md
+      - docs/how-to/images/approve-swaps-and-find-cover/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/swaps-coverage/SwapsCoverageScreen.test.tsx
+      - tests/regression/ui/swp/SWP-003.spec.ts
+      - tests/regression/api/swp/SWP-003.spec.ts
+      - tests/journeys/docs/approve-swaps-and-find-cover.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/swp.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/swp.feature
+      scenarios:
+        - A coordinator approves a swap and both schedules change
+        - A cover request reaches the best matches first
+        - A filled cover request closes
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Swaps.listSwapsForApproval through the generated client and shows its answer
+        - calls Swaps.decideSwaps through the generated client and shows its answer
+        - calls Swaps.requestCoverage through the generated client and shows its answer
+        - calls Swaps.listCoverage through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listSwapsForApproval stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Asg_Not_Eligible message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/swp/SWP-003.spec.ts
+        api: tests/regression/api/swp/SWP-003.spec.ts
+    article:
+      slug: approve-swaps-and-find-cover
+      title: Approve swaps and find cover
+      audience: coordinator
+      module: swaps
+      prerequisites: []
+      next: swap-a-shift
+      steps:
+        - do: Open Swaps from the Console menu.
+          screen: The Swaps screen
+          link: '{{org}}/app/c__PW_Console#/swaps'
+        - do: Check swaps and click Approve.
+          screen: Two swaps checked with Approve outlined
+          link: '{{org}}/app/c__PW_Console#/swaps'
+        - do: Click Find cover on a short shift.
+          screen: The Find cover box
+          link: '{{org}}/app/c__PW_Console#/swaps'
+        - do: Watch the request on the Coverage tab.
+          screen: The Coverage tab with one open request
+          link: '{{org}}/app/c__PW_Console#/swaps'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SWP-004
+    title: Swap a shift
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - swap-a-shift
+    goal: Offer a shift you cannot make, see shifts others offer, claim one, or take your offer back.
+    score_slices:
+      - score/contracts/swaps.yaml#offerMyShift
+      - score/contracts/swaps.yaml#listSwapOffers
+      - score/contracts/swaps.yaml#claimSwap
+      - score/contracts/swaps.yaml#withdrawMyOffer
+      - score/labels/swap-a-shift.yaml
+    implements: []
+    consumes:
+      - Swaps.offerMyShift
+      - Swaps.listSwapOffers
+      - Swaps.claimSwap
+      - Swaps.withdrawMyOffer
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/swap-a-shift/
+      - score/screens/swap-a-shift.yaml
+      - score/labels/swap-a-shift.yaml
+      - docs/how-to/swap-a-shift.md
+      - docs/how-to/images/swap-a-shift/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/swap-a-shift/SwapAShiftScreen.test.tsx
+      - tests/regression/ui/swp/SWP-004.spec.ts
+      - tests/regression/api/swp/SWP-004.spec.ts
+      - tests/journeys/docs/swap-a-shift.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/swp.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/swp.feature
+      scenarios:
+        - A volunteer offers a shift and another claims it
+        - A claim needs approval when the org says so
+        - An offer can be taken back before it is claimed
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Swaps.offerMyShift through the generated client and shows its answer
+        - calls Swaps.listSwapOffers through the generated client and shows its answer
+        - calls Swaps.claimSwap through the generated client and shows its answer
+        - calls Swaps.withdrawMyOffer through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listSwapOffers stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Swp_Not_Yours message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Swp_Too_Late message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Swp_Already_Claimed message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Swp_Own_Offer message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/swp/SWP-004.spec.ts
+        api: tests/regression/api/swp/SWP-004.spec.ts
+    article:
+      slug: swap-a-shift
+      title: Swap a shift
+      audience: volunteer
+      module: swaps
+      prerequisites:
+        - see-and-change-your-schedule
+      next: index
+      steps:
+        - do: In My schedule, tap Offer to swap on a shift.
+          screen: The Offer to swap button
+          link: '{{site}}/#/swaps'
+        - do: Click Swaps to see shifts others offer.
+          screen: The offers list
+          link: '{{site}}/#/swaps'
+        - do: Tap Take this shift.
+          screen: The Take this shift button
+          link: '{{site}}/#/swaps'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: SWP-005
+    title: 'Catch up the SWP cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the SWP cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/swp.yaml
+      - score/acceptance/swp.feature
+    implements: []
+    consumes: []
+    covers:
+      - SWP-001
+      - SWP-002
+      - SWP-003
+      - SWP-004
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/swp.feature
+    depends_on:
+      - SWP-001
+      - SWP-002
+      - SWP-003
+      - SWP-004
+    acceptance:
+      feature: score/acceptance/swp.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'SWP-001: tests written apart from the code (PW_SwapsSwapsServiceTest.cls, PW_SwapsSwapsSelectorTest.cls, PW_SwapsSwapsSystemTest.cls, PW_SwapExpiryJobTest.cls); regression scripts tests/regression/api/swp/SWP-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'SWP-002: tests written apart from the code (PW_SwapsCoverageServiceTest.cls, PW_SwapsCoverageSelectorTest.cls, PW_SwapsCoverageSystemTest.cls, PW_CoverageWaveJobTest.cls, PW_AutoFillJobTest.cls); regression scripts tests/regression/api/swp/SWP-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'SWP-003: tests written apart from the code (SwapsCoverageScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-003.spec.ts and tests/regression/api/swp/SWP-003.spec.ts pass every scenario, with no fixme; the article approve-swaps-and-find-cover with a screenshot of every step'
+        - 'SWP-004: tests written apart from the code (SwapAShiftScreen.test.tsx); regression scripts tests/regression/ui/swp/SWP-004.spec.ts and tests/regression/api/swp/SWP-004.spec.ts pass every scenario, with no fixme; the article swap-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 1600

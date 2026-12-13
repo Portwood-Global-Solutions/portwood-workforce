@@ -1,0 +1,45 @@
+# Error messages from score/contracts/intake.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+intake.error.formClosed:
+  customLabel: PW_Error_Int_Form_Closed
+  en: This form is not taking applications right now.
+  es: Este formulario no está recibiendo solicitudes ahora.
+  es_review: true
+  description: Someone opened an application form that is closed.
+
+intake.error.requiredAnswer:
+  customLabel: PW_Error_Int_Required_Answer
+  en: Answer every question marked Required.
+  es: Responde todas las preguntas marcadas como obligatorias.
+  es_review: true
+  description: An application was sent with a required question left blank.
+
+intake.error.slugTaken:
+  customLabel: PW_Error_Int_Slug_Taken
+  en: Another form already uses that web address. Pick a different one.
+  es: Otro formulario ya usa esa dirección web. Elige otra.
+  es_review: true
+  description: The form's web address is already used by another form.
+
+intake.error.badFieldMap:
+  customLabel: PW_Error_Int_Bad_Field_Map
+  en: That question points at a field Portwood can't fill. Pick another field.
+  es: Esa pregunta apunta a un campo que Portwood no puede llenar. Elige otro campo.
+  es_review: true
+  description: A form question points at a field that cannot be written.
+
+intake.error.alreadyDecided:
+  customLabel: PW_Error_Int_Already_Decided
+  en: Someone already decided this application.
+  es: Alguien ya decidió esta solicitud.
+  es_review: true
+  description: Staff tried to decide an application that was already decided.
+
+intake.error.needsReason:
+  customLabel: PW_Error_Int_Needs_Reason
+  en: Say why you are declining. We use it to tell them kindly.
+  es: Di por qué dices que no. Lo usamos para avisarles con amabilidad.
+  es_review: true
+  description: Staff declined an application without giving a reason.

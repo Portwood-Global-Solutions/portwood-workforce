@@ -1,0 +1,18 @@
+# Emails the Recognition service sends. Format: score/templates/README.md.
+templates:
+  PW_Milestone_Reached:
+    audience: volunteer
+    when: 'A volunteer reaches a milestone, such as 100 hours.'
+    sentBy: [Recognition.evaluateAwards]
+    optOut: transactional
+    merge: [milestoneName, badgesLink]
+    subject: email.milestoneReached.subject
+    body: email.milestoneReached.body
+  PW_Milestone_Award_Pdf:
+    audience: volunteer
+    when: Staff make certificates for milestones people reached.
+    sentBy: [Recognition.issueCertificates]
+    optOut: transactional
+    merge: [milestoneName, link]
+    subject: email.milestoneAwardPdf.subject
+    body: email.milestoneAwardPdf.body

@@ -1,0 +1,25 @@
+# Portwood Console (the PW_Console Lightning app) for staff permission set groups.
+# The model generator merges this into each staff persona's access.
+# The Console calls Apex through Apex REST (docs/decisions/0002-console-apex-transport.md), so every
+# staff persona needs the Apex REST Services user permission (ApexRestServices; not API Enabled).
+# The guest user and the Demographics add-on get neither. Portal logins get Apex REST Services from
+# score/permissions/portal.yaml, never the Console.
+grants:
+  admin:
+    apps: [PW_Console]
+    userPermissions: [ApexRestServices]
+  coordinator:
+    apps: [PW_Console]
+    userPermissions: [ApexRestServices]
+  shiftLead:
+    apps: [PW_Console]
+    userPermissions: [ApexRestServices]
+  eventStaff:
+    apps: [PW_Console]
+    userPermissions: [ApexRestServices]
+  chapterCoordinator:
+    apps: [PW_Console]
+    userPermissions: [ApexRestServices]
+  safetyOfficer:
+    apps: [PW_Console]
+    userPermissions: [ApexRestServices]

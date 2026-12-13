@@ -1,0 +1,38 @@
+# Error messages from score/contracts/messaging.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+messaging.error.noRecipients:
+  customLabel: PW_Error_Msg_No_Recipients
+  en: Nobody in that group can get email right now.
+  es: Nadie en ese grupo puede recibir correos ahora.
+  es_review: true
+  description: No one in the chosen audience can get email.
+
+messaging.error.tooLateToStop:
+  customLabel: PW_Error_Msg_Too_Late_To_Stop
+  en: Those messages already went out.
+  es: Esos mensajes ya se enviaron.
+  es_review: true
+  description: Staff tried to stop a send that already finished.
+
+messaging.error.linkUsed:
+  customLabel: PW_Error_Msg_Link_Used
+  en: This link was already used or has expired.
+  es: Este enlace ya se usó o ya venció.
+  es_review: true
+  description: A one-time email link was used again or expired.
+
+messaging.error.dailyLimit:
+  customLabel: PW_Error_Msg_Daily_Limit
+  en: Salesforce's daily email limit is reached. The rest will send tomorrow.
+  es: Se llegó al límite diario de correos de Salesforce. El resto se enviará mañana.
+  es_review: true
+  description: The org hit its daily email limit; the rest of the send waits.
+
+messaging.error.emptyMessage:
+  customLabel: PW_Error_Msg_Empty_Message
+  en: Add a subject and a message.
+  es: Agrega un asunto y un mensaje.
+  es_review: true
+  description: Staff tried to send a message with no subject or body.

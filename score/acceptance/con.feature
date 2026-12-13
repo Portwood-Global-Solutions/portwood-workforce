@@ -1,0 +1,120 @@
+@module:con
+Feature: Console shell
+  The Console is the one place staff work in Portwood. Each screen brings its own folder with a
+  route file, and the shell finds it, adds it to the menu, and hands it the same generated client.
+  Home shows what needs doing today.
+
+  # ---------------------------------------------------------------------------
+  # CON-000 Schedule shifts in the demo wizard (Movement 0 example for the regression harness)
+  # ---------------------------------------------------------------------------
+
+  @card:CON-000 @ui
+  Scenario: A coordinator sets up a shift schedule with the blue button alone
+    Given a scratch org with the Portwood Console deployed and an admin with the PW_Admin permission set group
+    And the demo "New shift schedule" wizard runs on its mock data
+    When the admin opens "{{org}}/app/c__PW_Console#/demo/new-shift-schedule"
+    And presses only the blue button on every step, typing "G-1042" for the one required Grant number
+    Then every step shows one question, one blue button, and one red Stop button
+    And the wizard reaches the review step and then Publish
+    And the done step says "Done! It is live." and how many shifts are ready for sign-ups
+
+  @card:CON-000 @ui
+  Scenario: The review step reads every answer back before Publish
+    Given the admin has answered every step of the demo wizard with its smart defaults and Grant number "G-1042"
+    When the review step shows
+    Then it reads the answers back as plain sentences: the Saturday shifts from 9:00 AM to 12:00 PM, 6 people each shift at Main Street Pantry, Food Pantry with Pack food boxes, holidays skipped, and Grant number G-1042
+    And each sentence has a Change link back to its step
+    And the preview shows what volunteers will see
+    And nothing is published until the admin presses Publish
+
+  @card:CON-000 @ui @a11y
+  Scenario: A coordinator sets up a shift schedule with the keyboard alone
+    Given the admin has the demo wizard open
+    When the admin uses only Tab, typing, and Enter
+    Then focus starts on the question at every step and stays visible
+    And Tab reaches the Grant number field and the blue button on every step
+    And Enter on the blue button moves through review to Publish
+
+  # ---------------------------------------------------------------------------
+  # CON-001 Find your way around the Console
+  # ---------------------------------------------------------------------------
+
+  @card:CON-001 @ui
+  Scenario: A new screen folder shows up in the menu and at its route
+    Given a screen folder "src/screens/sample-screen/" whose route.tsx gives the path "/sample", a menu section "Shifts", and a menu label key
+    And no shared route table or menu file names that screen
+    When a coordinator opens the Console
+    Then the menu lists the screen under "Shifts" with its label from the message catalog
+    And opening "{{org}}/lightning/n/PW_Console#/sample" shows the screen
+    And clicking the menu entry goes to "#/sample"
+
+  @card:CON-001 @ui
+  Scenario: Every screen gets the same client from the provider
+    Given two screen folders that each ask the provider for the Console client
+    When a coordinator opens the first screen and then the second
+    Then both screens receive the same client instance
+    And a call made through it is answered by the transport the provider was given: the generated mock transport in Vitest, the Apex REST transport in the org
+    And no screen builds its own client, picks its own transport, or writes a raw query
+
+  @card:CON-001 @ui
+  Scenario: An unknown route shows the not-found page
+    Given a coordinator has the Console open
+    When the coordinator opens "{{org}}/lightning/n/PW_Console#/no-such-screen"
+    Then the not-found page says the page was not found, in plain words from the message catalog
+    And it offers a link back to Home
+    And the menu still works
+
+  @card:CON-001 @api @ui
+  Scenario: The Console in the org calls Portwood's live services
+    Given a scratch org with Portwood deployed and a coordinator with the PW_Coordinator permission set group
+    When the coordinator opens "{{org}}/app/c__PW_Console#/"
+    Then the provider hands screens the client on the Apex REST transport, not the mock transport
+    And each call is a POST to "/services/apexrest/portwood/v1/console/<module>/<operation>" with the session's X-CSRF-Token header
+    And a POST to "/services/apexrest/portwood/v1/console/setup/noSuchOperation" answers 404 with label key "PW_Error_Not_Found", a plain message, and no technical detail
+    And no screen shows mock or sample answers
+
+  @card:CON-001 @ui
+  Scenario: Home shows the tasks and the unfinished drafts
+    Given a coordinator with the PW_Coordinator permission set group
+    And screen folders that put "Start a new program" and "Create an event" in the menu
+    When the coordinator opens Home at "{{org}}/app/c__PW_Console#/"
+    Then Home shows a blue button for each task in the menu, with words and an icon
+    And Home lists the coordinator's unfinished drafts, or says there are none
+    And neither Home nor the menu shows the Movement 0 demo wizard
+    And "{{org}}/app/c__PW_Console#/demo/new-shift-schedule" still opens the demo for the CON-000 script
+
+  @card:CON-001 @ui @a11y
+  Scenario: The Console shell works by keyboard alone
+    Given a coordinator has the Console open
+    When the coordinator moves through the menu, opens a screen, and opens Help using only the keyboard
+    Then every control is reachable with visible focus
+    And axe finds no WCAG 2.1 AA violations
+    And every menu item has words and an icon, not an icon alone
+
+  # ---------------------------------------------------------------------------
+  # CON-002 Pick up a wizard where you stopped (live wizard adapters)
+  # ---------------------------------------------------------------------------
+
+  @card:CON-002 @ui @op:Setup.saveWizardDraft @op:Setup.listWizardDrafts
+  Scenario: Stop saves a wizard draft in the org
+    Given a coordinator with the PW_Coordinator permission set group
+    And the coordinator has answered the first two steps of a Console wizard (the script uses the demo "New shift schedule" wizard, which is always deployed)
+    When the coordinator presses the red Stop button on step 3
+    Then a Wizard Draft record holds the wizard, the step, and the answers
+    And Home lists the draft with its title and "step 3"
+    And opening the draft from another browser lands on step 3 with the answers kept
+
+  @card:CON-002 @ui @op:Setup.discardWizardDraft
+  Scenario: A draft leaves Home once its wizard is published
+    Given a coordinator with a saved draft listed on Home
+    When the coordinator opens the draft and presses the blue button through to Publish
+    Then the wizard throws the draft away through Setup.discardWizardDraft
+    And the Wizard Draft record is gone
+    And Home no longer lists the draft
+
+  @card:CON-002 @api @op:Setup.saveWizardDraft @op:Setup.listWizardDrafts
+  Scenario: A draft saved through the Console resource comes back on the list
+    Given a coordinator with the PW_Coordinator permission set group
+    When the coordinator posts a draft with title "Food Sort program", step "roles", and answers to "/services/apexrest/portwood/v1/console/setup/saveWizardDraft"
+    Then a POST to "/services/apexrest/portwood/v1/console/setup/listWizardDrafts" returns the draft with the same title, step, and answers
+    And the draft's owner is the coordinator

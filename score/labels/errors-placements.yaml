@@ -1,0 +1,17 @@
+# Error messages from score/contracts/placements.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+placements.error.ended:
+  customLabel: PW_Error_Plc_Ended
+  en: This commitment has ended. Ask your coordinator to renew it.
+  es: Este compromiso terminó. Pide a tu coordinador que lo renueve.
+  es_review: true
+  description: Someone logged hours on a placement that has ended.
+
+placements.error.overlap:
+  customLabel: PW_Error_Plc_Overlap
+  en: This person already has this commitment on those dates.
+  es: Esta persona voluntaria ya tiene este compromiso en esas fechas.
+  es_review: true
+  description: A placement overlaps another for the same person and role.

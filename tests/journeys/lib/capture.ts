@@ -48,14 +48,19 @@ export interface CaptureOptions {
 export const DEFAULT_REDACTIONS: Redaction[] = [
     { pattern: '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}', replacement: 'user@example.com' },
     {
-        pattern: '\\b[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:my\\.salesforce|lightning\\.force|my\\.salesforce-setup|scratch\\.my\\.salesforce)\\.com\\b',
+        pattern:
+            '\\b[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:my\\.salesforce|lightning\\.force|my\\.salesforce-setup|scratch\\.my\\.salesforce)\\.com\\b',
         replacement: 'your-org.my.salesforce.com'
     },
     {
-        pattern: '\\b(?=[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?\\b)(?=[A-Za-z0-9]*\\d)[A-Za-z0-9]{5}0[A-Za-z0-9]{9}(?:[A-Za-z0-9]{3})?\\b',
+        pattern:
+            '\\b(?=[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?\\b)(?=[A-Za-z0-9]*\\d)[A-Za-z0-9]{5}0[A-Za-z0-9]{9}(?:[A-Za-z0-9]{3})?\\b',
         replacement: '000000000000000'
     },
-    { pattern: '\\b\\d{4}-\\d{2}-\\d{2}(?:[T ]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?Z?)?\\b', replacement: '2026-01-15' },
+    {
+        pattern: '\\b\\d{4}-\\d{2}-\\d{2}(?:[T ]\\d{2}:\\d{2}(?::\\d{2}(?:\\.\\d+)?)?Z?)?\\b',
+        replacement: '2026-01-15'
+    },
     { pattern: '\\b\\d{1,2}/\\d{1,2}/\\d{2,4}\\b', replacement: '1/15/2026' },
     {
         pattern: '\\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.? \\d{1,2},? \\d{4}\\b',
@@ -150,13 +155,21 @@ async function redactFrame(frame: Frame, redactions: Redaction[]): Promise<void>
  * Takes the screenshot for one article step and saves it as
  * docs/how-to/images/<article>/step-NN.png. Returns the saved path.
  */
-export async function captureStep(page: Page, article: string, stepNumber: number, opts: CaptureOptions = {}): Promise<string> {
+export async function captureStep(
+    page: Page,
+    article: string,
+    stepNumber: number,
+    opts: CaptureOptions = {}
+): Promise<string> {
     const file = stepImagePath(article, stepNumber);
     mkdirSync(dirname(file), { recursive: true });
     await waitForLightning(page);
 
     if (opts.redact !== false) {
-        const rules = [...DEFAULT_REDACTIONS, ...(opts.extraRedactions ?? [])].map((r) => ({ ...r, flags: r.flags ?? 'g' }));
+        const rules = [...DEFAULT_REDACTIONS, ...(opts.extraRedactions ?? [])].map((r) => ({
+            ...r,
+            flags: r.flags ?? 'g'
+        }));
         for (const frame of page.frames()) {
             await redactFrame(frame, rules);
         }
@@ -205,7 +218,12 @@ export interface TerminalStep {
  * Draws the command and its expected output in a plain terminal window and saves
  * it like any other step. The same redactions apply, so no real username or Id shows.
  */
-export async function captureTerminal(page: Page, article: string, stepNumber: number, step: TerminalStep): Promise<string> {
+export async function captureTerminal(
+    page: Page,
+    article: string,
+    stepNumber: number,
+    step: TerminalStep
+): Promise<string> {
     const terminal = await page.context().newPage();
     try {
         await terminal.setViewportSize({ width: 960, height: 540 });

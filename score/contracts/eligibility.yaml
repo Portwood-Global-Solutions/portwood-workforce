@@ -1,0 +1,194 @@
+service: Eligibility
+module: ELG
+folder: eligibility
+summary: >-
+  The one place that decides whether a person - a volunteer today, any kind of worker later - may take a shift or serve in a role. The portal,
+  the Console, Flow, and the API all get the same answer, with the exact reason and the next step
+  when the answer is no.
+access: [Admin, Coordinator, ShiftLead, EventStaff, ChapterCoordinator]
+
+parts:
+  Checks: Whether a person may take a shift or role, and why not.
+  Compliance: Each person's compliance summary.
+
+objects:
+  Contact: Contact
+  Shift: PW_Shift__c
+  Role: PW_Role__c
+  RoleRequirement: PW_Role_Requirement__c
+  Requirement: PW_Requirement__c
+  Credential: PW_Qualification__c
+  WaiverSignature: PW_Waiver_Acceptance__c
+  VolunteerSkill: PW_Volunteer_Skill__c
+  VolunteerScreening: PW_Volunteer_Screening__c
+  BackgroundCheck: PW_Background_Check__c
+  Assignment: PW_Assignment__c
+  EligibilityRule: PW_Eligibility_Check__mdt
+
+enums:
+  EligibilityReasonCode:
+    - CapacityFull
+    - Overlap
+    - MissingWaiver
+    - ExpiredWaiver
+    - MissingTraining
+    - ExpiredCredential
+    - BelowMinimumAge
+    - GuardianRequired
+    - MissingSkill
+    - ScreeningIncomplete
+    - BackgroundCheckNotClear
+    - DoNotPlace
+    - ShiftClosed
+    - CustomRule
+  ComplianceBadge: [Green, Amber, Red]
+  RequirementState: [Met, Expiring, Expired, Missing, Pending]
+
+# ComplianceBadge is a computed traffic light for screens, not the tag colors on PW_Tag__c.
+picklists:
+  ComplianceBadge: none
+
+types:
+  EligibilityReason:
+    description: One reason a person cannot take a shift, and what fixes it.
+    fields:
+      code: EligibilityReasonCode
+      blocking: Boolean
+      requirementId: Id?
+      messageKey: String
+      actionKey: String?
+      actionUrl: String?
+  EligibilityResult:
+    description: One person against one shift (or role).
+    fields:
+      contactId: Id
+      shiftId: Id?
+      roleId: Id?
+      eligible: Boolean
+      reasons: List<EligibilityReason>
+  RequirementStatus:
+    description: Where one person stands on one requirement.
+    fields:
+      requirementId: Id
+      requirementType: String
+      name: String
+      state: RequirementState
+      blocking: Boolean
+      expiresOn: Date?
+      actionKey: String?
+  ComplianceSummary:
+    description: The green, amber, or red badge on a person, with each requirement behind it.
+    fields:
+      contactId: Id
+      badge: ComplianceBadge
+      items: List<RequirementStatus>
+      nextExpiry: Date?
+
+errors:
+  PW_Error_Elg_Unknown_Shift: We couldn't find that shift. It may have been cancelled.
+  PW_Error_Elg_Rule_Failed: One of your organization's own sign-up checks stopped working. Tell your admin.
+
+operations:
+  checkEligibility:
+    part: Checks
+    summary: Check whether each person may take each shift, and list every reason when not.
+    callers: [staff, system, lwc]
+    exposure: [aura, invocable]
+    invocable: PW_CheckEligibilityAction
+    cacheable: true
+    inputs:
+      contactIds: List<Id>
+      shiftIds: { type: List<Id>, maxItems: 50 }
+    output: List<EligibilityResult>
+    errors: [PW_Error_Validation, PW_Error_Too_Many, PW_Error_Elg_Unknown_Shift, PW_Error_Elg_Rule_Failed]
+    reads:
+      [
+        Contact,
+        Shift,
+        Role,
+        RoleRequirement,
+        Requirement,
+        Credential,
+        WaiverSignature,
+        VolunteerSkill,
+        VolunteerScreening,
+        BackgroundCheck,
+        Assignment,
+        EligibilityRule
+      ]
+    writes: []
+    budget: { soql: 10, dml: 0, cpuMs: 2000, rows: 20000 }
+  checkRoleClearance:
+    part: Checks
+    summary: Check whether each person is cleared for each role (screening, training, checks), ignoring dates and capacity.
+    callers: [staff, system, lwc]
+    exposure: [aura, internal]
+    cacheable: true
+    inputs:
+      contactIds: List<Id>
+      roleIds: { type: List<Id>, maxItems: 50 }
+    output: List<EligibilityResult>
+    errors: [PW_Error_Validation, PW_Error_Too_Many]
+    reads:
+      [
+        Contact,
+        Role,
+        RoleRequirement,
+        Requirement,
+        Credential,
+        WaiverSignature,
+        VolunteerSkill,
+        VolunteerScreening,
+        BackgroundCheck
+      ]
+    writes: []
+    budget: { soql: 8, dml: 0, cpuMs: 1500 }
+  checkMyEligibility:
+    part: Checks
+    summary: Tell the signed-in person which of these shifts they can take, and what to do about the rest.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      shiftIds: { type: List<Id>, maxItems: 50 }
+    output: List<EligibilityResult>
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Elg_Unknown_Shift]
+    reads:
+      [
+        Contact,
+        Shift,
+        Role,
+        RoleRequirement,
+        Requirement,
+        Credential,
+        WaiverSignature,
+        VolunteerSkill,
+        VolunteerScreening,
+        BackgroundCheck,
+        Assignment
+      ]
+    writes: []
+    budget: { soql: 10, dml: 0, cpuMs: 1500 }
+  getComplianceSummary:
+    part: Compliance
+    summary: Give the compliance badge and requirement list for each person (Volunteer 360, the volunteer summary card).
+    callers: [staff, lwc]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      contactIds: List<Id>
+    output: List<ComplianceSummary>
+    errors: [PW_Error_Validation, PW_Error_Too_Many]
+    reads: [Contact, Requirement, Credential, WaiverSignature, VolunteerScreening, BackgroundCheck]
+    writes: []
+    budget: { soql: 6, dml: 0, cpuMs: 1500 }
+  getMyComplianceSummary:
+    part: Compliance
+    summary: Give the signed-in person their own to-dos, such as "Sign the 2027 waiver".
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: ComplianceSummary
+    errors: [PW_Error_Not_Authorized]
+    reads: [Contact, Requirement, Credential, WaiverSignature, VolunteerScreening, BackgroundCheck]
+    writes: []
+    budget: { soql: 6, dml: 0, cpuMs: 800 }

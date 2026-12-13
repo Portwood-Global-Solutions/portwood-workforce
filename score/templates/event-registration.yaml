@@ -1,0 +1,32 @@
+# Emails the EventRegistration service sends. Format: score/templates/README.md.
+templates:
+  PW_Event_Ticket:
+    audience: volunteer
+    when: 'A person books an event, or moves up from its waitlist.'
+    sentBy:
+      [
+        EventRegistration.registerPublic,
+        EventRegistration.registerMe,
+        EventRegistration.cancelMyRegistration,
+        EventRegistration.promoteEventWaitlists
+      ]
+    optOut: transactional
+    merge: [eventName, eventStart, locationName, partySize, ticketNumber, ticketsLink]
+    subject: email.eventTicket.subject
+    body: email.eventTicket.body
+  PW_Event_Waitlist_Joined:
+    audience: volunteer
+    when: 'An event is full and the person chose to join its waitlist.'
+    sentBy: [EventRegistration.registerPublic, EventRegistration.registerMe]
+    optOut: transactional
+    merge: [eventName, eventStart, position]
+    subject: email.eventWaitlistJoined.subject
+    body: email.eventWaitlistJoined.body
+  PW_Registration_Cancelled:
+    audience: volunteer
+    when: 'A person cancels their event booking.'
+    sentBy: [EventRegistration.cancelMyRegistration]
+    optOut: transactional
+    merge: [eventName, eventStart, eventsLink]
+    subject: email.registrationCancelled.subject
+    body: email.registrationCancelled.body

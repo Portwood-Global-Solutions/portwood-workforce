@@ -1,0 +1,172 @@
+# Partners: corporate partner and household fields on Account, and company team day requests.
+area: partners
+label: Partners
+description: Corporate partner and household fields on the standard Account, and team day requests from companies.
+
+objects:
+  Account:
+    kind: standard
+    label: Account
+    plural: Accounts
+    description: Households and companies. Portwood adds corporate partner fields and a household flag.
+    access:
+      admin: CRED
+      coordinator: CRE
+      chapterCoordinator: CRE
+      shiftLead: R
+      eventStaff: R
+      safetyOfficer: R
+      portal: R
+      demographics: R
+    sample: { count: 15, fixtures: 3 }
+    standardFields:
+      Name:
+        type: Text(255)
+        label: Account Name
+        required: true
+        help: The household or company name.
+        sample: { kind: company }
+        factory: "'Test Account {n}'"
+      Phone:
+        type: Phone
+        label: Phone
+        help: Main phone.
+        sample: { kind: phone, blank: 0.3 }
+      Website:
+        type: Url
+        label: Website
+        help: Company website.
+        sample: { kind: blank }
+    fields:
+      PW_Is_Corporate_Partner__c:
+        type: Checkbox
+        label: Corporate Partner
+        help: Checked for companies that send employee teams or match volunteer hours.
+        sample: { kind: bool, p: 0.4 }
+      PW_Matching_Rate__c:
+        type: Currency(6,2)
+        label: Match per Hour
+        help: What the company gives for each hour its employees serve. Used for matching grant totals.
+        sample: { kind: list, values: ['10', '15', '25'], blank: 0.6 }
+      PW_Annual_Match_Cap__c:
+        type: Currency(10,2)
+        label: Yearly Match Limit
+        help: The most the company matches in a year. Leave blank for no limit.
+        sample: { kind: list, values: ['5000', '10000'], blank: 0.7 }
+      PW_Grant_Program__c:
+        type: Text(120)
+        label: Volunteer Grant Program
+        help: The name of the company's dollars-for-doers or volunteer grant program.
+        sample: { kind: blank }
+      PW_Partner_Contact__c:
+        type: Lookup(Contact)
+        label: Partner Contact
+        relationshipName: PW_Partner_Accounts
+        relationshipLabel: Partner Accounts
+        help: The person at the company who arranges team days.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Is_Household__c:
+        type: Checkbox
+        label: Portwood Household
+        help: Checked when Portwood made this account to group a family.
+        sample: { kind: bool, p: 0.5 }
+
+  PW_Team_Day_Request__c:
+    label: Team Day Request
+    plural: Team Day Requests
+    description: A company asking for a group volunteering day, from a portal form. Staff turn it into an event with reserved spots.
+    name: { type: AutoNumber, label: Request Number, format: 'TDR-{000000}' }
+    sharing: Private
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      eventStaff: RE
+      portal: CR
+    sample: { count: 8, fixtures: 2 }
+    fields:
+      PW_Account__c:
+        type: Lookup(Account)
+        label: Company
+        relationshipName: PW_Team_Day_Requests
+        relationshipLabel: Team Day Requests
+        help: The company account, once it is on file.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Company_Name__c:
+        type: Text(120)
+        label: Company Name
+        required: true
+        help: The company name as typed on the form.
+        sample: { kind: company }
+        factory: "'Test Company {n}'"
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Requested By
+        relationshipName: PW_Team_Day_Requests
+        relationshipLabel: Team Day Requests
+        help: The person who asked.
+        sample: { kind: parent }
+      PW_Requester_Email__c:
+        type: Email
+        label: Requester Email
+        help: Where to reply.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: email }
+      PW_Requester_Name__c:
+        type: Text(120)
+        label: Requester Name
+        help: The name the person typed on the team day form. The form never makes a Contact.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: fullName }
+      PW_Headcount__c:
+        type: Number(5,0)
+        label: Headcount
+        required: true
+        help: How many people the company wants to bring.
+        sample: { kind: number, min: 5, max: 40 }
+        factory: '10'
+      PW_Earliest_Date__c:
+        type: Date
+        label: Earliest Date
+        help: The first day that works for the company.
+        sample: { kind: date, days: [14, 60] }
+      PW_Latest_Date__c:
+        type: Date
+        label: Latest Date
+        help: The last day that works for the company.
+        sample: { kind: date, days: [60, 120] }
+      PW_Interests__c:
+        type: LongText(2000)
+        label: Interests
+        help: What kind of work the team would like.
+        sample: { kind: sentence }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Team_Day_Requests
+        relationshipLabel: Team Day Requests
+        help: The program staff matched the request to.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Team_Day_Requests
+        relationshipLabel: Team Day Requests
+        help: The event made for this team.
+        sample: { kind: blank }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [New, In Review, Scheduled, Declined, Completed]
+        default: New
+        required: true
+        history: true
+        help: Scheduled once an event is made for the team.
+        sample: { kind: pick, weights: [25, 20, 35, 5, 15] }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Team_Day_Requests
+        relationshipLabel: Team Day Requests
+        help: The chapter that will host the team.
+        sample: { kind: parent, blank: 0.3 }

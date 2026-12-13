@@ -1,0 +1,197 @@
+service: Import
+module: MIG
+folder: import
+summary: >-
+  The guided importer for spreadsheets (volunteers, hours, shifts) and the Volunteers for
+  Salesforce migration, found through describe checks with no package dependency: stage, match
+  columns, review duplicates, try 10 rows first, run, and undo one batch with one click.
+access: [Admin]
+
+parts:
+  Sheets: The spreadsheet importer, to stage, match, try, run, and undo.
+  V4s: Finding Volunteers for Salesforce and staging its migration.
+
+objects:
+  Contact: Contact
+  Program: PW_Program__c
+  Role: PW_Role__c
+  Shift: PW_Shift__c
+  Assignment: PW_Assignment__c
+  TimeEntry: PW_Time_Entry__c
+  ImportBatch: PW_Import_Batch__c
+  ImportRow: PW_Import_Row__c
+  ContentVersion: ContentVersion
+  TriggerSetting: PW_Trigger_Setting__c
+
+enums:
+  ImportKind: [Volunteers, Hours, Shifts, Volunteers for Salesforce]
+  ImportBatchStatus: [Draft, Mapped, Checked, Importing, Completed, Failed, Undone]
+  DuplicateAction: [Update Existing, Skip, Create New]
+
+picklists:
+  ImportKind: PW_Import_Batch__c.PW_Kind__c
+  ImportBatchStatus: PW_Import_Batch__c.PW_Status__c
+
+types:
+  ImportFile:
+    description: A spreadsheet to stage.
+    fields:
+      kind: ImportKind
+      file: FileInput
+  ColumnMapping:
+    description: One spreadsheet column and the Portwood field it fills.
+    fields:
+      column: String
+      targetField: String?
+      sampleValues: List<String>
+  ImportRowIssue:
+    description: A row that needs attention.
+    fields:
+      rowNumber: Integer
+      column: String?
+      messageKey: String
+  ImportPreview:
+    description: What the import will do, before it runs.
+    fields:
+      batchId: Id
+      kind: ImportKind
+      status: ImportBatchStatus
+      rowCount: Integer
+      columns: List<ColumnMapping>
+      likelyDuplicates: Integer
+      issues: List<ImportRowIssue>
+  MappingInput:
+    description: The Match columns step's answers.
+    fields:
+      batchId: Id
+      columns: List<ColumnMapping>
+      duplicateAction: DuplicateAction
+  ImportRunResult:
+    description: What a trial or a full run did.
+    fields:
+      batchId: Id
+      status: ImportBatchStatus
+      created: Integer
+      updated: Integer
+      skipped: Integer
+      failed: Integer
+      undoUntil: Datetime?
+  V4sDetection:
+    description: Whether Volunteers for Salesforce is installed, and how much it holds.
+    fields:
+      installed: Boolean
+      jobs: Integer
+      shifts: Integer
+      hours: Integer
+      volunteers: Integer
+
+errors:
+  PW_Error_Mig_Bad_File: We couldn't read that file. Save it as CSV and try again.
+  PW_Error_Mig_No_Email_Column: Match a column to Email so Portwood can find people.
+  PW_Error_Mig_Undo_Expired: This import can't be undone anymore.
+  PW_Error_Mig_No_V4s: Volunteers for Salesforce isn't installed in this org.
+  PW_Error_Mig_Trial_First: Try 10 rows first, then run the rest.
+
+operations:
+  stageFile:
+    part: Sheets
+    summary: Read a spreadsheet, guess the column matches, and count likely duplicates.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      upload: ImportFile
+    output: ImportPreview
+    errors: [PW_Error_Mig_Bad_File, PW_Error_Validation]
+    reads: [Contact]
+    writes: [ImportBatch, ImportRow, ContentVersion]
+    budget: { soql: 3, dml: 3, cpuMs: 9000, heapKb: 10000 }
+  saveMapping:
+    part: Sheets
+    summary: Save the column matches and what to do with duplicates.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      mapping: MappingInput
+    output: ImportPreview
+    errors: [PW_Error_Not_Found, PW_Error_Mig_No_Email_Column]
+    reads: [ImportBatch, ImportRow, Contact]
+    writes: [ImportBatch]
+    budget: { soql: 3, dml: 1, cpuMs: 4000 }
+  runTrial:
+    part: Sheets
+    summary: Import the first 10 rows so the admin can check them.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      batchId: Id
+    output: ImportRunResult
+    errors: [PW_Error_Not_Found]
+    reads: [ImportBatch, ImportRow, Contact, Program, Role, Shift]
+    writes: [Contact, Assignment, TimeEntry, Shift, ImportRow, ImportBatch]
+    budget: { soql: 8, dml: 6, cpuMs: 4000 }
+  runImport:
+    part: Sheets
+    summary: Import the rest in the background, with triggers bypassed and rollups rebuilt after.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      batchId: Id
+    output: ImportRunResult
+    errors: [PW_Error_Not_Found, PW_Error_Mig_Trial_First]
+    reads: [ImportBatch]
+    writes: [ImportBatch]
+    budget: { soql: 2, dml: 1, cpuMs: 500 }
+  importChunk:
+    part: Sheets
+    summary: >-
+      Import one chunk of rows (the batch job's work). Before updating an existing record, it saves the
+      fields it changes in the row's Values Before; one bad row is marked Problem and the rest go on.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      batchId: Id
+      rowIds: List<Id>
+    output: ImportRunResult
+    errors: [PW_Error_Too_Many]
+    reads: [ImportBatch, ImportRow, Contact, Program, Role, Shift, TriggerSetting]
+    writes: [Contact, Assignment, TimeEntry, Shift, ImportRow, ImportBatch]
+    budget: { soql: 10, dml: 8, cpuMs: 9000 }
+  undoImport:
+    part: Sheets
+    summary: >-
+      Remove every record one batch created and restore what it updated, from each Import Row's What It
+      Did and Values Before. Works for 7 days after the import.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      batchId: Id
+    output: ImportRunResult
+    errors: [PW_Error_Not_Found, PW_Error_Mig_Undo_Expired]
+    reads: [ImportBatch, ImportRow]
+    writes: [Contact, Assignment, TimeEntry, Shift, ImportRow, ImportBatch]
+    budget: { soql: 4, dml: 6, cpuMs: 6000 }
+  detectV4s:
+    part: V4s
+    summary: Check whether Volunteers for Salesforce is installed and count its records, with describe checks only.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: V4sDetection
+    errors: []
+    reads: []
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 1500 }
+  stageV4sMigration:
+    part: V4s
+    summary: Stage a migration of V4S jobs, shifts, and hours to Portwood objects.
+    callers: [staff]
+    exposure: [aura]
+    inputs: {}
+    output: ImportPreview
+    errors: [PW_Error_Mig_No_V4s]
+    reads: [Contact]
+    writes: [ImportBatch, ImportRow]
+    budget: { soql: 6, dml: 2, cpuMs: 9000, heapKb: 10000 }
+
+jobs:
+  PW_ImportJob: { schedule: 'on demand', calls: importChunk, batchSize: 200 }

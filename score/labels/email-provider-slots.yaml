@@ -1,0 +1,128 @@
+# Subjects and bodies of the emails in score/templates/provider-slots.yaml. Messaging adds the
+# greeting, the logo, and the footer. Format: score/labels/README.md.
+
+email.checkConsentRequest.subject:
+  customLabel: PW_Email_Check_Consent_Request_Subject
+  en: Please sign the background check form
+  es: Por favor firma el formulario de verificación
+  es_review: true
+  description: Subject of the email that asks a person to agree to a background check.
+
+email.checkConsentRequest.body:
+  customLabel: PW_Email_Check_Consent_Request_Body
+  en: 'This role needs a background check. We need your OK first. Read and sign the form here: {link}'
+  es: 'Este puesto necesita una verificación de antecedentes. Primero necesitamos tu permiso. Lee y firma el formulario aquí: {link}'
+  es_review: true
+  description: Body of the email that asks a person to agree to a background check.
+
+email.checkNeedsReview.subject:
+  customLabel: PW_Email_Check_Needs_Review_Subject
+  en: A background check needs your review
+  es: Una verificación de antecedentes necesita tu revisión
+  es_review: true
+  description: Subject of the note to safety officers when a check needs review.
+
+email.checkNeedsReview.body:
+  customLabel: PW_Email_Check_Needs_Review_Body
+  en: 'The check for {who} came back and needs a decision. Open it here: {link}'
+  es: 'La verificación de {who} llegó y necesita una decisión. Ábrela aquí: {link}'
+  es_review: true
+  description: Body of the note to safety officers when a check needs review.
+
+email.checkPreAdverseNotice.subject:
+  customLabel: PW_Email_Check_Pre_Adverse_Notice_Subject
+  en: About your background check
+  es: Sobre tu verificación de antecedentes
+  es_review: true
+  description: Subject of the notice sent before a final no on a background check.
+
+email.checkPreAdverseNotice.body:
+  customLabel: PW_Email_Check_Pre_Adverse_Notice_Body
+  en: 'Something in your background check may keep you from this role. We have not decided yet. {provider} ran the check. You can ask them for a free copy of the report. If something is wrong, tell us in the next {days} days. Just reply to this email.'
+  es: 'Algo en tu verificación de antecedentes puede impedirte este puesto. Todavía no hemos decidido. {provider} hizo la verificación. Puedes pedirles una copia gratis del informe. Si algo está mal, avísanos en los próximos {days} días. Solo responde a este correo.'
+  es_review: true
+  description: Body of the notice sent before a final no on a background check.
+
+email.checkAdverseAction.subject:
+  customLabel: PW_Email_Check_Adverse_Action_Subject
+  en: Our decision on your background check
+  es: Nuestra decisión sobre tu verificación de antecedentes
+  es_review: true
+  description: Subject of the final notice when a background check is not cleared.
+
+email.checkAdverseAction.body:
+  customLabel: PW_Email_Check_Adverse_Action_Body
+  en: "We are sorry. Because of your background check, we can't place you in this role. {provider} ran the check. They did not make this choice. You can ask them for a free copy of the report. You can also tell them if something in it is wrong."
+  es: 'Lo sentimos. Por tu verificación de antecedentes, no podemos darte este puesto. {provider} hizo la verificación. Ellos no tomaron esta decisión. Puedes pedirles una copia gratis del informe. También puedes decirles si algo está mal.'
+  es_review: true
+  description: Body of the final notice when a background check is not cleared.
+
+email.paymentReceived.subject:
+  customLabel: PW_Email_Payment_Received_Subject
+  en: 'Paid: {event}'
+  es: 'Pagado: {event}'
+  es_review: true
+  description: Subject of the receipt for a paid registration.
+
+email.paymentReceived.body:
+  customLabel: PW_Email_Payment_Received_Body
+  en: 'Thank you. We got your payment of {amount} for {event}. Your ticket is here: {link}'
+  es: 'Gracias. Recibimos tu pago de {amount} para {event}. Tu boleto está aquí: {link}'
+  es_review: true
+  description: Body of the receipt for a paid registration.
+
+email.paymentFailed.subject:
+  customLabel: PW_Email_Payment_Failed_Subject
+  en: 'Your payment did not go through: {event}'
+  es: 'Tu pago no se completó: {event}'
+  es_review: true
+  description: Subject of the email when a registration payment fails.
+
+email.paymentFailed.body:
+  customLabel: PW_Email_Payment_Failed_Body
+  en: 'Your payment for {event} did not go through, so your spot was let go. You can try again here: {link}'
+  es: 'Tu pago para {event} no se completó, así que liberamos tu lugar. Puedes intentarlo otra vez aquí: {link}'
+  es_review: true
+  description: Body of the email when a registration payment fails.
+
+email.claimApproved.subject:
+  customLabel: PW_Email_Claim_Approved_Subject
+  en: Your claim for {amount} is approved
+  es: Tu reclamo de {amount} fue aprobado
+  es_review: true
+  description: Subject of the email when an expense claim is approved.
+
+email.claimApproved.body:
+  customLabel: PW_Email_Claim_Approved_Body
+  en: 'Good news. We approved your claim for {amount}. It will be in the next payout.'
+  es: 'Buenas noticias. Aprobamos tu reclamo de {amount}. Estará en el próximo pago.'
+  es_review: true
+  description: Body of the email when an expense claim is approved.
+
+email.claimRejected.subject:
+  customLabel: PW_Email_Claim_Rejected_Subject
+  en: About your claim for {amount}
+  es: Sobre tu reclamo de {amount}
+  es_review: true
+  description: Subject of the email when an expense claim is not approved.
+
+email.claimRejected.body:
+  customLabel: PW_Email_Claim_Rejected_Body
+  en: 'We could not approve your claim for {amount}. Here is why: {reason} Reply to this email if you have questions.'
+  es: 'No pudimos aprobar tu reclamo de {amount}. Esta es la razón: {reason} Responde a este correo si tienes preguntas.'
+  es_review: true
+  description: Body of the email when an expense claim is not approved.
+
+email.payoutPaid.subject:
+  customLabel: PW_Email_Payout_Paid_Subject
+  en: We sent you {amount}
+  es: Te enviamos {amount}
+  es_review: true
+  description: Subject of the email when a stipend or claim payout is paid.
+
+email.payoutPaid.body:
+  customLabel: PW_Email_Payout_Paid_Body
+  en: 'We sent your payment of {amount}. Thank you for all you do.'
+  es: 'Enviamos tu pago de {amount}. Gracias por todo lo que haces.'
+  es_review: true
+  description: Body of the email when a stipend or claim payout is paid.

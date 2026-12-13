@@ -1,0 +1,21 @@
+# Pull request checks: the static checks in checks.yml, so the merge queue runs the same checks under
+# the same names. GitHub CI never signs in to a Salesforce org and uses no secrets; the org-backed
+# checks run on the maintainer's machine with `npm run ci:local` (docs/build/org-checks.md).
+name: Portwood Workforce CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+    with:
+      base: ${{ github.event.pull_request.base.sha }}

@@ -1,0 +1,26 @@
+# Emails the Screening service sends. Format: score/templates/README.md.
+templates:
+  PW_Interview_Booked:
+    audience: volunteer
+    when: Staff book a screening interview; a calendar file is attached.
+    sentBy: [Screening.scheduleInterview]
+    optOut: transactional
+    merge: [planName, interviewStart, interviewPlace]
+    subject: email.interviewBooked.subject
+    body: email.interviewBooked.body
+  PW_Reference_Request:
+    audience: referee
+    when: 'Staff ask a referee to give a reference for someone; it goes to the email address given, not a Contact.'
+    sentBy: [Screening.requestReferences]
+    optOut: transactional
+    merge: [refereeName, volunteerName, organizationName, formLink, expiresOn]
+    subject: email.referenceRequest.subject
+    body: email.referenceRequest.body
+  PW_Screening_Cleared:
+    audience: volunteer
+    when: Someone passes every required screening step for a role.
+    sentBy: [Screening.decideSteps]
+    optOut: transactional
+    merge: [roleName, findLink]
+    subject: email.screeningCleared.subject
+    body: email.screeningCleared.body

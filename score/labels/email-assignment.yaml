@@ -1,0 +1,44 @@
+# Subjects and bodies of the emails in score/templates/assignment.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.shiftConfirmation.subject:
+  customLabel: PW_Email_Shift_Confirmation_Subject
+  en: 'You are on {shiftName}'
+  es: 'Estás en {shiftName}'
+  es_review: true
+  description: 'Subject of the email that confirms a shift booking'
+
+email.shiftConfirmation.body:
+  customLabel: PW_Email_Shift_Confirmation_Body
+  en: 'You are booked on {shiftName} on {shiftStart} at {locationName}. Can’t come? Cancel here so someone else can go: {manageLink}'
+  es: 'Tienes lugar en {shiftName} el {shiftStart} en {locationName}. ¿No puedes ir? Cancela aquí para que otra persona pueda ir: {manageLink}'
+  es_review: true
+  description: 'Body of the email that confirms a shift booking'
+
+email.waitlistJoined.subject:
+  customLabel: PW_Email_Waitlist_Joined_Subject
+  en: 'You are on the waitlist for {shiftName}'
+  es: 'Estás en la lista de espera de {shiftName}'
+  es_review: true
+  description: 'Subject of the email sent when a person joins a shift waitlist'
+
+email.waitlistJoined.body:
+  customLabel: PW_Email_Waitlist_Joined_Body
+  en: '{shiftName} on {shiftStart} is full. You are number {position} on the waitlist. We will email you if a spot opens. To leave the waitlist: {manageLink}'
+  es: '{shiftName} el {shiftStart} está lleno. Eres el número {position} en la lista de espera. Te escribiremos si se abre un lugar. Para salir de la lista: {manageLink}'
+  es_review: true
+  description: 'Body of the email sent when a person joins a shift waitlist'
+
+email.bookingCancelled.subject:
+  customLabel: PW_Email_Booking_Cancelled_Subject
+  en: 'Cancelled: {shiftName}'
+  es: 'Cancelado: {shiftName}'
+  es_review: true
+  description: 'Subject of the email sent when a shift booking is cancelled'
+
+email.bookingCancelled.body:
+  customLabel: PW_Email_Booking_Cancelled_Body
+  en: 'You are no longer on {shiftName} on {shiftStart}. Want to find another shift? {findShiftsLink}'
+  es: 'Ya no estás en {shiftName} el {shiftStart}. ¿Quieres buscar otro turno? {findShiftsLink}'
+  es_review: true
+  description: 'Body of the email sent when a shift booking is cancelled'

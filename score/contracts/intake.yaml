@@ -1,0 +1,294 @@
+service: Intake
+module: INT
+folder: intake
+summary: >-
+  Application forms and the review queue. Admins build forms; the public portal and staff (for
+  paper forms) submit them; Apex matches an existing Contact or creates one; coordinators approve,
+  waitlist, or decline in bulk (a decline needs a reason), and approval sends the welcome email with
+  a sign-in link that Portal Identity makes, so Intake never writes sign-in records. A new Contact
+  starts with Volunteer Status Applicant and becomes Active when approved. Spam rules come from
+  Portwood Settings: a form sent faster than Fastest Human Form, or with the honeypot filled, gets the
+  usual thank-you and saves nothing; Applications per Email per Day and Public Forms per Hour (One
+  Address) cap the rest.
+access: [Admin, Coordinator, ChapterCoordinator]
+
+parts:
+  Forms: Build, publish, and list intake forms, and serve the public form.
+  Applications: Applications in, the review queue, and decisions.
+
+objects:
+  Contact: Contact
+  Program: PW_Program__c
+  IntakeForm: PW_Intake_Form__c
+  FormQuestion: PW_Form_Question__c
+  Application: PW_Application__c
+  ApplicationAnswer: PW_Application_Answer__c
+  ContentVersion: ContentVersion
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+  Message: PW_Message__c
+  ApplicationSubmitted: PW_Application_Submitted__e
+  Settings: PW_Settings__mdt
+
+enums:
+  QuestionType: [Text, Long Text, Picklist, Multi-Select, Date, Checkbox, Number, Email, Phone, File]
+  ApplicationStatus: [Submitted, In Review, Approved, Waitlisted, Declined]
+  ReviewOutcome: [Approved, Waitlisted, Declined]
+  ContactField:
+    [
+      Email,
+      Phone,
+      MobilePhone,
+      Birthdate,
+      MailingStreet,
+      MailingCity,
+      MailingState,
+      MailingPostalCode,
+      MailingCountry,
+      PW_Emergency_Contact_Name__c,
+      PW_Emergency_Contact_Phone__c,
+      PW_Emergency_Contact_Relation__c,
+      PW_Preferred_Language__c,
+      PW_Email_Opt_In__c,
+      PW_Age_Range__c,
+      PW_Gender__c,
+      PW_Race_Ethnicity__c,
+      PW_Veteran_Status__c,
+      PW_Disability_Status__c
+    ]
+
+picklists:
+  QuestionType: PW_Form_Question__c.PW_Answer_Type__c
+  ApplicationStatus: PW_Application__c.PW_Status__c
+  ReviewOutcome: { field: PW_Application__c.PW_Status__c, subset: true }
+
+types:
+  FormQuestionView:
+    description: One question on a form.
+    fields:
+      questionId: Id?
+      label: { type: String, maxLength: 255 }
+      hintText: { type: String, optional: true, maxLength: 255 }
+      questionType: QuestionType
+      required: Boolean
+      sortOrder: Integer
+      options: List<String>
+      mapsToField:
+        {
+          type: ContactField,
+          optional: true,
+          description: The Contact field the answer fills in. Only these fields; any other (OwnerId,
+          for one) is refused.
+        }
+  IntakeFormView:
+    description: A form, ready to render.
+    fields:
+      formId: Id
+      name: String
+      slug: String
+      programId: Id?
+      autoApprove: Boolean
+      active: Boolean
+      questions: List<FormQuestionView>
+  IntakeFormDraft:
+    description: What the Form Builder saves.
+    fields:
+      formId: Id?
+      name: { type: String, maxLength: 80 }
+      slug: { type: String, maxLength: 60, format: slug }
+      programId: Id?
+      autoApprove: Boolean
+      questions: List<FormQuestionView>
+  AnswerInput:
+    description: One answer on a submitted form.
+    fields:
+      questionId: Id
+      value: { type: String, optional: true, maxLength: 32768 }
+      file: FileInput?
+  ApplicationSubmission:
+    description: >-
+      One filled-in form. The honeypot must stay empty and startedAt must be at least Fastest Human Form
+      seconds (Portwood Settings) before the send; otherwise the answer is the usual thank-you and nothing
+      is saved.
+    fields:
+      formSlug: { type: String, maxLength: 60 }
+      firstName: { type: String, maxLength: 40 }
+      lastName: { type: String, maxLength: 80 }
+      email: { type: String, maxLength: 80, format: email }
+      phone: { type: String, optional: true, maxLength: 40 }
+      answers: { type: List<AnswerInput>, maxItems: 100 }
+      honeypot: { type: String, optional: true, maxLength: 255 }
+      startedAt: Datetime
+  ReviewQueueFilter:
+    description: Which applications the review queue shows.
+    fields:
+      statuses: List<ApplicationStatus>
+      formId: Id?
+      programId: Id?
+      chapterId: Id?
+  ApplicationSummary:
+    description: One application in the queue.
+    fields:
+      applicationId: Id
+      contactId: Id
+      contactName: String
+      formName: String
+      status: ApplicationStatus
+      submittedOn: Datetime
+      possibleDuplicates: Integer
+      reviewerName: String?
+  AnswerView:
+    description: A question and its answer, read back for review.
+    fields:
+      questionLabel: String
+      value: String?
+      file: FileLink?
+  DuplicateCandidate:
+    description: An existing Contact that may be the same person.
+    fields:
+      contactId: Id
+      name: String
+      email: String?
+      matchReason: String
+      score: Integer
+  ApplicationDetail:
+    description: Everything a reviewer sees on the right side of Application Review.
+    fields:
+      summary: ApplicationSummary
+      answers: List<AnswerView>
+      duplicates: List<DuplicateCandidate>
+  ReviewDecision:
+    description: One decision for one or many applications.
+    fields:
+      applicationIds: { type: List<Id>, maxItems: 200 }
+      outcome: ReviewOutcome
+      note: { type: String, optional: true, maxLength: 1000, description: Saved as Decision Note. Needed to decline. }
+      mergeIntoContactId: Id?
+
+errors:
+  PW_Error_Int_Form_Closed: This form is not taking applications right now.
+  PW_Error_Int_Required_Answer: Answer every question marked Required.
+  PW_Error_Int_Slug_Taken: Another form already uses that web address. Pick a different one.
+  PW_Error_Int_Bad_Field_Map: That question points at a field Portwood can't fill. Pick another field.
+  PW_Error_Int_Already_Decided: Someone already decided this application.
+  PW_Error_Int_Needs_Reason: Say why you are declining. We use it to tell them kindly.
+
+operations:
+  getPublicForm:
+    part: Forms
+    summary: Read an active form by its web address, for the public Apply page.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      slug: { type: String, maxLength: 60 }
+    output: IntakeFormView
+    errors: [PW_Error_Int_Form_Closed]
+    reads: [IntakeForm, FormQuestion]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 300 }
+  submitApplication:
+    part: Applications
+    summary: >-
+      Take a public application; match or create the Contact (a new one gets Volunteer Status
+      Applicant); the answer is the same for known and unknown emails, and for spam caught by the
+      honeypot or the Fastest Human Form setting.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      submission: ApplicationSubmission
+    output: SubmitResult
+    errors: [PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer, PW_Error_Validation]
+    reads: [IntakeForm, FormQuestion, Contact, RateLimitBucket, Settings]
+    writes: [Contact, Application, ApplicationAnswer, ContentVersion, RateLimitBucket]
+    publishes: [ApplicationSubmitted]
+    budget: { soql: 8, dml: 5, cpuMs: 2000, heapKb: 6000 }
+  submitPaperApplication:
+    part: Applications
+    summary: Staff type in a paper application; same matching rules, but staff see the duplicates.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      submission: ApplicationSubmission
+    output: ApplicationDetail
+    errors: [PW_Error_Int_Required_Answer, PW_Error_Validation]
+    reads: [IntakeForm, FormQuestion, Contact]
+    writes: [Contact, Application, ApplicationAnswer, ContentVersion]
+    publishes: [ApplicationSubmitted]
+    budget: { soql: 8, dml: 4, cpuMs: 2000 }
+  listForms:
+    part: Forms
+    summary: List forms for the Form Builder.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<IntakeFormView>
+    errors: []
+    reads: [IntakeForm, FormQuestion]
+    writes: []
+    budget: { soql: 2, dml: 0, cpuMs: 500 }
+  saveFormDraft:
+    part: Forms
+    summary: Save a form and its questions from the Form Builder.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: IntakeFormDraft
+    output: IntakeFormView
+    errors: [PW_Error_Validation, PW_Error_Int_Slug_Taken, PW_Error_Int_Bad_Field_Map]
+    reads: [IntakeForm, FormQuestion]
+    writes: [IntakeForm, FormQuestion]
+    budget: { soql: 3, dml: 3, cpuMs: 1000 }
+  publishForm:
+    part: Forms
+    summary: Make a form live at its public web address.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      formId: Id
+    output: IntakeFormView
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [IntakeForm, FormQuestion]
+    writes: [IntakeForm]
+    budget: { soql: 2, dml: 1, cpuMs: 500 }
+  listReviewQueue:
+    part: Applications
+    summary: List applications waiting for a decision.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      filter: ReviewQueueFilter
+    output: List<ApplicationSummary>
+    errors: [PW_Error_Validation]
+    reads: [Application, Contact, IntakeForm]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000, rows: 2000 }
+  getApplicationDetail:
+    part: Applications
+    summary: Read one application with its answers and possible duplicate Contacts.
+    callers: [staff, lwc]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      applicationId: Id
+    output: ApplicationDetail
+    errors: [PW_Error_Not_Found]
+    reads: [Application, ApplicationAnswer, FormQuestion, Contact, ContentVersion]
+    writes: []
+    budget: { soql: 5, dml: 0, cpuMs: 800 }
+  decideApplications:
+    part: Applications
+    summary: >-
+      Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the
+      person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email
+      (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks.
+      A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted.
+    callers: [staff, lwc]
+    exposure: [aura]
+    inputs:
+      decision: ReviewDecision
+    output: List<RecordResult>
+    errors: [PW_Error_Too_Many, PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason]
+    reads: [Application, Contact]
+    writes: [Application, Contact, Message]
+    budget: { soql: 6, dml: 3, cpuMs: 3000 }

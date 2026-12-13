@@ -1,0 +1,563 @@
+# Movement 1 task cards for the Incidents service (score/contracts/incidents.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: INC
+service: Incidents
+cards:
+  - id: INC-001
+    title: 'Incidents service: safety'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_IncidentsSafetyService, implementing PW_IIncidentsSafetyService from
+      score/contracts/incidents.yaml: incident reports, follow-up, and telling the safety contact. Queries go
+      in PW_IncidentsSafetySelector with bind variables and WITH USER_MODE. Portal and public operations read
+      and write through PW_IncidentsSafetySystem (without sharing, with a header comment), filtered to the
+      resolved identity's Contact or what it may act for; the generated PW_GuestIncidentsResource already
+      resolves the session. Calls Messaging.sendTemplated through the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/incidents.yaml#Safety
+      - score/model/people.yaml#Contact
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/events.yaml#PW_Event__c
+      - score/model/operations.yaml#PW_Incident__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/scheduling.yaml#PW_Shift__c
+    implements:
+      - Incidents.reportIncident
+      - Incidents.reportLedIncident
+      - Incidents.listIncidents
+      - Incidents.updateIncident
+      - Incidents.notifySafetyContacts
+    consumes:
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/incidents/classes/PW_IncidentsSafetyService.cls
+      - force-app/core/incidents/classes/PW_IncidentsSafetySelector.cls
+      - force-app/core/incidents/classes/PW_IncidentsSafetySystem.cls
+    test_files:
+      - force-app/core/incidents/classes/PW_IncidentsSafetyServiceTest.cls
+      - force-app/core/incidents/classes/PW_IncidentsSafetySelectorTest.cls
+      - force-app/core/incidents/classes/PW_IncidentsSafetySystemTest.cls
+      - tests/regression/api/inc/INC-001.spec.ts
+    read_only:
+      - score/contracts/incidents.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/inc.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/inc.feature
+      scenarios:
+        - File an incident from the Console and tell the safety contact
+        - A shift lead files an incident for a shift they lead
+        - Incidents for staff and the safety officer
+        - Record follow-up and move an incident toward closed
+        - Tell the safety contacts about new or escalated incidents, by email and in-app notification
+        - Notify safety contacts is refused when nobody gets incident alerts
+        - Only a safety officer follows up an incident
+        - Update incident is refused when closing without an outcome
+        - Follow-up notes are added above the earlier ones
+        - Incidents safety refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'reportIncident: File an incident from the Console and tell the safety contact; budget 4 SOQL, 2
+          DML, 800 ms CPU'
+        - 'reportLedIncident: A shift lead files an incident for a shift they lead; budget 5 SOQL, 2 DML, 800
+          ms CPU'
+        - 'listIncidents: Incidents for staff and the safety officer; budget 2 SOQL, 0 DML, 500 ms CPU'
+        - 'updateIncident: Record follow-up and move an incident toward closed; budget 2 SOQL, 1 DML, 300 ms
+          CPU'
+        - 'notifySafetyContacts: Tell the safety contacts about new or escalated incidents, by email and
+          in-app notification; budget 3 SOQL, 1 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - notifySafetyContacts with 200 items in one call stays within its budget
+      negative:
+        - reportIncident refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
+          red.")
+        - reportLedIncident refuses with PW_Error_Hrs_Not_Your_Shift ("You can only do this for shifts you
+          lead.")
+        - updateIncident refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - notifySafetyContacts refuses with PW_Error_Inc_No_Safety_Contact ("No one gets safety alerts yet. Ask an
+          admin to add a safety contact.")
+        - updateIncident refuses a caller who is not a safety officer or admin with PW_Error_Not_Authorized
+        - updateIncident refuses closing without an outcome with PW_Error_Inc_Needs_Outcome ("Pick what came
+          of it before you close this incident.")
+        - reportIncident saves What Happened, What Was Done, and Needed Medical Care, and a coordinator
+          reading the incident back gets none of them
+        - 'reportIncident runs in user mode: a user with none of the Coordinator, SafetyOfficer, ShiftLead,
+          EventStaff, ChapterCoordinator permission sets sees no records and changes none'
+      guest:
+        - 'reportLedIncident: no session, a blank, expired, revoked, or forged session, or one without the
+          lead scope answers 401 before any query'
+        - 'reportLedIncident: a shiftId the lead does not lead, or an involvedContactId outside that shift,
+          answers PW_Error_Not_Authorized'
+      blue_button: []
+      regression:
+        api: tests/regression/api/inc/INC-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INC-002
+    title: 'Incidents service: surveys'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_IncidentsSurveysService, implementing PW_IIncidentsSurveysService from
+      score/contracts/incidents.yaml: post-shift and post-event surveys and satisfaction scores. Queries go in
+      PW_IncidentsSurveysSelector with bind variables and WITH USER_MODE. Portal and public operations read
+      and write through PW_IncidentsSurveysSystem (without sharing, with a header comment), filtered to the
+      resolved identity's Contact or what it may act for; the generated PW_GuestIncidentsResource already
+      resolves the session. Also build the hourly job PW_SurveyInviteJob. Calls Messaging.sendTemplated
+      through the generated PW_*Services accessors."
+    score_slices:
+      - score/contracts/incidents.yaml#Surveys
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/events.yaml#PW_Event__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/scheduling.yaml#PW_Shift__c
+      - score/model/engagement.yaml#PW_Survey_Response__c
+    implements:
+      - Incidents.listMySurveys
+      - Incidents.submitSurvey
+      - Incidents.getSatisfaction
+      - Incidents.sendSurveyInvites
+    consumes:
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/incidents/classes/PW_IncidentsSurveysService.cls
+      - force-app/core/incidents/classes/PW_IncidentsSurveysSelector.cls
+      - force-app/core/incidents/classes/PW_IncidentsSurveysSystem.cls
+      - force-app/core/incidents/classes/PW_SurveyInviteJob.cls
+    test_files:
+      - force-app/core/incidents/classes/PW_IncidentsSurveysServiceTest.cls
+      - force-app/core/incidents/classes/PW_IncidentsSurveysSelectorTest.cls
+      - force-app/core/incidents/classes/PW_IncidentsSurveysSystemTest.cls
+      - force-app/core/incidents/classes/PW_SurveyInviteJobTest.cls
+      - tests/regression/api/inc/INC-002.spec.ts
+    read_only:
+      - score/contracts/incidents.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/inc.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/inc.feature
+      scenarios:
+        - Surveys waiting for the signed-in volunteer
+        - Store the signed-in volunteer's rating for a shift or event they served
+        - Average ratings per program or lead, small groups hidden
+        - After shifts and events end, email the survey link to people who came
+        - 'Submit survey is refused: You already answered this survey. Thank you!'
+        - 'Submit survey is refused: Pick a rating from 1 to 5'
+        - Incidents surveys refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'listMySurveys: Surveys waiting for the signed-in volunteer; budget 3 SOQL, 0 DML, 300 ms CPU'
+        - "submitSurvey: Store the signed-in volunteer's rating for a shift or event they served; budget 3
+          SOQL, 1 DML, 300 ms CPU"
+        - 'getSatisfaction: Average ratings per program or lead, small groups hidden; budget 3 SOQL, 0 DML,
+          1500 ms CPU'
+        - 'sendSurveyInvites: After shifts and events end, email the survey link to people who came; budget 4
+          SOQL, 1 DML, 5000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - PW_SurveyInviteJob over 200 records in one batch stays within the budget of sendSurveyInvites
+      negative:
+        - submitSurvey refuses with PW_Error_Inc_Already_Answered ("You already answered this survey. Thank
+          you!")
+        - submitSurvey refuses with PW_Error_Inc_Bad_Rating ("Pick a rating from 1 to 5.")
+        - getSatisfaction refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
+          in red.")
+        - 'getSatisfaction runs in user mode: a user with none of the Coordinator, SafetyOfficer, ShiftLead,
+          EventStaff, ChapterCoordinator permission sets sees no records and changes none'
+      guest:
+        - 'listMySurveys: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - 'submitSurvey: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - "submitSurvey: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+      blue_button: []
+      regression:
+        api: tests/regression/api/inc/INC-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INC-003
+    title: Report and follow up an incident
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - incidents
+    goal: 'Incident reports: any staff member reports one and sees the list by severity; the safety officer adds
+      follow-up notes, picks an outcome, and closes it, and alone sees the private details; the safety contacts
+      are told about every report.'
+    score_slices:
+      - score/contracts/incidents.yaml#reportIncident
+      - score/contracts/incidents.yaml#listIncidents
+      - score/contracts/incidents.yaml#updateIncident
+      - score/labels/incidents.yaml
+    implements: []
+    consumes:
+      - Incidents.reportIncident
+      - Incidents.listIncidents
+      - Incidents.updateIncident
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/incidents/
+      - score/screens/incidents.yaml
+      - score/labels/incidents.yaml
+      - docs/how-to/report-and-follow-up-an-incident.md
+      - docs/how-to/images/report-and-follow-up-an-incident/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/incidents/IncidentsScreen.test.tsx
+      - tests/regression/ui/inc/INC-003.spec.ts
+      - tests/regression/api/inc/INC-003.spec.ts
+      - tests/journeys/docs/report-and-follow-up-an-incident.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/inc.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/inc.feature
+      scenarios:
+        - A coordinator reports an injury and the safety contact is told
+        - Follow-up notes keep their history
+        - Only the safety officer sees private details
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Incidents.reportIncident through the generated client and shows its answer
+        - calls Incidents.listIncidents through the generated client and shows its answer
+        - calls Incidents.updateIncident through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listIncidents stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/inc/INC-003.spec.ts
+        api: tests/regression/api/inc/INC-003.spec.ts
+    article:
+      slug: report-and-follow-up-an-incident
+      title: Report and follow up an incident
+      audience: coordinator
+      module: incidents
+      prerequisites: []
+      next: see-how-volunteers-feel
+      steps:
+        - do: Open Incidents and click Report.
+          screen: The Incidents screen with Report outlined
+          link: '{{org}}/app/c__PW_Console#/incidents'
+        - do: Answer what happened, where, and who was there.
+          screen: The incident wizard
+          link: '{{org}}/app/c__PW_Console#/incidents'
+        - do: Add a follow-up note and close the incident.
+          screen: The follow-up box
+          link: '{{org}}/app/c__PW_Console#/incidents'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INC-004
+    title: See how volunteers feel
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - satisfaction
+    goal: 'Survey results after shifts and events: satisfaction score by program and comments.'
+    score_slices:
+      - score/contracts/incidents.yaml#getSatisfaction
+      - score/labels/satisfaction.yaml
+    implements: []
+    consumes:
+      - Incidents.getSatisfaction
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/satisfaction/
+      - score/screens/satisfaction.yaml
+      - score/labels/satisfaction.yaml
+      - docs/how-to/see-how-volunteers-feel.md
+      - docs/how-to/images/see-how-volunteers-feel/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/satisfaction/SatisfactionScreen.test.tsx
+      - tests/regression/ui/inc/INC-004.spec.ts
+      - tests/regression/api/inc/INC-004.spec.ts
+      - tests/journeys/docs/see-how-volunteers-feel.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/inc.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/inc.feature
+      scenarios:
+        - A coordinator sees the score for one program
+        - Comments show without names when people asked
+        - A program with few answers says so
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Incidents.getSatisfaction through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from getSatisfaction stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/inc/INC-004.spec.ts
+        api: tests/regression/api/inc/INC-004.spec.ts
+    article:
+      slug: see-how-volunteers-feel
+      title: See how volunteers feel
+      audience: coordinator
+      module: incidents
+      prerequisites: []
+      next: tell-us-how-it-went
+      steps:
+        - do: Open Surveys from the Console menu.
+          screen: The Surveys screen
+          link: '{{org}}/app/c__PW_Console#/surveys'
+        - do: Pick a program and dates.
+          screen: The filters
+          link: '{{org}}/app/c__PW_Console#/surveys'
+        - do: Read the comments under the score.
+          screen: The comments list
+          link: '{{org}}/app/c__PW_Console#/surveys'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INC-005
+    title: Tell us how it went
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - surveys
+    goal: Short surveys after a shift or event.
+    score_slices:
+      - score/contracts/incidents.yaml#listMySurveys
+      - score/contracts/incidents.yaml#submitSurvey
+      - score/labels/surveys.yaml
+    implements: []
+    consumes:
+      - Incidents.listMySurveys
+      - Incidents.submitSurvey
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/surveys/
+      - score/screens/surveys.yaml
+      - score/labels/surveys.yaml
+      - docs/how-to/tell-us-how-it-went.md
+      - docs/how-to/images/tell-us-how-it-went/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/surveys/SurveysScreen.test.tsx
+      - tests/regression/ui/inc/INC-005.spec.ts
+      - tests/regression/api/inc/INC-005.spec.ts
+      - tests/journeys/docs/tell-us-how-it-went.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/inc.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/inc.feature
+      scenarios:
+        - A volunteer answers a survey once
+        - A survey for a shift they missed is not shown
+        - Comments can be anonymous
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Incidents.listMySurveys through the generated client and shows its answer
+        - calls Incidents.submitSurvey through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listMySurveys stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Inc_Already_Answered message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Inc_Bad_Rating message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/inc/INC-005.spec.ts
+        api: tests/regression/api/inc/INC-005.spec.ts
+    article:
+      slug: tell-us-how-it-went
+      title: Tell us how it went
+      audience: volunteer
+      module: incidents
+      prerequisites:
+        - sign-in-to-the-volunteer-portal
+      next: follow-up-an-incident-from-its-record
+      steps:
+        - do: Click the survey link in the email or under Surveys.
+          screen: The surveys list
+          link: '{{site}}/#/surveys'
+        - do: Answer and tap Send.
+          screen: The survey
+          link: '{{site}}/#/surveys'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INC-006
+    title: Follow up an incident from its record
+    section: lwc
+    effort: high
+    user_facing: true
+    screens:
+      - incident-card
+    goal: An Incident record component for the safety officer to add follow-up notes, pick an outcome, and close
+      the incident. Others see only Type, Severity, and Status.
+    score_slices:
+      - score/contracts/incidents.yaml#updateIncident
+      - score/labels/incident-card.yaml
+    implements: []
+    consumes:
+      - Incidents.updateIncident
+    files:
+      - force-app/core/main/default/lwc/pwIncidentFollowUp/
+      - score/labels/incident-card.yaml
+      - docs/how-to/follow-up-an-incident-from-its-record.md
+      - docs/how-to/images/follow-up-an-incident-from-its-record/
+    test_files:
+      - force-app/core/main/default/lwc/pwIncidentFollowUp/__tests__/pwIncidentFollowUp.test.js
+      - tests/regression/ui/inc/INC-006.spec.ts
+      - tests/regression/api/inc/INC-006.spec.ts
+      - tests/journeys/docs/follow-up-an-incident-from-its-record.docs.ts
+    read_only:
+      - force-app/core/contracts/classes/
+      - score/design/tokens.json
+      - score/acceptance/inc.feature
+    depends_on:
+      - INC-001
+    acceptance:
+      feature: score/acceptance/inc.feature
+      scenarios:
+        - A follow-up note is added
+        - Closing needs an outcome
+        - Private details show only to the safety officer
+    test_plan:
+      unit:
+        - pwIncidentFollowUp renders from mocked Apex (updateIncident) with data from the shared fixtures
+        - every string comes from a custom label; the component has design properties for App Builder
+        - the Open in Console link points at the right Console route
+      bulk: []
+      negative:
+        - shows the PW_Error_Not_Found message when the Apex call fails with it
+        - shows the PW_Error_Validation message when the Apex call fails with it
+        - shows the PW_Error_Inc_Needs_Outcome message next to Outcome when closing without one
+        - hides the follow-up form and private details for a user who is not a safety officer
+        - Jest accessibility check (sa11y) finds no violations; keyboard-only use works
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/inc/INC-006.spec.ts
+        api: tests/regression/api/inc/INC-006.spec.ts
+    article:
+      slug: follow-up-an-incident-from-its-record
+      title: Follow up an incident from its record
+      audience: coordinator
+      module: incidents
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open an Incident record.
+          screen: The Follow-up card
+          link: '{{org}}/lightning/o/PW_Incident__c/list'
+        - do: Type a note and click Save.
+          screen: The Save button
+          link: '{{org}}/lightning/o/PW_Incident__c/list'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: INC-007
+    title: 'Catch up the INC cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the INC cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/inc.yaml
+      - score/acceptance/inc.feature
+    implements: []
+    consumes: []
+    covers:
+      - INC-001
+      - INC-002
+      - INC-003
+      - INC-004
+      - INC-005
+      - INC-006
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/inc.feature
+    depends_on:
+      - INC-001
+      - INC-002
+      - INC-003
+      - INC-004
+      - INC-005
+      - INC-006
+    acceptance:
+      feature: score/acceptance/inc.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'INC-001: tests written apart from the code (PW_IncidentsSafetyServiceTest.cls, PW_IncidentsSafetySelectorTest.cls, PW_IncidentsSafetySystemTest.cls); regression scripts tests/regression/api/inc/INC-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'INC-002: tests written apart from the code (PW_IncidentsSurveysServiceTest.cls, PW_IncidentsSurveysSelectorTest.cls, PW_IncidentsSurveysSystemTest.cls, PW_SurveyInviteJobTest.cls); regression scripts tests/regression/api/inc/INC-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'INC-003: tests written apart from the code (IncidentsScreen.test.tsx); regression scripts tests/regression/ui/inc/INC-003.spec.ts and tests/regression/api/inc/INC-003.spec.ts pass every scenario, with no fixme; the article report-and-follow-up-an-incident with a screenshot of every step'
+        - 'INC-004: tests written apart from the code (SatisfactionScreen.test.tsx); regression scripts tests/regression/ui/inc/INC-004.spec.ts and tests/regression/api/inc/INC-004.spec.ts pass every scenario, with no fixme; the article see-how-volunteers-feel with a screenshot of every step'
+        - 'INC-005: tests written apart from the code (SurveysScreen.test.tsx); regression scripts tests/regression/ui/inc/INC-005.spec.ts and tests/regression/api/inc/INC-005.spec.ts pass every scenario, with no fixme; the article tell-us-how-it-went with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'INC-006: tests written apart from the code (pwIncidentFollowUp.test.js); regression scripts tests/regression/ui/inc/INC-006.spec.ts and tests/regression/api/inc/INC-006.spec.ts pass every scenario, with no fixme; the article follow-up-an-incident-from-its-record with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2400

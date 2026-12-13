@@ -2,7 +2,7 @@
 //
 //   import { test, expect } from '../lib/fixtures';
 //   test('my article @article:my-slug', async ({ page, org }) => {
-//       await org.open('{{org}}/lightning/n/PW_Console#/home');
+//       await org.open('{{org}}/app/c__PW_Console#/home');
 //       await captureStep(page, 'my-slug', 1);
 //   });
 //
@@ -10,7 +10,7 @@
 // articles run without an org.
 
 import { test as base, expect } from '@playwright/test';
-import { loginToOrg, type OrgSession } from './org-auth';
+import { loginToOrg, type OrgSession } from './org-auth.ts';
 
 export const test = base.extend<{ org: OrgSession }>({
     org: async ({ page }, provide) => {

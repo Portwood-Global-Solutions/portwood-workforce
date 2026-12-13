@@ -1,0 +1,339 @@
+# Movement 1 task cards for the Console shell.
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: CON
+cards:
+  - id: CON-000
+    example: true
+    status: done
+    title: Schedule shifts in the demo wizard
+    section: screen
+    effort: high
+    goal: 'Movement 0 example for the regression harness: the Console''s demo "New shift schedule" wizard,
+      built by the design track on mock data, run end to end in a scratch org through the blue button and
+      the keyboard alone. It is the first real Playwright UI flow and the pattern every screen card copies.'
+    score_slices:
+      - score/labels/common.yaml
+      - score/acceptance/con.feature
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/demo/
+      - force-app/core/main/default/uiBundles/PW_Console/src/pages/ShiftScheduleDemoPage.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+    test_files:
+      - tests/regression/ui/con/CON-000.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/i18n/
+      - score/labels/common.yaml
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios:
+        - A coordinator sets up a shift schedule with the blue button alone
+        - The review step reads every answer back before Publish
+        - A coordinator sets up a shift schedule with the keyboard alone
+    test_plan:
+      unit:
+        - the wizard engine and the demo wizard keep their Vitest blue-button and keyboard-only tests
+      bulk: []
+      negative:
+        - 'keyboard-only: focus starts on each question, Tab reaches every control and the blue button, and focus
+          is visible'
+      guest: []
+      blue_button:
+        - required answers only, the blue button only, from the first question to Publish in a scratch org
+      regression:
+        ui: tests/regression/ui/con/CON-000.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: CON-001
+    slice: first
+    priority: 1
+    title: Find your way around the Console
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - console-shell
+    goal: "Make every Movement 1 screen pluggable without touching shared files: routes and menu entries come from
+      each screen folder (src/screens/<key>/route.tsx), and one provider hands screens the generated Console
+      client. In the org the provider uses the Apex REST transport (createRestTransport, decision 0002); Vitest
+      and local dev use the generated mock transport. ApiProvider.tsx also exports the one function that builds
+      that client, so the wizard adapters (CON-002) share it. Home (src/pages/HomePage.tsx) shows a blue button
+      for each task in the menu and the unfinished drafts, until the INS-004 home screen takes the index route.
+      The Movement 0 demo wizard leaves Home and the menu but keeps its route for the CON-000 script, under a
+      nested adapters provider that keeps its sample Grant number field over the Console's own drafts adapter."
+    score_slices:
+      - score/labels/console-shell.yaml
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/routes.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/ConsoleLayout.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/navigation.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/consoleUrls.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/ApiProvider.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/pages/HomePage.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/pages/NotFoundPage.tsx
+      - score/labels/console-shell.yaml
+      - docs/how-to/find-your-way-around-the-console.md
+      - docs/how-to/images/find-your-way-around-the-console/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/routes.test.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/ConsoleLayout.test.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/navigation.test.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/console.test.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/ApiProvider.test.tsx
+      - tests/regression/ui/con/CON-001.spec.ts
+      - tests/regression/api/con/CON-001.spec.ts
+      - tests/journeys/docs/find-your-way-around-the-console.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/i18n/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - force-app/core/main/default/uiBundles/PW_Console/src/demo/
+      - score/design/tokens.json
+      - score/acceptance/con.feature
+      - docs/decisions/0002-console-apex-transport.md
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios:
+        - A new screen folder shows up in the menu and at its route
+        - Every screen gets the same client from the provider
+        - An unknown route shows the not-found page
+        - The Console in the org calls Portwood's live services
+        - Home shows the tasks and the unfinished drafts
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - the provider picks createRestTransport when the bundle runs in the org and the mock transport in Vitest
+          and local dev; no screen chooses its own transport
+        - Home lists one blue button per menu task and the drafts from the wizard drafts adapter; no demo card
+        - the demo route alone gets the sample Grant number field; every other route gets the app's adapters
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - an error answer from the REST transport shows its plain message from the catalog, never raw JSON or a
+          sign-in page
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/con/CON-001.spec.ts
+        api: tests/regression/api/con/CON-001.spec.ts
+    article:
+      slug: find-your-way-around-the-console
+      title: Find your way around the Console
+      audience: coordinator
+      module: console
+      prerequisites: []
+      next: index
+      steps:
+        - do: Open the Console from the App Launcher.
+          screen: The App Launcher with Portwood Console outlined
+          link: '{{org}}/app/c__PW_Console#/'
+        - do: Use the menu on the left to pick a task.
+          screen: The Console menu with its sections
+          link: '{{org}}/app/c__PW_Console#/'
+        - do: Click Help to open the article for the screen you are on.
+          screen: The help panel open beside a screen
+          link: '{{org}}/app/c__PW_Console#/'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: CON-002
+    slice: first
+    priority: 2
+    title: Pick up a wizard where you stopped
+    section: screen
+    effort: high
+    user_facing: true
+    screens: []
+    goal: "Put the Console wizards on real records. Replace the Movement 0 mock adapters in src/console/services.ts:
+      the drafts adapter saves, lists, loads, and throws away drafts through Setup.saveWizardDraft,
+      listWizardDrafts, and discardWizardDraft on the client CON-001's ApiProvider.tsx builds, loading one draft
+      by filtering the list and keeping the step number in payloadJson. The custom-fields adapter asks for no
+      extra fields, so the Movement 0 sample Grant number field leaves every wizard but the demo (CON-001 keeps
+      it on the demo route), until a contract describes the org's required fields. The memory and static
+      adapters stay for Vitest. The regression script uses the demo wizard, which is always deployed; the
+      article's first screenshot needs the program wizard (SHF-004) on main."
+    score_slices:
+      - score/contracts/setup.yaml#Drafts
+    implements: []
+    consumes:
+      - Setup.saveWizardDraft
+      - Setup.listWizardDrafts
+      - Setup.discardWizardDraft
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/services.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/draftAdapter.ts
+      - docs/how-to/pick-up-a-wizard-where-you-stopped.md
+      - docs/how-to/images/pick-up-a-wizard-where-you-stopped/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/services.test.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/draftAdapter.test.ts
+      - tests/regression/ui/con/CON-002.spec.ts
+      - tests/regression/api/con/CON-002.spec.ts
+      - tests/journeys/docs/pick-up-a-wizard-where-you-stopped.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/ApiProvider.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/contracts/setup.yaml
+      - score/acceptance/con.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios:
+        - Stop saves a wizard draft in the org
+        - A draft leaves Home once its wizard is published
+        - A draft saved through the Console resource comes back on the list
+    test_plan:
+      unit:
+        - calls Setup.saveWizardDraft, Setup.listWizardDrafts, and Setup.discardWizardDraft through the generated
+          client on the mock transport
+        - a draft's answers and step number come back the same after a save and a load
+        - services.ts imports nothing from src/demo or src/api/mocks, and its custom-fields adapter returns no
+          field for PW_Shift__c or any other object
+      bulk:
+        - 200 drafts from listWizardDrafts load once and filter by wizard without a second call
+      negative:
+        - a PW_Error_Set_Draft_Gone answer shows "Someone finished or deleted this draft." on the step and the
+          wizard starts fresh
+        - a failed save keeps the answers on the screen and shows the plain message on the step
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/con/CON-002.spec.ts
+        api: tests/regression/api/con/CON-002.spec.ts
+    article:
+      slug: pick-up-a-wizard-where-you-stopped
+      title: Pick up a wizard where you stopped
+      audience: coordinator
+      module: console
+      prerequisites:
+        - find-your-way-around-the-console
+      next: index
+      steps:
+        - do: Press the red Stop button on any step of a wizard.
+          screen: A wizard step with the red Stop button outlined
+          link: '{{org}}/app/c__PW_Console#/programs/new'
+        - do: Find the wizard under Drafts on Home.
+          screen: Home with the saved draft in the Drafts list
+          link: '{{org}}/app/c__PW_Console#/'
+        - do: Click the draft to pick up on the step where you stopped.
+          screen: The wizard open again on the step where it stopped
+          link: '{{org}}/app/c__PW_Console#/'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: CON-003
+    title: 'Catch up the CON cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the CON cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/con.yaml
+      - score/acceptance/con.feature
+    implements: []
+    consumes: []
+    covers:
+      - CON-001
+      - CON-002
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/con.feature
+    depends_on:
+      - CON-001
+      - CON-002
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'CON-001: tests written apart from the code (routes.test.tsx, ConsoleLayout.test.tsx, navigation.test.ts, console.test.tsx, ApiProvider.test.tsx); regression scripts tests/regression/ui/con/CON-001.spec.ts and tests/regression/api/con/CON-001.spec.ts pass every scenario, with no fixme; the article find-your-way-around-the-console with a screenshot of every step'
+        - 'CON-002: tests written apart from the code (services.test.ts, draftAdapter.test.ts); regression scripts tests/regression/ui/con/CON-002.spec.ts and tests/regression/api/con/CON-002.spec.ts pass every scenario, with no fixme; the article pick-up-a-wizard-where-you-stopped with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 800
+  - id: CON-004
+    title: 'Restore the full rules: --full is the default for every merge'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'End the Movement 1 fast lane once every golden journey is clickable and every catch-up card is done. Make npm run ci:local run --full by default (a fresh scratch org, every static check, the scan at zero, every Apex test with the coverage gate, the guest security suite, and the whole regression suite) for every merge to main; keep --fast only for local iteration, never as the gate. Update docs/build/org-checks.md and the pull request template to match, and say in docs/build/m1-first-slice.md that the fast lane is over.'
+    score_slices:
+      - score/tasks/README.md
+    implements: []
+    consumes: []
+    covers: []
+    files:
+      - scripts/ci-local.sh
+      - docs/build/org-checks.md
+      - .github/pull_request_template.md
+    test_files: []
+    read_only:
+      - docs/build/m1-first-slice.md
+    depends_on:
+      - ASG-010
+      - CHP-006
+      - CON-003
+      - DRQ-005
+      - ELG-004
+      - EVT-008
+      - GRP-010
+      - HRS-013
+      - IDN-007
+      - IMP-006
+      - INC-007
+      - INS-007
+      - INT-007
+      - KSK-007
+      - MAT-006
+      - MIG-005
+      - MSG-008
+      - PLC-005
+      - POR-003
+      - PRV-010
+      - REC-005
+      - RET-006
+      - SCR-007
+      - SET-006
+      - SHF-008
+      - SWP-005
+      - TRN-006
+      - WTL-004
+      - WVR-007
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'npm run ci:local with no flag runs what --full runs, on a fresh scratch org'
+        - 'npm run ci:local -- --fast prints that it is not the merge gate'
+        - 'every Movement 1 card is done, and npm run ci:local passes on main'
+      bulk: []
+      negative:
+        - 'a regression script with a test.fixme or test.skip left fails the run'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 400

@@ -1,0 +1,223 @@
+service: Matching
+module: MAT
+folder: matching
+summary: >-
+  Deterministic scoring, no AI: ranks volunteers for a shift by skills, availability, distance,
+  reliability, and how recently they served; sends Fill a shift invites where the first yes takes
+  the spot; recommends shifts to each volunteer; and holds each volunteer's skills and availability.
+access: [Admin, Coordinator, ShiftLead, ChapterCoordinator]
+
+parts:
+  Ranking: Ranking people for shifts, invitations, and recommendations.
+  Skills: Skills and availability.
+
+objects:
+  Contact: Contact
+  Skill: PW_Skill__c
+  VolunteerSkill: PW_Volunteer_Skill__c
+  Availability: PW_Availability__c
+  Shift: PW_Shift__c
+  Role: PW_Role__c
+  Location: PW_Location__c
+  Assignment: PW_Assignment__c
+  Message: PW_Message__c
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+  Program: PW_Program__c
+  ChapterFollow: PW_Chapter_Follow__c
+
+enums:
+  SkillLevel: [Beginner, Intermediate, Advanced, Expert]
+  DayOfWeek: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+  ChapterScope: [All, Followed]
+
+picklists:
+  SkillLevel: PW_Volunteer_Skill__c.PW_Level__c
+  DayOfWeek: PW_Availability__c.PW_Day_Of_Week__c
+
+types:
+  MatchCandidate:
+    description: One volunteer ranked for one shift, with each part of the score shown.
+    fields:
+      contactId: Id
+      name: String
+      score: Integer
+      skillScore: Integer
+      availabilityScore: Integer
+      distanceScore: Integer
+      reliabilityScore: Integer
+      recencyScore: Integer
+      distanceKm: Decimal?
+      eligible: Boolean
+      blockedReason: String?
+      lastServedOn: Date?
+  FillShiftInvite:
+    description: The Fill a shift wizard's choice of whom to ask.
+    fields:
+      shiftId: Id
+      contactIds: { type: List<Id>, maxItems: 200 }
+      personalNote: { type: String, optional: true, maxLength: 2000 }
+  InviteResult:
+    description: How many invites went out.
+    fields:
+      invited: Integer
+      skipped: Integer
+      batchId: Id?
+  RecommendedShift:
+    description: A shift suggested to a volunteer, with the reason in plain words.
+    fields:
+      shiftId: Id
+      roleName: String
+      programName: String
+      startsAt: Datetime
+      endsAt: Datetime
+      locationName: String?
+      openSpots: Integer
+      score: Integer
+      reasonKey: String
+  SkillView:
+    description: One skill in the catalog.
+    fields:
+      skillId: Id
+      name: String
+      category: String?
+  VolunteerSkillInput:
+    description: A skill a volunteer has.
+    fields:
+      skillId: Id
+      level: SkillLevel
+  AvailabilitySlot:
+    description: A weekly window when a volunteer can serve.
+    fields:
+      dayOfWeek: DayOfWeek
+      startTime: { type: String, maxLength: 5, format: time }
+      endTime: { type: String, maxLength: 5, format: time }
+      effectiveFrom: Date?
+      effectiveTo: Date?
+  SkillsAndAvailability:
+    description: A volunteer's skills and weekly availability.
+    fields:
+      skills: List<VolunteerSkillInput>
+      availability: List<AvailabilitySlot>
+      maxDistanceKm: Integer?
+
+errors:
+  PW_Error_Mat_Invite_Taken: Thanks! Someone else took this spot first. Here are other shifts that need you.
+  PW_Error_Mat_Invite_Expired: This invite has expired.
+  PW_Error_Mat_Bad_Time: The end time must be after the start time.
+
+operations:
+  rankCandidates:
+    part: Ranking
+    summary: Rank eligible, free volunteers for a shift (the Fill a shift panel).
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      shiftId: Id
+      limitCount: Integer
+    output: List<MatchCandidate>
+    errors: [PW_Error_Not_Found, PW_Error_Validation]
+    reads: [Shift, Role, Location, Contact, VolunteerSkill, Availability, Assignment]
+    writes: []
+    budget: { soql: 8, dml: 0, cpuMs: 6000, rows: 30000 }
+  scoreForShift:
+    part: Ranking
+    summary: Score given volunteers for a shift, for coverage waves and auto-fill.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      shiftId: Id
+      contactIds: List<Id>
+    output: List<MatchCandidate>
+    errors: [PW_Error_Too_Many, PW_Error_Not_Found]
+    reads: [Shift, Role, Location, Contact, VolunteerSkill, Availability, Assignment]
+    writes: []
+    budget: { soql: 7, dml: 0, cpuMs: 4000 }
+  inviteCandidates:
+    part: Ranking
+    summary: Email chosen volunteers a one-click invite (template PW_Shift_Invite); the first yes takes the spot.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      invite: FillShiftInvite
+    output: InviteResult
+    errors: [PW_Error_Too_Many, PW_Error_Not_Found, PW_Error_Asg_Shift_Full]
+    reads: [Shift, Contact]
+    writes: [Message]
+    budget: { soql: 4, dml: 2, cpuMs: 3000 }
+  acceptInvite:
+    part: Ranking
+    summary: >-
+      Take the spot from an invite link (the winner gets PW_Shift_Confirmation); later yeses get a
+      thank-you with other shifts (PW_Shift_Invite_Taken). The link is stored only as the Message's Link
+      Digest and works until Link Expires On (the shift's start); Link Used On makes it work once.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      inviteKey: { type: String, maxLength: 64 }
+    output: AssignmentResult
+    errors: [PW_Error_Mat_Invite_Taken, PW_Error_Mat_Invite_Expired, PW_Error_Asg_Not_Eligible, PW_Error_Rate_Limited]
+    reads: [Message, Shift, Assignment, RateLimitBucket]
+    writes: [Assignment, Message, RateLimitBucket]
+    budget: { soql: 14, dml: 3, cpuMs: 1500 }
+  recommendShifts:
+    part: Ranking
+    summary: >-
+      Shifts suggested to the signed-in volunteer from the same scoring. With chapters Followed, only
+      shifts in programs of the chapters the volunteer follows (all chapters when they follow none).
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      limitCount: Integer
+      chapters: ChapterScope
+    output: List<RecommendedShift>
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Shift, Role, Location, VolunteerSkill, Availability, Assignment, Program, ChapterFollow]
+    writes: []
+    budget: { soql: 7, dml: 0, cpuMs: 3000, rows: 10000 }
+  listSkills:
+    part: Skills
+    summary: The skill catalog, for filters on public pages and the profile.
+    callers: [public]
+    exposure: [rest]
+    inputs: {}
+    output: List<SkillView>
+    errors: []
+    reads: [Skill]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 200 }
+  getMySkillsAndAvailability:
+    part: Skills
+    summary: The signed-in volunteer's skills and weekly availability.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs: {}
+    output: SkillsAndAvailability
+    errors: [PW_Error_Not_Authorized]
+    reads: [VolunteerSkill, Availability, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 300 }
+  saveMySkillsAndAvailability:
+    part: Skills
+    summary: Replace the signed-in volunteer's skills and weekly availability.
+    callers: [guestToken]
+    exposure: [rest]
+    inputs:
+      value: SkillsAndAvailability
+    output: SkillsAndAvailability
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Mat_Bad_Time]
+    reads: [Skill, VolunteerSkill, Availability]
+    writes: [VolunteerSkill, Availability, Contact]
+    budget: { soql: 3, dml: 5, cpuMs: 800 }
+  getSkillsAndAvailability:
+    part: Skills
+    summary: One volunteer's skills and availability (Volunteer 360 Skills and Availability tab).
+    callers: [staff, lwc]
+    exposure: [aura]
+    cacheable: true
+    inputs:
+      contactId: Id
+    output: SkillsAndAvailability
+    errors: [PW_Error_Not_Found]
+    reads: [VolunteerSkill, Availability, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 300 }

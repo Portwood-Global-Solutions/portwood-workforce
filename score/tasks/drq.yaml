@@ -1,0 +1,409 @@
+# Movement 1 task cards for the DataRequests service (score/contracts/data-requests.yaml).
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: DRQ
+service: DataRequests
+cards:
+  - id: DRQ-001
+    title: 'Data requests service: requests'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "Build PW_DataRequestsRequestsService, implementing PW_IDataRequestsRequestsService from
+      score/contracts/data-requests.yaml: data copies and deletion requests, staff decisions, and anonymizing.
+      Queries go in PW_DataRequestsRequestsSelector with bind variables and WITH USER_MODE. Portal and public
+      operations read and write through PW_DataRequestsRequestsSystem (without sharing, with a header
+      comment), filtered to the resolved identity's Contact or what it may act for; the generated
+      PW_GuestDataRequestsResource already resolves the session. Calls Messaging.sendTemplated through the
+      generated PW_*Services accessors, with the keys in score/templates/data-requests.yaml. downloadMyData
+      builds the JSON in memory and returns it; it stores no file and the resource answers with
+      Cache-Control no-store. Waiver hold uses the setting waiverRetentionYears; the download limit uses
+      formsPerHour through PW_RateLimiter."
+    score_slices:
+      - score/contracts/data-requests.yaml#Requests
+      - score/model/people.yaml#Contact
+      - score/model/intake.yaml#PW_Application_Answer__c
+      - score/model/intake.yaml#PW_Application__c
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/operations.yaml#PW_Data_Request__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/platform.yaml#PW_Portal_Session__c
+      - score/model/platform.yaml#PW_Rate_Limit_Bucket__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/compliance.yaml#PW_Waiver_Acceptance__c
+    implements:
+      - DataRequests.requestMyDataAction
+      - DataRequests.downloadMyData
+      - DataRequests.listDataRequests
+      - DataRequests.decideDataRequests
+      - DataRequests.anonymizeContacts
+    consumes:
+      - Messaging.sendTemplated
+    files:
+      - force-app/core/datarequests/classes/PW_DataRequestsRequestsService.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsRequestsSelector.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsRequestsSystem.cls
+    test_files:
+      - force-app/core/datarequests/classes/PW_DataRequestsRequestsServiceTest.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsRequestsSelectorTest.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsRequestsSystemTest.cls
+      - tests/regression/api/drq/DRQ-001.spec.ts
+    read_only:
+      - score/contracts/data-requests.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - score/acceptance/drq.feature
+    depends_on:
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/drq.feature
+      scenarios:
+        - The signed-in volunteer asks for a copy of their data or for deletion
+        - The signed-in volunteer asks to have their details corrected
+        - A correction request without details is refused
+        - Everything Portwood holds about the signed-in volunteer, as a JSON file
+        - Data requests for an admin
+        - Approve or decline data requests; approved deletions anonymize the person
+        - Declining a data request without a note is refused
+        - Approving a copy or a correction completes it and tells the person
+        - Anonymizing keeps signed waivers that are still on hold
+        - Replace personal details with placeholders and revoke sessions; hours totals stay for reporting
+        - "Request my data action is refused: You already asked. We'll email you when it's done"
+        - 'Decide data requests is refused: Signed waivers must be kept for the period your organization set.
+          We kept them and removed the rest'
+        - DataRequests requests refuses a missing, expired, or forged session
+    test_plan:
+      unit:
+        - 'requestMyDataAction: The signed-in volunteer asks for a copy, a correction, or deletion; budget 3
+          SOQL, 2 DML, 300 ms CPU'
+        - 'downloadMyData: Everything Portwood holds about the signed-in volunteer, as JSON in the answer;
+          budget 12 SOQL, 2 DML, 5000 ms CPU, 6000 KB heap'
+        - downloadMyData leaves out every digest, session, and staff-only field, and stores no ContentVersion
+        - 'listDataRequests: Data requests for an admin; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'decideDataRequests: Approve or decline data requests; approved deletions anonymize the person;
+          budget 9 SOQL, 7 DML, 6000 ms CPU'
+        - decideDataRequests sends PW_Data_Ready, PW_Data_Corrected, or PW_Data_Request_Declined, and no email
+          for an approved deletion
+        - 'anonymizeContacts: Replace personal details with placeholders and revoke sessions; hours totals
+          stay for reporting; budget 6 SOQL, 5 DML, 6000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listDataRequests with 200 items in one call stays within its budget
+        - anonymizeContacts with 200 items in one call stays within its budget
+      negative:
+        - requestMyDataAction refuses with PW_Error_Drq_Already_Requested ("You already asked. We'll email you
+          when it's done.")
+        - requestMyDataAction refuses with PW_Error_Drq_Details_Needed ("Tell us what needs to be fixed.")
+        - decideDataRequests refuses with PW_Error_Validation when declining without a note
+        - downloadMyData refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
+          again.")
+        - decideDataRequests refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
+          try again.")
+        - decideDataRequests refuses with PW_Error_Drq_Waiver_Hold ("Signed waivers must be kept for the
+          period your organization set. We kept them and removed the rest.")
+        - 'listDataRequests runs in user mode: a user with none of the Admin permission sets sees no records
+          and changes none'
+      guest:
+        - 'requestMyDataAction: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
+        - 'requestMyDataAction: takes no record Id; a body naming a contactId or any unknown field answers
+          PW_Error_Validation'
+        - 'downloadMyData: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - 'downloadMyData: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - "downloadMyData: takes no record Id; a body naming a contactId answers PW_Error_Validation and the
+          answer holds only the signed-in person's data"
+      blue_button: []
+      regression:
+        api: tests/regression/api/drq/DRQ-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: DRQ-002
+    title: 'Data requests service: care'
+    section: data
+    effort: high
+    user_facing: false
+    goal: 'Build PW_DataRequestsCareService, implementing PW_IDataRequestsCareService from
+      score/contracts/data-requests.yaml: the nightly retention purge and the follow-up after contact merges.
+      Queries go in PW_DataRequestsCareSelector with bind variables and WITH USER_MODE. Also build the nightly
+      05:00 job PW_RetentionPurgeJob. The purge reads the settings declinedRetentionDays,
+      messageRetentionDays, registrationRetentionDays, and errorLogRetentionDays, and purges nothing else.'
+    score_slices:
+      - score/contracts/data-requests.yaml#Care
+      - score/model/people.yaml#Contact
+      - score/model/intake.yaml#PW_Application__c
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/engagement.yaml#PW_Message__c
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/platform.yaml#PW_Error_Log__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+    implements:
+      - DataRequests.runRetentionPurge
+      - DataRequests.followUpMerges
+    consumes: []
+    files:
+      - force-app/core/datarequests/classes/PW_DataRequestsCareService.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsCareSelector.cls
+      - force-app/core/datarequests/classes/PW_RetentionPurgeJob.cls
+    test_files:
+      - force-app/core/datarequests/classes/PW_DataRequestsCareServiceTest.cls
+      - force-app/core/datarequests/classes/PW_DataRequestsCareSelectorTest.cls
+      - force-app/core/datarequests/classes/PW_RetentionPurgeJobTest.cls
+      - tests/regression/api/drq/DRQ-002.spec.ts
+    read_only:
+      - score/contracts/data-requests.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_JobCatalog.cls
+      - score/acceptance/drq.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/drq.feature
+      scenarios:
+        - Nightly, purge what the org's retention settings say to (declined applications, old logs, old
+          registrations)
+        - After Contact merges, re-parent Portwood records and rebuild hours
+    test_plan:
+      unit:
+        - "runRetentionPurge: Nightly, purge what the org's retention settings say to (declined applications,
+          old messages, old registrations, old error logs); budget 5 SOQL, 4 DML, 8000 ms CPU"
+        - 'followUpMerges: After Contact merges, re-parent Portwood records and rebuild hours; budget 6 SOQL,
+          5 DML, 6000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - followUpMerges with 200 items in one call stays within its budget
+        - PW_RetentionPurgeJob over 200 records in one batch stays within the budget of runRetentionPurge
+      negative:
+        - followUpMerges refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
+          again.")
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/drq/DRQ-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: DRQ-003
+    title: Handle a data request
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - data-requests
+    goal: 'Privacy requests from volunteers: see the queue, approve a copy, a correction, or a deletion (a
+      decline needs a note), and anonymize people.'
+    score_slices:
+      - score/contracts/data-requests.yaml#listDataRequests
+      - score/contracts/data-requests.yaml#decideDataRequests
+      - score/contracts/data-requests.yaml#anonymizeContacts
+      - score/labels/data-requests.yaml
+    implements: []
+    consumes:
+      - DataRequests.listDataRequests
+      - DataRequests.decideDataRequests
+      - DataRequests.anonymizeContacts
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/data-requests/
+      - score/screens/data-requests.yaml
+      - score/labels/data-requests.yaml
+      - docs/how-to/handle-a-data-request.md
+      - docs/how-to/images/handle-a-data-request/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/data-requests/DataRequestsScreen.test.tsx
+      - tests/regression/ui/drq/DRQ-003.spec.ts
+      - tests/regression/api/drq/DRQ-003.spec.ts
+      - tests/journeys/docs/handle-a-data-request.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/drq.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/drq.feature
+      scenarios:
+        - An admin approves a deletion and the person is anonymized
+        - Hours totals stay after anonymizing
+        - A copy request makes a file the person can download
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls DataRequests.listDataRequests through the generated client and shows its answer
+        - calls DataRequests.decideDataRequests through the generated client and shows its answer
+        - calls DataRequests.anonymizeContacts through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 rows from listDataRequests stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Drq_Waiver_Hold message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/drq/DRQ-003.spec.ts
+        api: tests/regression/api/drq/DRQ-003.spec.ts
+    article:
+      slug: handle-a-data-request
+      title: Handle a data request
+      audience: admin
+      module: data-requests
+      prerequisites: []
+      next: get-or-delete-your-data
+      steps:
+        - do: Open Privacy from the Console menu.
+          screen: The data request queue
+          link: '{{org}}/app/c__PW_Console#/privacy'
+        - do: Click a request to see what is asked.
+          screen: The request open
+          link: '{{org}}/app/c__PW_Console#/privacy'
+        - do: Click Approve or Decline.
+          screen: The two buttons outlined
+          link: '{{org}}/app/c__PW_Console#/privacy'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: DRQ-004
+    title: Get or delete your data
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - my-data
+    goal: Ask for a copy of your data, a correction, or deletion, and download the copy. The page saves the JSON
+      from the downloadMyData answer with the browser; there is no file link.
+    score_slices:
+      - score/contracts/data-requests.yaml#requestMyDataAction
+      - score/contracts/data-requests.yaml#downloadMyData
+      - score/labels/my-data.yaml
+    implements: []
+    consumes:
+      - DataRequests.requestMyDataAction
+      - DataRequests.downloadMyData
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-data/
+      - score/screens/my-data.yaml
+      - score/labels/my-data.yaml
+      - docs/how-to/get-or-delete-your-data.md
+      - docs/how-to/images/get-or-delete-your-data/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-data/MyDataScreen.test.tsx
+      - tests/regression/ui/drq/DRQ-004.spec.ts
+      - tests/regression/api/drq/DRQ-004.spec.ts
+      - tests/journeys/docs/get-or-delete-your-data.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/drq.feature
+    depends_on:
+      - POR-001
+    acceptance:
+      feature: score/acceptance/drq.feature
+      scenarios:
+        - A volunteer asks for a copy and downloads it
+        - A deletion request goes to the admin
+        - A copy is built only for the signed-in person and never stored
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls DataRequests.requestMyDataAction through the generated client and shows its answer
+        - calls DataRequests.downloadMyData through the generated client and saves its JSON content as a file in
+          the browser
+        - Ask for a correction needs the details box filled in before the blue button works
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
+        - shows the PW_Error_Drq_Already_Requested message in plain words on the step when an operation fails
+          with it
+        - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/drq/DRQ-004.spec.ts
+        api: tests/regression/api/drq/DRQ-004.spec.ts
+    article:
+      slug: get-or-delete-your-data
+      title: Get or delete your data
+      audience: volunteer
+      module: data-requests
+      prerequisites:
+        - update-your-profile
+      next: index
+      steps:
+        - do: Click your name, then My data.
+          screen: The My data page
+          link: '{{site}}/#/my-data'
+        - do: Click Get a copy or Delete my data.
+          screen: The two buttons
+          link: '{{site}}/#/my-data'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: DRQ-005
+    title: 'Catch up the DRQ cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the DRQ cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/drq.yaml
+      - score/acceptance/drq.feature
+    implements: []
+    consumes: []
+    covers:
+      - DRQ-001
+      - DRQ-002
+      - DRQ-003
+      - DRQ-004
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/drq.feature
+    depends_on:
+      - DRQ-001
+      - DRQ-002
+      - DRQ-003
+      - DRQ-004
+    acceptance:
+      feature: score/acceptance/drq.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'DRQ-001: tests written apart from the code (PW_DataRequestsRequestsServiceTest.cls, PW_DataRequestsRequestsSelectorTest.cls, PW_DataRequestsRequestsSystemTest.cls); regression scripts tests/regression/api/drq/DRQ-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'DRQ-002: tests written apart from the code (PW_DataRequestsCareServiceTest.cls, PW_DataRequestsCareSelectorTest.cls, PW_RetentionPurgeJobTest.cls); regression scripts tests/regression/api/drq/DRQ-002.spec.ts pass every scenario, with no fixme'
+        - 'DRQ-003: tests written apart from the code (DataRequestsScreen.test.tsx); regression scripts tests/regression/ui/drq/DRQ-003.spec.ts and tests/regression/api/drq/DRQ-003.spec.ts pass every scenario, with no fixme; the article handle-a-data-request with a screenshot of every step'
+        - 'DRQ-004: tests written apart from the code (MyDataScreen.test.tsx); regression scripts tests/regression/ui/drq/DRQ-004.spec.ts and tests/regression/api/drq/DRQ-004.spec.ts pass every scenario, with no fixme; the article get-or-delete-your-data with a screenshot of every step; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 1600

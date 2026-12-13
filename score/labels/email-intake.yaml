@@ -1,0 +1,44 @@
+# Subjects and bodies of the emails in score/templates/intake.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.applicationApproved.subject:
+  customLabel: PW_Email_Application_Approved_Subject
+  en: Welcome to {program}!
+  es: ¡Te damos la bienvenida a {program}!
+  es_review: true
+  description: Subject of the welcome email sent when an application is approved.
+
+email.applicationApproved.body:
+  customLabel: PW_Email_Application_Approved_Body
+  en: 'Good news. You are in! Use this link to sign in and pick your first shift: {link} The link works once and for a short time. If it stops working, ask for a new one on the sign-in page.'
+  es: 'Buenas noticias. ¡Ya eres parte! Usa este enlace para entrar y elegir tu primer turno: {link} El enlace sirve una vez y por poco tiempo. Si deja de servir, pide uno nuevo en la página de entrada.'
+  es_review: true
+  description: Body of the welcome email sent when an application is approved.
+
+email.applicationWaitlisted.subject:
+  customLabel: PW_Email_Application_Waitlisted_Subject
+  en: You are on the list for {program}
+  es: Estás en la lista de {program}
+  es_review: true
+  description: Subject of the email sent when an application is put on the waitlist.
+
+email.applicationWaitlisted.body:
+  customLabel: PW_Email_Application_Waitlisted_Body
+  en: 'Thank you for applying. We are full right now, so you are on our list. We will write to you when a spot opens.'
+  es: 'Gracias por postularte. Ahora no hay cupo, así que estás en nuestra lista. Te escribiremos cuando haya un lugar.'
+  es_review: true
+  description: Body of the email sent when an application is put on the waitlist.
+
+email.applicationDeclined.subject:
+  customLabel: PW_Email_Application_Declined_Subject
+  en: About your application to {program}
+  es: Sobre tu solicitud para {program}
+  es_review: true
+  description: Subject of the email sent when an application is declined.
+
+email.applicationDeclined.body:
+  customLabel: PW_Email_Application_Declined_Body
+  en: "Thank you for wanting to help. We can't place you right now. Here is why: {reason} You are welcome to apply again later."
+  es: 'Gracias por querer ayudar. Ahora no podemos darte un lugar. Este es el motivo: {reason} Puedes volver a postularte más adelante.'
+  es_review: true
+  description: Body of the email sent when an application is declined.

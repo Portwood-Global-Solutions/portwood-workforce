@@ -1,0 +1,24 @@
+# Error messages from score/contracts/insights.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+insights.error.unknownMetric:
+  customLabel: PW_Error_Ins_Unknown_Metric
+  en: We don't know that number. Pick one from the list.
+  es: No conocemos ese dato. Elige uno de la lista.
+  es_review: true
+  description: A dashboard asked for a number Portwood does not track.
+
+insights.error.rangeTooLong:
+  customLabel: PW_Error_Ins_Range_Too_Long
+  en: Pick a range of five years or less.
+  es: Elige un período de cinco años o menos.
+  es_review: true
+  description: The date range asked for is longer than five years.
+
+insights.error.unknownQuestion:
+  customLabel: PW_Error_Ins_Unknown_Question
+  en: We don't know that question. Pick one from the list.
+  es: No conocemos esa pregunta. Elige una de la lista.
+  es_review: true
+  description: An insights view asked about a question that does not exist.

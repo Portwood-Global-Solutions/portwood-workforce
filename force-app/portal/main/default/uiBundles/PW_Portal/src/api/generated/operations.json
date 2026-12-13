@@ -1,0 +1,1089 @@
+{
+  "Assignment.claimShift": {
+    "service": "Assignment",
+    "operation": "claimShift",
+    "path": "/portwood/v1/assignment/claimShift",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["shiftId"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Not_Found",
+      "PW_Error_Asg_Not_Eligible",
+      "PW_Error_Asg_Overlap"
+    ]
+  },
+  "Assignment.claimShiftForMembers": {
+    "service": "Assignment",
+    "operation": "claimShiftForMembers",
+    "path": "/portwood/v1/assignment/claimShiftForMembers",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["shiftId", "contactIds"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Not_Found",
+      "PW_Error_Asg_Not_Your_Member",
+      "PW_Error_Asg_Not_Eligible"
+    ]
+  },
+  "Assignment.cancelMyAssignment": {
+    "service": "Assignment",
+    "operation": "cancelMyAssignment",
+    "path": "/portwood/v1/assignment/cancelMyAssignment",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["assignmentId", "reason"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Not_Found",
+      "PW_Error_Asg_Too_Late_To_Cancel"
+    ]
+  },
+  "Assignment.listMySchedule": {
+    "service": "Assignment",
+    "operation": "listMySchedule",
+    "path": "/portwood/v1/assignment/listMySchedule",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["range"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
+  "Assignment.listLedRoster": {
+    "service": "Assignment",
+    "operation": "listLedRoster",
+    "path": "/portwood/v1/assignment/listLedRoster",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["shiftId"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Not_Found"]
+  },
+  "Chapters.listPublicChapters": {
+    "service": "Chapters",
+    "operation": "listPublicChapters",
+    "path": "/portwood/v1/chapters/listPublicChapters",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": [],
+    "errors": []
+  },
+  "Chapters.listMyChapters": {
+    "service": "Chapters",
+    "operation": "listMyChapters",
+    "path": "/portwood/v1/chapters/listMyChapters",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Feature_Off"]
+  },
+  "Chapters.followChapters": {
+    "service": "Chapters",
+    "operation": "followChapters",
+    "path": "/portwood/v1/chapters/followChapters",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["chapterIds"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Feature_Off"
+    ]
+  },
+  "DataRequests.requestMyDataAction": {
+    "service": "DataRequests",
+    "operation": "requestMyDataAction",
+    "path": "/portwood/v1/data-requests/requestMyDataAction",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Drq_Already_Requested",
+      "PW_Error_Drq_Details_Needed"
+    ]
+  },
+  "DataRequests.downloadMyData": {
+    "service": "DataRequests",
+    "operation": "downloadMyData",
+    "path": "/portwood/v1/data-requests/downloadMyData",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Rate_Limited"]
+  },
+  "Eligibility.checkMyEligibility": {
+    "service": "Eligibility",
+    "operation": "checkMyEligibility",
+    "path": "/portwood/v1/eligibility/checkMyEligibility",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["shiftIds"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Elg_Unknown_Shift"
+    ]
+  },
+  "Eligibility.getMyComplianceSummary": {
+    "service": "Eligibility",
+    "operation": "getMyComplianceSummary",
+    "path": "/portwood/v1/eligibility/getMyComplianceSummary",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "EventRegistration.listPublicEvents": {
+    "service": "EventRegistration",
+    "operation": "listPublicEvents",
+    "path": "/portwood/v1/event-registration/listPublicEvents",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "EventRegistration.getPublicEvent": {
+    "service": "EventRegistration",
+    "operation": "getPublicEvent",
+    "path": "/portwood/v1/event-registration/getPublicEvent",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["eventId"],
+    "errors": ["PW_Error_Evt_Not_Published"]
+  },
+  "EventRegistration.registerPublic": {
+    "service": "EventRegistration",
+    "operation": "registerPublic",
+    "path": "/portwood/v1/event-registration/registerPublic",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Rate_Limited",
+      "PW_Error_Evt_Registration_Closed",
+      "PW_Error_Evt_Too_Young",
+      "PW_Error_Validation"
+    ]
+  },
+  "EventRegistration.registerMe": {
+    "service": "EventRegistration",
+    "operation": "registerMe",
+    "path": "/portwood/v1/event-registration/registerMe",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Rate_Limited",
+      "PW_Error_Evt_Sold_Out",
+      "PW_Error_Evt_Registration_Closed",
+      "PW_Error_Evt_Too_Young",
+      "PW_Error_Evt_Session_Full"
+    ]
+  },
+  "EventRegistration.cancelMyRegistration": {
+    "service": "EventRegistration",
+    "operation": "cancelMyRegistration",
+    "path": "/portwood/v1/event-registration/cancelMyRegistration",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["registrationId"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Not_Found"]
+  },
+  "EventRegistration.listMyTickets": {
+    "service": "EventRegistration",
+    "operation": "listMyTickets",
+    "path": "/portwood/v1/event-registration/listMyTickets",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Groups.getMyGroup": {
+    "service": "Groups",
+    "operation": "getMyGroup",
+    "path": "/portwood/v1/groups/getMyGroup",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Grp_Not_Leader"]
+  },
+  "Groups.addMyGroupMembers": {
+    "service": "Groups",
+    "operation": "addMyGroupMembers",
+    "path": "/portwood/v1/groups/addMyGroupMembers",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["members"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Grp_Not_Leader",
+      "PW_Error_Grp_Too_Young",
+      "PW_Error_Validation"
+    ]
+  },
+  "Groups.removeMyGroupMember": {
+    "service": "Groups",
+    "operation": "removeMyGroupMember",
+    "path": "/portwood/v1/groups/removeMyGroupMember",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["memberId"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Grp_Not_Leader",
+      "PW_Error_Not_Found"
+    ]
+  },
+  "Groups.requestTeamDay": {
+    "service": "Groups",
+    "operation": "requestTeamDay",
+    "path": "/portwood/v1/groups/requestTeamDay",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Validation", "PW_Error_Rate_Limited"]
+  },
+  "Groups.listMyServiceRequirements": {
+    "service": "Groups",
+    "operation": "listMyServiceRequirements",
+    "path": "/portwood/v1/groups/listMyServiceRequirements",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Groups.requestVerificationLetter": {
+    "service": "Groups",
+    "operation": "requestVerificationLetter",
+    "path": "/portwood/v1/groups/requestVerificationLetter",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["requirementId"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Not_Found",
+      "PW_Error_Grp_No_Letter_Yet",
+      "PW_Error_Rec_No_Document_Provider"
+    ]
+  },
+  "Hours.applyLedRosterActions": {
+    "service": "Hours",
+    "operation": "applyLedRosterActions",
+    "path": "/portwood/v1/hours/applyLedRosterActions",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["actions"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Hrs_Not_Checked_In",
+      "PW_Error_Hrs_Shift_Not_Today"
+    ]
+  },
+  "Hours.addLedWalkIn": {
+    "service": "Hours",
+    "operation": "addLedWalkIn",
+    "path": "/portwood/v1/hours/addLedWalkIn",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Validation",
+      "PW_Error_Hrs_Shift_Not_Today"
+    ]
+  },
+  "Hours.closeOutLedShift": {
+    "service": "Hours",
+    "operation": "closeOutLedShift",
+    "path": "/portwood/v1/hours/closeOutLedShift",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Validation"
+    ]
+  },
+  "Hours.selfCheckIn": {
+    "service": "Hours",
+    "operation": "selfCheckIn",
+    "path": "/portwood/v1/hours/selfCheckIn",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Hrs_Bad_Code",
+      "PW_Error_Hrs_Too_Far",
+      "PW_Error_Hrs_Shift_Not_Today",
+      "PW_Error_Hrs_Already_Checked_In",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "Hours.submitTimeEntry": {
+    "service": "Hours",
+    "operation": "submitTimeEntry",
+    "path": "/portwood/v1/hours/submitTimeEntry",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["entry"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Hrs_Hours_Too_High"
+    ]
+  },
+  "Hours.listMyHours": {
+    "service": "Hours",
+    "operation": "listMyHours",
+    "path": "/portwood/v1/hours/listMyHours",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["range"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
+  "Hours.getMyHoursTotals": {
+    "service": "Hours",
+    "operation": "getMyHoursTotals",
+    "path": "/portwood/v1/hours/getMyHoursTotals",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Hours.listLedHoursForApproval": {
+    "service": "Hours",
+    "operation": "listLedHoursForApproval",
+    "path": "/portwood/v1/hours/listLedHoursForApproval",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["shiftId"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Feature_Off"
+    ]
+  },
+  "Hours.decideLedHours": {
+    "service": "Hours",
+    "operation": "decideLedHours",
+    "path": "/portwood/v1/hours/decideLedHours",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["decision"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Feature_Off",
+      "PW_Error_Hrs_Already_Decided",
+      "PW_Error_Hrs_Reason_Needed"
+    ]
+  },
+  "Impact.logLedImpact": {
+    "service": "Impact",
+    "operation": "logLedImpact",
+    "path": "/portwood/v1/impact/logLedImpact",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["entries"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Too_Many",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Imp_Metric_Inactive",
+      "PW_Error_Imp_Negative_Value"
+    ]
+  },
+  "Impact.listActiveMetricsForLead": {
+    "service": "Impact",
+    "operation": "listActiveMetricsForLead",
+    "path": "/portwood/v1/impact/listActiveMetricsForLead",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Incidents.reportLedIncident": {
+    "service": "Incidents",
+    "operation": "reportLedIncident",
+    "path": "/portwood/v1/incidents/reportLedIncident",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["draft"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Validation"
+    ]
+  },
+  "Incidents.listMySurveys": {
+    "service": "Incidents",
+    "operation": "listMySurveys",
+    "path": "/portwood/v1/incidents/listMySurveys",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Incidents.submitSurvey": {
+    "service": "Incidents",
+    "operation": "submitSurvey",
+    "path": "/portwood/v1/incidents/submitSurvey",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["input"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Inc_Already_Answered",
+      "PW_Error_Inc_Bad_Rating"
+    ]
+  },
+  "Insights.getLedTeamSummary": {
+    "service": "Insights",
+    "operation": "getLedTeamSummary",
+    "path": "/portwood/v1/insights/getLedTeamSummary",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["range"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
+  "Intake.getPublicForm": {
+    "service": "Intake",
+    "operation": "getPublicForm",
+    "path": "/portwood/v1/intake/getPublicForm",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["slug"],
+    "errors": ["PW_Error_Int_Form_Closed"]
+  },
+  "Intake.submitApplication": {
+    "service": "Intake",
+    "operation": "submitApplication",
+    "path": "/portwood/v1/intake/submitApplication",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["submission"],
+    "errors": [
+      "PW_Error_Rate_Limited",
+      "PW_Error_Int_Form_Closed",
+      "PW_Error_Int_Required_Answer",
+      "PW_Error_Validation"
+    ]
+  },
+  "Kiosk.unlockKiosk": {
+    "service": "Kiosk",
+    "operation": "unlockKiosk",
+    "path": "/portwood/v1/kiosk/unlockKiosk",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Ksk_Locked",
+      "PW_Error_Ksk_Retired",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "Kiosk.searchRoster": {
+    "service": "Kiosk",
+    "operation": "searchRoster",
+    "path": "/portwood/v1/kiosk/searchRoster",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["searchText"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
+  "Kiosk.kioskCheckIn": {
+    "service": "Kiosk",
+    "operation": "kioskCheckIn",
+    "path": "/portwood/v1/kiosk/kioskCheckIn",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["assignmentId"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Ksk_Not_Here"]
+  },
+  "Kiosk.kioskCheckOut": {
+    "service": "Kiosk",
+    "operation": "kioskCheckOut",
+    "path": "/portwood/v1/kiosk/kioskCheckOut",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["assignmentId"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Ksk_Not_Here",
+      "PW_Error_Hrs_Not_Checked_In"
+    ]
+  },
+  "Kiosk.kioskWalkIn": {
+    "service": "Kiosk",
+    "operation": "kioskWalkIn",
+    "path": "/portwood/v1/kiosk/kioskWalkIn",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Ksk_Not_Here",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "Kiosk.kioskScanTicket": {
+    "service": "Kiosk",
+    "operation": "kioskScanTicket",
+    "path": "/portwood/v1/kiosk/kioskScanTicket",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["ticketCode"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
+  "Kiosk.kioskEquipment": {
+    "service": "Kiosk",
+    "operation": "kioskEquipment",
+    "path": "/portwood/v1/kiosk/kioskEquipment",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Ksk_Not_Here",
+      "PW_Error_Ksk_Equipment_Out"
+    ]
+  },
+  "Kiosk.getOfflineRoster": {
+    "service": "Kiosk",
+    "operation": "getOfflineRoster",
+    "path": "/portwood/v1/kiosk/getOfflineRoster",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["shiftId"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Hrs_Not_Your_Shift"]
+  },
+  "Kiosk.getKioskOfflineRoster": {
+    "service": "Kiosk",
+    "operation": "getKioskOfflineRoster",
+    "path": "/portwood/v1/kiosk/getKioskOfflineRoster",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Kiosk.syncOfflineActions": {
+    "service": "Kiosk",
+    "operation": "syncOfflineActions",
+    "path": "/portwood/v1/kiosk/syncOfflineActions",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["actions"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Too_Many"
+    ]
+  },
+  "Matching.acceptInvite": {
+    "service": "Matching",
+    "operation": "acceptInvite",
+    "path": "/portwood/v1/matching/acceptInvite",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["inviteKey"],
+    "errors": [
+      "PW_Error_Mat_Invite_Taken",
+      "PW_Error_Mat_Invite_Expired",
+      "PW_Error_Asg_Not_Eligible",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "Matching.recommendShifts": {
+    "service": "Matching",
+    "operation": "recommendShifts",
+    "path": "/portwood/v1/matching/recommendShifts",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["limitCount", "chapters"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
+  "Matching.listSkills": {
+    "service": "Matching",
+    "operation": "listSkills",
+    "path": "/portwood/v1/matching/listSkills",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": [],
+    "errors": []
+  },
+  "Matching.getMySkillsAndAvailability": {
+    "service": "Matching",
+    "operation": "getMySkillsAndAvailability",
+    "path": "/portwood/v1/matching/getMySkillsAndAvailability",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Matching.saveMySkillsAndAvailability": {
+    "service": "Matching",
+    "operation": "saveMySkillsAndAvailability",
+    "path": "/portwood/v1/matching/saveMySkillsAndAvailability",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["value"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Mat_Bad_Time"
+    ]
+  },
+  "Messaging.listMyMessages": {
+    "service": "Messaging",
+    "operation": "listMyMessages",
+    "path": "/portwood/v1/messaging/listMyMessages",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Messaging.replyAsVolunteer": {
+    "service": "Messaging",
+    "operation": "replyAsVolunteer",
+    "path": "/portwood/v1/messaging/replyAsVolunteer",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["bodyText", "inReplyToId"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "Messaging.getMyPreferences": {
+    "service": "Messaging",
+    "operation": "getMyPreferences",
+    "path": "/portwood/v1/messaging/getMyPreferences",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Messaging.saveMyPreferences": {
+    "service": "Messaging",
+    "operation": "saveMyPreferences",
+    "path": "/portwood/v1/messaging/saveMyPreferences",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["preferences"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+  },
+  "Messaging.getMyCalendarFeed": {
+    "service": "Messaging",
+    "operation": "getMyCalendarFeed",
+    "path": "/portwood/v1/messaging/getMyCalendarFeed",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Messaging.applyOneClick": {
+    "service": "Messaging",
+    "operation": "applyOneClick",
+    "path": "/portwood/v1/messaging/applyOneClick",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["actionKey"],
+    "errors": ["PW_Error_Msg_Link_Used", "PW_Error_Rate_Limited"]
+  },
+  "Placements.listMyCommitments": {
+    "service": "Placements",
+    "operation": "listMyCommitments",
+    "path": "/portwood/v1/placements/listMyCommitments",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Placements.logMyPlacementHours": {
+    "service": "Placements",
+    "operation": "logMyPlacementHours",
+    "path": "/portwood/v1/placements/logMyPlacementHours",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["entry"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Plc_Ended",
+      "PW_Error_Hrs_Hours_Too_High"
+    ]
+  },
+  "PortalIdentity.requestSignIn": {
+    "service": "PortalIdentity",
+    "operation": "requestSignIn",
+    "path": "/portwood/v1/portal-identity/requestSignIn",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": ["PW_Error_Rate_Limited", "PW_Error_Validation"]
+  },
+  "PortalIdentity.exchangeLink": {
+    "service": "PortalIdentity",
+    "operation": "exchangeLink",
+    "path": "/portwood/v1/portal-identity/exchangeLink",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["linkKey", "deviceLabel"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Idn_Link_Expired",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "PortalIdentity.exchangeCode": {
+    "service": "PortalIdentity",
+    "operation": "exchangeCode",
+    "path": "/portwood/v1/portal-identity/exchangeCode",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["exchange", "deviceLabel"],
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Idn_Code_Wrong",
+      "PW_Error_Idn_Link_Expired",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "PortalIdentity.signOut": {
+    "service": "PortalIdentity",
+    "operation": "signOut",
+    "path": "/portwood/v1/portal-identity/signOut",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "PortalIdentity.whoAmI": {
+    "service": "PortalIdentity",
+    "operation": "whoAmI",
+    "path": "/portwood/v1/portal-identity/whoAmI",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "PortalIdentity.listMySessions": {
+    "service": "PortalIdentity",
+    "operation": "listMySessions",
+    "path": "/portwood/v1/portal-identity/listMySessions",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "PortalIdentity.revokeMySession": {
+    "service": "PortalIdentity",
+    "operation": "revokeMySession",
+    "path": "/portwood/v1/portal-identity/revokeMySession",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["sessionId"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Not_Found"]
+  },
+  "PortalIdentity.getMyProfile": {
+    "service": "PortalIdentity",
+    "operation": "getMyProfile",
+    "path": "/portwood/v1/portal-identity/getMyProfile",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "PortalIdentity.saveMyProfile": {
+    "service": "PortalIdentity",
+    "operation": "saveMyProfile",
+    "path": "/portwood/v1/portal-identity/saveMyProfile",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["profile"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Idn_Email_Taken"
+    ]
+  },
+  "PortalIdentity.referFriend": {
+    "service": "PortalIdentity",
+    "operation": "referFriend",
+    "path": "/portwood/v1/portal-identity/referFriend",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["referral"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "ProviderSlots.getGiveLink": {
+    "service": "ProviderSlots",
+    "operation": "getGiveLink",
+    "path": "/portwood/v1/provider-slots/getGiveLink",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": [],
+    "errors": []
+  },
+  "ProviderSlots.submitMyExpenseClaim": {
+    "service": "ProviderSlots",
+    "operation": "submitMyExpenseClaim",
+    "path": "/portwood/v1/provider-slots/submitMyExpenseClaim",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["claim"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Feature_Off"
+    ]
+  },
+  "Recognition.getMyRecognition": {
+    "service": "Recognition",
+    "operation": "getMyRecognition",
+    "path": "/portwood/v1/recognition/getMyRecognition",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Recognition.getLeaderboard": {
+    "service": "Recognition",
+    "operation": "getLeaderboard",
+    "path": "/portwood/v1/recognition/getLeaderboard",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["scope"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Feature_Off"]
+  },
+  "Recognition.setLeaderboardChoice": {
+    "service": "Recognition",
+    "operation": "setLeaderboardChoice",
+    "path": "/portwood/v1/recognition/setLeaderboardChoice",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["choice"],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Screening.getReferenceForm": {
+    "service": "Screening",
+    "operation": "getReferenceForm",
+    "path": "/portwood/v1/screening/getReferenceForm",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["referenceKey"],
+    "errors": ["PW_Error_Scr_Link_Used", "PW_Error_Rate_Limited"]
+  },
+  "Screening.submitReference": {
+    "service": "Screening",
+    "operation": "submitReference",
+    "path": "/portwood/v1/screening/submitReference",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["response"],
+    "errors": [
+      "PW_Error_Scr_Link_Used",
+      "PW_Error_Validation",
+      "PW_Error_Rate_Limited"
+    ]
+  },
+  "Screening.listMyScreeningSteps": {
+    "service": "Screening",
+    "operation": "listMyScreeningSteps",
+    "path": "/portwood/v1/screening/listMyScreeningSteps",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Setup.getPortalBranding": {
+    "service": "Setup",
+    "operation": "getPortalBranding",
+    "path": "/portwood/v1/setup/getPortalBranding",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": [],
+    "errors": []
+  },
+  "ShiftGeneration.listOpenShifts": {
+    "service": "ShiftGeneration",
+    "operation": "listOpenShifts",
+    "path": "/portwood/v1/shift-generation/listOpenShifts",
+    "audience": "public",
+    "cacheable": false,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
+  "Swaps.offerMyShift": {
+    "service": "Swaps",
+    "operation": "offerMyShift",
+    "path": "/portwood/v1/swaps/offerMyShift",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["assignmentId", "note"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Swp_Not_Yours",
+      "PW_Error_Swp_Too_Late"
+    ]
+  },
+  "Swaps.listSwapOffers": {
+    "service": "Swaps",
+    "operation": "listSwapOffers",
+    "path": "/portwood/v1/swaps/listSwapOffers",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Swaps.claimSwap": {
+    "service": "Swaps",
+    "operation": "claimSwap",
+    "path": "/portwood/v1/swaps/claimSwap",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["swapId"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Swp_Already_Claimed",
+      "PW_Error_Swp_Own_Offer",
+      "PW_Error_Swp_Too_Late",
+      "PW_Error_Asg_Not_Eligible",
+      "PW_Error_Asg_Overlap"
+    ]
+  },
+  "Swaps.withdrawMyOffer": {
+    "service": "Swaps",
+    "operation": "withdrawMyOffer",
+    "path": "/portwood/v1/swaps/withdrawMyOffer",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["swapId"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Swp_Not_Yours",
+      "PW_Error_Swp_Already_Claimed"
+    ]
+  },
+  "Swaps.requestLedCoverage": {
+    "service": "Swaps",
+    "operation": "requestLedCoverage",
+    "path": "/portwood/v1/swaps/requestLedCoverage",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Hrs_Not_Your_Shift",
+      "PW_Error_Validation"
+    ]
+  },
+  "Training.listMyCourses": {
+    "service": "Training",
+    "operation": "listMyCourses",
+    "path": "/portwood/v1/training/listMyCourses",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Training.getQuiz": {
+    "service": "Training",
+    "operation": "getQuiz",
+    "path": "/portwood/v1/training/getQuiz",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["enrollmentId"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Trn_Quiz_Closed"]
+  },
+  "Training.submitQuiz": {
+    "service": "Training",
+    "operation": "submitQuiz",
+    "path": "/portwood/v1/training/submitQuiz",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["submission"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Trn_Quiz_Closed",
+      "PW_Error_Trn_Answers_Missing"
+    ]
+  },
+  "Training.uploadCredential": {
+    "service": "Training",
+    "operation": "uploadCredential",
+    "path": "/portwood/v1/training/uploadCredential",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["upload"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Trn_File_Too_Big"
+    ]
+  },
+  "Training.listMyCredentials": {
+    "service": "Training",
+    "operation": "listMyCredentials",
+    "path": "/portwood/v1/training/listMyCredentials",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Waitlist.getMyWaitlistPlace": {
+    "service": "Waitlist",
+    "operation": "getMyWaitlistPlace",
+    "path": "/portwood/v1/waitlist/getMyWaitlistPlace",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["shiftId"],
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Wtl_Not_Waitlisted"]
+  },
+  "Waiver.listWaiversToSign": {
+    "service": "Waiver",
+    "operation": "listWaiversToSign",
+    "path": "/portwood/v1/waiver/listWaiversToSign",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["forContactId"],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "Waiver.signWaiver": {
+    "service": "Waiver",
+    "operation": "signWaiver",
+    "path": "/portwood/v1/waiver/signWaiver",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Wvr_Text_Changed",
+      "PW_Error_Wvr_Consent_Missing",
+      "PW_Error_Wvr_Not_Scrolled",
+      "PW_Error_Wvr_Guardian_Required"
+    ]
+  },
+  "Waiver.listMySignedWaivers": {
+    "service": "Waiver",
+    "operation": "listMySignedWaivers",
+    "path": "/portwood/v1/waiver/listMySignedWaivers",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
+  }
+}

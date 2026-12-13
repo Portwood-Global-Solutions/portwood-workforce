@@ -1,0 +1,52 @@
+# Error messages from score/contracts/provider-slots.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+providerSlots.error.slotNotReady:
+  customLabel: PW_Error_Prv_Slot_Not_Ready
+  en: This provider isn't set up yet. Finish the Plug in a provider steps.
+  es: Este proveedor todavía no está configurado. Termina los pasos de Conectar un proveedor.
+  es_review: true
+  description: A provider slot was used before its setup was finished.
+
+providerSlots.error.unknownRequest:
+  customLabel: PW_Error_Prv_Unknown_Request
+  en: That result doesn't match any request Portwood sent.
+  es: Ese resultado no coincide con ninguna solicitud que Portwood envió.
+  es_review: true
+  description: A provider result came back for a request Portwood does not know.
+
+providerSlots.error.replayedResult:
+  customLabel: PW_Error_Prv_Replayed_Result
+  en: That result was already recorded.
+  es: Ese resultado ya se guardó.
+  es_review: true
+  description: A provider sent the same result twice.
+
+providerSlots.error.badAdapter:
+  customLabel: PW_Error_Prv_Bad_Adapter
+  en: Portwood can't find that Flow or Apex class. Check the name.
+  es: Portwood no encuentra ese Flow o esa clase de Apex. Revisa el nombre.
+  es_review: true
+  description: The provider adapter named in setup does not exist.
+
+providerSlots.error.consentMissing:
+  customLabel: PW_Error_Prv_Consent_Missing
+  en: The volunteer must sign the consent form first.
+  es: El voluntario debe firmar primero el formulario de consentimiento.
+  es_review: true
+  description: A provider check was started before the volunteer gave consent.
+
+providerSlots.error.waitingPeriod:
+  customLabel: PW_Error_Prv_Waiting_Period
+  en: The waiting period isn't over yet.
+  es: El período de espera todavía no termina.
+  es_review: true
+  description: A provider step was tried before its waiting period ended.
+
+providerSlots.error.needsNote:
+  customLabel: PW_Error_Prv_Needs_Note
+  en: This puts them over the yearly stipend limit. Add a note to approve it.
+  es: Esto supera el límite anual de pagos para esta persona. Agrega una nota para aprobarlo.
+  es_review: true
+  description: Staff approved a claim over the yearly stipend limit without a note.

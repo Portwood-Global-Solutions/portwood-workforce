@@ -11,7 +11,7 @@ Fields are never added by hand in `force-app/`. The score is the source of truth
 
 1. **Check ownership.** Your task card must list the `score/model/<module>.yaml` file (or its slice). If it does not, ask the conductor.
 2. **Edit the model.** In `score/model/<module>.yaml`, add the field under its object. Schema: see `score/model/README.md` and the model generator under `tools/generators/` (owned by the data architect). Rules:
-    - API name `PW_<Words_With_Underscores>__c`. Avoid Token, Signature, Hash, PIN, Secret, and Password in the name (Code Analyzer flags them); use names like `PW_Session_Key_Digest__c`.
+    - API name `PW_<Words_With_Underscores>__c`. Avoid the sensitive words Code Analyzer flags as substrings (Sign, Key, Code, Pass, Access, Public, Token, Hash, and more); use names like `PW_Session_Digest__c`; see `CLAUDE.md` rule 9 for the full word list.
     - Enterprise Edition field types only.
     - Set field access per permission set in the same file; never edit a permission set XML.
     - Add sample-data rules if the field needs values in sample data and the factory.

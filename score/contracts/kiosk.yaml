@@ -1,0 +1,326 @@
+service: Kiosk
+module: KSK
+folder: kiosk
+summary: >-
+  A tablet locked to one place by a registered Kiosk Device and an unlock code: volunteers find
+  themselves by name or QR, sign missing waivers, check in and out, take equipment, and walk-ups
+  register. A lead's roster, or a kiosk's roster for its place, caches offline and syncs check-ins
+  when the signal returns. The kiosk runs as the site guest user through PW_KioskCheckInSystem, so
+  every kiosk action, walk-ins included, is a Kiosk operation scoped to the kiosk's place and day;
+  it never calls a staff operation.
+access: [Admin, Coordinator, EventStaff]
+
+parts:
+  Devices: Register, list, retire, and unlock kiosk devices.
+  CheckIn: Kiosk search, check-in, check-out, walk-ins, tickets, and equipment.
+  Offline: The offline roster and syncing actions taken offline.
+
+objects:
+  Contact: Contact
+  KioskDevice: PW_Kiosk_Device__c
+  PortalSession: PW_Portal_Session__c
+  Location: PW_Location__c
+  Event: PW_Event__c
+  Shift: PW_Shift__c
+  Assignment: PW_Assignment__c
+  Registration: PW_Registration__c
+  Equipment: PW_Equipment__c
+  EquipmentLoan: PW_Equipment_Loan__c
+  WaiverSignature: PW_Waiver_Acceptance__c
+  RateLimitBucket: PW_Rate_Limit_Bucket__c
+  AssignmentChanged: PW_Assignment_Changed__e
+  Attendee: PW_Attendee__c
+  Settings: PW_Settings__mdt
+
+enums:
+  KioskMode: [Check-In, Waivers, Walk-Ins, Tickets]
+  KioskDeviceStatus: [Active, Retired]
+  EquipmentAction: [CheckOut, Return]
+
+picklists:
+  KioskMode: PW_Kiosk_Device__c.PW_Kiosk_Mode__c
+  # Active or Retired is the Kiosk Device's Active checkbox, not a picklist.
+  KioskDeviceStatus: none
+
+types:
+  KioskDeviceDraft:
+    description: The Set up a kiosk wizard's answers. A kiosk needs a location, or an event for an event kiosk.
+    fields:
+      deviceId: Id?
+      name: { type: String, maxLength: 80 }
+      locationId: Id?
+      eventId: Id?
+      modes: List<KioskMode>
+  KioskDeviceView:
+    description: A registered kiosk.
+    fields:
+      deviceId: Id
+      name: String
+      locationName: String?
+      eventName: String?
+      modes: List<KioskMode>
+      status: KioskDeviceStatus
+      lastUsedAt: Datetime?
+  KioskSetupResult:
+    description: >-
+      The kiosk link and its one-time unlock code. The code is shown once, stored only as a digest, and
+      works once: Unlocked On records its use.
+    fields:
+      deviceId: Id
+      kioskUrl: String
+      unlockCode: String
+  KioskUnlockRequest:
+    description: A tablet asks to become a kiosk.
+    fields:
+      deviceKey: { type: String, maxLength: 64 }
+      unlockCode: { type: String, maxLength: 12 }
+  KioskSessionInfo:
+    description: The kiosk's session. The portal keeps the key in memory only.
+    fields:
+      sessionKey: String
+      deviceName: String
+      locationName: String?
+      modes: List<KioskMode>
+      expiresAt: Datetime
+  KioskSearchResult:
+    description: A person on today's roster at this kiosk. First name and last initial only.
+    fields:
+      assignmentId: Id
+      displayName: String
+      shiftName: String
+      startsAt: Datetime
+      status: AssignmentStatus
+      waiverNeeded: Boolean
+  KioskCheckInResult:
+    description: What the kiosk shows after a check-in.
+    fields:
+      assignmentId: Id
+      status: AssignmentStatus
+      displayName: String
+      waiversToSign: List<WaiverToSign>
+      equipmentDue: List<String>
+  EquipmentRequest:
+    description: Hand out or take back equipment at check-in or check-out.
+    fields:
+      assignmentId: Id
+      equipmentIds: { type: List<Id>, maxItems: 20 }
+      action: EquipmentAction
+  EquipmentView:
+    description: One piece of equipment and who has it.
+    fields:
+      equipmentId: Id
+      name: String
+      available: Boolean
+      heldByName: String?
+  OfflineRosterAction:
+    description: A check-in made without signal, replayed when the device is back online.
+    fields:
+      assignmentId: Id
+      action: RosterActionType
+      at: Datetime
+      clientRef:
+        {
+          type: String,
+          maxLength: 64,
+          description: Made by the device for each action. Saved in the Assignment's Offline Actions Applied,
+          so a replay is applied only once.
+        }
+  OfflineRoster:
+    description: >-
+      Today's roster for one shift, for the device to cache until expiresAt (the end of the shift's day
+      at its location). Emergency contacts are filled for leads only; a kiosk gets none.
+    fields:
+      shiftId: Id
+      shiftName: String
+      startsAt: Datetime
+      people: List<AssignmentView>
+      emergencyContacts: List<EmergencyContact>
+      cachedAt: Datetime
+      expiresAt: Datetime
+  EmergencyContact:
+    description: Who to call for one person on the roster.
+    fields:
+      contactId: Id
+      name: String
+      phone: String
+      relation: String?
+
+errors:
+  PW_Error_Ksk_Locked: This kiosk is locked. Enter the unlock code.
+  PW_Error_Ksk_Retired: This kiosk was turned off. Ask a coordinator to set it up again.
+  PW_Error_Ksk_Not_Here: That person isn't on today's list at this kiosk.
+  PW_Error_Ksk_Equipment_Out: That item is already checked out.
+
+operations:
+  registerDevice:
+    part: Devices
+    summary: Register a kiosk and make its link and one-time unlock code.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      draft: KioskDeviceDraft
+    output: KioskSetupResult
+    errors: [PW_Error_Validation]
+    reads: [Location, Event]
+    writes: [KioskDevice]
+    budget: { soql: 2, dml: 1, cpuMs: 500 }
+  listDevices:
+    part: Devices
+    summary: Registered kiosks.
+    callers: [staff]
+    exposure: [aura]
+    cacheable: true
+    inputs: {}
+    output: List<KioskDeviceView>
+    errors: []
+    reads: [KioskDevice, Location, Event]
+    writes: []
+    budget: { soql: 1, dml: 0, cpuMs: 300 }
+  retireDevice:
+    part: Devices
+    summary: Turn a kiosk off and revoke its sessions.
+    callers: [staff]
+    exposure: [aura]
+    inputs:
+      deviceId: Id
+    output: KioskDeviceView
+    errors: [PW_Error_Not_Found]
+    reads: [KioskDevice, PortalSession]
+    writes: [KioskDevice, PortalSession]
+    budget: { soql: 2, dml: 2, cpuMs: 500 }
+  unlockKiosk:
+    part: Devices
+    summary: >-
+      Turn a tablet into a kiosk with its device key and one-time unlock code. A used code, a wrong code,
+      or an unknown device answers Locked the same way. Limited to Kiosk Unlock Tries per Hour per device
+      key and per internet address.
+    callers: [public]
+    exposure: [rest]
+    inputs:
+      request: KioskUnlockRequest
+    output: KioskSessionInfo
+    errors: [PW_Error_Ksk_Locked, PW_Error_Ksk_Retired, PW_Error_Rate_Limited]
+    reads: [KioskDevice, RateLimitBucket, Settings]
+    writes: [PortalSession, KioskDevice, RateLimitBucket]
+    budget: { soql: 3, dml: 3, cpuMs: 800 }
+  searchRoster:
+    part: CheckIn
+    summary: Find people on today's roster at this kiosk by name or QR code.
+    callers: [kioskToken]
+    exposure: [rest]
+    inputs:
+      searchText: { type: String, maxLength: 80 }
+    output: List<KioskSearchResult>
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Assignment, Shift, Contact, WaiverSignature]
+    writes: []
+    budget: { soql: 4, dml: 0, cpuMs: 800 }
+  kioskCheckIn:
+    part: CheckIn
+    summary: >-
+      Check someone in at the kiosk and list any waivers they must sign first. A real Assignment on
+      another place's or another day's roster answers Not Here; an Id that is not an Assignment answers
+      Not Authorized.
+    callers: [kioskToken]
+    exposure: [rest]
+    inputs:
+      assignmentId: Id
+    output: KioskCheckInResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Ksk_Not_Here]
+    reads: [Assignment, Shift, WaiverSignature, EquipmentLoan]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 5, dml: 1, cpuMs: 800 }
+  kioskCheckOut:
+    part: CheckIn
+    summary: Check someone out at the kiosk; hours come from the times.
+    callers: [kioskToken]
+    exposure: [rest]
+    inputs:
+      assignmentId: Id
+    output: KioskCheckInResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Ksk_Not_Here, PW_Error_Hrs_Not_Checked_In]
+    reads: [Assignment, Shift, EquipmentLoan]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 4, dml: 1, cpuMs: 800 }
+  kioskWalkIn:
+    part: CheckIn
+    summary: >-
+      Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the
+      kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through
+      PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn.
+    callers: [kioskToken]
+    exposure: [rest]
+    inputs:
+      request: WalkInRequest
+    output: KioskCheckInResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited]
+    reads: [Contact, Shift, WaiverSignature, Settings]
+    writes: [Contact, Assignment]
+    budget: { soql: 6, dml: 2, cpuMs: 1000 }
+  kioskScanTicket:
+    part: CheckIn
+    summary: >-
+      Scan an event ticket at a kiosk in Tickets mode, for the kiosk's event only. Checks in the
+      Registration and its Attendee, as the staff scan does.
+    callers: [kioskToken]
+    exposure: [rest]
+    inputs:
+      ticketCode: { type: String, maxLength: 64 }
+    output: ScanResult
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    reads: [Registration, Event, Attendee]
+    writes: [Registration, Attendee]
+    budget: { soql: 3, dml: 2, cpuMs: 500 }
+  kioskEquipment:
+    part: CheckIn
+    summary: Hand out or take back equipment.
+    callers: [kioskToken]
+    exposure: [rest]
+    inputs:
+      request: EquipmentRequest
+    output: List<EquipmentView>
+    errors: [PW_Error_Not_Authorized, PW_Error_Ksk_Not_Here, PW_Error_Ksk_Equipment_Out]
+    reads: [Equipment, EquipmentLoan, Assignment]
+    writes: [EquipmentLoan, Equipment]
+    budget: { soql: 3, dml: 2, cpuMs: 500 }
+  getOfflineRoster:
+    part: Offline
+    summary: Today's roster for a lead's device to cache, with emergency contacts, until the end of the day.
+    callers: [leadToken]
+    exposure: [rest]
+    inputs:
+      shiftId: Id
+    output: OfflineRoster
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift]
+    reads: [Shift, Assignment, Contact]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 800 }
+  getKioskOfflineRoster:
+    part: Offline
+    summary: Today's rosters at the kiosk's place, for the kiosk to cache until the end of the day. No emergency contacts.
+    callers: [kioskToken]
+    exposure: [rest]
+    inputs: {}
+    output: List<OfflineRoster>
+    errors: [PW_Error_Not_Authorized]
+    reads: [Shift, Assignment, Contact, KioskDevice]
+    writes: []
+    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+  syncOfflineActions:
+    part: Offline
+    summary: >-
+      Replay check-ins made without signal, once each, in the order they happened. A lead replays for
+      shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the
+      Assignment's Offline Actions Applied is skipped and reported as done.
+    callers: [leadToken, kioskToken]
+    exposure: [rest]
+    inputs:
+      actions: { type: List<OfflineRosterAction>, maxItems: 200 }
+    output: List<RosterActionResult>
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Too_Many]
+    reads: [Assignment, Shift]
+    writes: [Assignment]
+    publishes: [AssignmentChanged]
+    budget: { soql: 4, dml: 2, cpuMs: 3000 }

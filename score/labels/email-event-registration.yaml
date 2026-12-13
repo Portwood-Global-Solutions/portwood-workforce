@@ -1,0 +1,44 @@
+# Subjects and bodies of the emails in score/templates/event-registration.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.eventTicket.subject:
+  customLabel: PW_Email_Event_Ticket_Subject
+  en: 'Your ticket for {eventName}'
+  es: 'Tu boleto para {eventName}'
+  es_review: true
+  description: 'Subject of the event ticket email'
+
+email.eventTicket.body:
+  customLabel: PW_Email_Event_Ticket_Body
+  en: 'You are going to {eventName} on {eventStart} at {locationName}. Your group is {partySize}. Your ticket number is {ticketNumber}. Show it at the door. You can also show the QR code in My tickets: {ticketsLink}'
+  es: 'Vas a {eventName} el {eventStart} en {locationName}. Tu grupo es de {partySize}. Tu número de boleto es {ticketNumber}. Muéstralo en la entrada. También puedes mostrar el código QR en Mis boletos: {ticketsLink}'
+  es_review: true
+  description: 'Body of the event ticket email'
+
+email.eventWaitlistJoined.subject:
+  customLabel: PW_Email_Event_Waitlist_Joined_Subject
+  en: 'You are on the waitlist for {eventName}'
+  es: 'Estás en la lista de espera de {eventName}'
+  es_review: true
+  description: 'Subject of the email sent when a person joins an event waitlist'
+
+email.eventWaitlistJoined.body:
+  customLabel: PW_Email_Event_Waitlist_Joined_Body
+  en: '{eventName} on {eventStart} is full. You are number {position} on the waitlist. If a spot opens, we will email you your ticket.'
+  es: '{eventName} el {eventStart} está lleno. Eres el número {position} en la lista de espera. Si se abre un lugar, te enviaremos tu boleto.'
+  es_review: true
+  description: 'Body of the email sent when a person joins an event waitlist'
+
+email.registrationCancelled.subject:
+  customLabel: PW_Email_Registration_Cancelled_Subject
+  en: 'Cancelled: {eventName}'
+  es: 'Cancelado: {eventName}'
+  es_review: true
+  description: 'Subject of the email sent when an event booking is cancelled'
+
+email.registrationCancelled.body:
+  customLabel: PW_Email_Registration_Cancelled_Body
+  en: 'You are off the list for {eventName} on {eventStart}. See other events: {eventsLink}'
+  es: 'Ya no estás en la lista de {eventName} el {eventStart}. Mira otros eventos: {eventsLink}'
+  es_review: true
+  description: 'Body of the email sent when an event booking is cancelled'

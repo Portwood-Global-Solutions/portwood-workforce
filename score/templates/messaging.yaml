@@ -1,0 +1,34 @@
+# Emails the Messaging service sends itself. Format: score/templates/README.md.
+templates:
+  PW_Bulk_Message:
+    audience: volunteer
+    when: A held bulk message from the Message volunteers wizard goes out after its wait.
+    sentBy: [Messaging.sendMessage, Messaging.releaseHeldSends]
+    optOut: news
+    merge: [subject, message]
+    subject: email.bulkMessage.subject
+    body: email.bulkMessage.body
+  PW_Staff_Reply:
+    audience: volunteer
+    when: A coordinator answers a volunteer from the Messages screen.
+    sentBy: [Messaging.replyToVolunteer]
+    optOut: transactional
+    merge: [message, link]
+    subject: email.staffReply.subject
+    body: email.staffReply.body
+  PW_Shift_Reminder:
+    audience: volunteer
+    when: A shift's first or second reminder time comes.
+    sentBy: [Messaging.sendReminders]
+    optOut: reminder
+    merge: [shift, when, place, link]
+    subject: email.shiftReminder.subject
+    body: email.shiftReminder.body
+  PW_Event_Reminder:
+    audience: volunteer
+    when: An event's first or second reminder time comes for someone who registered.
+    sentBy: [Messaging.sendReminders]
+    optOut: reminder
+    merge: [event, when, place, link]
+    subject: email.eventReminder.subject
+    body: email.eventReminder.body

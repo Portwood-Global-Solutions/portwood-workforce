@@ -1,0 +1,18 @@
+# Emails the Waiver service sends. Format: score/templates/README.md.
+templates:
+  PW_Waiver_Request:
+    audience: volunteer
+    when: Staff ask someone to sign a waiver.
+    sentBy: [Waiver.sendWaiverRequests]
+    optOut: transactional
+    merge: [waiverName, signLink]
+    subject: email.waiverRequest.subject
+    body: email.waiverRequest.body
+  PW_Waiver_Expiring:
+    audience: volunteer
+    when: A signed waiver will end soon and must be signed again.
+    sentBy: [Waiver.expireAcceptances]
+    optOut: transactional
+    merge: [waiverName, expiresOn, signLink]
+    subject: email.waiverExpiring.subject
+    body: email.waiverExpiring.body

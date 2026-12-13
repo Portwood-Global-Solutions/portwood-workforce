@@ -1,0 +1,553 @@
+# Programs: chapters, programs, locations, roles, and the reference data around them.
+area: programs
+label: Programs
+description: Chapters, programs, locations, and the roles people fill, with the skills, closed dates, and invite lists around them.
+
+objects:
+  PW_Chapter__c:
+    label: Chapter
+    plural: Chapters
+    description: A branch, site, or affiliate. Programs, people, and records carry a Chapter field so chapter sharing rules can follow it.
+    name: { type: Text, label: Chapter Name }
+    sharing: Read
+    access:
+      coordinator: CRE
+      chapterCoordinator: R
+      shiftLead: R
+      eventStaff: R
+      safetyOfficer: R
+      portal: R
+    sample: { count: 3, fixtures: 2 }
+    nameSample:
+      { kind: list, unique: true, values: [North Chapter, River City Chapter, Lakeside Chapter, Valley Chapter] }
+    fields:
+      PW_Parent_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Parent Chapter
+        relationshipName: PW_Child_Chapters
+        relationshipLabel: Child Chapters
+        help: The region or national office above this chapter, if any.
+        sample: { kind: blank }
+      PW_Region__c:
+        type: Text(80)
+        label: Region
+        help: A region name for grouping chapters in reports.
+        sample: { kind: list, values: [Midwest, Northeast, South, West] }
+      PW_Coordinator__c:
+        type: Lookup(User)
+        label: Chapter Coordinator
+        relationshipName: PW_Coordinated_Chapters
+        help: The staff member who runs this chapter. Portwood shares the chapter's programs, volunteers, and hours with this person.
+        sample: { kind: currentUser }
+      PW_Sharing_Group_Id__c:
+        type: Text(18)
+        label: Sharing Group ID
+        systemManaged: true
+        help: The public group Portwood keeps for this chapter. Records in the chapter are shared with it, and its only member is the Chapter Coordinator.
+        sample: { kind: blank }
+      PW_Email__c:
+        type: Email
+        label: Chapter Email
+        help: Where chapter questions should go.
+        sample: { kind: email }
+      PW_Phone__c:
+        type: Phone
+        label: Chapter Phone
+        help: The chapter's phone number.
+        sample: { kind: phone }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this when the chapter closes.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Chapter_Follow__c:
+    label: Chapter Follow
+    plural: Chapter Follows
+    description: A person following a chapter besides their home chapter, so they see its opportunities.
+    name: { type: AutoNumber, label: Follow Number, format: 'CF-{000000}' }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: R
+      portal: CRED
+    sample: { count: 30, fixtures: 3, unique: [PW_Chapter__c, PW_Contact__c] }
+    fields:
+      PW_Chapter__c:
+        type: MasterDetail(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Followers
+        relationshipLabel: Followers
+        help: The chapter being followed.
+        sample: { kind: parent }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Chapter_Follows
+        relationshipLabel: Chapters Followed
+        help: The person following the chapter.
+        sample: { kind: parent }
+
+  PW_Program__c:
+    label: Program
+    plural: Programs
+    description: A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring. Private, so chapter coordinators see only their chapter's programs (and with them their roles, shifts, events, and sign-ups); other staff keep seeing all through View All.
+    name: { type: Text, label: Program Name }
+    sharing: Private
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: RV
+      eventStaff: RV
+      safetyOfficer: RV
+      portal: R
+    sample: { count: 4, fixtures: 2 }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values: [Food Pantry, Youth Mentoring, Community Garden, Spring 5K, Senior Meals, Shelter Support]
+      }
+    fields:
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values:
+          - { value: Draft, description: Being set up. Not on the portal yet. }
+          - { value: Active, description: On the portal and taking bookings. }
+          - { value: Paused, description: Hidden for now. Existing bookings stay. }
+          - { value: Closed, description: Finished. Kept for history and reports. }
+        default: Draft
+        required: true
+        history: true
+        help: Only Active programs show on the portal and accept bookings.
+        sample: { kind: pick, weights: [5, 85, 5, 5] }
+        factory: "'Active'"
+      PW_Start_Date__c:
+        type: Date
+        label: Start Date
+        help: When the program starts.
+        sample: { kind: date, days: [-400, -30] }
+      PW_End_Date__c:
+        type: Date
+        label: End Date
+        help: When the program ends. Leave blank if it keeps going.
+        sample: { kind: date, days: [90, 500], blank: 0.6 }
+      PW_Description__c:
+        type: LongText(32768)
+        label: Description
+        help: What people do in this program, in plain words. Shown on the portal.
+        sample: { kind: paragraph }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Programs
+        relationshipLabel: Programs
+        history: true
+        help: The chapter that runs this program. Chapter coordinators edit programs in their chapter.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Campaign__c:
+        type: Lookup(Campaign)
+        label: Campaign
+        relationshipName: PW_Programs
+        relationshipLabel: Portwood Programs
+        help: An optional Salesforce Campaign for orgs that report on Campaigns.
+        sample: { kind: blank }
+      PW_Default_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Usual Location
+        relationshipName: PW_Programs
+        relationshipLabel: Programs
+        help: Where this program usually happens. New shifts start with this location.
+        sample: { kind: parent }
+      PW_Visibility__c:
+        type: Picklist
+        label: Who Can See It
+        valueSet: PW_Visibility
+        default: Public
+        help: Public shows to everyone, Volunteers Only to signed-in people, Invite Only to people with the private link or an invite.
+        sample: { kind: pick, weights: [80, 15, 5] }
+      PW_Show_On_Portal__c:
+        type: Checkbox
+        label: Show on Portal
+        default: true
+        help: Clear this to hide the program from portal lists.
+        sample: { kind: bool, p: 0.9 }
+      PW_Hours_Approval_Mode__c:
+        type: Picklist
+        label: Who Approves Hours
+        values: [Org Default, Automatic, Coordinator, Shift Lead]
+        default: Org Default
+        help: Who approves hours for this program. Org Default uses the setting in Portwood Settings.
+        sample: { kind: pick, weights: [70, 10, 15, 5] }
+      PW_Hours_Goal__c:
+        type: Number(8,0)
+        label: Hours Goal
+        help: Hours you hope people give this year. Shown as progress on the Program page.
+        sample: { kind: number, min: 500, max: 5000 }
+      PW_Response_Mode__c:
+        type: Checkbox
+        label: Response Mode
+        history: true
+        help: For disasters and drop-in crowds. Opens a short sign-up with no approval and lets people check in at the kiosk.
+        sample: { kind: bool, p: 0.05 }
+      PW_Invite_Link_Digest__c:
+        type: Text(64)
+        label: Invite Link Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the private invite link. The link itself is never stored.
+        sample: { kind: blank }
+
+  PW_Location__c:
+    label: Location
+    plural: Locations
+    description: Where work happens. Every location carries a time zone so shifts and reminders show local time.
+    name: { type: Text, label: Location Name }
+    sharing: Read
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: R
+      eventStaff: R
+      safetyOfficer: R
+      portal: R
+    sample: { count: 5, fixtures: 2 }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values: [Main Warehouse, Eastside Pantry, Riverside Park, Community Center, Lincoln School Gym]
+      }
+    fields:
+      PW_Street__c:
+        type: Text(255)
+        label: Street
+        help: Street address.
+        sample: { kind: street }
+      PW_City__c:
+        type: Text(80)
+        label: City
+        help: City.
+        sample: { kind: city }
+      PW_State__c:
+        type: Text(80)
+        label: State or Province
+        help: State or province.
+        sample: { kind: state }
+      PW_Zip__c:
+        type: Text(20)
+        label: Postal Code
+        help: Zip or postal code.
+        sample: { kind: postalCode }
+      PW_Country__c:
+        type: Text(80)
+        label: Country
+        help: Country.
+        sample: { kind: const, value: United States }
+      PW_Geolocation__c:
+        type: Location
+        label: Map Point
+        help: Latitude and longitude, for distance matching and on-site check-in.
+        sample: { kind: geo }
+      PW_Time_Zone__c:
+        type: Text(40)
+        label: Time Zone
+        required: true
+        help: The IANA time zone, such as America/Chicago. Shift times, reminders, and calendar feeds use it.
+        sample: { kind: timeZone }
+        factory: "'America/Chicago'"
+      PW_Instructions__c:
+        type: LongText(4000)
+        label: Arrival Instructions
+        help: Where to park, which door to use, who to ask for. Sent in reminder emails.
+        sample: { kind: sentence }
+      PW_Site_Lead__c:
+        type: Lookup(Contact)
+        label: Site Lead
+        relationshipName: PW_Led_Locations
+        relationshipLabel: Locations Led
+        help: A standing lead for this location. Their lead tools stay on for every shift here.
+        sample: { kind: parent, blank: 0.6 }
+      PW_Geofence_Meters__c:
+        type: Number(6,0)
+        label: Check-In Distance (Meters)
+        help: How close a phone must be to check in on site. Leave blank to allow check-in from anywhere.
+        sample: { kind: list, values: ['150', '300'], blank: 0.6 }
+      PW_Is_Virtual__c:
+        type: Checkbox
+        label: Virtual
+        help: Checked for online work with no street address.
+        sample: { kind: bool, p: 0.1 }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Locations
+        relationshipLabel: Locations
+        help: The chapter this location belongs to.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this when the location closes.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Role__c:
+    label: Role
+    plural: Roles
+    description: A job people do in a program, such as Food Sorter. Shifts and placements hang off a role. Worker Type keeps the model open to paid staff later.
+    name: { type: Text, label: Role Name }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: R
+      eventStaff: R
+      safetyOfficer: R
+      portal: R
+    sample: { count: 10, fixtures: 3 }
+    nameSample:
+      {
+        kind: list,
+        values:
+          [
+            Food Sorter,
+            Pantry Greeter,
+            Delivery Driver,
+            Tutor,
+            Mentor,
+            Garden Helper,
+            Race Marshal,
+            Registration Desk,
+            Meal Packer,
+            Front Desk Host
+          ]
+      }
+    fields:
+      PW_Program__c:
+        type: MasterDetail(PW_Program__c)
+        label: Program
+        relationshipName: PW_Roles
+        relationshipLabel: Roles
+        help: The program this role belongs to.
+        sample: { kind: parent, strategy: spread }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Active, Paused, Closed]
+        default: Active
+        help: Only Active roles take new bookings.
+        sample: { kind: pick, weights: [90, 5, 5] }
+      PW_Kind__c:
+        type: Picklist
+        label: Kind of Role
+        values: [Shift, Ongoing]
+        default: Shift
+        help: Shift for dated time slots. Ongoing for a regular commitment such as weekly tutoring, tracked as a placement.
+        sample: { kind: pick, weights: [85, 15] }
+      PW_Worker_Type__c:
+        type: Picklist
+        label: Worker Type
+        valueSet: PW_Worker_Type
+        default: Volunteer
+        help: Who fills this role. Volunteer for now; Staff is a hook for paid workers later.
+        sample: { kind: const, value: Volunteer }
+      PW_Description__c:
+        type: LongText(32768)
+        label: Description
+        help: What the person will do, in plain words. Shown on the portal.
+        sample: { kind: paragraph }
+      PW_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Location
+        relationshipName: PW_Roles
+        relationshipLabel: Roles
+        help: Where this role usually works.
+        sample: { kind: parent }
+      PW_Minimum_Age__c:
+        type: Number(3,0)
+        label: Minimum Age
+        help: The youngest age allowed, checked on the shift date. Leave blank for no limit.
+        sample: { kind: list, values: ['12', '14', '16', '18'], blank: 0.5 }
+      PW_Default_Capacity__c:
+        type: Number(5,0)
+        label: Usual Number of People
+        help: How many people a shift usually needs. New shifts start with this number.
+        sample: { kind: number, min: 2, max: 12 }
+      PW_Show_On_Portal__c:
+        type: Checkbox
+        label: Show on Portal
+        default: true
+        help: Clear this to hide the role from portal lists.
+        sample: { kind: bool, p: 0.9 }
+      PW_Visibility__c:
+        type: Picklist
+        label: Who Can See It
+        values: [Same as Program, Public, Volunteers Only, Invite Only]
+        default: Same as Program
+        help: Who can see this role on the portal. Invite Only roles never appear in public lists.
+        sample: { kind: pick, weights: [80, 10, 5, 5] }
+      PW_Alt_Language__c:
+        type: Picklist
+        label: Second Language
+        values:
+          - { value: es, label: Spanish }
+        help: The language of the translated description below.
+        sample: { kind: pick, blank: 0.8 }
+      PW_Alt_Description__c:
+        type: LongText(32768)
+        label: Translated Description
+        help: The description in the second language. People who prefer that language see this one.
+        sample: { kind: blank }
+      PW_Invite_Link_Digest__c:
+        type: Text(64)
+        label: Invite Link Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the role's private invite link. The link itself is never stored.
+        sample: { kind: blank }
+
+  PW_Role_Skill__c:
+    label: Role Skill
+    plural: Role Skills
+    description: A skill a role would like. Used to rank people when filling a shift; required skills are Requirements instead.
+    name: { type: AutoNumber, label: Role Skill Number, format: 'RS-{000000}' }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: R
+      eventStaff: R
+      portal: R
+    sample: { count: 20, fixtures: 3, unique: [PW_Role__c, PW_Skill__c] }
+    fields:
+      PW_Role__c:
+        type: MasterDetail(PW_Role__c)
+        label: Role
+        relationshipName: PW_Skills_Wanted
+        relationshipLabel: Skills Wanted
+        help: The role that wants the skill.
+        sample: { kind: parent, strategy: spread }
+      PW_Skill__c:
+        type: Lookup(PW_Skill__c)
+        label: Skill
+        required: true
+        relationshipName: PW_Role_Skills
+        relationshipLabel: Roles Wanting This Skill
+        help: The skill the role would like.
+        sample: { kind: parent }
+      PW_Importance__c:
+        type: Picklist
+        label: Importance
+        values: [Nice to Have, Important]
+        default: Nice to Have
+        help: Important skills count more when ranking people for a shift.
+        sample: { kind: pick, weights: [60, 40] }
+
+  PW_Closed_Date__c:
+    label: Closed Date
+    plural: Closed Dates
+    description: A holiday or closure for a location or program. Repeating shifts skip these dates.
+    name: { type: Text, label: Closed Date Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: R
+      eventStaff: R
+      portal: R
+    sample: { count: 6, fixtures: 2 }
+    nameSample:
+      {
+        kind: list,
+        values: [New Year's Day, Independence Day, Thanksgiving, Inventory Day, Building Repairs, Winter Break]
+      }
+    fields:
+      PW_Date__c:
+        type: Date
+        label: Date
+        required: true
+        help: The day that is closed.
+        sample: { kind: date, days: [10, 300] }
+        factory: Date.today().addDays(30)
+      PW_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Location
+        relationshipName: PW_Closed_Dates
+        relationshipLabel: Closed Dates
+        help: The location that is closed. Leave blank with no program to close everything.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Closed_Dates
+        relationshipLabel: Closed Dates
+        help: The program that is paused that day.
+        sample: { kind: parent, blank: 0.7 }
+      PW_Reason__c:
+        type: Text(255)
+        label: Reason
+        help: Why it is closed, in plain words.
+        sample: { kind: sentence }
+
+  PW_Invite__c:
+    label: Invite
+    plural: Invites
+    description: Names a person or group invited to an Invite Only program, role, shift, or event.
+    name: { type: AutoNumber, label: Invite Number, format: 'INV-{000000}' }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRED
+      eventStaff: CRE
+      portal: R
+    sample: { count: 15, fixtures: 2 }
+    fields:
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Invites
+        relationshipLabel: Invites
+        help: The program the invite opens.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Role__c:
+        type: Lookup(PW_Role__c)
+        label: Role
+        relationshipName: PW_Invites
+        relationshipLabel: Invites
+        help: The role the invite opens.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Shift__c:
+        type: Lookup(PW_Shift__c)
+        label: Shift
+        relationshipName: PW_Invites
+        relationshipLabel: Invites
+        help: The shift the invite opens.
+        sample: { kind: blank }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Invites
+        relationshipLabel: Invites
+        help: The event the invite opens.
+        sample: { kind: blank }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Invites
+        relationshipLabel: Invites
+        help: The person invited.
+        sample: { kind: parent }
+      PW_Volunteer_Group__c:
+        type: Lookup(PW_Volunteer_Group__c)
+        label: Group
+        relationshipName: PW_Invites
+        relationshipLabel: Invites
+        help: The group invited. Everyone in the group can see the invite.
+        sample: { kind: blank }

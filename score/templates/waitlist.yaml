@@ -1,0 +1,18 @@
+# Emails the Waitlist service sends. Format: score/templates/README.md.
+templates:
+  PW_Waitlist_Promoted:
+    audience: volunteer
+    when: A spot opens and someone on the waitlist is moved onto the shift.
+    sentBy: [Waitlist.promoteNext, Waitlist.promoteManually]
+    optOut: transactional
+    merge: [shiftName, shiftStart, locationName, manageLink]
+    subject: email.waitlistPromoted.subject
+    body: email.waitlistPromoted.body
+  PW_Waitlist_Skipped:
+    audience: volunteer
+    when: A spot opens but the next person on the waitlist cannot take it right now.
+    sentBy: [Waitlist.promoteNext]
+    optOut: transactional
+    merge: [shiftName, shiftStart, reason]
+    subject: email.waitlistSkipped.subject
+    body: email.waitlistSkipped.body

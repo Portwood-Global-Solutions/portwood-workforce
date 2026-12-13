@@ -1,0 +1,44 @@
+# Subjects and bodies of the emails in score/templates/shift-generation.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.shiftChanged.subject:
+  customLabel: PW_Email_Shift_Changed_Subject
+  en: 'Your shift changed: {shiftName}'
+  es: 'Tu turno cambió: {shiftName}'
+  es_review: true
+  description: Subject of the email sent when a shift someone is booked on changed.
+
+email.shiftChanged.body:
+  customLabel: PW_Email_Shift_Changed_Body
+  en: 'Your shift {shiftName} changed. It now starts {shiftStart} at {locationName}. If the new time does not work for you, you can cancel or swap here: {manageLink}'
+  es: 'Tu turno {shiftName} cambió. Ahora empieza {shiftStart} en {locationName}. Si la nueva hora no te sirve, puedes cancelar o cambiar aquí: {manageLink}'
+  es_review: true
+  description: Body of the email sent when a shift someone is booked on changed.
+
+email.shiftCancelled.subject:
+  customLabel: PW_Email_Shift_Cancelled_Subject
+  en: 'Shift cancelled: {shiftName}'
+  es: 'Turno cancelado: {shiftName}'
+  es_review: true
+  description: Subject of the email sent when a shift was cancelled.
+
+email.shiftCancelled.body:
+  customLabel: PW_Email_Shift_Cancelled_Body
+  en: 'We had to cancel {shiftName} on {shiftStart}. {reason} You do not need to come in. Find another shift here: {findLink}'
+  es: 'Tuvimos que cancelar {shiftName} el {shiftStart}. {reason} No necesitas venir. Busca otro turno aquí: {findLink}'
+  es_review: true
+  description: Body of the email sent when a shift was cancelled.
+
+email.locationClosed.subject:
+  customLabel: PW_Email_Location_Closed_Subject
+  en: '{locationName} is closed on {closedOn}'
+  es: '{locationName} está cerrado el {closedOn}'
+  es_review: true
+  description: Subject of the email sent when a location closed for a day.
+
+email.locationClosed.body:
+  customLabel: PW_Email_Location_Closed_Body
+  en: '{locationName} is closed on {closedOn}. {reason} Your shift or event there that day is cancelled. You do not need to come in. Find another time here: {findLink}'
+  es: '{locationName} está cerrado el {closedOn}. {reason} Tu turno o evento de ese día allí está cancelado. No necesitas venir. Busca otro horario aquí: {findLink}'
+  es_review: true
+  description: Body of the email sent when a location closed for a day.

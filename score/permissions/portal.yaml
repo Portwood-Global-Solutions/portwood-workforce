@@ -1,0 +1,8 @@
+# Large org mode portal logins (the PW_Volunteer_Portal group). The portal calls the PW_Guest*Resource
+# classes through Apex REST, and a logged-in user needs the Apex REST Services user permission for
+# that, or every call answers 403 APEX_REST_SERVICES_DISABLED (docs/decisions/0001-portal-framework.md,
+# Results). The classes themselves come from PW_Guest, which the group includes. The guest user never
+# gets this permission: PW_Guest grants Apex class access only.
+grants:
+  portal:
+    userPermissions: [ApexRestServices]

@@ -59,7 +59,10 @@ const AUDIENCES = ['coordinator', 'lead', 'admin', 'volunteer', 'group-leader', 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MODULE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const CARD_ID = /^[A-Z][A-Z0-9]*-\d+$/;
-const LINK_PREFIXES = ['{{org}}/', '{{repo}}', 'https://'];
+const LINK_PREFIXES = ['{{org}}/', '{{site}}/', '{{repo}}', 'https://'];
+
+/** The only Console deep link shape that opens the app: /lightning/n/PW_Console does not. */
+const CONSOLE_LINK = /^\{\{org\}\}\/app\/c__PW_Console#\//;
 const MIN_ALT_WORDS = 4;
 
 export function lintArticles(root: string = ROOT): { articles: ArticleResult[]; problems: Problem[]; notes: string[] } {
@@ -159,11 +162,13 @@ function checkFrontMatter(fm: FrontMatter, article: Article, slugs: Set<string>,
         }
     }
     if (fm.deep_links !== undefined && !Array.isArray(fm.deep_links)) {
-        add(1, 'Front matter "deep_links" must be a list of paths, such as /lightning/n/PW_Console#/home.');
+        add(1, 'Front matter "deep_links" must be a list of paths, such as /app/c__PW_Console#/home.');
     } else {
         for (const path of (fm.deep_links as unknown[] | undefined) ?? []) {
             if (typeof path !== 'string' || !path.startsWith('/')) {
                 add(1, `Deep link "${path}" must be a path that starts with "/".`);
+            } else if (path.includes('PW_Console') && !path.startsWith('/app/c__PW_Console#/')) {
+                add(1, `Deep link "${path}" must look like /app/c__PW_Console#/<route>.`);
             }
         }
     }
@@ -185,11 +190,17 @@ function checkSteps(article: Article, fm: FrontMatter, root: string, add: Add): 
         } else {
             const count = sentencesOf(step.instruction).length;
             if (count !== 1 || step.paragraphs.length !== 1) {
-                add(step.line, `${where} must have exactly one sentence of instruction (found ${count} in ${step.paragraphs.length} paragraphs). Move extra detail to a "> Tip:" line.`);
+                add(
+                    step.line,
+                    `${where} must have exactly one sentence of instruction (found ${count} in ${step.paragraphs.length} paragraphs). Move extra detail to a "> Tip:" line.`
+                );
             }
         }
         if (!step.image) {
-            add(step.line, `${where} has no screenshot. Add ![Step ${step.number}: ...](${expectedImage(article.slug, step.number)}).`);
+            add(
+                step.line,
+                `${where} has no screenshot. Add ![Step ${step.number}: ...](${expectedImage(article.slug, step.number)}).`
+            );
         } else {
             const want = expectedImage(article.slug, step.number);
             if (step.image.src !== want) {
@@ -197,20 +208,38 @@ function checkSteps(article: Article, fm: FrontMatter, root: string, add: Add): 
             }
             const onDisk = join(root, ARTICLE_DIR, step.image.src);
             if (!existsSync(onDisk) || statSync(onDisk).size === 0) {
-                add(step.image.line, `${where} screenshot file is missing: ${ARTICLE_DIR}/${step.image.src}. Run npm run docs:screenshots.`);
+                add(
+                    step.image.line,
+                    `${where} screenshot file is missing: ${ARTICLE_DIR}/${step.image.src}. Run npm run docs:screenshots.`
+                );
             }
             const prefix = `Step ${step.number}:`;
             const altWords = step.image.alt.slice(prefix.length).trim().split(/\s+/).filter(Boolean);
             if (!step.image.alt.startsWith(prefix) || altWords.length < MIN_ALT_WORDS) {
-                add(step.image.line, `${where} alt text must start with "${prefix}" and describe the screen in at least ${MIN_ALT_WORDS} words.`);
+                add(
+                    step.image.line,
+                    `${where} alt text must start with "${prefix}" and describe the screen in at least ${MIN_ALT_WORDS} words.`
+                );
             }
         }
         if (!step.open) {
-            add(step.line, `${where} has no click-through link. Add **Open this screen:** [Screen name]({{org}}/path).`);
+            add(
+                step.line,
+                `${where} has no click-through link. Add **Open this screen:** [Screen name]({{org}}/path).`
+            );
         } else {
             const href = step.open.href;
             if (!LINK_PREFIXES.some((p) => href.startsWith(p))) {
-                add(step.open.line, `${where} link must start with {{org}}/, {{repo}}, or https:// (found ${href}).`);
+                add(
+                    step.open.line,
+                    `${where} link must start with {{org}}/, {{site}}/, {{repo}}, or https:// (found ${href}).`
+                );
+            }
+            if (href.includes('PW_Console') && !CONSOLE_LINK.test(href)) {
+                add(
+                    step.open.line,
+                    `${where} Console link must look like {{org}}/app/c__PW_Console#/<route> (found ${href}).`
+                );
             }
             if (href.startsWith('{{org}}/')) {
                 const path = href.slice('{{org}}'.length);
@@ -264,7 +293,10 @@ function checkOrphanImages(article: Article, root: string, add: Add): void {
     const wanted = new Set(article.steps.map((s) => expectedImage(article.slug, s.number).split('/').pop() ?? ''));
     for (const name of readdirSync(dir)) {
         if (!wanted.has(name)) {
-            add(1, `Screenshot ${ARTICLE_DIR}/images/${article.slug}/${name} belongs to no step. Delete it or add the step.`);
+            add(
+                1,
+                `Screenshot ${ARTICLE_DIR}/images/${article.slug}/${name} belongs to no step. Delete it or add the step.`
+            );
         }
     }
 }
@@ -280,7 +312,9 @@ function checkTaskCards(root: string, slugs: Set<string>, problems: Problem[], n
     if (!existsSync(dir)) {
         return;
     }
-    for (const name of readdirSync(dir).filter((n) => /\.ya?ml$/.test(n)).sort()) {
+    for (const name of readdirSync(dir)
+        .filter((n) => /\.ya?ml$/.test(n))
+        .sort()) {
         const rel = `score/tasks/${name}`;
         let docs: unknown[];
         try {
@@ -298,11 +332,17 @@ function checkTaskCards(root: string, slugs: Set<string>, problems: Problem[], n
             const slug = typeof card.article === 'string' ? card.article : card.article?.slug;
             const id = card.id ?? '(no id)';
             if (!slug) {
-                problems.push({ file: rel, line: 1, message: `Card ${id} is user-facing but names no article slug ("article: <slug>").` });
+                problems.push({
+                    file: rel,
+                    line: 1,
+                    message: `Card ${id} is user-facing but names no article slug ("article: <slug>").`
+                });
             } else if (!SLUG.test(slug)) {
                 problems.push({ file: rel, line: 1, message: `Card ${id} article "${slug}" is not a valid slug.` });
             } else if (!slugs.has(slug)) {
-                notes.push(`Card ${id} names article "${slug}", which is not written yet. The card is not done until it is.`);
+                notes.push(
+                    `Card ${id} names article "${slug}", which is not written yet. The card is not done until it is.`
+                );
             }
         }
     }

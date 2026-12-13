@@ -1,0 +1,74 @@
+# Emails the Provider Slots service sends. Format: score/templates/README.md.
+templates:
+  PW_Check_Consent_Request:
+    audience: volunteer
+    when: A background check is requested for someone who has not signed the consent form.
+    sentBy: [ProviderSlots.requestBackgroundChecks]
+    optOut: transactional
+    merge: [link]
+    subject: email.checkConsentRequest.subject
+    body: email.checkConsentRequest.body
+  PW_Check_Needs_Review:
+    audience: staff
+    when: A background check result comes back as Needs Review; sent to the safety officers.
+    sentBy: [ProviderSlots.recordBackgroundCheckResults]
+    optOut: transactional
+    merge: [who, link]
+    subject: email.checkNeedsReview.subject
+    body: email.checkNeedsReview.body
+  PW_Check_Pre_Adverse_Notice:
+    audience: volunteer
+    when: The safety officer starts the adverse-action steps on a background check.
+    sentBy: [ProviderSlots.reviewBackgroundCheck]
+    optOut: transactional
+    merge: [provider, days]
+    subject: email.checkPreAdverseNotice.subject
+    body: email.checkPreAdverseNotice.body
+  PW_Check_Adverse_Action:
+    audience: volunteer
+    when: The safety officer makes the final decision not to clear a check, after the waiting period.
+    sentBy: [ProviderSlots.reviewBackgroundCheck]
+    optOut: transactional
+    merge: [provider]
+    subject: email.checkAdverseAction.subject
+    body: email.checkAdverseAction.body
+  PW_Payment_Received:
+    audience: contact
+    when: A payment for a paid registration goes through.
+    sentBy: [ProviderSlots.recordPaymentResults]
+    optOut: transactional
+    merge: [event, amount, link]
+    subject: email.paymentReceived.subject
+    body: email.paymentReceived.body
+  PW_Payment_Failed:
+    audience: contact
+    when: A payment for a paid registration fails and the spot is released.
+    sentBy: [ProviderSlots.recordPaymentResults]
+    optOut: transactional
+    merge: [event, link]
+    subject: email.paymentFailed.subject
+    body: email.paymentFailed.body
+  PW_Claim_Approved:
+    audience: volunteer
+    when: Staff approve an expense claim.
+    sentBy: [ProviderSlots.decideExpenseClaims]
+    optOut: transactional
+    merge: [amount]
+    subject: email.claimApproved.subject
+    body: email.claimApproved.body
+  PW_Claim_Rejected:
+    audience: volunteer
+    when: Staff reject an expense claim.
+    sentBy: [ProviderSlots.decideExpenseClaims]
+    optOut: transactional
+    merge: [amount, reason]
+    subject: email.claimRejected.subject
+    body: email.claimRejected.body
+  PW_Payout_Paid:
+    audience: volunteer
+    when: The payment tool reports that a stipend or claim payout was paid.
+    sentBy: [ProviderSlots.recordPayoutResults]
+    optOut: transactional
+    merge: [amount]
+    subject: email.payoutPaid.subject
+    body: email.payoutPaid.body

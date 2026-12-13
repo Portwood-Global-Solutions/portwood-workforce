@@ -1,0 +1,2 @@
+cross-origin fetch from https://outside.example.test: HTTP 200 [{"title":"Beach cleanup","startsOn":"2026-12-20","location":"North Beach"},{"title":"Food bank sort","startsOn":"2026-1
+preflight HTTP 200 access-control-allow-origin: https://outside.example.test access-control-allow-headers: X-SFDC-Request-Id

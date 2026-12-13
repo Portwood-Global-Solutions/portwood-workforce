@@ -1,0 +1,17 @@
+# Error messages from score/contracts/retention.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+retention.error.tagTooLong:
+  customLabel: PW_Error_Ret_Tag_Too_Long
+  en: Keep tags under 40 letters.
+  es: Usa etiquetas de menos de 40 letras.
+  es_review: true
+  description: A tag is 40 characters or longer.
+
+retention.error.untaggableRecord:
+  customLabel: PW_Error_Ret_Untaggable_Record
+  en: Only volunteers, programs, roles, and shifts can carry tags.
+  es: Solo los voluntarios, los programas, los roles y los turnos pueden llevar etiquetas.
+  es_review: true
+  description: Someone tried to tag a kind of record that cannot have tags.

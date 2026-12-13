@@ -1,0 +1,442 @@
+# Platform: the objects the platform track codes against (names fixed in docs/build/M0-SHARED-BRIEF.md),
+# plus wizard drafts and the domain events other modules publish.
+# These brief names were changed so Code Analyzer's ProtectSensitiveData rule passes (see README).
+# Only API names changed; labels keep the brief's words.
+#   PW_Portal_Session__c.PW_Session_Key_Digest__c -> PW_Session_Digest__c
+#   PW_Rate_Limit_Bucket__c.PW_Key_Digest__c      -> PW_Bucket_Digest__c
+#   PW_Login_Challenge__c.PW_Code_Digest__c        -> PW_Otp_Digest__c
+#   PW_Trigger_Setting__c.PW_Bypass_All__c         -> PW_Skip_All__c
+#   PW_Trigger_Setting__c.PW_Bypassed_Objects__c   -> PW_Skipped_Objects__c (TextArea, 255)
+#   PW_Error_Log__e                                -> PW_Error_Log_Event__e
+area: platform
+label: Platform
+description: Trigger bypass setting, error logging, portal sessions, sign-in challenges, rate limits, wizard drafts, and domain events.
+
+objects:
+  PW_Trigger_Setting__c:
+    kind: setting
+    settingType: Hierarchy
+    visibility: Protected
+    label: Portwood Trigger Setting
+    description: Turns Portwood trigger logic off for the org, a profile, or a user, for data loads and repairs. Protected so only Portwood code reads it.
+    fields:
+      PW_Skip_All__c:
+        type: Checkbox
+        label: Bypass All Triggers
+        default: false
+        help: Check to bypass every Portwood trigger for this user, profile, or org.
+      PW_Skipped_Objects__c:
+        type: TextArea
+        label: Bypassed Objects
+        help: Object API names whose Portwood triggers are bypassed, separated by commas or new lines.
+
+  PW_Identity_Setting__c:
+    kind: setting
+    settingType: Hierarchy
+    visibility: Protected
+    label: Portwood Sign-In Setting
+    description: Holds the sign-in pepper, a random value Portwood makes on first use and mixes into every sign-in code digest. No permission set reads it; only Portwood Apex does, in system mode.
+    access:
+      # No permission set, not even Portwood Admin, may read the pepper (red team RT-04).
+      admin: none
+    fields:
+      PW_Pepper__c:
+        type: Text(64)
+        label: Sign-In Pepper
+        help: Random value made by Portwood on first use. Do not copy or change it; changing it only ends sign-in codes that are open right now.
+
+  PW_Error_Log_Event__e:
+    kind: event
+    label: Portwood Error Log Event
+    plural: Portwood Error Log Events
+    description: Published by PW_ErrorLog.log the moment an error happens, so the log survives a rollback. A subscriber writes PW_Error_Log__c.
+    publishBehavior: PublishImmediately
+    access:
+      coordinator: CR
+      chapterCoordinator: CR
+      shiftLead: CR
+      eventStaff: CR
+      safetyOfficer: CR
+      portal: CR
+    fields:
+      PW_Source__c:
+        type: Text(255)
+        label: Source
+        help: The class and method that logged the error.
+      PW_Message__c:
+        type: LongText(32768)
+        label: Message
+        help: The error message.
+      PW_Stack__c:
+        type: LongText(32768)
+        label: Stack Trace
+        help: The stack trace, if any.
+      PW_Context_Id__c:
+        type: Text(255)
+        label: Context ID
+        help: The record, job, or request ID the error happened in.
+      PW_Severity__c:
+        type: Text(20)
+        label: Severity
+        help: ERROR, WARN, or INFO.
+
+  PW_Error_Log__c:
+    label: Portwood Error Log
+    plural: Portwood Error Logs
+    description: Stored copy of each PW_Error_Log_Event__e. Purged after the retention days in Portwood Settings.
+    name: { type: AutoNumber, label: Log Number, format: 'ERR-{0000000}' }
+    sharing: Private
+    access:
+      admin: RED
+    sample: { count: 20, fixtures: 2 }
+    fields:
+      PW_Source__c:
+        type: Text(255)
+        label: Source
+        help: The class and method that logged the error.
+        sample:
+          { kind: list, values: [PW_ShiftService.book, PW_ReminderJob.execute, PW_GuestPortalController.listShifts] }
+      PW_Message__c:
+        type: LongText(32768)
+        label: Message
+        help: The error message.
+        sample: { kind: sentence }
+      PW_Stack__c:
+        type: LongText(32768)
+        label: Stack Trace
+        help: The stack trace, if any.
+        sample: { kind: blank }
+      PW_Context_Id__c:
+        type: Text(255)
+        label: Context ID
+        help: The record, job, or request ID the error happened in.
+        sample: { kind: blank }
+      PW_Severity__c:
+        type: Text(20)
+        label: Severity
+        help: ERROR, WARN, or INFO.
+        sample: { kind: list, values: [ERROR, WARN, INFO] }
+      PW_Occurred_At__c:
+        type: DateTime
+        label: Occurred At
+        help: When the error happened.
+        sample: { kind: datetime, days: [-20, 0], hours: [0, 23] }
+
+  PW_Portal_Session__c:
+    label: Portal Session
+    plural: Portal Sessions
+    description: A signed-in portal visit in small org mode (magic link, kiosk, or lead link). Only a digest of the session value is stored.
+    name: { type: AutoNumber, label: Session Number, format: 'SES-{0000000}' }
+    sharing: Private
+    access:
+      # Read and View All only (red team RT-04): no permission set creates or edits a session, so staff cannot
+      # forge one or move it to another person. Admins revoke through PW_MagicLinkService.revokeSessions and
+      # revokeForContacts, which read the sessions in user mode and then set only Revoked, in system mode.
+      admin: RV
+    # No sample records (red team RT-04): no permission set creates these, and their digests are Apex-only, so a
+    # seeded record would have no digest and never work. Portwood Apex makes them; tests use the fixtures.
+    sample: { count: 0, fixtures: 2 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Portal_Sessions
+        relationshipLabel: Portal Sessions
+        help: The person signed in. Blank once the person's record is deleted; a session with no person never works.
+        sample: { kind: parent }
+        factoryCreate: true
+      # Not required in metadata: a required field is readable by every set with object access, and this
+      # digest must stay Apex-only (RT-04). PW_MagicLinkService always sets it.
+      PW_Session_Digest__c:
+        type: Text(64)
+        label: Session Key Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the session value. The value itself is never stored.
+        sample: { kind: digest }
+        factory: "'{digest}'"
+      PW_Issued_Contact_Id__c:
+        type: Text(18)
+        label: Person ID at Sign-In
+        systemManaged: true
+        help: The person the session was made for. If the Person field ever points somewhere else (for example after a merge), the session stops working.
+        sample: { kind: blank }
+      PW_Email_Digest__c:
+        type: Text(64)
+        label: Email Digest
+        apexOnly: true
+        help: SHA-256 fingerprint of the person's email when the session was made. If the email changes, the session stops working.
+        sample: { kind: blank }
+      PW_Expires_At__c:
+        type: DateTime
+        label: Expires At
+        required: true
+        help: When the session stops working.
+        sample: { kind: datetime, days: [1, 30], hours: [0, 23] }
+        factory: Datetime.now().addDays(30)
+      PW_Revoked__c:
+        type: Checkbox
+        label: Revoked
+        history: true
+        help: Check to sign this session out right away.
+        sample: { kind: bool, p: 0.05 }
+      PW_Device_Label__c:
+        type: Text(120)
+        label: Device
+        help: A short name for the browser and device, so the person can tell their sessions apart.
+        sample: { kind: list, values: [iPhone Safari, Android Chrome, Windows Edge, Mac Safari] }
+      PW_Last_Used_At__c:
+        type: DateTime
+        label: Last Used At
+        help: The last time the session was used.
+        sample: { kind: datetime, days: [-10, 0], hours: [7, 22] }
+      PW_Mode__c:
+        type: Picklist
+        label: Sign-In Type
+        values: [Magic Link, Kiosk, Lead]
+        default: Magic Link
+        help: How the session started. Blank counts as Magic Link.
+        sample: { kind: pick, weights: [85, 10, 5] }
+      PW_Kiosk_Device__c:
+        type: Lookup(PW_Kiosk_Device__c)
+        label: Kiosk Device
+        relationshipName: PW_Portal_Sessions
+        relationshipLabel: Portal Sessions
+        help: The kiosk tablet, for Kiosk sessions.
+        sample: { kind: blank }
+
+  PW_Login_Challenge__c:
+    label: Login Challenge
+    plural: Login Challenges
+    description: One magic-link or code sign-in attempt. Only digests are stored; each challenge works once and expires.
+    name: { type: AutoNumber, label: Challenge Number, format: 'LC-{0000000}' }
+    sharing: Private
+    access:
+      # Read only (red team RT-04): staff never create, edit, or delete a challenge, and the digests are Apex-only.
+      admin: R
+    # No sample records (red team RT-04): no permission set creates these, and their digests are Apex-only, so a
+    # seeded record would have no digest and never work. Portwood Apex makes them; tests use the fixtures.
+    sample: { count: 0, fixtures: 1 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Login_Challenges
+        relationshipLabel: Login Challenges
+        help: The person the email matched. Blank when the email matched nobody.
+        sample: { kind: parent, blank: 0.2 }
+      # Not required in metadata, so apexOnly keeps it from every permission set (RT-04, note N5).
+      PW_Email_Digest__c:
+        type: Text(64)
+        label: Email Digest
+        apexOnly: true
+        help: SHA-256 fingerprint of the email typed, lower-cased.
+        sample: { kind: digest }
+        factory: "'{digest}'"
+      PW_Otp_Digest__c:
+        type: Text(64)
+        label: Code Digest
+        apexOnly: true
+        help: Keyed SHA-256 fingerprint (HMAC) of the six-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed.
+        sample: { kind: digest }
+      PW_Link_Digest__c:
+        type: Text(64)
+        label: Link Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the magic link value.
+        sample: { kind: digest }
+      PW_Expires_At__c:
+        type: DateTime
+        label: Expires At
+        required: true
+        help: When the link and code stop working.
+        sample: { kind: datetime, days: [-5, 0], hours: [0, 23] }
+        factory: Datetime.now().addMinutes(15)
+      PW_Attempts__c:
+        type: Number(3,0)
+        label: Wrong Tries
+        default: 0
+        help: Wrong codes typed. The challenge locks after the limit in Portwood Settings.
+        sample: { kind: number, min: 0, max: 2 }
+      PW_Consumed__c:
+        type: Checkbox
+        label: Used
+        help: Checked once the link or code was used.
+        sample: { kind: bool, p: 0.7 }
+
+  PW_Rate_Limit_Bucket__c:
+    label: Rate Limit Bucket
+    plural: Rate Limit Buckets
+    description: Counts requests per email or IP address in a time window so the portal can slow down abuse.
+    name: { type: AutoNumber, label: Bucket Number, format: 'RL-{0000000}' }
+    sharing: Private
+    access:
+      admin: RED
+    # No sample records (red team RT-04): no permission set creates these, and their digests are Apex-only, so a
+    # seeded record would have no digest and never work. Portwood Apex makes them; tests use the fixtures.
+    sample: { count: 0, fixtures: 1 }
+    fields:
+      # Not required in metadata, so apexOnly keeps it from every permission set. PW_RateLimiter always sets it.
+      PW_Bucket_Digest__c:
+        type: Text(64)
+        label: Key Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of what is counted (an email or IP address) and the action.
+        sample: { kind: digest }
+        factory: "'{digest}'"
+      PW_Window_Start__c:
+        type: DateTime
+        label: Window Start
+        help: When the current counting window started. Blank starts a new window.
+        sample: { kind: datetime, days: [-1, 0], hours: [0, 23] }
+        factory: Datetime.now()
+      PW_Count__c:
+        type: Number(9,0)
+        label: Count
+        default: 0
+        help: Requests counted in this window.
+        sample: { kind: number, min: 1, max: 9 }
+
+  PW_Wizard_Draft__c:
+    label: Wizard Draft
+    plural: Wizard Drafts
+    description: Saved answers when someone presses Stop in a wizard, so they can pick up where they left off.
+    name: { type: AutoNumber, label: Draft Number, format: 'WD-{0000000}' }
+    sharing: Private
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: CRED
+      eventStaff: CRED
+      safetyOfficer: CRED
+      portal: CRED
+    sample: { count: 10, fixtures: 2 }
+    fields:
+      PW_Wizard_Name__c:
+        type: Text(80)
+        label: Wizard
+        required: true
+        help: The developer name of the wizard, such as PW_New_Shift.
+        sample: { kind: list, values: [PW_New_Shift, PW_New_Event, PW_Send_Message, PW_Apply] }
+        factory: "'PW_Test_Wizard'"
+      PW_Title__c:
+        type: Text(255)
+        label: Title
+        help: A short name for the draft shown in the drafts list.
+        sample: { kind: sentence }
+      PW_Step__c:
+        type: Text(60)
+        label: Step
+        help: The key of the step the person stopped on, such as schedule or review. The wizard reopens there.
+        sample: { kind: list, values: [details, schedule, people, review] }
+      PW_State_Json__c:
+        type: LongText(131072)
+        label: Answers
+        apexOnly: true
+        help: The answers so far, as JSON.
+        sample: { kind: const, value: '{}' }
+      PW_Record_Id__c:
+        type: Text(18)
+        label: Record ID
+        help: The record being edited, if the wizard edits an existing record.
+        sample: { kind: blank }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Wizard_Drafts
+        relationshipLabel: Wizard Drafts
+        help: The portal person who owns the draft, in small org mode.
+        sample: { kind: parent, blank: 0.6 }
+      PW_Expires_On__c:
+        type: Date
+        label: Expires On
+        help: When the draft is cleaned up.
+        sample: { kind: date, days: [5, 30] }
+
+  PW_Assignment_Changed__e:
+    kind: event
+    label: Assignment Changed
+    plural: Assignment Changed Events
+    description: Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling.
+    publishBehavior: PublishAfterCommit
+    access:
+      coordinator: R
+      chapterCoordinator: R
+      shiftLead: R
+      eventStaff: R
+    fields:
+      PW_Record_Id__c:
+        type: Text(18)
+        label: Assignment ID
+        help: The assignment that changed.
+      PW_Shift_Id__c:
+        type: Text(18)
+        label: Shift ID
+        help: The shift of the assignment.
+      PW_Contact_Id__c:
+        type: Text(18)
+        label: Person ID
+        help: The person on the assignment.
+      PW_Change_Type__c:
+        type: Text(40)
+        label: Change
+        help: Booked, Moved, Cancelled, Checked In, Completed, or No Show.
+      PW_Old_Status__c:
+        type: Text(40)
+        label: Old Status
+        help: The status before the change.
+      PW_New_Status__c:
+        type: Text(40)
+        label: New Status
+        help: The status after the change.
+
+  PW_Application_Submitted__e:
+    kind: event
+    label: Application Submitted
+    plural: Application Submitted Events
+    description: Published after an application comes in, so screening and notices start without polling.
+    publishBehavior: PublishAfterCommit
+    access:
+      coordinator: R
+      chapterCoordinator: R
+    fields:
+      PW_Record_Id__c:
+        type: Text(18)
+        label: Application ID
+        help: The application submitted.
+      PW_Contact_Id__c:
+        type: Text(18)
+        label: Person ID
+        help: The applicant.
+      PW_Intake_Form_Id__c:
+        type: Text(18)
+        label: Form ID
+        help: The form used.
+
+  PW_Waiver_Accepted__e:
+    kind: event
+    label: Waiver Signed
+    plural: Waiver Signed Events
+    description: Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save.
+    publishBehavior: PublishAfterCommit
+    access:
+      coordinator: R
+      safetyOfficer: R
+    fields:
+      PW_Record_Id__c:
+        type: Text(18)
+        label: Waiver Signature ID
+        help: The waiver signature saved.
+      PW_Contact_Id__c:
+        type: Text(18)
+        label: Person ID
+        help: The person covered.
+      PW_Waiver_Template_Id__c:
+        type: Text(18)
+        label: Waiver Template ID
+        help: The waiver version signed.

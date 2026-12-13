@@ -1,0 +1,30 @@
+# Subjects and bodies of the emails in score/templates/recognition.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.milestoneReached.subject:
+  customLabel: PW_Email_Milestone_Reached_Subject
+  en: 'You reached {milestoneName}!'
+  es: '¡Llegaste a {milestoneName}!'
+  es_review: true
+  description: Subject of the email sent when a volunteer reached a milestone.
+
+email.milestoneReached.body:
+  customLabel: PW_Email_Milestone_Reached_Body
+  en: 'You reached {milestoneName}. Thank you for all you give. See your badges here: {badgesLink}'
+  es: 'Llegaste a {milestoneName}. Gracias por todo lo que das. Mira tus insignias aquí: {badgesLink}'
+  es_review: true
+  description: Body of the email sent when a volunteer reached a milestone.
+
+email.milestoneAwardPdf.subject:
+  customLabel: PW_Email_Milestone_Award_Pdf_Subject
+  en: 'Your award for {milestoneName}'
+  es: 'Tu premio por {milestoneName}'
+  es_review: true
+  description: Subject of the email sent when a milestone certificate is ready.
+
+email.milestoneAwardPdf.body:
+  customLabel: PW_Email_Milestone_Award_Pdf_Body
+  en: 'You did it! Here is your award for {milestoneName}: {link} Print it or share it. Thank you!'
+  es: '¡Lo lograste! Aquí está tu premio por {milestoneName}: {link} Imprímelo o compártelo. ¡Gracias!'
+  es_review: true
+  description: Body of the email sent when a milestone certificate is ready.

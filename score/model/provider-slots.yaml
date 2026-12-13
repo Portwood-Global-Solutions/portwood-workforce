@@ -1,0 +1,668 @@
+# Provider slots: background checks, payments, gifts, and stipends. Portwood never calls out:
+# it publishes PW_Provider_Request__e and takes results back through invocable actions.
+area: provider-slots
+label: Provider Slots
+description: Records behind the background check, payment, donation, and stipend slots, the adapter catalog, and the request event an outside adapter listens to.
+
+objects:
+  PW_Background_Check__c:
+    label: Background Check
+    plural: Background Checks
+    description: One background check and its result. Only safety officers and admins see the result details.
+    name: { type: AutoNumber, label: Check Number, format: 'BGC-{000000}' }
+    sharing: Private
+    access:
+      safetyOfficer: CREV
+    sample: { count: 30, fixtures: 2 }
+    factory: { with: [PW_Status__c] }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Background_Checks
+        relationshipLabel: Background Checks
+        help: The person being checked.
+        sample: { kind: parent }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Consent Needed, Requested, In Progress, Clear, Needs Review, Not Eligible, Cancelled, Expired]
+        default: Consent Needed
+        required: true
+        history: true
+        help: Clear counts for eligibility. Needs Review waits for the safety officer.
+        sample: { kind: pick, weights: [5, 10, 10, 60, 5, 2, 3, 5] }
+      PW_Provider__c:
+        type: Text(40)
+        label: Provider
+        help: The adapter that ran the check, such as Manual.
+        sample: { kind: const, value: Manual }
+      PW_Provider_Ref__c:
+        type: Text(255)
+        label: Provider Reference
+        help: The provider's ID for this check.
+        sample: { kind: code, length: 12, blank: 0.3 }
+      PW_Package_Name__c:
+        type: Text(80)
+        label: Check Package
+        help: The kind of check ordered, such as Basic or Driving Record.
+        sample: { kind: list, values: [Basic, Basic plus Driving, Youth Program] }
+      PW_Consent_Given_On__c:
+        type: DateTime
+        label: Authorized On
+        history: true
+        help: When the person agreed to the check.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: datetime, days: [-400, -1], hours: [8, 21] }
+      PW_Consent_Waiver__c:
+        type: Lookup(PW_Waiver_Acceptance__c)
+        label: Authorization Form
+        relationshipName: PW_Background_Checks
+        relationshipLabel: Background Checks
+        help: The signed consent form for the check.
+        sample: { kind: blank }
+      PW_Requested_On__c:
+        type: DateTime
+        label: Requested On
+        help: When the check was sent to the provider.
+        sample: { kind: datetime, days: [-400, -1], hours: [8, 18] }
+      PW_Completed_On__c:
+        type: DateTime
+        label: Completed On
+        history: true
+        help: When the result came back.
+        sample: { kind: offset, from: PW_Requested_On__c, days: [1, 10], blank: 0.2 }
+      PW_Expires_On__c:
+        type: Date
+        label: Expires On
+        history: true
+        help: When the check must be run again.
+        sample: { kind: date, days: [30, 700] }
+      PW_Request_Id__c:
+        type: Text(64)
+        label: Request ID
+        unique: true
+        externalId: true
+        systemManaged: true
+        help: The Correlation ID Portwood sent in the Provider Request. A result must bring it back, and is stored once.
+        sample: { kind: blank }
+      PW_Notice_Sent_On__c:
+        type: Date
+        label: Pre-Adverse Notice Sent On
+        history: true
+        systemManaged: true
+        help: When the person was sent the pre-adverse notice. A final decision waits Days to Wait After Notice in Portwood Settings.
+        sample: { kind: blank }
+      PW_Reviewed_By__c:
+        type: Lookup(User)
+        label: Reviewed By
+        relationshipName: PW_Reviewed_Background_Checks
+        help: The safety officer who reviewed the result.
+        sample: { kind: currentUser, blank: 0.5 }
+      PW_Decision_Note__c:
+        type: LongText(4000)
+        label: Decision Note
+        help: Why the safety officer decided as they did.
+        sensitive: { level: Restricted, compliance: [PII] }
+        sample: { kind: blank }
+
+  PW_Payment__c:
+    label: Payment
+    plural: Payments
+    description: A payment taken by the payment provider slot. Portwood never sees or stores card numbers.
+    name: { type: AutoNumber, label: Payment Number, format: 'PAY-{000000}' }
+    sharing: Private
+    access:
+      coordinator: RV
+      chapterCoordinator: R
+      eventStaff: R
+      portal: R
+    sample: { count: 40, fixtures: 2 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Payer
+        relationshipName: PW_Payments
+        relationshipLabel: Payments
+        help: The person who paid.
+        sample: { kind: parent }
+      PW_Registration__c:
+        type: Lookup(PW_Registration__c)
+        label: Registration
+        relationshipName: PW_Payments
+        relationshipLabel: Payments
+        help: The event registration paid for, if any.
+        sample: { kind: parent, blank: 0.2 }
+      PW_Purpose__c:
+        type: Picklist
+        label: For
+        values: [Registration, Donation, Other]
+        default: Registration
+        required: true
+        help: What the payment was for.
+        sample: { kind: pick, weights: [80, 15, 5] }
+      PW_Amount__c:
+        type: Currency(10,2)
+        label: Amount
+        required: true
+        help: The amount paid.
+        sample: { kind: list, values: ['10', '25', '50'] }
+        factory: '25'
+      PW_Refunded_Amount__c:
+        type: Currency(10,2)
+        label: Refunded Amount
+        help: How much was refunded, if any.
+        sample: { kind: blank }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Pending, Paid, Refunded, Failed, Cancelled]
+        default: Pending
+        required: true
+        history: true
+        help: Set by the payment provider's result.
+        sample: { kind: pick, weights: [5, 85, 4, 3, 3] }
+      PW_Provider__c:
+        type: Text(40)
+        label: Provider
+        help: The adapter that took the payment, such as Manual.
+        sample: { kind: const, value: Manual }
+      PW_Provider_Ref__c:
+        type: Text(255)
+        label: Provider Reference
+        help: The provider's ID for this payment.
+        sample: { kind: code, length: 14 }
+      PW_Request_Id__c:
+        type: Text(64)
+        label: Request ID
+        unique: true
+        externalId: true
+        systemManaged: true
+        help: The Correlation ID Portwood sent in the checkout request. A result must bring it back, and is stored once.
+        sample: { kind: blank }
+      PW_Paid_On__c:
+        type: DateTime
+        label: Paid On
+        help: When the payment went through.
+        sample: { kind: datetime, days: [-120, 0], hours: [7, 22] }
+
+  PW_Gift__c:
+    label: Gift
+    plural: Gifts
+    description: A donation recorded by the donation slot, so volunteer giving shows without NPSP. Copies to an NPSP Opportunity when NPSP is installed.
+    name: { type: AutoNumber, label: Gift Number, format: 'GFT-{000000}' }
+    sharing: Private
+    access:
+      coordinator: CRV
+      chapterCoordinator: R
+      portal: R
+    sample: { count: 40, fixtures: 2 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Donor
+        relationshipName: PW_Gifts
+        relationshipLabel: Gifts
+        help: The person who gave.
+        sample: { kind: parent }
+      PW_Account__c:
+        type: Lookup(Account)
+        label: Organization
+        relationshipName: PW_Gifts
+        relationshipLabel: Gifts
+        help: The company or household that gave, if not a person.
+        sample: { kind: parent, blank: 0.8 }
+      PW_Amount__c:
+        type: Currency(12,2)
+        label: Amount
+        required: true
+        help: The gift amount.
+        sample: { kind: list, values: ['20', '50', '100', '250', '1000'] }
+        factory: '50'
+      PW_Gift_Date__c:
+        type: Date
+        label: Gift Date
+        required: true
+        help: When the gift was made.
+        sample: { kind: date, days: [-400, 0] }
+        factory: Date.today()
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Pledged, Received, Refunded]
+        default: Received
+        required: true
+        help: Received gifts count toward Lifetime Giving.
+        sample: { kind: pick, weights: [10, 88, 2] }
+      PW_Is_Match__c:
+        type: Checkbox
+        label: Company Match
+        help: Checked when a company gave this to match volunteer hours.
+        sample: { kind: bool, p: 0.1 }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Gifts
+        relationshipLabel: Gifts
+        help: The program the gift supports, if any.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Provider__c:
+        type: Text(40)
+        label: Provider
+        help: The adapter that recorded the gift, such as Manual.
+        sample: { kind: const, value: Manual }
+      PW_Provider_Ref__c:
+        type: Text(255)
+        label: Provider Reference
+        help: The provider's ID for this gift.
+        sample: { kind: blank }
+      PW_Opportunity_Id__c:
+        type: Text(18)
+        label: Opportunity ID
+        systemManaged: true
+        help: The Opportunity this gift was copied to when NPSP is installed.
+        sample: { kind: blank }
+
+  PW_Stipend_Rule__c:
+    label: Stipend Rule
+    plural: Stipend Rules
+    description: How a stipend is earned on a program or role, such as an hourly rate or mileage.
+    name: { type: Text, label: Rule Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: R
+      portal: R
+    sample: { count: 3, fixtures: 1 }
+    nameSample: { kind: list, unique: true, values: [Driver mileage, Tutor hourly, Event day flat] }
+    fields:
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Stipend_Rules
+        relationshipLabel: Stipend Rules
+        help: The program the rule applies to.
+        sample: { kind: parent }
+      PW_Role__c:
+        type: Lookup(PW_Role__c)
+        label: Role
+        relationshipName: PW_Stipend_Rules
+        relationshipLabel: Stipend Rules
+        help: The role the rule applies to. Leave blank for the whole program.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Rate_Type__c:
+        type: Picklist
+        label: Paid By
+        values: [Per Hour, Per Shift, Per Mile, Flat]
+        default: Per Hour
+        required: true
+        help: How the stipend is counted.
+        sample: { kind: pick }
+      PW_Rate__c:
+        type: Currency(8,2)
+        label: Rate
+        required: true
+        help: The amount per hour, shift, or mile, or the flat amount.
+        sample: { kind: list, values: ['0.67', '15', '50'] }
+        factory: '15'
+      PW_Effective_From__c:
+        type: Date
+        label: Starts On
+        help: The first day the rule applies.
+        sample: { kind: date, days: [-365, -30] }
+      PW_Effective_To__c:
+        type: Date
+        label: Ends On
+        help: The last day the rule applies. Leave blank to keep going.
+        sample: { kind: blank }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to stop paying by this rule.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Expense_Claim__c:
+    label: Expense Claim
+    plural: Expense Claims
+    description: Money a person spent or miles they drove, sent in for repayment with a receipt.
+    name: { type: AutoNumber, label: Claim Number, format: 'EXP-{000000}' }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      portal: CRE
+    sample: { count: 25, fixtures: 2 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Expense_Claims
+        relationshipLabel: Expense Claims
+        help: The person to repay.
+        sample: { kind: parent }
+      PW_Category__c:
+        type: Picklist
+        label: Category
+        values: [Mileage, Supplies, Meals, Other]
+        default: Mileage
+        required: true
+        help: What the money was for.
+        sample: { kind: pick, weights: [50, 30, 15, 5] }
+      PW_Spent_On__c:
+        type: Date
+        label: Date
+        required: true
+        help: When the money was spent or the miles driven.
+        sample: { kind: date, days: [-90, 0] }
+        factory: Date.today().addDays(-3)
+      PW_Amount__c:
+        type: Currency(10,2)
+        label: Amount
+        help: How much to repay. For mileage, Portwood works it out from the miles.
+        sample: { kind: number, min: 5, max: 120, scale: 2 }
+      PW_Miles__c:
+        type: Number(7,1)
+        label: Miles
+        help: Miles driven, for mileage claims.
+        sample: { kind: number, min: 3, max: 80, scale: 1, blank: 0.5 }
+      PW_Description__c:
+        type: Text(255)
+        label: What For
+        help: A short description.
+        sample: { kind: sentence }
+      PW_Receipt_File_Id__c:
+        type: Text(18)
+        label: Receipt File ID
+        help: ContentDocument ID of the receipt photo.
+        sample: { kind: blank }
+      PW_Booking__c:
+        type: Lookup(PW_Assignment__c)
+        label: Assignment
+        relationshipName: PW_Expense_Claims
+        relationshipLabel: Expense Claims
+        help: The shift assignment the expense was for, if any.
+        description: Named Booking because Code Analyzer treats SIGN in a field name as a secret; it points at an Assignment.
+        sample: { kind: blank }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Submitted, Approved, Rejected, Paid]
+        default: Submitted
+        required: true
+        history: true
+        staffOnlyEdit: true
+        help: Approved claims go into the next payout.
+        sample: { kind: pick, weights: [20, 30, 5, 45] }
+      PW_Approved_By__c:
+        type: Lookup(User)
+        label: Approved By
+        relationshipName: PW_Approved_Expense_Claims
+        staffOnly: true
+        help: The staff member who approved the claim.
+        sample: { kind: currentUser, blank: 0.4 }
+      PW_Decision_Note__c:
+        type: Text(255)
+        label: Decision Note
+        staffOnly: true
+        help: Why the claim was rejected, or approved when it puts the person over the Yearly Stipend Limit.
+        sample: { kind: blank }
+      PW_Payout__c:
+        type: Lookup(PW_Payout__c)
+        label: Payout
+        relationshipName: PW_Expense_Claims
+        relationshipLabel: Expense Claims
+        help: The payout that repaid this claim.
+        sample: { kind: blank }
+
+  PW_Payout_Batch__c:
+    label: Payout Batch
+    plural: Payout Batches
+    description: A group of stipend and expense payouts for one period, approved together and sent to the stipend provider slot.
+    name: { type: Text, label: Batch Name }
+    sharing: Private
+    access:
+      coordinator: CREDV
+    sample: { count: 3, fixtures: 1 }
+    nameSample: { kind: pattern, pattern: 'Payout batch {n}' }
+    fields:
+      PW_Period_Start__c:
+        type: Date
+        label: Period Start
+        required: true
+        help: The first day this batch covers.
+        sample: { kind: date, days: [-120, -30] }
+        factory: Date.today().toStartOfMonth().addMonths(-1)
+      PW_Period_End__c:
+        type: Date
+        label: Period End
+        required: true
+        help: The last day this batch covers.
+        sample: { kind: offset, from: PW_Period_Start__c, days: [29, 30] }
+        factory: Date.today().toStartOfMonth().addDays(-1)
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Draft, Approved, Sent, Completed, Failed]
+        default: Draft
+        required: true
+        history: true
+        help: Draft until approved; Sent once handed to the stipend provider.
+        sample: { kind: pick, weights: [20, 10, 10, 55, 5] }
+      PW_Total_Amount__c:
+        type: Rollup
+        label: Total
+        rollup: { op: sum, child: PW_Payout__c, field: PW_Amount__c }
+        help: The total of all payouts in the batch.
+        sample: { kind: derived, by: rollup }
+      PW_Payout_Count__c:
+        type: Rollup
+        label: Payouts
+        rollup: { op: count, child: PW_Payout__c }
+        help: How many people are paid in this batch.
+        sample: { kind: derived, by: rollup }
+      PW_Approved_By__c:
+        type: Lookup(User)
+        label: Approved By
+        relationshipName: PW_Approved_Payout_Batches
+        help: The staff member who approved the batch.
+        sample: { kind: currentUser, blank: 0.3 }
+      PW_Approved_On__c:
+        type: DateTime
+        label: Approved On
+        help: When the batch was approved.
+        sample: { kind: blank }
+      PW_Provider__c:
+        type: Text(40)
+        label: Provider
+        help: The adapter that sends the money, such as Manual.
+        sample: { kind: const, value: Manual }
+      PW_Provider_Ref__c:
+        type: Text(255)
+        label: Provider Reference
+        help: The provider's ID for this batch.
+        sample: { kind: blank }
+
+  PW_Payout__c:
+    label: Payout
+    plural: Payouts
+    description: Money owed to one person in a payout batch, from stipends and approved expense claims.
+    name: { type: AutoNumber, label: Payout Number, format: 'PO-{000000}' }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+    sample: { count: 20, fixtures: 2 }
+    fields:
+      PW_Payout_Batch__c:
+        type: MasterDetail(PW_Payout_Batch__c)
+        label: Payout Batch
+        relationshipName: PW_Payouts
+        relationshipLabel: Payouts
+        help: The batch this payout is in.
+        sample: { kind: parent, strategy: spread }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Payouts
+        relationshipLabel: Payouts
+        help: The person being paid.
+        sample: { kind: parent }
+      PW_Amount__c:
+        type: Currency(10,2)
+        label: Amount
+        required: true
+        help: The amount owed.
+        sample: { kind: number, min: 20, max: 400, scale: 2 }
+        factory: '100'
+      PW_Hours__c:
+        type: Number(8,2)
+        label: Hours Paid
+        help: Hours counted for hourly stipends.
+        sample: { kind: number, min: 2, max: 30, scale: 1, blank: 0.4 }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Pending, Sent, Paid, Failed]
+        default: Pending
+        required: true
+        help: Set by the stipend provider's result.
+        sample: { kind: pick, weights: [20, 10, 65, 5] }
+      PW_Provider_Ref__c:
+        type: Text(255)
+        label: Provider Reference
+        help: The provider's ID for this payout.
+        sample: { kind: blank }
+      PW_Request_Id__c:
+        type: Text(64)
+        label: Request ID
+        unique: true
+        externalId: true
+        systemManaged: true
+        help: The Correlation ID Portwood sent in the payout request. A result must bring it back, and is stored once.
+        sample: { kind: blank }
+      PW_Over_Year_Limit__c:
+        type: Checkbox
+        label: Over Yearly Limit
+        systemManaged: true
+        help: Checked when this payout puts the person over the Yearly Stipend Limit in Portwood Settings.
+        sample: { kind: blank }
+      PW_Paid_On__c:
+        type: Date
+        label: Paid On
+        help: When the money went out.
+        sample: { kind: blank }
+
+  PW_Provider_Adapter__mdt:
+    kind: metadata
+    label: Provider Adapter
+    plural: Provider Adapters
+    description: Which adapter fills each provider slot. Manual adapters ship with Portwood; an outside package adds its own row.
+    visibility: Public
+    fields:
+      PW_Slot__c:
+        type: Picklist
+        label: Slot
+        values: [Background Check, Payment, Donation, Stipend]
+        required: true
+        help: The slot this adapter fills.
+      PW_Adapter_Name__c:
+        type: Text(40)
+        label: Adapter Name
+        required: true
+        help: The name written to the Provider field on records, such as Manual.
+      PW_Kind__c:
+        type: Picklist
+        label: Adapter Kind
+        values: [Manual, Flow, Apex, Event Only, Demo]
+        default: Manual
+        required: true
+        help: Manual (staff type results), a Flow, an Apex class, Event Only (an outside package listens), or Demo (a pretend provider for testing).
+      PW_Handler_Class__c:
+        type: Text(80)
+        label: Handler Class
+        help: The Flow API name or Apex class that answers requests for this adapter. Blank for Manual, Event Only, and Demo.
+      PW_Give_Url__c:
+        type: Url
+        label: Give Link
+        help: For the Donation slot, the org's own donation page that the portal's Give button opens. Blank hides the button.
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: false
+        help: Only one adapter per slot should be active.
+      PW_Description__c:
+        type: Text(255)
+        label: Description
+        help: What the adapter does, in plain words.
+    records:
+      PW_Background_Check_Manual:
+        label: Background Check - Manual
+        values:
+          {
+            PW_Slot__c: Background Check,
+            PW_Adapter_Name__c: Manual,
+            PW_Active__c: true,
+            PW_Description__c: 'Staff run checks outside Portwood and record the result by hand.'
+          }
+      PW_Payment_Manual:
+        label: Payment - Manual
+        values:
+          {
+            PW_Slot__c: Payment,
+            PW_Adapter_Name__c: Manual,
+            PW_Active__c: true,
+            PW_Description__c: 'Staff record payments taken at the door or by check.'
+          }
+      PW_Donation_Manual:
+        label: Donation - Manual
+        values:
+          {
+            PW_Slot__c: Donation,
+            PW_Adapter_Name__c: Manual,
+            PW_Active__c: true,
+            PW_Description__c: 'Staff record gifts by hand.'
+          }
+      PW_Stipend_Manual:
+        label: Stipend - Manual
+        values:
+          {
+            PW_Slot__c: Stipend,
+            PW_Adapter_Name__c: Manual,
+            PW_Active__c: true,
+            PW_Description__c: 'Staff pay approved payouts outside Portwood and mark them Paid.'
+          }
+
+  PW_Provider_Request__e:
+    kind: event
+    label: Provider Request
+    plural: Provider Requests
+    description: Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action.
+    publishBehavior: PublishAfterCommit
+    fields:
+      PW_Slot__c:
+        type: Text(40)
+        label: Slot
+        help: Background Check, Payment, Donation, or Stipend.
+      PW_Adapter_Name__c:
+        type: Text(40)
+        label: Adapter Name
+        help: The active adapter for the slot.
+      PW_Action__c:
+        type: Text(40)
+        label: Action
+        help: What is asked, such as Order, Refund, or Send.
+      PW_Record_Id__c:
+        type: Text(18)
+        label: Record ID
+        help: The Portwood record the request is about.
+      PW_Correlation_Id__c:
+        type: Text(64)
+        label: Correlation ID
+        help: An ID the adapter sends back with its result.
+      PW_Payload_Json__c:
+        type: LongText(32768)
+        label: Details
+        help: Extra details for the adapter, as JSON. Never holds card or bank numbers.

@@ -1,0 +1,199 @@
+# Recognition: milestones and badges, and who has reached or earned them.
+area: recognition
+label: Recognition
+description: Hour, shift, and anniversary milestones, staff-awarded badges, and each person's milestones and badges.
+
+objects:
+  PW_Milestone__c:
+    label: Milestone
+    plural: Milestones
+    description: A goal such as 100 hours or 5 years. Reaching it can send a thank-you email with an award PDF.
+    name: { type: Text, label: Milestone Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: R
+      shiftLead: R
+      eventStaff: R
+      portal: R
+    sample: { count: 6, fixtures: 2 }
+    nameSample: { kind: list, unique: true, values: [First Shift, 10 Hours, 50 Hours, 100 Hours, 500 Hours, 5 Years] }
+    fields:
+      PW_Milestone_Type__c:
+        type: Picklist
+        label: Type
+        values: [Hours, Shifts, Years, First Shift]
+        default: Hours
+        required: true
+        help: What is counted.
+        sample: { kind: pick, weights: [60, 15, 15, 10] }
+      PW_Threshold__c:
+        type: Number(8,0)
+        label: Reached At
+        required: true
+        help: The number that reaches the milestone, such as 100 for 100 hours.
+        sample: { kind: list, values: ['1', '10', '50', '100', '500', '5'] }
+        factory: '100'
+      PW_Badge__c:
+        type: Lookup(PW_Badge__c)
+        label: Badge
+        relationshipName: PW_Milestones
+        relationshipLabel: Milestones
+        help: A badge given when the milestone is reached, if any.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Thank_You_Note__c:
+        type: Text(255)
+        label: Thank-You Note
+        help: The line shown in the portal and the email when someone reaches it.
+        sample: { kind: sentence }
+      PW_Email_Award__c:
+        type: Checkbox
+        label: Email Certificate
+        help: Checked to email a printable certificate when someone reaches it.
+        sample: { kind: bool, p: 0.5 }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to stop awarding the milestone.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Volunteer_Milestone__c:
+    label: Volunteer Milestone
+    plural: Volunteer Milestones
+    description: A milestone a person has reached.
+    name: { type: AutoNumber, label: Number, format: 'VM-{000000}' }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: RV
+      eventStaff: RV
+      portal: R
+    sample: { count: 90, fixtures: 3, unique: [PW_Contact__c, PW_Milestone__c] }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Milestones
+        relationshipLabel: Milestones
+        help: The person who reached it.
+        sample: { kind: parent }
+      PW_Milestone__c:
+        type: Lookup(PW_Milestone__c)
+        label: Milestone
+        required: true
+        relationshipName: PW_Reached
+        relationshipLabel: People Who Reached It
+        help: The milestone reached.
+        sample: { kind: parent }
+      PW_Reached_On__c:
+        type: Date
+        label: Reached On
+        help: When it was reached.
+        sample: { kind: date, days: [-400, 0] }
+      PW_Notified__c:
+        type: Checkbox
+        label: Thanked
+        systemManaged: true
+        help: Checked once the thank-you was sent.
+        sample: { kind: bool, p: 0.9 }
+      PW_Award_File_Id__c:
+        type: Text(18)
+        label: Certificate File ID
+        help: ContentVersion ID of the certificate PDF, if one was made.
+        sample: { kind: blank }
+
+  PW_Badge__c:
+    label: Badge
+    plural: Badges
+    description: A badge staff give for something special, such as Rain or Shine.
+    name: { type: Text, label: Badge Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: R
+      shiftLead: R
+      eventStaff: R
+      portal: R
+    sample: { count: 6, fixtures: 2 }
+    nameSample:
+      { kind: list, unique: true, values: [Rain or Shine, Team Player, Early Bird, Mentor, Holiday Hero, Lead Star] }
+    fields:
+      PW_Icon_Name__c:
+        type: Text(80)
+        label: Icon
+        help: The name of the icon shown on the badge.
+        sample: { kind: list, values: [star, sun, heart, trophy, leaf] }
+      PW_Color__c:
+        type: Picklist
+        label: Color
+        valueSet: PW_Color
+        default: Blue
+        help: The badge color. Badges always show their name too.
+        sample: { kind: pick }
+      PW_Description__c:
+        type: Text(255)
+        label: What It Means
+        help: Why someone gets this badge, in plain words.
+        sample: { kind: sentence }
+      PW_Show_On_Portal__c:
+        type: Checkbox
+        label: Show on Portal
+        default: true
+        help: Clear this to keep the badge staff only.
+        sample: { kind: bool, p: 0.9 }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to retire the badge.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Volunteer_Badge__c:
+    label: Volunteer Badge
+    plural: Volunteer Badges
+    description: A badge a person has earned.
+    name: { type: AutoNumber, label: Number, format: 'VB-{000000}' }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: CRV
+      eventStaff: CRV
+      portal: R
+    sample: { count: 60, fixtures: 3, unique: [PW_Contact__c, PW_Badge__c] }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Badges
+        relationshipLabel: Badges
+        help: The person who earned it.
+        sample: { kind: parent }
+      PW_Badge__c:
+        type: Lookup(PW_Badge__c)
+        label: Badge
+        required: true
+        relationshipName: PW_Earned
+        relationshipLabel: People Who Earned It
+        help: The badge earned.
+        sample: { kind: parent }
+      PW_Earned_On__c:
+        type: Date
+        label: Earned On
+        help: When it was earned.
+        sample: { kind: date, days: [-300, 0] }
+      PW_Given_By__c:
+        type: Lookup(User)
+        label: Given By
+        relationshipName: PW_Given_Badges
+        help: The staff member who gave it. Blank when a milestone gave it.
+        sample: { kind: currentUser, blank: 0.5 }
+      PW_Reason__c:
+        type: Text(255)
+        label: Reason
+        help: Why it was given.
+        sample: { kind: sentence, blank: 0.5 }

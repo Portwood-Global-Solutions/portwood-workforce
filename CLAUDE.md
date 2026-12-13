@@ -18,7 +18,7 @@ Portwood Workforce is a free, open-source volunteer, workforce, and event manage
 11. **Tests planned with each feature.** Every task card carries its test plan, written before its code, by a different agent than the builder.
 12. **Every feature ships with a how-to knowledge article** in `docs/how-to/`, using `docs/how-to/_TEMPLATE.md`: each step in order, a screenshot of every step taken from the scratch org, and click-through links that open the exact screen in the org and link to the next article. Articles ship inside the package as in-app help (no outside connection) and publish to the docs site. The Playwright journey runs retake the screenshots so they never go stale. A feature is not done until its article is merged and the in-app help panel links to it.
 
-13. **Every feature is testable through a script, to catch regressions.** Beyond the scratch org testing environment, each feature gets regression scripts, written with its test plan before its code: a Playwright flow through its React or LWC screens and an API-level script against its services, both tagged with the task card ID (`@card:<ID>`). `npm run regression -- --card <ID>` runs one feature and `npm run regression` runs the whole suite, against a fresh scratch org seeded through `PW_TestDataFactory` and the sample data generator. CI runs the scripts for the features a pull request touches; the merge queue runs the full suite; a red script blocks the merge. The same Playwright runs capture the how-to article screenshots.
+13. **Every feature is testable through a script, to catch regressions.** Beyond the scratch org testing environment, each feature gets regression scripts, written with its test plan before its code: a Playwright flow through its React or LWC screens and an API-level script against its services, both tagged with the task card ID (`@card:<ID>`). `npm run regression -- --card <ID>` runs one feature and `npm run regression` runs the whole suite, against a fresh scratch org seeded through `PW_TestDataFactory` and the sample data generator. The maintainer's local `npm run ci:local` runs the scripts for the features a change touches, and `npm run ci:local -- --full` runs the full suite; a red script blocks the merge. The same Playwright runs capture the how-to article screenshots.
 
 14. **Name**: the product is **Portwood Workforce** (packages Portwood Workforce, Portwood Workforce Portal, Portwood Workforce for DocGen, Portwood Workforce Email Connectors). Keep volunteer words where they describe the domain: volunteers as people, Volunteer Status, the Volunteers list, "Volunteers for Salesforce" (V4S). Keep the shift, assignment, and hours model general enough that a non-volunteer worker (for example paid staff) could be added later without a rewrite: no volunteer-only assumptions baked into object or service names for Shift, Assignment, Time Entry, Role, or Eligibility.
 
@@ -30,14 +30,14 @@ Portwood Workforce is a free, open-source volunteer, workforce, and event manage
 4. Every feature testable through a script (standing rule 13): a UI flow and an API script per feature, tagged with its card ID, run on every PR that touches it and in full in the merge queue.
 5. Every file has one owner: the task card lists the files it may change; CI rejects a PR that touches others.
 6. Small tasks: one module slice, about 400 changed lines at most, with its own tests.
-7. CI is the only judge: deploy to a scratch org, Apex tests with 90%+ coverage on changed classes, Vitest and Jest, Code Analyzer at zero, drift check, guest security suite when guest code changes.
+7. The checks are the judge. GitHub CI runs the static checks on every pull request and in the merge queue (format, lint, types, generator drift, contracts, acceptance, docs, Vitest and builds, Code Analyzer at zero). The maintainer's local `npm run ci:local` on a fresh scratch org is the judge for org-backed checks: deploy, Apex tests with 90%+ coverage on changed classes, the guest security suite when guest code changes, and the touched cards' regression scripts. GitHub CI never signs in to a Salesforce org, because the Dev Hub is a production org (Dave, Dec 13; `docs/build/org-checks.md`).
 8. Code Analyzer stays at zero (above).
-9. Merge queue re-validates combined changes in a fresh org.
+9. Before merging, the maintainer re-validates the combined changes in a fresh scratch org with `npm run ci:local` (`--full` for releases and multi-branch merges); the merge queue re-runs the static checks.
 10. Stop the line: if main goes red, merges pause until it is fixed or reverted.
 11. No skipped tests. Fix flaky tests; never skip, disable, or delete them.
 12. Bounded retries: three CI attempts per card, then the conductor splits or reassigns.
 13. Fresh eyes: reviewers and the red team get the code and the score, never the builder's reasoning.
-14. Nightly rehearsal: build beta versions from main, install into fresh orgs (plain, with NPSP, with DocGen), run every golden journey.
+14. Rehearsal (run locally by the maintainer before each release, not on a schedule in GitHub): build beta versions from main, install into fresh orgs (plain, with NPSP, with DocGen), run every golden journey.
 15. Upgrades from day one: each rehearsal upgrades the previous install.
 16. Every feature ships with its how-to article (above).
 

@@ -1,0 +1,42 @@
+# Emails the Training service sends. Format: score/templates/README.md.
+templates:
+  PW_Course_Enrollment:
+    audience: volunteer
+    when: Staff enroll someone in a course.
+    sentBy: [Training.enrollInCourse]
+    optOut: transactional
+    merge: [courseName, courseLink]
+    subject: email.courseEnrollment.subject
+    body: email.courseEnrollment.body
+  PW_Proof_Approved:
+    audience: volunteer
+    when: Staff approve a credential someone uploaded.
+    sentBy: [Training.decideCredentials]
+    optOut: transactional
+    merge: [credentialName, expiresOn]
+    subject: email.proofApproved.subject
+    body: email.proofApproved.body
+  PW_Proof_Declined:
+    audience: volunteer
+    when: 'Staff decline a credential someone uploaded, with the reason.'
+    sentBy: [Training.decideCredentials]
+    optOut: transactional
+    merge: [credentialName, note, uploadLink]
+    subject: email.proofDeclined.subject
+    body: email.proofDeclined.body
+  PW_Proof_Expiring:
+    audience: volunteer
+    when: A credential or course will expire soon.
+    sentBy: [Training.expireCredentials]
+    optOut: transactional
+    merge: [credentialName, expiresOn, renewLink]
+    subject: email.proofExpiring.subject
+    body: email.proofExpiring.body
+  PW_Proof_Expired:
+    audience: volunteer
+    when: A credential or course has expired.
+    sentBy: [Training.expireCredentials]
+    optOut: transactional
+    merge: [credentialName, renewLink]
+    subject: email.proofExpired.subject
+    body: email.proofExpired.body

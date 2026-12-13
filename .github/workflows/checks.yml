@@ -1,0 +1,160 @@
+# The static checks every change must pass: format, lint, types, generators, contracts, acceptance,
+# docs, tool tests, UI bundle tests and builds, and the full Code Analyzer scan. Called by ci.yml
+# (pull requests) and merge-queue.yml (the merge queue), with the same job id, so the required status
+# check has the same name in both places.
+#
+# GitHub CI never signs in to a Salesforce org. The Dev Hub is the maintainer's production org, and
+# there is no standing credential to it outside the maintainer's machine. The org-backed checks
+# (fresh scratch org deploy, Apex tests with the coverage gate, guest security suite, regression
+# scripts) run locally with `npm run ci:local`; see docs/build/org-checks.md.
+name: Portwood Workforce checks
+
+on:
+  workflow_call:
+    inputs:
+      base:
+        description: The commit the change is compared with (the target branch).
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  # Node 22.18 or later runs the TypeScript tools with plain node.
+  NODE_VERSION: '22.x'
+  SF_DISABLE_AUTOUPDATE: 'true'
+  SF_DISABLE_TELEMETRY: 'true'
+  FORCE_COLOR: '0'
+
+jobs:
+  static:
+    name: Format, lint, generators, docs, Code Analyzer
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Check the Node version
+        run: node -e "const [major, minor] = process.versions.node.split('.').map(Number); if (major < 22 || (major === 22 && minor < 18)) { console.error('Node 22.18 or later is required, found ' + process.version); process.exit(1); }"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Create the package folders
+        # sfdx-project.json lists four package folders; git keeps no empty folders.
+        run: mkdir -p force-app/core/main/default force-app/portal/main/default force-app/docgen-bridge/main/default force-app/email-connectors/main/default
+
+      - name: Prettier
+        run: npm run format:check
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: TypeScript
+        run: npm run typecheck
+
+      - name: Generators report no drift (--check)
+        run: npm run generate:check
+
+      - name: Help generator --check
+        run: node tools/generators/help/index.ts --check
+
+      - name: Contracts and task cards validate
+        run: npm run contracts:validate
+
+      - name: Acceptance scenarios match the task cards
+        run: npm run acceptance:check
+
+      - name: A fresh generator run changes nothing
+        run: |
+          npm run generate
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Generated files are out of date. Run npm run generate and commit the result."
+            git status --porcelain
+            git --no-pager diff --stat
+            exit 1
+          fi
+
+      - name: Docs lint
+        run: npm run docs:lint
+
+      - name: Generator tests
+        run: |
+          npm run test:tokens
+          npm run test:regression-tools
+          npm run test:ci-scripts
+          npm run test:model
+          npm run test:sample-data
+          npm run test:security-todo
+
+      - name: Regression scripts cover every scenario, and done cards have no fixme
+        # Every @card:<ID> scenario has a test with the same title in that card's spec; a card marked
+        # status: done has no test.fixme or test.skip left (tests/regression/README.md).
+        run: node tools/generators/regression/index.ts --check
+
+      - name: Vitest and build for the UI bundles
+        # Code Analyzer's uibundle engine scans the built bundle, so every bundle is built here.
+        env:
+          CI: 'true'
+        run: |
+          found=0
+          for manifest in $(git ls-files 'force-app/*/main/default/uiBundles/*/package.json'); do
+            bundle="$(dirname "$manifest")"
+            found=1
+            echo "::group::Install: $bundle"
+            (cd "$bundle" && npm ci)
+            echo "::endgroup::"
+            if node -e "process.exit(require('./$manifest').scripts?.test ? 0 : 1)"; then
+              echo "::group::Vitest: $bundle"
+              (cd "$bundle" && npm test)
+              echo "::endgroup::"
+            fi
+            echo "::group::Build: $bundle"
+            (cd "$bundle" && npm run build)
+            echo "::endgroup::"
+          done
+          if [ "$found" = 0 ]; then echo "No UI bundles yet."; fi
+
+      - name: Set up Java for Code Analyzer (PMD, CPD, Graph Engine)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Python for Code Analyzer (Flow Scanner)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install the Salesforce CLI and Code Analyzer
+        # Pinned: 5.17.0 is the first release with the uibundle engine. Raise it on purpose, then rescan.
+        run: |
+          npm install --global @salesforce/cli@2
+          sf plugins install @salesforce/plugin-code-analyzer@5.17.0
+          sf --version
+          sf plugins
+
+      - name: Code Analyzer custom rules still work
+        run: npm run scan:test-rules
+
+      - name: Code Analyzer reports zero
+        # scan.ts also fails when Code Analyzer says "Parsing error": it skips a file it cannot
+        # parse and still counts zero, so a skipped file must never pass.
+        run: npm run scan
+
+      - name: Upload Code Analyzer reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-analyzer-${{ github.run_id }}-${{ github.run_attempt }}
+          path: reports/code-analyzer/
+          if-no-files-found: ignore

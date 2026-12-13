@@ -1,0 +1,411 @@
+// Regression script for PRV-004 (API, through the Apex REST resources): Provider slots service: stipends.
+// Skeleton written by tools/generators/regression from the @card:PRV-004 scenarios in
+// score/acceptance/prv.feature. Each test.fixme is a scenario that is not built yet;
+// the card's builder turns each one into a real test and keeps its title. The generator never
+// rewrites this file once it exists (tests/regression/README.md).
+
+import { test } from '../../lib/fixtures.ts';
+
+test.describe('PRV-004 Provider slots service: stipends', () => {
+    test.fixme(
+        'The signed-in volunteer claims mileage or an expense with a receipt photo @card:PRV-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And Portwood Settings Stipends On is checked
+            // And a Stipend Rule "Driver mileage" with Paid By "Per Mile" and Rate 0.50
+            // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+            // When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with:
+            //   """json
+            //   { "claim": { "kind": "Mileage", "claimDate": "{yesterday}", "miles": 24, "description": "Food delivery route", "receipt": { "fileName": "odometer.jpg", "fileBase64": "{small jpeg}" } } }
+            //   """
+            // Then the answer is HTTP 200 with an ExpenseClaimView whose kind is "Mileage" and status is "Submitted"
+            // And one Expense Claim (PW_Expense_Claim__c) is saved with:
+            //   | field                                     | value               |
+            //   | Person (PW_Contact__c)                    | Ava Reed            |
+            //   | Category (PW_Category__c)                 | Mileage             |
+            //   | Date (PW_Spent_On__c)                     | yesterday           |
+            //   | Miles (PW_Miles__c)                       | 24                  |
+            //   | What For (PW_Description__c)              | Food delivery route |
+            //   | Status (PW_Status__c)                     | Submitted           |
+            // And the Expense Claim's Receipt File ID points at a saved file "odometer.jpg"
+        }
+    );
+
+    test.fixme(
+        'Submit my expense claim is refused when an answer is missing or wrong @card:PRV-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And Portwood Settings Stipends On is checked
+            // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+            // And these cases, each tried on its own:
+            //   | problem                                          |
+            //   | kind is "Supplies" and there is no receipt       |
+            //   | kind is "Supplies" and amount is missing         |
+            //   | kind is "Mileage" and miles is missing           |
+            //   | amount is -10                                    |
+            //   | claimDate is 5 days from today                   |
+            //   | the receipt file is larger than 3 MB             |
+            // When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a claim where the case's problem
+            // Then the answer is HTTP 400 with label key "PW_Error_Validation"
+            // And no Expense Claim is saved
+        }
+    );
+
+    test.fixme(
+        'Submit my expense claim is refused when stipends are turned off @card:PRV-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And Portwood Settings Stipends On is not checked
+            // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+            // When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a complete mileage claim
+            // Then the answer is HTTP 400 with label key "PW_Error_Feature_Off"
+            // And no Expense Claim is saved
+        }
+    );
+
+    test.fixme(
+        'ProviderSlots stipends refuses a missing, expired, or forged session @card:PRV-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And Portwood Settings Stipends On is checked
+            // And these cases, each tried on its own:
+            //   | session                                                                   |
+            //   | no session                                                                |
+            //   | a blank session                                                           |
+            //   | a portal session with Sign-In Type "Magic Link" that expired 1 minute ago |
+            //   | a portal session with Sign-In Type "Magic Link" that was revoked          |
+            //   | a forged session key that matches no Portal Session                       |
+            //   | a portal session with Sign-In Type "Kiosk" (no self scope)                |
+            // And "Ava Reed" has the case's session
+            // When the portal posts to portwood/v1/provider-slots/submitMyExpenseClaim with that session and a complete mileage claim
+            // Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+            // And no query ran in the ProviderSlots service
+            // And no Expense Claim or file is saved
+        }
+    );
+
+    test.fixme(
+        "A volunteer cannot claim against someone else's assignment @card:PRV-004",
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.submitMyExpenseClaim @guest @negative @security
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And Portwood Settings Stipends On is checked
+            // And a volunteer "Ben Ortiz" with an Assignment "A-9" on a Shift that ended yesterday
+            // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+            // When "Ava Reed" posts to portwood/v1/provider-slots/submitMyExpenseClaim with a complete mileage claim that names Assignment "A-9"
+            // Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+            // And no Expense Claim is saved
+        }
+    );
+
+    test.fixme('Claims waiting for approval @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And these Expense Claims:
+        //   | Person    | Category | Amount | Status    |
+        //   | Ava Reed  | Mileage  | 12.00  | Submitted |
+        //   | Ben Ortiz | Supplies | 30.00  | Submitted |
+        //   | Cy Lane   | Meals    | 15.00  | Approved  |
+        // When "Casey Coordinator" calls ProviderSlots.listExpenseClaims with:
+        //   """json
+        //   { "statuses": ["Submitted"] }
+        //   """
+        // Then the call returns 2 ExpenseClaimViews, for "Ava Reed" and "Ben Ortiz"
+    });
+
+    test.fixme('List expense claims runs in user mode @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims @negative @security
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And a staff user "Una Unlisted" with no Portwood permission set
+        // And 3 Expense Claims with Status "Submitted"
+        // When "Una Unlisted" calls ProviderSlots.listExpenseClaims with statuses ["Submitted"]
+        // Then the call returns no rows or is refused
+    });
+
+    test.fixme('List 200 expense claims in one call @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.listExpenseClaims @bulk
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And 200 Expense Claims with Status "Submitted"
+        // When "Casey Coordinator" calls ProviderSlots.listExpenseClaims with statuses ["Submitted"]
+        // Then the call returns 200 ExpenseClaimViews
+        // And the call uses at most 1 SOQL query, 0 DML statements, and 300 ms of CPU
+    });
+
+    test.fixme('Approve or reject claims @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And an Expense Claim "EC-1" for "Ava Reed" with Status "Submitted"
+        // And an Expense Claim "EC-2" for "Ben Ortiz" with Status "Submitted"
+        // When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims with:
+        //   """json
+        //   { "claimIds": ["{Expense Claim EC-1}", "{Expense Claim EC-2}"], "outcome": "Approved" }
+        //   """
+        // Then the call returns 2 RecordResults with success true
+        // And Expense Claims "EC-1" and "EC-2" have Status "Approved" and Approved By "Casey Coordinator"
+        // And a Message is logged for "Ava Reed" and for "Ben Ortiz" about their claim
+    });
+
+    test.fixme('Decide expense claims is refused for more than 200 claims @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @negative
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims with 201 claimIds and outcome "Rejected"
+        // Then the call is refused with "PW_Error_Too_Many"
+    });
+
+    test.fixme('Approving a claim over the yearly limit needs a note @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @negative
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And the Portwood Settings Yearly Stipend Limit is 600.00
+        // And "Ava Reed" has been paid 590.00 this year and has a Submitted Expense Claim "EC-1" for 20.00
+        // When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims for "EC-1" with outcome "Approved" and no note
+        // Then the call returns 1 RecordResult with success false and errorKey "PW_Error_Prv_Needs_Note"
+        // And Expense Claim "EC-1" keeps Status "Submitted"
+        // And when "Casey Coordinator" calls it again with the note "Board approved", "EC-1" has Status "Approved" and Decision Note "Board approved"
+    });
+
+    test.fixme('Decide 200 expense claims in one call @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.decideExpenseClaims @bulk
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And 200 Expense Claims with Status "Submitted"
+        // When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims with all 200 claimIds and outcome "Approved"
+        // Then the call returns 200 RecordResults with success true
+        // And the call uses at most 2 SOQL queries, 2 DML statements, and 1000 ms of CPU
+    });
+
+    test.fixme(
+        'Gather approved stipends and claims for a period into payouts, checking year-to-date thresholds @card:PRV-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.buildPayoutBatch
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And the Stipends slot uses the "Demo" adapter
+            // And "Ava Reed" has 2 approved Expense Claims last month for 12.00 and 18.00
+            // And "Ben Ortiz" has 1 approved Expense Claim last month for 30.00
+            // And "Cy Lane" has 1 approved Expense Claim this month for 9.00
+            // When "Adrian Admin" calls ProviderSlots.buildPayoutBatch with:
+            //   """json
+            //   { "range": { "startDate": "{first day of last month}", "endDate": "{last day of last month}" } }
+            //   """
+            // Then the call returns a PayoutBatchView with payouts 2, total 60.00, and status "Draft"
+            // And the Payout Batch has a Payout of 30.00 for "Ava Reed" and a Payout of 30.00 for "Ben Ortiz"
+            // And the 3 claims from last month keep Status "Approved" and each points at its Payout
+            // And "Cy Lane"'s claim has no Payout
+            // And with the Portwood Settings Yearly Stipend Limit blank, overYearLimit is 0 and no Payout has Over Yearly Limit checked
+        }
+    );
+
+    test.fixme('Build payout batch is refused @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.buildPayoutBatch @negative
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And these cases, each tried on its own:
+        //   | state                                                                   | range                                    | labelKey                    |
+        //   | the Stipends slot uses the "Demo" adapter                               | a range whose end is before its start    | PW_Error_Validation         |
+        //   | the Stipends slot uses the "Flow" adapter with a Flow name that no longer exists | last month                      | PW_Error_Prv_Slot_Not_Ready |
+        // And the case's state
+        // When "Adrian Admin" calls ProviderSlots.buildPayoutBatch with the case's range
+        // Then the call is refused with the case's labelKey
+        // And no Payout Batch is saved
+    });
+
+    test.fixme(
+        "A CSV of a payout batch for the org's accounts payable tool @card:PRV-004",
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.exportPayoutCsv
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And a Payout Batch "PB-1" with a Payout of 30.00 for "Ava Reed" and a Payout of 30.00 for "Ben Ortiz"
+            // When "Adrian Admin" calls ProviderSlots.exportPayoutCsv with the Id of "PB-1"
+            // Then the call returns a FileLink whose fileName ends in ".csv"
+            // And the CSV has a header row and 2 payout rows whose amounts add up to 60.00
+            // And the CSV holds no bank account or tax ID numbers
+        }
+    );
+
+    test.fixme(
+        'Export payout CSV is refused for an Id that is not a batch @card:PRV-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.exportPayoutCsv @negative
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // When "Adrian Admin" calls ProviderSlots.exportPayoutCsv with the Id of a deleted Payout Batch
+            // Then the call is refused with "PW_Error_Not_Found"
+        }
+    );
+
+    test.fixme("Store payout results from the org's payment tool @card:PRV-004", { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And a Payout Batch "PB-1" with Status "Sent" and Payouts for "Ava Reed" and "Ben Ortiz" with known requestKeys
+        // When the system calls ProviderSlots.recordPayoutResults through the Record Payout action (PW_RecordPayoutAction) with a Paid result for each Payout
+        // Then the call returns 2 RecordResults with success true
+        // And both Payouts have Status "Paid" and a Provider Reference
+        // And Payout Batch "PB-1" has Status "Completed"
+        // And a Message is logged for "Ava Reed" and for "Ben Ortiz" about their payout
+    });
+
+    test.fixme(
+        'Record payout results refuses unknown and repeated results @card:PRV-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And these cases, each tried on its own:
+            //   | state                                | key                | labelKey                     |
+            //   | and Status "Sent"                    | not-a-real-request | PW_Error_Prv_Unknown_Request |
+            //   | whose Paid result was already stored | {request key 1}    | PW_Error_Prv_Replayed_Result |
+            // And a Payout "PO-1" for "Ava Reed" with requestKey "{request key 1}" the case's state
+            // When the system calls ProviderSlots.recordPayoutResults with a Paid result for "PO-1" and requestKey the case's key
+            // Then the RecordResult has success false and errorKey the case's labelKey
+            // And Payout "PO-1" is unchanged
+        }
+    );
+
+    test.fixme(
+        'Record payout results is refused for more than 200 results @card:PRV-004',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system @negative
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // When the system calls ProviderSlots.recordPayoutResults with 201 results
+            // Then the call is refused with "PW_Error_Too_Many"
+        }
+    );
+
+    test.fixme('Store 200 payout results in one call @card:PRV-004', { tag: '@api' }, async () => {
+        // Tags: @card:PRV-004 @api @op:ProviderSlots.recordPayoutResults @system @bulk
+        // Given the default Portwood Settings
+        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+        // And a volunteer "Ava Reed" with Volunteer Status "Active"
+        // And no request in this feature makes an HTTP callout
+        // And a Payout Batch with 200 Payouts with Status "Sent" and known requestKeys
+        // When the system calls ProviderSlots.recordPayoutResults with a Paid result for each
+        // Then the call returns 200 RecordResults with success true
+        // And the call uses at most 2 SOQL queries, 3 DML statements, and 1500 ms of CPU
+    });
+});

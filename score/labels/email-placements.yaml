@@ -1,0 +1,30 @@
+# Subjects and bodies of the emails in score/templates/placements.yaml. Messaging adds the greeting,
+# the logo, and the footer. Format: score/labels/README.md.
+
+email.placementThankYou.subject:
+  customLabel: PW_Email_Placement_Thank_You_Subject
+  en: Thank you for serving as {role}
+  es: Gracias por servir como {role}
+  es_review: true
+  description: Subject of the thank-you sent when a placement ends.
+
+email.placementThankYou.body:
+  customLabel: PW_Email_Placement_Thank_You_Body
+  en: 'Thank you for serving as {role} from {start} to {end}. You gave {hours} hours. That made a real difference. We hope to see you again soon.'
+  es: 'Gracias por servir como {role} del {start} al {end}. Diste {hours} horas. Eso hizo una gran diferencia. Esperamos verte pronto.'
+  es_review: true
+  description: Body of the thank-you sent when a placement ends.
+
+email.placementEnding.subject:
+  customLabel: PW_Email_Placement_Ending_Subject
+  en: '{who} ends as {role} on {end}'
+  es: '{who} termina como {role} el {end}'
+  es_review: true
+  description: Subject of the weekly note to a supervisor about a placement that ends soon.
+
+email.placementEnding.body:
+  customLabel: PW_Email_Placement_Ending_Body
+  en: 'The time for {who} as {role} ends on {end}. Do you want to renew it, or let it end? Open it here: {link}'
+  es: 'El tiempo de {who} como {role} termina el {end}. ¿Quieres renovarlo o dejar que termine? Ábrelo aquí: {link}'
+  es_review: true
+  description: Body of the weekly note to a supervisor about a placement that ends soon.

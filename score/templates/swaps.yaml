@@ -1,0 +1,42 @@
+# Emails the Swaps service sends. Format: score/templates/README.md.
+templates:
+  PW_Swap_Claimed:
+    audience: volunteer
+    when: 'Someone claims a shift a volunteer offered, and staff still need to approve the swap.'
+    sentBy: [Swaps.claimSwap]
+    optOut: transactional
+    merge: [shiftName, shiftStart, claimerName]
+    subject: email.swapClaimed.subject
+    body: email.swapClaimed.body
+  PW_Swap_Approved:
+    audience: volunteer
+    when: 'A swap is approved, by staff or automatically; both people get it.'
+    sentBy: [Swaps.claimSwap, Swaps.decideSwaps]
+    optOut: transactional
+    merge: [shiftName, shiftStart, note]
+    subject: email.swapApproved.subject
+    body: email.swapApproved.body
+  PW_Swap_Declined:
+    audience: volunteer
+    when: Staff decline a swap; the person who claimed the shift gets it.
+    sentBy: [Swaps.decideSwaps]
+    optOut: transactional
+    merge: [shiftName, shiftStart, note]
+    subject: email.swapDeclined.subject
+    body: email.swapDeclined.body
+  PW_Cover_Needed:
+    audience: volunteer
+    when: 'A shift needs someone to cover it, and this person is in the next round of good fits.'
+    sentBy: [Swaps.requestCoverage, Swaps.requestLedCoverage, Swaps.sendCoverageWaves]
+    optOut: reminder
+    merge: [shiftName, shiftStart, locationName, claimLink]
+    subject: email.coverNeeded.subject
+    body: email.coverNeeded.body
+  PW_Open_Shift_Offer:
+    audience: volunteer
+    when: The nightly fill finds an open shift soon that fits this person.
+    sentBy: [Swaps.runAutoFill]
+    optOut: reminder
+    merge: [shiftName, shiftStart, locationName, bookLink]
+    subject: email.openShiftOffer.subject
+    body: email.openShiftOffer.body

@@ -60,20 +60,28 @@ npm run regression -- --card <ID>   # one feature
 npm run regression                  # the whole suite
 ```
 
-They run against a fresh scratch org seeded through `PW_TestDataFactory` and the sample data generator. CI runs the scripts for the features a pull request touches, and the merge queue runs them all. The same Playwright runs take the how-to article screenshots.
+They run against a fresh scratch org seeded through `PW_TestDataFactory` and the sample data generator. The maintainer's local org gate (`npm run ci:local`) runs the scripts for the features a pull request touches, and `npm run ci:local -- --full` runs them all. The same Playwright runs take the how-to article screenshots.
 
-### CI is the judge
+### The checks are the judge
 
-A pull request merges only when CI is green. CI:
+A pull request merges only when both kinds of checks are green (see `docs/build/org-checks.md`).
+
+**GitHub CI** runs the static checks on every pull request and again in the merge queue:
+
+1. Prettier, ESLint, and TypeScript;
+2. every generator, failing on any difference, and the in-app help check;
+3. the contracts, acceptance scenario, and docs lint checks, and the tool tests;
+4. Vitest and the build of each UI bundle;
+5. Salesforce Code Analyzer, at zero.
+
+**The org-backed checks** run on the maintainer's machine with `npm run ci:local`, because no standing sign-in to the Dev Hub exists outside it. The run:
 
 1. deploys the change to a fresh scratch org;
-2. runs the Apex tests (90% or more on changed classes), Vitest, Jest, and the regression scripts for the features you touched;
-3. runs Salesforce Code Analyzer;
-4. runs every generator and fails on any difference;
-5. runs the guest security suite when portal code changed;
-6. runs the docs lint and the in-app help check.
+2. runs the Apex tests (90% or more on changed classes);
+3. runs the guest security suite when portal code changed;
+4. runs the regression scripts for the features you touched.
 
-The merge queue runs it all again with the other changes in the batch. If `main` goes red, merges stop until it is fixed or reverted.
+The pull request template has a box for it. If `main` goes red, merges stop until it is fixed or reverted.
 
 ### Code Analyzer reports zero
 

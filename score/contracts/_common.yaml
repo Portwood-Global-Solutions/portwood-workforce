@@ -1,0 +1,51 @@
+# Shared by every contract: types and error keys any service may use.
+# Service files refer to these by name; they are not repeated per service.
+
+enums:
+  Decision: [Approved, Declined]
+  ExportFormat: [Csv, Pdf, Word]
+
+# Enums whose values come from a model picklist (score/model). npm run contracts:validate checks
+# they match; `none` marks an enum that only looks like a picklist.
+picklists:
+  Decision: none
+
+types:
+  DateRange:
+    description: A span of days, start and end included, in the org's time zone.
+    fields:
+      startDate: Date
+      endDate: Date
+  SubmitResult:
+    description: The same answer for every caller, so a public form never reveals whether an email address is known.
+    fields:
+      accepted: Boolean
+      messageKey: String
+  RecordResult:
+    description: The outcome for one record in a bulk call. Bulk calls never fail as a whole for one bad record.
+    fields:
+      recordId: Id?
+      success: Boolean
+      errorKey: String?
+  FileInput:
+    description: A file sent from a browser. The service stores it as a ContentVersion.
+    fields:
+      fileName: { type: String, maxLength: 255 }
+      fileBase64: { type: String, maxLength: 4194304, description: Base64 file content of a file up to 3 MB }
+  FileLink:
+    description: A file the caller may download.
+    fields:
+      contentVersionId: Id
+      fileName: String
+      downloadUrl: String
+
+errors:
+  PW_Error_Not_Authorized: You can't do that. Sign in again, or ask a coordinator for access.
+  PW_Error_Not_Found: We couldn't find that. It may have been removed.
+  PW_Error_Validation: Something needs a fix. Check the answers marked in red.
+  PW_Error_Too_Many: That is too many at once. Pick 200 or fewer and try again.
+  PW_Error_Rate_Limited: Too many tries. Wait a few minutes, then try again.
+  PW_Error_Feature_Off: This part of Portwood is turned off. An admin can turn it on in Portwood Settings.
+  PW_Error_Stale_Record: Someone else changed this just now. Reload the page and try again.
+  PW_Error_Not_Implemented: This part of Portwood is not built yet.
+  PW_Error_Unexpected: Something went wrong. Try again. If it keeps happening, tell your admin.

@@ -1,0 +1,38 @@
+# Error messages from score/contracts/assignment.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+assignment.error.shiftFull:
+  customLabel: PW_Error_Asg_Shift_Full
+  en: This shift is full. You can join the waitlist instead.
+  es: Este turno está lleno. Puedes unirte a la lista de espera.
+  es_review: true
+  description: The shift has no open spots left.
+
+assignment.error.overlap:
+  customLabel: PW_Error_Asg_Overlap
+  en: You already have a shift at that time.
+  es: Ya tienes un turno a esa hora.
+  es_review: true
+  description: The person already has a shift that overlaps this one.
+
+assignment.error.notEligible:
+  customLabel: PW_Error_Asg_Not_Eligible
+  en: You can't take this shift yet. See what's missing below.
+  es: Todavía no puedes tomar este turno. Mira abajo lo que falta.
+  es_review: true
+  description: The person is missing a requirement, such as a waiver or a training.
+
+assignment.error.tooLateToCancel:
+  customLabel: PW_Error_Asg_Too_Late_To_Cancel
+  en: This shift starts too soon to cancel here. Call your coordinator.
+  es: Este turno empieza muy pronto para cancelarlo aquí. Llama a tu coordinador.
+  es_review: true
+  description: The time to cancel before the shift has passed.
+
+assignment.error.notYourMember:
+  customLabel: PW_Error_Asg_Not_Your_Member
+  en: You can only sign up people in your own group or family.
+  es: Solo puedes inscribir a personas de tu propio grupo o familia.
+  es_review: true
+  description: A leader tried to sign up someone outside their group or household.
