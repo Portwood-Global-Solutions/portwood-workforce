@@ -71,6 +71,7 @@ cards:
     implements: []
     consumes: []
     files:
+      - score/labels/console-shell.yaml
       - force-app/core/main/default/uiBundles/PW_Console/src/routes.tsx
       - force-app/core/main/default/uiBundles/PW_Console/src/console/ConsoleLayout.tsx
       - force-app/core/main/default/uiBundles/PW_Console/src/console/navigation.ts
@@ -249,6 +250,7 @@ cards:
     covers:
       - CON-001
       - CON-002
+      - CON-004
     files: []
     test_files: []
     read_only:
@@ -256,6 +258,7 @@ cards:
     depends_on:
       - CON-001
       - CON-002
+      - CON-004
     acceptance:
       feature: score/acceptance/con.feature
       scenarios: []
@@ -263,6 +266,7 @@ cards:
       unit:
         - 'CON-001: tests written apart from the code (routes.test.tsx, ConsoleLayout.test.tsx, navigation.test.ts, console.test.tsx, ApiProvider.test.tsx); regression scripts tests/regression/ui/con/CON-001.spec.ts and tests/regression/api/con/CON-001.spec.ts pass every scenario, with no fixme; the article find-your-way-around-the-console with a screenshot of every step'
         - 'CON-002: tests written apart from the code (services.test.ts, draftAdapter.test.ts); regression scripts tests/regression/ui/con/CON-002.spec.ts and tests/regression/api/con/CON-002.spec.ts pass every scenario, with no fixme; the article pick-up-a-wizard-where-you-stopped with a screenshot of every step'
+        - 'CON-004: tests written apart from the code (Wizard.test.tsx, engine.test.ts, and the tests for the error mapper); regression scripts tests/regression/ui/con/CON-004.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -271,20 +275,90 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 800
+      changed_lines: 1200
   - id: CON-004
+    title: 'Wizard engine: labeled publish errors and custom step content'
+    section: platform
+    effort: xhigh
+    user_facing: false
+    goal: "In the shared wizard engine (src/wizard, the design track), useWizard shows a label-keyed error from
+      the service in plain words: an errorKey mapper on the wizard turns the label key of a failed Publish or
+      draft save (PW_Error_*, including the drafts adapter's Draft_Gone) into the step that fixes it and the
+      message to show there, so the wizard reopens that step with the message on it and keeps every answer. A
+      wizard with no mapping for a key shows the service's own message on the review step (A22:
+      apiErrorMessage(error) for a PwApiError, which reads its label key); only a failure with no label key,
+      such as a lost connection, shows common.wizard.publishFailed. This holds for every wizard. When saving a draft
+      fails, the message comes from draftErrorKey(wizardKey): the wizard's own label when its catalog has
+      one, else the general draft message. A step may also carry custom content (a preview, a count, a
+      read-back) in place of a question, with the same Back link, blue button, and red Stop button. SHF-004,
+      SHF-005, HRS-006, and CON-002 asked for these; the portal gets them through the alias to the Console kit
+      (decision D1). It takes over src/wizard from the Movement 0 card CON-000, whose demo wizard script must
+      keep passing."
+    score_slices:
+      - score/contracts/_common.yaml
+      - score/design/tokens.json
+      - docs/decisions/0002-console-apex-transport.md
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/Wizard.test.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/engine.test.ts
+      - tests/regression/ui/con/CON-004.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/i18n/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - score/acceptance/con.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios:
+        - A refused Publish reopens the step that fixes it, with its message
+        - A refused Publish with no mapping shows the general message on the review step
+        - A wizard whose draft cannot be saved says so in its own words
+        - A wizard with no draft message of its own falls back to the general one
+        - A step can show a preview instead of a question
+    test_plan:
+      unit:
+        - an errorKey mapper sends a label key to the step that fixes it; useWizard opens that step, shows the
+          catalog message for the key there, and keeps every answer
+        - a key with no mapping shows that key's own message (apiErrorMessage) on the review step, never the raw
+          error text; only a failure with no label key shows common.wizard.publishFailed
+        - draftErrorKey(wizardKey) gives the wizard's own label key when the catalog has it, and the general
+          key when it does not
+        - a custom-content step renders what the wizard gives it, with Back as a plain link, the blue button,
+          and the red Stop button, and asks no question
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - a Publish refused with PW_Error_Validation, PW_Error_Not_Found, or PW_Error_Stale_Record shows a plain
+          message, never the raw error text
+        - 'keyboard-only: the reopened step moves focus to its message, and the custom-content step is reachable
+          with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - the CON-000 demo wizard still reaches the end with required answers only and the blue button only
+        - Stop still saves a draft and reopening the wizard resumes it when saving works
+      regression:
+        ui: tests/regression/ui/con/CON-004.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: CON-005
     title: 'Restore the full rules: --full is the default for every merge'
     section: catchup
     effort: high
     user_facing: false
-    goal: 'End the Movement 1 fast lane once every golden journey is clickable and every catch-up card is done. Make npm run ci:local run --full by default (a fresh scratch org, every static check, the scan at zero, every Apex test with the coverage gate, the guest security suite, and the whole regression suite) for every merge to main; keep --fast only for local iteration, never as the gate. Update docs/build/org-checks.md and the pull request template to match, and say in docs/build/m1-first-slice.md that the fast lane is over.'
+    goal: 'End the Movement 1 fast lane once every golden journey is clickable and every catch-up card is done. Make npm run ci:local run --full by default (a fresh scratch org, every static check, the scan at zero, every Apex test with the coverage gate, the guest security suite, and the whole regression suite) for every merge to main; keep --fast only for local iteration, never as the gate. Update docs/build/org-checks.md and the pull request template to match, and say in docs/build/m1-first-slice.md that the fast lane is over. scripts/ci-local.sh belongs to PLT-004 (the LWC harness) until PLT-004 is done; then add it back to the files of this card, as a card that is not done may take over the file of a done card.'
     score_slices:
       - score/tasks/README.md
     implements: []
     consumes: []
     covers: []
     files:
-      - scripts/ci-local.sh
       - docs/build/org-checks.md
       - .github/pull_request_template.md
     test_files: []
@@ -309,7 +383,9 @@ cards:
       - MIG-005
       - MSG-008
       - PLC-005
+      - PLT-003
       - POR-003
+      - PPL-002
       - PRV-010
       - REC-005
       - RET-006
@@ -320,6 +396,7 @@ cards:
       - TRN-006
       - WTL-004
       - WVR-007
+      - PLT-004
     acceptance:
       feature: score/acceptance/con.feature
       scenarios: []

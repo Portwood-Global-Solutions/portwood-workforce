@@ -30,4 +30,11 @@ public inherited sharing class PW_InsightsResultDto {
      */
     @AuraEnabled
     public Integer suppressedCount;
+
+    /**
+     * A22: true when the user may call rebuildSnapshots (edit on Metric Snapshot), so the page
+     * shows that button only then.
+     */
+    @AuraEnabled
+    public Boolean canRebuildSnapshots;
 }

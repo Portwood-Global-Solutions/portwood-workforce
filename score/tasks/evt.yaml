@@ -131,7 +131,7 @@ cards:
       unit:
         - 'scanTicket: Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app); budget 3
           SOQL, 2 DML, 500 ms CPU'
-        - 'registerWalkUp: Staff register someone at the door; budget 6 SOQL, 3 DML, 1500 ms CPU'
+        - 'registerWalkUp: Staff register someone at the door; budget 10 SOQL, 5 DML, 1500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -235,7 +235,7 @@ cards:
           0 DML, 1000 ms CPU'
         - 'getPublicEvent: One published event page; budget 4 SOQL, 0 DML, 500 ms CPU'
         - 'registerPublic: Book an event with only an email address; the ticket arrives by email, and the
-          answer is the same for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU'
+          answer is the same for known and unknown emails; budget 12 SOQL, 7 DML, 2000 ms CPU'
         - 'registerMe: The signed-in volunteer books an event for themselves and their party; budget 9 SOQL, 5
           DML, 2000 ms CPU'
         - "cancelMyRegistration: The signed-in volunteer cancels a booking; the event's waitlist moves up;
@@ -272,11 +272,10 @@ cards:
         - 'registerPublic: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
         - 'registerMe: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'cancelMyRegistration: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'listMyTickets: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
       blue_button: []
@@ -420,6 +419,8 @@ cards:
       - score/acceptance/evt.feature
     depends_on:
       - CON-001
+      - EVT-009
+      - PLT-006
     acceptance:
       feature: score/acceptance/evt.feature
       scenarios:
@@ -510,6 +511,8 @@ cards:
       - score/acceptance/evt.feature
     depends_on:
       - POR-001
+      - EVT-010
+      - PLT-006
     acceptance:
       feature: score/acceptance/evt.feature
       scenarios:
@@ -594,6 +597,7 @@ cards:
       - force-app/core/main/default/dashboards/PW_Event_Dashboards/
       - docs/how-to/report-on-event-registrations.md
       - docs/how-to/images/report-on-event-registrations/
+      - score/reports/event-registration.yaml
     test_files:
       - tests/regression/ui/evt/EVT-007.spec.ts
       - tests/regression/api/evt/EVT-007.spec.ts
@@ -641,6 +645,188 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: EVT-009
+    title: 'Event registration service: ticket types for staff'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A12: EventView gets ticketTypes (EventTicketTypeView: ticketTypeId, name, price, remaining), so staff
+      can register walk-ups at the door (EVT-005). Fill it in saveEventDraft, publishEvent, and listEvents in
+      EVT-001's setup service: active ticket types only, remaining is the capacity less Registered and Attended
+      seats (blank with no capacity), counted in one aggregate query. A follow-up of EVT-001."
+    score_slices:
+      - score/contracts/event-registration.yaml#EventView
+      - score/contracts/event-registration.yaml#listEvents
+    implements: []
+    consumes: []
+    follows:
+      - EVT-001
+    files:
+      - force-app/core/events/classes/PW_EventRegistrationSetupService.cls
+      - force-app/core/events/classes/PW_EventRegistrationSetupSelector.cls
+    test_files:
+      - force-app/core/events/classes/PW_EventRegistrationSetupServiceTest.cls
+      - force-app/core/events/classes/PW_EventRegistrationSetupSelectorTest.cls
+      - tests/regression/api/evt/EVT-009.spec.ts
+    read_only:
+      - score/contracts/event-registration.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/evt.feature
+    depends_on:
+      - EVT-001
+    acceptance:
+      feature: score/acceptance/evt.feature
+      scenarios:
+        - Staff see each ticket type with the seats it has left
+    test_plan:
+      unit:
+        - 'listEvents: each event carries its active ticket types with price and remaining; budget 4 SOQL'
+        - remaining counts Registered and Attended seats, party size included, and is blank with no capacity
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listEvents over 200 events with 3 ticket types each stays within 4 SOQL
+      negative:
+        - inactive ticket types are left out; a sold-out ticket type shows remaining 0
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/evt/EVT-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
+  - id: EVT-010
+    title: 'Event registration service: waitlist place and sold out'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A12: RegistrationResult gets waitlistPosition (blank unless Waitlisted), filled by registerMe and the
+      other operations that answer RegistrationResult; registerPublic answers PW_Error_Evt_Sold_Out when the
+      ticket or event is full and joinWaitlist is false (or the event has no waitlist), with the same answer for
+      known and unknown emails. A follow-up of EVT-003, in its online service files.'
+    score_slices:
+      - score/contracts/event-registration.yaml#RegistrationResult
+      - score/contracts/event-registration.yaml#registerPublic
+      - score/contracts/event-registration.yaml#registerMe
+    implements: []
+    consumes: []
+    follows:
+      - EVT-003
+    files:
+      - force-app/core/events/classes/PW_EventRegistrationOnlineService.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineSystem.cls
+    test_files:
+      - force-app/core/events/classes/PW_EventRegistrationOnlineServiceTest.cls
+      - tests/regression/api/evt/EVT-010.spec.ts
+    read_only:
+      - score/contracts/event-registration.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/evt.feature
+    depends_on:
+      - EVT-003
+    acceptance:
+      feature: score/acceptance/evt.feature
+      scenarios:
+        - Joining the waitlist answers the place in line
+        - A sold-out public booking is refused when the guest did not ask to wait
+    test_plan:
+      unit:
+        - registerMe answers waitlistPosition when Waitlisted and leaves it blank when Registered
+        - registerPublic answers PW_Error_Evt_Sold_Out for a full ticket with joinWaitlist false
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 waitlisted bookings in one transaction each get the next place within the registerMe budget
+      negative:
+        - registerPublic refuses with PW_Error_Evt_Sold_Out ("This ticket is sold out. You can join the
+          waitlist.") and creates no Contact, Registration, or Message
+      guest:
+        - 'registerPublic: the sold-out answer is the same for known and unknown emails'
+      blue_button: []
+      regression:
+        api: tests/regression/api/evt/EVT-010.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
+  - id: EVT-011
+    title: 'Event registration service: hold a paid seat from the waitlist'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: 'A12 decision: promotion to a paid ticket does not book it outright. promoteEventWaitlists holds the
+      seat: Registered, Payment Status Pending, Hold Expires paidHoldHours ahead (setting, default 48), calls
+      ProviderSlots.requestCheckout so the payment app sends its pay link (Portwood never builds or keeps a
+      payment address), and sends PW_Event_Seat_Held with the deadline. Each run first releases held seats
+      whose Hold Expires has passed unpaid (Status Cancelled, Payment Status Expired, PW_Event_Hold_Expired) and
+      gives them to the next in line. Add PW_EventHoldJob, an hourly Schedulable that runs promoteEventWaitlists
+      for events with an expired hold, registered in the job catalog. A paid result from the payment slot
+      confirms the seat as for any paid booking. A follow-up of EVT-003 and EVT-010, in the online service
+      files.'
+    score_slices:
+      - score/contracts/event-registration.yaml#promoteEventWaitlists
+      - score/model/events.yaml#PW_Registration__c
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/templates/event-registration.yaml
+    implements: []
+    consumes:
+      - ProviderSlots.requestCheckout
+      - Messaging.sendTemplated
+    follows:
+      - EVT-003
+      - EVT-010
+    files:
+      - force-app/core/events/classes/PW_EventRegistrationOnlineService.cls
+      - force-app/core/events/classes/PW_EventRegistrationOnlineSelector.cls
+      - force-app/core/events/classes/PW_EventHoldJob.cls
+    test_files:
+      - force-app/core/events/classes/PW_EventRegistrationOnlineServiceTest.cls
+      - force-app/core/events/classes/PW_EventHoldJobTest.cls
+      - tests/regression/api/evt/EVT-011.spec.ts
+    read_only:
+      - score/contracts/event-registration.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/evt.feature
+      - score/templates/event-registration.yaml
+    depends_on:
+      - EVT-003
+      - EVT-010
+      - PRV-003
+      - MSG-001
+    acceptance:
+      feature: score/acceptance/evt.feature
+      scenarios:
+        - A paid seat from the waitlist is held until it is paid
+        - An unpaid held seat goes to the next person
+    test_plan:
+      unit:
+        - 'promoteEventWaitlists: a free seat is booked at once; a paid seat is held; budget 9 SOQL, 5 DML,
+          4000 ms CPU'
+        - Hold Expires is paidHoldHours from now, read from Portwood Settings
+        - PW_EventHoldJob finds only events with an expired hold and runs promoteEventWaitlists for them
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 expired holds across events are released and refilled in one run within the budget
+      negative:
+        - a held seat paid before Hold Expires is never released
+        - with the payments slot not ready the seat is not held; the person stays first in line and an Error
+          Log names the slot
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/evt/EVT-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: EVT-008
     title: 'Catch up the EVT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -660,6 +846,9 @@ cards:
       - EVT-005
       - EVT-006
       - EVT-007
+      - EVT-009
+      - EVT-010
+      - EVT-011
     files: []
     test_files: []
     read_only:
@@ -672,6 +861,9 @@ cards:
       - EVT-005
       - EVT-006
       - EVT-007
+      - EVT-009
+      - EVT-010
+      - EVT-011
     acceptance:
       feature: score/acceptance/evt.feature
       scenarios: []
@@ -684,6 +876,9 @@ cards:
         - 'EVT-005: tests written apart from the code (EventDoorScreen.test.tsx); regression scripts tests/regression/ui/evt/EVT-005.spec.ts and tests/regression/api/evt/EVT-005.spec.ts pass every scenario, with no fixme; the article check-people-in-at-an-event with a screenshot of every step'
         - 'EVT-006: tests written apart from the code (EventsScreen.test.tsx); regression scripts tests/regression/ui/evt/EVT-006.spec.ts and tests/regression/api/evt/EVT-006.spec.ts pass every scenario, with no fixme; the article register-for-an-event with a screenshot of every step; a red team pass over its guest and public paths'
         - 'EVT-007: tests written apart from the code; regression scripts tests/regression/ui/evt/EVT-007.spec.ts and tests/regression/api/evt/EVT-007.spec.ts pass every scenario, with no fixme; the article report-on-event-registrations with a screenshot of every step'
+        - 'EVT-009: tests written apart from the code (PW_EventRegistrationSetupServiceTest.cls, PW_EventRegistrationSetupSelectorTest.cls); regression scripts tests/regression/api/evt/EVT-009.spec.ts pass every scenario, with no fixme'
+        - 'EVT-010: tests written apart from the code (PW_EventRegistrationOnlineServiceTest.cls); regression scripts tests/regression/api/evt/EVT-010.spec.ts pass every scenario, with no fixme; a red team pass over the sold-out answer of registerPublic'
+        - 'EVT-011: tests written apart from the code (PW_EventRegistrationOnlineServiceTest.cls, PW_EventHoldJobTest.cls); regression scripts tests/regression/api/evt/EVT-011.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -692,4 +887,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 4000

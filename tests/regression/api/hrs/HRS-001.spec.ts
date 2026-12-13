@@ -47,19 +47,15 @@ test.describe('HRS-001 Hours service: roster', () => {
         }
     );
 
-    test.fixme(
-        'Apply roster actions is refused: You can only check people in on the day of the shift @card:HRS-001',
-        { tag: '@api' },
-        async () => {
-            // Tags: @card:HRS-001 @api @op:Hours.applyRosterActions @negative
-            // Given a Shift "Sunday Pantry" tomorrow from 9:00 to 12:00
-            // And a Confirmed Assignment on the shift for "Ana Ruiz"
-            // And a coordinator with the PW_Coordinator permission set group
-            // When the coordinator sends a CheckIn action for Ana today
-            // Then the result for Ana has errorKey "PW_Error_Hrs_Shift_Not_Today"
-            // And Ana's Assignment still has Status "Confirmed" and no Check-In Time
-        }
-    );
+    test.fixme("Apply roster actions is refused: This shift isn't today @card:HRS-001", { tag: '@api' }, async () => {
+        // Tags: @card:HRS-001 @api @op:Hours.applyRosterActions @negative
+        // Given a Shift "Sunday Pantry" tomorrow from 9:00 to 12:00
+        // And a Confirmed Assignment on the shift for "Ana Ruiz"
+        // And a coordinator with the PW_Coordinator permission set group
+        // When the coordinator sends a CheckIn action for Ana today
+        // Then the result for Ana has errorKey "PW_Error_Hrs_Shift_Not_Today"
+        // And Ana's Assignment still has Status "Confirmed" and no Check-In Time
+    });
 
     test.fixme('Apply roster actions is refused for more than 200 actions @card:HRS-001', { tag: '@api' }, async () => {
         // Tags: @card:HRS-001 @api @op:Hours.applyRosterActions @negative

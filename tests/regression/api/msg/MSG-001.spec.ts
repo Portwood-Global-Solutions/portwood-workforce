@@ -56,6 +56,55 @@ test.describe('MSG-001 Messaging service: sends', () => {
     });
 
     test.fixme(
+        "Merge values are HTML-escaped, and links are removed from a person's note @card:MSG-001",
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:MSG-001 @api @op:Messaging.sendTemplated @system @security
+            // Given an Active volunteer "Dev Shah" with Email "dev.shah@example.org" and Preferred Language "en_US"
+            // When the system calls Messaging.sendTemplated with templateKey "PW_Friend_Invite" for Dev, senderName "Ana <b>Ruiz</b>", and note "Join me! <a href='https://evil.example.com'>here</a> https://evil.example.com/x www.evil.example.com mailto:x@evil.example.com"
+            // Then the queued Message's HTML body shows "Ana &lt;b&gt;Ruiz&lt;/b&gt;" as text, never as markup
+            // And the note keeps "Join me!" and holds no http, https, www, or mailto link, and no anchor
+            // And the plain-text body holds no link from the note either
+            // And the email handed to Salesforce has the template's own joinLink, and the logged Message has "(hidden for security)" in its place, because joinLink is secret
+        }
+    );
+
+    test.fixme(
+        'Sign-in and email-change mail goes at once, and its secrets reach only the email @card:MSG-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:MSG-001 @api @op:Messaging.sendTemplated @system @security
+            // Given the Portwood Settings Quiet Hours Start is 21 and Quiet Hours End is 8, and it is 22:30 in the org's Default Time Zone
+            // And a volunteer "Ava Reed" with Email "ava@example.org", Email Opt Out checked, and Preferred Channel "Portal Only"
+            // When the system calls Messaging.sendTemplated with:
+            //   """json
+            //   {
+            //     "sends": [
+            //       { "contactId": "{Contact Ava Reed}", "templateKey": "PW_Login_Link", "mergeValues": { "loginDigits": "48213907", "loginLink": "https://portal.example.org/sign-in#link=K7Q2M9XA", "minutes": "15" } },
+            //       { "contactId": "{Contact Ava Reed}", "templateKey": "PW_Address_Change_Approve", "mergeValues": { "newEmail": "ava.new@example.org", "approveLink": "https://portal.example.org/confirm-email#link=P3W8R2TZ", "minutes": "30" } }
+            //     ]
+            //   }
+            //   """
+            // Then both rows succeed and both emails are handed to Salesforce now, not held for quiet hours or skipped for Email Opt Out or Portal Only
+            // And the emails hold "48213907", "K7Q2M9XA", and "P3W8R2TZ"
+            // And neither logged Message (PW_Message__c.PW_Body__c), no Error Log, and no debug output holds "48213907", "K7Q2M9XA", or "P3W8R2TZ"; each logged Message has "(hidden for security)" in their place
+            // And when the daily email limit is used up, the same sends fail their rows with "PW_Error_Msg_Daily_Limit" and nothing is held to send later
+        }
+    );
+
+    test.fixme(
+        'Mail to a plain address is written in the language the sender names @card:MSG-001',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:MSG-001 @api @op:Messaging.sendTemplated @system
+            // Given no Contact or User has the address "eva.nueva@example.org"
+            // When the system calls Messaging.sendTemplated with one send to emailAddress "eva.nueva@example.org", language "es", and template "PW_Address_Change_Verify"
+            // Then the email uses the Spanish version of the template
+            // And the same send with no language uses the English version
+        }
+    );
+
+    test.fixme(
         "Send templated is refused when Salesforce's daily email limit is reached @card:MSG-001",
         { tag: '@api' },
         async () => {

@@ -25,7 +25,8 @@ global with sharing class PW_ConsoleShiftGenerationResource {
         'updateShifts' => UpdateShiftsCall.class,
         'copyShifts' => CopyShiftsCall.class,
         'cancelShifts' => CancelShiftsCall.class,
-        'cancelLocationDay' => CancelLocationDayCall.class
+        'cancelLocationDay' => CancelLocationDayCall.class,
+        'listLocations' => ListLocationsCall.class
     };
 
     /**
@@ -111,9 +112,10 @@ global with sharing class PW_ConsoleShiftGenerationResource {
 
     /**
      * The JSON body of ShiftGeneration.publishPattern: save a schedule and generate its shifts for
-     * the weeks ahead.
+     * the weeks ahead. A23: openEnded is saved on the pattern (PW_Open_Ended__c) and copied to
+     * every shift it makes.
      *
-     * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 3 DML, 4000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
      */
     public class PublishPatternCall implements PW_ContractSupport.Call {
@@ -129,7 +131,9 @@ global with sharing class PW_ConsoleShiftGenerationResource {
     }
 
     /**
-     * The JSON body of ShiftGeneration.createShift: make one shift by hand.
+     * The JSON body of ShiftGeneration.createShift: make one shift by hand. A23: with openEnded the
+     * shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever
+     * waitlisted.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Ends_Before_Start.
@@ -168,8 +172,11 @@ global with sharing class PW_ConsoleShiftGenerationResource {
     /**
      * The JSON body of ShiftGeneration.updateShifts: change time, place, capacity, role, or
      * visibility for many shifts at once (also drag to reschedule). People booked on a shift whose
-     * time or place changed get PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext
-     * for that shift.
+     * time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to
+     * Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23:
+     * openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext
+     * like raising People Needed; false gives them a limit again and needs capacity at least Filled
+     * (PW_Error_Shf_Capacity_Below_Filled).
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Shf_Ends_Before_Start, PW_Error_Shf_Capacity_Below_Filled.
@@ -239,6 +246,25 @@ global with sharing class PW_ConsoleShiftGenerationResource {
          */
         public Object call() {
             return PW_ShiftGenerationServices.calendar().cancelLocationDay(request);
+        }
+    }
+
+    /**
+     * The JSON body of ShiftGeneration.listLocations: locations for staff to pick from, active ones
+     * first and then by name. Inactive locations stay in the list, marked, so an old program or
+     * shift still shows its place.
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 1000 ms CPU, 2000 rows.
+     */
+    public class ListLocationsCall implements PW_ContractSupport.Call {
+        public Id chapterId;
+
+        /**
+         * Calls ShiftGeneration.listLocations.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_ShiftGenerationServices.locations().listLocations(chapterId);
         }
     }
 }

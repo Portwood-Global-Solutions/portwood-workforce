@@ -76,6 +76,12 @@ export interface Card {
      * that the fast lane put off (docs/build/m1-first-slice.md). It may change the files those cards own.
      */
     covers: string[];
+    /**
+     * A follow-up card names the earlier card whose files it changes once that card has merged, such as
+     * a step added to a wizard another card built. It depends on that card, so the two never change the
+     * files at the same time.
+     */
+    follows: string[];
 }
 
 /** Each delivery slice and the build doc that plans it. */
@@ -164,7 +170,8 @@ function parseCard(raw: Raw, file: string, module: string): Card {
             regression: {}
         },
         budget: { ci_attempts: Number(budget.ci_attempts ?? 0), changed_lines: Number(budget.changed_lines ?? 0) },
-        covers: strings(raw.covers)
+        covers: strings(raw.covers),
+        follows: strings(raw.follows)
     };
     if (typeof regression.ui === 'string') {
         card.test_plan.regression.ui = regression.ui;

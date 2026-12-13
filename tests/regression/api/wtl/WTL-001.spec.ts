@@ -104,21 +104,22 @@ test.describe('WTL-001 Waitlist service', () => {
         }
     );
 
-    test.fixme('Promote next is refused for more than 200 shifts @card:WTL-001', { tag: '@api' }, async () => {
+    test.fixme('Promote next is refused for more than 50 shifts @card:WTL-001', { tag: '@api' }, async () => {
         // Tags: @card:WTL-001 @api @op:Waitlist.promoteNext @system @negative
-        // Given 201 Shifts, each with one open spot and one waitlisted person
-        // When the system promotes the next people on all 201 shifts in one call
+        // Given 51 Shifts, each with one open spot and one waitlisted person
+        // When the system promotes the next people on all 51 shifts in one call
         // Then the call is refused with "PW_Error_Too_Many"
         // And no Assignment changes
     });
 
-    test.fixme('Promote the next person on 200 shifts in one call @card:WTL-001', { tag: '@api' }, async () => {
+    test.fixme('Promote the next person on 50 shifts in one call @card:WTL-001', { tag: '@api' }, async () => {
         // Tags: @card:WTL-001 @api @op:Waitlist.promoteNext @system @bulk
-        // Given 200 Shifts, each with 1 open spot and 2 eligible waitlisted people
-        // When the system promotes the next people on all 200 shifts in one call
+        // Given 50 Shifts, each with 1 open spot and 2 eligible waitlisted people
+        // When the system promotes the next people on all 50 shifts in one call
         // Then on each shift the person at position 1 has Status "Confirmed" and the other is at position 1 of the waitlist
-        // And 200 "Waitlist spot confirmed" email (PW_Waitlist_Promoted)s are queued
-        // And 200 PW_Assignment_Changed__e events are published
+        // And 50 "Waitlist spot confirmed" email (PW_Waitlist_Promoted)s are queued
+        // And 50 PW_Assignment_Changed__e events are published
+        // And Eligibility.checkEligibility is called once
         // And the call stays within 14 SOQL queries, 3 DML statements, and 5000 ms of CPU
     });
 

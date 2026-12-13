@@ -5,7 +5,7 @@ templates:
     when: 'A person is booked on a shift, by a coordinator or by themselves.'
     sentBy: [Assignment.assignPeople, Assignment.claimShift, Assignment.claimShiftForMembers]
     optOut: transactional
-    merge: [shiftName, shiftStart, locationName, manageLink]
+    merge: [shiftName, shiftStart, locationName, { name: manageLink, secret: true }]
     subject: email.shiftConfirmation.subject
     body: email.shiftConfirmation.body
   PW_Waitlist_Joined:
@@ -13,7 +13,7 @@ templates:
     when: 'A shift is full and the person is put on its waitlist.'
     sentBy: [Assignment.assignPeople, Assignment.claimShift, Assignment.claimShiftForMembers]
     optOut: transactional
-    merge: [shiftName, shiftStart, position, manageLink]
+    merge: [shiftName, shiftStart, position, { name: manageLink, secret: true }]
     subject: email.waitlistJoined.subject
     body: email.waitlistJoined.body
   PW_Booking_Cancelled:

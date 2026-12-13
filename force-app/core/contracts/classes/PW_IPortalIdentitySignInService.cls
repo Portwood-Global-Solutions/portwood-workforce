@@ -10,13 +10,16 @@
  */
 public interface PW_IPortalIdentitySignInService {
     /**
-     * Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every
-     * email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the
-     * same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an
-     * unknown email the challenge has no Contact, so it can never be traded for a session, and the
-     * Queueable sends nothing.
+     * Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every
+     * email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its
+     * limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for
+     * one network (an IPv6 address counts per /64). Known and unknown emails do the same database
+     * work, the rate-limit counts and one Login Challenge insert; for an unknown email the
+     * challenge has no Contact, so it can never be traded for a session. The email goes through the
+     * core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day
+     * (RT-12), not through Messaging.sendTemplated.
      *
-     * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Rate_Limited,
+     * Callers: public. Budget: 4 SOQL, 6 DML, 800 ms CPU. Errors: PW_Error_Rate_Limited,
      * PW_Error_Validation.
      * @param request Request.
      * @return the same answer for every email, known or not.
@@ -24,7 +27,8 @@ public interface PW_IPortalIdentitySignInService {
     PW_SignInAckDto requestSignIn(PW_SignInRequestDto request);
 
     /**
-     * Trade the emailed link for a 30-day session on this device.
+     * Trade the emailed link for a 30-day session on this device. The core limits link trades to 30
+     * per 15 minutes for one network.
      *
      * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited.
@@ -35,7 +39,7 @@ public interface PW_IPortalIdentitySignInService {
     PW_PortalSessionInfoDto exchangeLink(String linkKey, String deviceLabel);
 
     /**
-     * Trade the email and 6-digit code for a session; attempts are counted and limited.
+     * Trade the email and 8-digit code for a session; attempts are counted and limited.
      *
      * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Idn_Code_Wrong, PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited.

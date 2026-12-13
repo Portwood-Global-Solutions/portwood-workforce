@@ -137,6 +137,7 @@ private class PW_ConsoleImportResourceTest {
             'PW_Error_Mig_Undo_Expired' => 400,
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
+            'PW_Error_Too_Many' => 400,
             'PW_Error_Validation' => 400
         };
         System.runAs(runner()) {
