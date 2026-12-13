@@ -20,7 +20,12 @@ cards:
       merge fields) goes in PW_MessagingSendsComposer, kept apart to hold cognitive complexity under the
       Code Analyzer threshold. releaseHeldSends sends the Bulk Sends (PW_Broadcast__c) with Status
       Scheduled whose Send At (PW_Send_At__c) has passed, as MSG-007's sendMessage leaves them. Also build
-      the hourly job PW_HeldSendJob (it runs hourly, not every 5 minutes). Bulk messages, audiences, Stop, and reminders are MSG-007."
+      the hourly job PW_HeldSendJob (it runs hourly, not every 5 minutes). Bulk messages, audiences, Stop, and reminders are MSG-007.
+      RT-18 (docs/security/m0-red-team.md): urgent templates (optOut urgent in score/templates) go at once to
+      anyone with an address; merge values marked secret go only into the email handed to Salesforce, and the
+      Message body, PW_ErrorLog, and debug output get the label email.hiddenValue instead; a send with a
+      secret value is never held to send later (it goes now or fails its row). Keep the secret names in step with SECRET_MERGE_NAMES (score/templates/README.md) and the urgent templates with optOut urgent: today PW_Login_Link, PW_Address_Change_Approve, PW_Address_Change_Verify, and PW_Address_Changed. An emailAddress send uses
+      TemplatedSend.language (blank is English)."
     score_slices:
       - score/contracts/messaging.yaml#Sends
       - score/model/people.yaml#Contact
@@ -58,6 +63,8 @@ cards:
         - Send templated emails for other services, honoring opt-in, quiet hours, language, and the daily limit
         - Send bulk batches whose five-minute hold has passed
         - Merge values are HTML-escaped, and links are removed from a person's note
+        - Sign-in and email-change mail goes at once, and its secrets reach only the email
+        - Mail to a plain address is written in the language the sender names
     test_plan:
       unit:
         - 'sendTemplated: Send templated emails for other services, honoring opt-in, quiet hours, language,
@@ -66,6 +73,8 @@ cards:
           more than one fails its row with PW_Error_Validation'
         - 'sendTemplated from a guest or portal context goes through PW_MessagingSendsSystem and still honors
           opt-in, quiet hours, and the daily limit'
+        - 'RT-18: for every template with a secret merge value, the logged Message body, the Error Log, and
+          debug output hold the placeholder and never the value; urgent templates are never held or skipped'
         - 'releaseHeldSends: Send bulk batches whose five-minute hold has passed; budget 3 SOQL, 2 DML, 8000
           ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
