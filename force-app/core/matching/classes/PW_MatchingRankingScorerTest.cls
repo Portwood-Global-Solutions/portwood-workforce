@@ -39,7 +39,7 @@ private class PW_MatchingRankingScorerTest {
     ) {
         Map<String, Object> row = new Map<String, Object>{ 'Name' => 'Pat', 'PW_Volunteer_Status__c' => 'Active' };
         row.putAll(fields);
-        row.put('PW_Volunteer_Skills__r', rows(skills));
+        row.put('PW_Skills__r', rows(skills));
         row.put('PW_Availability__r', rows(times));
         return (Contact) JSON.deserialize(JSON.serialize(row), Contact.class);
     }
@@ -132,15 +132,15 @@ private class PW_MatchingRankingScorerTest {
                         'MailingLatitude' => c[0],
                         'MailingLongitude' => 0,
                         'PW_Reliability_Score__c' => c[1],
-                        'PW_Last_Shift_Date__c' => Date.today().addDays(-(Integer) c[2])
+                        'PW_Last_Shift_Date__c' => Date.today().addDays(0 - Integer.valueOf(c[2]))
                     },
                     none,
                     none
                 );
                 PW_MatchCandidateDto scored = scorer(false).score(pat, new Set<Id>());
-                Assert.areEqual(c[3], scored.distanceScore, 'Distance points at latitude ' + c[0]);
-                Assert.areEqual(c[4], scored.reliabilityScore, 'Reliability points for ' + c[1]);
-                Assert.areEqual(c[5], scored.recencyScore, 'Recency points for ' + c[2] + ' days');
+                Assert.areEqual(c[3], scored.distanceScore, 'Distance points at latitude ' + String.valueOf(c[0]));
+                Assert.areEqual(c[4], scored.reliabilityScore, 'Reliability points for ' + String.valueOf(c[1]));
+                Assert.areEqual(c[5], scored.recencyScore, 'Recency points for ' + String.valueOf(c[2]) + ' days');
             }
             Contact away = person(new Map<String, Object>{ 'PW_Volunteer_Status__c' => 'Inactive' }, none, none);
             PW_MatchCandidateDto blocked = scorer(false).score(away, new Set<Id>());

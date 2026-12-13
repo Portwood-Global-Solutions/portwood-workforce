@@ -236,7 +236,7 @@ private class PW_MatchingRankingServiceTest {
                 Assert.areEqual('PW_Error_Validation', refusal(ids.get('shift'), bad), 'Limit ' + bad + ' is refused');
             }
             Id shiftId = ids.get('shift');
-            Database.delete(shiftId, AccessLevel.SYSTEM_MODE);
+            Database.delete(shiftId, true, AccessLevel.SYSTEM_MODE);
             Assert.areEqual('PW_Error_Not_Found', refusal(shiftId, 10), 'A deleted shift is not found');
             try {
                 service().scoreForShift(shiftId, new List<Id>{ ids.get('Ava') });

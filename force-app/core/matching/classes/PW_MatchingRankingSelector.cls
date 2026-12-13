@@ -10,21 +10,21 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
     /** The most active volunteers one ranking looks at. */
     @TestVisible
     private static final Integer MAX_POOL = 2000;
-    private static final String SHIFT =
+    private static final String SHIFT_SOQL =
         'SELECT Id, PW_Start__c, PW_End__c, PW_Role__c, ' +
         'PW_Location__r.PW_Geolocation__Latitude__s, PW_Location__r.PW_Geolocation__Longitude__s, ' +
         'PW_Location__r.PW_Time_Zone__c, PW_Role__r.PW_Location__r.PW_Geolocation__Latitude__s, ' +
         'PW_Role__r.PW_Location__r.PW_Geolocation__Longitude__s, PW_Role__r.PW_Location__r.PW_Time_Zone__c ' +
         'FROM PW_Shift__c WHERE Id = :shiftId LIMIT 1';
-    private static final String ROLE_SKILLS = 'SELECT PW_Skill__c, PW_Importance__c FROM PW_Role_Skill__c WHERE PW_Role__c = :roleId ORDER BY Id LIMIT 200';
-    private static final String PEOPLE =
+    private static final String ROLE_SKILLS_SOQL = 'SELECT PW_Skill__c, PW_Importance__c FROM PW_Role_Skill__c WHERE PW_Role__c = :roleId ORDER BY Id LIMIT 200';
+    private static final String PEOPLE_SOQL =
         'SELECT Id, Name, PW_Volunteer_Status__c, PW_Reliability_Score__c, PW_Last_Shift_Date__c, ' +
         'MailingLatitude, MailingLongitude, ' +
-        '(SELECT PW_Skill__c, PW_Level__c FROM PW_Volunteer_Skills__r WHERE PW_Skill__c IN :skillIds), ' +
+        '(SELECT PW_Skill__c, PW_Level__c FROM PW_Skills__r WHERE PW_Skill__c IN :skillIds), ' +
         '(SELECT PW_Start_Time__c, PW_End_Time__c, PW_Effective_From__c, PW_Effective_To__c ' +
         'FROM PW_Availability__r WHERE PW_Day_Of_Week__c = :day) ' +
         'FROM Contact WHERE ';
-    private static final String BUSY =
+    private static final String BUSY_SOQL =
         'SELECT PW_Contact__c FROM PW_Assignment__c WHERE PW_Status__c IN :holding AND PW_Contact__c != NULL ' +
         'AND (PW_Shift__c = :shiftId OR (PW_Shift__r.PW_Start__c < :endsAt AND PW_Shift__r.PW_End__c > :startsAt)) ' +
         'LIMIT 10000';
@@ -44,7 +44,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
      */
     public PW_Shift__c selectShift(Id shiftId) {
         List<PW_Shift__c> rows = Database.queryWithBinds(
-            SHIFT,
+            SHIFT_SOQL,
             new Map<String, Object>{ 'shiftId' => shiftId },
             mode()
         );
@@ -57,7 +57,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
      * @return its role skills
      */
     public List<PW_Role_Skill__c> selectRoleSkills(Id roleId) {
-        return Database.queryWithBinds(ROLE_SKILLS, new Map<String, Object>{ 'roleId' => roleId }, mode());
+        return Database.queryWithBinds(ROLE_SKILLS_SOQL, new Map<String, Object>{ 'roleId' => roleId }, mode());
     }
 
     /**
@@ -73,7 +73,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
             'skillIds' => skillIds,
             'day' => day
         };
-        return Database.queryWithBinds(PEOPLE + 'Id IN :contactIds ORDER BY Name, Id', binds, mode());
+        return Database.queryWithBinds(PEOPLE_SOQL + 'Id IN :contactIds ORDER BY Name, Id', binds, mode());
     }
 
     /**
@@ -88,7 +88,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
             'day' => day,
             'active' => 'Active'
         };
-        String soql = PEOPLE + 'PW_Volunteer_Status__c = :active ORDER BY Name, Id LIMIT ' + MAX_POOL;
+        String soql = PEOPLE_SOQL + 'PW_Volunteer_Status__c = :active ORDER BY Name, Id LIMIT ' + MAX_POOL;
         return Database.queryWithBinds(soql, binds, mode());
     }
 
@@ -106,7 +106,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
             'endsAt' => shift.PW_End__c == null ? shift.PW_Start__c : shift.PW_End__c
         };
         Set<Id> busy = new Set<Id>();
-        for (PW_Assignment__c booking : (List<PW_Assignment__c>) Database.queryWithBinds(BUSY, binds, mode())) {
+        for (PW_Assignment__c booking : (List<PW_Assignment__c>) Database.queryWithBinds(BUSY_SOQL, binds, mode())) {
             busy.add(booking.PW_Contact__c);
         }
         busy.retainAll(contactIds);

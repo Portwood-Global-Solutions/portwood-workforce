@@ -73,7 +73,7 @@ public inherited sharing class PW_MatchingRankingScorer {
         PW_MatchCandidateDto candidate = new PW_MatchCandidateDto();
         candidate.contactId = person.Id;
         candidate.name = person.Name;
-        candidate.skillScore = skillScore(person.PW_Volunteer_Skills__r);
+        candidate.skillScore = skillScore(person.PW_Skills__r);
         candidate.availabilityScore = availabilityScore(person.PW_Availability__r);
         candidate.distanceKm = distanceKm(person);
         candidate.distanceScore = PW_MatchingRankingPoints.distanceScore(candidate.distanceKm);
@@ -86,7 +86,7 @@ public inherited sharing class PW_MatchingRankingScorer {
             candidate.distanceScore +
             candidate.reliabilityScore +
             candidate.recencyScore;
-        candidate.blockedReason = busy
+        candidate.blockedReason = busy.contains(person.Id)
             ? BLOCKED_BUSY
             : (person.PW_Volunteer_Status__c == 'Active' ? null : BLOCKED_STATUS);
         candidate.eligible = candidate.blockedReason == null;
