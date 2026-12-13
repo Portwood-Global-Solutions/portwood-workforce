@@ -97,8 +97,8 @@ cards:
       guest:
         - 'reportLedIncident: no session, a blank, expired, revoked, or forged session, or one without the
           lead scope answers 401 before any query'
-        - 'reportLedIncident: a shiftId the lead does not lead, or an involvedContactId outside that shift,
-          answers PW_Error_Not_Authorized'
+        - 'reportLedIncident: a shiftId the lead does not lead answers PW_Error_Hrs_Not_Your_Shift, and an
+          involvedContactId outside that shift answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session'
       blue_button: []
       regression:
         api: tests/regression/api/inc/INC-001.spec.ts
@@ -192,7 +192,7 @@ cards:
           scope answers 401 before any query'
         - 'submitSurvey: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "submitSurvey: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "submitSurvey: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/inc/INC-002.spec.ts
@@ -472,6 +472,7 @@ cards:
       - score/acceptance/inc.feature
     depends_on:
       - INC-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/inc.feature
       scenarios:

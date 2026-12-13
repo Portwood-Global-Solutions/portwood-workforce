@@ -28,3 +28,45 @@ email.friendInvite.body:
   es: 'Hola {friendName}, {senderName} es voluntario con nosotros y nos pidió invitarte. {note} Mira cómo puedes ayudar: {joinLink}'
   es_review: true
   description: 'Body of the email that invites a friend to volunteer'
+
+email.addressChangeApprove.subject:
+  customLabel: PW_Email_Address_Change_Approve_Subject
+  en: 'Approve the new email for your volunteer portal'
+  es: 'Aprueba el nuevo correo de tu portal de voluntarios'
+  es_review: true
+  description: 'Subject of the email to the current address that approves a portal email change'
+
+email.addressChangeApprove.body:
+  customLabel: PW_Email_Address_Change_Approve_Body
+  en: 'Someone asked to change the email on your volunteer portal to {newEmail}. If it was you, tap this link to approve: {approveLink} It works once, for {minutes} minutes. Then we send a link to the new address. Not you? Ignore this email and nothing changes, and tell a coordinator.'
+  es: 'Alguien pidió cambiar el correo de tu portal de voluntarios a {newEmail}. Si fuiste tú, toca este enlace para aprobarlo: {approveLink} Sirve una vez, por {minutes} minutos. Después enviamos un enlace a la nueva dirección. ¿No fuiste tú? Ignora este correo y nada cambia, y avisa a un coordinador.'
+  es_review: true
+  description: 'Body of the email to the current address that approves a portal email change'
+
+email.addressChangeVerify.subject:
+  customLabel: PW_Email_Address_Change_Verify_Subject
+  en: 'Check your new email for the volunteer portal'
+  es: 'Confirma tu nuevo correo para el portal de voluntarios'
+  es_review: true
+  description: 'Subject of the email to the new address that verifies a portal email change'
+
+email.addressChangeVerify.body:
+  customLabel: PW_Email_Address_Change_Verify_Body
+  en: 'Tap this link to finish moving your volunteer portal to this address: {verifyLink} It works once, for {minutes} minutes. Every device will be signed out, so sign in again afterwards. Did not ask for this? You can ignore this email.'
+  es: 'Toca este enlace para terminar de cambiar tu portal de voluntarios a esta dirección: {verifyLink} Sirve una vez, por {minutes} minutos. Se cerrará la sesión en todos los dispositivos, así que vuelve a entrar después. ¿No lo pediste? Puedes ignorar este correo.'
+  es_review: true
+  description: 'Body of the email to the new address that verifies a portal email change'
+
+email.addressChanged.subject:
+  customLabel: PW_Email_Address_Changed_Subject
+  en: 'The email on your volunteer portal changed'
+  es: 'El correo de tu portal de voluntarios cambió'
+  es_review: true
+  description: 'Subject of the notice to the old address after a portal email change'
+
+email.addressChanged.body:
+  customLabel: PW_Email_Address_Changed_Body
+  en: 'The email on your volunteer portal is now {newEmail}, and every device was signed out. Not you? Tell a coordinator right away.'
+  es: 'El correo de tu portal de voluntarios ahora es {newEmail}, y se cerró la sesión en todos los dispositivos. ¿No fuiste tú? Avisa a un coordinador de inmediato.'
+  es_review: true
+  description: 'Body of the notice to the old address after a portal email change'

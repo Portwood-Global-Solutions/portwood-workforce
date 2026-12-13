@@ -21,6 +21,7 @@ grants:
       - PW_ConsoleKioskResource
       - PW_ConsoleMatchingResource
       - PW_ConsoleMessagingResource
+      - PW_ConsolePeopleResource
       - PW_ConsolePlacementsResource
       - PW_ConsolePortalIdentityResource
       - PW_ConsoleProviderSlotsResource
@@ -60,6 +61,7 @@ grants:
       - PW_ConsoleIntakeResource
       - PW_ConsoleMatchingResource
       - PW_ConsoleMessagingResource
+      - PW_ConsolePeopleResource
       - PW_ConsolePlacementsResource
       - PW_ConsoleRecognitionResource
       - PW_ConsoleRetentionResource
@@ -95,6 +97,7 @@ grants:
       - PW_ConsoleKioskResource
       - PW_ConsoleMatchingResource
       - PW_ConsoleMessagingResource
+      - PW_ConsolePeopleResource
       - PW_ConsolePlacementsResource
       - PW_ConsolePortalIdentityResource
       - PW_ConsoleProviderSlotsResource
@@ -136,6 +139,7 @@ grants:
   guest:
     classes:
       - PW_GuestAssignmentResource
+      - PW_GuestCalendarFeedResource
       - PW_GuestChaptersResource
       - PW_GuestDataRequestsResource
       - PW_GuestEligibilityResource
@@ -147,6 +151,7 @@ grants:
       - PW_GuestInsightsResource
       - PW_GuestIntakeResource
       - PW_GuestKioskResource
+      - PW_GuestLoginResource
       - PW_GuestMatchingResource
       - PW_GuestMessagingResource
       - PW_GuestPlacementsResource
@@ -179,6 +184,7 @@ grants:
       - PW_ConsoleIncidentsResource
       - PW_ConsoleMatchingResource
       - PW_ConsoleMessagingResource
+      - PW_ConsolePeopleResource
       - PW_ConsoleSwapsResource
       - PW_ConsoleWaitlistResource
       - PW_EligibilityController

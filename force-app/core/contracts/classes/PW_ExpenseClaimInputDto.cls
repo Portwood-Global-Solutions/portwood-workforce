@@ -32,7 +32,7 @@ public inherited sharing class PW_ExpenseClaimInputDto {
     public Decimal miles;
 
     /**
-     * Description. At most 1000 characters.
+     * Description. At most 255 characters.
      */
     @AuraEnabled
     public String description;
@@ -44,8 +44,7 @@ public inherited sharing class PW_ExpenseClaimInputDto {
     public PW_FileInputDto receipt;
 
     /**
-     * The claimant's own shift assignment the claim is for; mileage uses that program's rule.
-     * Optional.
+     * The shift the claim is for; it must be the claimant's own Assignment. Optional.
      */
     @AuraEnabled
     public Id assignmentId;

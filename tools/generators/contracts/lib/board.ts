@@ -7,7 +7,7 @@ import { GENERATOR } from './text.ts';
 
 export const BOARD_FILE = 'docs/build/task-board.md';
 
-const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data', 'catchup'];
+const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data', 'platform', 'catchup'];
 const SECTION_TITLES: Record<string, string> = {
     service: 'Service',
     screen: 'Screen',
@@ -15,6 +15,7 @@ const SECTION_TITLES: Record<string, string> = {
     lwc: 'LWC',
     report: 'Report',
     data: 'Data',
+    platform: 'Platform',
     catchup: 'Catch-up'
 };
 

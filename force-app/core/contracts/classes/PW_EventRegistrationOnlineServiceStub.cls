@@ -29,7 +29,8 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
      * Not built yet: book an event with only an email address; the ticket arrives by email
      * (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the
      * answer is the same for known and unknown emails. Limited per email and per internet address
-     * (setting formsPerHour).
+     * (setting formsPerHour). With Make Households on, inserting a Contact adds the household
+     * step's 4 SOQL and 2 DML, counted here (A21).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -71,8 +72,14 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
     }
 
     /**
-     * Not built yet: fill freed spots on events from their waitlists; each person promoted gets
-     * PW_Event_Ticket.
+     * Not built yet: fill freed spots on events from their waitlists. A free ticket is booked at
+     * once and the person gets PW_Event_Ticket. A paid ticket is held instead: the Registration is
+     * Registered with Payment Status Pending and Hold Expires set paidHoldHours ahead (setting,
+     * default 48), ProviderSlots.requestCheckout sends the checkout request so the payment app
+     * sends its pay link, and PW_Event_Seat_Held tells the person the deadline. Each run first
+     * releases held seats whose Hold Expires has passed unpaid (Status Cancelled, Payment Status
+     * Expired, PW_Event_Hold_Expired) and gives them to the next in line. The hourly
+     * PW_EventHoldJob runs it for events with an expired hold.
      * @param eventIds Event ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

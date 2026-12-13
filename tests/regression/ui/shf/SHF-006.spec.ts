@@ -29,16 +29,6 @@ test.describe('SHF-006 Manage shifts on the calendar', () => {
         // And a "Shift cancelled" email (PW_Shift_Cancelled) is queued for Ana and for Ben
     });
 
-    test.fixme('Closing a location for a day cancels its shifts @card:SHF-006', { tag: '@ui' }, async () => {
-        // Tags: @card:SHF-006 @api @ui @op:ShiftGeneration.cancelLocationDay
-        // Given at "Main Warehouse" this Saturday: two shifts with 3 Confirmed Assignments between them
-        // And a coordinator has the Console open on the Calendar on this week
-        // When the coordinator clicks Close for a day, picks "Main Warehouse" and this Saturday, types "Ice storm", and confirms
-        // Then the screen says 2 shifts were cancelled and 3 people were told
-        // And both shifts show as Cancelled on the Calendar
-        // And a "Location closed" email (PW_Location_Closed) is queued for each of the 3 people
-    });
-
     test.fixme(
         "A coordinator changes a shift's time and spots in the side panel @card:SHF-006",
         { tag: '@ui' },

@@ -19,7 +19,8 @@ public inherited sharing class PW_EventRegistrationDoorServiceStub implements PW
     }
 
     /**
-     * Not built yet: staff register someone at the door.
+     * Not built yet: staff register someone at the door. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

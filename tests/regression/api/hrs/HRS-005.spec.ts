@@ -27,11 +27,10 @@ test.describe('HRS-005 Approve hours', () => {
     });
 
     test.fixme('Approved hours show on the volunteer totals @card:HRS-005', { tag: '@api' }, async () => {
-        // Tags: @card:HRS-005 @api @ui @op:Hours.decideHours @op:Hours.getHoursTotals
+        // Tags: @card:HRS-005 @api @op:Hours.decideHours @op:Hours.getHoursTotals
         // Given "Ana Ruiz" has 10.00 Lifetime Hours and a Pending Time Entry for 2.00 hours
-        // And a coordinator has Approve Hours open
-        // When the coordinator approves Ana's 2.00 hours
+        // When a coordinator approves Ana's 2.00 hours through Hours.decideHours
         // Then Ana's Lifetime Hours is 12.00
-        // And Ana's totals show 12.00 lifetime hours
+        // And Hours.getHoursTotals for Ana answers 12.00 lifetime hours
     });
 });

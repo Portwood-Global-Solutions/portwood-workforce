@@ -334,6 +334,15 @@
         }
       ]
     },
+    "CourseEnrollmentView": {
+      "enrollmentId": "a0PPW0002387859464",
+      "contactId": "003PW0002915229726",
+      "name": "Sample name",
+      "status": "Enrolled",
+      "score": 3,
+      "attempts": 3,
+      "passedOn": "2027-03-06"
+    },
     "CourseResultInput": {
       "enrollmentId": "a0PPW0004228840622",
       "status": "Enrolled",
@@ -496,6 +505,12 @@
       "statuses": ["Draft"],
       "chapterId": "a0PPW0002105101371"
     },
+    "EventTicketTypeView": {
+      "ticketTypeId": "a0PPW0003504412501",
+      "name": "Sample name",
+      "price": 12.5,
+      "remaining": 3
+    },
     "EventView": {
       "eventId": "a0PPW0003476819913",
       "name": "Sample name",
@@ -508,7 +523,15 @@
       "registered": 3,
       "waitlisted": 3,
       "checkedIn": 3,
-      "publicUrl": "/sample"
+      "publicUrl": "/sample",
+      "ticketTypes": [
+        {
+          "ticketTypeId": "a0PPW0003504412501",
+          "name": "Sample name",
+          "price": 12.5,
+          "remaining": 3
+        }
+      ]
     },
     "ExpenseClaimView": {
       "claimId": "a0PPW0004114996879",
@@ -589,6 +612,8 @@
       "contactId": "003PW0001928571287",
       "contactName": "Sample contact name",
       "shiftName": "Sample shift name",
+      "programId": "a0PPW0003176234047",
+      "programName": "Sample program name",
       "workDate": "2027-03-06",
       "hours": 12.5,
       "expectedHours": 12.5,
@@ -876,6 +901,11 @@
       "kioskUrl": "/sample",
       "unlockCode": "Sample unlock code"
     },
+    "LocationSummary": {
+      "locationId": "a0PPW0000435734014",
+      "name": "Sample name",
+      "active": true
+    },
     "LogHoursRequest": {
       "contactIds": ["003PW0003721854183"],
       "entries": [
@@ -932,7 +962,8 @@
       "templateKey": "sample.key",
       "subject": "Sample subject",
       "bodyHtml": "Sample body html",
-      "sendAt": "2027-03-06T18:00:00.000Z"
+      "sendAt": "2027-03-06T18:00:00.000Z",
+      "kind": "Operational"
     },
     "MessageView": {
       "messageId": "a0PPW0002333602749",
@@ -1009,11 +1040,38 @@
       "subject": "Sample subject",
       "recipients": 3,
       "createdByName": "Sample created by name",
-      "sendsAt": "2027-03-06T18:00:00.000Z"
+      "sendsAt": "2027-03-06T18:00:00.000Z",
+      "kind": "Operational"
+    },
+    "PeoplePage": {
+      "people": [
+        {
+          "contactId": "003PW0002111045223",
+          "name": "Sample name",
+          "email": "pat.lee@example.org",
+          "volunteerStatus": "Sample volunteer status",
+          "chapterName": "Sample chapter name"
+        }
+      ],
+      "pageNumber": 3,
+      "hasMore": true
+    },
+    "PeopleQuery": {
+      "text": "Sample text",
+      "chapterId": "a0PPW0002794790292",
+      "pageSize": 3,
+      "pageNumber": 3
     },
     "PermissionAssignment": {
       "userId": "005PW0003820479661",
       "groupName": "PW_Admin"
+    },
+    "PersonSummary": {
+      "contactId": "003PW0002111045223",
+      "name": "Sample name",
+      "email": "pat.lee@example.org",
+      "volunteerStatus": "Sample volunteer status",
+      "chapterName": "Sample chapter name"
     },
     "PlacementDraft": {
       "placementId": "a0PPW0001873839643",
@@ -1197,7 +1255,8 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "RequirementStatus": {
       "requirementId": "a0PPW0002808290858",
@@ -1401,6 +1460,10 @@
       "deploymentId": "Sample deployment id",
       "pending": true
     },
+    "SettingsSaveStatus": {
+      "state": "Saving",
+      "messageKey": "sample.key"
+    },
     "SettingsView": {
       "identityMode": "Small",
       "hoursApprovalMode": "Automatic",
@@ -1504,6 +1567,7 @@
       "openSpots": 3,
       "status": "Open",
       "visibility": "Same as Role",
+      "locationId": "a0PPW0001813698846",
       "locationName": "Sample location name",
       "leadName": "Sample lead name"
     },
@@ -1569,6 +1633,12 @@
       "contactId": "003PW0000731892156",
       "inReplyToId": "a0PPW0000946421564",
       "bodyText": "Sample body text"
+    },
+    "StaffUserView": {
+      "userId": "005PW0003531553821",
+      "name": "Sample name",
+      "email": "pat.lee@example.org",
+      "groups": ["PW_Admin"]
     },
     "StepDecision": {
       "volunteerScreeningIds": ["a0PPW0003051919619"],
@@ -1994,7 +2064,15 @@
       "registered": 3,
       "waitlisted": 3,
       "checkedIn": 3,
-      "publicUrl": "/sample"
+      "publicUrl": "/sample",
+      "ticketTypes": [
+        {
+          "ticketTypeId": "a0PPW0003504412501",
+          "name": "Sample name",
+          "price": 12.5,
+          "remaining": 3
+        }
+      ]
     },
     "EventRegistration.publishEvent": {
       "eventId": "a0PPW0003476819913",
@@ -2008,7 +2086,15 @@
       "registered": 3,
       "waitlisted": 3,
       "checkedIn": 3,
-      "publicUrl": "/sample"
+      "publicUrl": "/sample",
+      "ticketTypes": [
+        {
+          "ticketTypeId": "a0PPW0003504412501",
+          "name": "Sample name",
+          "price": 12.5,
+          "remaining": 3
+        }
+      ]
     },
     "EventRegistration.listEvents": [
       {
@@ -2023,7 +2109,15 @@
         "registered": 3,
         "waitlisted": 3,
         "checkedIn": 3,
-        "publicUrl": "/sample"
+        "publicUrl": "/sample",
+        "ticketTypes": [
+          {
+            "ticketTypeId": "a0PPW0003504412501",
+            "name": "Sample name",
+            "price": 12.5,
+            "remaining": 3
+          }
+        ]
       }
     ],
     "EventRegistration.scanTicket": {
@@ -2038,7 +2132,8 @@
       "status": "Registered",
       "ticketCode": "Sample ticket code",
       "paymentRequired": true,
-      "checkoutRequestId": "Sample checkout request id"
+      "checkoutRequestId": "Sample checkout request id",
+      "waitlistPosition": 3
     },
     "Groups.saveGroup": {
       "groupId": "a0PPW0003218373445",
@@ -2198,6 +2293,8 @@
         "contactId": "003PW0001928571287",
         "contactName": "Sample contact name",
         "shiftName": "Sample shift name",
+        "programId": "a0PPW0003176234047",
+        "programName": "Sample program name",
         "workDate": "2027-03-06",
         "hours": 12.5,
         "expectedHours": 12.5,
@@ -2730,7 +2827,8 @@
         "subject": "Sample subject",
         "recipients": 3,
         "createdByName": "Sample created by name",
-        "sendsAt": "2027-03-06T18:00:00.000Z"
+        "sendsAt": "2027-03-06T18:00:00.000Z",
+        "kind": "Operational"
       }
     ],
     "Messaging.listThreads": [
@@ -2763,6 +2861,19 @@
       "status": "Queued",
       "sentAt": "2027-03-06T15:00:00.000Z",
       "relatedRecordId": "a0PPW0002541596332"
+    },
+    "People.listPeople": {
+      "people": [
+        {
+          "contactId": "003PW0002111045223",
+          "name": "Sample name",
+          "email": "pat.lee@example.org",
+          "volunteerStatus": "Sample volunteer status",
+          "chapterName": "Sample chapter name"
+        }
+      ],
+      "pageNumber": 3,
+      "hasMore": true
     },
     "Placements.savePlacement": {
       "placementId": "a0PPW0001482138869",
@@ -3177,6 +3288,10 @@
       "deploymentId": "Sample deployment id",
       "pending": true
     },
+    "Setup.getSettingsSaveStatus": {
+      "state": "Saving",
+      "messageKey": "sample.key"
+    },
     "Setup.setFeatures": {
       "deploymentId": "Sample deployment id",
       "pending": true
@@ -3186,6 +3301,14 @@
       "passed": true,
       "messageKey": "sample.key"
     },
+    "Setup.listStaffUsers": [
+      {
+        "userId": "005PW0003531553821",
+        "name": "Sample name",
+        "email": "pat.lee@example.org",
+        "groups": ["PW_Admin"]
+      }
+    ],
     "Setup.assignPermissions": [
       {
         "recordId": "a0PPW0004272797149",
@@ -3303,6 +3426,7 @@
       "openSpots": 3,
       "status": "Open",
       "visibility": "Same as Role",
+      "locationId": "a0PPW0001813698846",
       "locationName": "Sample location name",
       "leadName": "Sample lead name"
     },
@@ -3319,6 +3443,7 @@
         "openSpots": 3,
         "status": "Open",
         "visibility": "Same as Role",
+        "locationId": "a0PPW0001813698846",
         "locationName": "Sample location name",
         "leadName": "Sample lead name"
       }
@@ -3336,6 +3461,7 @@
         "openSpots": 3,
         "status": "Open",
         "visibility": "Same as Role",
+        "locationId": "a0PPW0001813698846",
         "locationName": "Sample location name",
         "leadName": "Sample lead name"
       }
@@ -3353,6 +3479,7 @@
         "openSpots": 3,
         "status": "Open",
         "visibility": "Same as Role",
+        "locationId": "a0PPW0001813698846",
         "locationName": "Sample location name",
         "leadName": "Sample lead name"
       }
@@ -3369,6 +3496,13 @@
       "peopleNotified": 3,
       "attendeesNotified": 3
     },
+    "ShiftGeneration.listLocations": [
+      {
+        "locationId": "a0PPW0000435734014",
+        "name": "Sample name",
+        "active": true
+      }
+    ],
     "Swaps.listSwapsForApproval": [
       {
         "swapId": "a0PPW0000752772256",
@@ -3435,6 +3569,17 @@
         "enrolled": 3,
         "passed": 3,
         "active": true
+      }
+    ],
+    "Training.listCourseRoster": [
+      {
+        "enrollmentId": "a0PPW0002387859464",
+        "contactId": "003PW0002915229726",
+        "name": "Sample name",
+        "status": "Enrolled",
+        "score": 3,
+        "attempts": 3,
+        "passedOn": "2027-03-06"
       }
     ],
     "Training.enrollInCourse": [
