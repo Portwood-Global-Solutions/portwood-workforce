@@ -86,6 +86,8 @@ public with sharing class PW_SampleDataRules {
     public final State state;
     /** The day date rules count from: today, unless a test sets another. */
     public Date today = Date.today();
+    /** The records this step's rules make besides the plan's own, and lookups waiting for an Id. */
+    public final PW_SampleDataLinks links = new PW_SampleDataLinks();
     private final Map<String, KindSet> kindSets = new Map<String, KindSet>();
 
     /**
@@ -110,6 +112,10 @@ public with sharing class PW_SampleDataRules {
         public Map<String, Integer> counters = new Map<String, Integer>();
         /** Values already used, by key, for rules whose values never repeat. */
         public Map<String, Set<String>> used = new Map<String, Set<String>>();
+        /** How many records of each object this load makes; an object left out makes its plan count. */
+        public Map<String, Integer> counts = new Map<String, Integer>();
+        /** What other rule classes keep from run to run, by key (the household layout). */
+        public Map<String, Object> kept = new Map<String, Object>();
     }
 
     /** One record being made, and the field being filled. */
@@ -167,6 +173,7 @@ public with sharing class PW_SampleDataRules {
         fillKinds(draft, later, false);
         fillKinds(draft, new Set<String>{ 'offset' }, true);
         fillKinds(draft, RELATIONAL_KINDS, true);
+        PW_SampleDataHouseholds.markNotHousehold(draft);
         return draft.record;
     }
 
@@ -259,8 +266,13 @@ public with sharing class PW_SampleDataRules {
         return result;
     }
 
-    // The loader's own key: sd-, 12 hex digits from the seed and object, and the record's number.
-    private String sampleKey(String objectName, Integer index) {
+    /**
+     * The loader's own key: sd-, 12 hex digits from the seed and object, and the record's number.
+     * @param objectName the object
+     * @param index the record's number
+     * @return the key
+     */
+    public String sampleKey(String objectName, Integer index) {
         Blob digest = Crypto.generateDigest('SHA-256', Blob.valueOf(seed + '|' + objectName));
         return 'sd-' + EncodingUtil.convertToHex(digest).left(12) + '-' + (index + 1);
     }

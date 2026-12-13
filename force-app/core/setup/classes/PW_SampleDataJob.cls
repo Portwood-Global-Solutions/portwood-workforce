@@ -45,6 +45,7 @@ public without sharing class PW_SampleDataJob implements Queueable {
         this.seed = seed;
         this.counts = counts == null ? new Map<String, Integer>() : counts;
         this.state = new PW_SampleDataRules.State();
+        this.state.counts = this.counts;
     }
 
     /**
@@ -93,8 +94,10 @@ public without sharing class PW_SampleDataJob implements Queueable {
         return objectAt < plan.objects.size();
     }
 
-    // Makes up to STEP_ROWS records of one object (fewer once the CPU margin is used), then inserts
-    // them in two statements of at most STATEMENT_ROWS rows (STEP_ROWS is at most twice that).
+    // Makes up to STEP_ROWS records of one object (fewer once the CPU margin is used), inserts the
+    // new parents its rules made (household Accounts), then the records in two statements of at
+    // most STATEMENT_ROWS rows (STEP_ROWS is at most twice that), then saves lookups that waited
+    // for a record made in the same step (a minor's guardian).
     private void insertStep(PW_SampleDataRules rules, PW_SampleDataPlanReader.PlanObject target) {
         Integer stepEnd = Math.min(countOf(target), recordAt + STEP_ROWS);
         List<SObject> first = new List<SObject>();
@@ -108,8 +111,10 @@ public without sharing class PW_SampleDataJob implements Queueable {
             }
             index++;
         }
+        rules.links.insertParents(state);
         insertAll(target.apiName, first);
         insertAll(target.apiName, second);
+        rules.links.saveWaiting();
         recordAt = index;
     }
 
