@@ -75,11 +75,11 @@ private class PW_RecognitionJobTest {
 
             Assert.areEqual('0 0 3 * * ?', job.cronExpression(), 'Every night at 03:00');
             Assert.areEqual(1, counted, 'Only people with Volunteer Since');
-            Assert.areEqual(
-                1,
-                [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApex' AND ApexClass.Name = 'PW_RecognitionJob'],
-                'The schedule starts one batch'
-            );
         }
+        Assert.areEqual(
+            1,
+            [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApex' AND ApexClass.Name = 'PW_RecognitionJob'],
+            'The schedule starts one batch'
+        );
     }
 }
