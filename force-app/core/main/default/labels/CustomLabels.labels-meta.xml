@@ -343,7 +343,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Body of an event reminder email, with a link to the ticket.</shortDescription>
-        <value>This is a reminder about {event} on {when} at {place}. Your ticket and details are here: {link}</value>
+        <value>This is a reminder about {event} on {when} at {place}. Still coming? Say yes here: {confirmLink}. Can't come? Cancel here: {cancelLink}. Your ticket: {link}</value>
     </labels>
     <labels>
         <fullName>PW_Email_Event_Reminder_Subject</fullName>
@@ -847,7 +847,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Body of a shift reminder email, with a link to confirm or cancel.</shortDescription>
-        <value>This is a reminder about {shift} on {when} at {place}. Can't come? Tell us here: {link}</value>
+        <value>This is a reminder about {shift} on {when} at {place}. Still coming? Say yes here: {confirmLink}. Can't come? Cancel here: {cancelLink}. Details: {link}</value>
     </labels>
     <labels>
         <fullName>PW_Email_Shift_Reminder_Subject</fullName>
