@@ -42,7 +42,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
      * @param shiftId the shift
      * @return the shift, or null when it does not exist or cannot be seen
      */
-    public PW_Shift__c selectShift(Id shiftId) {
+    public virtual PW_Shift__c selectShift(Id shiftId) {
         List<PW_Shift__c> rows = Database.queryWithBinds(
             SHIFT_SOQL,
             new Map<String, Object>{ 'shiftId' => shiftId },
@@ -56,7 +56,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
      * @param roleId the role
      * @return its role skills
      */
-    public List<PW_Role_Skill__c> selectRoleSkills(Id roleId) {
+    public virtual List<PW_Role_Skill__c> selectRoleSkills(Id roleId) {
         return Database.queryWithBinds(ROLE_SKILLS_SOQL, new Map<String, Object>{ 'roleId' => roleId }, mode());
     }
 
@@ -67,7 +67,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
      * @param day the shift's day of the week, such as Saturday
      * @return the people that can be seen, by name
      */
-    public List<Contact> selectPeople(Set<Id> contactIds, Set<Id> skillIds, String day) {
+    public virtual List<Contact> selectPeople(Set<Id> contactIds, Set<Id> skillIds, String day) {
         Map<String, Object> binds = new Map<String, Object>{
             'contactIds' => contactIds,
             'skillIds' => skillIds,
@@ -98,7 +98,7 @@ public inherited sharing virtual class PW_MatchingRankingSelector {
      * @param shift the shift
      * @return the busy people's Ids
      */
-    public Set<Id> selectBusy(Set<Id> contactIds, PW_Shift__c shift) {
+    public virtual Set<Id> selectBusy(Set<Id> contactIds, PW_Shift__c shift) {
         Map<String, Object> binds = new Map<String, Object>{
             'holding' => HOLDING,
             'shiftId' => shift.Id,
