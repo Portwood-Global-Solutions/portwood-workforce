@@ -20,6 +20,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "screenshots:design": "node e2e/design-screenshots.ts",
+    "check:layout": "node e2e/layout-check.ts",
     "graphql:codegen": "graphql-codegen",
     "graphql:schema": "node scripts/get-graphql-schema.ts"
   },

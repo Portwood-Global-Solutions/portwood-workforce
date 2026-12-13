@@ -196,7 +196,7 @@ describe('The inbox (MSG-005)', () => {
     const user = userEvent.setup();
     await screen.findByText('Ava Reed');
     await user.type(
-      screen.getByRole('textbox', { name: /Find a person or subject/ }),
+      screen.getByRole('searchbox', { name: /Find a person or subject/ }),
       ' Ava '
     );
     await user.click(

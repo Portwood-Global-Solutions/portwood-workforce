@@ -9,6 +9,7 @@ function Door() {
 /** Door (#/events/door), card EVT-005. `?event=<id>` opens one event's door. */
 export const route: ConsoleScreenRoute = {
   path: 'events/door',
+  help: 'check-people-in-at-an-event',
   element: <Door />,
   menu: {
     section: 'events',

@@ -522,6 +522,9 @@
   .pw-table-wrap {
     overflow-x: visible;
   }
+  .pw-table__caption {
+    display: block;
+  }
   .pw-table thead {
     position: absolute;
     width: var(--pw-size-hairline);
@@ -721,7 +724,8 @@
 }
 .pw-header__brand {
   display: inline-flex;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   align-items: center;
   gap: var(--pw-space-2);
   padding-block: var(--pw-space-3);
@@ -734,6 +738,7 @@
 .pw-header__names {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: var(--pw-font-line-height-tight);
 }
 .pw-header__product {
@@ -744,9 +749,11 @@
   letter-spacing: 0.06em;
 }
 .pw-header__app {
+  overflow: hidden;
   font-size: var(--pw-font-size-lg);
   font-weight: var(--pw-font-weight-bold);
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 /* The menu: one row of tabs. It scrolls inside the header, never the page. */
 .pw-header__nav {
@@ -875,6 +882,16 @@
   .pw-header__product {
     display: none;
   }
+  .pw-header__app {
+    font-size: var(--pw-font-size-md);
+  }
+  /* Menu and Help keep their words; only the padding gets smaller. */
+  .pw-header__tools {
+    gap: var(--pw-space-1);
+  }
+  .pw-header__tools .pw-button {
+    padding-inline: var(--pw-space-2);
+  }
 }
 
 .pw-body {
@@ -1002,6 +1019,16 @@
   border-left: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
   box-shadow: var(--pw-shadow-md);
   z-index: var(--pw-z-panel);
+}
+/* On phones the panel covers the page instead of squeezing it. */
+@media (max-width: 48rem) {
+  .pw-help-panel {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    max-height: none;
+    border-left: none;
+  }
 }
 .pw-help-panel__header {
   display: flex;

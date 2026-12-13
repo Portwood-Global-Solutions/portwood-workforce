@@ -1,12 +1,13 @@
 # Portwood design standard
 
-Every Console screen and portal page follows this page. It builds on what the kit already has:
-the tokens in `score/design/tokens.json` (CSS variables `--pw-*`), the components in
-`PW_Console/src/ui`, and the wizard engine in `PW_Console/src/wizard`. Where this page asks for
-something the kit does not do yet, it says **Kit change** so the design track can add it once,
-not screen by screen.
+Every Console screen and portal page follows this page. It builds on the tokens in
+`score/design/tokens.json` (CSS variables `--pw-*`), the components in `PW_Console/src/ui`, and
+the wizard engine in `PW_Console/src/wizard`. The look described here is the default theme for
+both the Console and the portal; no screen turns it on for itself.
 
-The audit that measured every screen against this page is [audit.md](audit.md).
+The audit that measured every screen against this page is [audit.md](audit.md). Today, Home, and
+Calendar are the reference screens: when in doubt, copy them. A screen card is done only when it
+meets the [definition of done](#definition-of-done-for-screen-cards) at the end of this page.
 
 **The test for every screen:** a part-time coordinator who has never used Salesforce opens it
 cold. Within five seconds they can say what the screen is for and what to press first.
@@ -19,28 +20,37 @@ cold. Within five seconds they can say what the screen is for and what to press 
 | --- | --- | --- |
 | Content column, list and dashboard pages | max 1280px | `--pw-size-page` (80rem) |
 | Content column, wizards and forms | max 640px | `--pw-size-measure` (40rem) |
-| Page gutter, 1024px wide and up | 24px each side | `--pw-space-6` |
-| Page gutter, under 1024px | 16px each side | `--pw-space-4` |
-| Top of page to the title | 32px (24px under 640px) | `--pw-space-8` |
+| Page gutter, 768px wide and up | 24px each side | `--pw-space-6` |
+| Page gutter, under 768px | 16px each side | `--pw-space-4` |
+| Top of page to the title | 40px (24px under 768px) | `--pw-space-10` |
 | Columns | 12, 24px gaps (`--pw-space-6`); cards are 4, 6, or 12 columns wide | |
 | Help panel | 384px, beside the page; the page narrows, it never scrolls sideways | `--pw-size-panel` |
 
 Breakpoints (CSS custom properties can't drive media queries, so use the numbers):
-**640px** (phone), **1024px** (tablet and small laptop), **1280px** (desktop).
+**480px** (small phone), **640px** (phone: tables stack, page actions drop below the intro),
+**768px** (tabs fold into Menu), **1280px** (desktop).
 
 - **One left edge.** The page title, the intro, the toolbar, cards, tables, and the wizard card
-  all start at the same x position. A wizard is narrower, but it is left-aligned under its
-  title, not centered in the window. *Don't:* center the 640px wizard column while list pages
-  sit 60px from the edge; the eye jumps between screens.
+  all start at the same x position. `.pw-page` (and the portal's `#pw-main > *`) is centered
+  at most 1280px wide with the same gutters on every page; a wizard is narrower
+  (`Page measure`), but it is left-aligned under its title, not centered. *Don't:* a screen
+  that adds its own `max-width`, `margin`, or padding around the page.
 - **Never scroll sideways at 390px or wider.** Nothing in the shell or a page may be wider than
   the window. Tables follow section 7 on phones.
-- **The shell header is one row, 64px tall.** It holds the product mark, at most 7 menu items,
-  and Help. The Console menu shows the 7 sections (Home, Shifts, Events, People, Hours,
-  Messages, Setup), not one link per task. Each section opens a short list of its tasks.
-  Under 1024px the menu folds into a **Menu** button, as the portal already does.
-  **Kit change:** `PageShell` takes sections with child items and gets the fold-away menu.
-- **One active menu item.** `/programs/new` lights up Programs, not Programs *and*
-  Start a new program.
+- **The shell header is one row.** It holds the product mark, one row of tabs, and Help. The
+  Console tabs are Home plus the sections (Shifts, Events, People, Hours, Messages, Setup),
+  each with its icon; the active tab has a blue line under it. A section with more than one
+  page shows its pages as a row of pills under the header (the subnav, labeled
+  "<Section> pages"). The tab row and the subnav scroll inside themselves, never the page.
+  `PageShell` takes `ShellNavEntry[]` (links and `ShellNavGroup`s); the Console builds them
+  from `MENU_SECTION_ICONS` and each screen's menu section.
+- **Under 768px** the tabs fold into a **Menu** button that opens the phone menu: every page,
+  grouped by section, one per line. It closes when you pick a page. Menu and Help keep their
+  words on the smallest phones; only their padding shrinks.
+- **One active menu item.** `/programs/new` lights up Start a new program, not Programs *and*
+  Start a new program (subnav links match their path exactly).
+- **The portal uses the same header**: brand, tabs with the blue line on wide screens, a Menu
+  list on phones. The **Sign in** link shows only when the build has a sign-in page.
 
 ## 2. Spacing scale
 
@@ -60,8 +70,7 @@ Use only the token steps. Base unit 4px.
 - A page is a vertical stack with a 24px gap. A section break is 32px.
 - **Empty things take no room.** A live region (`role="status"`, `role="alert"`) that has no
   message must not add a gap. *Don't:* the 112px hole between the pickers and the table on
-  Today, made by two empty live regions in a 24px-gap stack. **Kit change:** a
-  `<LiveRegion>` component that keeps its node but adds no gap while empty.
+  Today, made by two empty live regions in a 24px-gap stack.
 - No `margin` tweaks inside screens to fix alignment; fix the component.
 
 ## 3. Type scale
@@ -83,6 +92,27 @@ System font stack only (`--pw-font-family-sans`); no web fonts.
 - Sentence case everywhere. No all caps except the 12px product word in the header.
 - *Don't:* a 20px bold "Shifts you can take" `h2` directly under a 30px `h1` with no intro
   between (portal Swap a shift); add the intro or drop the `h2`.
+
+### The page header
+
+Every page opens the same way (`Page`):
+
+1. **Icon tile** (`icon`): a 48px blue square with the screen's icon, beside the title. Hidden
+   under 640px.
+2. **Eyebrow** (`eyebrow`): one short line above the title in the link color, 14px semibold:
+   the date on Today and Home, the section name elsewhere ("Shifts").
+3. **Title** (`h1`) and the **intro** (one line, muted, at most 640px wide).
+4. **Page actions** on the right: at most one blue button.
+5. **How it works** (`HowItWorks`, optional): a light-blue band with the page's 2 to 4 steps,
+   numbered. Use it on pages people open every day (Today, Home, Calendar). The steps match
+   the page's help article.
+
+### Stat tiles
+
+Counts at the top of a page (`.pw-stats`, `.pw-stat`) are white tiles with a 4px colored left
+edge and a soft shadow: the number at 30 to 36px bold, the label above it in muted 14px. The
+edge color carries meaning (blue expected, green here, grey done, red missed), and the label
+always says it in words too.
 
 ## 4. Alignment rules
 
@@ -109,6 +139,7 @@ System font stack only (`--pw-font-family-sans`); no web fonts.
 | **Danger confirm** | Red, inside a confirm dialog only | Cancel shifts, delete | One, in the dialog |
 | **Link** (`LinkButton`) | Underlined blue text | Back, Change, Open | Any |
 | **Selected** | `--pw-color-action-selected-bg` with a blue edge | The chosen tab or toggle (Upcoming / Past) | Not a Go button |
+| **Disabled** | Grey fill `--pw-color-action-disabled-*`, dashed edge, not-allowed cursor | Any button that can't be pressed yet | Never looks like Go or Plain |
 
 - Every button has words and an icon (standing rule). Visible words are 1 to 3 words:
   **Check in**, not "Check in Sample contact name". Put the row's name in `aria-label`
@@ -117,9 +148,11 @@ System font stack only (`--pw-font-family-sans`); no web fonts.
   blue Close out shift; a blue Upcoming toggle.
 - A bulk action (Approve the picked ones) is disabled until something is picked, and says
   the count: **Approve 3**.
+- A disabled button says why nearby (a hint or the count), and never relies on fading alone:
+  the grey fill and dashed edge pass contrast (`action.disabled` pair in `tokens.json`).
 - The portal's blue button is the same blue as the Console. Branding may change the header and
   the accent line, never Go or Stop (`tokens.json` `portal.$description`).
-  *Don't:* `PortalLayout.css` setting `--pw-color-action-primary-bg` to the brand accent.
+- Sort buttons show the direction with the **up** or **down** icon *and* words.
 
 ## 6. Forms and wizard step layout
 
@@ -141,11 +174,13 @@ A wizard step, top to bottom, inside one card 640px wide:
   (`--pw-size-field-date`), names and text the full 640px.
 - "(optional)" appears once, after the label, in the muted caption style. Never put
   "(optional)" in the label words too. *Don't:* "Note for the email (optional) (optional)".
+  Search boxes (`TextField type="search"`) never say "(optional)".
 - If a step's list is empty, the step says why and what to do, with a link: "No programs are
   ready. Publish a program first." + **Go to Programs**. *Don't:* New event step 1, which shows
   a question, a hint, and no field at all.
 - Errors appear under the field in `--pw-color-status-danger-text` with an icon, and a summary
-  notice at the top of the step on Next.
+  notice at the top of the step on Next. A service error on Publish shows the service's own
+  plain-words label (the engine maps it with `labeledErrorKey`, the same as `apiErrorKey`).
 - The page around a wizard still has its `h1` and a one-line intro (section 10).
 
 ## 7. Tables and paging
@@ -161,12 +196,12 @@ A wizard step, top to bottom, inside one card 640px wide:
   "Pick all on this page". When one or more rows are picked, a bar appears above the table:
   "3 picked" + the bulk actions. *Don't:* "Pick it 0 picked" (Credentials).
 - Dates in tables use the short form: **Sat, Mar 6** and **9:00 AM–12:00 PM** on a second,
-  muted line. Never show raw ISO text. *Don't:* Inbox's `2027-03-06T15:00:00.000Z`.
+  muted line. Never show raw ISO text: format with the translator's `formatDate` and
+  `formatDateTime`, which read ISO moments, `YYYY-MM-DD`, and `Date`.
 - Counts read as words: "4 of 12 filled". Flag overfill ("5 of 4") with a warning badge.
-- **Under 640px every table becomes a stack of cards**: the row's main text as the card
-  title, each other column as "Label: value", actions full width at the bottom.
-  **Kit change:** `Table` gets a `stack` layout under 640px. *Don't:* the portal Shifts and
-  My training tables, which cut off columns and buttons on a phone.
+- **Under 640px every table becomes a stack of cards**: the row's main text first, each other
+  column as "Label value" (the kit `Table` adds `data-label` to each cell), actions at the
+  bottom. Screens get this for free by using `Table`; don't build tables by hand.
 - Status badges never wrap: "3 new" stays on one line (`white-space: nowrap`).
 
 ## 8. Plain-language copy
@@ -217,11 +252,14 @@ Three parts are required on every screen, and all of them are labels in `score/l
 
 And the links must lead somewhere:
 
-- The **Help** button and each **How to do this step** link open a real article. Until a
-  screen's article is merged, hide the step link and show the Help panel's index, not "There
-  is no help page for this yet." **Kit change:** `HelpLink` renders nothing when the article
-  is missing from the help index; a test fails if a merged screen's `usePageHelp` slug has
-  no article.
+- Every Console route names its article (`help` on `ConsoleScreenRoute`); the shell's Help
+  button opens it, and falls back to *Find your way around the Console*. Every wizard step's
+  `helpStep` points at a real step of its article. `src/designRules.test.tsx` fails if any
+  route, `usePageHelp` slug, or wizard step points at an article or step that doesn't ship.
+- Articles live in `docs/how-to/` (template `_TEMPLATE.md`, checked by `npm run docs:lint`),
+  are built into the `PW_Help` static resources by `npm run generate`, and open inside the
+  Console at `#/help` (all articles) and `#/help/<slug>` (one article). A new screen ships with
+  at least a stub article: one step per wizard step, a screenshot per step.
 - Optional: a "?" `HelpLink` next to a field whose meaning isn't obvious (Who checks hours).
 
 ## 11. Accessibility basics (WCAG 2.1 AA)
@@ -239,14 +277,49 @@ And the links must lead somewhere:
 - Live regions exist before their message arrives, and add no layout while empty (section 2).
 - Respect `prefers-reduced-motion` (tokens already set durations to 0).
 - Test with the axe check in `src/test/axe.ts` and the keyboard harness on every screen.
+  `src/designRules.test.tsx` runs axe on every Console route; `npm run check:layout` runs it
+  again in a real browser.
 
-## Review checklist (paste into the PR)
+## Definition of done for screen cards
 
-- [ ] Same left edge as other pages; no sideways scroll at 390px
-- [ ] One blue button in this view; row actions plain; visible button words 3 or fewer
-- [ ] Intro under the title; hint on every step; every empty state has a next step and a button
-- [ ] Help link opens a real article (or is hidden)
-- [ ] Tables: caption with count, page size 25, short dates, stack on phones
-- [ ] Menu words = page title = Home button words
-- [ ] Loading, empty, and error states shown in the screenshots
-- [ ] Only `--pw-*` tokens; no new colors outside `tokens.json`
+A Console screen or portal page card is not done until every box is ticked. Paste this into the
+pull request. Boxes marked **(auto)** are checked by a test or script; the rest a reviewer
+checks against the screenshots.
+
+**Layout**
+
+- [ ] **(auto)** No sideways scroll at 1400px and 390px: `npm run check:layout` (Console, dev
+      server running on mock data)
+- [ ] Starts at the same left edge as every other page; no screen-level `max-width`, margin, or
+      padding around the page
+- [ ] Page header: icon tile, eyebrow, title, one-line intro (section 3)
+- [ ] Tables use the kit `Table` (caption with count, short dates, stack on phones)
+
+**Buttons**
+
+- [ ] **(auto)** At most one blue button in the page (dialogs count on their own):
+      `src/designRules.test.tsx` and `npm run check:layout`
+- [ ] Row actions plain; visible button words 3 or fewer; every button has words and an icon
+- [ ] Disabled buttons use the kit's disabled look and say why nearby
+
+**Words**
+
+- [ ] Every string is a label in `score/labels`; grade 6 or lower
+- [ ] Menu words = tab or subnav words = page title = Home link words
+- [ ] Every empty state says what to do next and has a button that does it
+
+**Help**
+
+- [ ] **(auto)** The route names a help article that ships, and every wizard `helpStep` exists:
+      `src/designRules.test.tsx`
+- [ ] **(auto)** The article passes `npm run docs:lint` (one sentence per step, a screenshot per
+      step, grade 6, click-through link to this screen)
+- [ ] The article's screenshots show this screen as it ships
+
+**Accessibility**
+
+- [ ] **(auto)** axe finds nothing on the route: `src/designRules.test.tsx` and
+      `npm run check:layout`
+- [ ] **(auto)** Only `--pw-*` tokens; no new colors outside `tokens.json` (`styles.test.ts`)
+- [ ] Keyboard only: every task can be done in reading order; focus is visible
+- [ ] Loading, empty, and error states shown in the screenshots, at 1400px and 390px

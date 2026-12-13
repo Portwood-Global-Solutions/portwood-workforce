@@ -3,6 +3,7 @@ import type { ConsoleClient, ShiftView } from '@/api/generated';
 import { toIsoDate, useI18n, type MessageKey } from '@/i18n';
 import {
   Button,
+  ButtonLink,
   CheckboxField,
   DateField,
   Dialog,
@@ -217,6 +218,11 @@ export function AddShiftDialog(props: {
       {roles?.length === 0 && !action.failure && (
         <Notice tone="info">
           <p>{t('calendar.add.noRoles')}</p>
+          <ButtonLink
+            to="/programs/new"
+            icon="add"
+            label={t('calendar.add.noRoles.action')}
+          />
         </Notice>
       )}
       <SelectField

@@ -18,6 +18,7 @@ import type {
   WizardDefinition,
   WizardDraft,
 } from '@/wizard';
+import { uniqueLines } from '@/wizard/lines';
 
 export const EVENT_WIZARD_ID = 'evt-event-wizard';
 export const EVENT_WIZARD_HELP = 'create-an-event';
@@ -49,17 +50,7 @@ const SESSION_NAME_MAX = 80;
 
 /** The part names typed one per line, trimmed, blank lines and repeats left out. */
 export function sessionNames(text: string | undefined): string[] {
-  const seen = new Set<string>();
-  const names: string[] = [];
-  for (const line of (text ?? '').split(/\r?\n/)) {
-    const name = line.trim();
-    const folded = name.toLocaleLowerCase();
-    if (name && !seen.has(folded)) {
-      seen.add(folded);
-      names.push(name);
-    }
-  }
-  return names;
+  return uniqueLines(text);
 }
 
 /** The programs an event can belong to: only the ones that are running. */

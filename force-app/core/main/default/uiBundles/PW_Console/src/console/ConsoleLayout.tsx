@@ -12,6 +12,9 @@ import {
   useConsoleScreens,
 } from './navigation';
 
+/** The article for pages with none of their own: how to get around the Console. */
+export const CONSOLE_HELP = 'find-your-way-around-the-console';
+
 /** The Console frame around every page: Home, then one tab per menu section. */
 export function ConsoleLayout() {
   const { t } = useI18n();
@@ -42,7 +45,9 @@ export function ConsoleLayout() {
       const screen = screens.find(
         s => s.help && matchPath(routeTo(s.path), pathname)
       );
-      return screen?.help ? { slug: screen.help } : null;
+      // Home, Not found, and any page with no article of its own get the
+      // Console tour, so the Help button never opens an empty panel.
+      return { slug: screen?.help ?? CONSOLE_HELP };
     },
     [screens]
   );

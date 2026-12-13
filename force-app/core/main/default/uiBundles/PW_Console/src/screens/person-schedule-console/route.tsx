@@ -17,5 +17,6 @@ function PersonSchedule() {
 /** One person's schedule (#/people/<contactId>/schedule), card ASG-009. Opened from a Contact, so not in the menu. */
 export const route: ConsoleScreenRoute = {
   path: 'people/:contactId/schedule',
+  help: 'see-a-person-schedule-in-the-console',
   element: <PersonSchedule />,
 };

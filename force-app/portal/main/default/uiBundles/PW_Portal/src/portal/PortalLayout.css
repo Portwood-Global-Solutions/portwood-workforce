@@ -167,3 +167,20 @@
     white-space: nowrap;
   }
 }
+
+/* Phones: brand and Menu share one row; the greeting shows on wider screens only. */
+@media (max-width: 47.99rem) {
+  .pw-portal__header {
+    padding: 0 var(--pw-space-4);
+  }
+
+  .pw-portal__brand {
+    flex: 1;
+    overflow-wrap: normal;
+    font-size: var(--pw-font-size-md);
+  }
+
+  .pw-portal__hello {
+    display: none;
+  }
+}

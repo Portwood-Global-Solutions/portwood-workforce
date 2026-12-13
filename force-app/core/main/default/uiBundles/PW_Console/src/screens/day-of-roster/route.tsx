@@ -10,6 +10,7 @@ function Today() {
 /** Today (#/today), card HRS-004: the day-of roster and the Close out wizard. */
 export const route: ConsoleScreenRoute = {
   path: 'today',
+  help: 'check-people-in-on-the-day',
   element: <Today />,
   menu: {
     section: 'hours',
