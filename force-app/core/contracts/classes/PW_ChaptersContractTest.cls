@@ -92,6 +92,19 @@ private class PW_ChaptersContractTest {
     }
 
     @IsTest
+    static void queueSharingReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ChaptersServices.sharing().queueSharing(null);
+                Assert.fail('queueSharing should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Chapters.queueSharing', PW_ContractSupport.lastNotImplemented, 'The Sharing part should answer queueSharing');
+            }
+        }
+    }
+
+    @IsTest
     static void listMyChaptersReachesItsPart() {
         useStub();
         System.runAs(runner()) {

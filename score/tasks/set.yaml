@@ -13,15 +13,17 @@ cards:
       set up portwood wizard, with status, organization, checks, permissions, and sample data. Queries go in
       PW_SetupWizardSelector with bind variables and WITH USER_MODE. Calls ShiftGeneration.saveProgramDraft
       through the generated PW_*Services accessors. Who counts as a Portwood admin is the new custom permission
-      PW_Manage_Setup: add it, and grant it, with the AssignPermissionSets and ViewSetup user permissions, to
-      the admin persona in score/permissions/setup.yaml so the model generator puts them in PW_Grants_Admin.
+      PW_Manage_Setup: add it, and grant it, with the AssignPermissionSets, ViewSetup, and ViewRoles user
+      permissions (Salesforce requires ViewRoles with ViewSetup), to the admin persona in score/permissions/setup.yaml so the model generator puts them in PW_Grants_Admin.
       saveOrgProfile''s background metadata deployment goes in PW_SetupOrgProfile. In a subscriber org,
       deploying metadata from Apex needs the admin to have Customize Application, or the org to turn on
       Deploy Metadata from Non-Certified Package Versions via Apex; the step says so in plain words when
       the deployment is refused, and the Set up Portwood how-to (SET-004) says so too. The wizard's step names and check words go in
       score/labels/setup-wizard.yaml. loadSampleData checks the admin here; the sample data loader (SET-007
       to SET-010) makes it queue PW_SampleDataJob and answer the planned count, and until then it answers
-      PW_Error_Not_Implemented to an admin."
+      PW_Error_Not_Implemented to an admin. A21: saveOrgProfile shares the logo file with the portal site so
+      guests can see it (for example through a ContentDistribution or an asset file), and Logo File holds the
+      Id getPortalBranding turns into logoUrl; it never widens the guest user's sharing to do so."
     score_slices:
       - score/contracts/setup.yaml#Wizard
       - score/model/intake.yaml#PW_Intake_Form__c
@@ -116,7 +118,11 @@ cards:
       PW_SetupSettingsSelector with bind variables and WITH USER_MODE. Portal and public operations read and
       write through PW_SetupSettingsSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestSetupResource already resolves the
-      session."
+      session. A21: saveSettings deploys from Apex, which in a subscriber org needs Customize Application or
+      Deploy Metadata from Non-Certified Package Versions via Apex; when the org refuses it answers
+      PW_Error_Set_Save_Failed. The deploy callback's log entry and getSettingsSaveStatus moved to SET-012
+      (A23). buildEmbedSnippet writes a
+      frame only (no script snippet), within 3 SOQL."
     score_slices:
       - score/contracts/setup.yaml#Settings
       - score/model/settings.yaml#PW_Settings__mdt
@@ -154,6 +160,7 @@ cards:
         - The portal's logo, colors, and name
         - "Save settings is refused: We don't know that setting"
         - "Save settings is refused: That value doesn't fit this setting"
+        - Save settings is refused when the org does not let Apex deploy
     test_plan:
       unit:
         - 'getSettings: Portwood Settings and feature switches; budget 2 SOQL, 0 DML, 300 ms CPU'
@@ -161,8 +168,8 @@ cards:
           1 SOQL, 0 DML, 1500 ms CPU'
         - 'setFeatures: Switch parts of Portwood on or off; menus show only what is on; budget 1 SOQL, 0 DML,
           1000 ms CPU'
-        - 'buildEmbedSnippet: Write the website sign-up snippet the admin pastes into their own site; budget 1
-          SOQL, 0 DML, 300 ms CPU'
+        - 'buildEmbedSnippet: Write the website sign-up snippet the admin pastes into their own site, a frame
+          only; budget 3 SOQL, 0 DML, 300 ms CPU'
         - "getPortalBranding: The portal's logo, colors, and name; budget 2 SOQL, 0 DML, 200 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
@@ -173,6 +180,7 @@ cards:
         - saveSettings refuses with PW_Error_Set_Not_Admin ("Only a Portwood admin can change setup.")
         - saveSettings refuses with PW_Error_Set_Unknown_Setting ("We don't know that setting.")
         - saveSettings refuses with PW_Error_Set_Bad_Value ("That value doesn't fit this setting.")
+        - saveSettings refuses with PW_Error_Set_Save_Failed when the org does not let Apex deploy metadata
         - buildEmbedSnippet refuses with PW_Error_Set_Site_Missing ("The portal site isn't there yet. Follow
           the steps to turn on Digital Experiences.")
         - 'getSettings runs in user mode: a user with none of the Admin permission sets sees no records and
@@ -271,6 +279,7 @@ cards:
     implements: []
     consumes:
       - Setup.getSetupStatus
+      - Setup.listStaffUsers
       - Setup.saveOrgProfile
       - Setup.verifySetupStep
       - Setup.assignPermissions
@@ -309,6 +318,7 @@ cards:
         - An admin finishes setup with only the required answers
         - Stop saves a draft and the wizard opens where it stopped
         - A failed step check says what to fix
+        - The Your team step lists the active staff to choose from
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
@@ -316,6 +326,7 @@ cards:
         - calls Setup.saveOrgProfile through the generated client and shows its answer
         - calls Setup.verifySetupStep through the generated client and shows its answer
         - calls Setup.assignPermissions through the generated client and shows its answer
+        - calls Setup.listStaffUsers through the generated client and shows its answer on the Your team step
         - calls Setup.loadSampleData through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
@@ -366,7 +377,11 @@ cards:
     user_facing: true
     screens:
       - settings
-    goal: 'Portwood Settings: features on and off, hours approval mode, waitlists, and the website embed snippet.'
+    goal: 'Portwood Settings: features on and off, hours approval mode, waitlists, and the website embed snippet
+      (a frame). After Save the screen says the change is saving and asks Setup.getSettingsSaveStatus every few
+      seconds until Saved or Failed, for at most two minutes. The how-to says, before its first step, that
+      saving needs Customize Application or the org setting Deploy Metadata from Non-Certified Package
+      Versions via Apex, as set-up-portwood does (A21).'
     score_slices:
       - score/contracts/setup.yaml#getSettings
       - score/contracts/setup.yaml#saveSettings
@@ -379,6 +394,7 @@ cards:
       - Setup.saveSettings
       - Setup.setFeatures
       - Setup.buildEmbedSnippet
+      - Setup.getSettingsSaveStatus
       - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/settings/
@@ -413,6 +429,7 @@ cards:
         - calls Setup.saveSettings through the generated client and shows its answer
         - calls Setup.setFeatures through the generated client and shows its answer
         - calls Setup.buildEmbedSnippet through the generated client and shows its answer
+        - calls Setup.getSettingsSaveStatus after Save until Saved or Failed, and stops after two minutes
         - every string comes from the message catalog; no hard-coded text
       bulk: []
       negative:
@@ -422,6 +439,7 @@ cards:
         - shows the PW_Error_Set_Bad_Value message in plain words on the step when an operation fails with it
         - shows the PW_Error_Set_Site_Missing message in plain words on the step when an operation fails with
           it
+        - shows the PW_Error_Set_Save_Failed message in plain words when the save is refused or fails
         - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
@@ -459,7 +477,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "First of four cards that load sample data in Apex (SET-007 to SET-010). Change the model generator so it also writes the sample-data plan (score/model/generated/sample-data-plan.json) and the word lists the rules draw from (tools/sample-data/words.ts) as the static resource PW_SampleDataPlan, generated and committed like the rest of its output, so an org can load sample data with no outside connection. Then build PW_SampleDataPlanReader, which reads the resource once and hands the job the objects in parent-first order with each field's rule."
+    goal: "First of four cards that load sample data in Apex (SET-007 to SET-010). Change the model generator so it also writes the sample-data plan (score/model/generated/sample-data-plan.json) and the word lists the rules draw from (tools/sample-data/words.ts) as the static resource PW_SampleDataPlan, generated and committed like the rest of its output, so an org can load sample data with no outside connection. Then build PW_SampleDataPlanReader, which reads the resource once and hands the job the objects in parent-first order with each field's rule. Add one .prettierignore line for the generated PW_SampleDataPlan.* files. POR-002 owns .prettierignore; this card follows it for that one line, and any later generator card that needs a line does the same (or takes the file over once POR-002 is done)."
     score_slices:
       - score/model/README.md
       - tools/generators/model/samples.ts
@@ -467,10 +485,13 @@ cards:
       - tools/sample-data/words.ts
     implements: []
     consumes: []
+    follows:
+      - POR-002
     files:
       - tools/generators/model/samples.ts
       - tools/generators/model/sampleResource.ts
       - force-app/core/setup/classes/PW_SampleDataPlanReader.cls
+      - .prettierignore
     test_files:
       - tools/generators/model/sampleResource.test.ts
       - force-app/core/setup/classes/PW_SampleDataPlanReaderTest.cls
@@ -484,6 +505,7 @@ cards:
       - score/acceptance/set.feature
     depends_on:
       - SET-001
+      - POR-002
     acceptance:
       feature: score/acceptance/set.feature
       scenarios:
@@ -510,7 +532,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. The same seed gives the same records."
+    goal: "Build PW_SampleDataJob, a chained Queueable that loads one size of sample data in steps: each run inserts the next object's records within normal limits (at most 150 DML rows per statement and a CPU margin), remembers the Ids a later object's parent rule needs, and queues the next run until the plan is done. A failure stops the chain and goes to PW_ErrorLog. It runs as a PW_*Job in system mode, with a header comment saying why (system-managed fields such as Shifts Made Through). Build PW_SampleDataRules for the plan's basic rule kinds: blank, bool, const, copy, currentUser, date, datetime, list, number, offset, parent, pattern, pick, picks, sampleKey, sequence, and time. The other 21 kinds come with SET-009: for a kind it does not handle, PW_SampleDataRules finds the class by name (Type.forName, each implementing the PW_SampleDataRules.KindSet interface), so SET-009 adds them without changing this card's files. PW_SampleDataRandom, PW_SampleDataChoices, PW_SampleDataTimes, and PW_SampleDataRecords are split out of the job and the rules to keep each class under the Code Analyzer complexity limit. The same seed gives the same records."
     score_slices:
       - score/model/generated/sample-data-plan.json
       - tools/sample-data/generate.ts
@@ -520,6 +542,10 @@ cards:
     files:
       - force-app/core/setup/classes/PW_SampleDataJob.cls
       - force-app/core/setup/classes/PW_SampleDataRules.cls
+      - force-app/core/setup/classes/PW_SampleDataRandom.cls
+      - force-app/core/setup/classes/PW_SampleDataChoices.cls
+      - force-app/core/setup/classes/PW_SampleDataTimes.cls
+      - force-app/core/setup/classes/PW_SampleDataRecords.cls
     test_files:
       - force-app/core/setup/classes/PW_SampleDataJobTest.cls
       - force-app/core/setup/classes/PW_SampleDataRulesTest.cls
@@ -560,7 +586,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "Build the rest of the plan's rule kinds, which PW_SampleDataRules (SET-008) hands to them: PW_SampleDataPeople (firstName, lastName, fullName, email, phone, company, byAge, guardian, household), PW_SampleDataPlaces (street, city, state, postalCode, geo, timeZone, ip, userAgent), and PW_SampleDataWords (sentence, paragraph, code, digest), drawing from the word lists in PW_SampleDataPlan. Emails use example.org only, phone numbers use the 555-01xx range, and a household shares one last name and street. The same seed gives the same records."
+    goal: "Build the rest of the plan's rule kinds, which PW_SampleDataRules (SET-008) hands to them: PW_SampleDataPeople (firstName, lastName, fullName, email, phone, company, byAge, guardian, household), PW_SampleDataPlaces (street, city, state, postalCode, geo, timeZone, ip, userAgent), and PW_SampleDataWords (sentence, paragraph, code, digest), drawing from the word lists in PW_SampleDataPlan. Emails use example.org only, phone numbers use the 555-01xx range, and a household shares one last name and street. The same seed gives the same records. The household kind follows the plan's solo option (A15): everyone not in a family household gets a household Account of their own, named from their own name (repeats allowed, unlike family households), and manages it, as tools/sample-data/households.ts does. Only family households shape ages, and sample birthdates outside them are adults, so every minor's guardian manages the minor's household."
     score_slices:
       - score/model/generated/sample-data-plan.json
       - tools/sample-data/households.ts
@@ -661,6 +687,126 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SET-011
+    title: 'Setup service: list staff users'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A20: the Your team step of Set up Portwood needs the staff to choose from. Implement
+      Setup.listStaffUsers in SET-001's wizard service: the active Standard users (UserType Standard, never
+      portal, guest, or integration users), at most 200, sorted by name, each with the Portwood permission set
+      groups they hold, in 2 queries (users, then their PermissionSetAssignments for the six Portwood groups).
+      Only a Portwood admin may call it (PW_Error_Set_Not_Admin), like the other wizard operations. A follow-up
+      of SET-001 and SET-010, in their wizard files."
+    score_slices:
+      - score/contracts/setup.yaml#listStaffUsers
+    implements:
+      - Setup.listStaffUsers
+    consumes: []
+    follows:
+      - SET-001
+      - SET-010
+    files:
+      - force-app/core/setup/classes/PW_SetupWizardService.cls
+      - force-app/core/setup/classes/PW_SetupWizardSelector.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SetupWizardServiceTest.cls
+      - force-app/core/setup/classes/PW_SetupWizardSelectorTest.cls
+      - tests/regression/api/set/SET-011.spec.ts
+    read_only:
+      - score/contracts/setup.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-001
+      - SET-010
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - List the staff users an admin can give Portwood groups to
+        - A coordinator cannot list staff users
+        - List staff users stops at 200
+    test_plan:
+      unit:
+        - 'listStaffUsers: active Standard users only, sorted by name, each with their Portwood groups; budget 2
+          SOQL, 0 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - with 250 active Standard users, listStaffUsers answers the first 200 by name within its budget
+      negative:
+        - listStaffUsers refuses with PW_Error_Set_Not_Admin ("Only a Portwood admin can change setup.")
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
+  - id: SET-012
+    title: 'Setup service: say when a settings save is done'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A21 added Setup.getSettingsSaveStatus after SET-002 was built, and the live PW_SetupSettingsService no
+      longer compiled without it. Build it here (A23): the saveSettings deploy callback writes one PW_ErrorLog entry
+      for every deployment, INFO when it saved and ERROR with PW_Error_Set_Save_Failed when the org refused it, with
+      the deployment Id as the Context ID; getSettingsSaveStatus answers Saving (no entry yet), Saved, or Failed from
+      the newest entry for that Id (15 or 18 characters), within 1 SOQL. Keep the status and log logic in
+      PW_SetupSettingsSaveLog so the service stays under the complexity limits. requireAdmin checks the
+      PW_Manage_Setup custom permission first (FeatureManagement.checkPermission, no query) and only then the old
+      check. A follow-up of SET-002, in PW_SetupSettingsService and PW_SetupSettingsSelector only.'
+    score_slices:
+      - score/contracts/setup.yaml#getSettingsSaveStatus
+      - score/contracts/setup.yaml#saveSettings
+    implements:
+      - Setup.getSettingsSaveStatus
+    consumes: []
+    follows:
+      - SET-002
+    files:
+      - force-app/core/setup/classes/PW_SetupSettingsService.cls
+      - force-app/core/setup/classes/PW_SetupSettingsSelector.cls
+      - force-app/core/setup/classes/PW_SetupSettingsSaveLog.cls
+    test_files:
+      - force-app/core/setup/classes/PW_SetupSettingsSaveLogTest.cls
+      - tests/regression/api/set/SET-012.spec.ts
+    read_only:
+      - score/contracts/setup.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/set.feature
+    depends_on:
+      - SET-002
+    acceptance:
+      feature: score/acceptance/set.feature
+      scenarios:
+        - A settings save says when it is saved or why it failed
+    test_plan:
+      unit:
+        - "getSettingsSaveStatus: Saving, Saved, or Failed from the deployment's log entry; budget 1 SOQL, 0
+          DML, 300 ms CPU"
+        - the deploy callback writes one INFO entry for a saved deployment and one ERROR entry for a refused one
+        - requireAdmin passes a user with PW_Manage_Setup without a query
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getSettingsSaveStatus with 200 log entries for other deployments still reads only the newest for its Id
+      negative:
+        - getSettingsSaveStatus refuses a jobId that is not a deployment Id with PW_Error_Validation
+        - getSettingsSaveStatus refuses a user without PW_Manage_Setup or the admin check with PW_Error_Set_Not_Admin
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/set/SET-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: SET-006
     title: 'Catch up the SET cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -682,6 +828,8 @@ cards:
       - SET-008
       - SET-009
       - SET-010
+      - SET-011
+      - SET-012
     files: []
     test_files: []
     read_only:
@@ -696,6 +844,8 @@ cards:
       - SET-008
       - SET-009
       - SET-010
+      - SET-011
+      - SET-012
     acceptance:
       feature: score/acceptance/set.feature
       scenarios: []
@@ -710,6 +860,8 @@ cards:
         - 'SET-008: tests written apart from the code (PW_SampleDataJobTest.cls, PW_SampleDataRulesTest.cls); regression scripts tests/regression/api/set/SET-008.spec.ts pass every scenario, with no fixme'
         - 'SET-009: tests written apart from the code (PW_SampleDataPeopleTest.cls, PW_SampleDataPlacesTest.cls, PW_SampleDataWordsTest.cls); regression scripts tests/regression/api/set/SET-009.spec.ts pass every scenario, with no fixme'
         - 'SET-010: tests written apart from the code (PW_SampleDataPlannerTest.cls); regression scripts tests/regression/api/set/SET-010.spec.ts pass every scenario, with no fixme'
+        - 'SET-011: tests written apart from the code (PW_SetupWizardServiceTest.cls, PW_SetupWizardSelectorTest.cls); regression scripts tests/regression/api/set/SET-011.spec.ts pass every scenario, with no fixme'
+        - 'SET-012: tests written apart from the code (PW_SetupSettingsSaveLogTest.cls); regression scripts tests/regression/api/set/SET-012.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -718,4 +870,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3600
+      changed_lines: 4400

@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the ProviderSlots service: POST
  * /services/apexrest/portwood/v1/provider-slots/<operation> with the inputs as one JSON object,
- * plus "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs
- * the operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * plus "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -37,6 +38,8 @@ global without sharing class PW_GuestProviderSlotsResource {
      * Callers: public. Budget: 1 SOQL, 0 DML, 200 ms CPU.
      */
     public class GetGiveLinkCall implements PW_ContractSupport.Call {
+        public String session;
+
         /**
          * Calls ProviderSlots.getGiveLink.
          * @return the operation result
@@ -52,8 +55,8 @@ global without sharing class PW_GuestProviderSlotsResource {
      * uses the active Per Mile Stipend Rule of the assignment's program when one is given,
      * otherwise the newest active Per Mile rule.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
-     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off.
+     * Callers: guestToken. Budget: 3 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
+     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found.
      */
     public class SubmitMyExpenseClaimCall implements PW_ContractSupport.Call {
         public String session;

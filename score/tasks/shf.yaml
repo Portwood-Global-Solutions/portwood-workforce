@@ -88,7 +88,7 @@ cards:
       score/contracts/shift-generation.yaml: recurring schedules and the generator that makes shifts ahead.
       Queries go in PW_ShiftGenerationPatternsSelector with bind variables and WITH USER_MODE. The draft's
       optional eventId is saved as the pattern's Event and copied to every shift the pattern makes, now and
-      in the nightly run. Also build the nightly 00:30 job PW_ShiftGenerationJob."
+      in the nightly run. Also build the nightly 00:30 job PW_ShiftGenerationJob. A23: publishPattern saves ShiftPatternDraft.openEnded on the pattern (PW_Open_Ended__c) and generateShifts copies it to every shift; an Open-Ended shift saves People Needed 0."
     score_slices:
       - score/contracts/shift-generation.yaml#Patterns
       - score/model/programs.yaml#PW_Closed_Date__c
@@ -180,7 +180,7 @@ cards:
     user_facing: false
     goal: 'Build PW_ShiftGenerationCalendarService, implementing PW_IShiftGenerationCalendarService from
       score/contracts/shift-generation.yaml: one-off shifts, the calendar, bulk edit, copy, and cancel.
-      Queries go in PW_ShiftGenerationCalendarSelector with bind variables and WITH USER_MODE.'
+      Queries go in PW_ShiftGenerationCalendarSelector with bind variables and WITH USER_MODE. A23: createShift takes ShiftDraft.openEnded (Open-Ended checked, People Needed 0); updateShifts takes ShiftChange.openEnded (true hands the waitlist to Waitlist.promoteNext, false needs capacity at least Filled); ShiftView carries openEnded.'
     score_slices:
       - score/contracts/shift-generation.yaml#Calendar
       - score/model/scheduling.yaml#PW_Assignment__c
@@ -204,10 +204,15 @@ cards:
     files:
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarService.cls
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarSelector.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarChange.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarCopy.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarCancel.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarNotices.cls
     test_files:
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarServiceTest.cls
       - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarSelectorTest.cls
       - tests/regression/api/shf/SHF-003.spec.ts
+      - force-app/core/scheduling/classes/PW_ShiftGenerationCalendarEditsTest.cls
     read_only:
       - score/contracts/shift-generation.yaml
       - force-app/core/contracts/classes/
@@ -370,7 +375,7 @@ cards:
       program's roles), an optional event the shifts staff (from EventRegistration.listEvents; skipped means no
       event), days, times, and how far ahead to make shifts; preview the dates (closed dates skipped) and
       publish. score/labels/schedule-wizard.yaml needs the key wizard.shfScheduleWizard.draftFailed, the
-      wizard's own message when its draft cannot be saved (found through draftErrorKey, CON-004)."
+      wizard's own message when its draft cannot be saved (found through draftErrorKey, CON-004). A23: the schedule wizard asks whether the shifts are drop-ins with no limit on people (ShiftPatternDraft.openEnded); when yes, it hides People Needed and sends 0. Ask the conductor for the label keys."
     score_slices:
       - score/contracts/shift-generation.yaml#previewPattern
       - score/contracts/shift-generation.yaml#publishPattern
@@ -475,7 +480,7 @@ cards:
       - calendar
     goal: 'The shift calendar: see shifts by week, filtered by program (ShiftGeneration.listPrograms), add a
       one-off shift, edit or copy many at once, and cancel shifts. Close for a day comes with SHF-011, once
-      ShiftGeneration.listLocations exists.'
+      ShiftGeneration.listLocations exists. A23: the calendar shows an Open-Ended shift (ShiftView.openEnded) as a drop-in with no limit, never as full, and the bulk change can make shifts drop-ins or give them a limit again (ShiftChange.openEnded). Ask the conductor for the label keys.'
     score_slices:
       - score/contracts/shift-generation.yaml#listCalendar
       - score/contracts/shift-generation.yaml#createShift
@@ -886,6 +891,64 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 300
+  - id: SHF-012
+    title: 'Shift generation service: share new programs at once'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A coordinator could not edit a program another coordinator made today: Programs are Private, and the
+      chapter or all-staff share was written only by the nightly PW_ChapterSharingJob. After saveProgramDraft or
+      publishProgram inserts a Program or changes its Chapter, call Chapters.queueSharing (through the generated
+      PW_ChaptersServices accessor) for those Programs, so the chapter group, or PW_All_Staff when the program
+      has no chapter or Chapters is off, can edit it within seconds. Under sharing option A that is all a
+      coordinator needs: Roles, Shifts, and Role Requirements follow the Program, and linking a Requirement needs
+      only Read on it (PLT-002). A follow-up of SHF-001, in its programs files.'
+    score_slices:
+      - score/contracts/shift-generation.yaml#saveProgramDraft
+      - score/contracts/chapters.yaml#queueSharing
+    implements: []
+    consumes:
+      - Chapters.queueSharing
+    follows:
+      - SHF-001
+    files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationProgramsService.cls
+    test_files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationProgramsServiceTest.cls
+      - tests/regression/api/shf/SHF-012.spec.ts
+    read_only:
+      - score/contracts/shift-generation.yaml
+      - score/contracts/chapters.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/shf.feature
+    depends_on:
+      - SHF-001
+      - CHP-008
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/shf.feature
+      scenarios:
+        - Another coordinator can edit a program as soon as it is saved
+    test_plan:
+      unit:
+        - saveProgramDraft and publishProgram call Chapters.queueSharing once for the Programs they made or moved,
+          and not for a save that changes neither
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - saving 200 programs in one call queues them in one queueSharing call within the save budget
+      negative:
+        - a save that fails rolls back and queues nothing
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/shf/SHF-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
   - id: SHF-008
     title: 'Catch up the SHF cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -908,6 +971,7 @@ cards:
       - SHF-009
       - SHF-010
       - SHF-011
+      - SHF-012
     files: []
     test_files: []
     read_only:
@@ -923,6 +987,7 @@ cards:
       - SHF-009
       - SHF-010
       - SHF-011
+      - SHF-012
     acceptance:
       feature: score/acceptance/shf.feature
       scenarios: []
@@ -938,6 +1003,7 @@ cards:
         - 'SHF-009: tests written apart from the code (PW_ShiftGenerationLocationsServiceTest.cls, PW_ShiftGenerationLocationsSelectorTest.cls); regression scripts tests/regression/api/shf/SHF-009.spec.ts pass every scenario, with no fixme'
         - 'SHF-010: tests written apart from the code (WhereStep.test.tsx); regression scripts tests/regression/ui/shf/SHF-010.spec.ts and tests/regression/api/shf/SHF-010.spec.ts pass every scenario, with no fixme; the article choose-where-a-program-happens with a screenshot of every step (deferred: SHF-010 merged without it, so it is written here)'
         - 'SHF-011: tests written apart from the code (CloseForADay.test.tsx); regression scripts tests/regression/ui/shf/SHF-011.spec.ts and tests/regression/api/shf/SHF-011.spec.ts pass every scenario, with no fixme; the article close-a-location-for-a-day with a screenshot of every step'
+        - 'SHF-012: tests written apart from the code (PW_ShiftGenerationProgramsServiceTest.cls); regression scripts tests/regression/api/shf/SHF-012.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -946,4 +1012,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2800
+      changed_lines: 3200

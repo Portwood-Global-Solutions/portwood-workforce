@@ -17,7 +17,9 @@ public inherited sharing class PW_ImportV4sServiceStub implements PW_IImportV4sS
     }
 
     /**
-     * Not built yet: stage a migration of V4S jobs, shifts, and hours to Portwood objects.
+     * Not built yet: stage a migration of V4S jobs, shifts, and hours to Portwood objects. More
+     * than 3,000 records of one kind (jobs, shifts, or hours) is refused with PW_Error_Too_Many
+     * before anything is staged.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public PW_ImportPreviewDto stageV4sMigration() {
