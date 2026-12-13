@@ -117,6 +117,25 @@ private class PW_SampleDataPeopleTest {
     }
 
     @IsTest
+    static void familyHouseholdNamesNeverRepeat() {
+        System.runAs(admin()) {
+            PW_SampleDataPlanReader.Plan plan = usePlan();
+            plan.words.put('lastNames', new List<String>{ 'Lee' });
+            PW_SampleDataRules rules = rules('42', plan);
+            rules.usedValues('household:Account').add('Lee Household');
+            PW_SampleDataRules.Draft manager = draft(rules, new Contact(LastName = 'Lee'), 0);
+            manager.planObject = plan.objectNamed('Contact');
+            PW_SampleDataHouseholdNames names = new PW_SampleDataHouseholdNames(manager);
+
+            String name = names.familyName('{LastName} Household', 'Account');
+
+            Assert.areEqual('Lee-Lee Household', name, 'after 20 tries two draws are joined');
+            Assert.areEqual('Lee-Lee', manager.record.get('LastName'), 'the manager takes the joined name');
+            Assert.areEqual('Description', manager.field.apiName, 'the draft gets its own field back');
+        }
+    }
+
+    @IsTest
     static void byAgeFollowsTheContactsAge() {
         System.runAs(admin()) {
             PW_SampleDataPlanReader.Plan plan = usePlan();
