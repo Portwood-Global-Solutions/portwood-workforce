@@ -15,7 +15,7 @@ A feature is not done until its article is merged and the in-app help panel link
     - one sentence that says what to do (extra detail goes in a `> Tip:` line);
     - a code block only if the reader types a command;
     - `![Step N: what the screen shows](images/<slug>/step-NN.png)`;
-    - `**Open this screen:** [Screen name]({{org}}/lightning/...)` for org screens, `{{repo}}/...` for repo files.
+    - `**Open this screen:** [Screen name]({{org}}/app/c__PW_Console#/<route>)` for Console screens (never `/lightning/n/PW_Console`, which does not open the app), `{{org}}/lightning/...` for other org screens, `{{site}}/#/<route>` for portal pages, `{{repo}}/...` for repo files.
     Plain words, grade 6 or lower. Name buttons as the screen does, in bold.
 4. **Write the capture file.** `tests/journeys/docs/<slug>.docs.ts`, titled with `@article:<slug>`:
 
@@ -24,7 +24,7 @@ A feature is not done until its article is merged and the in-app help panel link
     import { captureStep } from '../lib/capture';
 
     test('plan a shift schedule @article:plan-a-shift-schedule', async ({ page, org }) => {
-        await org.open('{{org}}/lightning/n/PW_Console#/shifts/new');
+        await org.open('{{org}}/app/c__PW_Console#/shifts/new');
         await captureStep(page, 'plan-a-shift-schedule', 1, { highlight: page.getByRole('button', { name: 'Next' }) });
     });
     ```

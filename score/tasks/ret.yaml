@@ -242,13 +242,13 @@ cards:
       steps:
         - do: Open Retention from the Console menu.
           screen: The At risk list
-          link: '{{org}}/lightning/n/PW_Console#/retention'
+          link: '{{org}}/app/c__PW_Console#/retention'
         - do: Read the reason for each person.
           screen: The Reason column
-          link: '{{org}}/lightning/n/PW_Console#/retention'
+          link: '{{org}}/app/c__PW_Console#/retention'
         - do: Check people and click Send nudge.
           screen: Four people checked with Send nudge outlined
-          link: '{{org}}/lightning/n/PW_Console#/retention'
+          link: '{{org}}/app/c__PW_Console#/retention'
     budget:
       ci_attempts: 3
       changed_lines: 400

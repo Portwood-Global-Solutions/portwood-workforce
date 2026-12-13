@@ -425,13 +425,13 @@ cards:
       steps:
         - do: Open Providers from the Console menu.
           screen: The four slots
-          link: '{{org}}/lightning/n/PW_Console#/providers'
+          link: '{{org}}/app/c__PW_Console#/providers'
         - do: Click Set up on a slot and pick the adapter.
           screen: The setup box
-          link: '{{org}}/lightning/n/PW_Console#/providers'
+          link: '{{org}}/app/c__PW_Console#/providers'
         - do: Click Send test.
           screen: The test result
-          link: '{{org}}/lightning/n/PW_Console#/providers'
+          link: '{{org}}/app/c__PW_Console#/providers'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -514,13 +514,13 @@ cards:
       steps:
         - do: Open Providers and click Background checks.
           screen: The Background checks list
-          link: '{{org}}/lightning/n/PW_Console#/providers/checks'
+          link: '{{org}}/app/c__PW_Console#/providers/checks'
         - do: Click Request and pick people.
           screen: The Request box
-          link: '{{org}}/lightning/n/PW_Console#/providers/checks'
+          link: '{{org}}/app/c__PW_Console#/providers/checks'
         - do: Open a result that needs review and decide.
           screen: The review box
-          link: '{{org}}/lightning/n/PW_Console#/providers/checks'
+          link: '{{org}}/app/c__PW_Console#/providers/checks'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -604,13 +604,13 @@ cards:
       steps:
         - do: Open Providers and click Stipends.
           screen: The claims list
-          link: '{{org}}/lightning/n/PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/providers/stipends'
         - do: Check claims and click Approve.
           screen: Two claims checked
-          link: '{{org}}/lightning/n/PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/providers/stipends'
         - do: Click Build payout and then Download CSV.
           screen: The payout batch with Download CSV outlined
-          link: '{{org}}/lightning/n/PW_Console#/providers/stipends'
+          link: '{{org}}/app/c__PW_Console#/providers/stipends'
     budget:
       ci_attempts: 3
       changed_lines: 400

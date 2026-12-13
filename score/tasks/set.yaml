@@ -309,19 +309,19 @@ cards:
       steps:
         - do: Click Set up Portwood on the Console home page.
           screen: The Console home page with the Set up Portwood card outlined
-          link: '{{org}}/lightning/n/PW_Console#/setup'
+          link: '{{org}}/app/c__PW_Console#/setup'
         - do: Type your organization name and pick your time zone.
           screen: The Your organization step
-          link: '{{org}}/lightning/n/PW_Console#/setup'
+          link: '{{org}}/app/c__PW_Console#/setup'
         - do: Pick how volunteers sign in.
           screen: The Sign-in step with Magic link chosen
-          link: '{{org}}/lightning/n/PW_Console#/setup'
+          link: '{{org}}/app/c__PW_Console#/setup'
         - do: Pick the staff who use Portwood and their job.
           screen: The Your team step with two people chosen
-          link: '{{org}}/lightning/n/PW_Console#/setup'
+          link: '{{org}}/app/c__PW_Console#/setup'
         - do: Check your answers and click Finish.
           screen: The Review step with Finish outlined
-          link: '{{org}}/lightning/n/PW_Console#/setup'
+          link: '{{org}}/app/c__PW_Console#/setup'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -406,16 +406,16 @@ cards:
       steps:
         - do: Open Settings from the Console menu.
           screen: The Settings screen with its sections
-          link: '{{org}}/lightning/n/PW_Console#/settings'
+          link: '{{org}}/app/c__PW_Console#/settings'
         - do: Turn on the features you use.
           screen: The Features step with Events turned on
-          link: '{{org}}/lightning/n/PW_Console#/settings'
+          link: '{{org}}/app/c__PW_Console#/settings'
         - do: Pick who approves hours.
           screen: The Hours step with Coordinator chosen
-          link: '{{org}}/lightning/n/PW_Console#/settings'
+          link: '{{org}}/app/c__PW_Console#/settings'
         - do: Click Save on the review step.
           screen: The Review step with Save outlined
-          link: '{{org}}/lightning/n/PW_Console#/settings'
+          link: '{{org}}/app/c__PW_Console#/settings'
     budget:
       ci_attempts: 3
       changed_lines: 400

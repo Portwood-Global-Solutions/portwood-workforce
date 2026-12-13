@@ -87,6 +87,10 @@ function helpHref(href: string, slugs: Set<string>): HelpLink {
     if (href.startsWith('{{repo}}')) {
         return { href: REPO_URL + href.slice('{{repo}}'.length), target: '_blank' };
     }
+    if (href.startsWith('{{site}}/')) {
+        // A portal page. The help panel swaps {{site}} for the org's portal address when it knows it.
+        return { href, target: '_blank' };
+    }
     if (/^https:\/\//.test(href)) {
         return { href, target: '_blank' };
     }
@@ -101,7 +105,7 @@ function helpHref(href: string, slugs: Set<string>): HelpLink {
         return { href, target: null };
     }
     throw new Error(
-        `Link "${href}" cannot be used in in-app help. Use {{org}}/, {{repo}}, https://, or another article's .md file.`
+        `Link "${href}" cannot be used in in-app help. Use {{org}}/, {{site}}/, {{repo}}, https://, or another article's .md file.`
     );
 }
 

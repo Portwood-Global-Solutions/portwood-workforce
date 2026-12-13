@@ -265,13 +265,13 @@ cards:
       steps:
         - do: Open Incidents and click Report.
           screen: The Incidents screen with Report outlined
-          link: '{{org}}/lightning/n/PW_Console#/incidents'
+          link: '{{org}}/app/c__PW_Console#/incidents'
         - do: Answer what happened, where, and who was there.
           screen: The incident wizard
-          link: '{{org}}/lightning/n/PW_Console#/incidents'
+          link: '{{org}}/app/c__PW_Console#/incidents'
         - do: Add a follow-up note and close the incident.
           screen: The follow-up box
-          link: '{{org}}/lightning/n/PW_Console#/incidents'
+          link: '{{org}}/app/c__PW_Console#/incidents'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -340,13 +340,13 @@ cards:
       steps:
         - do: Open Surveys from the Console menu.
           screen: The Surveys screen
-          link: '{{org}}/lightning/n/PW_Console#/surveys'
+          link: '{{org}}/app/c__PW_Console#/surveys'
         - do: Pick a program and dates.
           screen: The filters
-          link: '{{org}}/lightning/n/PW_Console#/surveys'
+          link: '{{org}}/app/c__PW_Console#/surveys'
         - do: Read the comments under the score.
           screen: The comments list
-          link: '{{org}}/lightning/n/PW_Console#/surveys'
+          link: '{{org}}/app/c__PW_Console#/surveys'
     budget:
       ci_attempts: 3
       changed_lines: 400

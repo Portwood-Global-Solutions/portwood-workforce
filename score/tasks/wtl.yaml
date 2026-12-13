@@ -185,13 +185,13 @@ cards:
       steps:
         - do: Open a full shift and click Waitlist.
           screen: A full shift with the Waitlist tab outlined
-          link: '{{org}}/lightning/n/PW_Console#/shifts/waitlist'
+          link: '{{org}}/app/c__PW_Console#/shifts/waitlist'
         - do: Drag a person up or down, or use the arrow buttons.
           screen: The waitlist with a person moved up
-          link: '{{org}}/lightning/n/PW_Console#/shifts/waitlist'
+          link: '{{org}}/app/c__PW_Console#/shifts/waitlist'
         - do: Click Promote to give a person the spot.
           screen: The Promote button on one row
-          link: '{{org}}/lightning/n/PW_Console#/shifts/waitlist'
+          link: '{{org}}/app/c__PW_Console#/shifts/waitlist'
     budget:
       ci_attempts: 3
       changed_lines: 400

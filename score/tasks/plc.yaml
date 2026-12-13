@@ -183,13 +183,13 @@ cards:
       steps:
         - do: Open Placements and click New Placement.
           screen: The Placements screen with New Placement outlined
-          link: '{{org}}/lightning/n/PW_Console#/placements'
+          link: '{{org}}/app/c__PW_Console#/placements'
         - do: Pick the person, role, and dates.
           screen: The placement form
-          link: '{{org}}/lightning/n/PW_Console#/placements'
+          link: '{{org}}/app/c__PW_Console#/placements'
         - do: Click End to close a placement.
           screen: The End box with a reason
-          link: '{{org}}/lightning/n/PW_Console#/placements'
+          link: '{{org}}/app/c__PW_Console#/placements'
     budget:
       ci_attempts: 3
       changed_lines: 400

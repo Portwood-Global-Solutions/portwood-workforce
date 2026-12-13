@@ -9,7 +9,7 @@ The Console is a React 19 + TypeScript (strict) + Vite app in `force-app/core/ma
 
 ## Recipe
 
-1. **Read the score.** The screen is defined in `score/screens/<module>.yaml`; its data comes from `score/contracts/<module>.yaml`; its words come from `score/labels/<module>.yaml`. Your task card lists which files under `src/` you may change.
+1. **Read the score.** Screens are per screen, not per module. Each screen has its own key (for example `hours-approve`): it is defined in `score/screens/<key>.yaml`, its words come from `score/labels/<key>.yaml`, and its code lives in `src/screens/<key>/` with the route in `src/screens/<key>/route.tsx`. Its data comes from the contract its card names in `score/contracts/<module>.yaml`. Your task card lists which files under `src/` you may change.
 2. **Generate.** Run `npm run generate` so the typed client (`src/api/generated`), the mocks (`src/api/mocks`), the message catalog (`src/i18n`), and the fixtures exist for your contract.
 3. **Build on mocks first.** Wire the screen to the generated mocks. Switch to the live client only when the card says the service is merged.
 4. **Use only the kit.** Components from `src/ui`, wizards from `src/wizard`, styles from the CSS variables generated from `score/design/tokens.json`. APIs: see `src/ui/README.md` and `src/wizard/README.md` (owned by the design system track). No other UI library, no CDN, no web fonts.
@@ -17,7 +17,7 @@ The Console is a React 19 + TypeScript (strict) + Vite app in `force-app/core/ma
 6. **No hard-coded text.** Every string comes from `src/i18n`. Add new strings to `score/labels`, then regenerate.
 7. **Data access** only through the generated client. Never write a raw query in a screen.
 8. **Accessible.** A label on every control, keyboard-only use, visible focus, and every button has words and an icon.
-9. **Route and deep link.** Give the screen a hash route (`#/shifts/new`). Its deep link is `/lightning/n/PW_Console#/<route>`; the how-to article and the help panel use it.
+9. **Route and deep link.** Give the screen a hash route (`#/shifts/new`) in `src/screens/<key>/route.tsx`. Its deep link is `{{org}}/app/c__PW_Console#/<route>` (the path `/app/c__PW_Console#/<route>`); the how-to article and the help panel use it. `/lightning/n/PW_Console` does not open the app.
 10. **Help panel.** Link the screen to its article slug so the help panel opens it. The panel reads `PW_Help/index.json` (built by `tools/generators/help/index.ts`); its `screens` map is keyed by the deep link path.
 11. **Tests.** Vitest and Testing Library with data from `src/test/fixtures`. Every wizard gets the blue-button test (required answers only, blue button only, reaches Publish) and a keyboard-only test.
 12. **Article.** Write or update the how-to article and its capture file (see the `write-a-how-to-article` skill).

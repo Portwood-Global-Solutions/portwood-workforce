@@ -59,7 +59,10 @@ const AUDIENCES = ['coordinator', 'lead', 'admin', 'volunteer', 'group-leader', 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MODULE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const CARD_ID = /^[A-Z][A-Z0-9]*-\d+$/;
-const LINK_PREFIXES = ['{{org}}/', '{{repo}}', 'https://'];
+const LINK_PREFIXES = ['{{org}}/', '{{site}}/', '{{repo}}', 'https://'];
+
+/** The only Console deep link shape that opens the app: /lightning/n/PW_Console does not. */
+const CONSOLE_LINK = /^\{\{org\}\}\/app\/c__PW_Console#\//;
 const MIN_ALT_WORDS = 4;
 
 export function lintArticles(root: string = ROOT): { articles: ArticleResult[]; problems: Problem[]; notes: string[] } {
@@ -159,11 +162,13 @@ function checkFrontMatter(fm: FrontMatter, article: Article, slugs: Set<string>,
         }
     }
     if (fm.deep_links !== undefined && !Array.isArray(fm.deep_links)) {
-        add(1, 'Front matter "deep_links" must be a list of paths, such as /lightning/n/PW_Console#/home.');
+        add(1, 'Front matter "deep_links" must be a list of paths, such as /app/c__PW_Console#/home.');
     } else {
         for (const path of (fm.deep_links as unknown[] | undefined) ?? []) {
             if (typeof path !== 'string' || !path.startsWith('/')) {
                 add(1, `Deep link "${path}" must be a path that starts with "/".`);
+            } else if (path.includes('PW_Console') && !path.startsWith('/app/c__PW_Console#/')) {
+                add(1, `Deep link "${path}" must look like /app/c__PW_Console#/<route>.`);
             }
         }
     }
@@ -225,7 +230,16 @@ function checkSteps(article: Article, fm: FrontMatter, root: string, add: Add): 
         } else {
             const href = step.open.href;
             if (!LINK_PREFIXES.some((p) => href.startsWith(p))) {
-                add(step.open.line, `${where} link must start with {{org}}/, {{repo}}, or https:// (found ${href}).`);
+                add(
+                    step.open.line,
+                    `${where} link must start with {{org}}/, {{site}}/, {{repo}}, or https:// (found ${href}).`
+                );
+            }
+            if (href.includes('PW_Console') && !CONSOLE_LINK.test(href)) {
+                add(
+                    step.open.line,
+                    `${where} Console link must look like {{org}}/app/c__PW_Console#/<route> (found ${href}).`
+                );
             }
             if (href.startsWith('{{org}}/')) {
                 const path = href.slice('{{org}}'.length);

@@ -264,16 +264,16 @@ cards:
       steps:
         - do: Open Screening and click New Plan.
           screen: The Screening screen with New Plan outlined
-          link: '{{org}}/lightning/n/PW_Console#/screening/plans/new'
+          link: '{{org}}/app/c__PW_Console#/screening/plans/new'
         - do: Add the steps in order.
           screen: The Steps step with three steps
-          link: '{{org}}/lightning/n/PW_Console#/screening/plans/new'
+          link: '{{org}}/app/c__PW_Console#/screening/plans/new'
         - do: Pick the roles that need this plan.
           screen: The Roles step
-          link: '{{org}}/lightning/n/PW_Console#/screening/plans/new'
+          link: '{{org}}/app/c__PW_Console#/screening/plans/new'
         - do: Click Save on the review step.
           screen: The Review step with Save outlined
-          link: '{{org}}/lightning/n/PW_Console#/screening/plans/new'
+          link: '{{org}}/app/c__PW_Console#/screening/plans/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -362,16 +362,16 @@ cards:
       steps:
         - do: Open Screening from the Console menu.
           screen: The screening board with columns
-          link: '{{org}}/lightning/n/PW_Console#/screening'
+          link: '{{org}}/app/c__PW_Console#/screening'
         - do: Click a person to see their steps.
           screen: A person open in the side panel
-          link: '{{org}}/lightning/n/PW_Console#/screening'
+          link: '{{org}}/app/c__PW_Console#/screening'
         - do: Click Ask for references.
           screen: The Ask for references box
-          link: '{{org}}/lightning/n/PW_Console#/screening'
+          link: '{{org}}/app/c__PW_Console#/screening'
         - do: Mark a step passed.
           screen: The Pass button on the Interview step
-          link: '{{org}}/lightning/n/PW_Console#/screening'
+          link: '{{org}}/app/c__PW_Console#/screening'
     budget:
       ci_attempts: 3
       changed_lines: 400

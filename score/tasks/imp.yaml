@@ -241,16 +241,16 @@ cards:
       steps:
         - do: Open Impact and click Metrics.
           screen: The Metrics list
-          link: '{{org}}/lightning/n/PW_Console#/impact/metrics'
+          link: '{{org}}/app/c__PW_Console#/impact/metrics'
         - do: Click New Metric and type its name and unit.
           screen: The new metric form
-          link: '{{org}}/lightning/n/PW_Console#/impact/metrics'
+          link: '{{org}}/app/c__PW_Console#/impact/metrics'
         - do: Pick the programs that use it.
           screen: The Programs field
-          link: '{{org}}/lightning/n/PW_Console#/impact/metrics'
+          link: '{{org}}/app/c__PW_Console#/impact/metrics'
         - do: Log impact from a shift.
           screen: The Log impact box on a shift
-          link: '{{org}}/lightning/n/PW_Console#/impact/metrics'
+          link: '{{org}}/app/c__PW_Console#/impact/metrics'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -328,13 +328,13 @@ cards:
       steps:
         - do: Open Impact and click Report.
           screen: The Impact report screen
-          link: '{{org}}/lightning/n/PW_Console#/impact/report'
+          link: '{{org}}/app/c__PW_Console#/impact/report'
         - do: Pick the dates and programs.
           screen: The filters
-          link: '{{org}}/lightning/n/PW_Console#/impact/report'
+          link: '{{org}}/app/c__PW_Console#/impact/report'
         - do: Click Download CSV or Make document.
           screen: The two buttons outlined
-          link: '{{org}}/lightning/n/PW_Console#/impact/report'
+          link: '{{org}}/app/c__PW_Console#/impact/report'
     budget:
       ci_attempts: 3
       changed_lines: 400

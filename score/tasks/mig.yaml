@@ -242,16 +242,16 @@ cards:
       steps:
         - do: Open Import and pick your file.
           screen: The Upload step
-          link: '{{org}}/lightning/n/PW_Console#/import'
+          link: '{{org}}/app/c__PW_Console#/import'
         - do: Match each column to a field.
           screen: The Match columns step
-          link: '{{org}}/lightning/n/PW_Console#/import'
+          link: '{{org}}/app/c__PW_Console#/import'
         - do: Click Try 10 rows and check the result.
           screen: The Trial step with 10 rows
-          link: '{{org}}/lightning/n/PW_Console#/import'
+          link: '{{org}}/app/c__PW_Console#/import'
         - do: Click Import.
           screen: The Review step with Import outlined
-          link: '{{org}}/lightning/n/PW_Console#/import'
+          link: '{{org}}/app/c__PW_Console#/import'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -326,13 +326,13 @@ cards:
       steps:
         - do: Open Import and click Volunteers for Salesforce.
           screen: The V4S card
-          link: '{{org}}/lightning/n/PW_Console#/import/v4s'
+          link: '{{org}}/app/c__PW_Console#/import/v4s'
         - do: Check the counts of what will move.
           screen: The counts step
-          link: '{{org}}/lightning/n/PW_Console#/import/v4s'
+          link: '{{org}}/app/c__PW_Console#/import/v4s'
         - do: Click Start.
           screen: The Review step with Start outlined
-          link: '{{org}}/lightning/n/PW_Console#/import/v4s'
+          link: '{{org}}/app/c__PW_Console#/import/v4s'
     budget:
       ci_attempts: 3
       changed_lines: 400

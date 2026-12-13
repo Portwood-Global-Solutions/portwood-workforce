@@ -284,16 +284,16 @@ cards:
       steps:
         - do: Open Training and click New Course.
           screen: The Training screen with New Course outlined
-          link: '{{org}}/lightning/n/PW_Console#/training/new'
+          link: '{{org}}/app/c__PW_Console#/training/new'
         - do: Name the course and add the content.
           screen: The Content step
-          link: '{{org}}/lightning/n/PW_Console#/training/new'
+          link: '{{org}}/app/c__PW_Console#/training/new'
         - do: Add quiz questions and the passing score.
           screen: The Quiz step with three questions
-          link: '{{org}}/lightning/n/PW_Console#/training/new'
+          link: '{{org}}/app/c__PW_Console#/training/new'
         - do: Click Publish, then enroll people.
           screen: The Review step with Publish outlined
-          link: '{{org}}/lightning/n/PW_Console#/training/new'
+          link: '{{org}}/app/c__PW_Console#/training/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -369,13 +369,13 @@ cards:
       steps:
         - do: Open Training and click Credentials.
           screen: The Credentials to check list
-          link: '{{org}}/lightning/n/PW_Console#/training/credentials'
+          link: '{{org}}/app/c__PW_Console#/training/credentials'
         - do: Click a row to see the file.
           screen: The file preview beside the list
-          link: '{{org}}/lightning/n/PW_Console#/training/credentials'
+          link: '{{org}}/app/c__PW_Console#/training/credentials'
         - do: Set the expiry date and click Approve.
           screen: The Approve box with a date
-          link: '{{org}}/lightning/n/PW_Console#/training/credentials'
+          link: '{{org}}/app/c__PW_Console#/training/credentials'
     budget:
       ci_attempts: 3
       changed_lines: 400

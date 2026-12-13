@@ -316,16 +316,16 @@ cards:
       steps:
         - do: Click New Program on the Programs screen.
           screen: The Programs screen with New Program outlined
-          link: '{{org}}/lightning/n/PW_Console#/programs/new'
+          link: '{{org}}/app/c__PW_Console#/programs/new'
         - do: Name the program and pick its location.
           screen: The About this program step
-          link: '{{org}}/lightning/n/PW_Console#/programs/new'
+          link: '{{org}}/app/c__PW_Console#/programs/new'
         - do: Add the roles people can sign up for.
           screen: The Roles step with two roles
-          link: '{{org}}/lightning/n/PW_Console#/programs/new'
+          link: '{{org}}/app/c__PW_Console#/programs/new'
         - do: Check your answers and click Publish.
           screen: The Review step with Publish outlined
-          link: '{{org}}/lightning/n/PW_Console#/programs/new'
+          link: '{{org}}/app/c__PW_Console#/programs/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -407,19 +407,19 @@ cards:
       steps:
         - do: Click New Schedule on the Calendar screen.
           screen: The Calendar with New Schedule outlined
-          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
+          link: '{{org}}/app/c__PW_Console#/schedules/new'
         - do: Pick the program and role.
           screen: The Role step
-          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
+          link: '{{org}}/app/c__PW_Console#/schedules/new'
         - do: Pick the days and the start and end times.
           screen: The When step with Saturday 9 to 12
-          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
+          link: '{{org}}/app/c__PW_Console#/schedules/new'
         - do: Check the dates in the preview.
           screen: The Preview step listing the first eight shifts
-          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
+          link: '{{org}}/app/c__PW_Console#/schedules/new'
         - do: Click Publish.
           screen: The Review step with Publish outlined
-          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
+          link: '{{org}}/app/c__PW_Console#/schedules/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -511,16 +511,16 @@ cards:
       steps:
         - do: Open Calendar from the Console menu.
           screen: The Calendar showing one week
-          link: '{{org}}/lightning/n/PW_Console#/calendar'
+          link: '{{org}}/app/c__PW_Console#/calendar'
         - do: Click a shift to change its time or spots.
           screen: A shift open in the side panel
-          link: '{{org}}/lightning/n/PW_Console#/calendar'
+          link: '{{org}}/app/c__PW_Console#/calendar'
         - do: Pick several shifts and click Copy to next week.
           screen: Three shifts picked with Copy outlined
-          link: '{{org}}/lightning/n/PW_Console#/calendar'
+          link: '{{org}}/app/c__PW_Console#/calendar'
         - do: Click Close for a day to cancel all shifts at a place.
           screen: The Close for a day box
-          link: '{{org}}/lightning/n/PW_Console#/calendar'
+          link: '{{org}}/app/c__PW_Console#/calendar'
     budget:
       ci_attempts: 3
       changed_lines: 400

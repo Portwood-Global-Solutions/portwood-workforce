@@ -377,16 +377,16 @@ cards:
       steps:
         - do: Open Messages and click New Message.
           screen: The Messages screen with New Message outlined
-          link: '{{org}}/lightning/n/PW_Console#/messages/new'
+          link: '{{org}}/app/c__PW_Console#/messages/new'
         - do: Pick who gets it.
           screen: The Audience step showing 42 people
-          link: '{{org}}/lightning/n/PW_Console#/messages/new'
+          link: '{{org}}/app/c__PW_Console#/messages/new'
         - do: Write the subject and message.
           screen: The Message step
-          link: '{{org}}/lightning/n/PW_Console#/messages/new'
+          link: '{{org}}/app/c__PW_Console#/messages/new'
         - do: Pick Send now or a time, then click Send.
           screen: The Review step with Send outlined
-          link: '{{org}}/lightning/n/PW_Console#/messages/new'
+          link: '{{org}}/app/c__PW_Console#/messages/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -460,13 +460,13 @@ cards:
       steps:
         - do: Open Messages and click Inbox.
           screen: The inbox with two unread threads
-          link: '{{org}}/lightning/n/PW_Console#/messages/inbox'
+          link: '{{org}}/app/c__PW_Console#/messages/inbox'
         - do: Click a thread to read it.
           screen: A thread open
-          link: '{{org}}/lightning/n/PW_Console#/messages/inbox'
+          link: '{{org}}/app/c__PW_Console#/messages/inbox'
         - do: Type your answer and click Send.
           screen: The reply box with Send outlined
-          link: '{{org}}/lightning/n/PW_Console#/messages/inbox'
+          link: '{{org}}/app/c__PW_Console#/messages/inbox'
     budget:
       ci_attempts: 3
       changed_lines: 400

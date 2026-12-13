@@ -353,13 +353,13 @@ cards:
       steps:
         - do: Open Groups and click New Group.
           screen: The Groups screen with New Group outlined
-          link: '{{org}}/lightning/n/PW_Console#/groups'
+          link: '{{org}}/app/c__PW_Console#/groups'
         - do: Name the group and pick its type.
           screen: The group form
-          link: '{{org}}/lightning/n/PW_Console#/groups'
+          link: '{{org}}/app/c__PW_Console#/groups'
         - do: Add members and pick the leader.
           screen: The Members step with a leader picked
-          link: '{{org}}/lightning/n/PW_Console#/groups'
+          link: '{{org}}/app/c__PW_Console#/groups'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -437,16 +437,16 @@ cards:
       steps:
         - do: Open Groups and click Team days.
           screen: The Team day requests list
-          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
+          link: '{{org}}/app/c__PW_Console#/groups/team-days'
         - do: Click a request and pick a shift time.
           screen: The request open with a time picked
-          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
+          link: '{{org}}/app/c__PW_Console#/groups/team-days'
         - do: Click Make shift.
           screen: The Make shift button outlined
-          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
+          link: '{{org}}/app/c__PW_Console#/groups/team-days'
         - do: After the day, click Partner report.
           screen: The partner report
-          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
+          link: '{{org}}/app/c__PW_Console#/groups/team-days'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -521,13 +521,13 @@ cards:
       steps:
         - do: Open Groups and click Required hours.
           screen: The Required hours list
-          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
+          link: '{{org}}/app/c__PW_Console#/groups/requirements'
         - do: Click New and pick the person and target.
           screen: The new requirement form
-          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
+          link: '{{org}}/app/c__PW_Console#/groups/requirements'
         - do: Check progress in the list.
           screen: The list with progress bars
-          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
+          link: '{{org}}/app/c__PW_Console#/groups/requirements'
     budget:
       ci_attempts: 3
       changed_lines: 400

@@ -36,7 +36,8 @@ Copy [`_TEMPLATE.md`](_TEMPLATE.md) to `<slug>.md`. The slug is the file name: l
 
 | Link starts with | Opens | Use it for |
 | --- | --- | --- |
-| `{{org}}/` | That screen in the reader's own org. In-app help turns it into a link in the same org. | Every step that happens in Salesforce or the Console. Console screens look like `{{org}}/lightning/n/PW_Console#/shifts/new`. |
+| `{{org}}/` | That screen in the reader's own org. In-app help turns it into a link in the same org. | Every step that happens in Salesforce or the Console. Console screens look like `{{org}}/app/c__PW_Console#/shifts/new`. |
+| `{{site}}/` | A page on the org's volunteer portal site. In-app help opens it in a new tab. | Steps a volunteer takes in the portal. |
 | `{{repo}}` | A file in the Portwood code on GitHub. | Steps for contributors, such as editing a config file. |
 | `https://` | An outside page. In-app help opens it in a new tab. | Only when there is no screen in the org to open. |
 | `<slug>.md` | Another article. | Prerequisites and What's next. |

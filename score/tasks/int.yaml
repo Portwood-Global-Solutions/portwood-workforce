@@ -263,16 +263,16 @@ cards:
       steps:
         - do: Open Forms and click New Form.
           screen: The Forms screen with New Form outlined
-          link: '{{org}}/lightning/n/PW_Console#/forms/new'
+          link: '{{org}}/app/c__PW_Console#/forms/new'
         - do: Add questions one at a time.
           screen: The Questions step with a question being added
-          link: '{{org}}/lightning/n/PW_Console#/forms/new'
+          link: '{{org}}/app/c__PW_Console#/forms/new'
         - do: Pick which answers fill in Contact fields.
           screen: The Mapping step
-          link: '{{org}}/lightning/n/PW_Console#/forms/new'
+          link: '{{org}}/app/c__PW_Console#/forms/new'
         - do: Click Publish.
           screen: The Review step with Publish outlined
-          link: '{{org}}/lightning/n/PW_Console#/forms/new'
+          link: '{{org}}/app/c__PW_Console#/forms/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -358,16 +358,16 @@ cards:
       steps:
         - do: Open Applications from the Console menu.
           screen: The review queue
-          link: '{{org}}/lightning/n/PW_Console#/applications'
+          link: '{{org}}/app/c__PW_Console#/applications'
         - do: Click an application to read the answers.
           screen: The answers beside the list
-          link: '{{org}}/lightning/n/PW_Console#/applications'
+          link: '{{org}}/app/c__PW_Console#/applications'
         - do: Check applications and click Approve.
           screen: Three rows checked with Approve outlined
-          link: '{{org}}/lightning/n/PW_Console#/applications'
+          link: '{{org}}/app/c__PW_Console#/applications'
         - do: Click Enter paper application for forms on paper.
           screen: The paper application wizard
-          link: '{{org}}/lightning/n/PW_Console#/applications'
+          link: '{{org}}/app/c__PW_Console#/applications'
     budget:
       ci_attempts: 3
       changed_lines: 400

@@ -278,13 +278,13 @@ cards:
       steps:
         - do: Open a shift and click Find people.
           screen: A shift with Find people outlined
-          link: '{{org}}/lightning/n/PW_Console#/shifts/match'
+          link: '{{org}}/app/c__PW_Console#/shifts/match'
         - do: Look at the list and the reasons for each person.
           screen: The ranked list with reasons
-          link: '{{org}}/lightning/n/PW_Console#/shifts/match'
+          link: '{{org}}/app/c__PW_Console#/shifts/match'
         - do: Check the people to ask and click Invite.
           screen: Five people checked with Invite outlined
-          link: '{{org}}/lightning/n/PW_Console#/shifts/match'
+          link: '{{org}}/app/c__PW_Console#/shifts/match'
     budget:
       ci_attempts: 3
       changed_lines: 400

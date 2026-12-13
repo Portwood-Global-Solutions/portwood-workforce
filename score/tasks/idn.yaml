@@ -292,13 +292,13 @@ cards:
       steps:
         - do: Open Portal access from the Console menu.
           screen: The Portal access screen
-          link: '{{org}}/lightning/n/PW_Console#/portal-access'
+          link: '{{org}}/app/c__PW_Console#/portal-access'
         - do: Search for the person and click End sessions.
           screen: The End sessions button
-          link: '{{org}}/lightning/n/PW_Console#/portal-access'
+          link: '{{org}}/app/c__PW_Console#/portal-access'
         - do: In large org mode, click Create portal users.
           screen: The Create portal users box
-          link: '{{org}}/lightning/n/PW_Console#/portal-access'
+          link: '{{org}}/app/c__PW_Console#/portal-access'
     budget:
       ci_attempts: 3
       changed_lines: 400

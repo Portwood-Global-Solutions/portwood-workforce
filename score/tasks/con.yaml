@@ -73,13 +73,13 @@ cards:
       steps:
         - do: Open the Console from the App Launcher.
           screen: The App Launcher with Portwood Console outlined
-          link: '{{org}}/lightning/n/PW_Console#/'
+          link: '{{org}}/app/c__PW_Console#/'
         - do: Use the menu on the left to pick a task.
           screen: The Console menu with its sections
-          link: '{{org}}/lightning/n/PW_Console#/'
+          link: '{{org}}/app/c__PW_Console#/'
         - do: Click Help to open the article for the screen you are on.
           screen: The help panel open beside a screen
-          link: '{{org}}/lightning/n/PW_Console#/'
+          link: '{{org}}/app/c__PW_Console#/'
     budget:
       ci_attempts: 3
       changed_lines: 400

@@ -184,13 +184,13 @@ cards:
       steps:
         - do: Open Chapters and click New Chapter.
           screen: The Chapters screen
-          link: '{{org}}/lightning/n/PW_Console#/chapters'
+          link: '{{org}}/app/c__PW_Console#/chapters'
         - do: Name the chapter and pick its coordinator.
           screen: The chapter form
-          link: '{{org}}/lightning/n/PW_Console#/chapters'
+          link: '{{org}}/app/c__PW_Console#/chapters'
         - do: Assign programs and people.
           screen: The Assign box
-          link: '{{org}}/lightning/n/PW_Console#/chapters'
+          link: '{{org}}/app/c__PW_Console#/chapters'
     budget:
       ci_attempts: 3
       changed_lines: 400

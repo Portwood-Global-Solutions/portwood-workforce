@@ -409,16 +409,16 @@ cards:
       steps:
         - do: Open Today from the Console menu.
           screen: The Today screen listing shifts
-          link: '{{org}}/lightning/n/PW_Console#/today'
+          link: '{{org}}/app/c__PW_Console#/today'
         - do: Pick a shift and click Check in next to each person.
           screen: The roster with two people checked in
-          link: '{{org}}/lightning/n/PW_Console#/today'
+          link: '{{org}}/app/c__PW_Console#/today'
         - do: Click Add walk-in for someone not on the list.
           screen: The Add walk-in box
-          link: '{{org}}/lightning/n/PW_Console#/today'
+          link: '{{org}}/app/c__PW_Console#/today'
         - do: Click Close out shift when everyone has left.
           screen: The Close out step with hours shown
-          link: '{{org}}/lightning/n/PW_Console#/today'
+          link: '{{org}}/app/c__PW_Console#/today'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -494,16 +494,16 @@ cards:
       steps:
         - do: Open Approve Hours from the Console menu.
           screen: The Approve Hours list
-          link: '{{org}}/lightning/n/PW_Console#/hours/approve'
+          link: '{{org}}/app/c__PW_Console#/hours/approve'
         - do: Filter by program or date.
           screen: The filters with one program picked
-          link: '{{org}}/lightning/n/PW_Console#/hours/approve'
+          link: '{{org}}/app/c__PW_Console#/hours/approve'
         - do: Check the hours that look right and click Approve.
           screen: Five rows checked with Approve outlined
-          link: '{{org}}/lightning/n/PW_Console#/hours/approve'
+          link: '{{org}}/app/c__PW_Console#/hours/approve'
         - do: To reject, give a short reason.
           screen: The Reject box with a reason
-          link: '{{org}}/lightning/n/PW_Console#/hours/approve'
+          link: '{{org}}/app/c__PW_Console#/hours/approve'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -581,16 +581,16 @@ cards:
       steps:
         - do: Click Log hours on the Approve Hours screen.
           screen: The Log hours button outlined
-          link: '{{org}}/lightning/n/PW_Console#/hours/new'
+          link: '{{org}}/app/c__PW_Console#/hours/new'
         - do: Pick the people.
           screen: The Who step with three people
-          link: '{{org}}/lightning/n/PW_Console#/hours/new'
+          link: '{{org}}/app/c__PW_Console#/hours/new'
         - do: Pick the date and how many hours.
           screen: The When step
-          link: '{{org}}/lightning/n/PW_Console#/hours/new'
+          link: '{{org}}/app/c__PW_Console#/hours/new'
         - do: Check your answers and click Save.
           screen: The Review step with Save outlined
-          link: '{{org}}/lightning/n/PW_Console#/hours/new'
+          link: '{{org}}/app/c__PW_Console#/hours/new'
     budget:
       ci_attempts: 3
       changed_lines: 400

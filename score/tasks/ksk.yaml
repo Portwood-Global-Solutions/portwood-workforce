@@ -345,16 +345,16 @@ cards:
       steps:
         - do: Open Kiosks and click New Kiosk.
           screen: The Kiosks screen with New Kiosk outlined
-          link: '{{org}}/lightning/n/PW_Console#/kiosks'
+          link: '{{org}}/app/c__PW_Console#/kiosks'
         - do: Name it and pick its location.
           screen: The kiosk form
-          link: '{{org}}/lightning/n/PW_Console#/kiosks'
+          link: '{{org}}/app/c__PW_Console#/kiosks'
         - do: Write down the unlock code. It shows only once.
           screen: The unlock code box
-          link: '{{org}}/lightning/n/PW_Console#/kiosks'
+          link: '{{org}}/app/c__PW_Console#/kiosks'
         - do: Open the portal kiosk page on the tablet and type the code.
           screen: The kiosk unlock page
-          link: '{{org}}/lightning/n/PW_Console#/kiosks'
+          link: '{{org}}/app/c__PW_Console#/kiosks'
     budget:
       ci_attempts: 3
       changed_lines: 400

@@ -179,6 +179,9 @@ function checkArticle(
         if (step.link && !LINK_PREFIXES.some((prefix) => step.link.startsWith(prefix))) {
             add(`${where} link must start with {{org}}/ or {{site}}/`);
         }
+        if (step.link && step.link.includes('PW_Console') && !step.link.startsWith('{{org}}/app/c__PW_Console#/')) {
+            add(`${where} Console link must look like {{org}}/app/c__PW_Console#/<route>`);
+        }
     });
     if (!card.files.includes(`docs/how-to/${article.slug}.md`)) {
         add(`files must include docs/how-to/${article.slug}.md`);

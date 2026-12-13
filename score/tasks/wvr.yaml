@@ -273,16 +273,16 @@ cards:
       steps:
         - do: Open Waivers and click New Waiver.
           screen: The Waivers screen with New Waiver outlined
-          link: '{{org}}/lightning/n/PW_Console#/waivers/new'
+          link: '{{org}}/app/c__PW_Console#/waivers/new'
         - do: Type or paste the waiver text.
           screen: The Text step
-          link: '{{org}}/lightning/n/PW_Console#/waivers/new'
+          link: '{{org}}/app/c__PW_Console#/waivers/new'
         - do: Pick the programs and how often people sign.
           screen: The Who and how often step
-          link: '{{org}}/lightning/n/PW_Console#/waivers/new'
+          link: '{{org}}/app/c__PW_Console#/waivers/new'
         - do: Preview the waiver and click Activate.
           screen: The Review step with Activate outlined
-          link: '{{org}}/lightning/n/PW_Console#/waivers/new'
+          link: '{{org}}/app/c__PW_Console#/waivers/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -357,13 +357,13 @@ cards:
       steps:
         - do: Open Waivers and click Signed.
           screen: The Signed tab
-          link: '{{org}}/lightning/n/PW_Console#/waivers/signed'
+          link: '{{org}}/app/c__PW_Console#/waivers/signed'
         - do: Filter to people who still need to sign.
           screen: The Not signed filter
-          link: '{{org}}/lightning/n/PW_Console#/waivers/signed'
+          link: '{{org}}/app/c__PW_Console#/waivers/signed'
         - do: Check people and click Send request.
           screen: Three people checked with Send request outlined
-          link: '{{org}}/lightning/n/PW_Console#/waivers/signed'
+          link: '{{org}}/app/c__PW_Console#/waivers/signed'
     budget:
       ci_attempts: 3
       changed_lines: 400

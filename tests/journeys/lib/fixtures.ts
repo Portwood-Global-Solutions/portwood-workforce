@@ -2,7 +2,7 @@
 //
 //   import { test, expect } from '../lib/fixtures';
 //   test('my article @article:my-slug', async ({ page, org }) => {
-//       await org.open('{{org}}/lightning/n/PW_Console#/home');
+//       await org.open('{{org}}/app/c__PW_Console#/home');
 //       await captureStep(page, 'my-slug', 1);
 //   });
 //

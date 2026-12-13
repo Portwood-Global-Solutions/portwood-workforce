@@ -66,7 +66,7 @@ cards:
       steps:
         - do: Open Approve Hours from the Console menu.
           screen: The Approve Hours list        # what the step's screenshot shows
-          link: "{{org}}/lightning/n/PW_Console#/hours/approve"
+          link: "{{org}}/app/c__PW_Console#/hours/approve"
     budget:
       ci_attempts: 3           # build rule 12
       changed_lines: 400       # build rule 6
@@ -101,7 +101,7 @@ Screen and portal cards each own their own strings file, `score/labels/<screen k
 
 ## Deep links
 
-- Console screens: `{{org}}/lightning/n/PW_Console#/<route>` (the Console's hash routes, as in docs/how-to/README.md).
+- Console screens: `{{org}}/app/c__PW_Console#/<route>` (the Console's hash routes, as in docs/how-to/README.md).
 - Portal pages: `{{site}}/#/<route>`, where `{{site}}` is the portal site address including its `volunteer` path.
 - Record-page components: the object's list view, `{{org}}/lightning/o/<Object>/list`, then a record.
 - Reports and dashboards: `{{org}}/lightning/o/Report/home` and `{{org}}/lightning/o/Dashboard/home`.

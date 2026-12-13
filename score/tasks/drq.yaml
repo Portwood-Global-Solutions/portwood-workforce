@@ -250,13 +250,13 @@ cards:
       steps:
         - do: Open Privacy from the Console menu.
           screen: The data request queue
-          link: '{{org}}/lightning/n/PW_Console#/privacy'
+          link: '{{org}}/app/c__PW_Console#/privacy'
         - do: Click a request to see what is asked.
           screen: The request open
-          link: '{{org}}/lightning/n/PW_Console#/privacy'
+          link: '{{org}}/app/c__PW_Console#/privacy'
         - do: Click Approve or Decline.
           screen: The two buttons outlined
-          link: '{{org}}/lightning/n/PW_Console#/privacy'
+          link: '{{org}}/app/c__PW_Console#/privacy'
     budget:
       ci_attempts: 3
       changed_lines: 400

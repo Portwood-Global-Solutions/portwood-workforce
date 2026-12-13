@@ -301,16 +301,16 @@ cards:
       steps:
         - do: Open Swaps from the Console menu.
           screen: The Swaps screen
-          link: '{{org}}/lightning/n/PW_Console#/swaps'
+          link: '{{org}}/app/c__PW_Console#/swaps'
         - do: Check swaps and click Approve.
           screen: Two swaps checked with Approve outlined
-          link: '{{org}}/lightning/n/PW_Console#/swaps'
+          link: '{{org}}/app/c__PW_Console#/swaps'
         - do: Click Find cover on a short shift.
           screen: The Find cover box
-          link: '{{org}}/lightning/n/PW_Console#/swaps'
+          link: '{{org}}/app/c__PW_Console#/swaps'
         - do: Watch the request on the Coverage tab.
           screen: The Coverage tab with one open request
-          link: '{{org}}/lightning/n/PW_Console#/swaps'
+          link: '{{org}}/app/c__PW_Console#/swaps'
     budget:
       ci_attempts: 3
       changed_lines: 400

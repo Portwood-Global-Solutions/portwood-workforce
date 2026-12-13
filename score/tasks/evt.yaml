@@ -345,16 +345,16 @@ cards:
       steps:
         - do: Open Events and click New Event.
           screen: The Events screen with New Event outlined
-          link: '{{org}}/lightning/n/PW_Console#/events/new'
+          link: '{{org}}/app/c__PW_Console#/events/new'
         - do: Type the name, date, and place.
           screen: The About step
-          link: '{{org}}/lightning/n/PW_Console#/events/new'
+          link: '{{org}}/app/c__PW_Console#/events/new'
         - do: Add ticket types and how many spots.
           screen: The Tickets step
-          link: '{{org}}/lightning/n/PW_Console#/events/new'
+          link: '{{org}}/app/c__PW_Console#/events/new'
         - do: Click Publish.
           screen: The Review step with Publish outlined
-          link: '{{org}}/lightning/n/PW_Console#/events/new'
+          link: '{{org}}/app/c__PW_Console#/events/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -431,13 +431,13 @@ cards:
       steps:
         - do: Open Events, pick the event, and click Door.
           screen: The event with Door outlined
-          link: '{{org}}/lightning/n/PW_Console#/events/door'
+          link: '{{org}}/app/c__PW_Console#/events/door'
         - do: Scan the ticket or type its code.
           screen: The scan box with a green check
-          link: '{{org}}/lightning/n/PW_Console#/events/door'
+          link: '{{org}}/app/c__PW_Console#/events/door'
         - do: Click Add walk-up for someone without a ticket.
           screen: The Add walk-up box
-          link: '{{org}}/lightning/n/PW_Console#/events/door'
+          link: '{{org}}/app/c__PW_Console#/events/door'
     budget:
       ci_attempts: 3
       changed_lines: 400

@@ -296,16 +296,16 @@ cards:
       steps:
         - do: Open a shift from the Calendar.
           screen: The Calendar with one shift outlined
-          link: '{{org}}/lightning/n/PW_Console#/shifts/roster'
+          link: '{{org}}/app/c__PW_Console#/shifts/roster'
         - do: Click Add people and search by name.
           screen: The Add people box with a search
-          link: '{{org}}/lightning/n/PW_Console#/shifts/roster'
+          link: '{{org}}/app/c__PW_Console#/shifts/roster'
         - do: Check the people who can come and click Add.
           screen: Two people checked; one shows Missing waiver
-          link: '{{org}}/lightning/n/PW_Console#/shifts/roster'
+          link: '{{org}}/app/c__PW_Console#/shifts/roster'
         - do: After the shift, give each person a rating.
           screen: The roster with star ratings
-          link: '{{org}}/lightning/n/PW_Console#/shifts/roster'
+          link: '{{org}}/app/c__PW_Console#/shifts/roster'
     budget:
       ci_attempts: 3
       changed_lines: 400

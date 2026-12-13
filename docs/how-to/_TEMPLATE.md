@@ -18,7 +18,7 @@ next: index
 # Every org screen a step opens, as a path after the org address.
 # Each step's "Open this screen" link must use one of these, written as {{org}}<path>.
 deep_links:
-    - /lightning/n/PW_Console#/shifts/new
+    - /app/c__PW_Console#/shifts/new
 ---
 
 # Plan a shift schedule
@@ -50,7 +50,7 @@ Click **New Shift Schedule** on the Console home page.
 
 ![Step 1: The Console home page with the New Shift Schedule button outlined.](images/plan-a-shift-schedule/step-01.png)
 
-**Open this screen:** [New shift schedule]({{org}}/lightning/n/PW_Console#/shifts/new)
+**Open this screen:** [New shift schedule]({{org}}/app/c__PW_Console#/shifts/new)
 
 ### Step 2: Pick the program
 
@@ -58,7 +58,7 @@ Choose the program these shifts belong to and click **Next**.
 
 ![Step 2: The wizard asks which program the shifts are for.](images/plan-a-shift-schedule/step-02.png)
 
-**Open this screen:** [New shift schedule]({{org}}/lightning/n/PW_Console#/shifts/new)
+**Open this screen:** [New shift schedule]({{org}}/app/c__PW_Console#/shifts/new)
 
 ## What's next
 
