@@ -15,7 +15,8 @@
  * POST /services/apexrest/pw/redteam/signin/code     {"email","code"}
  * POST /services/apexrest/pw/redteam/signin/link     {"link"}
  * POST /services/apexrest/pw/redteam/signin/whoami   {"token"}
- * POST /services/apexrest/pw/redteam/signin/log      {} publishes one error log event as the caller
+ * POST /services/apexrest/pw/redteam/signin/log      {"tag"} logs one error through PW_ErrorLog as the caller
+ * POST /services/apexrest/pw/redteam/signin/page     {} the page a sign-in link opens, as guest Apex builds it
  */
 @RestResource(urlMapping='/pw/redteam/signin/*')
 global without sharing class PW_RedTeamSignInResource {
@@ -27,6 +28,7 @@ global without sharing class PW_RedTeamSignInResource {
         public String sessionValue;
         public Id contactId;
         public String error;
+        public String signInPage;
     }
 
     /**
@@ -75,7 +77,10 @@ global without sharing class PW_RedTeamSignInResource {
                 return answer(true, null, PW_IdentityResolver.resolve((String) body.get('token')).contactId);
             }
             when 'log' {
-                return publishLog();
+                return logError((String) body.get('tag'));
+            }
+            when 'page' {
+                return signInPage();
             }
             when else {
                 return answer(false, null, null);
@@ -95,16 +100,38 @@ global without sharing class PW_RedTeamSignInResource {
         return result;
     }
 
-    private static ResultDto publishLog() {
-        Database.SaveResult saved = EventBus.publish(
-            new PW_Error_Log_Event__e(
-                PW_Source__c = 'PW_RedTeamSignInResource',
-                PW_Message__c = 'guest publish check',
-                PW_Severity__c = 'INFO'
-            )
+    /**
+     * The page an emailed sign-in link opens (red team RT-08): PW_MagicLinkService.signInUrl as
+     * built in guest Apex, without the fragment.
+     * @return ok with signInPage set, or not ok when guest Apex could not build a link
+     */
+    private static ResultDto signInPage() {
+        String link = PW_MagicLinkService.signInUrl('page');
+        ResultDto result = answer(link != null, null, null);
+        if (link != null) {
+            result.signInPage = link.substringBefore('#');
+        }
+        return result;
+    }
+
+    /**
+     * Logs one error the way every guest endpoint does (PW_GuestRestSupport calls PW_ErrorLog).
+     * The script then looks for the PW_Error_Log__c row with the tag. Since RT-05 the guest still
+     * may not publish the event itself (PW_Guest grants no object access), so a raw publish is not
+     * the check; the log row is.
+     * @param tag a value unique to this run, put in the message
+     * @return ok when PW_ErrorLog dropped nothing
+     */
+    private static ResultDto logError(String tag) {
+        Integer droppedBefore = PW_ErrorLog.droppedCount();
+        PW_ErrorLog.log(
+            'PW_RedTeamSignInResource',
+            'guest log check ' + String.valueOf(tag).left(40),
+            PW_ErrorLog.SEVERITY_INFO
         );
-        ResultDto result = answer(saved.isSuccess(), null, null);
-        result.error = saved.isSuccess() ? null : String.valueOf(saved.getErrors());
+        Boolean kept = PW_ErrorLog.droppedCount() == droppedBefore;
+        ResultDto result = answer(kept, null, null);
+        result.error = kept ? null : 'dropped';
         return result;
     }
 }

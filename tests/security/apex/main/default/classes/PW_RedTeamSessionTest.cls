@@ -70,7 +70,9 @@ private class PW_RedTeamSessionTest {
         Id after;
         System.runAs(admin()) {
             Test.startTest();
-            Database.merge(pair[0], pair[1].Id);
+            // The generated factory returns Contacts with read-only fields filled in, which merge
+            // refuses to save; merge into a reference to the same record instead.
+            Database.merge(new Contact(Id = pair[0].Id), pair[1].Id);
             after = resolvedContact(duplicateSession);
             Test.stopTest();
         }
@@ -134,7 +136,7 @@ private class PW_RedTeamSessionTest {
         List<String> exposed = new List<String>();
         System.runAs(staff) {
             Map<String, Schema.DescribeFieldResult> secrets = new Map<String, Schema.DescribeFieldResult>{
-                'PW_Login_Challenge__c.PW_Code_Digest__c' => PW_Login_Challenge__c.PW_Code_Digest__c.getDescribe(),
+                'PW_Login_Challenge__c.PW_Otp_Digest__c' => PW_Login_Challenge__c.PW_Otp_Digest__c.getDescribe(),
                 'PW_Login_Challenge__c.PW_Link_Digest__c' => PW_Login_Challenge__c.PW_Link_Digest__c.getDescribe(),
                 'PW_Portal_Session__c.PW_Session_Digest__c' => PW_Portal_Session__c.PW_Session_Digest__c.getDescribe()
             };

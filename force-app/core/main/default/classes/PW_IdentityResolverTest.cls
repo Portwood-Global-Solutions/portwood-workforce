@@ -234,4 +234,68 @@ private class PW_IdentityResolverTest {
             Assert.areEqual(200, active.size(), 'All 200 sessions are active');
         }
     }
+
+    @IsTest
+    static void refusesASessionMovedToAnotherContact() {
+        System.runAs(runner()) {
+            String sessionValue = PW_Digest.randomUrlValue();
+            PW_Portal_Session__c session = createSession(sessionValue, new Map<Schema.SObjectField, Object>());
+            Assert.isFalse(refused(sessionValue), 'The session works for its own Contact');
+            Contact other = PW_TestDataFactory.createContacts(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{ Contact.Email => 'other.person@example.org' }
+                }
+            )[0];
+            PW_IdentitySystem.updateSessions(
+                new List<PW_Portal_Session__c>{ new PW_Portal_Session__c(Id = session.Id, PW_Contact__c = other.Id) }
+            );
+            Assert.isTrue(refused(sessionValue), 'Must fail closed: the session now points at someone else');
+        }
+    }
+
+    @IsTest
+    static void refusesASessionAfterAnEmailChangeEvenWithTriggersBypassed() {
+        System.runAs(runner()) {
+            String sessionValue = PW_Digest.randomUrlValue();
+            PW_Portal_Session__c session = createSession(sessionValue, new Map<Schema.SObjectField, Object>());
+            PW_TriggerHandler.bypass('Contact');
+            update as system new Contact(Id = session.PW_Contact__c, Email = 'changed.address@example.org');
+            PW_TriggerHandler.clearBypass('Contact');
+            Assert.isTrue(refused(sessionValue), 'Must fail closed: the address it was made for is gone');
+        }
+    }
+
+    @IsTest
+    static void refusesASessionSavedWithoutItsBinding() {
+        System.runAs(runner()) {
+            String sessionValue = PW_Digest.randomUrlValue();
+            PW_TriggerHandler.bypass('PW_Portal_Session__c');
+            createSession(sessionValue, new Map<Schema.SObjectField, Object>());
+            PW_TriggerHandler.clearBypass('PW_Portal_Session__c');
+            Assert.isTrue(refused(sessionValue), 'Must fail closed: no Contact or address was recorded');
+        }
+    }
+
+    @IsTest
+    static void pepperIsMadeOnceAndAParallelSaveIsReused() {
+        System.runAs(runner()) {
+            String first = PW_IdentitySystem.pepper();
+            Assert.isTrue(Pattern.matches('[0-9a-f]{64}', first), 'The pepper is 32 random bytes in hex');
+            Assert.areEqual(first, PW_IdentitySystem.pepper(), 'The same pepper for the rest of the transaction');
+            Assert.areEqual(
+                first,
+                PW_IdentitySystem.makePepper(null),
+                'When another request saved the org default first, its pepper is used'
+            );
+            Id orgId = UserInfo.getOrganizationId();
+            Id settingId = [SELECT Id FROM PW_Identity_Setting__c WHERE SetupOwnerId = :orgId WITH SYSTEM_MODE].Id;
+            String replaced = PW_IdentitySystem.makePepper(settingId);
+            Assert.areNotEqual(first, replaced, 'A setting saved with no pepper gets one');
+            Assert.areEqual(
+                replaced,
+                [SELECT PW_Pepper__c FROM PW_Identity_Setting__c WHERE Id = :settingId WITH SYSTEM_MODE].PW_Pepper__c,
+                'And it is saved'
+            );
+        }
+    }
 }

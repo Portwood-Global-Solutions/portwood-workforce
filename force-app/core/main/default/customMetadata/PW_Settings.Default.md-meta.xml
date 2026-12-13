@@ -20,6 +20,10 @@
         <value xsi:type="xsd:boolean">false</value>
     </values>
     <values>
+        <field>PW_Daily_Link_Emails__c</field>
+        <value xsi:type="xsd:double">1000</value>
+    </values>
+    <values>
         <field>PW_Default_Time_Zone__c</field>
         <value xsi:type="xsd:string">America/Chicago</value>
     </values>

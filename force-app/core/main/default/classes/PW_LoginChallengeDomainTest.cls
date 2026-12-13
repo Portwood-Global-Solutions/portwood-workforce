@@ -85,4 +85,87 @@ private class PW_LoginChallengeDomainTest {
             );
         }
     }
+
+    @IsTest
+    static void codeDigestIsKeyedWithTheOrgPepper() {
+        System.runAs(runner()) {
+            String emailDigest = PW_Digest.sha256Hex('someone@example.org');
+            String digest = PW_LoginChallengeDomain.codeDigest(emailDigest, '123456');
+            Assert.areNotEqual(
+                PW_Digest.sha256Hex(emailDigest + ':123456'),
+                digest,
+                'A plain digest of the code could be reversed by trying a million codes'
+            );
+            Assert.areEqual(
+                PW_Digest.hmacSha256Hex(emailDigest + ':123456', PW_IdentitySystem.pepper()),
+                digest,
+                'The code is keyed with the pepper'
+            );
+            Assert.areEqual(
+                PW_IdentitySystem.pepper(),
+                PW_Identity_Setting__c.getOrgDefaults().PW_Pepper__c,
+                'The pepper is saved once, as the org default'
+            );
+        }
+    }
+
+    @IsTest
+    static void retireAndNewestPickOneLiveChallenge() {
+        System.runAs(runner()) {
+            List<PW_Login_Challenge__c> challenges = new List<PW_Login_Challenge__c>();
+            for (Integer i = 0; i < 200; i++) {
+                PW_Login_Challenge__c challenge = PW_LoginChallengeDomain.issue(null, PW_Digest.sha256Hex('n'))
+                    .challenge;
+                challenges.add(challenge);
+            }
+            Datetime base = Datetime.now();
+            List<Map<String, Object>> fields = new List<Map<String, Object>>();
+            for (Integer i = 0; i < 200; i++) {
+                fields.add(
+                    new Map<String, Object>{
+                        'CreatedDate' => base.addSeconds(i == 150 ? 10 : Math.mod(i, 3)),
+                        'Name' => 'LC-' + String.valueOf(i).leftPad(7, '0')
+                    }
+                );
+            }
+            List<PW_Login_Challenge__c> dated = (List<PW_Login_Challenge__c>) JSON.deserialize(
+                JSON.serialize(fields),
+                List<PW_Login_Challenge__c>.class
+            );
+            Assert.areEqual(dated[150], PW_LoginChallengeDomain.newest(dated), 'The newest by creation time');
+            dated[150].PW_Attempts__c = PW_MagicLinkService.MAX_CODE_ATTEMPTS;
+            Assert.areEqual(
+                dated[197],
+                PW_LoginChallengeDomain.newest(dated),
+                'A locked challenge is skipped; within one second the higher number wins'
+            );
+            Assert.isNull(PW_LoginChallengeDomain.newest(new List<PW_Login_Challenge__c>()), 'None for no challenges');
+            for (PW_Login_Challenge__c challenge : PW_LoginChallengeDomain.retire(challenges)) {
+                Assert.isTrue(challenge.PW_Consumed__c, 'Every retired challenge is closed');
+            }
+        }
+    }
+
+    @IsTest
+    static void aChallengeMatchesOnlyItsContactsCurrentAddress() {
+        System.runAs(runner()) {
+            Id contactId = PW_TestDataFactory.createContacts(1)[0].Id;
+            String digest = PW_Digest.sha256Hex('volunteer@example.org');
+            PW_Login_Challenge__c challenge = new PW_Login_Challenge__c(
+                PW_Contact__c = contactId,
+                PW_Email_Digest__c = digest
+            );
+            challenge.PW_Contact__r = new Contact(Id = contactId, Email = ' Volunteer@Example.org');
+            Assert.isTrue(PW_LoginChallengeDomain.matchesContactEmail(challenge), 'The same address matches');
+            challenge.PW_Contact__r = new Contact(Id = contactId, Email = 'new@example.org');
+            Assert.isFalse(PW_LoginChallengeDomain.matchesContactEmail(challenge), 'A changed address does not');
+            challenge.PW_Contact__r = new Contact(Id = contactId);
+            Assert.isFalse(PW_LoginChallengeDomain.matchesContactEmail(challenge), 'No address does not');
+            Assert.isFalse(
+                PW_LoginChallengeDomain.matchesContactEmail(new PW_Login_Challenge__c(PW_Email_Digest__c = digest)),
+                'No Contact does not'
+            );
+            Assert.isFalse(PW_LoginChallengeDomain.matchesContactEmail(null), 'Null does not');
+        }
+    }
 }

@@ -118,4 +118,98 @@ private class PW_RateLimiterTest {
             Assert.areEqual(4, refused.size(), 'Every bad argument is refused: ' + refused);
         }
     }
+
+    @IsTest
+    static void eachRuleKeepsItsOwnWindowAndCost() {
+        System.runAs(runner()) {
+            PW_TestDataFactory.createRateLimitBuckets(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex('short'),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now().addMinutes(-20),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => 5
+                    },
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex('long'),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now().addMinutes(-20),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => 5
+                    }
+                }
+            );
+            Map<String, Boolean> allowed = PW_RateLimiter.tryAcquire(
+                new List<PW_RateLimiter.Rule>{
+                    new PW_RateLimiter.Rule('short', 5, 900),
+                    new PW_RateLimiter.Rule('long', 5, 86400),
+                    new PW_RateLimiter.Rule('batch', 10, 86400).withCost(11)
+                }
+            );
+            Assert.isTrue(allowed.get('short'), 'A 15-minute window that ended starts again');
+            Assert.isFalse(allowed.get('long'), 'A day window 20 minutes old keeps its count');
+            Assert.isFalse(allowed.get('batch'), 'A cost over the limit is refused');
+        }
+    }
+
+    @IsTest
+    static void aBucketAParallelRequestSavedFirstIsCountedNotFailed() {
+        System.runAs(runner()) {
+            String digest = PW_Digest.sha256Hex('raced');
+            PW_TestDataFactory.createRateLimitBuckets(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => digest,
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now(),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => 1
+                    }
+                }
+            );
+            PW_RateLimiter.Tally tally = new PW_RateLimiter.Tally(
+                new List<PW_RateLimiter.Rule>{ new PW_RateLimiter.Rule('raced', 2, 60) }
+            );
+            // As if this request read before the other one saved: it sees no bucket and makes one.
+            Set<String> failed = tally.countAndSave(tally.digests(), new List<PW_Rate_Limit_Bucket__c>());
+            Assert.areEqual(new Set<String>{ digest }, failed, 'The duplicate is reported, not thrown');
+            Assert.areEqual(1, [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c WITH SYSTEM_MODE], 'No second bucket');
+            Assert.isFalse(tally.allowedByKey(failed).get('raced'), 'A request that could not be counted is refused');
+            failed = tally.countAndSave(failed, PW_RateLimitSystem.lockBuckets(failed));
+            Assert.isTrue(failed.isEmpty(), 'Counting again on the saved bucket works');
+            Assert.isTrue(tally.allowedByKey(failed).get('raced'), 'The second hit is within a limit of 2');
+            Assert.isFalse(
+                PW_RateLimiter.tryAcquire(new List<String>{ 'raced' }, 2, 60).get('raced'),
+                'The third is not'
+            );
+        }
+    }
+
+    @IsTest
+    static void refusesBadRules() {
+        System.runAs(runner()) {
+            List<String> refused = new List<String>();
+            try {
+                PW_RateLimiter.tryAcquire((List<PW_RateLimiter.Rule>) null);
+            } catch (PW_Exception error) {
+                refused.add('no rules');
+            }
+            try {
+                PW_RateLimiter.tryAcquire(new Map<String, Integer>(), 60);
+            } catch (PW_Exception error) {
+                refused.add('no keys');
+            }
+            try {
+                PW_RateLimiter.tryAcquire(
+                    new List<PW_RateLimiter.Rule>{
+                        new PW_RateLimiter.Rule('k', 1, 60),
+                        new PW_RateLimiter.Rule('k', 2, 60)
+                    }
+                );
+            } catch (PW_Exception error) {
+                refused.add('duplicate key');
+            }
+            try {
+                new PW_RateLimiter.Rule('k', 1, 60).withCost(0);
+            } catch (PW_Exception error) {
+                refused.add('zero cost');
+            }
+            Assert.areEqual(4, refused.size(), 'Every bad rule is refused: ' + refused);
+        }
+    }
 }

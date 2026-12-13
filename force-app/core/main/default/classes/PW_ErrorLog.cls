@@ -3,6 +3,14 @@
  * so the log survives when the transaction that failed rolls back. `PW_ErrorLogEventTrigger`
  * writes each event to a `PW_Error_Log__c` record.
  *
+ * Some users cannot publish the event: the portal guest user holds no object permissions, events
+ * included (guest-safe endpoint standards). `PW_ErrorLogSystem.publishOrWrite` writes every
+ * event the platform refuses straight to `PW_Error_Log__c` instead, so a guest's errors are kept
+ * too (red team RT-05). That direct write is part of the current transaction: it is lost only if the
+ * caller lets the transaction fail after logging, which guest endpoints never do (they catch,
+ * log, and answer). A log that still cannot be written (no DML left, or a record the database
+ * refuses) is counted in `droppedCount()`, not thrown.
+ *
  * Long random values (such as sign-in links or session values) are masked before publishing so
  * a log never carries something that could sign someone in.
  */
@@ -21,6 +29,16 @@ public inherited sharing class PW_ErrorLog {
     private static final Pattern LONG_RANDOM_VALUE = Pattern.compile(
         '(?<![A-Za-z0-9_\\-])(?:(?=[A-Za-z_\\-]*[0-9])[A-Za-z0-9_\\-]{32,}|[A-Za-z0-9_\\-]{41,})'
     );
+
+    private static Integer dropped = 0;
+
+    /**
+     * Counts log entries that could be neither published nor written in this transaction.
+     * @return the number of entries lost
+     */
+    public static Integer droppedCount() {
+        return dropped;
+    }
 
     /**
      * Logs an exception as an error.
@@ -55,7 +73,8 @@ public inherited sharing class PW_ErrorLog {
     }
 
     /**
-     * Logs many entries with one publish call.
+     * Logs many entries with one publish call. Entries the platform refuses to publish are written
+     * directly instead.
      * @param entries the entries to log; null and empty lists are ignored
      */
     public static void log(List<Entry> entries) {
@@ -66,7 +85,7 @@ public inherited sharing class PW_ErrorLog {
         for (Entry entry : entries) {
             events.add(toEvent(entry));
         }
-        EventBus.publish(events);
+        dropped += PW_ErrorLogSystem.publishOrWrite(events);
     }
 
     /**

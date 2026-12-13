@@ -1,6 +1,8 @@
 /**
  * Tests for PW_MagicLinkService: identical requests for known and unknown addresses, link and code
- * exchange, the attempt cap, rate limits, and revocation by the volunteer and by staff.
+ * exchange, the attempt cap, rate limits, and revocation by the volunteer and by staff. Abuse
+ * limits are tested in PW_MagicLinkServiceAbuseTest, and the red team's regression tests are in
+ * tests/security/apex.
  */
 @IsTest(
     testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_IdentitySystem, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_PortalSessionSelector'
@@ -371,6 +373,15 @@ private class PW_MagicLinkServiceTest {
                 'Every other session for 200 Contacts is revoked'
             );
             Assert.areEqual(0, PW_MagicLinkService.revokeSessions(null), 'Null revokes nothing');
+            try {
+                Database.update(
+                    new PW_Portal_Session__c(Id = sessions[0].Id, PW_Revoked__c = false),
+                    AccessLevel.USER_MODE
+                );
+                Assert.fail('Staff must not edit a session directly');
+            } catch (TypeException error) {
+                Assert.isTrue(error.getMessage().contains('not allowed'), 'User mode refuses the edit');
+            }
         }
         Assert.areEqual(
             400,
@@ -401,13 +412,36 @@ private class PW_MagicLinkServiceTest {
     @IsTest
     static void signInUrlPutsTheLinkInTheFragment() {
         System.runAs(runner()) {
+            PW_MagicLinkService.portalUrlOverride = 'https://example.org/volunteer/';
             String linkValue = PW_Digest.randomUrlValue();
-            String url = PW_MagicLinkService.signInUrl(linkValue);
-            Assert.isTrue(
-                url.endsWith(PW_MagicLinkService.SIGN_IN_PATH + '#link=' + linkValue),
-                'The value is in the fragment: ' + url
+            Assert.areEqual(
+                'https://example.org/volunteer' + PW_MagicLinkService.SIGN_IN_PATH + '#link=' + linkValue,
+                PW_MagicLinkService.signInUrl(linkValue),
+                'The portal address, the sign-in path, and the value in the fragment'
             );
-            Assert.isTrue(url.startsWith('https://'), 'The URL is https');
+        }
+    }
+
+    @IsTest
+    static void noPortalAddressMeansNoLink() {
+        System.runAs(runner()) {
+            PW_MagicLinkService.portalUrlOverride = '';
+            Assert.isNull(PW_MagicLinkService.signInUrl('abc'), 'With no portal address there is no link at all');
+        }
+    }
+
+    @IsTest
+    static void signInUrlUsesOnlyThePortalSiteOrTheSetting() {
+        System.runAs(runner()) {
+            String base = PW_MagicLinkService.portalBaseUrl();
+            String url = PW_MagicLinkService.signInUrl('abc');
+            if (base == null) {
+                Assert.isNull(url, 'With no portal address there is no link, never the org domain');
+                return;
+            }
+            Assert.isTrue(url.startsWith('https://'), 'The URL is https: ' + url);
+            Assert.isFalse(url.contains('.my.salesforce.com'), 'Never the internal org domain: ' + url);
+            Assert.isFalse(url.contains('vforcesite'), 'Never the Visualforce path: ' + url);
         }
     }
 }

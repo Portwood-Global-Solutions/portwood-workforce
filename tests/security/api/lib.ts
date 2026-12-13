@@ -63,10 +63,13 @@ export interface SignIn {
     sessionValue: string | null;
     contactId: string | null;
     error: string | null;
+    signInPage?: string | null;
 }
 
-export const signIn = (action: 'request' | 'code' | 'link' | 'whoami', body: unknown): Promise<Answer<SignIn>> =>
-    postJson<SignIn>(`/pw/redteam/signin/${action}`, body);
+export const signIn = (
+    action: 'request' | 'code' | 'link' | 'whoami' | 'page',
+    body: unknown
+): Promise<Answer<SignIn>> => postJson<SignIn>(`/pw/redteam/signin/${action}`, body);
 
 /**
  * Runs anonymous Apex as the org admin and returns the values it printed with
@@ -123,26 +126,21 @@ export function createVolunteers(emails: string[]): string[] {
 /**
  * Seeds an open login challenge with a known link value and code for a Contact, exactly as
  * PW_LoginChallengeDomain.issue would store it. Admin only; stands in for reading the email.
+ * Goes through the harness class PW_RedTeamSeed: since RT-04 no permission set may create
+ * challenges or read their digests, so anonymous Apex cannot write them itself.
  */
 export function seedChallenge(contactId: string, email: string, code: string): { link: string } {
     const [out] = adminApex(
-        `String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail('${email}'));\n` +
-            `String link = PW_Digest.randomUrlValue();\n` +
-            `insert new PW_Login_Challenge__c(PW_Contact__c = '${contactId}', PW_Email_Digest__c = emailDigest,\n` +
-            `  PW_Code_Digest__c = PW_LoginChallengeDomain.codeDigest(emailDigest, '${code}'),\n` +
-            `  PW_Link_Digest__c = PW_Digest.sha256Hex(link), PW_Expires_At__c = System.now().addMinutes(15),\n` +
-            `  PW_Attempts__c = 0, PW_Consumed__c = false);\n` +
+        `String link = PW_RedTeamSeed.challenge('${contactId}', '${email}', '${code}');\n` +
             `System.debug(LoggingLevel.ERROR, 'OUT ' + JSON.serialize(new Map<String, Object>{ 'link' => link }));`
     ) as Array<{ link: string }>;
     return out;
 }
 
-/** Seeds a portal session with a known value for a Contact. Admin only. */
-export function seedSession(contactId: string, extra = ''): { sessionValue: string } {
+/** Seeds an active portal session with a known value for a Contact, through PW_RedTeamSeed. Admin only. */
+export function seedSession(contactId: string, lastUsedDaysAgo = 0): { sessionValue: string } {
     const [out] = adminApex(
-        `String value = PW_Digest.randomUrlValue();\n` +
-            `insert new PW_Portal_Session__c(PW_Contact__c = '${contactId}', PW_Session_Digest__c = PW_Digest.sha256Hex(value),\n` +
-            `  PW_Mode__c = 'Magic Link', PW_Expires_At__c = System.now().addDays(30), PW_Revoked__c = false${extra});\n` +
+        `String value = PW_RedTeamSeed.session('${contactId}', ${lastUsedDaysAgo});\n` +
             `System.debug(LoggingLevel.ERROR, 'OUT ' + JSON.serialize(new Map<String, Object>{ 'sessionValue' => value }));`
     ) as Array<{ sessionValue: string }>;
     return out;

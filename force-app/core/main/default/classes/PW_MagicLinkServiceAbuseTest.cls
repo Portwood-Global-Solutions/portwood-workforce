@@ -1,0 +1,172 @@
+/**
+ * Tests for the abuse limits in PW_MagicLinkService (red team RT-01, RT-02, RT-07, RT-10): only the
+ * newest challenge is live, code checks are limited per network and per day, requests per day, and
+ * a challenge for an address the Contact no longer has never signs in.
+ */
+@IsTest(testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_SourceNetwork')
+private class PW_MagicLinkServiceAbuseTest {
+    private static final String CODE = '123456';
+
+    private static User runner() {
+        return new User(Id = UserInfo.getUserId());
+    }
+
+    private static User guestLike() {
+        return PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
+    }
+
+    private static List<PW_Login_Challenge__c> challenges() {
+        return [
+            SELECT PW_Contact__c, PW_Attempts__c, PW_Consumed__c
+            FROM PW_Login_Challenge__c
+            WITH SYSTEM_MODE
+            ORDER BY CreatedDate, Name
+            LIMIT 1000
+        ];
+    }
+
+    /**
+     * Creates an open challenge for a Contact whose code is CODE unless extra says otherwise.
+     * @param person the Contact
+     * @param extra field values that override the defaults
+     * @return the saved challenge
+     */
+    private static PW_Login_Challenge__c challengeFor(Contact person, Map<Schema.SObjectField, Object> extra) {
+        String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));
+        Map<Schema.SObjectField, Object> row = new Map<Schema.SObjectField, Object>{
+            PW_Login_Challenge__c.PW_Contact__c => person.Id,
+            PW_Login_Challenge__c.PW_Email_Digest__c => emailDigest,
+            PW_Login_Challenge__c.PW_Otp_Digest__c => PW_LoginChallengeDomain.codeDigest(emailDigest, CODE),
+            PW_Login_Challenge__c.PW_Link_Digest__c => PW_Digest.sha256Hex(PW_Digest.randomUrlValue())
+        };
+        row.putAll(extra);
+        return PW_TestDataFactory.createLoginChallenges(new List<Map<Schema.SObjectField, Object>>{ row })[0];
+    }
+
+    @IsTest
+    static void aNewRequestRetiresTheOlderChallenge() {
+        Contact person;
+        System.runAs(runner()) {
+            person = PW_TestDataFactory.createContacts(1)[0];
+        }
+        System.runAs(guestLike()) {
+            PW_MagicLinkService.requestLink(person.Email, null);
+            PW_MagicLinkService.requestLink(person.Email, null);
+        }
+        List<PW_Login_Challenge__c> saved = challenges();
+        Assert.areEqual(2, saved.size(), 'Both requests store a challenge');
+        Assert.isTrue(saved[0].PW_Consumed__c, 'The older challenge is retired');
+        Assert.isFalse(saved[1].PW_Consumed__c, 'Only the newest stays open');
+    }
+
+    @IsTest
+    static void aCodeIsCheckedOnlyAgainstTheNewestChallenge() {
+        System.runAs(runner()) {
+            Contact person = PW_TestDataFactory.createContacts(1)[0];
+            String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));
+            PW_Login_Challenge__c older = challengeFor(
+                person,
+                new Map<Schema.SObjectField, Object>{
+                    PW_Login_Challenge__c.PW_Otp_Digest__c => PW_LoginChallengeDomain.codeDigest(emailDigest, '654321')
+                }
+            );
+            PW_Login_Challenge__c newer = challengeFor(person, new Map<Schema.SObjectField, Object>());
+            Assert.isFalse(
+                PW_MagicLinkService.exchangeCode(person.Email, '654321', null).success,
+                'An older challenge\'s code no longer works'
+            );
+            Map<Id, PW_Login_Challenge__c> after = new Map<Id, PW_Login_Challenge__c>(
+                [SELECT PW_Attempts__c FROM PW_Login_Challenge__c WITH SYSTEM_MODE]
+            );
+            Assert.areEqual(1, after.get(newer.Id).PW_Attempts__c, 'The wrong code counts against the newest');
+            Assert.areEqual(0, after.get(older.Id).PW_Attempts__c, 'And not against the older one');
+            Assert.isTrue(
+                PW_MagicLinkService.exchangeCode(person.Email, CODE, null).success,
+                'The newest code signs in'
+            );
+        }
+    }
+
+    @IsTest
+    static void limitsCodeChecksPerIpAcrossAddresses() {
+        System.runAs(runner()) {
+            RestContext.request = new RestRequest();
+            RestContext.request.remoteAddress = '198.51.100.7';
+            Integer checked = 0;
+            Integer refused = 0;
+            for (Integer i = 0; i <= PW_MagicLinkService.CODE_CHECKS_PER_IP_PER_WINDOW; i++) {
+                try {
+                    PW_MagicLinkService.exchangeCode('spread' + Math.mod(i, 4) + '@example.org', CODE, null);
+                    checked++;
+                } catch (PW_Exception.RateLimitedException error) {
+                    refused++;
+                }
+            }
+            Assert.areEqual(PW_MagicLinkService.CODE_CHECKS_PER_IP_PER_WINDOW, checked, 'Checks up to the IP limit');
+            Assert.areEqual(1, refused, 'The next check from that IP is refused, whatever the address');
+        }
+    }
+
+    @IsTest
+    static void capsCodeChecksAndRequestsPerDay() {
+        System.runAs(runner()) {
+            Contact person = PW_TestDataFactory.createContacts(1)[0];
+            String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));
+            PW_TestDataFactory.createRateLimitBuckets(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex(
+                            'verify:email:day:' + emailDigest
+                        ),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now().addHours(-20),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => PW_MagicLinkService.CODE_CHECKS_PER_DAY
+                    },
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex(
+                            'request:email:day:' + emailDigest
+                        ),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now().addHours(-20),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => PW_MagicLinkService.EMAIL_REQUESTS_PER_DAY
+                    }
+                }
+            );
+            challengeFor(person, new Map<Schema.SObjectField, Object>());
+            List<String> refused = new List<String>();
+            try {
+                PW_MagicLinkService.exchangeCode(person.Email, CODE, null);
+            } catch (PW_Exception.RateLimitedException error) {
+                refused.add('code');
+            }
+            try {
+                PW_MagicLinkService.requestLink(person.Email, '198.51.100.8');
+            } catch (PW_Exception.RateLimitedException error) {
+                refused.add('request');
+            }
+            Assert.areEqual(new List<String>{ 'code', 'request' }, refused, 'Both day caps hold after 20 hours');
+            Assert.areEqual(1, challenges().size(), 'No new challenge is stored');
+        }
+    }
+
+    @IsTest
+    static void aChallengeForAnOldAddressDoesNotSignIn() {
+        System.runAs(runner()) {
+            Contact person = PW_TestDataFactory.createContacts(1)[0];
+            String linkValue = PW_Digest.randomUrlValue();
+            challengeFor(
+                person,
+                new Map<Schema.SObjectField, Object>{
+                    PW_Login_Challenge__c.PW_Link_Digest__c => PW_Digest.sha256Hex(linkValue)
+                }
+            );
+            PW_TriggerHandler.bypass('Contact');
+            update as system new Contact(Id = person.Id, Email = 'moved.' + person.Email);
+            PW_TriggerHandler.clearBypass('Contact');
+            Assert.isFalse(
+                PW_MagicLinkService.exchangeLink(linkValue, null).success,
+                'The link was sent to an address the volunteer no longer has'
+            );
+            Assert.areEqual(0, [SELECT COUNT() FROM PW_Portal_Session__c WITH SYSTEM_MODE], 'No session is created');
+            Assert.isTrue(challenges()[0].PW_Consumed__c, 'The challenge is used up');
+        }
+    }
+}

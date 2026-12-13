@@ -30,6 +30,21 @@ objects:
         label: Bypassed Objects
         help: Object API names whose Portwood triggers are bypassed, separated by commas or new lines.
 
+  PW_Identity_Setting__c:
+    kind: setting
+    settingType: Hierarchy
+    visibility: Protected
+    label: Portwood Sign-In Setting
+    description: Holds the sign-in pepper, a random value Portwood makes on first use and mixes into every sign-in code digest. No permission set reads it; only Portwood Apex does, in system mode.
+    access:
+      # No permission set, not even Portwood Admin, may read the pepper (red team RT-04).
+      admin: none
+    fields:
+      PW_Pepper__c:
+        type: Text(64)
+        label: Sign-In Pepper
+        help: Random value made by Portwood on first use. Do not copy or change it; changing it only ends sign-in codes that are open right now.
+
   PW_Error_Log_Event__e:
     kind: event
     label: Portwood Error Log Event
@@ -114,8 +129,10 @@ objects:
     name: { type: AutoNumber, label: Session Number, format: 'SES-{0000000}' }
     sharing: Private
     access:
-      # View All and Modify All so admins can sign out any volunteer (sessions are owned by the site's guest user).
-      admin: REDVM
+      # Read and View All only (red team RT-04): no permission set creates or edits a session, so staff cannot
+      # forge one or move it to another person. Admins revoke through PW_MagicLinkService.revokeSessions and
+      # revokeForContacts, which read the sessions in user mode and then set only Revoked, in system mode.
+      admin: RV
     sample: { count: 30, fixtures: 2 }
     fields:
       PW_Contact__c:
@@ -126,16 +143,29 @@ objects:
         help: The person signed in. Blank once the person's record is deleted; a session with no person never works.
         sample: { kind: parent }
         factoryCreate: true
+      # Not required in metadata: a required field is readable by every set with object access, and this
+      # digest must stay Apex-only (RT-04). PW_MagicLinkService always sets it.
       PW_Session_Digest__c:
         type: Text(64)
         label: Session Key Digest
-        required: true
         unique: true
         externalId: true
         apexOnly: true
         help: SHA-256 fingerprint of the session value. The value itself is never stored.
         sample: { kind: digest }
         factory: "'{digest}'"
+      PW_Issued_Contact_Id__c:
+        type: Text(18)
+        label: Person ID at Sign-In
+        systemManaged: true
+        help: The person the session was made for. If the Person field ever points somewhere else (for example after a merge), the session stops working.
+        sample: { kind: blank }
+      PW_Email_Digest__c:
+        type: Text(64)
+        label: Email Digest
+        apexOnly: true
+        help: SHA-256 fingerprint of the person's email when the session was made. If the email changes, the session stops working.
+        sample: { kind: blank }
       PW_Expires_At__c:
         type: DateTime
         label: Expires At
@@ -181,7 +211,8 @@ objects:
     name: { type: AutoNumber, label: Challenge Number, format: 'LC-{0000000}' }
     sharing: Private
     access:
-      admin: RED
+      # Read only (red team RT-04): staff never create, edit, or delete a challenge, and the digests are Apex-only.
+      admin: R
     sample: { count: 20, fixtures: 1 }
     fields:
       PW_Contact__c:
@@ -191,10 +222,10 @@ objects:
         relationshipLabel: Login Challenges
         help: The person the email matched. Blank when the email matched nobody.
         sample: { kind: parent, blank: 0.2 }
+      # Not required in metadata, so apexOnly keeps it from every permission set (RT-04, note N5).
       PW_Email_Digest__c:
         type: Text(64)
         label: Email Digest
-        required: true
         apexOnly: true
         help: SHA-256 fingerprint of the email typed, lower-cased.
         sample: { kind: digest }
@@ -203,7 +234,7 @@ objects:
         type: Text(64)
         label: Code Digest
         apexOnly: true
-        help: SHA-256 fingerprint of the six-digit code.
+        help: Keyed SHA-256 fingerprint (HMAC) of the six-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed.
         sample: { kind: digest }
       PW_Link_Digest__c:
         type: Text(64)
@@ -242,10 +273,10 @@ objects:
       admin: RED
     sample: { count: 10, fixtures: 1 }
     fields:
+      # Not required in metadata, so apexOnly keeps it from every permission set. PW_RateLimiter always sets it.
       PW_Bucket_Digest__c:
         type: Text(64)
         label: Key Digest
-        required: true
         unique: true
         externalId: true
         apexOnly: true

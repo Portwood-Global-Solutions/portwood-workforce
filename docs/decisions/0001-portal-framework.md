@@ -24,7 +24,7 @@ The portal build must follow these rules. The spike found each one the hard way:
 3. **Logged-in calls send `X-CSRF-Token`.** For a logged-in user, the CSRF endpoint answers 200, and an Apex REST POST without the header is refused with 401. The generated client fetches the token once and sends it when it has one, as `src/api/spikeClient.ts` does.
 4. **Site membership comes from a packaged permission set**, listed in the Network's `networkMemberGroups`, not from member profiles an admin adds by hand (see Upgrade risks).
 5. **The Network metadata must not carry `newSenderAddress`.** It is a pending sender change; once the org's sender differs, every later Network deploy fails with "operation is not allowed".
-6. **Large org mode logins go through our own Apex REST login endpoint**, which calls `Site.login` and returns the frontdoor URL. React sites have no built-in login page and cannot be edited in Experience Builder. The only editor offered is "Agentforce Vibes", which admins never need to use.
+6. **Large org mode logins go through our own Apex REST login endpoint**, which calls `Site.login` and returns the frontdoor URL. React sites have no built-in login page and cannot be edited in Experience Builder. The only editor offered is "Agentforce Vibes", which admins never need to use. The spike's endpoint returns that URL to page script with no rate limit; the real endpoint must follow rule F1 under [Follow-up](#follow-up-security-rules-for-the-real-portal) instead (red team RT-06).
 
 ## Results
 
@@ -136,6 +136,24 @@ Apex cannot do these, so the assistant must guide the admin through the clicks:
   - `tests/spike`.
 
   Remove all of them when the real portal endpoints land. The spike tests insert their own records, because `PW_TestDataFactory` does not exist yet and the spike objects are not in the score.
+
+## Follow-up: security rules for the real portal
+
+The Movement 0 red team (`docs/security/m0-red-team.md`) found one problem in the spike's large org mode login that the spike code cannot carry forward. The spike endpoint (`PW_GuestSpikeLoginController`) is not on the integration branch, so the fix is written here as rules for the portal card that replaces it.
+
+**F1. Large org mode login (RT-06).** The real login resource, a `PW_Guest*Resource` like every guest endpoint, must:
+
+1. **Count every attempt before calling `Site.login`**, through `PW_RateLimiter`, success or failure:
+   - per username: the SHA-256 digest of the trimmed, lowercased username, 5 attempts per 15 minutes and 20 per day;
+   - per network: the subject `PW_SourceNetwork.subject` makes from `RestContext.request.remoteAddress` (an IPv6 address per /64, no address sharing one `unknown` count), 30 attempts per 15 minutes. Never read an IP address from a header the client sends, such as `X-Forwarded-For`.
+
+   An attempt over either limit is refused with 429 and never reaches `Site.login`. This stops one password being sprayed across many usernames, which Salesforce's own per-user lockout does not.
+2. **Give the same answer for every failure.** An unknown username, a wrong password, a locked or inactive user, and a user with no portal access all get one status and one body. Log no username and no password, only the username digest when a log needs one.
+3. **Never hand the frontdoor URL to page script.** The URL `Site.login` returns carries a value that starts a session. The login page submits a plain HTML form (a top-level POST, not `fetch`), and on success the resource answers `303 See Other` with `Location` set to that URL, so the browser follows it and script never sees it. The URL never goes in a JSON body, a page variable, or browser history. If the site's API proxy cannot pass a 303 to a top-level navigation, stop and take it back to the conductor; do not fall back to returning the URL in JSON.
+4. **Send `Cache-Control: no-store`** on every answer, success or failure.
+5. **Take the username and password only from the POST body**, never the query string, and refuse values longer than the platform allows (username 80 characters, password 128).
+
+**Tests the portal card must make pass.** Point `PW_LOGIN_PATH` at the real resource and run `tests/security/api`: `[RT-06] the large org mode login endpoint must rate-limit repeated failures` and `[RT-06] the large org mode login endpoint must not hand a frontdoor URL to page script` are red against the spike today and must be green against the real resource. Add Apex tests for the two limits, with 200 usernames from one network.
 
 ## How to rerun the spike
 

@@ -33,7 +33,7 @@ private class PW_RedTeamSignInTest {
                 new Map<Schema.SObjectField, Object>{
                     PW_Login_Challenge__c.PW_Contact__c => person.Id,
                     PW_Login_Challenge__c.PW_Email_Digest__c => emailDigest,
-                    PW_Login_Challenge__c.PW_Code_Digest__c => PW_LoginChallengeDomain.codeDigest(emailDigest, code)
+                    PW_Login_Challenge__c.PW_Otp_Digest__c => PW_LoginChallengeDomain.codeDigest(emailDigest, code)
                 }
             }
         );
@@ -67,9 +67,12 @@ private class PW_RedTeamSignInTest {
 
     @IsTest
     static void rt01CodeChecksAreLimitedPerSourceNotOnlyPerAddress() {
-        // If the fix adds a source IP to exchangeCode, pass SOURCE_IP for every check below.
+        // The fix reads the source IP from RestContext.request.remoteAddress (not a parameter), so
+        // every check below comes from SOURCE_IP the way the platform reports it.
         Integer evaluated = 0;
         System.runAs(admin()) {
+            RestContext.request = new RestRequest();
+            RestContext.request.remoteAddress = SOURCE_IP;
             Test.startTest();
             for (Integer address = 0; address < 4; address++) {
                 for (Integer i = 0; i < PW_MagicLinkService.CODE_CHECKS_PER_WINDOW; i++) {

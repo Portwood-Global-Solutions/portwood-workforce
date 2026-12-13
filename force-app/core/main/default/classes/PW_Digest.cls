@@ -1,9 +1,11 @@
 /**
  * Digest and random-value helpers for portal sign-in. Raw sign-in values are never stored: only
- * their SHA-256 hex digests are, and digests are compared in constant time.
+ * their SHA-256 hex digests (or, for short codes, keyed HMAC-SHA256 digests) are, and digests are
+ * compared in constant time.
  */
 public inherited sharing class PW_Digest {
     private static final String DIGEST_ALGORITHM = 'SHA-256';
+    private static final String MAC_ALGORITHM = 'hmacSHA256';
     private static final Integer RANDOM_BYTES = 32;
     private static final Long POSITIVE_MASK = 9223372036854775807L;
 
@@ -15,6 +17,30 @@ public inherited sharing class PW_Digest {
     public static String sha256Hex(String value) {
         Blob digest = Crypto.generateDigest(DIGEST_ALGORITHM, Blob.valueOf(value == null ? '' : value));
         return EncodingUtil.convertToHex(digest);
+    }
+
+    /**
+     * Returns the lowercase hex HMAC-SHA256 of a UTF-8 string under a key. Used for values that
+     * have so few possibilities (such as a 6-digit code) that a plain digest could be reversed by
+     * trying them all.
+     * @param value the value to digest; null is treated as an empty string
+     * @param key the secret key; must not be blank
+     * @return 64 lowercase hex characters
+     */
+    public static String hmacSha256Hex(String value, String key) {
+        if (String.isBlank(key)) {
+            throw new PW_Exception('An HMAC needs a key');
+        }
+        Blob mac = Crypto.generateMac(MAC_ALGORITHM, Blob.valueOf(value == null ? '' : value), Blob.valueOf(key));
+        return EncodingUtil.convertToHex(mac);
+    }
+
+    /**
+     * Returns 32 cryptographically random bytes as 64 lowercase hex characters.
+     * @return the random value
+     */
+    public static String randomHex() {
+        return EncodingUtil.convertToHex(Crypto.generateAesKey(RANDOM_BYTES * 8));
     }
 
     /**

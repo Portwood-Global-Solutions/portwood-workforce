@@ -99,4 +99,31 @@ private class PW_DigestTest {
             Assert.areEqual('', PW_Digest.normalizeEmail(null), 'Null becomes empty');
         }
     }
+
+    @IsTest
+    static void hmacSha256HexMatchesKnownVectorAndNeedsAKey() {
+        System.runAs(runner()) {
+            Assert.areEqual(
+                'f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8',
+                PW_Digest.hmacSha256Hex('The quick brown fox jumps over the lazy dog', 'key'),
+                'HMAC-SHA256 must match the published example'
+            );
+            Assert.areEqual(PW_Digest.hmacSha256Hex('', 'k'), PW_Digest.hmacSha256Hex(null, 'k'), 'Null is empty');
+            try {
+                PW_Digest.hmacSha256Hex('value', ' ');
+                Assert.fail('A blank key must be refused');
+            } catch (PW_Exception error) {
+                Assert.isTrue(error.getMessage().contains('key'), 'The error names the key');
+            }
+        }
+    }
+
+    @IsTest
+    static void randomHexIsSixtyFourHexCharacters() {
+        System.runAs(runner()) {
+            String first = PW_Digest.randomHex();
+            Assert.isTrue(Pattern.matches('[0-9a-f]{64}', first), 'Hex of 32 bytes: ' + first);
+            Assert.areNotEqual(first, PW_Digest.randomHex(), 'Values do not repeat');
+        }
+    }
 }

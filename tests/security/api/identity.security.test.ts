@@ -14,6 +14,7 @@ import { createHash } from 'node:crypto';
 import { test } from 'node:test';
 import {
     adminApex,
+    apexRest,
     countChallenges,
     createVolunteer,
     createVolunteers,
@@ -132,8 +133,8 @@ test('[RT-04] staff must not be able to read a live sign-in code back out of its
     let row: { email: string; code: string } | undefined;
     try {
         [row] = adminApex(
-            `PW_Login_Challenge__c c = [SELECT PW_Email_Digest__c, PW_Code_Digest__c FROM PW_Login_Challenge__c WHERE PW_Contact__c = '${volunteer.contactId}' WITH USER_MODE ORDER BY CreatedDate DESC LIMIT 1];\n` +
-                `System.debug(LoggingLevel.ERROR, 'OUT ' + JSON.serialize(new Map<String, String>{ 'email' => c.PW_Email_Digest__c, 'code' => c.PW_Code_Digest__c }));`
+            `PW_Login_Challenge__c c = [SELECT PW_Email_Digest__c, PW_Otp_Digest__c FROM PW_Login_Challenge__c WHERE PW_Contact__c = '${volunteer.contactId}' WITH USER_MODE ORDER BY CreatedDate DESC LIMIT 1];\n` +
+                `System.debug(LoggingLevel.ERROR, 'OUT ' + JSON.serialize(new Map<String, String>{ 'email' => c.PW_Email_Digest__c, 'code' => c.PW_Otp_Digest__c }));`
         ) as Array<{ email: string; code: string }>;
     } catch {
         row = undefined; // the field is not readable: the secure outcome
@@ -159,8 +160,24 @@ test('[RT-04] staff must not be able to read a live sign-in code back out of its
 });
 
 test('[RT-05] the guest user must be able to write to the error log', async () => {
-    const answer = await postJson<{ ok: boolean; error: string | null }>('/pw/redteam/signin/log', {});
-    assert.equal(answer.body.ok, true, `guest error log publish refused: ${answer.body.error}`);
+    // Logs through PW_ErrorLog as the guest, the way every guest endpoint logs, then looks for the
+    // row. (The guest still may not publish the event itself: PW_Guest grants no object access.)
+    const tag = runTag();
+    const answer = await postJson<{ ok: boolean; error: string | null }>('/pw/redteam/signin/log', { tag });
+    assert.equal(answer.body.ok, true, `guest error log dropped: ${answer.body.error}`);
+    let rows = 0;
+    for (let attempt = 0; attempt < 10 && rows === 0; attempt++) {
+        [rows] = adminApex(
+            `Integer n = 0;\n` +
+                `for (PW_Error_Log__c l : [SELECT PW_Message__c FROM PW_Error_Log__c WHERE PW_Source__c = 'PW_RedTeamSignInResource' ORDER BY CreatedDate DESC LIMIT 200]) {\n` +
+                `  n += l.PW_Message__c == 'guest log check ${tag}' ? 1 : 0;\n}\n` +
+                `System.debug(LoggingLevel.ERROR, 'OUT ' + n);`
+        ) as number[];
+        if (rows === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+    }
+    assert.equal(rows, 1, 'the error logged by the site guest user never reached PW_Error_Log__c');
 });
 
 test('[RT-06] the large org mode login endpoint must rate-limit repeated failures', async () => {
@@ -176,16 +193,39 @@ test('[RT-06] the large org mode login endpoint must rate-limit repeated failure
     );
 });
 
+test('[RT-06] the large org mode login endpoint must not hand a frontdoor URL to page script', async () => {
+    // Rules in docs/decisions/0001-portal-framework.md, follow-up F1. The real login resource must
+    // answer every attempt without a frontdoor URL in its body and with Cache-Control: no-store;
+    // a success redirects with 303 and Location instead. Only failures can be checked without a
+    // portal user's password, so this checks the failure answer.
+    const path = process.env.PW_LOGIN_PATH ?? '/pw/spike/login';
+    const response = await fetch(apexRest(path), {
+        method: 'POST',
+        redirect: 'manual',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ username: `nobody.${runTag()}@example.com`, password: `wrong-${runTag()}` })
+    });
+    const text = await response.text();
+    assert.ok(!/frontdoor|redirectUrl|sid=/i.test(text), 'the login answer carries a session-starting URL');
+    assert.match(
+        response.headers.get('cache-control') ?? '',
+        /no-store/,
+        'the login answer may be cached (Cache-Control lacks no-store)'
+    );
+});
+
 test('[RT-08] the sign-in link base must be a page the portal serves', async () => {
-    const probe = await postJson<{ siteBaseUrl: string }>('/pw/redteam/probe', {});
-    // PW_MagicLinkService.signInUrl builds the link from Site.getBaseUrl() + /sign-in.
-    const link = `${probe.body.siteBaseUrl.replace(/\/+$/, '')}/sign-in`;
+    // The harness returns PW_MagicLinkService.signInUrl(...) as built in guest Apex, before the fragment.
+    const page = await signIn('page', {});
+    assert.ok(page.body.signInPage, 'guest Apex could not build a sign-in link');
+    const link = page.body.signInPage;
     const response = await fetch(link, { redirect: 'manual' });
     assert.equal(
         response.status,
         200,
         `the emailed link would open ${new URL(link).pathname}, which answers ${response.status}`
     );
+    assert.ok(!link.includes('vforcesite') && !link.includes('.my.salesforce.com'), link);
 });
 
 test('[RT-09] concurrent first use of a rate-limit key must not fail with a server error', async () => {
@@ -246,21 +286,13 @@ test('[guard] revoked, expired, and deleted-Contact sessions fail closed', async
     const revoked = createVolunteer(`revoked.${tag}@example.com`);
     const revokedSession = seedSession(revoked.contactId).sessionValue;
     assert.equal((await signIn('whoami', { token: revokedSession })).status, 200);
-    adminApex(
-        `List<PW_Portal_Session__c> s = [SELECT Id FROM PW_Portal_Session__c WHERE PW_Contact__c = '${revoked.contactId}'];\n` +
-            `for (PW_Portal_Session__c r : s) { r.PW_Revoked__c = true; }\nupdate s;`
-    );
+    // Staff revoke through the service since RT-04 (no permission set may edit sessions).
+    adminApex(`PW_MagicLinkService.revokeForContacts(new Set<Id>{ '${revoked.contactId}' });`);
     assert.equal((await signIn('whoami', { token: revokedSession })).status, 401, 'revoked');
 
     const expired = createVolunteer(`expired.${tag}@example.com`);
-    const expiredSession = seedSession(
-        expired.contactId,
-        ', PW_Last_Used_At__c = System.now().addDays(-1)'
-    ).sessionValue;
-    adminApex(
-        `List<PW_Portal_Session__c> s = [SELECT Id FROM PW_Portal_Session__c WHERE PW_Contact__c = '${expired.contactId}'];\n` +
-            `for (PW_Portal_Session__c r : s) { r.PW_Expires_At__c = System.now().addMinutes(-1); }\nupdate s;`
-    );
+    const expiredSession = seedSession(expired.contactId, 1).sessionValue;
+    adminApex(`PW_RedTeamSeed.expireSessions('${expired.contactId}');`);
     assert.equal((await signIn('whoami', { token: expiredSession })).status, 401, 'expired');
 
     const deleted = createVolunteer(`deleted.${tag}@example.com`);
@@ -344,7 +376,7 @@ test('[guard] the guest cannot read sign-in records through the standard APIs', 
     const base = `${siteUrl()}/sf/api/services/data/v67.0`;
     const reads = [
         `${base}/query?q=${encodeURIComponent('SELECT Id, PW_Session_Digest__c FROM PW_Portal_Session__c')}`,
-        `${base}/query?q=${encodeURIComponent('SELECT Id, PW_Code_Digest__c FROM PW_Login_Challenge__c')}`,
+        `${base}/query?q=${encodeURIComponent('SELECT Id, PW_Otp_Digest__c FROM PW_Login_Challenge__c')}`,
         `${base}/sobjects/PW_Login_Challenge__c/describe`,
         `${base}/ui-api/object-info/PW_Portal_Session__c`
     ];
@@ -352,7 +384,7 @@ test('[guard] the guest cannot read sign-in records through the standard APIs', 
         const response = await fetch(url);
         const text = await response.text();
         assert.notEqual(response.status, 200, url.replace(siteUrl(), ''));
-        assert.ok(!text.includes('PW_Session_Digest__c":"') && !text.includes('PW_Code_Digest__c":"'));
+        assert.ok(!text.includes('PW_Session_Digest__c":"') && !text.includes('PW_Otp_Digest__c":"'));
     }
     const graphql = await fetch(`${base}/graphql`, {
         method: 'POST',

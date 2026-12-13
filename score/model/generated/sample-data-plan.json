@@ -5918,7 +5918,7 @@
           "apiName": "PW_Email_Digest__c",
           "type": "Text",
           "length": 64,
-          "required": true,
+          "required": false,
           "rule": {
             "kind": "digest"
           }
@@ -6922,10 +6922,29 @@
           "apiName": "PW_Session_Digest__c",
           "type": "Text",
           "length": 64,
-          "required": true,
+          "required": false,
           "unique": true,
           "rule": {
             "kind": "digest"
+          }
+        },
+        {
+          "apiName": "PW_Issued_Contact_Id__c",
+          "type": "Text",
+          "length": 18,
+          "required": false,
+          "systemManaged": true,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Email_Digest__c",
+          "type": "Text",
+          "length": 64,
+          "required": false,
+          "rule": {
+            "kind": "blank"
           }
         },
         {
@@ -7273,7 +7292,7 @@
           "apiName": "PW_Bucket_Digest__c",
           "type": "Text",
           "length": 64,
-          "required": true,
+          "required": false,
           "unique": true,
           "rule": {
             "kind": "digest"

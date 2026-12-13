@@ -457,6 +457,12 @@ function objectAccess(value: unknown, kind: ObjectKind, where: string): Map<stri
     for (const [alias, letters] of Object.entries(optRecord(value, where))) {
         const text = str(letters, `${where}.${alias}`);
         const set = new Set<AccessLetter>();
+        // `none` gives the set no access at all, for objects only system-mode Apex may touch (such as a
+        // setting that holds a secret). Admin otherwise gets the default access for the object kind.
+        if (text === 'none') {
+            result.set(alias, set);
+            continue;
+        }
         for (const letter of text) {
             if (!ACCESS_LETTERS.has(letter)) {
                 throw new ScoreError(`${where}.${alias}: "${letter}" is not one of C R E D V M`);
