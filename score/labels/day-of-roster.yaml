@@ -1,0 +1,295 @@
+# Words of Today, the day-of roster (card HRS-004): pick a shift, check people in and out, add
+# walk-ins, and close out the shift.
+
+dayOfRoster.title:
+  en: Today
+  es: Hoy
+  es_review: true
+  note: Page heading and menu item for the day-of roster.
+dayOfRoster.intro:
+  en: Check people in as they come. Close out the shift when everyone has left.
+  es: Registra la llegada de cada persona. Cierra el turno cuando todos se hayan ido.
+  es_review: true
+  note: One line under the Today heading.
+dayOfRoster.day.label:
+  en: Day
+  es: Día
+  es_review: true
+  note: Label of the date picker that chooses which day's shifts to show.
+dayOfRoster.shift.label:
+  en: Shift
+  es: Turno
+  es_review: true
+  note: Label of the list that picks a shift.
+dayOfRoster.shift.option:
+  en: '{role}, {time}'
+  es: '{role}, {time}'
+  es_review: true
+  note: One shift in the shift list. role is the role name, time the start and end.
+dayOfRoster.shift.none:
+  en: No shifts on this day.
+  es: No hay turnos este día.
+  es_review: true
+  note: Shown when the chosen day has no shifts.
+dayOfRoster.shift.loadFailed:
+  en: We could not load the shifts. Try again.
+  es: No pudimos cargar los turnos. Inténtalo de nuevo.
+  es_review: true
+  note: Shown when the shift list fails to load.
+dayOfRoster.roster.caption:
+  en: People on this shift
+  es: Personas en este turno
+  es_review: true
+  note: Caption of the roster table.
+dayOfRoster.roster.empty:
+  en: Nobody is signed up yet. Add a walk-in when someone comes.
+  es: Nadie se ha inscrito todavía. Agrega a quien llegue sin inscripción.
+  es_review: true
+  note: Shown when the roster has no people.
+dayOfRoster.roster.name:
+  en: Name
+  es: Nombre
+  es_review: true
+  note: Roster column header.
+dayOfRoster.roster.status:
+  en: Status
+  es: Estado
+  es_review: true
+  note: Roster column header.
+dayOfRoster.roster.hours:
+  en: Hours
+  es: Horas
+  es_review: true
+  note: Roster column header.
+dayOfRoster.roster.actions:
+  en: What to do
+  es: Qué hacer
+  es_review: true
+  note: Roster column header for the row buttons.
+dayOfRoster.roster.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  note: Roster pager position.
+dayOfRoster.roster.previous:
+  en: Previous
+  es: Anterior
+  es_review: true
+  note: Roster pager button.
+dayOfRoster.roster.next:
+  en: Next
+  es: Siguiente
+  es_review: true
+  note: Roster pager button.
+dayOfRoster.roster.pager:
+  en: Roster pages
+  es: Páginas de la lista
+  es_review: true
+  note: Name of the roster pager for screen readers.
+dayOfRoster.status.requested:
+  en: Asked to join
+  es: Pidió unirse
+  es_review: true
+  note: Assignment status Requested.
+dayOfRoster.status.confirmed:
+  en: Signed up
+  es: Inscrito
+  es_review: true
+  note: Assignment status Confirmed.
+dayOfRoster.status.waitlisted:
+  en: On the waitlist
+  es: En lista de espera
+  es_review: true
+  note: Assignment status Waitlisted.
+dayOfRoster.status.cancelled:
+  en: Cancelled
+  es: Cancelado
+  es_review: true
+  note: Assignment status Cancelled.
+dayOfRoster.status.checkedIn:
+  en: Here now
+  es: Aquí ahora
+  es_review: true
+  note: Assignment status Checked In.
+dayOfRoster.status.completed:
+  en: Done
+  es: Terminó
+  es_review: true
+  note: Assignment status Completed.
+dayOfRoster.status.noShow:
+  en: Did not come
+  es: No vino
+  es_review: true
+  note: Assignment status No Show.
+dayOfRoster.action.checkIn:
+  en: Check in {name}
+  es: Registrar llegada de {name}
+  es_review: true
+  note: Row button that checks a person in.
+dayOfRoster.action.checkOut:
+  en: Check out {name}
+  es: Registrar salida de {name}
+  es_review: true
+  note: Row button that checks a person out.
+dayOfRoster.action.noShow:
+  en: '{name} did not come'
+  es: '{name} no vino'
+  es_review: true
+  note: Row button that marks a person as a no-show.
+dayOfRoster.action.undo:
+  en: Undo for {name}
+  es: Deshacer para {name}
+  es_review: true
+  note: Row button that undoes the last check-in, check-out, or no-show.
+dayOfRoster.action.done:
+  en: Saved for {name}.
+  es: Guardado para {name}.
+  es_review: true
+  note: Announced after a roster button works.
+dayOfRoster.walkIn.open:
+  en: Add walk-in
+  es: Agregar persona sin inscripción
+  es_review: true
+  note: Button that opens the Add walk-in box.
+dayOfRoster.walkIn.title:
+  en: Add someone who just came
+  es: Agrega a alguien que acaba de llegar
+  es_review: true
+  note: Title of the Add walk-in box.
+dayOfRoster.walkIn.description:
+  en: We look for them by email, or by name and phone, so nobody is added twice.
+  es: Lo buscamos por correo, o por nombre y teléfono, para no agregarlo dos veces.
+  es_review: true
+  note: One line under the Add walk-in title.
+dayOfRoster.walkIn.firstName:
+  en: First name
+  es: Nombre
+  es_review: true
+  note: Walk-in field.
+dayOfRoster.walkIn.lastName:
+  en: Last name
+  es: Apellido
+  es_review: true
+  note: Walk-in field.
+dayOfRoster.walkIn.email:
+  en: Email
+  es: Correo electrónico
+  es_review: true
+  note: Walk-in field.
+dayOfRoster.walkIn.phone:
+  en: Phone
+  es: Teléfono
+  es_review: true
+  note: Walk-in field.
+dayOfRoster.walkIn.required:
+  en: Type a first and last name.
+  es: Escribe el nombre y el apellido.
+  es_review: true
+  note: Shown when a walk-in has no first or last name.
+dayOfRoster.walkIn.save:
+  en: Add and check in
+  es: Agregar y registrar llegada
+  es_review: true
+  note: Blue button in the Add walk-in box.
+dayOfRoster.walkIn.found:
+  en: We found {name} on file and checked them in.
+  es: Encontramos a {name} y registramos su llegada.
+  es_review: true
+  note: Shown when a walk-in matched an existing person.
+dayOfRoster.walkIn.added:
+  en: We added {name} and checked them in.
+  es: Agregamos a {name} y registramos su llegada.
+  es_review: true
+  note: Shown when a walk-in is a new person.
+dayOfRoster.walkIn.waiver:
+  en: They still need to sign the waiver.
+  es: Todavía tiene que firmar la exención.
+  es_review: true
+  note: Added after a walk-in message when a waiver is still needed.
+dayOfRoster.closeOut.open:
+  en: Close out shift
+  es: Cerrar turno
+  es_review: true
+  note: Blue button that starts the Close out wizard.
+dayOfRoster.closeOut.title:
+  en: Close out the shift
+  es: Cerrar el turno
+  es_review: true
+  note: Title of the Close out wizard.
+dayOfRoster.closeOut.came.name:
+  en: Who came
+  es: Quién vino
+  es_review: true
+  note: Close out step name in the progress list.
+dayOfRoster.closeOut.came.question:
+  en: Did anyone else come?
+  es: ¿Vino alguien más?
+  es_review: true
+  note: Close out step question.
+dayOfRoster.closeOut.came.hint:
+  en: Check anyone who came but was not checked in. The rest count as did not come.
+  es: Marca a quien vino pero no registró su llegada. Los demás cuentan como que no vinieron.
+  es_review: true
+  note: Close out step hint.
+dayOfRoster.closeOut.note.name:
+  en: Thank-you note
+  es: Nota de agradecimiento
+  es_review: true
+  note: Close out step name in the progress list.
+dayOfRoster.closeOut.note.question:
+  en: Want to add a note to the thank-you email?
+  es: ¿Quieres agregar una nota al correo de agradecimiento?
+  es_review: true
+  note: Close out step question.
+dayOfRoster.closeOut.note.hint:
+  en: Everyone who came gets a thank-you email. Your note goes in it.
+  es: Todos los que vinieron reciben un correo de agradecimiento. Tu nota va en él.
+  es_review: true
+  note: Close out step hint.
+dayOfRoster.closeOut.note.field:
+  en: Note
+  es: Nota
+  es_review: true
+  note: Close out note field label.
+dayOfRoster.closeOut.review.came:
+  plural:
+    one: { en: 1 person came. Their hours are saved., es: Vino 1 persona. Se guardan sus horas. }
+    other: { en: '{count} people came. Their hours are saved.', es: 'Vinieron {count} personas. Se guardan sus horas.' }
+  es_review: true
+  note: Close out review sentence.
+dayOfRoster.closeOut.review.missed:
+  plural:
+    one: { en: 1 person did not come., es: 1 persona no vino. }
+    other: { en: '{count} people did not come.', es: '{count} personas no vinieron.' }
+  es_review: true
+  note: Close out review sentence.
+dayOfRoster.closeOut.review.note:
+  en: 'The thank-you email says: {note}'
+  es: 'El correo de agradecimiento dice: {note}'
+  es_review: true
+  note: Close out review sentence when a note was written.
+dayOfRoster.closeOut.done:
+  en: 'Shift closed out: {completed} came, {noShows} did not come, {hours} hours saved, {thanks} thank-you emails sent.'
+  es: 'Turno cerrado: vinieron {completed}, no vinieron {noShows}, {hours} horas guardadas, {thanks} correos de agradecimiento enviados.'
+  es_review: true
+  note: Close out summary after the wizard finishes.
+dayOfRoster.closeOut.back:
+  en: Back to Today
+  es: Volver a Hoy
+  es_review: true
+  note: Button after closing out that goes back to the roster.
+dayOfRoster.closeOut.stopped:
+  en: We saved your close-out. Pick it up from Home.
+  es: Guardamos tu cierre. Retómalo desde Inicio.
+  es_review: true
+  note: Toast after Stop in the Close out wizard.
+dayOfRoster.closeOut.failed:
+  en: The shift was not closed out.
+  es: El turno no se cerró.
+  es_review: true
+  note: Heading of the message when Close out fails; the reason follows.
+dayOfRoster.roster.loadFailed:
+  en: We could not load the people on this shift.
+  es: No pudimos cargar a las personas de este turno.
+  es_review: true
+  note: Shown when the roster fails to load.
