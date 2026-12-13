@@ -1,0 +1,153 @@
+# Strings of the Portal access screen (card IDN-003, screen portal-access).
+# Format: score/labels/README.md.
+
+portalAccess.title:
+  en: Portal access
+  es: Acceso al portal
+  es_review: true
+  description: Heading of the Portal access screen and its menu item.
+
+portalAccess.intro:
+  en: End a person's portal sign-ins on every device. Or make them a portal login.
+  es: Cierra las sesiones de una persona en el portal en todos sus equipos. O crea su acceso al portal.
+  es_review: true
+  description: Line under the Portal access heading.
+
+portalAccess.people.label:
+  en: Who
+  es: Quién
+  es_review: true
+  description: Label of the box where staff list the people.
+
+portalAccess.people.hint:
+  en: Paste each person's Contact Id, one a line. You find it in the address of their record.
+  es: Pega el Id de Contacto de cada persona, uno por línea. Lo ves en la dirección de su registro.
+  es_review: true
+  description: Hint under the Who box.
+
+portalAccess.people.blank:
+  en: Add at least one person.
+  es: Agrega al menos una persona.
+  es_review: true
+  description: Error when the Who box is empty.
+
+portalAccess.people.badId:
+  en: 'This is not a Contact Id: {value}'
+  es: 'Esto no es un Id de Contacto: {value}'
+  es_review: true
+  description: Error when a line in the Who box is not a Contact Id.
+
+portalAccess.people.tooMany:
+  en: Pick 200 people or fewer.
+  es: Elige 200 personas o menos.
+  es_review: true
+  description: Error when more than 200 people are listed.
+
+portalAccess.end.button:
+  en: End sessions
+  es: Cerrar sesiones
+  es_review: true
+  description: Button that signs the people out on every device.
+
+portalAccess.end.busy:
+  en: Ending sessions
+  es: Cerrando sesiones
+  es_review: true
+  description: Button words while sessions end.
+
+portalAccess.end.done:
+  plural:
+    one: { en: 1 session was ended., es: Se cerró 1 sesión. }
+    other: { en: '{count} sessions were ended.', es: 'Se cerraron {count} sesiones.' }
+  es_review: true
+  description: Message after sessions end.
+
+portalAccess.create.button:
+  en: Create portal users
+  es: Crear usuarios del portal
+  es_review: true
+  description: Button that makes portal logins in large org mode.
+
+portalAccess.create.busy:
+  en: Making portal users
+  es: Creando usuarios del portal
+  es_review: true
+  description: Button words while portal users are made.
+
+portalAccess.create.smallMode:
+  en: Your portal uses email links to sign in, so people need no portal user.
+  es: Tu portal usa enlaces por correo para entrar, así que nadie necesita usuario del portal.
+  es_review: true
+  description: Note shown instead of Create portal users in small org mode.
+
+portalAccess.results.caption:
+  en: Portal users, with the ones to fix first
+  es: Usuarios del portal, primero los que hay que corregir
+  es_review: true
+  description: Caption of the results table.
+
+portalAccess.results.person:
+  en: Contact Id
+  es: Id de Contacto
+  es_review: true
+  description: Column with the person's Contact Id.
+
+portalAccess.results.outcome:
+  en: Result
+  es: Resultado
+  es_review: true
+  description: Column with made or not made.
+
+portalAccess.results.message:
+  en: What to do
+  es: Qué hacer
+  es_review: true
+  description: Column with the reason a user was not made.
+
+portalAccess.results.made:
+  en: Made
+  es: Creado
+  es_review: true
+  description: Badge for a person who has a portal user.
+
+portalAccess.results.notMade:
+  en: Not made
+  es: No creado
+  es_review: true
+  description: Badge for a person who did not get a portal user.
+
+portalAccess.results.ready:
+  en: They can sign in now.
+  es: Ya puede entrar.
+  es_review: true
+  description: What to do column for a person who has a portal user.
+
+portalAccess.results.summary:
+  en: '{made} made, {notMade} not made.'
+  es: '{made} creados, {notMade} no creados.'
+  es_review: true
+  description: Line above the results table.
+
+portalAccess.results.empty:
+  en: No results yet.
+  es: Todavía no hay resultados.
+  es_review: true
+  description: Shown when the results table has no rows.
+
+portalAccess.results.previous:
+  en: Previous
+  es: Anterior
+  es_review: true
+  description: Button to the previous page of results.
+
+portalAccess.results.next:
+  en: Next
+  es: Siguiente
+  es_review: true
+  description: Button to the next page of results.
+
+portalAccess.results.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: Which page of results is shown.
