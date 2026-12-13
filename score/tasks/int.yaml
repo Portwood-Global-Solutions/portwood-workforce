@@ -537,3 +537,52 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: INT-007
+    title: 'Catch up the INT cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the INT cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/int.yaml
+      - score/acceptance/int.feature
+    implements: []
+    consumes: []
+    covers:
+      - INT-001
+      - INT-002
+      - INT-003
+      - INT-004
+      - INT-005
+      - INT-006
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/int.feature
+    depends_on:
+      - INT-001
+      - INT-002
+      - INT-003
+      - INT-004
+      - INT-005
+      - INT-006
+    acceptance:
+      feature: score/acceptance/int.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'INT-001: tests written apart from the code (PW_IntakeFormsServiceTest.cls, PW_IntakeFormsSelectorTest.cls, PW_IntakeFormsSystemTest.cls); regression scripts tests/regression/api/int/INT-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'INT-002: tests written apart from the code (PW_IntakeApplicationsServiceTest.cls, PW_IntakeApplicationsSelectorTest.cls, PW_IntakeApplicationsSystemTest.cls); regression scripts tests/regression/api/int/INT-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'INT-003: tests written apart from the code (FormBuilderScreen.test.tsx); regression scripts tests/regression/ui/int/INT-003.spec.ts and tests/regression/api/int/INT-003.spec.ts pass every scenario, with no fixme; the article build-a-sign-up-form with a screenshot of every step'
+        - 'INT-004: tests written apart from the code (ReviewQueueScreen.test.tsx); regression scripts tests/regression/ui/int/INT-004.spec.ts and tests/regression/api/int/INT-004.spec.ts pass every scenario, with no fixme; the article review-new-applications with a screenshot of every step'
+        - 'INT-005: tests written apart from the code (ApplyScreen.test.tsx); regression scripts tests/regression/ui/int/INT-005.spec.ts and tests/regression/api/int/INT-005.spec.ts pass every scenario, with no fixme; the article apply-to-volunteer with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'INT-006: tests written apart from the code (pwApplicationReview.test.js); regression scripts tests/regression/ui/int/INT-006.spec.ts and tests/regression/api/int/INT-006.spec.ts pass every scenario, with no fixme; the article decide-an-application-from-its-record with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2400

@@ -10,7 +10,7 @@ import { type ContractSet, type Operation, type Problem, hasAuraCaller } from '.
 import { type Card, type CardSet, SLICE_PLANS, TASK_DIR, implementers, mergesAfter, waves } from './tasks.ts';
 import { BUNDLES, SHARED_DIR } from './typescript.ts';
 
-export const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data'];
+export const SECTIONS = ['service', 'screen', 'portal', 'lwc', 'report', 'data', 'catchup'];
 export const AUDIENCES = ['coordinator', 'lead', 'admin', 'volunteer', 'group-leader', 'contributor'];
 const EFFORTS = ['high', 'xhigh'];
 const USER_FACING_SECTIONS = ['screen', 'portal', 'lwc', 'report'];
@@ -212,6 +212,69 @@ function checkArticle(
  * A slice runs ahead of its wave, so its merge order must hold on its own: every card a slice card
  * waits for (mergesAfter) is done, or is in the same slice with a lower priority.
  */
+/** True when one card is a catch-up card covering the other: it may change the files the other owns. */
+function sharesFiles(cards: CardSet, a: string, b: string): boolean {
+    return Boolean(cards.byId.get(a)?.covers.includes(b) || cards.byId.get(b)?.covers.includes(a));
+}
+
+/**
+ * A catch-up card does the work the fast lane deferred for the cards it covers: the separately written
+ * tests, the how-to article, the regression scripts, and the red team pass. It implements nothing,
+ * waits for every card it covers, and needs no scenarios or regression script of its own.
+ */
+function checkCatchUp(card: Card, cards: CardSet, add: (message: string) => void): void {
+    if (card.implements.length > 0 || card.consumes.length > 0) {
+        add('a catch-up card implements and consumes no operation');
+    }
+    if (card.user_facing || card.article) {
+        add('a catch-up card has no article of its own; it writes the articles of the cards it covers');
+    }
+    if (card.test_plan.unit.length === 0) {
+        add('test_plan.unit lists what the catch-up checks before it is done');
+    }
+    for (const id of card.covers) {
+        const covered = cards.byId.get(id);
+        if (!covered) {
+            add(`covers ${id}, which is not a card`);
+            continue;
+        }
+        if (covered.section === 'catchup' || covered.example) {
+            add(`covers ${id}, which is a catch-up or example card`);
+        }
+        if (!card.depends_on.includes(id)) {
+            add(`covers ${id}, so it must depend on it`);
+        }
+    }
+}
+
+/** While any catch-up card exists, every Movement 1 card not yet done is covered by exactly one. */
+function checkCoverage(cards: CardSet): Problem[] {
+    const problems: Problem[] = [];
+    const catchUps = cards.cards.filter((card) => card.section === 'catchup');
+    if (catchUps.length === 0) {
+        return problems;
+    }
+    const coveredBy = new Map<string, string[]>();
+    for (const catchUp of catchUps) {
+        for (const id of catchUp.covers) {
+            coveredBy.set(id, [...(coveredBy.get(id) ?? []), catchUp.id]);
+        }
+    }
+    for (const card of cards.cards) {
+        if (card.example || card.section === 'catchup' || card.status === 'done') {
+            continue;
+        }
+        const by = coveredBy.get(card.id) ?? [];
+        if (by.length !== 1) {
+            problems.push({
+                file: card.file,
+                message: `${card.id}: covered by ${by.length === 0 ? 'no catch-up card' : by.join(' and ')}; the fast lane needs exactly one`
+            });
+        }
+    }
+    return problems;
+}
+
 function checkSlices(cards: CardSet): Problem[] {
     const problems: Problem[] = [];
     const builtBy = implementers(cards);
@@ -350,7 +413,8 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
             }
         }
 
-        if (card.files.length === 0) {
+        const catchUp = card.section === 'catchup';
+        if (card.files.length === 0 && !catchUp) {
             add('files needs at least one path the card may change');
         }
         for (const path of [...card.files, ...card.test_files, ...card.read_only]) {
@@ -362,7 +426,7 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
                 add(`${path} is generator output (${generated}); no card may own it`);
             }
             for (const owner of owners) {
-                if (owner.id !== card.id && overlaps(owner.path, path)) {
+                if (owner.id !== card.id && !sharesFiles(cards, owner.id, card.id) && overlaps(owner.path, path)) {
                     add(`${path} is also owned by ${owner.id} (${owner.path})`);
                 }
             }
@@ -388,7 +452,7 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
         if (card.acceptance.feature !== feature) {
             add(`acceptance.feature should be ${feature}`);
         }
-        if (card.acceptance.scenarios.length === 0) {
+        if (card.acceptance.scenarios.length === 0 && !catchUp) {
             add('acceptance.scenarios needs at least one scenario name');
         }
         for (const scenario of card.acceptance.scenarios) {
@@ -400,14 +464,22 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
             scenarios.set(key, card.id);
         }
 
-        checkTestPlan(card, [...implemented, ...consumed], add);
-        checkArticle(card, slugs, existing, add);
+        if (catchUp) {
+            checkCatchUp(card, cards, add);
+        } else {
+            checkTestPlan(card, [...implemented, ...consumed], add);
+            checkArticle(card, slugs, existing, add);
+            if (card.covers.length > 0) {
+                add('only a catch-up card (section: catchup) covers other cards');
+            }
+        }
 
         if (card.budget.ci_attempts !== CI_ATTEMPTS) {
             add(`budget.ci_attempts must be ${CI_ATTEMPTS}`);
         }
-        if (!(card.budget.changed_lines > 0 && card.budget.changed_lines <= MAX_CHANGED_LINES)) {
-            add(`budget.changed_lines must be between 1 and ${MAX_CHANGED_LINES}`);
+        const maxLines = MAX_CHANGED_LINES * Math.max(1, card.covers.length);
+        if (!(card.budget.changed_lines > 0 && card.budget.changed_lines <= maxLines)) {
+            add(`budget.changed_lines must be between 1 and ${maxLines}`);
         }
     }
 
@@ -417,6 +489,7 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
         }
     }
     problems.push(...checkSlices(cards));
+    problems.push(...checkCoverage(cards));
     const wave = waves(cards);
     for (const card of cards.cards) {
         if (!Number.isFinite(wave.get(card.id))) {
