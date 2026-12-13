@@ -66,7 +66,8 @@ public with sharing class PW_ScreeningPipelineService implements PW_IScreeningPi
 
     /**
      * Puts people on a plan: one Not Started Screening Progress per step, linked to their latest
-     * approved application to the plan's program. It never starts a background check.
+     * approved application to the plan's program. Someone already on the plan fails only their own
+     * row. It never starts a background check.
      * @param planId the plan
      * @param contactIds the people, at most 200
      * @return one result per person, in the order given
@@ -77,7 +78,7 @@ public with sharing class PW_ScreeningPipelineService implements PW_IScreeningPi
 
     /**
      * Passes, fails, or waives people on their steps, and emails anyone who has now finished
-     * every required step of the plan.
+     * every required step of the plan (from PW_ScreeningClearedJob, after the decisions are saved).
      * @param decision the Screening Progress records, the new status, and an optional note
      * @return the updated cards, in the order given
      */
@@ -87,7 +88,7 @@ public with sharing class PW_ScreeningPipelineService implements PW_IScreeningPi
 
     /**
      * Books an interview: saves when, how long, and where, moves the step to In Progress, and
-     * emails the person.
+     * emails the person with a calendar file.
      * @param request the Screening Progress of an Interview step, and the time, length, and place
      * @return the person's card
      */
@@ -103,6 +104,18 @@ public with sharing class PW_ScreeningPipelineService implements PW_IScreeningPi
      */
     public List<PW_ClearanceViewDto> getClearance(List<Id> contactIds, List<Id> roleIds) {
         return new PW_ScreeningPipelineClearance(selector).views(contactIds, roleIds);
+    }
+
+    /**
+     * Whether each person has finished every required step for each role, read in system mode
+     * for portal paths, where the site guest can read no Screening Progress. Eligibility calls it
+     * only with Contact Ids it resolved from the signed-in identity; staff paths use getClearance.
+     * @param contactIds the people, at most 200
+     * @param roleIds the roles, at most 50
+     * @return one view per person and role
+     */
+    public List<PW_ClearanceViewDto> getClearanceAsSystem(List<Id> contactIds, List<Id> roleIds) {
+        return PW_ScreeningPipelineSystem.clearance(contactIds, roleIds);
     }
 
     /**

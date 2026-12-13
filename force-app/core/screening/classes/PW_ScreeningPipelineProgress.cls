@@ -2,8 +2,9 @@
  * Which required steps of some screening plans each person still has to finish: the check behind
  * clearance (PW_ScreeningPipelineClearance) and the Screening Cleared email
  * (PW_ScreeningPipelineDecisions). A step is done when it is Passed or Waived, or, for a Training
- * step with a course, when the person has a current pass of that course. Reads through
- * PW_ScreeningPipelineSelector in user mode.
+ * step with a course, when the person has a current pass of that course. Reads through the reads it
+ * is given: PW_ScreeningPipelineSelector in user mode for staff, PW_ScreeningPipelineSystem for
+ * portal paths.
  */
 public with sharing class PW_ScreeningPipelineProgress {
     private static final String TRAINING = 'Training';
@@ -13,11 +14,15 @@ public with sharing class PW_ScreeningPipelineProgress {
 
     /**
      * Reads the steps of some plans and what some people have finished on them.
-     * @param selector the Pipeline selector
+     * @param selector the reads to use
      * @param planIds the plans
      * @param contactIds the people
      */
-    public PW_ScreeningPipelineProgress(PW_ScreeningPipelineSelector selector, Set<Id> planIds, Set<Id> contactIds) {
+    public PW_ScreeningPipelineProgress(
+        PW_ScreeningPipelineClearance.Reads selector,
+        Set<Id> planIds,
+        Set<Id> contactIds
+    ) {
         Set<Id> courseIds = new Set<Id>();
         for (PW_Screening_Step__c step : selector.stepsWithProgress(planIds, contactIds)) {
             add(step);

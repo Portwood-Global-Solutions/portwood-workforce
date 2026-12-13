@@ -1,19 +1,54 @@
 /**
- * Clearance for PW_ScreeningPipelineService (getClearance): whether each person has finished every
- * required step for each role. A role is covered by the active plans for the role and for its
- * program; a role no plan covers needs nothing. Reads through PW_ScreeningPipelineSelector in user
- * mode; PW_ScreeningPipelineProgress works out what each person still has to finish.
+ * Clearance for PW_ScreeningPipelineService (getClearance, getClearanceAsSystem): whether each
+ * person has finished every required step for each role. A role is covered by the active plans for
+ * the role and for its program; a role no plan covers needs nothing. Staff calls read through
+ * PW_ScreeningPipelineSelector in user mode; portal paths read through PW_ScreeningPipelineSystem
+ * in system mode. PW_ScreeningPipelineProgress works out what each person still has to finish.
  */
 public with sharing class PW_ScreeningPipelineClearance {
-    private final PW_ScreeningPipelineSelector selector;
+    /** The reads clearance needs: in user mode for staff, in system mode for portal paths. */
+    public interface Reads {
+        /**
+         * Reads roles by Id, with their program.
+         * @param roleIds the roles
+         * @return the roles
+         */
+        List<PW_Role__c> rolesWithProgram(Set<Id> roleIds);
+
+        /**
+         * Reads the active plans that cover any of the roles or programs.
+         * @param roleIds the roles
+         * @param programIds the programs
+         * @return the plans, with their role and program
+         */
+        List<PW_Screening_Plan__c> activePlansFor(Set<Id> roleIds, Set<Id> programIds);
+
+        /**
+         * Reads the steps of some plans in order, with the Screening Progress of some people.
+         * @param planIds the plans
+         * @param contactIds the people whose progress to read
+         * @return the steps, plan by plan
+         */
+        List<PW_Screening_Step__c> stepsWithProgress(Set<Id> planIds, Set<Id> contactIds);
+
+        /**
+         * Reads the current passes some people have for some courses.
+         * @param contactIds the people
+         * @param courseIds the courses
+         * @return Passed enrollments that have not expired
+         */
+        List<PW_Course_Enrollment__c> passedCourses(Set<Id> contactIds, Set<Id> courseIds);
+    }
+
+    private final Reads selector;
     private PW_ScreeningPipelineProgress done;
 
     /**
      * Builds the helper.
-     * @param selector the Pipeline selector
+     * @param reads the reads to use: the Pipeline selector for staff, the system reads for the portal
      */
-    public PW_ScreeningPipelineClearance(PW_ScreeningPipelineSelector selector) {
-        this.selector = selector;
+    public PW_ScreeningPipelineClearance(Reads reads) {
+        this.selector = reads;
     }
 
     /**

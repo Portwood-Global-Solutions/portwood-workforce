@@ -1,9 +1,10 @@
 /**
  * Step decisions and interviews for PW_ScreeningPipelineService (decideSteps, scheduleInterview),
- * and the emails they send: Interview Booked, and Screening Cleared for anyone who has now
- * finished every required step of a plan. Reads through PW_ScreeningPipelineSelector and writes in
- * user mode. Only a Safety Officer or an admin, the people who may edit Background Checks, can
- * decide a Background Check step.
+ * and the emails they send: Interview Booked, with a calendar file, and Screening Cleared for anyone
+ * who has now finished every required step of a plan. The Cleared email's link needs the portal's
+ * address, so PW_ScreeningClearedJob sends it after the decisions are saved. Reads through
+ * PW_ScreeningPipelineSelector and writes in user mode. Only someone who may edit Background Checks
+ * (a describe check: Safety Officers and admins) can decide a Background Check step.
  */
 public with sharing class PW_ScreeningPipelineDecisions {
     private static final String LABEL_CHECK_LOCKED = 'PW_Error_Scr_Check_Step_Locked';
@@ -11,7 +12,6 @@ public with sharing class PW_ScreeningPipelineDecisions {
     private static final String IN_PROGRESS = 'In Progress';
     private static final String INTERVIEW = 'Interview';
     private static final String CHECK_STEP = 'Background Check';
-    private static final String SHIFTS_ROUTE = '/#/shifts';
     private static final Set<String> DECISIONS = new Set<String>{ 'Passed', FAILED, 'Waived' };
     private static final Integer MAX_NOTE = 1000;
     private static final Integer MAX_PLACE = 255;
@@ -101,9 +101,26 @@ public with sharing class PW_ScreeningPipelineDecisions {
             'interviewStart' => request.startsAt.format('EEEE, MMMM d, yyyy h:mm a z'),
             'interviewPlace' => place
         };
+        send.calendarInvite = inviteFor(progress, request, place);
         PW_MessagingServices.sends().sendTemplated(new List<PW_TemplatedSendDto>{ send });
         progress.PW_Status__c = IN_PROGRESS;
         return PW_ScreeningPipelineService.toCard(progress, null);
+    }
+
+    // The calendar file for the interview. The Screening Progress Id is the event key, so a new
+    // time replaces the old one in the person's calendar.
+    private static PW_CalendarInviteDto inviteFor(
+        PW_Volunteer_Screening__c progress,
+        PW_InterviewRequestDto request,
+        String place
+    ) {
+        PW_CalendarInviteDto invite = new PW_CalendarInviteDto();
+        invite.eventKey = progress.Id;
+        invite.title = progress.PW_Screening_Step__r.PW_Screening_Plan__r.Name;
+        invite.startsAt = request.startsAt;
+        invite.durationMinutes = request.durationMinutes;
+        invite.place = place;
+        return invite;
     }
 
     private static void check(PW_StepDecisionDto decision) {
@@ -202,11 +219,7 @@ public with sharing class PW_ScreeningPipelineDecisions {
             }
         }
         if (!sends.isEmpty()) {
-            String findLink = PW_PortalAddress.baseUrl()?.removeEnd('/');
-            for (PW_TemplatedSendDto send : sends) {
-                send.mergeValues.put('findLink', findLink == null ? '' : findLink + SHIFTS_ROUTE);
-            }
-            PW_MessagingServices.sends().sendTemplated(sends);
+            System.enqueueJob(new PW_ScreeningClearedJob(sends));
         }
     }
 }

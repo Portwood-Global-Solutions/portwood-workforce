@@ -4,10 +4,11 @@
  * Staff run as a coordinator or a safety officer made by the factory, and the records they work on
  * are made while running as them, so they own them. Emails go to a recording double.
  */
-@IsTest(testFor='ApexClass:PW_ScreeningPipelineService')
+@IsTest(testFor='ApexClass:PW_ScreeningPipelineService, ApexClass:PW_ScreeningClearedJob')
 private class PW_ScreeningPipelineServiceTest {
     private static final String NOT_STARTED = 'Not Started';
     private static final String IN_PROGRESS = 'In Progress';
+    private static final Fixtures GIVEN = new Fixtures();
 
     /** Records the emails the service asks for. */
     private class Outbox implements PW_IMessagingSendsService {
@@ -44,8 +45,8 @@ private class PW_ScreeningPipelineServiceTest {
     }
 
     /** Builds the records and drafts the tests start from, through the factory. */
-    private class Given {
-        static List<Contact> people(List<String> names) {
+    private class Fixtures {
+        List<Contact> people(List<String> names) {
             List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
             for (String name : names) {
                 rows.add(
@@ -60,7 +61,7 @@ private class PW_ScreeningPipelineServiceTest {
         }
 
         // A plan with steps named and typed "Name:Type"; every step is required unless its name ends in "?".
-        static PW_Screening_Plan__c plan(String name, Id roleId, List<String> steps) {
+        PW_Screening_Plan__c plan(String name, Id roleId, List<String> steps) {
             PW_Screening_Plan__c saved = PW_TestDataFactoryScreening.screeningPlan()
                 .put('Name', name)
                 .put('PW_Role__c', roleId)
@@ -82,7 +83,7 @@ private class PW_ScreeningPipelineServiceTest {
             return saved;
         }
 
-        static Map<String, Id> stepIds(Id planId) {
+        Map<String, Id> stepIds(Id planId) {
             Map<String, Id> ids = new Map<String, Id>();
             for (PW_Screening_Step__c step : [
                 SELECT Id, Name
@@ -97,7 +98,7 @@ private class PW_ScreeningPipelineServiceTest {
 
         // One Screening Progress per person and step, with a status and, after a colon, the days
         // since it was finished ('Passed:4').
-        static List<PW_Volunteer_Screening__c> progress(List<Id> contactIds, Id stepId, String statusAndDays) {
+        List<PW_Volunteer_Screening__c> progress(List<Id> contactIds, Id stepId, String statusAndDays) {
             String status = statusAndDays.substringBefore(':');
             Integer daysAgo = statusAndDays.contains(':') ? Integer.valueOf(statusAndDays.substringAfter(':')) : null;
             List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
@@ -116,11 +117,11 @@ private class PW_ScreeningPipelineServiceTest {
             return PW_TestDataFactoryScreening.volunteerScreening().insertRows(rows);
         }
 
-        static List<Id> idsOf(List<SObject> records) {
+        List<Id> idsOf(List<SObject> records) {
             return new List<Id>(new Map<Id, SObject>(records).keySet());
         }
 
-        static PW_ScreeningStepDraftDto stepDraft(Id stepId, String nameAndType, Integer sortOrder) {
+        PW_ScreeningStepDraftDto stepDraft(Id stepId, String nameAndType, Integer sortOrder) {
             String name = nameAndType.substringBefore(':');
             String stepType = nameAndType.substringAfter(':');
             PW_ScreeningStepDraftDto step = new PW_ScreeningStepDraftDto();
@@ -132,7 +133,7 @@ private class PW_ScreeningPipelineServiceTest {
             return step;
         }
 
-        static PW_ScreeningPlanDraftDto planDraft(String name, Id roleId, List<PW_ScreeningStepDraftDto> steps) {
+        PW_ScreeningPlanDraftDto planDraft(String name, Id roleId, List<PW_ScreeningStepDraftDto> steps) {
             PW_ScreeningPlanDraftDto draft = new PW_ScreeningPlanDraftDto();
             draft.name = name;
             draft.roleId = roleId;
@@ -140,7 +141,7 @@ private class PW_ScreeningPipelineServiceTest {
             return draft;
         }
 
-        static String refusalOf(Callable call) {
+        String refusalOf(Callable call) {
             try {
                 call.call(null, null);
             } catch (PW_Exception refusal) {
@@ -149,15 +150,19 @@ private class PW_ScreeningPipelineServiceTest {
             return null;
         }
 
-        static Integer planCount() {
+        Integer planCount() {
             return [SELECT COUNT() FROM PW_Screening_Plan__c WITH SYSTEM_MODE LIMIT 10000];
         }
 
-        static Integer progressCount() {
+        Integer progressCount() {
             return [SELECT COUNT() FROM PW_Volunteer_Screening__c WITH SYSTEM_MODE LIMIT 10000];
         }
 
-        static User staff(String access) {
+        Integer progressCount(Id contactId) {
+            return [SELECT COUNT() FROM PW_Volunteer_Screening__c WHERE PW_Contact__c = :contactId WITH SYSTEM_MODE];
+        }
+
+        User staff(String access) {
             return PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ access });
         }
     }
@@ -258,20 +263,20 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void saveAScreeningPlanAndItsOrderedSteps() {
-        System.runAs(Given.staff('PW_Coordinator')) {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
             PW_Role__c mentor = PW_TestDataFactoryPrograms.role().put('Name', 'Mentor').insertOne();
             Test.startTest();
             Integer queries = Limits.getQueries();
             Integer statements = Limits.getDmlStatements();
             PW_ScreeningPlanDraftDto saved = service()
                 .savePlan(
-                    Given.planDraft(
+                    GIVEN.planDraft(
                         'Mentor Screening',
                         mentor.Id,
                         new List<PW_ScreeningStepDraftDto>{
-                            Given.stepDraft(null, 'Background check:Background Check', 3),
-                            Given.stepDraft(null, 'Interview:Interview', 1),
-                            Given.stepDraft(null, 'Two references:Reference', 2)
+                            GIVEN.stepDraft(null, 'Background check:Background Check', 3),
+                            GIVEN.stepDraft(null, 'Interview:Interview', 1),
+                            GIVEN.stepDraft(null, 'Two references:Reference', 2)
                         }
                     )
                 );
@@ -308,21 +313,21 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void savingAPlanAgainChangesItsStepsInPlace() {
-        System.runAs(Given.staff('PW_Coordinator')) {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
             PW_Role__c mentor = PW_TestDataFactoryPrograms.role().insertOne();
-            PW_Screening_Plan__c plan = Given.plan(
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 mentor.Id,
                 new List<String>{ 'Interview:Interview', 'Background check:Background Check', 'Old step:Orientation' }
             );
-            Map<String, Id> ids = Given.stepIds(plan.Id);
-            PW_ScreeningPlanDraftDto draft = Given.planDraft(
+            Map<String, Id> ids = GIVEN.stepIds(plan.Id);
+            PW_ScreeningPlanDraftDto draft = GIVEN.planDraft(
                 'Mentor Screening',
                 mentor.Id,
                 new List<PW_ScreeningStepDraftDto>{
-                    Given.stepDraft(ids.get('Interview'), 'Interview:Interview', 2),
-                    Given.stepDraft(ids.get('Background check'), 'Background check:Background Check', 1),
-                    Given.stepDraft(null, 'Orientation:Orientation', 3)
+                    GIVEN.stepDraft(ids.get('Interview'), 'Interview:Interview', 2),
+                    GIVEN.stepDraft(ids.get('Background check'), 'Background check:Background Check', 1),
+                    GIVEN.stepDraft(null, 'Orientation:Orientation', 3)
                 }
             );
             draft.planId = plan.Id;
@@ -349,62 +354,62 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void aPlanWithNoStepsNoNameOrBadIdsIsRefused() {
-        System.runAs(Given.staff('PW_Coordinator')) {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
             PW_Role__c mentor = PW_TestDataFactoryPrograms.role().insertOne();
             PW_Program__c program = PW_TestDataFactoryPrograms.program().insertOne();
-            PW_ScreeningStepDraftDto interview = Given.stepDraft(null, 'Interview:Interview', 1);
-            PW_ScreeningPlanDraftDto both = Given.planDraft(
+            PW_ScreeningStepDraftDto interview = GIVEN.stepDraft(null, 'Interview:Interview', 1);
+            PW_ScreeningPlanDraftDto both = GIVEN.planDraft(
                 'Both',
                 mentor.Id,
                 new List<PW_ScreeningStepDraftDto>{ interview }
             );
             both.programId = program.Id;
-            PW_ScreeningPlanDraftDto strangerStep = Given.planDraft(
+            PW_ScreeningPlanDraftDto strangerStep = GIVEN.planDraft(
                 'Stranger',
                 mentor.Id,
-                new List<PW_ScreeningStepDraftDto>{ Given.stepDraft(mentor.Id, 'Interview:Interview', 1) }
+                new List<PW_ScreeningStepDraftDto>{ GIVEN.stepDraft(mentor.Id, 'Interview:Interview', 1) }
             );
             Test.startTest();
             Assert.areEqual(
                 'PW_Error_Scr_Plan_Has_No_Steps',
-                Given.refusalOf(
-                    new SavePlan(Given.planDraft('Mentor Screening', mentor.Id, new List<PW_ScreeningStepDraftDto>()))
+                GIVEN.refusalOf(
+                    new SavePlan(GIVEN.planDraft('Mentor Screening', mentor.Id, new List<PW_ScreeningStepDraftDto>()))
                 ),
                 'A plan needs a step'
             );
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(
-                    new SavePlan(Given.planDraft('', null, new List<PW_ScreeningStepDraftDto>{ interview }))
+                GIVEN.refusalOf(
+                    new SavePlan(GIVEN.planDraft('', null, new List<PW_ScreeningStepDraftDto>{ interview }))
                 ),
                 'A plan needs a name'
             );
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(new SavePlan(both)),
+                GIVEN.refusalOf(new SavePlan(both)),
                 'Never both a program and a role'
             );
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(new SavePlan(strangerStep)),
+                GIVEN.refusalOf(new SavePlan(strangerStep)),
                 'Steps must be its own'
             );
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(
+                GIVEN.refusalOf(
                     new SavePlan(
-                        Given.planDraft(
+                        GIVEN.planDraft(
                             'Typo',
                             mentor.Id,
-                            new List<PW_ScreeningStepDraftDto>{ Given.stepDraft(null, 'X:Chat', 1) }
+                            new List<PW_ScreeningStepDraftDto>{ GIVEN.stepDraft(null, 'X:Chat', 1) }
                         )
                     )
                 ),
                 'A step type must be one of the six'
             );
-            Assert.areEqual('PW_Error_Validation', Given.refusalOf(new SavePlan(null)), 'A plan is needed');
+            Assert.areEqual('PW_Error_Validation', GIVEN.refusalOf(new SavePlan(null)), 'A plan is needed');
             Test.stopTest();
-            Assert.areEqual(0, Given.planCount(), 'No plan is saved');
+            Assert.areEqual(0, GIVEN.planCount(), 'No plan is saved');
         }
     }
 
@@ -413,27 +418,27 @@ private class PW_ScreeningPipelineServiceTest {
         User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
         System.runAs(nobody) {
             Test.startTest();
-            String refusal = Given.refusalOf(
+            String refusal = GIVEN.refusalOf(
                 new SavePlan(
-                    Given.planDraft(
+                    GIVEN.planDraft(
                         'Mentor Screening',
                         null,
-                        new List<PW_ScreeningStepDraftDto>{ Given.stepDraft(null, 'Interview:Interview', 1) }
+                        new List<PW_ScreeningStepDraftDto>{ GIVEN.stepDraft(null, 'Interview:Interview', 1) }
                     )
                 )
             );
             Test.stopTest();
             Assert.isNotNull(refusal, 'The call is refused');
         }
-        Assert.areEqual(0, Given.planCount(), 'No plan or step is saved');
+        Assert.areEqual(0, GIVEN.planCount(), 'No plan or step is saved');
     }
 
     @IsTest
     static void plansListWithTheirProgramOrRoleAndInactivePlansLast() {
-        System.runAs(Given.staff('PW_Coordinator')) {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
             PW_Role__c mentor = PW_TestDataFactoryPrograms.role().put('Name', 'Mentor').insertOne();
             PW_Program__c food = PW_TestDataFactoryPrograms.program().put('Name', 'Food Rescue').insertOne();
-            PW_Screening_Plan__c mentoring = Given.plan(
+            PW_Screening_Plan__c mentoring = GIVEN.plan(
                 'Mentor Screening',
                 mentor.Id,
                 new List<String>{
@@ -450,8 +455,8 @@ private class PW_ScreeningPipelineServiceTest {
                 .put('Name', 'A Old Plan')
                 .put('PW_Active__c', false)
                 .insertOne();
-            List<Id> both = Given.idsOf(Given.people(new List<String>{ 'Ana Ruiz', 'Ben Cole' }));
-            Given.progress(both, Given.stepIds(mentoring.Id).get('Interview'), NOT_STARTED);
+            List<Id> both = GIVEN.idsOf(GIVEN.people(new List<String>{ 'Ana Ruiz', 'Ben Cole' }));
+            GIVEN.progress(both, GIVEN.stepIds(mentoring.Id).get('Interview'), NOT_STARTED);
             Test.startTest();
             Integer queries = Limits.getQueries();
             List<PW_ScreeningPlanViewDto> plans = service().listPlans();
@@ -472,8 +477,8 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void theBoardGroupsPeopleByTheStepTheyAreOn() {
-        System.runAs(Given.staff('PW_Coordinator')) {
-            PW_Screening_Plan__c plan = Given.plan(
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 null,
                 new List<String>{
@@ -482,13 +487,13 @@ private class PW_ScreeningPipelineServiceTest {
                     'Background check:Background Check'
                 }
             );
-            Map<String, Id> steps = Given.stepIds(plan.Id);
-            List<Contact> crew = Given.people(new List<String>{ 'Ana Ruiz', 'Ben Cole', 'Cara Diaz', 'Dev Shah' });
-            Given.progress(new List<Id>{ crew[0].Id, crew[1].Id }, steps.get('Interview'), NOT_STARTED);
-            Given.progress(new List<Id>{ crew[2].Id, crew[3].Id }, steps.get('Interview'), 'Passed:4');
-            Given.progress(new List<Id>{ crew[2].Id }, steps.get('Two references'), IN_PROGRESS);
-            Given.progress(new List<Id>{ crew[3].Id }, steps.get('Two references'), 'Waived:2');
-            Given.progress(new List<Id>{ crew[3].Id }, steps.get('Background check'), 'Passed:1');
+            Map<String, Id> steps = GIVEN.stepIds(plan.Id);
+            List<Contact> crew = GIVEN.people(new List<String>{ 'Ana Ruiz', 'Ben Cole', 'Cara Diaz', 'Dev Shah' });
+            GIVEN.progress(new List<Id>{ crew[0].Id, crew[1].Id }, steps.get('Interview'), NOT_STARTED);
+            GIVEN.progress(new List<Id>{ crew[2].Id, crew[3].Id }, steps.get('Interview'), 'Passed:4');
+            GIVEN.progress(new List<Id>{ crew[2].Id }, steps.get('Two references'), IN_PROGRESS);
+            GIVEN.progress(new List<Id>{ crew[3].Id }, steps.get('Two references'), 'Waived:2');
+            GIVEN.progress(new List<Id>{ crew[3].Id }, steps.get('Background check'), 'Passed:1');
             Test.startTest();
             Integer queries = Limits.getQueries();
             Integer cpu = Limits.getCpuTime();
@@ -511,8 +516,8 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void theBoardForAPlanThatWasDeletedIsRefused() {
-        System.runAs(Given.staff('PW_Coordinator')) {
-            PW_Screening_Plan__c old = Given.plan('Old Plan', null, new List<String>{ 'Interview:Interview' });
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c old = GIVEN.plan('Old Plan', null, new List<String>{ 'Interview:Interview' });
             Database.delete(old, AccessLevel.SYSTEM_MODE);
             Test.startTest();
             try {
@@ -527,22 +532,22 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void puttingPeopleOnAPlanGivesEachANotStartedStepAndNeverAStartedCheck() {
-        System.runAs(Given.staff('PW_Coordinator')) {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
             PW_Role__c mentor = PW_TestDataFactoryPrograms.role().insertOne();
             Id programId = [SELECT PW_Program__c FROM PW_Role__c WHERE Id = :mentor.Id WITH SYSTEM_MODE].PW_Program__c;
-            PW_Screening_Plan__c plan = Given.plan(
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 mentor.Id,
                 new List<String>{ 'Interview:Interview', 'Background check:Background Check' }
             );
-            List<Contact> pair = Given.people(new List<String>{ 'Ana Ruiz', 'Ben Cole' });
+            List<Contact> pair = GIVEN.people(new List<String>{ 'Ana Ruiz', 'Ben Cole' });
             PW_Application__c approved = PW_TestDataFactoryIntake.application()
                 .withContact(pair[0].Id)
                 .put('PW_Program__c', programId)
                 .put('PW_Status__c', 'Approved')
                 .insertOne();
             Test.startTest();
-            List<PW_RecordResultDto> results = service().enrollVolunteers(plan.Id, Given.idsOf(pair));
+            List<PW_RecordResultDto> results = service().enrollVolunteers(plan.Id, GIVEN.idsOf(pair));
             List<PW_ScreeningBoardColumnDto> board = service().getBoard(plan.Id);
             Test.stopTest();
             Assert.areEqual(2, results.size(), 'One result per person');
@@ -571,35 +576,49 @@ private class PW_ScreeningPipelineServiceTest {
     }
 
     @IsTest
-    static void puttingSomeoneOnAPlanTwiceOrTooManyAtOnceIsRefused() {
-        System.runAs(Given.staff('PW_Coordinator')) {
-            PW_Screening_Plan__c plan = Given.plan(
+    static void someoneAlreadyOnThePlanFailsOnlyTheirOwnRow() {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 null,
                 new List<String>{ 'Interview:Interview', 'Orientation:Orientation' }
             );
-            List<Contact> ana = Given.people(new List<String>{ 'Ana Ruiz' });
-            service().enrollVolunteers(plan.Id, Given.idsOf(ana));
+            List<Contact> people = GIVEN.people(new List<String>{ 'Ana Ruiz', 'Ben Cole' });
+            Id ana = people[0].Id;
+            Id ben = people[1].Id;
+            service().enrollVolunteers(plan.Id, new List<Id>{ ana });
+            Test.startTest();
+            List<PW_RecordResultDto> results = service().enrollVolunteers(plan.Id, new List<Id>{ ana, ben });
+            Test.stopTest();
+            Assert.areEqual(ana, results[0].recordId, 'Rows keep the order given');
+            Assert.areEqual('PW_Error_Scr_Already_Enrolled', results[0].errorKey, 'Ana is already on the plan');
+            Assert.isFalse(results[0].success, 'So her row fails');
+            Assert.isTrue(results[1].success, 'Ben goes on the plan');
+            Assert.areEqual(2, GIVEN.progressCount(ana), 'Ana still has one record per step');
+            Assert.areEqual(2, GIVEN.progressCount(ben), 'Ben has one record per step');
+        }
+    }
+
+    @IsTest
+    static void tooManyPeopleOrAPlanThatIsGoneOrInactiveIsRefused() {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c plan = GIVEN.plan('Mentor Screening', null, new List<String>{ 'Interview:Interview' });
+            List<Contact> ana = GIVEN.people(new List<String>{ 'Ana Ruiz' });
             List<Id> many = new List<Id>();
             for (Integer i = 0; i < 201; i++) {
                 many.add(ana[0].Id);
             }
-            PW_Screening_Plan__c retired = Given.plan('Retired', null, new List<String>{ 'Interview:Interview' });
+            PW_Screening_Plan__c retired = GIVEN.plan('Retired', null, new List<String>{ 'Interview:Interview' });
             Database.update(new PW_Screening_Plan__c(Id = retired.Id, PW_Active__c = false), AccessLevel.SYSTEM_MODE);
             Test.startTest();
-            Assert.areEqual(
-                'PW_Error_Scr_Already_Enrolled',
-                Given.refusalOf(new Enroll(plan.Id, Given.idsOf(ana))),
-                'Ana is already on the plan'
-            );
-            Assert.areEqual('PW_Error_Too_Many', Given.refusalOf(new Enroll(plan.Id, many)), 'At most 200');
-            List<PW_RecordResultDto> retiredPlan = service().enrollVolunteers(retired.Id, Given.idsOf(ana));
+            Assert.areEqual('PW_Error_Too_Many', GIVEN.refusalOf(new Enroll(plan.Id, many)), 'At most 200');
+            List<PW_RecordResultDto> retiredPlan = service().enrollVolunteers(retired.Id, GIVEN.idsOf(ana));
             List<PW_RecordResultDto> stranger = service().enrollVolunteers(plan.Id, new List<Id>{ plan.Id });
-            List<PW_RecordResultDto> gone = service().enrollVolunteers(ana[0].Id, Given.idsOf(ana));
+            List<PW_RecordResultDto> gone = service().enrollVolunteers(ana[0].Id, GIVEN.idsOf(ana));
             Test.stopTest();
             Assert.areEqual('PW_Error_Validation', retiredPlan[0].errorKey, 'Nobody goes on an inactive plan');
             Assert.areEqual('PW_Error_Not_Found', gone[0].errorKey, 'Nor on a plan that is not there');
-            Assert.areEqual(2, Given.progressCount(), 'Ana still has one record per step');
+            Assert.areEqual(0, GIVEN.progressCount(ana[0].Id), 'Ana is on no plan');
             Assert.areEqual('PW_Error_Not_Found', stranger[0].errorKey, 'An Id that is not a person is not found');
             Assert.isTrue(service().enrollVolunteers(plan.Id, new List<Id>()).isEmpty(), 'Nobody, nothing');
         }
@@ -607,8 +626,8 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void twoHundredPeopleGoOnAPlanInOneCallWithinBudget() {
-        System.runAs(Given.staff('PW_Coordinator')) {
-            PW_Screening_Plan__c plan = Given.plan(
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 null,
                 new List<String>{ 'Interview:Interview', 'Two references:Reference' }
@@ -618,7 +637,7 @@ private class PW_ScreeningPipelineServiceTest {
             Integer queries = Limits.getQueries();
             Integer statements = Limits.getDmlStatements();
             Integer cpu = Limits.getCpuTime();
-            List<PW_RecordResultDto> results = service().enrollVolunteers(plan.Id, Given.idsOf(crowd));
+            List<PW_RecordResultDto> results = service().enrollVolunteers(plan.Id, GIVEN.idsOf(crowd));
             Integer usedQueries = Limits.getQueries() - queries;
             Integer usedStatements = Limits.getDmlStatements() - statements;
             Integer usedCpu = Limits.getCpuTime() - cpu;
@@ -627,7 +646,7 @@ private class PW_ScreeningPipelineServiceTest {
             for (PW_RecordResultDto result : results) {
                 Assert.isTrue(result.success, 'Each is on the plan');
             }
-            Assert.areEqual(400, Given.progressCount(), 'Two records for each person');
+            Assert.areEqual(400, GIVEN.progressCount(), 'Two records for each person');
             Assert.isTrue(usedQueries <= 3, 'Budget is 3 SOQL; used ' + usedQueries);
             Assert.isTrue(usedStatements <= 1, 'Budget is 1 DML; used ' + usedStatements);
             Assert.isTrue(usedCpu <= 1500, 'Budget is 1500 ms CPU; used ' + usedCpu);
@@ -636,17 +655,17 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void staffPassFailOrWaivePeopleOnAStep() {
-        User coordinator = Given.staff('PW_Coordinator');
+        User coordinator = GIVEN.staff('PW_Coordinator');
         System.runAs(coordinator) {
-            PW_Screening_Plan__c plan = Given.plan(
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 null,
                 new List<String>{ 'Interview:Interview', 'Two references:Reference' }
             );
-            List<Contact> crew = Given.people(new List<String>{ 'Ana Ruiz', 'Ben Cole', 'Cara Diaz' });
-            List<PW_Volunteer_Screening__c> interviews = Given.progress(
-                Given.idsOf(crew),
-                Given.stepIds(plan.Id).get('Interview'),
+            List<Contact> crew = GIVEN.people(new List<String>{ 'Ana Ruiz', 'Ben Cole', 'Cara Diaz' });
+            List<PW_Volunteer_Screening__c> interviews = GIVEN.progress(
+                GIVEN.idsOf(crew),
+                GIVEN.stepIds(plan.Id).get('Interview'),
                 IN_PROGRESS
             );
             Test.startTest();
@@ -679,11 +698,11 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void aStepDecisionMustBePassFailOrWaiveWithANoteToFailAndAtMostTwoHundred() {
-        System.runAs(Given.staff('PW_Coordinator')) {
-            PW_Screening_Plan__c plan = Given.plan('Mentor Screening', null, new List<String>{ 'Interview:Interview' });
-            List<PW_Volunteer_Screening__c> ana = Given.progress(
-                Given.idsOf(Given.people(new List<String>{ 'Ana Ruiz' })),
-                Given.stepIds(plan.Id).get('Interview'),
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c plan = GIVEN.plan('Mentor Screening', null, new List<String>{ 'Interview:Interview' });
+            List<PW_Volunteer_Screening__c> ana = GIVEN.progress(
+                GIVEN.idsOf(GIVEN.people(new List<String>{ 'Ana Ruiz' })),
+                GIVEN.stepIds(plan.Id).get('Interview'),
                 IN_PROGRESS
             );
             List<Id> many = new List<Id>();
@@ -693,18 +712,18 @@ private class PW_ScreeningPipelineServiceTest {
             Test.startTest();
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(new Decide(Given.idsOf(ana), NOT_STARTED, null)),
+                GIVEN.refusalOf(new Decide(GIVEN.idsOf(ana), NOT_STARTED, null)),
                 'Not a decision'
             );
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(new Decide(Given.idsOf(ana), 'Failed', ' ')),
+                GIVEN.refusalOf(new Decide(GIVEN.idsOf(ana), 'Failed', ' ')),
                 'Failing needs a note'
             );
-            Assert.areEqual('PW_Error_Too_Many', Given.refusalOf(new Decide(many, 'Passed', null)), 'At most 200');
+            Assert.areEqual('PW_Error_Too_Many', GIVEN.refusalOf(new Decide(many, 'Passed', null)), 'At most 200');
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(new Decide(null, 'Passed', null)),
+                GIVEN.refusalOf(new Decide(null, 'Passed', null)),
                 'Someone to decide'
             );
             Test.stopTest();
@@ -718,23 +737,23 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void onlyASafetyOfficerDecidesABackgroundCheckStep() {
-        User coordinator = Given.staff('PW_Coordinator');
-        User officer = Given.staff('PW_Safety_Officer');
+        User coordinator = GIVEN.staff('PW_Coordinator');
+        User officer = GIVEN.staff('PW_Safety_Officer');
         PW_Screening_Plan__c plan;
         List<Id> ana;
         System.runAs(coordinator) {
-            plan = Given.plan('Mentor Screening', null, new List<String>{ 'Background check:Background Check' });
-            ana = Given.idsOf(Given.people(new List<String>{ 'Ana Ruiz' }));
+            plan = GIVEN.plan('Mentor Screening', null, new List<String>{ 'Background check:Background Check' });
+            ana = GIVEN.idsOf(GIVEN.people(new List<String>{ 'Ana Ruiz' }));
         }
         PW_Volunteer_Screening__c check;
         System.runAs(officer) {
-            check = Given.progress(ana, Given.stepIds(plan.Id).get('Background check'), NOT_STARTED)[0];
+            check = GIVEN.progress(ana, GIVEN.stepIds(plan.Id).get('Background check'), NOT_STARTED)[0];
         }
         Test.startTest();
         System.runAs(coordinator) {
             Assert.areEqual(
                 'PW_Error_Scr_Check_Step_Locked',
-                Given.refusalOf(new Decide(new List<Id>{ check.Id }, 'Passed', null)),
+                GIVEN.refusalOf(new Decide(new List<Id>{ check.Id }, 'Passed', null)),
                 'A coordinator cannot decide it'
             );
         }
@@ -760,24 +779,25 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void passingTwoHundredOnAStepClearsThemWithinBudget() {
-        System.runAs(Given.staff('PW_Coordinator')) {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
             PW_Role__c mentor = PW_TestDataFactoryPrograms.role().put('Name', 'Mentor').insertOne();
-            PW_Screening_Plan__c plan = Given.plan(
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 mentor.Id,
                 new List<String>{ 'Interview:Interview', 'Orientation:Orientation', 'Coffee?:Orientation' }
             );
-            Map<String, Id> steps = Given.stepIds(plan.Id);
-            List<Id> crowd = Given.idsOf(PW_TestDataFactory.createContacts(200));
-            Given.progress(crowd, steps.get('Interview'), 'Passed:3');
-            List<PW_Volunteer_Screening__c> orientations = Given.progress(crowd, steps.get('Orientation'), IN_PROGRESS);
+            Map<String, Id> steps = GIVEN.stepIds(plan.Id);
+            List<Id> crowd = GIVEN.idsOf(PW_TestDataFactory.createContacts(200));
+            GIVEN.progress(crowd, steps.get('Interview'), 'Passed:3');
+            List<PW_Volunteer_Screening__c> orientations = GIVEN.progress(crowd, steps.get('Orientation'), IN_PROGRESS);
             Outbox box = outbox();
+            PW_ScreeningClearedJob.portalOverride = 'https://example.org/portal/';
             Test.startTest();
             Integer queries = Limits.getQueries();
             Integer statements = Limits.getDmlStatements();
             Integer cpu = Limits.getCpuTime();
             List<PW_ScreeningCardDto> cards = (List<PW_ScreeningCardDto>) new Decide(
-                    Given.idsOf(orientations),
+                    GIVEN.idsOf(orientations),
                     'Passed',
                     null
                 )
@@ -800,22 +820,52 @@ private class PW_ScreeningPipelineServiceTest {
                 ],
                 'All 200 passed today'
             );
-            Assert.isTrue(usedQueries <= 4, 'Budget is 4 SOQL; used ' + usedQueries);
+            Assert.isTrue(usedQueries <= 6, 'Budget is 6 SOQL; used ' + usedQueries);
             Assert.isTrue(usedStatements <= 2, 'Budget is 2 DML; used ' + usedStatements);
             Assert.isTrue(usedCpu <= 1500, 'Budget is 1500 ms CPU; used ' + usedCpu);
             Assert.areEqual(200, box.sent.size(), 'Each finished every required step and is told so');
             Assert.areEqual('PW_Screening_Cleared', box.sent[0].templateKey, 'With the cleared email');
             Assert.areEqual('Mentor', box.sent[0].mergeValues.get('roleName'), 'For the role');
+            Assert.areEqual(
+                'https://example.org/portal/#/shifts',
+                box.sent[0].mergeValues.get('findLink'),
+                'With a link to the portal\'s shift list'
+            );
+        }
+    }
+
+    @IsTest
+    static void noClearedEmailGoesOutWhileThePortalHasNoAddress() {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c plan = GIVEN.plan('Mentor Screening', null, new List<String>{ 'Interview:Interview' });
+            List<PW_Volunteer_Screening__c> interviews = GIVEN.progress(
+                GIVEN.idsOf(GIVEN.people(new List<String>{ 'Ana Ruiz' })),
+                GIVEN.stepIds(plan.Id).get('Interview'),
+                IN_PROGRESS
+            );
+            Outbox box = outbox();
+            PW_ScreeningClearedJob.portalOverride = '';
+            Test.startTest();
+            new Decide(GIVEN.idsOf(interviews), 'Passed', null).call(null, null);
+            Assert.isTrue(box.sent.isEmpty(), 'The cleared email waits for the queued job');
+            Test.stopTest();
+            Assert.isTrue(box.sent.isEmpty(), 'With no portal address the link cannot work, so nothing is sent');
+            Assert.areEqual(
+                'Passed',
+                [SELECT PW_Status__c FROM PW_Volunteer_Screening__c WHERE Id = :interviews[0].Id WITH SYSTEM_MODE]
+                .PW_Status__c,
+                'The decision is still saved'
+            );
         }
     }
 
     @IsTest
     static void bookingAnInterviewSavesItAndEmailsThePerson() {
-        System.runAs(Given.staff('PW_Coordinator')) {
-            PW_Screening_Plan__c plan = Given.plan('Mentor Screening', null, new List<String>{ 'Interview:Interview' });
-            PW_Volunteer_Screening__c ana = Given.progress(
-                Given.idsOf(Given.people(new List<String>{ 'Ana Ruiz' })),
-                Given.stepIds(plan.Id).get('Interview'),
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c plan = GIVEN.plan('Mentor Screening', null, new List<String>{ 'Interview:Interview' });
+            PW_Volunteer_Screening__c ana = GIVEN.progress(
+                GIVEN.idsOf(GIVEN.people(new List<String>{ 'Ana Ruiz' })),
+                GIVEN.stepIds(plan.Id).get('Interview'),
                 NOT_STARTED
             )[0];
             Datetime tuesday = Datetime.newInstance(
@@ -849,32 +899,42 @@ private class PW_ScreeningPipelineServiceTest {
             Assert.areEqual('PW_Interview_Booked', box.sent[0].templateKey, 'Interview booked');
             Assert.areEqual('Mentor Screening', box.sent[0].mergeValues.get('planName'), 'For the plan');
             Assert.areEqual('Main Office, Room 2', box.sent[0].mergeValues.get('interviewPlace'), 'With the place');
+            PW_CalendarInviteDto invite = box.sent[0].calendarInvite;
+            Assert.areEqual(
+                String.valueOf(ana.Id),
+                invite.eventKey,
+                'The calendar file is keyed to her Screening Progress'
+            );
+            Assert.areEqual(tuesday, invite.startsAt, 'It starts next Tuesday at 10:00');
+            Assert.areEqual(30, invite.durationMinutes, 'And lasts 30 minutes');
+            Assert.areEqual('Main Office, Room 2', invite.place, 'In Room 2');
+            Assert.areEqual('Mentor Screening', invite.title, 'Named for the plan');
             Assert.areEqual(IN_PROGRESS, card.status, 'The answer is her card');
         }
     }
 
     @IsTest
     static void anInterviewInThePastOrOnAMissingRecordIsRefused() {
-        System.runAs(Given.staff('PW_Coordinator')) {
-            PW_Screening_Plan__c plan = Given.plan(
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 null,
                 new List<String>{ 'Interview:Interview', 'Orientation:Orientation' }
             );
-            List<Id> ana = Given.idsOf(Given.people(new List<String>{ 'Ana Ruiz' }));
-            PW_Volunteer_Screening__c interview = Given.progress(
+            List<Id> ana = GIVEN.idsOf(GIVEN.people(new List<String>{ 'Ana Ruiz' }));
+            PW_Volunteer_Screening__c interview = GIVEN.progress(
                 ana,
-                Given.stepIds(plan.Id).get('Interview'),
+                GIVEN.stepIds(plan.Id).get('Interview'),
                 NOT_STARTED
             )[0];
-            PW_Volunteer_Screening__c orientation = Given.progress(
+            PW_Volunteer_Screening__c orientation = GIVEN.progress(
                 ana,
-                Given.stepIds(plan.Id).get('Orientation'),
+                GIVEN.stepIds(plan.Id).get('Orientation'),
                 NOT_STARTED
             )[0];
-            PW_Volunteer_Screening__c gone = Given.progress(
-                Given.idsOf(Given.people(new List<String>{ 'Ben Cole' })),
-                Given.stepIds(plan.Id).get('Interview'),
+            PW_Volunteer_Screening__c gone = GIVEN.progress(
+                GIVEN.idsOf(GIVEN.people(new List<String>{ 'Ben Cole' })),
+                GIVEN.stepIds(plan.Id).get('Interview'),
                 NOT_STARTED
             )[0];
             Database.delete(gone, AccessLevel.SYSTEM_MODE);
@@ -883,17 +943,17 @@ private class PW_ScreeningPipelineServiceTest {
             Test.startTest();
             Assert.areEqual(
                 'PW_Error_Not_Found',
-                Given.refusalOf(new Book(gone.Id, nextWeek)),
+                GIVEN.refusalOf(new Book(gone.Id, nextWeek)),
                 'The record was deleted'
             );
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(new Book(interview.Id, Datetime.now().addDays(-1))),
+                GIVEN.refusalOf(new Book(interview.Id, Datetime.now().addDays(-1))),
                 'Not in the past'
             );
             Assert.areEqual(
                 'PW_Error_Validation',
-                Given.refusalOf(new Book(orientation.Id, nextWeek)),
+                GIVEN.refusalOf(new Book(orientation.Id, nextWeek)),
                 'Only Interview steps'
             );
             Test.stopTest();
@@ -903,11 +963,11 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void clearanceSaysWhoFinishedEveryRequiredStepForEachRole() {
-        System.runAs(Given.staff('PW_Coordinator')) {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
             PW_Role__c mentor = PW_TestDataFactoryPrograms.role().put('Name', 'Mentor').insertOne();
             PW_Role__c sorter = PW_TestDataFactoryPrograms.role().put('Name', 'Sorter').insertOne();
             PW_Course__c safety = PW_TestDataFactoryTraining.course().insertOne();
-            PW_Screening_Plan__c plan = Given.plan(
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 mentor.Id,
                 new List<String>{
@@ -917,16 +977,16 @@ private class PW_ScreeningPipelineServiceTest {
                     'Safety course:Training'
                 }
             );
-            Map<String, Id> steps = Given.stepIds(plan.Id);
+            Map<String, Id> steps = GIVEN.stepIds(plan.Id);
             Database.update(
                 new PW_Screening_Step__c(Id = steps.get('Safety course'), PW_Course__c = safety.Id),
                 AccessLevel.SYSTEM_MODE
             );
-            List<Contact> crew = Given.people(new List<String>{ 'Ana Ruiz', 'Ben Cole', 'Dev Shah' });
-            Given.progress(new List<Id>{ crew[0].Id, crew[1].Id }, steps.get('Interview'), 'Passed:5');
-            Given.progress(new List<Id>{ crew[0].Id }, steps.get('Background check'), 'Waived:2');
-            Given.progress(new List<Id>{ crew[1].Id }, steps.get('Background check'), IN_PROGRESS);
-            Given.progress(new List<Id>{ crew[0].Id, crew[1].Id }, steps.get('Safety course'), NOT_STARTED);
+            List<Contact> crew = GIVEN.people(new List<String>{ 'Ana Ruiz', 'Ben Cole', 'Dev Shah' });
+            GIVEN.progress(new List<Id>{ crew[0].Id, crew[1].Id }, steps.get('Interview'), 'Passed:5');
+            GIVEN.progress(new List<Id>{ crew[0].Id }, steps.get('Background check'), 'Waived:2');
+            GIVEN.progress(new List<Id>{ crew[1].Id }, steps.get('Background check'), IN_PROGRESS);
+            GIVEN.progress(new List<Id>{ crew[0].Id, crew[1].Id }, steps.get('Safety course'), NOT_STARTED);
             PW_TestDataFactoryTraining.courseEnrollment()
                 .put('PW_Contact__c', crew[0].Id)
                 .put('PW_Course__c', safety.Id)
@@ -938,7 +998,7 @@ private class PW_ScreeningPipelineServiceTest {
                 .insertOne();
             Test.startTest();
             List<PW_ClearanceViewDto> views = service()
-                .getClearance(Given.idsOf(crew), new List<Id>{ mentor.Id, sorter.Id });
+                .getClearance(GIVEN.idsOf(crew), new List<Id>{ mentor.Id, sorter.Id });
             Test.stopTest();
             Assert.areEqual(6, views.size(), 'One per person and role');
             Assert.isTrue(views[0].cleared, 'Ana is cleared for Mentor: the course pass counts for the Training step');
@@ -958,21 +1018,21 @@ private class PW_ScreeningPipelineServiceTest {
 
     @IsTest
     static void clearanceTakesAtMostFiftyRolesAndTwoHundredPeopleWithinBudget() {
-        System.runAs(Given.staff('PW_Coordinator')) {
+        System.runAs(GIVEN.staff('PW_Coordinator')) {
             PW_Role__c mentor = PW_TestDataFactoryPrograms.role().insertOne();
-            PW_Screening_Plan__c plan = Given.plan(
+            PW_Screening_Plan__c plan = GIVEN.plan(
                 'Mentor Screening',
                 mentor.Id,
                 new List<String>{ 'Interview:Interview', 'Background check:Background Check' }
             );
-            Map<String, Id> steps = Given.stepIds(plan.Id);
-            List<Id> crowd = Given.idsOf(PW_TestDataFactory.createContacts(200));
+            Map<String, Id> steps = GIVEN.stepIds(plan.Id);
+            List<Id> crowd = GIVEN.idsOf(PW_TestDataFactory.createContacts(200));
             List<Id> half = new List<Id>();
             for (Integer i = 0; i < 100; i++) {
                 half.add(crowd[i]);
             }
-            Given.progress(crowd, steps.get('Interview'), 'Passed:4');
-            Given.progress(half, steps.get('Background check'), 'Passed:1');
+            GIVEN.progress(crowd, steps.get('Interview'), 'Passed:4');
+            GIVEN.progress(half, steps.get('Background check'), 'Passed:1');
             List<Id> roles = new List<Id>();
             for (Integer i = 0; i < 51; i++) {
                 roles.add(mentor.Id);
@@ -980,7 +1040,7 @@ private class PW_ScreeningPipelineServiceTest {
             Test.startTest();
             Assert.areEqual(
                 'PW_Error_Too_Many',
-                Given.refusalOf(new Clear(new List<Id>{ crowd[0] }, roles)),
+                GIVEN.refusalOf(new Clear(new List<Id>{ crowd[0] }, roles)),
                 'At most 50 roles'
             );
             Integer queries = Limits.getQueries();

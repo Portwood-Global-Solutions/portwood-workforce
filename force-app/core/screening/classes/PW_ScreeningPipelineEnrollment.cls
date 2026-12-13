@@ -19,8 +19,9 @@ public with sharing class PW_ScreeningPipelineEnrollment {
     }
 
     /**
-     * Puts people on a plan. The call is refused when anyone in it is already on the plan. Ids
-     * that are not people, and everyone when the plan is gone, answer Not Found; everyone answers
+     * Puts people on a plan. Each person gets their own answer and one person never fails the
+     * call: someone already on the plan answers Already Enrolled while the rest go on it. Ids that
+     * are not people, and everyone when the plan is gone, answer Not Found; everyone answers
      * Validation when the plan is inactive or has no steps.
      * @param planId the plan
      * @param contactIds the people, at most 200
@@ -61,8 +62,12 @@ public with sharing class PW_ScreeningPipelineEnrollment {
 
     private void save(PW_Screening_Plan__c plan, Set<Id> wanted, Map<Id, String> failureOf) {
         Map<Id, PW_Screening_Step__c> steps = new Map<Id, PW_Screening_Step__c>(plan.PW_Steps__r);
-        if (!selector.progressOf(wanted, steps.keySet()).isEmpty()) {
-            throw PW_Exception.validation(LABEL_ENROLLED, 'Someone is already on this plan');
+        for (PW_Volunteer_Screening__c already : selector.progressOf(wanted, steps.keySet())) {
+            failureOf.put(already.PW_Contact__c, LABEL_ENROLLED);
+            wanted.remove(already.PW_Contact__c);
+        }
+        if (wanted.isEmpty()) {
+            return;
         }
         Map<Id, Id> applicationOf = latestApplications(plan, wanted);
         List<PW_Volunteer_Screening__c> created = new List<PW_Volunteer_Screening__c>();

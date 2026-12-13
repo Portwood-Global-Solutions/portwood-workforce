@@ -3,7 +3,7 @@
  * person's Screening Progress, approved applications, roles, and passed courses. Queries run in
  * user mode with bind variables, so staff read only what their access allows.
  */
-public inherited sharing class PW_ScreeningPipelineSelector {
+public inherited sharing class PW_ScreeningPipelineSelector implements PW_ScreeningPipelineClearance.Reads {
     /** The most plans the plan list shows at once, and the most steps one clearance reads. */
     @TestVisible
     private static final Integer MAX_PLANS = 2000;

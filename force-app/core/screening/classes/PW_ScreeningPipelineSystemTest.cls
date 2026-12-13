@@ -1,7 +1,9 @@
 /**
- * Tests for PW_ScreeningPipelineSystem, the portal read of a volunteer's own screening steps
- * (Screening.listMyScreeningSteps, SCR-001). The volunteer is reached only through a resolved
- * identity; the read never shows another person's steps, staff notes, or the reviewer.
+ * Tests for PW_ScreeningPipelineSystem, the portal reads (SCR-001): a volunteer's own screening
+ * steps (Screening.listMyScreeningSteps) and clearance in system mode (Screening.getClearanceAsSystem).
+ * The volunteer is reached only through a resolved identity; the read never shows another person's
+ * steps, staff notes, or the reviewer. Both run as a user with no Portwood access, as the site guest
+ * user does.
  */
 @IsTest(testFor='ApexClass:PW_ScreeningPipelineSystem, ApexClass:PW_ScreeningPipelineService')
 private class PW_ScreeningPipelineSystemTest {
@@ -172,6 +174,117 @@ private class PW_ScreeningPipelineSystemTest {
                 }
                 Assert.areEqual(queries, Limits.getQueries(), 'Before any query');
             }
+            Test.stopTest();
+        }
+    }
+
+    // A Mentor plan with an Interview and a Safety course (Training). Ana and Ben passed the
+    // Interview; only Ana has a current pass of the course.
+    private static List<Id> anaAndBenOnAMentorPlan(Id roleId) {
+        PW_Course__c safety = PW_TestDataFactoryTraining.course().insertOne();
+        PW_Screening_Plan__c plan = PW_TestDataFactoryScreening.screeningPlan()
+            .put('Name', 'Mentor Screening')
+            .put('PW_Role__c', roleId)
+            .insertOne();
+        PW_TestDataFactoryScreening.screeningStep()
+            .insertRows(
+                new List<Map<SObjectField, Object>>{
+                    new Map<SObjectField, Object>{
+                        PW_Screening_Step__c.PW_Screening_Plan__c => plan.Id,
+                        PW_Screening_Step__c.Name => 'Interview',
+                        PW_Screening_Step__c.PW_Step_Type__c => 'Interview',
+                        PW_Screening_Step__c.PW_Order__c => 1,
+                        PW_Screening_Step__c.PW_Required__c => true
+                    },
+                    new Map<SObjectField, Object>{
+                        PW_Screening_Step__c.PW_Screening_Plan__c => plan.Id,
+                        PW_Screening_Step__c.Name => 'Safety course',
+                        PW_Screening_Step__c.PW_Step_Type__c => 'Training',
+                        PW_Screening_Step__c.PW_Course__c => safety.Id,
+                        PW_Screening_Step__c.PW_Order__c => 2,
+                        PW_Screening_Step__c.PW_Required__c => true
+                    }
+                }
+            );
+        List<Id> pair = new List<Id>(new Map<Id, Contact>(PW_TestDataFactory.createContacts(2)).keySet());
+        Id interview = stepsOf(plan.Id).get('Interview');
+        List<Map<SObjectField, Object>> passes = new List<Map<SObjectField, Object>>();
+        for (Id contactId : pair) {
+            passes.add(
+                new Map<SObjectField, Object>{
+                    PW_Volunteer_Screening__c.PW_Contact__c => contactId,
+                    PW_Volunteer_Screening__c.PW_Screening_Step__c => interview,
+                    PW_Volunteer_Screening__c.PW_Status__c => 'Passed'
+                }
+            );
+        }
+        PW_TestDataFactoryScreening.volunteerScreening().insertRows(passes);
+        PW_TestDataFactoryTraining.courseEnrollment()
+            .put('PW_Contact__c', pair[0])
+            .put('PW_Course__c', safety.Id)
+            .put('PW_Status__c', 'Passed')
+            .insertOne();
+        return pair;
+    }
+
+    @IsTest
+    static void portalPathsGetClearanceForTheGivenPeopleWithinBudget() {
+        PW_Role__c mentor = PW_TestDataFactoryPrograms.role().put('Name', 'Mentor').insertOne();
+        List<Id> pair = anaAndBenOnAMentorPlan(mentor.Id);
+        User outsider = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
+        List<PW_ClearanceViewDto> views;
+        Integer usedQueries;
+        Integer usedCpu;
+        System.runAs(outsider) {
+            Test.startTest();
+            Integer queries = Limits.getQueries();
+            Integer cpu = Limits.getCpuTime();
+            views = PW_ScreeningServices.pipeline().getClearanceAsSystem(pair, new List<Id>{ mentor.Id });
+            usedQueries = Limits.getQueries() - queries;
+            usedCpu = Limits.getCpuTime() - cpu;
+            Test.stopTest();
+        }
+        Assert.areEqual(2, views.size(), 'One view per person for the one role');
+        Assert.areEqual(pair[0], views[0].contactId, 'Ana first, as given');
+        Assert.isTrue(views[0].cleared, 'Ana is cleared: her course pass counts for the Training step');
+        Assert.areEqual(mentor.Id, views[1].roleId, 'For Mentor');
+        Assert.isFalse(views[1].cleared, 'Ben is not cleared');
+        Assert.areEqual(new List<String>{ 'Safety course' }, views[1].missingSteps, 'He still needs the course');
+        Assert.isTrue(usedQueries <= 5, 'Budget is 5 SOQL; used ' + usedQueries);
+        Assert.isTrue(usedCpu <= 1500, 'Budget is 1500 ms CPU; used ' + usedCpu);
+    }
+
+    @IsTest
+    static void portalClearanceTakesAtMostTwoHundredPeopleAndFiftyRoles() {
+        Id someone = PW_TestDataFactory.createContacts(1)[0].Id;
+        List<Id> people = new List<Id>();
+        List<Id> roles = new List<Id>();
+        for (Integer i = 0; i < 201; i++) {
+            people.add(someone);
+        }
+        for (Integer i = 0; i < 51; i++) {
+            roles.add(someone);
+        }
+        User outsider = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
+        System.runAs(outsider) {
+            Test.startTest();
+            for (
+                List<List<Id>> call : new List<List<List<Id>>>{
+                    new List<List<Id>>{ people, new List<Id>() },
+                    new List<List<Id>>{ new List<Id>{ someone }, roles }
+                }
+            ) {
+                try {
+                    PW_ScreeningServices.pipeline().getClearanceAsSystem(call[0], call[1]);
+                    Assert.fail('Too many is refused');
+                } catch (PW_Exception refusal) {
+                    Assert.areEqual('PW_Error_Too_Many', refusal.getLabelKey(), 'Too many');
+                }
+            }
+            Assert.isTrue(
+                PW_ScreeningServices.pipeline().getClearanceAsSystem(null, null).isEmpty(),
+                'Nobody, nothing'
+            );
             Test.stopTest();
         }
     }
