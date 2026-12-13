@@ -23,6 +23,9 @@ public without sharing class PW_SampleDataJob implements Queueable {
     @TestVisible
     private static PW_SampleDataJob queuedInTest;
 
+    /** The business Account record types, once read in this transaction. */
+    private static List<Id> accountTypes;
+
     private final String seed;
     private final Map<String, Integer> counts;
     private final PW_SampleDataRules.State state;
@@ -109,9 +112,58 @@ public without sharing class PW_SampleDataJob implements Queueable {
     // Inserts one statement's records and keeps their Ids.
     private void insertAll(String objectName, List<SObject> records) {
         if (!records.isEmpty()) {
+            Id accountType = objectName == 'Account' ? businessAccountType() : null;
+            for (SObject record : accountType == null ? new List<SObject>() : records) {
+                record.put('RecordTypeId', accountType);
+            }
             Database.insert(records, true, AccessLevel.SYSTEM_MODE);
             remember(objectName, records);
         }
+    }
+
+    /**
+     * The record type sample Accounts get, set explicitly when the org has more than one active Account
+     * record type, as a Person Account org does (A17): the user's default if it is a business record
+     * type, else the first business one by name. In a Person Account org the business record types are
+     * the ones with IsPersonType false, a field only those orgs have, so the query is dynamic. The
+     * household rule (SET-009) uses it for the household Accounts it makes.
+     * @return the record type Id, or null to leave Account's default
+     */
+    public static Id businessAccountType() {
+        Schema.DescribeSObjectResult account = Account.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED);
+        if (accountTypes == null) {
+            accountTypes = businessTypes(account.fields.getMap().containsKey('IsPersonAccount'));
+        }
+        for (Schema.RecordTypeInfo info : account.getRecordTypeInfos()) {
+            if (info.isDefaultRecordTypeMapping() && accountTypes.contains(info.getRecordTypeId())) {
+                return info.getRecordTypeId();
+            }
+        }
+        return accountTypes.isEmpty() ? null : accountTypes[0];
+    }
+
+    // The active business Account record types by name: every active one unless the org has Person
+    // Accounts, and none when there is only one (nothing to choose).
+    @TestVisible
+    private static List<Id> businessTypes(Boolean personAccounts) {
+        String soql = 'SELECT Id FROM RecordType WHERE SobjectType = :objectName AND IsActive = true';
+        if (personAccounts) {
+            soql += ' AND IsPersonType = false';
+        }
+        List<Id> ids = new List<Id>();
+        for (
+            SObject row : Database.queryWithBinds(
+                soql + ' ORDER BY Name',
+                new Map<String, Object>{ 'objectName' => 'Account' },
+                AccessLevel.SYSTEM_MODE
+            )
+        ) {
+            ids.add(row.Id);
+        }
+        if (!personAccounts && ids.size() < 2) {
+            ids.clear();
+        }
+        return ids;
     }
 
     // Keeps the new Ids for later parent rules.

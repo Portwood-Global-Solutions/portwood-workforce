@@ -124,4 +124,49 @@ private class PW_SampleDataJobTest {
             );
         }
     }
+
+    @IsTest
+    static void sampleAccountsGetTheBusinessRecordTypeExplicitly() {
+        System.runAs(admin()) {
+            usePlan(0, '{"kind":"const","value":"Sample"}');
+            Boolean more = new PW_SampleDataJob('42', null).runStep();
+            Id expected = PW_SampleDataJob.businessAccountType();
+            Schema.DescribeSObjectResult account = Account.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED);
+            Map<String, SObjectField> fields = account.fields.getMap();
+            List<String> columns = new List<String>{ 'Id' };
+            for (String name : new List<String>{ 'RecordTypeId', 'IsPersonAccount' }) {
+                if (fields.containsKey(name)) {
+                    columns.add(name);
+                }
+            }
+            List<SObject> rows = Database.queryWithBinds(
+                'SELECT ' + String.join(columns, ', ') + ' FROM Account WHERE PW_Seed_Ref__c LIKE :pattern',
+                new Map<String, Object>{ 'pattern' => 'sd-%' },
+                AccessLevel.SYSTEM_MODE
+            );
+            List<Schema.RecordTypeInfo> active = new List<Schema.RecordTypeInfo>();
+            for (Schema.RecordTypeInfo info : account.getRecordTypeInfos()) {
+                if (info.isActive() && !info.isMaster()) {
+                    active.add(info);
+                }
+            }
+
+            Assert.isFalse(more, 'three accounts and no contacts load in one step');
+            Assert.areEqual(3, rows.size(), 'every planned account is loaded');
+            Assert.areEqual(active.size() > 1, expected != null, 'a record type is set only when there is a choice');
+            List<Id> withoutPersonAccounts = PW_SampleDataJob.businessTypes(false);
+            Assert.isTrue(
+                withoutPersonAccounts.isEmpty() || withoutPersonAccounts.size() == active.size(),
+                'without Person Accounts every active record type counts, when there is more than one'
+            );
+            for (SObject row : rows) {
+                if (expected != null) {
+                    Assert.areEqual(expected, row.get('RecordTypeId'), 'the business record type is set explicitly');
+                }
+                if (columns.contains('IsPersonAccount')) {
+                    Assert.areEqual(false, row.get('IsPersonAccount'), 'a sample Account is never a person account');
+                }
+            }
+        }
+    }
 }
