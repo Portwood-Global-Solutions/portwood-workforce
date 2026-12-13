@@ -40,6 +40,16 @@
   --pw-palette-shade-medium: rgba(24, 33, 42, 0.12);
   --pw-palette-shade-strong: rgba(24, 33, 42, 0.18);
   --pw-palette-shade-scrim: rgba(24, 33, 42, 0.55);
+  --pw-palette-slds-brand: #0176D3;
+  --pw-palette-slds-brand-dark: #014486;
+  --pw-palette-slds-brand-darker: #032D60;
+  --pw-palette-slds-brand-text: #0B5CAB;
+  --pw-palette-slds-canvas: #F3F3F3;
+  --pw-palette-slds-border: #E5E5E5;
+  --pw-palette-slds-control: #8C8C8C;
+  --pw-palette-slds-text: #181818;
+  --pw-palette-slds-text-weak: #5C5C5C;
+  --pw-palette-slds-header-line: #0176D3;
 
   /* color */
   --pw-color-text-default: var(--pw-palette-neutral-900);

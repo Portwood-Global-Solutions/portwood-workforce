@@ -1,0 +1,195 @@
+/*
+ * DES-002 option A: Today in a Salesforce Lightning look. Applies only while
+ * Today is open (useScreenTheme sets data-pw-theme on the html element), so
+ * no other screen changes. Colors, type sizes, corners, and control height
+ * come from the slds theme in score/design/tokens.json.
+ */
+
+/* Shell: app name and Help on one line, the menu as a tab bar under it. */
+:root[data-pw-theme='slds'] .pw-header {
+  flex-wrap: wrap;
+  gap: 0 var(--pw-space-4);
+  padding: var(--pw-space-2) var(--pw-space-4) 0;
+  border-top: none;
+  box-shadow: var(--pw-shadow-sm);
+}
+:root[data-pw-theme='slds'] .pw-header > .pw-button {
+  margin-inline-start: auto;
+}
+:root[data-pw-theme='slds'] .pw-header__app {
+  font-size: var(--pw-font-size-md);
+}
+:root[data-pw-theme='slds'] .pw-header__nav {
+  order: 3;
+  flex-basis: var(--pw-size-full);
+  margin-block-start: var(--pw-space-2);
+  overflow-x: auto;
+  border-top: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+}
+:root[data-pw-theme='slds'] .pw-header__nav ul {
+  flex-wrap: nowrap;
+  gap: 0;
+}
+:root[data-pw-theme='slds'] .pw-nav-link {
+  min-height: var(--pw-space-10);
+  padding: 0 var(--pw-space-3);
+  border-radius: 0;
+  font-size: var(--pw-type-body-size);
+  font-weight: var(--pw-font-weight-regular);
+  white-space: nowrap;
+}
+:root[data-pw-theme='slds'] .pw-nav-link .pw-icon {
+  display: none;
+}
+:root[data-pw-theme='slds'] .pw-nav-link--active {
+  color: var(--pw-color-text-default);
+  font-weight: var(--pw-font-weight-bold);
+  box-shadow: inset 0 calc(-1 * var(--pw-border-width-accent)) 0
+    var(--pw-color-brand-accent);
+}
+
+/* Page: full width with Lightning's narrow gutters and tight stacking. */
+:root[data-pw-theme='slds'] .pw-main {
+  padding: var(--pw-space-3) var(--pw-space-3) var(--pw-space-8);
+}
+:root[data-pw-theme='slds'] .pw-page--page {
+  max-width: none;
+  gap: var(--pw-space-3);
+}
+:root[data-pw-theme='slds'] .pw-page__title:focus-visible {
+  outline: none;
+}
+
+/* The page header is a white card: icon tile, "Hours" over "Today", actions. */
+:root[data-pw-theme='slds'] .pw-page__header {
+  align-items: center;
+  padding: var(--pw-space-4);
+  background: var(--pw-color-surface-default);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-md) var(--pw-radius-md) 0 0;
+  box-shadow: var(--pw-shadow-sm);
+}
+:root[data-pw-theme='slds'] .pw-page__icon {
+  padding: var(--pw-space-1);
+}
+:root[data-pw-theme='slds'] .pw-page__intro {
+  margin-top: var(--pw-space-1);
+  font-size: var(--pw-type-body-size);
+}
+:root[data-pw-theme='slds'] .pw-page__actions {
+  gap: 0;
+}
+/* Lightning groups header buttons edge to edge. */
+:root[data-pw-theme='slds'] .pw-page__actions .pw-button + .pw-button {
+  margin-inline-start: calc(-1 * var(--pw-border-width-thin));
+}
+
+/* Pickers and counts sit in the header card's lower band, like record highlights. */
+:root[data-pw-theme='slds'] .pw-roster__top {
+  margin-block-start: calc(-1 * var(--pw-space-3));
+  padding: var(--pw-space-3) var(--pw-space-4);
+  background: var(--pw-color-surface-canvas);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-top: none;
+  border-radius: 0 0 var(--pw-radius-md) var(--pw-radius-md);
+}
+:root[data-pw-theme='slds'] .pw-roster__summary {
+  gap: 0;
+}
+:root[data-pw-theme='slds'] .pw-roster__count {
+  flex-direction: column-reverse;
+  min-width: 0;
+  padding: 0 var(--pw-space-6) 0 var(--pw-space-4);
+  background: none;
+  border: none;
+  border-inline-start: var(--pw-border-width-thin) solid
+    var(--pw-color-border-subtle);
+  border-radius: 0;
+}
+:root[data-pw-theme='slds'] .pw-roster__count-value {
+  font-size: var(--pw-font-size-md);
+  font-weight: var(--pw-font-weight-regular);
+}
+:root[data-pw-theme='slds'] .pw-field__label {
+  color: var(--pw-color-text-muted);
+}
+:root[data-pw-theme='slds'] .pw-input {
+  padding: 0 var(--pw-space-3);
+  font-size: var(--pw-type-body-size);
+}
+
+/* Buttons: Lightning weight and size. */
+:root[data-pw-theme='slds'] .pw-button {
+  padding: 0 var(--pw-space-4);
+  font-size: var(--pw-type-body-size);
+  font-weight: var(--pw-font-weight-regular);
+  box-shadow: none;
+}
+
+/* Data table in a card: compact rows, quiet header. */
+:root[data-pw-theme='slds'] .pw-table-wrap {
+  box-shadow: var(--pw-shadow-sm);
+}
+:root[data-pw-theme='slds'] .pw-table__caption {
+  padding: var(--pw-space-3) var(--pw-space-4);
+}
+:root[data-pw-theme='slds'] .pw-table th,
+:root[data-pw-theme='slds'] .pw-table td {
+  padding: var(--pw-space-1) var(--pw-space-3);
+  height: var(--pw-space-12);
+}
+:root[data-pw-theme='slds'] .pw-table thead th {
+  height: var(--pw-space-8);
+  color: var(--pw-color-text-muted);
+  font-size: var(--pw-type-caption-size);
+  font-weight: var(--pw-font-weight-semibold);
+}
+:root[data-pw-theme='slds'] .pw-table tbody tr:hover {
+  background: var(--pw-color-surface-canvas);
+}
+:root[data-pw-theme='slds'] .pw-badge {
+  font-size: var(--pw-type-caption-size);
+}
+
+/* Phones: the header card stacks, and each person becomes a short card. */
+@media (max-width: 40rem) {
+  :root[data-pw-theme='slds'] .pw-page__actions {
+    flex-basis: var(--pw-size-full);
+  }
+  :root[data-pw-theme='slds'] .pw-page__actions .pw-button {
+    flex: 1;
+  }
+  :root[data-pw-theme='slds'] .pw-roster__count {
+    padding: 0 var(--pw-space-3);
+  }
+  :root[data-pw-theme='slds'] .pw-roster__count:first-child {
+    padding-inline-start: 0;
+    border-inline-start: none;
+  }
+  :root[data-pw-theme='slds'] .pw-table thead {
+    position: absolute;
+    clip: rect(0, 0, 0, 0);
+  }
+  :root[data-pw-theme='slds'] .pw-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--pw-space-2);
+    padding: var(--pw-space-3) var(--pw-space-4);
+    border-top: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  }
+  :root[data-pw-theme='slds'] .pw-table tbody th,
+  :root[data-pw-theme='slds'] .pw-table tbody td {
+    height: auto;
+    padding: 0;
+    border: none;
+  }
+  :root[data-pw-theme='slds'] .pw-table tbody td:last-child {
+    grid-column: 1 / -1;
+  }
+  :root[data-pw-theme='slds'] .pw-table tbody td:empty {
+    display: none;
+  }
+  :root[data-pw-theme='slds'] .pw-roster__actions {
+    justify-content: flex-start;
+  }
+}

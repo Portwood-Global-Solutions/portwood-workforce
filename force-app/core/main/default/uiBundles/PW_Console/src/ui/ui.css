@@ -666,6 +666,24 @@
   justify-content: space-between;
   gap: var(--pw-space-4);
 }
+.pw-page__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pw-space-3);
+}
+.pw-page__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--pw-space-2);
+  border-radius: var(--pw-radius-md);
+  background: var(--pw-color-brand-accent);
+  color: var(--pw-color-brand-on-accent);
+}
+.pw-page__eyebrow {
+  color: var(--pw-color-text-muted);
+  font-size: var(--pw-type-caption-size);
+}
 .pw-page__title {
   font-size: var(--pw-type-page-title-size);
   font-weight: var(--pw-type-page-title-weight);
