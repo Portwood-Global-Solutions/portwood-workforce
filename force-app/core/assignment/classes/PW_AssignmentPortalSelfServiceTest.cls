@@ -91,8 +91,8 @@ private class PW_AssignmentPortalSelfServiceTest {
                 cancelRefusal(me, made[0].Id, null),
                 'starts in 90 minutes'
             );
-            Assert.areEqual('PW_Error_Not_Authorized', cancelRefusal(me, made[1].Id, null), 'Ben\'s booking');
-            Assert.areEqual('PW_Error_Not_Authorized', cancelRefusal(me, later.Id, null), 'not a booking');
+            Assert.areEqual('PW_Error_Not_Found', cancelRefusal(me, made[1].Id, null), 'Ben\'s booking');
+            Assert.areEqual('PW_Error_Not_Found', cancelRefusal(me, later.Id, null), 'not a booking');
             Assert.areEqual('PW_Error_Validation', cancelRefusal(me, made[0].Id, 'x'.repeat(256)), 'a long reason');
             Assert.areEqual(
                 'Cancelled',

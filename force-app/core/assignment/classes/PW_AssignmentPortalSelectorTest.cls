@@ -18,7 +18,7 @@ private class PW_AssignmentPortalSelectorTest {
             }
         }
 
-        Assert.areEqual('PW_Error_Not_Authorized', label, 'the role is invite-only, so the shift is too');
+        Assert.areEqual('PW_Error_Not_Found', label, 'the role is invite-only, so the shift is too');
     }
 
     @IsTest

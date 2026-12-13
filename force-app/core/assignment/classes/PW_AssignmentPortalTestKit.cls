@@ -89,6 +89,7 @@ public class PW_AssignmentPortalTestKit {
         public final Map<Id, String> blocked = new Map<Id, String>();
         public final List<PW_TemplatedSendDto> sent = new List<PW_TemplatedSendDto>();
         public final List<Id> promoted = new List<Id>();
+        public Integer promoteCalls = 0;
 
         /**
          * Keeps the shifts to fill.
@@ -97,6 +98,7 @@ public class PW_AssignmentPortalTestKit {
          */
         public List<PW_PromotionResultDto> promoteNext(List<Id> shiftIds) {
             promoted.addAll(shiftIds);
+            promoteCalls++;
             return new List<PW_PromotionResultDto>();
         }
 
