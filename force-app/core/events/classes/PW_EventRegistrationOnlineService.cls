@@ -87,7 +87,7 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
         PW_EventRegistrationOnlineRules.requireMayBook(event, contactId);
         PW_EventRegistrationOnlineBooking booking = plan(event, request);
         String checkoutKey = book(booking, contactId, event);
-        return PW_EventRegistrationOnlineViews.result(booking.registration, checkoutKey);
+        return answer(booking.registration, checkoutKey);
     }
 
     /**
@@ -112,7 +112,7 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
             mine.PW_Status__c != PW_EventRegistrationOnlineRules.REGISTERED &&
             mine.PW_Status__c != PW_EventRegistrationOnlineRules.WAITLISTED
         ) {
-            return PW_EventRegistrationOnlineViews.result(mine, null);
+            return answer(mine, null);
         }
         Set<Id> eventIds = new Set<Id>{ mine.PW_Event__c };
         PW_EventRegistrationOnlineWaitlist line = new PW_EventRegistrationOnlineWaitlist(
@@ -129,7 +129,7 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
         PW_EventRegistrationOnlineNotices notices = new PW_EventRegistrationOnlineNotices().cancelled(mine);
         line.addTickets(notices);
         notices.send();
-        return PW_EventRegistrationOnlineViews.result(mine, null);
+        return answer(mine, null);
     }
 
     /**
@@ -171,6 +171,15 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
         line.addTickets(notices);
         notices.send();
         return line.promoted.size();
+    }
+
+    // The answer for a booking: the ticket, or the place in line when the person is waitlisted.
+    private static PW_RegistrationResultDto answer(PW_Registration__c registration, String checkoutKey) {
+        PW_RegistrationResultDto result = PW_EventRegistrationOnlineViews.result(registration, checkoutKey);
+        result.waitlistPosition = registration.PW_Status__c == PW_EventRegistrationOnlineRules.WAITLISTED
+            ? registration.PW_Waitlist_Position__c?.intValue()
+            : null;
+        return result;
     }
 
     private static Id requireContact(PW_Identity identity) {

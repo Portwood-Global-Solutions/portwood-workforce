@@ -1,6 +1,7 @@
 /**
  * Tests for PW_EventRegistrationOnlineService against the EVT-003 scenarios in
- * score/acceptance/evt.feature for public pages, public bookings, and filling freed spots.
+ * score/acceptance/evt.feature for public pages, public bookings, and filling freed spots, and the
+ * EVT-010 scenarios for the place in line and the sold-out answer.
  * Signed-in bookings, cancelling, and My Tickets are in PW_EventRegistrationOnlineSignedInTest.
  * Messaging and the payments slot are test doubles.
  */
@@ -558,4 +559,124 @@ private class PW_EventRegistrationOnlineServiceTest {
     /**
      * Records the templated sends instead of sending them.
      */
+
+    // -------------------------------------------------------------------------------------------
+    // EVT-010: the place in line and the sold-out answer
+    // -------------------------------------------------------------------------------------------
+
+    @IsTest
+    static void registerMeAnswersThePlaceInLine() {
+        System.runAs(PW_EventOnlineTestKit.runner()) {
+            PW_EventOnlineTestKit.useFakes();
+            PW_Event__c run = fullEvent('Spring Fun Run');
+            PW_Ticket_Type__c adult = PW_EventOnlineTestKit.ticket(run.Id, 'Adult', new Map<String, Object>());
+            PW_EventOnlineTestKit.registration(
+                run.Id,
+                'Waitlisted',
+                new Map<String, Object>{ 'PW_Waitlist_Position__c' => 1, 'PW_Check_In_Ref__c' => null }
+            );
+            PW_Event__c swap = PW_EventOnlineTestKit.event('Book Swap');
+            PW_Ticket_Type__c seat = PW_EventOnlineTestKit.ticket(swap.Id, 'Seat', new Map<String, Object>());
+            Contact ana = PW_EventOnlineTestKit.person('Ana', 'Ruiz', 'ana.ruiz@example.org');
+            PW_RegistrationRequestDto booking = PW_EventOnlineTestKit.oneTicket(run.Id, adult.Id);
+            booking.joinWaitlist = true;
+            PW_RegistrationResultDto waiting = service().registerMe(PW_EventOnlineTestKit.signedIn(ana.Id), booking);
+            PW_RegistrationResultDto booked = service()
+                .registerMe(PW_EventOnlineTestKit.signedIn(ana.Id), PW_EventOnlineTestKit.oneTicket(swap.Id, seat.Id));
+            PW_RegistrationResultDto cancelled = service()
+                .cancelMyRegistration(PW_EventOnlineTestKit.signedIn(ana.Id), waiting.registrationId);
+            Assert.areEqual('Waitlisted', waiting.status, 'Ana joined the waitlist');
+            Assert.areEqual(2, waiting.waitlistPosition, 'Ana is second in line');
+            Assert.areEqual('Registered', booked.status, 'Ana booked the Book Swap');
+            Assert.isNull(booked.waitlistPosition, 'A booking has no place in line');
+            Assert.areEqual('Cancelled', cancelled.status, 'Ana left the waitlist');
+            Assert.isNull(cancelled.waitlistPosition, 'A cancelled booking has no place in line');
+        }
+    }
+
+    @IsTest
+    static void registerMeGivesTheNextPlaceAfter200PeopleWithinBudget() {
+        System.runAs(PW_EventOnlineTestKit.runner()) {
+            PW_EventOnlineTestKit.useFakes();
+            PW_Event__c run = fullEvent('Spring Fun Run');
+            PW_Ticket_Type__c adult = PW_EventOnlineTestKit.ticket(run.Id, 'Adult', new Map<String, Object>());
+            List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+            for (Integer place = 1; place <= 200; place++) {
+                rows.add(
+                    new Map<SObjectField, Object>{
+                        PW_Registration__c.PW_Waitlist_Position__c => place,
+                        PW_Registration__c.PW_Check_In_Ref__c => null
+                    }
+                );
+            }
+            PW_TestDataFactoryEvents.registration()
+                .withEvent(run.Id)
+                .withStatus('Waitlisted')
+                .withPartySize(1)
+                .insertRows(rows);
+            Contact ana = PW_EventOnlineTestKit.person('Ana', 'Ruiz', 'ana.ruiz@example.org');
+            PW_RegistrationRequestDto booking = PW_EventOnlineTestKit.oneTicket(run.Id, adult.Id);
+            booking.joinWaitlist = true;
+            Test.startTest();
+            PW_RegistrationResultDto waiting = service().registerMe(PW_EventOnlineTestKit.signedIn(ana.Id), booking);
+            Integer queries = Limits.getQueries();
+            Integer dml = Limits.getDmlStatements();
+            Test.stopTest();
+            Assert.areEqual(201, waiting.waitlistPosition, 'Ana is behind the 200 people already waiting');
+            Assert.isTrue(queries <= 9, 'registerMe stays within 9 SOQL queries, used ' + queries);
+            Assert.isTrue(dml <= 5, 'registerMe stays within 5 DML statements, used ' + dml);
+        }
+    }
+
+    @IsTest
+    static void registerPublicRefusesASoldOutTicketTheSameForEveryEmail() {
+        System.runAs(PW_EventOnlineTestKit.runner()) {
+            PW_EventOnlineTestKit.FakeSends sends = PW_EventOnlineTestKit.useFakes();
+            PW_Event__c run = PW_EventOnlineTestKit.event(
+                'Spring Fun Run',
+                21,
+                new Map<String, Object>{ 'PW_Waitlist_Enabled__c' => true }
+            );
+            PW_Ticket_Type__c adult = PW_EventOnlineTestKit.ticket(
+                run.Id,
+                'Adult',
+                new Map<String, Object>{ 'PW_Capacity__c' => 2 }
+            );
+            PW_EventOnlineTestKit.registration(
+                run.Id,
+                'Registered',
+                new Map<String, Object>{ 'PW_Party_Size__c' => 2, 'PW_Ticket_Type__c' => adult.Id }
+            );
+            PW_EventOnlineTestKit.person('Ana', 'Ruiz', 'ana.ruiz@example.org');
+            List<String> answers = new List<String>();
+            for (String email : new List<String>{ 'noa.park@example.org', 'ana.ruiz@example.org' }) {
+                try {
+                    service().registerPublic(PW_EventOnlineTestKit.publicBooking(run.Id, adult.Id, email));
+                    Assert.fail('A sold-out ticket is refused for ' + email);
+                } catch (PW_Exception error) {
+                    answers.add(error.getLabelKey() + ' ' + error.getMessage());
+                }
+            }
+            Assert.isTrue(answers[0].startsWith('PW_Error_Evt_Sold_Out'), 'The refusal is sold out: ' + answers[0]);
+            Assert.areEqual(answers[0], answers[1], 'Known and unknown emails get the same answer');
+            Assert.areEqual(
+                0,
+                [SELECT COUNT() FROM Contact WHERE Email = 'noa.park@example.org' WITH SYSTEM_MODE],
+                'No Contact is added for the new email'
+            );
+            Assert.areEqual(1, PW_EventOnlineTestKit.registrationsOn(run.Id).size(), 'No Registration is created');
+            Assert.areEqual(0, sends.sent.size(), 'No email is queued');
+        }
+    }
+
+    // An event with room for two that two people have already booked, with a waitlist.
+    private static PW_Event__c fullEvent(String name) {
+        PW_Event__c event = PW_EventOnlineTestKit.event(
+            name,
+            21,
+            new Map<String, Object>{ 'PW_Capacity__c' => 2, 'PW_Waitlist_Enabled__c' => true }
+        );
+        PW_EventOnlineTestKit.registration(event.Id, 'Registered', new Map<String, Object>{ 'PW_Party_Size__c' => 2 });
+        return event;
+    }
 }
