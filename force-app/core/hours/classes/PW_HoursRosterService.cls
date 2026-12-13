@@ -44,16 +44,17 @@ public with sharing class PW_HoursRosterService implements PW_IHoursRosterServic
     }
 
     /**
-     * Not built yet: comes with the shift lead tools.
-     * @param identity the resolved portal identity
-     * @param actions the roster taps
-     * @return never returns
+     * A shift lead checks people in, out, or marks no-shows on shifts they lead, through
+     * PW_HoursRosterSystem (system mode, limited to the lead's shifts).
+     * @param identity the resolved portal identity, which needs the lead scope
+     * @param actions the roster taps, at most 200
+     * @return one result per action, in order
      */
     public List<PW_RosterActionResultDto> applyLedRosterActions(
         PW_Identity identity,
         List<PW_RosterActionDto> actions
     ) {
-        throw PW_ContractSupport.notImplemented('Hours.applyLedRosterActions');
+        return new PW_HoursRosterSystem().applyLedRosterActions(identity, actions);
     }
 
     /**
@@ -76,13 +77,13 @@ public with sharing class PW_HoursRosterService implements PW_IHoursRosterServic
     }
 
     /**
-     * Not built yet: comes with the shift lead tools.
-     * @param identity the resolved portal identity
+     * A shift lead adds a walk-in to a shift they lead, today, through PW_HoursRosterSystem.
+     * @param identity the resolved portal identity, which needs the lead scope
      * @param request the walk-in's details
-     * @return never returns
+     * @return the person, their assignment, and whether they still need to sign a waiver
      */
     public PW_WalkInResultDto addLedWalkIn(PW_Identity identity, PW_WalkInRequestDto request) {
-        throw PW_ContractSupport.notImplemented('Hours.addLedWalkIn');
+        return new PW_HoursRosterSystem().addLedWalkIn(identity, request);
     }
 
     /**
@@ -105,23 +106,24 @@ public with sharing class PW_HoursRosterService implements PW_IHoursRosterServic
     }
 
     /**
-     * Not built yet: comes with the shift lead tools.
-     * @param identity the resolved portal identity
-     * @param request the Close out wizard's answers
-     * @return never returns
+     * A shift lead closes out a shift they lead, through PW_HoursRosterSystem.
+     * @param identity the resolved portal identity, which needs the lead scope
+     * @param request the Close out answers
+     * @return what closing out did
      */
     public PW_CloseOutResultDto closeOutLedShift(PW_Identity identity, PW_CloseOutRequestDto request) {
-        throw PW_ContractSupport.notImplemented('Hours.closeOutLedShift');
+        return new PW_HoursRosterSystem().closeOutLedShift(identity, request);
     }
 
     /**
-     * Not built yet: comes with QR self check-in.
-     * @param identity the resolved portal identity
+     * The signed-in person checks themselves in with the shift's QR code, through
+     * PW_HoursRosterSystem.
+     * @param identity the resolved portal identity, which needs the self scope
      * @param request the scanned code and location
-     * @return never returns
+     * @return their booking after the check-in
      */
     public PW_RosterActionResultDto selfCheckIn(PW_Identity identity, PW_SelfCheckInRequestDto request) {
-        throw PW_ContractSupport.notImplemented('Hours.selfCheckIn');
+        return new PW_HoursRosterSystem().selfCheckIn(identity, request);
     }
 
     private static PW_Shift__c findShift(PW_Shift__c shift, Id shiftId) {

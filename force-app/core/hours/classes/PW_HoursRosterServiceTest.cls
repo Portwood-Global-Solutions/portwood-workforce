@@ -211,9 +211,9 @@ private class PW_HoursRosterServiceTest {
         }
     }
 
-    private class LaterOperation extends Attempt {
+    private class PortalOperation extends Attempt {
         private final Integer which;
-        LaterOperation(Integer which) {
+        PortalOperation(Integer which) {
             this.which = which;
         }
         protected override void run() {
@@ -749,19 +749,19 @@ private class PW_HoursRosterServiceTest {
     // ------------------------------------------------------------- later operations
 
     @IsTest
-    static void leadAndSelfCheckInOperationsAreNotBuiltYet() {
+    static void leadAndSelfCheckInNeedASession() {
         User staff = coordinator();
         List<String> keys = new List<String>();
         List<PW_RosterActionResultDto> none;
         System.runAs(staff) {
             for (Integer i = 0; i < 4; i++) {
-                keys.add(new LaterOperation(i).refusal());
+                keys.add(new PortalOperation(i).refusal());
             }
             none = service().applyRosterActions(null);
         }
 
         for (String key : keys) {
-            Assert.areEqual('PW_Error_Not_Implemented', key, 'Each answers not built yet');
+            Assert.areEqual('PW_Error_Not_Authorized', key, 'Each needs a portal session with the right scope');
         }
         Assert.areEqual(0, none.size(), 'No actions, no results');
     }

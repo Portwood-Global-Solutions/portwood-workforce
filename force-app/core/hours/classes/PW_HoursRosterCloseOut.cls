@@ -4,10 +4,11 @@
  * Completed, all in one DML statement; one Assignment Changed event goes out per changed
  * Assignment; then PW_HoursThankYouJob sends the people who came a PW_Thank_You email after the
  * close-out commits. Someone who never checked out
- * gets the shift's length; someone who left early gets check-in to the time they left. Runs in
- * user mode.
+ * gets the shift's length; someone who left early gets check-in to the time they left. Runs in user mode for staff;
+ * PW_HoursRosterSystem runs it in system mode for a shift lead, after checking they lead the shift.
  */
-public with sharing class PW_HoursRosterCloseOut {
+public inherited sharing class PW_HoursRosterCloseOut {
+    private AccessLevel mode = AccessLevel.USER_MODE;
     private static final String TEMPLATE_THANK_YOU = 'PW_Thank_You';
 
     private final PW_Shift__c shift;
@@ -117,7 +118,7 @@ public with sharing class PW_HoursRosterCloseOut {
             records.add(new PW_Shift__c(Id = shift.Id, PW_Status__c = PW_HoursRosterRules.STATUS_COMPLETED));
         }
         if (!records.isEmpty()) {
-            Database.update(records, AccessLevel.USER_MODE);
+            PW_HoursRosterRules.updateAll(records, mode);
         }
         PW_HoursRosterRules.publish(events);
     }
@@ -142,5 +143,15 @@ public with sharing class PW_HoursRosterCloseOut {
         // Sent after the close-out commits, so the emails never hold up or undo the hours.
         System.enqueueJob(new PW_HoursThankYouJob(sends, shift.Id));
         return sends.size();
+    }
+
+    /**
+     * Saves with the given access level instead of user mode.
+     * @param level SYSTEM_MODE only from PW_HoursRosterSystem, after its lead and scope checks
+     * @return this, to chain
+     */
+    public PW_HoursRosterCloseOut inMode(AccessLevel level) {
+        mode = level;
+        return this;
     }
 }

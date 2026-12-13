@@ -1,9 +1,11 @@
 /**
  * One Hours.addWalkIn call on a shift that is on today (HRS-001): finds the person by email, else
  * by first name, last name, and phone, or makes a new Contact, then checks them in on their
- * booking on the shift or on a new Walk-In booking. Runs in user mode.
+ * booking on the shift or on a new Walk-In booking. Runs in user mode for staff;
+ * PW_HoursRosterSystem runs it in system mode for a shift lead, after checking they lead the shift.
  */
-public with sharing class PW_HoursRosterWalkIn {
+public inherited sharing class PW_HoursRosterWalkIn {
+    private AccessLevel mode = AccessLevel.USER_MODE;
     private static final String SOURCE_WALK_IN = 'Walk-In';
 
     private final PW_HoursRosterSelector selector;
@@ -60,7 +62,7 @@ public with sharing class PW_HoursRosterWalkIn {
             PW_Emergency_Contact_Name__c = PW_HoursRosterRules.blankToNull(request.emergencyContactName),
             PW_Emergency_Contact_Phone__c = PW_HoursRosterRules.blankToNull(request.emergencyContactPhone)
         );
-        Database.insert(person, AccessLevel.USER_MODE);
+        PW_HoursRosterRules.insertAll(new List<SObject>{ person }, mode);
         return person.Id;
     }
 
@@ -72,7 +74,7 @@ public with sharing class PW_HoursRosterWalkIn {
             PW_Source__c = SOURCE_WALK_IN,
             PW_Check_In_Time__c = Datetime.now()
         );
-        Database.insert(booking, AccessLevel.USER_MODE);
+        PW_HoursRosterRules.insertAll(new List<SObject>{ booking }, mode);
         return booking.Id;
     }
 
@@ -81,15 +83,27 @@ public with sharing class PW_HoursRosterWalkIn {
             booking.PW_Status__c != PW_HoursRosterRules.STATUS_CHECKED_IN &&
             booking.PW_Status__c != PW_HoursRosterRules.STATUS_COMPLETED
         ) {
-            Database.update(
-                new PW_Assignment__c(
-                    Id = booking.Id,
-                    PW_Status__c = PW_HoursRosterRules.STATUS_CHECKED_IN,
-                    PW_Check_In_Time__c = Datetime.now()
-                ),
-                AccessLevel.USER_MODE
+            PW_HoursRosterRules.updateAll(
+                new List<SObject>{
+                    new PW_Assignment__c(
+                        Id = booking.Id,
+                        PW_Status__c = PW_HoursRosterRules.STATUS_CHECKED_IN,
+                        PW_Check_In_Time__c = Datetime.now()
+                    )
+                },
+                mode
             );
         }
         return booking.Id;
+    }
+
+    /**
+     * Saves with the given access level instead of user mode.
+     * @param level SYSTEM_MODE only from PW_HoursRosterSystem, after its lead and scope checks
+     * @return this, to chain
+     */
+    public PW_HoursRosterWalkIn inMode(AccessLevel level) {
+        mode = level;
+        return this;
     }
 }

@@ -1,10 +1,11 @@
 /**
  * One Hours.applyRosterActions call (HRS-001): applies each tap to the Assignments in memory, then
  * saves the changed ones in one DML statement, publishes one Assignment Changed event per changed
- * Assignment, and queues Waitlist.promoteNext for shifts that lost someone to a no-show. Runs in
- * user mode.
+ * Assignment, and queues Waitlist.promoteNext for shifts that lost someone to a no-show. Runs in user mode for staff;
+ * PW_HoursRosterSystem runs it in system mode for a shift lead, after checking they lead the shift.
  */
-public with sharing class PW_HoursRosterRun {
+public inherited sharing class PW_HoursRosterRun {
+    private AccessLevel mode = AccessLevel.USER_MODE;
     private static final Integer EARLY_GRACE_MINUTES = 15;
     private static final String CHANGE_UNDONE = 'Undone';
 
@@ -58,7 +59,7 @@ public with sharing class PW_HoursRosterRun {
         for (Id recordId : lastChange.keySet()) {
             changed.add(PW_HoursRosterRules.writable(records.get(recordId)));
         }
-        List<Database.SaveResult> saves = Database.update(changed, false, AccessLevel.USER_MODE);
+        List<Database.SaveResult> saves = PW_HoursRosterRules.updateEach(changed, mode);
         List<PW_Assignment_Changed__e> events = new List<PW_Assignment_Changed__e>();
         Set<Id> failed = new Set<Id>();
         for (Integer i = 0; i < saves.size(); i++) {
@@ -176,5 +177,15 @@ public with sharing class PW_HoursRosterRun {
                 result.status = oldStatus.get(result.assignmentId);
             }
         }
+    }
+
+    /**
+     * Saves with the given access level instead of user mode.
+     * @param level SYSTEM_MODE only from PW_HoursRosterSystem, after its lead and scope checks
+     * @return this, to chain
+     */
+    public PW_HoursRosterRun inMode(AccessLevel level) {
+        mode = level;
+        return this;
     }
 }

@@ -134,6 +134,48 @@ public inherited sharing class PW_HoursRosterRules {
     }
 
     /**
+     * Inserts records in user mode, or in system mode for PW_HoursRosterSystem's checked callers.
+     * @param records the records; their Ids are set
+     * @param mode the caller's access level
+     */
+    public static void insertAll(List<SObject> records, AccessLevel mode) {
+        if (mode == AccessLevel.SYSTEM_MODE) {
+            Database.insert(records, AccessLevel.SYSTEM_MODE);
+        } else {
+            Database.insert(records, AccessLevel.USER_MODE);
+        }
+    }
+
+    /**
+     * Updates records, all or none, in user mode, or in system mode for PW_HoursRosterSystem's
+     * checked callers.
+     * @param records the records
+     * @param mode the caller's access level
+     */
+    public static void updateAll(List<SObject> records, AccessLevel mode) {
+        if (mode == AccessLevel.SYSTEM_MODE) {
+            Database.update(records, AccessLevel.SYSTEM_MODE);
+        } else {
+            Database.update(records, AccessLevel.USER_MODE);
+        }
+    }
+
+    /**
+     * Updates what can be updated and reports the rest, in user mode, or in system mode for
+     * PW_HoursRosterSystem's checked callers.
+     * @param records the records
+     * @param mode the caller's access level
+     * @return one result per record
+     */
+    public static List<Database.SaveResult> updateEach(List<SObject> records, AccessLevel mode) {
+        if (mode == AccessLevel.SYSTEM_MODE) {
+            return Database.update(records, false, AccessLevel.SYSTEM_MODE);
+        }
+        return Database.update(records, false, AccessLevel.USER_MODE);
+    }
+
+    /**
+     * Publishes Assignment Changed events, when there are any.
      * Publishes events, after the transaction commits.
      * @param events the events; none is fine
      */
