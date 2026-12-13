@@ -717,7 +717,12 @@ cards:
     goal: "Add the Where step to the New Program wizard that SHF-004 built: it lists the locations from
       ShiftGeneration.listLocations (inactive ones left out), and the place picked becomes each new
       role's Location in the draft (RoleDraft.locationId). The step is optional, and the review step reads
-      the place back. A follow-up of SHF-004: it changes that card's wizard folder after it merges."
+      the place back. A follow-up of SHF-004: it changes that card's wizard folder after it merges. Its
+      strings are in score/labels/program-wizard-where.yaml. In score/screens/program-wizard.yaml (SHF-004's
+      file, which this card may change as its follow-up), the /programs/new route gets
+      ShiftGeneration.listLocations in calls and a step between name and roles: { id: where, field:
+      locationId, checks: [an active location, or none] }. The article choose-where-a-program-happens is
+      deferred to the SHF-008 catch-up."
     score_slices:
       - score/contracts/shift-generation.yaml#listLocations
       - score/contracts/shift-generation.yaml#saveProgramDraft
@@ -731,6 +736,8 @@ cards:
       - SHF-004
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/program-wizard/
+      - score/screens/program-wizard.yaml
+      - score/labels/program-wizard-where.yaml
       - docs/how-to/choose-where-a-program-happens.md
       - docs/how-to/images/choose-where-a-program-happens/
     test_files:
@@ -929,7 +936,7 @@ cards:
         - 'SHF-006: tests written apart from the code (CalendarScreen.test.tsx); regression scripts tests/regression/ui/shf/SHF-006.spec.ts and tests/regression/api/shf/SHF-006.spec.ts pass every scenario, with no fixme; the article manage-shifts-on-the-calendar with a screenshot of every step'
         - 'SHF-007: tests written apart from the code (PW_ShiftGenerationOpeningsServiceTest.cls, PW_ShiftGenerationOpeningsSelectorTest.cls, PW_ShiftGenerationOpeningsSystemTest.cls); regression scripts tests/regression/api/shf/SHF-007.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'SHF-009: tests written apart from the code (PW_ShiftGenerationLocationsServiceTest.cls, PW_ShiftGenerationLocationsSelectorTest.cls); regression scripts tests/regression/api/shf/SHF-009.spec.ts pass every scenario, with no fixme'
-        - 'SHF-010: tests written apart from the code (WhereStep.test.tsx); regression scripts tests/regression/ui/shf/SHF-010.spec.ts and tests/regression/api/shf/SHF-010.spec.ts pass every scenario, with no fixme; the article choose-where-a-program-happens with a screenshot of every step'
+        - 'SHF-010: tests written apart from the code (WhereStep.test.tsx); regression scripts tests/regression/ui/shf/SHF-010.spec.ts and tests/regression/api/shf/SHF-010.spec.ts pass every scenario, with no fixme; the article choose-where-a-program-happens with a screenshot of every step (deferred: SHF-010 merged without it, so it is written here)'
         - 'SHF-011: tests written apart from the code (CloseForADay.test.tsx); regression scripts tests/regression/ui/shf/SHF-011.spec.ts and tests/regression/api/shf/SHF-011.spec.ts pass every scenario, with no fixme; the article close-a-location-for-a-day with a screenshot of every step'
       bulk: []
       negative:
