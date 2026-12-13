@@ -109,7 +109,26 @@ private class PW_KioskCheckInSystemTest {
     @IsTest
     static void aBadSessionOrRetiredKioskAnswers401AndChangesNothing() {
         Setup given = new Setup();
-        Map<String, Object> checkInBody = new Map<String, Object>{ 'assignmentId' => given.booking.Id };
+        Map<String, Map<String, Object>> bodies = new Map<String, Map<String, Object>>{
+            'searchRoster' => new Map<String, Object>{ 'searchText' => 'Av' },
+            'kioskCheckIn' => new Map<String, Object>{ 'assignmentId' => given.booking.Id },
+            'kioskCheckOut' => new Map<String, Object>{ 'assignmentId' => given.booking.Id },
+            'kioskWalkIn' => new Map<String, Object>{
+                'request' => new Map<String, Object>{
+                    'shiftId' => given.booking.PW_Shift__c,
+                    'firstName' => 'Wes',
+                    'lastName' => 'Walker'
+                }
+            },
+            'kioskScanTicket' => new Map<String, Object>{ 'ticketCode' => 'GALA-0001' },
+            'kioskEquipment' => new Map<String, Object>{
+                'request' => new Map<String, Object>{
+                    'assignmentId' => given.booking.Id,
+                    'equipmentIds' => new List<Id>(),
+                    'action' => 'CheckOut'
+                }
+            }
+        };
         List<String> sessions = new List<String>{
             null,
             '',
@@ -137,10 +156,10 @@ private class PW_KioskCheckInSystemTest {
         List<RestResponse> answers = new List<RestResponse>();
         System.runAs(guest()) {
             for (Integer index = 0; index < sessions.size(); index++) {
-                Map<String, Object> body = new Map<String, Object>(checkInBody);
+                String operation = operations[Math.mod(index, operations.size())];
+                Map<String, Object> body = new Map<String, Object>(bodies.get(operation));
                 body.put('session', sessions[index]);
-                body.put('searchText', 'Av');
-                answers.add(post(operations[Math.mod(index, operations.size())], body));
+                answers.add(post(operation, body));
             }
         }
         for (RestResponse answer : answers) {
