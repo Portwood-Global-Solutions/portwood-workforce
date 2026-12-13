@@ -7265,6 +7265,16 @@
           }
         },
         {
+          "apiName": "PW_Request_Sent_On__c",
+          "type": "DateTime",
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Paid_On__c",
           "type": "DateTime",
           "required": false,

@@ -177,7 +177,7 @@ Feature: Hours
     And the answer has completed 2, noShows 1, hoursRecorded 5.00, and thankYousQueued 2
     And a Message with Template "PW_Thank_You" and Status "Queued" exists for Ana and for Ben, and none for Dee
     And a PW_Assignment_Changed__e event is published for each of the three Assignments
-    And the call stays within 5 SOQL queries and 3 DML statements
+    And the call stays within 5 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.closeOutShift @negative
   Scenario: Closing out a shift that was removed is refused
@@ -197,7 +197,7 @@ Feature: Hours
     And Dee's Assignment has Status "No Show"
     And the Shift has Status "Completed"
     And a Message with Template "PW_Thank_You" and Status "Queued" exists for Ana and for Ben
-    And the call stays within 6 SOQL queries and 3 DML statements
+    And the call stays within 6 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.closeOutLedShift @lead @negative @security
   Scenario: A shift lead cannot close out a shift they do not lead
@@ -221,7 +221,7 @@ Feature: Hours
     Then Ana's Assignment has Status "Checked In" and Check-In Time 8:55 today
     And the answer has status "Checked In" and checkedInAt 8:55 today
     And a PW_Assignment_Changed__e event is published with New Status "Checked In"
-    And the call stays within 5 SOQL queries and 2 DML statements
+    And the call stays within 5 SOQL queries and 3 DML statements
 
   @card:HRS-001 @api @op:Hours.selfCheckIn @guest @negative
   Scenario: Self check-in twice answers that the person is already checked in

@@ -911,6 +911,58 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 250
+  - id: IDN-011
+    title: One set of words for the sign-in email
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A22: since A21 the core's PW_MagicLinkEmailJob sends the sign-in email with PW_Email_Magic_Link_Subject
+      and PW_Email_Magic_Link_Body (score/labels/platform.yaml). The template PW_Login_Link and its labels
+      PW_Email_Login_Link_Subject and PW_Email_Login_Link_Body say the same thing and nothing sends them, so
+      translators would keep two copies in step. Search the Apex classes, both UI bundles, and the flows for
+      any reader of PW_Login_Link or PW_Email_Login_Link_*; if none, remove the template from
+      score/templates/portal-identity.yaml and the email.loginLink keys from
+      score/labels/email-portal-identity.yaml, and regenerate. Carry over any wording from them that reads
+      better into the platform labels, keeping the {0}, {1}, and {2} placeholders. If a reader exists, point
+      it at the PW_Email_Magic_Link_* labels first. A follow-up of IDN-001 and IDN-009."
+    score_slices:
+      - score/templates/portal-identity.yaml
+      - score/labels/email-portal-identity.yaml
+      - score/labels/platform.yaml
+    implements: []
+    consumes: []
+    follows:
+      - IDN-009
+    files:
+      - score/templates/portal-identity.yaml
+      - score/labels/email-portal-identity.yaml
+    test_files:
+      - tests/regression/api/idn/IDN-011.spec.ts
+    read_only:
+      - score/labels/platform.yaml
+      - force-app/core/main/default/classes/PW_MagicLinkEmailJob.cls
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-001
+      - IDN-009
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - The sign-in email has one set of words
+    test_plan:
+      unit:
+        - no Apex class, UI bundle, or flow reads PW_Login_Link or PW_Email_Login_Link_*, and the generated
+          CustomLabels and Spanish translation no longer hold them
+      bulk: []
+      negative:
+        - requestSignIn still sends one email with the code and link after the template is gone
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
   - id: IDN-007
     title: 'Catch up the IDN cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -932,6 +984,7 @@ cards:
       - IDN-008
       - IDN-009
       - IDN-010
+      - IDN-011
     files: []
     test_files: []
     read_only:
@@ -946,6 +999,7 @@ cards:
       - IDN-008
       - IDN-009
       - IDN-010
+      - IDN-011
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios: []
@@ -960,6 +1014,7 @@ cards:
         - 'IDN-008: tests written apart from the code (PW_PortalIdentityProfileServiceTest.cls, PW_PortalIdentityEmailChangeServiceTest.cls, PW_PortalIdentityEmailChangeSelectorTest.cls, PW_PortalIdentityEmailChangeSystemTest.cls); regression scripts tests/regression/api/idn/IDN-008.spec.ts and tests/regression/ui/idn/IDN-008.spec.ts pass every scenario, with no fixme; a red team pass over confirmEmailChange and the email change in saveMyProfile, with tests/security/api/email-change.security.test.ts passing'
         - 'IDN-009: tests written apart from the code (PW_MagicLinkServiceTest.cls, PW_MagicLinkServiceAbuseTest.cls, PW_SharedLimitTest.cls, PW_MagicLinkEmailJobTest.cls, PW_PortalIdentitySignInServiceTest.cls); regression scripts tests/regression/api/idn/IDN-009.spec.ts and tests/regression/ui/idn/IDN-009.spec.ts pass every scenario, with no fixme; the red team re-test of 8-digit codes passes'
         - 'IDN-010: tests written apart from the code (PeoplePicker.test.tsx); regression scripts tests/regression/api/idn/IDN-010.spec.ts and tests/regression/ui/idn/IDN-010.spec.ts pass every scenario, with no fixme; the article find-people-for-portal-sign-ins with a screenshot of every step'
+        - 'IDN-011: regression scripts tests/regression/api/idn/IDN-011.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -968,4 +1023,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3600
+      changed_lines: 4000

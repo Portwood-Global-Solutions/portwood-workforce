@@ -1046,6 +1046,10 @@
         <name>PW_Evt_Scan_Wrong_Event</name>
     </customLabels>
     <customLabels>
+        <label>Hogar {0}</label>
+        <name>PW_Household_Name</name>
+    </customLabels>
+    <customLabels>
         <label>Más horas de las que dura el turno.</label>
         <name>PW_Hrs_Flag_Longer_Than_Shift</name>
     </customLabels>

@@ -20,6 +20,7 @@ parts:
   Slots: Slot setup, the test request, the Give link, and gifts.
   Checks: Request background checks, take results, and review them.
   Payments: Checkout requests and payment results for paid registrations.
+  Checkout: Send saved checkout requests to the payment app, as the Automated Process user (A22).
   Stipends: Expense claims, payout batches, and payout results.
 
 objects:
@@ -313,7 +314,14 @@ operations:
     budget: { soql: 2, dml: 2, cpuMs: 800 }
   requestCheckout:
     part: Payments
-    summary: Publish a checkout request for paid registrations.
+    summary: >-
+      Save a checkout request for paid registrations: one Payment per Registration, Status Pending, with a
+      new Correlation ID as Request ID and Request Sent On blank. A22: it does not publish. A site guest
+      cannot publish PW_Provider_Request__e, even from system-mode Apex, so the packaged flow
+      PW_Payment_Request_Publish sends each saved request from a scheduled path that runs as the Automated
+      Process user (publishCheckoutRequests), and the hourly PW_CheckoutRequestJob sends any the flow
+      missed. Every caller takes the same path, so staff and guest checkouts behave the same. The answer's
+      published is false; requestKey is the Correlation ID the result must bring back.
     callers: [system]
     exposure: [internal]
     inputs:
@@ -324,6 +332,27 @@ operations:
     writes: [Payment]
     publishes: [ProviderRequest]
     budget: { soql: 3, dml: 2, cpuMs: 1500 }
+  publishCheckoutRequests:
+    part: Checkout
+    summary: >-
+      Publish PW_Provider_Request__e for saved checkout requests (A22): each given Payment with Status
+      Pending, a Request ID, and Request Sent On blank gets one event with Slot Payment, its Record ID, and
+      its Request ID as Correlation ID, and Request Sent On is set. A Payment already sent, or no longer
+      Pending, is skipped, so a second run never sends twice. Called by the invocable action
+      PW_PublishCheckoutAction from the scheduled path of the flow PW_Payment_Request_Publish, which runs as
+      the Automated Process user, and by the hourly PW_CheckoutRequestJob for requests older than 15 minutes
+      that are still unsent. Runs in PW_ProviderSlotsCheckoutSystem. Answers how many were sent.
+    callers: [system]
+    exposure: [invocable]
+    invocable: PW_PublishCheckoutAction
+    inputs:
+      paymentIds: { type: List<Id>, maxItems: 200 }
+    output: Integer
+    errors: [PW_Error_Too_Many, PW_Error_Prv_Slot_Not_Ready]
+    reads: [Payment, ProviderAdapter]
+    writes: [Payment]
+    publishes: [ProviderRequest]
+    budget: { soql: 2, dml: 2, cpuMs: 1500 }
   recordPaymentResults:
     part: Payments
     summary: >-
@@ -463,3 +492,6 @@ operations:
     reads: [Payout, PayoutBatch]
     writes: [Payout, PayoutBatch, Message]
     budget: { soql: 2, dml: 3, cpuMs: 1500 }
+
+jobs:
+  PW_CheckoutRequestJob: { schedule: 'hourly', calls: publishCheckoutRequests, batchSize: 200 }

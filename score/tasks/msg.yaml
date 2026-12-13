@@ -25,7 +25,7 @@ cards:
       anyone with an address; merge values marked secret go only into the email handed to Salesforce, and the
       Message body, PW_ErrorLog, and debug output get the label email.hiddenValue instead; a send with a
       secret value is never held to send later (it goes now or fails its row). Keep the secret names in step with SECRET_MERGE_NAMES (score/templates/README.md) and the urgent templates with optOut urgent: today PW_Login_Link, PW_Address_Change_Approve, PW_Address_Change_Verify, and PW_Address_Changed. An emailAddress send uses
-      TemplatedSend.language (blank is English). A21: one-click links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret), never by hand; Messaging's secret names gain confirmLink and cancelLink. The composer sets PW_Sent_By__c to the running user and saves TemplatedSend.threadRef on the Message. A conversation template (PW_Staff_Reply, conversation: true) logs only the message merge value as the body, is never held, and fails its row with PW_Error_Msg_Daily_Limit at the daily limit."
+      TemplatedSend.language (blank is English). A21: one-click links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret), never by hand; Messaging's secret names gain confirmLink and cancelLink. The composer sets PW_Sent_By__c to the running user and saves TemplatedSend.threadRef on the Message. A conversation template (PW_Staff_Reply, conversation: true) logs only the message merge value as the body, is never held, and fails its row with PW_Error_Msg_Daily_Limit at the daily limit. A22: a conversation template is never skipped for Email Opt Out or Preferred Channel (score/templates/README.md)."
     score_slices:
       - score/contracts/messaging.yaml#Sends
       - score/model/people.yaml#Contact
@@ -122,7 +122,6 @@ cards:
       - force-app/core/messaging/classes/PW_MessagingInboxSelector.cls
       - force-app/core/messaging/classes/PW_MessagingInboxSystem.cls
     test_files:
-      - force-app/core/messaging/classes/PW_MessagingInboxServiceTest.cls
       - force-app/core/messaging/classes/PW_MessagingInboxSelectorTest.cls
       - force-app/core/messaging/classes/PW_MessagingInboxSystemTest.cls
       - tests/regression/api/msg/MSG-002.spec.ts
@@ -151,7 +150,7 @@ cards:
       unit:
         - 'listThreads: Conversations for the Messages screen; budget 3 SOQL, 0 DML, 1500 ms CPU'
         - 'replyToVolunteer: A coordinator answers a volunteer; the reply is logged on the thread; budget 3
-          SOQL, 1 DML, 800 ms CPU'
+          SOQL, 2 DML, 800 ms CPU'
         - "listMyMessages: The signed-in volunteer's conversation with the org; budget 1 SOQL, 0 DML, 300 ms
           CPU"
         - 'replyAsVolunteer: The signed-in volunteer writes to the org from the portal; budget 2 SOQL, 1 DML,
@@ -599,6 +598,7 @@ cards:
       - force-app/core/messaging/classes/PW_MessagingBroadcastsSelectorTest.cls
       - force-app/core/messaging/classes/PW_ReminderJobTest.cls
       - tests/regression/api/msg/MSG-007.spec.ts
+      - force-app/core/messaging/classes/PW_MessagingInboxServiceTest.cls
     read_only:
       - score/contracts/messaging.yaml
       - force-app/core/contracts/classes/
@@ -639,7 +639,7 @@ cards:
         - "sendReminders: Send shift and event reminders whose lead time has come (Portwood Settings: 48 and 3
           hours by default; a volunteer's own lead time wins); budget 5 SOQL, 2 DML, 8000 ms CPU"
         - "replyToVolunteer sends through Messaging.sendTemplated with templateKey PW_Staff_Reply and the thread's
-          threadRef, and its budget stays 3 SOQL, 1 DML"
+          threadRef, and its budget is 3 SOQL, 2 DML (A22: the second marks unread messages Read, only when there are any)"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -725,8 +725,9 @@ cards:
       mints one secret per booking, builds confirmLink and cancelLink with
       PW_MessagingPreferencesService.oneClickKey(secret, action), passes them as secret merge values, and
       stores linkDigest(secret) and Link Expires On (the shift or event start) on the reminder's Message. A
-      one-click Cancel of a shift (applyOneClick) goes through Assignment.cancelAssignments as the system, so
-      the spot goes to the waitlist and the cancel notice is the same as any other cancel. A follow-up of
+      one-click Cancel of a shift (applyOneClick) checks the digest first, then calls
+      PW_AssignmentSystem.cancelAsSystem (ASG-001, A22), so the spot goes to the waitlist and the cancel
+      notice is the same as any other cancel. A follow-up of
       MSG-003 and MSG-007."
     score_slices:
       - score/contracts/messaging.yaml#sendReminders
@@ -753,6 +754,7 @@ cards:
       - force-app/core/contracts/classes/
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/msg.feature
+      - force-app/core/assignment/classes/PW_AssignmentSystem.cls
     depends_on:
       - MSG-003
       - MSG-007
@@ -762,6 +764,7 @@ cards:
       scenarios:
         - A shift reminder carries one-click Confirm and Cancel links
         - A one-click Cancel from a reminder hands the spot to the waitlist
+        - A forged or expired one-click Cancel key cancels nothing
     test_plan:
       unit:
         - each reminder's Message stores linkDigest(secret) and Link Expires On, and its body shows the hidden-value

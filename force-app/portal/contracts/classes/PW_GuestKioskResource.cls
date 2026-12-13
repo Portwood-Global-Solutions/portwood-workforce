@@ -86,7 +86,7 @@ global without sharing class PW_GuestKioskResource {
      * must sign first. A real Assignment on another place's or another day's roster answers Not
      * Here; an Id that is not an Assignment answers Not Authorized.
      *
-     * Callers: kioskToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here.
      */
     public class KioskCheckInCall implements PW_ContractSupport.Call {
@@ -106,7 +106,7 @@ global without sharing class PW_GuestKioskResource {
      * The JSON body of Kiosk.kioskCheckOut: check someone out at the kiosk; hours come from the
      * times.
      *
-     * Callers: kioskToken. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here, PW_Error_Hrs_Not_Checked_In.
      */
     public class KioskCheckOutCall implements PW_ContractSupport.Call {
@@ -127,9 +127,10 @@ global without sharing class PW_GuestKioskResource {
      * at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver
      * next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff
      * Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4
-     * SOQL and 2 DML, counted here (A21).
+     * SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household
+     * step.
      *
-     * Callers: kioskToken. Budget: 10 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 10 SOQL, 5 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited.
      */
     public class KioskWalkInCall implements PW_ContractSupport.Call {
