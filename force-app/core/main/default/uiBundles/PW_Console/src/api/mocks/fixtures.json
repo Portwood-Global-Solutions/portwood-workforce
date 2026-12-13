@@ -1071,7 +1071,14 @@
       "roleCount": 3,
       "upcomingShifts": 3,
       "openSpots": 3,
-      "hoursToDate": 12.5
+      "hoursToDate": 12.5,
+      "roles": [
+        {
+          "roleId": "a0PPW0002861553522",
+          "name": "Sample name",
+          "visibility": "Same as Program"
+        }
+      ]
     },
     "PromotionResult": {
       "shiftId": "a0PPW0000354958296",
@@ -1228,6 +1235,11 @@
       "visibility": "Same as Program",
       "requirementIds": ["a0PPW0003734100929"],
       "skillIds": ["a0PPW0002099773711"]
+    },
+    "RoleSummary": {
+      "roleId": "a0PPW0002861553522",
+      "name": "Sample name",
+      "visibility": "Same as Program"
     },
     "RosterAction": {
       "assignmentId": "a0PPW0000221000106",
@@ -1470,7 +1482,8 @@
       "endsOn": "2027-03-31",
       "weeksAhead": 3,
       "skipDates": ["2027-03-06"],
-      "visibility": "Same as Role"
+      "visibility": "Same as Role",
+      "eventId": "a0PPW0004257518321"
     },
     "ShiftPreview": {
       "startsAt": "2027-03-06T15:00:00.000Z",
@@ -3220,7 +3233,14 @@
       "roleCount": 3,
       "upcomingShifts": 3,
       "openSpots": 3,
-      "hoursToDate": 12.5
+      "hoursToDate": 12.5,
+      "roles": [
+        {
+          "roleId": "a0PPW0002861553522",
+          "name": "Sample name",
+          "visibility": "Same as Program"
+        }
+      ]
     },
     "ShiftGeneration.publishProgram": {
       "programId": "a0PPW0000355763777",
@@ -3229,7 +3249,14 @@
       "roleCount": 3,
       "upcomingShifts": 3,
       "openSpots": 3,
-      "hoursToDate": 12.5
+      "hoursToDate": 12.5,
+      "roles": [
+        {
+          "roleId": "a0PPW0002861553522",
+          "name": "Sample name",
+          "visibility": "Same as Program"
+        }
+      ]
     },
     "ShiftGeneration.listPrograms": [
       {
@@ -3239,7 +3266,14 @@
         "roleCount": 3,
         "upcomingShifts": 3,
         "openSpots": 3,
-        "hoursToDate": 12.5
+        "hoursToDate": 12.5,
+        "roles": [
+          {
+            "roleId": "a0PPW0002861553522",
+            "name": "Sample name",
+            "visibility": "Same as Program"
+          }
+        ]
       }
     ],
     "ShiftGeneration.previewPattern": [

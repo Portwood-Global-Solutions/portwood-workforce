@@ -597,6 +597,20 @@ export class SetupClient {
   }
 }
 
+/** ShiftGeneration: Programs, roles, and shifts: the New program and New shift schedule wizards, repeating patterns that generate shifts weeks ahead (skipping closed dates), the calendar, bulk edit and copy, cancelling shifts, and the one-click bad-weather cancel for a location and day. A pattern run, a preview, or a copy makes at most Most Shifts per Pattern Run (PW_Shift_Limit__c, 500 by default) shifts at once. Who approves hours: a program's Who Approves Hours wins when it is not Org Default; Org Default uses Who Approves Hours in Portwood Settings. */
+export class ShiftGenerationClient {
+  private readonly transport: PwTransport;
+
+  constructor(transport: PwTransport) {
+    this.transport = transport;
+  }
+
+  /** Open shifts for the portal's Sign Up for Shifts page, soonest first: only shifts with Status Open and spots left, starting in the future, whose visibility resolves to Public (Same as Role follows the role, and the role's Same as Program follows the program), in Active programs. Volunteers Only and Invite Only shifts never appear here. At most 200 rows. */
+  listOpenShifts(input: InputOf<'ShiftGeneration.listOpenShifts'>): Promise<OutputOf<'ShiftGeneration.listOpenShifts'>> {
+    return this.transport.invoke('ShiftGeneration.listOpenShifts', input);
+  }
+}
+
 /** Swaps: Self-service scheduling: a volunteer offers a shift, an eligible volunteer claims it, and the coordinator approves (or it auto-approves by setting); leads and coordinators flag coverage gaps that email the best-fit volunteers in waves until filled; and a nightly auto-fill offers open shifts within 72 hours in ranked waves. Rules (each a Portwood Setting): a shift can be offered or claimed until Swap Cutoff (Hours Before) (PW_Swap_Cutoff_Hours__c, 12 by default) before it starts. Approving a swap, by a coordinator or automatically when Approve Swaps Automatically is on, cancels the offered Assignment (Cancel Reason "Swapped") and makes a Confirmed Assignment for the claimant with Source Swap, so the shift's filled count does not change. Declining leaves the shift with the person who offered it; they may offer it again. Coverage waves email People per Coverage Round (PW_Coverage_Wave_Size__c, 10) of the best-fit eligible volunteers (Matching.scoreForShift), and the next wave goes out after Minutes Between Coverage Rounds (PW_Coverage_Wave_Minutes__c, 60) while spots stay open. When Fill Coverage Automatically (PW_Coverage_Auto_Fill__c) is on, the first person who says yes gets the spot; when off, a coordinator confirms. The nightly auto-fill runs only when Nightly Auto-Fill On (PW_Auto_Fill_Enabled__c, feature key autoFill) is on, for shifts in the next Auto-Fill Window (Hours) (PW_Auto_Fill_Hours__c, 72). */
 export class SwapsClient {
   private readonly transport: PwTransport;
@@ -725,6 +739,7 @@ export interface PortalClient {
   readonly recognition: RecognitionClient;
   readonly screening: ScreeningClient;
   readonly setup: SetupClient;
+  readonly shiftGeneration: ShiftGenerationClient;
   readonly swaps: SwapsClient;
   readonly training: TrainingClient;
   readonly waitlist: WaitlistClient;
@@ -754,6 +769,7 @@ export function createPortalClient(transport: PwTransport): PortalClient {
     recognition: new RecognitionClient(transport),
     screening: new ScreeningClient(transport),
     setup: new SetupClient(transport),
+    shiftGeneration: new ShiftGenerationClient(transport),
     swaps: new SwapsClient(transport),
     training: new TrainingClient(transport),
     waitlist: new WaitlistClient(transport),

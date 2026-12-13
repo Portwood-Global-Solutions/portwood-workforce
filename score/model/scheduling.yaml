@@ -87,6 +87,13 @@ objects:
         relationshipLabel: Shift Patterns
         help: Where the shifts happen. Leave blank to use the role's location.
         sample: { kind: parent, blank: 0.5 }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Shift_Patterns
+        relationshipLabel: Shift Patterns
+        help: The event these shifts staff, if any. Each new shift gets it.
+        sample: { kind: parent, blank: 0.9 }
       PW_Lead_Contact__c:
         type: Lookup(Contact)
         label: Usual Lead

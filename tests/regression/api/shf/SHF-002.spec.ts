@@ -126,6 +126,26 @@ test.describe('SHF-002 Shift generation service: patterns', () => {
     );
 
     test.fixme(
+        'A schedule for an event puts the event on the pattern and on every shift it makes @card:SHF-002',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:SHF-002 @api @op:ShiftGeneration.publishPattern
+            // Given a coordinator
+            // And a Role "Sorter" and a Published Event "Spring Food Drive" on the next two Saturdays
+            // When the coordinator publishes a schedule for "Spring Food Drive" every Saturday from 9:00 for 180 minutes, 6 people, starting next Saturday, 2 weeks ahead
+            // Then the Shift Pattern for "Sorter" has Event "Spring Food Drive"
+            //   """
+            //   PW_Shift_Pattern__c.PW_Event__c -> PW_Event__c by Name
+            //   """
+            // And both Shifts it made have Event "Spring Food Drive"
+            //   """
+            //   PW_Shift__c.PW_Event__c -> PW_Event__c by Name
+            //   """
+            // And a schedule published with no event leaves Event blank on the pattern and its shifts
+        }
+    );
+
+    test.fixme(
         'Publish pattern is refused for an unreadable rule and saves nothing @card:SHF-002',
         { tag: '@api' },
         async () => {

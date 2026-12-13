@@ -411,10 +411,10 @@ Feature: Assignment
   # ASG-004 Sign up for a shift (portal)
   # ---------------------------------------------------------------------------
 
-  @card:ASG-004 @api @ui @op:Matching.recommendShifts @op:Assignment.claimShift @guest
+  @card:ASG-004 @api @ui @op:ShiftGeneration.listOpenShifts @op:Assignment.claimShift @guest
   Scenario: A volunteer signs up for an open shift
     Given an Active volunteer "Ana Ruiz" with a Valid waiver, signed in to the portal
-    And an open Shift "Saturday Food Sort" tomorrow with 3 Open Spots that matches Ana
+    And an open public Shift "Saturday Food Sort" tomorrow with 3 Open Spots
     When Ana opens Sign Up for Shifts and presses Sign up on "Saturday Food Sort"
     Then the page says she is signed up and shows the shift time and place
     And Ana has an Assignment on the shift with Status "Confirmed" and Source "Portal"
@@ -463,9 +463,9 @@ Feature: Assignment
     Then every control is reachable with visible focus and nothing is cut off
     And axe finds no WCAG 2.1 AA violations
 
-  @card:ASG-004 @ui @op:Matching.recommendShifts @guest @bulk
-  Scenario: A list of 200 recommended shifts stays usable
-    Given Ana is signed in and 200 open shifts match her
+  @card:ASG-004 @ui @op:ShiftGeneration.listOpenShifts @guest @bulk
+  Scenario: A list of 200 open shifts stays usable
+    Given Ana is signed in and 200 open public shifts are listed
     When Ana opens Sign Up for Shifts
     Then the list is paged and can be sorted by date
     And every shift can be reached by keyboard

@@ -14,7 +14,7 @@ public interface PW_IShiftGenerationPatternsService {
      * Show the shifts a schedule would make, with skipped closed dates, before Publish (up to the
      * shift limit).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
      * @param draft Draft.
      * @return one entry per item: one shift the pattern would make, or skip, shown before Publish.
@@ -24,7 +24,7 @@ public interface PW_IShiftGenerationPatternsService {
     /**
      * Save a schedule and generate its shifts for the weeks ahead.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
      * @param draft Draft.
      * @return what generating from one pattern did.

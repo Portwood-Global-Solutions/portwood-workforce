@@ -82,6 +82,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>PW_GuestShiftGenerationResource</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>PW_GuestSwapsResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>

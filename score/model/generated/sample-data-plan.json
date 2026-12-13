@@ -2173,6 +2173,7 @@
       "count": 8,
       "dependsOn": [
         "Contact",
+        "PW_Event__c",
         "PW_Location__c",
         "PW_Role__c"
       ],
@@ -2309,6 +2310,16 @@
           "rule": {
             "kind": "parent",
             "blank": 0.5
+          }
+        },
+        {
+          "apiName": "PW_Event__c",
+          "type": "Lookup",
+          "required": false,
+          "referenceTo": "PW_Event__c",
+          "rule": {
+            "kind": "parent",
+            "blank": 0.9
           }
         },
         {

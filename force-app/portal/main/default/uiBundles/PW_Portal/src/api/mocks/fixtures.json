@@ -591,6 +591,24 @@
       "done": true,
       "messageKey": "sample.key"
     },
+    "OpenShiftQuery": {
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "programIds": ["a0PPW0000163930471"],
+      "chapterIds": ["a0PPW0003745240108"]
+    },
+    "OpenShiftView": {
+      "shiftId": "a0PPW0002453021217",
+      "roleName": "Sample role name",
+      "programName": "Sample program name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "locationName": "Sample location name",
+      "eventName": "Sample event name",
+      "spotsLeft": 3
+    },
     "PlacementHoursInput": {
       "placementId": "a0PPW0001368731441",
       "entryDate": "2027-03-06",
@@ -2025,6 +2043,18 @@
       "accentColor": "#1b5e8c",
       "giveEnabled": true
     },
+    "ShiftGeneration.listOpenShifts": [
+      {
+        "shiftId": "a0PPW0002453021217",
+        "roleName": "Sample role name",
+        "programName": "Sample program name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "locationName": "Sample location name",
+        "eventName": "Sample event name",
+        "spotsLeft": 3
+      }
+    ],
     "Swaps.offerMyShift": {
       "swapId": "a0PPW0000752772256",
       "assignmentId": "a0PPW0001511123730",

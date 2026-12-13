@@ -49,4 +49,10 @@ public inherited sharing class PW_ProgramViewDto {
      */
     @AuraEnabled
     public Decimal hoursToDate;
+
+    /**
+     * The program's roles, by name. At most 200 items.
+     */
+    @AuraEnabled
+    public List<PW_RoleSummaryDto> roles;
 }

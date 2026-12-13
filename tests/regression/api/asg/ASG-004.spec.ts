@@ -8,9 +8,9 @@ import { test } from '../../lib/fixtures.ts';
 
 test.describe('ASG-004 Sign up for a shift', () => {
     test.fixme('A volunteer signs up for an open shift @card:ASG-004', { tag: '@api' }, async () => {
-        // Tags: @card:ASG-004 @api @ui @op:Matching.recommendShifts @op:Assignment.claimShift @guest
+        // Tags: @card:ASG-004 @api @ui @op:ShiftGeneration.listOpenShifts @op:Assignment.claimShift @guest
         // Given an Active volunteer "Ana Ruiz" with a Valid waiver, signed in to the portal
-        // And an open Shift "Saturday Food Sort" tomorrow with 3 Open Spots that matches Ana
+        // And an open public Shift "Saturday Food Sort" tomorrow with 3 Open Spots
         // When Ana opens Sign Up for Shifts and presses Sign up on "Saturday Food Sort"
         // Then the page says she is signed up and shows the shift time and place
         // And Ana has an Assignment on the shift with Status "Confirmed" and Source "Portal"
