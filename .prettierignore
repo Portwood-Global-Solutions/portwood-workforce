@@ -33,8 +33,9 @@ force-app/core/main/default/classes/PW_TestDataFactory*.cls
 score/model/generated/
 # Tokens generator (tools/generators/tokens)
 force-app/core/main/default/staticresources/PW_Tokens.css
-# Labels: hand-written until the labels generator owns it; Prettier would change the label text
-force-app/core/main/default/labels/
+# Labels generator (tools/generators/labels): Prettier rewraps <value> and changes the label text
+force-app/*/main/default/labels/
+force-app/*/main/default/translations/
 # Generated TypeScript in the UI bundles (the bundles' own .prettierignore lists the same folders)
 force-app/*/main/default/uiBundles/*/src/styles/tokens.css
 force-app/*/main/default/uiBundles/*/src/api/generated/

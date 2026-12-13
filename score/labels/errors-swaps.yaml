@@ -1,0 +1,31 @@
+# Error messages from score/contracts/swaps.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+swaps.error.notYours:
+  customLabel: PW_Error_Swp_Not_Yours
+  en: You can only offer your own shifts.
+  es: Solo puedes ofrecer tus propios turnos.
+  es_review: true
+  description: A volunteer tried to offer a shift that is not theirs.
+
+swaps.error.alreadyClaimed:
+  customLabel: PW_Error_Swp_Already_Claimed
+  en: Someone already claimed this shift.
+  es: Alguien ya tomó este turno.
+  es_review: true
+  description: A volunteer tried to claim a swap someone else took first.
+
+swaps.error.tooLate:
+  customLabel: PW_Error_Swp_Too_Late
+  en: This shift starts too soon to swap.
+  es: Este turno empieza muy pronto para cambiarlo.
+  es_review: true
+  description: The time to swap before the shift has passed.
+
+swaps.error.ownOffer:
+  customLabel: PW_Error_Swp_Own_Offer
+  en: You can't claim your own shift.
+  es: No puedes tomar tu propio turno.
+  es_review: true
+  description: A volunteer tried to claim a shift they offered.

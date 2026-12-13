@@ -1,0 +1,17 @@
+# Error messages from score/contracts/eligibility.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+eligibility.error.unknownShift:
+  customLabel: PW_Error_Elg_Unknown_Shift
+  en: We couldn't find that shift. It may have been canceled.
+  es: No encontramos ese turno. Puede que lo hayan cancelado.
+  es_review: true
+  description: The eligibility check got a shift that does not exist.
+
+eligibility.error.ruleFailed:
+  customLabel: PW_Error_Elg_Rule_Failed
+  en: A sign-up check your team added stopped working. Tell your admin.
+  es: Una regla de inscripción que agregó tu equipo dejó de funcionar. Avísale a tu administrador.
+  es_review: true
+  description: A custom eligibility rule added by the org failed.

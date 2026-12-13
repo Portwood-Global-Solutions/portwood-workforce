@@ -1,0 +1,52 @@
+# Error messages from score/contracts/hours.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+hours.error.notCheckedIn:
+  customLabel: PW_Error_Hrs_Not_Checked_In
+  en: Check this person in before you check them out.
+  es: Registra la entrada de esta persona antes de registrar su salida.
+  es_review: true
+  description: Staff tried to check out someone who never checked in.
+
+hours.error.shiftNotToday:
+  customLabel: PW_Error_Hrs_Shift_Not_Today
+  en: You can only check people in on the day of the shift.
+  es: Solo puedes registrar la entrada el día del turno.
+  es_review: true
+  description: Check-in was tried on a day other than the shift's day.
+
+hours.error.badCode:
+  customLabel: PW_Error_Hrs_Bad_Code
+  en: That code didn't work. Ask the shift lead for the code.
+  es: Ese código no funcionó. Pide el código al líder del turno.
+  es_review: true
+  description: The self check-in code was wrong.
+
+hours.error.tooFar:
+  customLabel: PW_Error_Hrs_Too_Far
+  en: You need to be at the location to check in.
+  es: Tienes que estar en el lugar para registrar tu entrada.
+  es_review: true
+  description: Self check-in was tried too far from the shift's location.
+
+hours.error.hoursTooHigh:
+  customLabel: PW_Error_Hrs_Hours_Too_High
+  en: That is more hours than fit in one day.
+  es: Son más horas de las que caben en un día.
+  es_review: true
+  description: The hours entered are more than fit in one day.
+
+hours.error.alreadyDecided:
+  customLabel: PW_Error_Hrs_Already_Decided
+  en: These hours were already approved or rejected.
+  es: Estas horas ya fueron aprobadas o rechazadas.
+  es_review: true
+  description: Someone tried to decide hours that were already decided.
+
+hours.error.notYourShift:
+  customLabel: PW_Error_Hrs_Not_Your_Shift
+  en: You can only do this for shifts you lead.
+  es: Solo puedes hacer esto en los turnos que diriges.
+  es_review: true
+  description: A shift lead tried to act on a shift they do not lead.

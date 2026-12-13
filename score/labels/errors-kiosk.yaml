@@ -1,0 +1,31 @@
+# Error messages from score/contracts/kiosk.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+kiosk.error.locked:
+  customLabel: PW_Error_Ksk_Locked
+  en: This kiosk is locked. Enter the unlock code.
+  es: Este quiosco está bloqueado. Escribe el código para desbloquearlo.
+  es_review: true
+  description: The kiosk is locked and needs the unlock code.
+
+kiosk.error.retired:
+  customLabel: PW_Error_Ksk_Retired
+  en: This kiosk was turned off. Ask a coordinator to set it up again.
+  es: Este quiosco fue apagado. Pide a un coordinador que lo configure de nuevo.
+  es_review: true
+  description: Staff retired the kiosk device.
+
+kiosk.error.notHere:
+  customLabel: PW_Error_Ksk_Not_Here
+  en: That person isn't on today's list at this kiosk.
+  es: Esa persona no está en la lista de hoy en este quiosco.
+  es_review: true
+  description: The person picked at the kiosk has no shift there today.
+
+kiosk.error.equipmentOut:
+  customLabel: PW_Error_Ksk_Equipment_Out
+  en: That item is already checked out.
+  es: Ese artículo ya está prestado.
+  es_review: true
+  description: Someone tried to check out equipment that is already out.

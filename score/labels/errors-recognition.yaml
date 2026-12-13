@@ -1,0 +1,17 @@
+# Error messages from score/contracts/recognition.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+recognition.error.noThreshold:
+  customLabel: PW_Error_Rec_No_Threshold
+  en: Set a number of hours or a number of shifts.
+  es: Pon un número de horas o un número de turnos.
+  es_review: true
+  description: A recognition milestone has no hours goal and no shifts goal.
+
+recognition.error.noDocumentProvider:
+  customLabel: PW_Error_Rec_No_Document_Provider
+  en: Certificates need a document provider. Check Portwood Settings.
+  es: Los certificados necesitan un proveedor de documentos. Revisa la Configuración de Portwood.
+  es_review: true
+  description: A certificate or letter was asked for, but no document provider is set.

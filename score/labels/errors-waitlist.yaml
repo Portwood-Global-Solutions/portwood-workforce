@@ -1,0 +1,17 @@
+# Error messages from score/contracts/waitlist.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+waitlist.error.notWaitlisted:
+  customLabel: PW_Error_Wtl_Not_Waitlisted
+  en: That person is not on the waitlist for this shift.
+  es: Esa persona no está en la lista de espera de este turno.
+  es_review: true
+  description: Staff acted on a waitlist entry that does not exist.
+
+waitlist.error.orderMismatch:
+  customLabel: PW_Error_Wtl_Order_Mismatch
+  en: The waitlist changed while you were sorting it. Reload and try again.
+  es: La lista de espera cambió mientras la ordenabas. Vuelve a cargarla e inténtalo de nuevo.
+  es_review: true
+  description: The waitlist order sent no longer matches the saved list.

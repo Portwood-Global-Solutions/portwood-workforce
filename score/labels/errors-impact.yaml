@@ -1,0 +1,17 @@
+# Error messages from score/contracts/impact.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+impact.error.metricInactive:
+  customLabel: PW_Error_Imp_Metric_Inactive
+  en: That outcome is turned off. Pick another or turn it back on.
+  es: Ese resultado está apagado. Elige otro o vuelve a encenderlo.
+  es_review: true
+  description: Staff picked an impact outcome that is turned off.
+
+impact.error.negativeValue:
+  customLabel: PW_Error_Imp_Negative_Value
+  en: Type a number that is 0 or more.
+  es: Escribe un número que sea 0 o más.
+  es_review: true
+  description: An impact value was below zero.

@@ -1,0 +1,38 @@
+# Error messages from score/contracts/import.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+import.error.badFile:
+  customLabel: PW_Error_Mig_Bad_File
+  en: We couldn't read that file. Save it as CSV and try again.
+  es: No pudimos leer ese archivo. Guárdalo como CSV e inténtalo de nuevo.
+  es_review: true
+  description: The import file is not a CSV file Portwood can read.
+
+import.error.noEmailColumn:
+  customLabel: PW_Error_Mig_No_Email_Column
+  en: Match a column to Email so Portwood can find people.
+  es: Elige la columna del correo electrónico para que Portwood encuentre a las personas.
+  es_review: true
+  description: The import has no column matched to Email.
+
+import.error.undoExpired:
+  customLabel: PW_Error_Mig_Undo_Expired
+  en: This import can't be undone anymore.
+  es: Ya no se puede deshacer esta importación.
+  es_review: true
+  description: The time to undo this import has passed.
+
+import.error.noV4s:
+  customLabel: PW_Error_Mig_No_V4s
+  en: Volunteers for Salesforce isn't installed in this org.
+  es: Volunteers for Salesforce no está instalado en esta organización.
+  es_review: true
+  description: A V4S import was started in an org without Volunteers for Salesforce.
+
+import.error.trialFirst:
+  customLabel: PW_Error_Mig_Trial_First
+  en: Try 10 rows first, then run the rest.
+  es: Prueba primero con 10 filas y luego importa el resto.
+  es_review: true
+  description: A full import was started before the 10-row trial run.

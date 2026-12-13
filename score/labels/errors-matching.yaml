@@ -1,0 +1,24 @@
+# Error messages from score/contracts/matching.yaml.
+# Services throw PW_Exception with the custom label; the Console and the portal show the
+# same words. A service card that adds an error adds it here. Format: score/labels/README.md.
+
+matching.error.inviteTaken:
+  customLabel: PW_Error_Mat_Invite_Taken
+  en: Thanks! Someone else took this spot first. Here are other shifts that need you.
+  es: ¡Gracias! Otra persona tomó este lugar primero. Aquí hay otros turnos que te necesitan.
+  es_review: true
+  description: A volunteer answered an invite after the spot was filled.
+
+matching.error.inviteExpired:
+  customLabel: PW_Error_Mat_Invite_Expired
+  en: This invite has expired.
+  es: Esta invitación ya venció.
+  es_review: true
+  description: A volunteer answered an invite after it expired.
+
+matching.error.badTime:
+  customLabel: PW_Error_Mat_Bad_Time
+  en: The end time must be after the start time.
+  es: La hora de fin debe ser después de la hora de inicio.
+  es_review: true
+  description: A matching search had an end time before its start time.
