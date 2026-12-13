@@ -83,7 +83,7 @@ private class PW_MagicLinkServiceTest {
                 known.expiresInMinutes,
                 'The result says how long the code lasts'
             );
-            Assert.areEqual(2, queued, 'Both requests queue the email job');
+            Assert.areEqual(1, queued, 'Only the known address queues the email job (red team RT-12)');
         }
         List<PW_Login_Challenge__c> saved = challenges();
         Assert.areEqual(2, saved.size(), 'Both requests store a challenge');

@@ -1,9 +1,12 @@
 /**
- * Tests for the abuse limits in PW_MagicLinkService (red team RT-01, RT-02, RT-07, RT-10): only the
- * newest challenge is live, code checks are limited per network and per day, requests per day, and
- * a challenge for an address the Contact no longer has never signs in.
+ * Tests for the abuse limits in PW_MagicLinkService (red team RT-01, RT-02, RT-07, RT-10, RT-11,
+ * RT-12): only the newest challenge is live, code checks are limited per network, per day, and
+ * across the whole org, requests per day, the org's daily emails stop new challenges, and a
+ * challenge for an address the Contact no longer has never signs in.
  */
-@IsTest(testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_SourceNetwork')
+@IsTest(
+    testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_SignInLimits, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_SourceNetwork'
+)
 private class PW_MagicLinkServiceAbuseTest {
     private static final String CODE = '123456';
 
@@ -144,6 +147,117 @@ private class PW_MagicLinkServiceAbuseTest {
             }
             Assert.areEqual(new List<String>{ 'code', 'request' }, refused, 'Both day caps hold after 20 hours');
             Assert.areEqual(1, challenges().size(), 'No new challenge is stored');
+        }
+    }
+
+    private static void fillBucket(String key, Integer count) {
+        PW_TestDataFactory.createRateLimitBuckets(
+            new List<Map<Schema.SObjectField, Object>>{
+                new Map<Schema.SObjectField, Object>{
+                    PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex(key),
+                    PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now(),
+                    PW_Rate_Limit_Bucket__c.PW_Count__c => count
+                }
+            }
+        );
+    }
+
+    private static Decimal bucketCount(String key) {
+        String digest = PW_Digest.sha256Hex(key);
+        List<PW_Rate_Limit_Bucket__c> buckets = [
+            SELECT PW_Count__c
+            FROM PW_Rate_Limit_Bucket__c
+            WHERE PW_Bucket_Digest__c = :digest
+            WITH SYSTEM_MODE
+        ];
+        return buckets.isEmpty() ? 0 : buckets[0].PW_Count__c;
+    }
+
+    private static Integer warnings(String text) {
+        Test.getEventBus().deliver();
+        Integer found = 0;
+        for (PW_Error_Log__c log : [
+            SELECT PW_Message__c
+            FROM PW_Error_Log__c
+            WHERE PW_Severity__c = :PW_ErrorLog.SEVERITY_WARNING
+            WITH SYSTEM_MODE
+        ]) {
+            found += log.PW_Message__c.contains(text) ? 1 : 0;
+        }
+        return found;
+    }
+
+    @IsTest
+    static void tooManyWrongCodesAcrossTheOrgTurnCodesOffButNotLinks() {
+        System.runAs(runner()) {
+            Contact person = PW_TestDataFactory.createContacts(1)[0];
+            String linkValue = PW_Digest.randomUrlValue();
+            challengeFor(
+                person,
+                new Map<Schema.SObjectField, Object>{
+                    PW_Login_Challenge__c.PW_Link_Digest__c => PW_Digest.sha256Hex(linkValue)
+                }
+            );
+            fillBucket(PW_SignInLimits.ORG_WRONG_CODES_KEY, PW_SignInLimits.orgWrongCodeCap());
+            List<String> refused = new List<String>();
+            for (Integer i = 0; i < 2; i++) {
+                try {
+                    PW_MagicLinkService.exchangeCode(person.Email, CODE, null);
+                } catch (PW_Exception.RateLimitedException error) {
+                    refused.add('right code');
+                }
+            }
+            Assert.areEqual(2, refused.size(), 'Past the org limit even a right code is refused, for everyone');
+            Assert.isTrue(PW_MagicLinkService.exchangeLink(linkValue, null).success, 'The link still signs in');
+            Assert.areEqual(1, warnings('Wrong Codes per 15 Minutes'), 'Going over is logged once');
+        }
+    }
+
+    @IsTest
+    static void aRightCodeDoesNotCountAgainstTheOrgLimit() {
+        System.runAs(runner()) {
+            Contact person = PW_TestDataFactory.createContacts(1)[0];
+            challengeFor(person, new Map<Schema.SObjectField, Object>());
+            RestContext.request = new RestRequest();
+            RestContext.request.remoteAddress = '198.51.100.9';
+            Assert.isFalse(PW_MagicLinkService.exchangeCode(person.Email, '000000', null).success, 'Wrong code');
+            Assert.isTrue(PW_MagicLinkService.exchangeCode(person.Email, CODE, null).success, 'Right code');
+            Assert.areEqual(
+                1,
+                bucketCount(PW_SignInLimits.ORG_WRONG_CODES_KEY),
+                'Only the wrong code counts across the org'
+            );
+            Assert.areEqual(0, warnings('Wrong Codes'), 'Nothing is logged under the limit');
+        }
+    }
+
+    @IsTest
+    static void onceTheOrgsEmailsAreUsedUpNoChallengeOrJobIsIssued() {
+        Contact person;
+        System.runAs(runner()) {
+            person = PW_TestDataFactory.createContacts(1)[0];
+            challengeFor(person, new Map<Schema.SObjectField, Object>());
+            fillBucket(PW_SignInLimits.ORG_EMAILS_KEY, PW_SignInLimits.dailyEmailCap());
+        }
+        System.runAs(guestLike()) {
+            Test.startTest();
+            PW_MagicLinkService.RequestResult known = PW_MagicLinkService.requestLink(person.Email, null);
+            PW_MagicLinkService.RequestResult unknown = PW_MagicLinkService.requestLink('nobody@example.org', null);
+            Integer queued = Limits.getQueueableJobs();
+            Test.stopTest();
+            Assert.areEqual(JSON.serialize(known), JSON.serialize(unknown), 'The answer does not change');
+            Assert.areEqual(0, queued, 'No email job is queued');
+        }
+        List<PW_Login_Challenge__c> saved = challenges();
+        Assert.areEqual(3, saved.size(), 'Each request still stores a challenge, so the timing matches');
+        Assert.isNull(saved[1].PW_Contact__c, 'The new challenge for the known address can never sign in');
+        Assert.areEqual(
+            PW_SignInLimits.dailyEmailCap() + 1,
+            bucketCount(PW_SignInLimits.ORG_EMAILS_KEY),
+            'Only the known address counts against the daily emails'
+        );
+        System.runAs(runner()) {
+            Assert.areEqual(1, warnings('Sign-In Emails per Day'), 'Reaching the cap is logged');
         }
     }
 

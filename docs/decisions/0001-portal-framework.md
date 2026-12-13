@@ -153,7 +153,7 @@ The Movement 0 red team (`docs/security/m0-red-team.md`) found one problem in th
 4. **Send `Cache-Control: no-store`** on every answer, success or failure.
 5. **Take the username and password only from the POST body**, never the query string, and refuse values longer than the platform allows (username 80 characters, password 128).
 
-**Tests the portal card must make pass.** Point `PW_LOGIN_PATH` at the real resource and run `tests/security/api`: `[RT-06] the large org mode login endpoint must rate-limit repeated failures` and `[RT-06] the large org mode login endpoint must not hand a frontdoor URL to page script` are red against the spike today and must be green against the real resource. Add Apex tests for the two limits, with 200 usernames from one network.
+**Tests the portal card must make pass.** Point `PW_LOGIN_PATH` at the real resource and run `tests/security/api`: `[RT-06] the large org mode login endpoint must rate-limit repeated failures` and `[RT-06] the large org mode login endpoint must not hand a frontdoor URL to page script` are red against the spike today and must be green against the real resource. Until then they are `test.todo`, tagged `@card:POR-001`, so they run without failing the suite; when the card is done, make them plain tests. `npm run generate:check` fails if POR-001 is marked done while they are still todo (`tests/security/README.md`). Add Apex tests for the two limits, with 200 usernames from one network.
 
 ## How to rerun the spike
 

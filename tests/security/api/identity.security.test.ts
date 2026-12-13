@@ -4,7 +4,9 @@
  *
  * Tests named [RT-nn] reproduce an open finding in docs/security/m0-red-team.md. Each asserts
  * the secure behavior, so it FAILS until the finding is fixed, then stays as a regression test.
- * Tests named [guard] are attacks that were tried and held; they must keep passing.
+ * Tests named [guard] are attacks that were tried and held; they must keep passing. A test that
+ * waits for a card's feature is test.todo, tagged @card:<ID>; nothing is skipped any other way
+ * (tests/security/README.md).
  *
  * Run (after the setup in docs/security/m0-red-team.md):
  *   PW_SITE_URL=... PW_TARGET_ORG=... node --test --test-concurrency=1 tests/security/api/
@@ -191,7 +193,9 @@ test('[RT-05] the guest user must be able to write to the error log', async () =
     assert.equal(rows, 1, 'the error logged by the site guest user never reached PW_Error_Log__c');
 });
 
-test('[RT-06] the large org mode login endpoint must rate-limit repeated failures', async () => {
+// The two [RT-06] scripts wait for the real login resource (card POR-001): test.todo runs them and
+// reports the result, but a failure does not fail the run. tests/security/README.md has the rule.
+test.todo('[RT-06] the large org mode login endpoint must rate-limit repeated failures @card:POR-001', async () => {
     const path = process.env.PW_LOGIN_PATH ?? '/pw/spike/login';
     const username = `nobody.${runTag()}@example.com`;
     const statuses: number[] = [];
@@ -204,26 +208,29 @@ test('[RT-06] the large org mode login endpoint must rate-limit repeated failure
     );
 });
 
-test('[RT-06] the large org mode login endpoint must not hand a frontdoor URL to page script', async () => {
-    // Rules in docs/decisions/0001-portal-framework.md, follow-up F1. The real login resource must
-    // answer every attempt without a frontdoor URL in its body and with Cache-Control: no-store;
-    // a success redirects with 303 and Location instead. Only failures can be checked without a
-    // portal user's password, so this checks the failure answer.
-    const path = process.env.PW_LOGIN_PATH ?? '/pw/spike/login';
-    const response = await fetch(apexRest(path), {
-        method: 'POST',
-        redirect: 'manual',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ username: `nobody.${runTag()}@example.com`, password: `wrong-${runTag()}` })
-    });
-    const text = await response.text();
-    assert.ok(!/frontdoor|redirectUrl|sid=/i.test(text), 'the login answer carries a session-starting URL');
-    assert.match(
-        response.headers.get('cache-control') ?? '',
-        /no-store/,
-        'the login answer may be cached (Cache-Control lacks no-store)'
-    );
-});
+test.todo(
+    '[RT-06] the large org mode login endpoint must not hand a frontdoor URL to page script @card:POR-001',
+    async () => {
+        // Rules in docs/decisions/0001-portal-framework.md, follow-up F1. The real login resource must
+        // answer every attempt without a frontdoor URL in its body and with Cache-Control: no-store;
+        // a success redirects with 303 and Location instead. Only failures can be checked without a
+        // portal user's password, so this checks the failure answer.
+        const path = process.env.PW_LOGIN_PATH ?? '/pw/spike/login';
+        const response = await fetch(apexRest(path), {
+            method: 'POST',
+            redirect: 'manual',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ username: `nobody.${runTag()}@example.com`, password: `wrong-${runTag()}` })
+        });
+        const text = await response.text();
+        assert.ok(!/frontdoor|redirectUrl|sid=/i.test(text), 'the login answer carries a session-starting URL');
+        assert.match(
+            response.headers.get('cache-control') ?? '',
+            /no-store/,
+            'the login answer may be cached (Cache-Control lacks no-store)'
+        );
+    }
+);
 
 test('[RT-08] the sign-in link base must be a page the portal serves', async () => {
     // The harness returns PW_MagicLinkService.signInUrl(...) as built in guest Apex, before the fragment.

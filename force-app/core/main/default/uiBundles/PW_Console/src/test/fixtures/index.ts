@@ -2870,6 +2870,7 @@ export const settingsFixtures: readonly SettingsMetadata[] = [
     PW_Max_Wrong_Tries__c: 5,
     PW_Requests_Per_Hour__c: 10,
     PW_Daily_Link_Emails__c: 1000,
+    PW_Org_Wrong_Tries__c: 50,
     PW_Portal_Url__c: null,
     PW_Guardian_Age__c: 18,
     PW_Lapse_Days__c: 120,

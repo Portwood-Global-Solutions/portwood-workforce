@@ -1,6 +1,6 @@
 /**
  * Record access for portal sign-in: Portal Sessions, Login Challenges, the Contact or User behind
- * them, and the sign-in pepper.
+ * them, the sign-in pepper, and the org's site addresses.
  *
  * Why system mode and without sharing: the portal guest user holds no object permissions and no
  * sharing (by design, see the guest-safe endpoint standards), yet sign-in must find the Contact
@@ -30,12 +30,9 @@ public without sharing class PW_IdentitySystem {
         if (String.isNotBlank(pepperValue)) {
             return pepperValue;
         }
+        // getOrgDefaults never returns null: with no saved value it returns an empty setting.
         PW_Identity_Setting__c setting = PW_Identity_Setting__c.getOrgDefaults();
-        if (setting != null && String.isNotBlank(setting.PW_Pepper__c)) {
-            pepperValue = setting.PW_Pepper__c;
-        } else {
-            pepperValue = makePepper(setting == null ? null : setting.Id);
-        }
+        pepperValue = String.isNotBlank(setting.PW_Pepper__c) ? setting.PW_Pepper__c : makePepper(setting.Id);
         return pepperValue;
     }
 
@@ -210,6 +207,19 @@ public without sharing class PW_IdentitySystem {
             LIMIT 1
         ];
         return details.isEmpty() ? null : details[0].SecureUrl;
+    }
+
+    /**
+     * The org's own site domains (Experience Cloud and Salesforce Sites, custom domains included),
+     * lowercase. Portal Address must be on one of them (red team note R2).
+     * @return the domains
+     */
+    public static Set<String> siteHosts() {
+        Set<String> hosts = new Set<String>();
+        for (Domain siteDomain : [SELECT Domain FROM Domain WITH SYSTEM_MODE LIMIT :MAX_ROWS]) {
+            hosts.add(siteDomain.Domain.toLowerCase());
+        }
+        return hosts;
     }
 
     /**

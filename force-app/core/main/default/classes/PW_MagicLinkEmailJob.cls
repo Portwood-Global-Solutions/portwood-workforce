@@ -1,7 +1,8 @@
 /**
  * Sends magic-link sign-in emails after the request that created the challenge has saved.
- * `PW_MagicLinkService.requestLink` queues one job per request, for known and unknown addresses
- * alike, so both take the same time; the job for an unknown address has nothing to send.
+ * `PW_MagicLinkService.requestLink` queues a job only for a known address whose email is within
+ * the org's daily cap, never for an unknown one, so a made-up address uses no async Apex (red team
+ * RT-12). A job sends every delivery it is given in one go.
  *
  * The job runs as whoever asked for the link, usually the portal guest user, who cannot read
  * Contacts and must not be given that access. So the email goes to an address, not to a Contact
@@ -10,8 +11,8 @@
  * volunteer typed. The sign-in link is built here from the portal's address (red team RT-08).
  *
  * Sending stops for the day once the org has sent Sign-In Emails per Day (Portwood Settings,
- * default 1000) or when the org's daily email allowance would run out (red team RT-07); each skip
- * is logged as a warning.
+ * default 1000; `requestLink` stops issuing at the same cap) or when the org's daily email
+ * allowance would run out (red team RT-07); each skip is logged as a warning.
  *
  * The subject and body come from custom labels `PW_Email_Magic_Link_Subject` and
  * `PW_Email_Magic_Link_Body` (body placeholders: {0} code, {1} sign-in link, {2} minutes valid).
@@ -23,13 +24,10 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
     public static final String SUBJECT_LABEL = 'PW_Email_Magic_Link_Subject';
     /** Label with the email body. */
     public static final String BODY_LABEL = 'PW_Email_Magic_Link_Body';
-    /** Sign-in emails sent per day for the whole org when Portwood Settings leave it blank. */
-    public static final Integer DEFAULT_DAILY_EMAILS = 1000;
     /** Rate-limit subject that counts every sign-in email the org sends in a day. */
     public static final String DAILY_SEND_KEY = 'send:all:day';
 
     private static final String SOURCE = 'PW_MagicLinkEmailJob.execute';
-    private static final String SETTINGS_RECORD = 'Default';
 
     private final List<Delivery> deliveries;
 
@@ -58,7 +56,7 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
         }
         if (String.isBlank(PW_MagicLinkService.portalBaseUrl())) {
             logProblem(
-                'The portal address is unknown, so no sign-in email was sent. Set Portal Address in Portwood Settings.',
+                'The portal address is unknown, so no sign-in email was sent. Set Portal Address in Portwood Settings to an address on one of this org\'s site domains, or activate the portal site.',
                 PW_ErrorLog.SEVERITY_ERROR
             );
             return;
@@ -131,7 +129,11 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
      * @return true when they may be sent
      */
     private static Boolean canSend(Integer count) {
-        PW_RateLimiter.Rule daily = new PW_RateLimiter.Rule(DAILY_SEND_KEY, dailyCap(), PW_MagicLinkService.DAY_SECONDS)
+        PW_RateLimiter.Rule daily = new PW_RateLimiter.Rule(
+                DAILY_SEND_KEY,
+                PW_SignInLimits.dailyEmailCap(),
+                PW_MagicLinkService.DAY_SECONDS
+            )
             .withCost(count);
         if (!PW_RateLimiter.tryAcquire(new List<PW_RateLimiter.Rule>{ daily }).get(DAILY_SEND_KEY)) {
             logProblem(
@@ -150,12 +152,6 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
             return false;
         }
         return true;
-    }
-
-    private static Integer dailyCap() {
-        PW_Settings__mdt settings = PW_Settings__mdt.getInstance(SETTINGS_RECORD);
-        Decimal configured = settings == null ? null : settings.PW_Daily_Link_Emails__c;
-        return configured == null || configured < 1 ? DEFAULT_DAILY_EMAILS : configured.intValue();
     }
 
     @TestVisible

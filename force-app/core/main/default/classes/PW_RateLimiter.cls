@@ -77,6 +77,27 @@ public inherited sharing class PW_RateLimiter {
     }
 
     /**
+     * Takes back what a rule counted earlier in this transaction, for example a code check that
+     * turned out right when only wrong ones should count. Does nothing when the rule counted
+     * nothing or its window has started again since.
+     * @param rule a rule passed to `tryAcquire` in this transaction
+     */
+    public static void refund(Rule rule) {
+        if (rule.count == null) {
+            return;
+        }
+        List<PW_Rate_Limit_Bucket__c> buckets = PW_RateLimitSystem.lockBuckets(
+            new Set<String>{ PW_Digest.sha256Hex(rule.key) }
+        );
+        if (buckets.isEmpty() || buckets[0].PW_Window_Start__c != rule.countedWindowStart) {
+            return;
+        }
+        buckets[0].PW_Count__c = Math.max(0, buckets[0].PW_Count__c - rule.cost);
+        PW_RateLimitSystem.saveBuckets(buckets);
+        rule.count = null;
+    }
+
+    /**
      * One call's count: the rules by the digest of their keys, and which requests were allowed.
      */
     @TestVisible
@@ -123,19 +144,44 @@ public inherited sharing class PW_RateLimiter {
             for (PW_Rate_Limit_Bucket__c bucket : locked) {
                 bucketByDigest.put(bucket.PW_Bucket_Digest__c, bucket);
             }
-            Datetime now = Datetime.now();
+            List<String> later = new List<String>();
             List<PW_Rate_Limit_Bucket__c> buckets = new List<PW_Rate_Limit_Bucket__c>();
             for (String digest : digests) {
-                Rule rule = ruleByDigest.get(digest);
-                PW_Rate_Limit_Bucket__c bucket = bucketByDigest.get(digest);
-                if (bucket == null) {
-                    bucket = new PW_Rate_Limit_Bucket__c(PW_Bucket_Digest__c = digest);
+                if (ruleByDigest.get(digest).countsAfterOthers) {
+                    later.add(digest);
+                } else {
+                    buckets.add(count(digest, bucketByDigest.get(digest)));
                 }
-                rule.countHit(bucket, now);
-                allowedByDigest.put(digest, bucket.PW_Count__c <= rule.max);
-                buckets.add(bucket);
+            }
+            Boolean othersAllowed = othersAllowed();
+            for (String digest : later) {
+                // Counted only when the request passed every other rule, so a refused request
+                // never uses up a limit shared with everyone.
+                allowedByDigest.put(digest, false);
+                if (othersAllowed) {
+                    buckets.add(count(digest, bucketByDigest.get(digest)));
+                }
             }
             return PW_RateLimitSystem.saveBuckets(buckets);
+        }
+
+        private PW_Rate_Limit_Bucket__c count(String digest, PW_Rate_Limit_Bucket__c locked) {
+            Rule rule = ruleByDigest.get(digest);
+            PW_Rate_Limit_Bucket__c bucket = locked == null
+                ? new PW_Rate_Limit_Bucket__c(PW_Bucket_Digest__c = digest)
+                : locked;
+            rule.countHit(bucket, Datetime.now());
+            allowedByDigest.put(digest, bucket.PW_Count__c <= rule.max);
+            return bucket;
+        }
+
+        private Boolean othersAllowed() {
+            for (String digest : ruleByDigest.keySet()) {
+                if (!ruleByDigest.get(digest).countsAfterOthers && allowedByDigest.get(digest) != true) {
+                    return false;
+                }
+            }
+            return true;
         }
 
         /**
@@ -167,6 +213,11 @@ public inherited sharing class PW_RateLimiter {
         public Integer windowSeconds { get; private set; }
         /** How many requests this call counts; usually 1. */
         public Integer cost { get; private set; }
+        /** True when this rule counts only requests every other rule in the call allowed. */
+        public Boolean countsAfterOthers { get; private set; }
+        /** The subject's count after `tryAcquire` counted this rule; null when it did not count it. */
+        public Decimal count { get; private set; }
+        private Datetime countedWindowStart;
 
         /**
          * Builds a rule that counts one request.
@@ -182,6 +233,19 @@ public inherited sharing class PW_RateLimiter {
             this.max = max;
             this.windowSeconds = windowSeconds;
             this.cost = 1;
+            this.countsAfterOthers = false;
+        }
+
+        /**
+         * Counts a request only when every other rule in the same call allows it, for a limit
+         * shared by everyone (such as wrong codes across the whole org) that a caller refused by
+         * its own limits must not use up. When another rule refuses, this one counts nothing and
+         * also answers false.
+         * @return this rule
+         */
+        public Rule afterOthers() {
+            this.countsAfterOthers = true;
+            return this;
         }
 
         /**
@@ -212,6 +276,8 @@ public inherited sharing class PW_RateLimiter {
                 bucket.PW_Count__c = 0;
             }
             bucket.PW_Count__c += cost;
+            count = bucket.PW_Count__c;
+            countedWindowStart = bucket.PW_Window_Start__c;
         }
 
         private Boolean isPositive(Integer value) {

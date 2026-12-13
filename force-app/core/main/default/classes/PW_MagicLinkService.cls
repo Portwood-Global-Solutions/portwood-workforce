@@ -3,9 +3,11 @@
  *
  * 1. `requestLink(email, ip)`: makes a one-time link value and a 6-digit code, stores only their
  *    digests in a `PW_Login_Challenge__c` that expires in 15 minutes, retires any older open
- *    challenge for the address, and queues the email. Known and unknown addresses take the same
- *    steps (an unknown address gets a challenge with no Contact, which can never sign in, and no
- *    email), so the response and its timing are the same.
+ *    challenge for the address, and queues the email. Known and unknown addresses get the same
+ *    answer in about the same time: an unknown address gets a challenge with no Contact, which
+ *    can never sign in, and queues no job (red team RT-12), so a made-up address costs the org no
+ *    async Apex. Once the org's Sign-In Emails per Day are used up, a known address is treated
+ *    the same way: no email, so no live code the volunteer was not told about (RT-11).
  * 2. `exchangeLink(linkValue, device)` or `exchangeCode(email, code, device)`: turns an open
  *    challenge into a 30-day `PW_Portal_Session__c` and returns the session value once. Only its
  *    digest is stored. A code is checked only against the address's newest challenge; a wrong code
@@ -13,11 +15,14 @@
  *    email address, so it stops working if either changes.
  * 3. `signOut(sessionValue)`, `revokeSessions(ids)`, `revokeForContacts(ids)`: end sessions.
  *
- * Rate limits (red team RT-01, RT-07, RT-10): sign-in requests per address (5 per 15 minutes, 10
- * a day) and per network (30 per 15 minutes); code checks per address (10 per 15 minutes, 30 a
- * day) and per network (30 per 15 minutes). The network is the caller's IP address as the
- * platform reports it (`RestContext.request.remoteAddress`), an IPv6 address counted per /64,
- * and a request with no address shares one count with every other such request.
+ * Rate limits (red team RT-01, RT-07, RT-10, RT-11; counted by `PW_SignInLimits`): sign-in
+ * requests per address (5 per 15 minutes, 10 a day) and per network (30 per 15 minutes); code
+ * checks per address (10 per 15 minutes, 30 a day) and per network (30 per 15 minutes); and, for
+ * the whole org, Sign-In Emails per Day and Wrong Codes per 15 Minutes from Portwood Settings.
+ * Past the wrong-code limit, codes are off for everyone until the window ends while links keep
+ * working. The network is the caller's IP address as the platform reports it
+ * (`RestContext.request.remoteAddress`), an IPv6 address counted per /64, and a request with no
+ * address shares one count with every other such request.
  *
  * Exchanges return a SessionResult instead of throwing for a wrong link or code. A controller must
  * return that result to the client as-is and must not turn a failed result into an exception:
@@ -48,8 +53,6 @@ public inherited sharing class PW_MagicLinkService {
     public static final Integer WINDOW_SECONDS = 900;
     /** Length of a day-long rate-limit window in seconds. */
     public static final Integer DAY_SECONDS = 86400;
-    /** Label of the Experience Builder site that serves the portal. */
-    public static final String PORTAL_SITE_LABEL = 'PW_Volunteer_Portal';
     /** Portal path that reads the link value from the URL fragment and calls exchangeLink. */
     public static final String SIGN_IN_PATH = '/sign-in';
     /** URL fragment name for the link value. A fragment is never sent to a server or a referrer. */
@@ -58,8 +61,11 @@ public inherited sharing class PW_MagicLinkService {
     private static final Integer MAX_EMAIL_LENGTH = 254;
     private static final Integer MAX_DEVICE_LABEL_LENGTH = 80;
     private static final String EMAIL_FORMAT = '[^@\\s]+@[^@\\s]+\\.[^@\\s]+';
-    private static final String SETTINGS_RECORD = 'Default';
-    private static final String HTTPS_URL_FORMAT = 'https://[^\\s#?]+';
+
+    // Queuing the email job and counting the org's daily emails take about 14 ms together
+    // (measured in a scratch org: 11 ms and 3 ms), so a request that sends no email waits that
+    // long instead and known and unknown addresses answer equally fast (red team RT-12).
+    private static final Integer NO_EMAIL_WAIT_MS = 14;
 
     @TestVisible
     private static String portalUrlOverride;
@@ -81,30 +87,30 @@ public inherited sharing class PW_MagicLinkService {
             throw PW_Exception.validation('PW_Error_Email_Format', 'The email address is not valid');
         }
         String emailDigest = PW_Digest.sha256Hex(normalized);
-        enforceLimits(
-            new List<PW_RateLimiter.Rule>{
-                new PW_RateLimiter.Rule('request:email:' + emailDigest, EMAIL_REQUESTS_PER_WINDOW, WINDOW_SECONDS),
-                new PW_RateLimiter.Rule('request:email:day:' + emailDigest, EMAIL_REQUESTS_PER_DAY, DAY_SECONDS),
-                new PW_RateLimiter.Rule(
-                    'request:ip:' + PW_SourceNetwork.subject(sourceIp),
-                    IP_REQUESTS_PER_WINDOW,
-                    WINDOW_SECONDS
-                )
-            }
-        );
-
         Id contactId = PW_IdentitySystem.contactIdsByEmail(new Set<String>{ normalized }).get(normalized);
-        PW_LoginChallengeDomain.Issued issued = PW_LoginChallengeDomain.issue(contactId, emailDigest);
-        List<PW_Login_Challenge__c> changed = PW_LoginChallengeDomain.retire(
-            PW_IdentitySystem.openChallengesByEmailDigest(new Set<String>{ emailDigest })
+        Boolean sends = PW_SignInLimits.countRequest(emailDigest, sourceIp, contactId);
+
+        List<PW_Login_Challenge__c> open = PW_IdentitySystem.openChallengesByEmailDigest(
+            new Set<String>{ emailDigest }
         );
+        // Every request does the same work. With no email to send (an unknown address, or the
+        // org's emails used up), the new challenge has no Contact, so it can never sign in, and
+        // the request waits about as long as queuing the email takes.
+        List<PW_Login_Challenge__c> changed = PW_LoginChallengeDomain.retire(open);
+        PW_LoginChallengeDomain.Issued issued = PW_LoginChallengeDomain.issue(sends ? contactId : null, emailDigest);
         changed.add(issued.challenge);
         PW_IdentitySystem.saveChallenges(changed);
-        List<PW_MagicLinkEmailJob.Delivery> deliveries = new List<PW_MagicLinkEmailJob.Delivery>();
-        if (contactId != null) {
-            deliveries.add(new PW_MagicLinkEmailJob.Delivery(contactId, emailDigest, issued));
+        if (sends) {
+            System.enqueueJob(
+                new PW_MagicLinkEmailJob(
+                    new List<PW_MagicLinkEmailJob.Delivery>{
+                        new PW_MagicLinkEmailJob.Delivery(contactId, emailDigest, issued)
+                    }
+                )
+            );
+        } else {
+            waitAsLongAsAnEmail();
         }
-        System.enqueueJob(new PW_MagicLinkEmailJob(deliveries));
         return new RequestResult();
     }
 
@@ -136,7 +142,8 @@ public inherited sharing class PW_MagicLinkService {
      * @param code the 6-digit code
      * @param deviceLabel a short description of the device
      * @return a successful SessionResult with the session value, or an unsuccessful one
-     * @throws PW_Exception.RateLimitedException when the address or network checked too many codes
+     * @throws PW_Exception.RateLimitedException when the address or network checked too many codes,
+     *   or the whole org sent too many wrong codes in this window
      */
     public static SessionResult exchangeCode(String email, String code, String deviceLabel) {
         String normalized = PW_Digest.normalizeEmail(email);
@@ -144,17 +151,8 @@ public inherited sharing class PW_MagicLinkService {
             return new SessionResult();
         }
         String emailDigest = PW_Digest.sha256Hex(normalized);
-        enforceLimits(
-            new List<PW_RateLimiter.Rule>{
-                new PW_RateLimiter.Rule('verify:email:' + emailDigest, CODE_CHECKS_PER_WINDOW, WINDOW_SECONDS),
-                new PW_RateLimiter.Rule('verify:email:day:' + emailDigest, CODE_CHECKS_PER_DAY, DAY_SECONDS),
-                new PW_RateLimiter.Rule(
-                    'verify:ip:' + PW_SourceNetwork.subject(null),
-                    CODE_CHECKS_PER_IP_PER_WINDOW,
-                    WINDOW_SECONDS
-                )
-            }
-        );
+        // Every check counts against the org-wide wrong-code limit; a right code is given back.
+        PW_RateLimiter.Rule orgWrongCodes = PW_SignInLimits.countCodeCheck(emailDigest);
 
         List<PW_Login_Challenge__c> open = PW_IdentitySystem.openChallengesByEmailDigest(
             new Set<String>{ emailDigest }
@@ -170,7 +168,11 @@ public inherited sharing class PW_MagicLinkService {
         if (match == null) {
             PW_IdentitySystem.updateChallenges(PW_LoginChallengeDomain.countWrongCode(answered));
         }
-        return consume(match, deviceLabel);
+        SessionResult result = consume(match, deviceLabel);
+        if (result.success) {
+            PW_RateLimiter.refund(orgWrongCodes);
+        }
+        return result;
     }
 
     /**
@@ -221,29 +223,19 @@ public inherited sharing class PW_MagicLinkService {
     }
 
     /**
-     * The portal's address: Portal Address in Portwood Settings when it is an https URL, otherwise
-     * the secure address of the portal's Experience Builder site. Never the org's internal domain
-     * or the site's Visualforce path, which do not serve the portal (red team RT-08), and never
-     * anything from the request, which a caller could set.
+     * The portal's address, as `PW_PortalAddress` gives it: Portal Address when it is on one of
+     * the org's own site domains, else the active portal site's secure address.
      * @return the https address, or null when there is none
      */
     public static String portalBaseUrl() {
-        if (portalUrlOverride != null) {
-            return portalUrlOverride;
-        }
-        PW_Settings__mdt settings = PW_Settings__mdt.getInstance(SETTINGS_RECORD);
-        if (settings != null && settings.PW_Portal_Url__c != null) {
-            String configured = settings.PW_Portal_Url__c.trim();
-            if (Pattern.matches(HTTPS_URL_FORMAT, configured)) {
-                return configured;
-            }
-        }
-        return PW_IdentitySystem.portalSiteUrl(PORTAL_SITE_LABEL);
+        return portalUrlOverride != null ? portalUrlOverride : PW_PortalAddress.baseUrl();
     }
 
-    private static void enforceLimits(List<PW_RateLimiter.Rule> rules) {
-        if (PW_RateLimiter.tryAcquire(rules).values().contains(false)) {
-            throw PW_Exception.rateLimited('Sign-in rate limit reached');
+    private static void waitAsLongAsAnEmail() {
+        Long until = System.currentTimeMillis() + NO_EMAIL_WAIT_MS;
+        Integer spins = 0;
+        while (System.currentTimeMillis() < until) {
+            spins++;
         }
     }
 
