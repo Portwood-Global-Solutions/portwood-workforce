@@ -1,0 +1,12 @@
+.pw-portal-access {
+  display: grid;
+  gap: var(--pw-space-4);
+}
+
+.pw-portal-access__actions,
+.pw-portal-access__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+}

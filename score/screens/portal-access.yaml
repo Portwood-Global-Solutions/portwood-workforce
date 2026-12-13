@@ -1,0 +1,20 @@
+# Screen: Portal access (card IDN-003).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/portal-access/
+key: portal-access
+card: IDN-003
+labels: score/labels/portal-access.yaml
+article: manage-portal-sign-ins
+routes:
+  - path: /portal-access
+    title: portalAccess.title
+    kind: page
+    menu: { section: people, label: portalAccess.title, icon: people }
+    calls: [PortalIdentity.revokeSessions, PortalIdentity.createPortalUsers, Setup.getSettings]
+    shows: >-
+      A box for up to 200 Contact Ids (one a line; ?contact=<id> fills it from a record), End sessions,
+      and, unless Sign-In Mode is Small, Create portal users with one result a person, 25 a page, the
+      ones to fix first.
+    errors:
+      PW_Error_Too_Many: people
+      PW_Error_Feature_Off: create
+      PW_Error_Not_Authorized: page
