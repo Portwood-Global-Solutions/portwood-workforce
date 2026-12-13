@@ -11,13 +11,13 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_AssignmentStaffService, implementing PW_IAssignmentStaffService from
+    goal: "Build PW_AssignmentStaffService, implementing PW_IAssignmentStaffService from
       score/contracts/assignment.yaml: staff assign, cancel, rate, and list rosters and schedules. Queries go
       in PW_AssignmentStaffSelector with bind variables and WITH USER_MODE. Also build the Flow action
       PW_AssignToShiftAction, the Flow action PW_CancelAssignmentAction. Calls Eligibility.checkEligibility,
       Messaging.sendTemplated (score/templates/assignment.yaml), and Waitlist.promoteNext through the generated
       PW_*Services accessors. Flow action labels and descriptions (@InvocableMethod and @InvocableVariable)
-      must be literals, so they stay plain English, not label keys; each class header lists them.'
+      must be literals, so they stay plain English, not label keys; each class header lists them. A22: also build PW_AssignmentSystem (without sharing, with a header comment saying why) with cancelAsSystem(PW_CancelRequestDto), the system-mode path of cancelAssignments for the guest one-click Cancel (Messaging.applyOneClick, MSG-011). It does the same cancel, waitlist hand-off, and notice, and stays within applyOneClick's 3 DML. Only code that has already checked a one-click digest may call it. A23: an Open-Ended shift is never full: assignPeople confirms everyone eligible, never waitlists."
     score_slices:
       - score/contracts/assignment.yaml#Staff
       - score/model/people.yaml#Contact
@@ -46,6 +46,7 @@ cards:
       - force-app/core/assignment/classes/PW_AssignmentChecks.cls
       - force-app/core/assignment/classes/PW_AssignmentNotices.cls
       - force-app/core/assignment/classes/PW_AssignmentViews.cls
+      - force-app/core/assignment/classes/PW_AssignmentSystem.cls
     test_files:
       - force-app/core/assignment/classes/PW_AssignmentStaffServiceTest.cls
       - force-app/core/assignment/classes/PW_AssignmentStaffSelectorTest.cls
@@ -56,6 +57,7 @@ cards:
       - force-app/core/assignment/classes/PW_AssignmentNoticesTest.cls
       - force-app/core/assignment/classes/PW_AssignmentViewsTest.cls
       - tests/regression/api/asg/ASG-001.spec.ts
+      - force-app/core/assignment/classes/PW_AssignmentSystemTest.cls
     read_only:
       - score/contracts/assignment.yaml
       - force-app/core/contracts/classes/
@@ -125,7 +127,7 @@ cards:
       Waitlist.getMyWaitlistPlace, Messaging.sendTemplated (score/templates/assignment.yaml), and
       Waitlist.promoteNext through the generated PW_*Services accessors. Booking, checks, notices, and views shared with the staff service
       live in ASG-001's PW_AssignmentBooking, PW_AssignmentChecks, PW_AssignmentNotices, and
-      PW_AssignmentViews, so this card starts after ASG-001 merges."
+      PW_AssignmentViews, so this card starts after ASG-001 merges. A23: an Open-Ended shift is never full: claimShift and claimShiftForMembers confirm, never waitlist."
     score_slices:
       - score/contracts/assignment.yaml#Portal
       - score/model/people.yaml#Contact
@@ -217,7 +219,7 @@ cards:
     screens:
       - shift-roster
     goal: 'The shift roster for coordinators: who is on the shift, add people (eligibility shown before saving),
-      cancel, and rate after the shift.'
+      cancel, and rate after the shift. A23: when the shift has anyone waitlisted, the roster links to the waitlist screen, #/shifts/waitlist?shift=<shiftId> (WTL-002), which had no way in.'
     score_slices:
       - score/contracts/assignment.yaml#listShiftRoster
       - score/contracts/assignment.yaml#assignPeople
@@ -515,7 +517,7 @@ cards:
     user_facing: true
     screens:
       - shift-roster-card
-    goal: 'A Shift record page component: the roster with eligibility and a quick add.'
+    goal: 'A Shift record page component: the roster with eligibility and a quick add. A23: add pwShiftRoster to PW_Shift_Record_Page, which ASG-008 owns first.'
     score_slices:
       - score/contracts/assignment.yaml#listShiftRoster
       - score/contracts/assignment.yaml#assignPeople
@@ -526,11 +528,14 @@ cards:
       - Assignment.listShiftRoster
       - Assignment.assignPeople
       - Assignment.cancelAssignments
+    follows:
+      - ASG-008
     files:
       - force-app/core/main/default/lwc/pwShiftRoster/
       - score/labels/shift-roster-card.yaml
       - docs/how-to/fill-a-shift-from-its-record-page.md
       - docs/how-to/images/fill-a-shift-from-its-record-page/
+      - force-app/core/main/default/flexipages/PW_Shift_Record_Page.flexipage-meta.xml
     test_files:
       - force-app/core/main/default/lwc/pwShiftRoster/__tests__/pwShiftRoster.test.js
       - tests/regression/ui/asg/ASG-006.spec.ts
@@ -543,6 +548,7 @@ cards:
     depends_on:
       - ASG-001
       - PLT-004
+      - ASG-008
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios:
@@ -665,7 +671,7 @@ cards:
     user_facing: true
     screens:
       - assign-flow
-    goal: 'A screen flow (with a shift picker flow screen) that checks eligibility and assigns a person, for admins to add to any page. A21: also ship the Contact quick action "Assign to Shift" (a flow action that runs PW_Assign_To_Shift with the Contact) and a Portwood Contact page layout, PW_Volunteer_Layout, that has the action. No card owned page layouts before; this card owns this one. A package cannot change the layouts an org already uses, so the how-to says to assign PW_Volunteer_Layout or add the action to the org''s own Contact layout.'
+    goal: 'A screen flow (with a shift picker flow screen) that checks eligibility and assigns a person, for admins to add to any page. A21: also ship the Contact quick action "Assign to Shift" (a flow action that runs PW_Assign_To_Shift with the Contact) and a Portwood Contact page layout, PW_Volunteer_Layout, that has the action. No card owned page layouts before; this card owns this one. A package cannot change the layouts an org already uses, so the how-to says to assign PW_Volunteer_Layout or add the action to the org''s own Contact layout. A23: also own the Shift Lightning record page PW_Shift_Record_Page, with pwWaitlist (WTL-003) on it, so the waitlist component is on a page; ASG-006 adds pwShiftRoster to it. A package cannot make it the org''s default, so the how-to says to activate it.'
     score_slices:
       - score/contracts/eligibility.yaml#checkEligibility
       - score/contracts/assignment.yaml#assignPeople
@@ -682,6 +688,7 @@ cards:
       - docs/how-to/images/assign-someone-with-a-guided-flow/
       - force-app/core/main/default/quickActions/Contact.PW_Assign_To_Shift.quickAction-meta.xml
       - force-app/core/main/default/layouts/Contact-PW_Volunteer_Layout.layout-meta.xml
+      - force-app/core/main/default/flexipages/PW_Shift_Record_Page.flexipage-meta.xml
     test_files:
       - force-app/core/main/default/lwc/pwShiftPicker/__tests__/pwShiftPicker.test.js
       - tests/regression/ui/asg/ASG-008.spec.ts
@@ -695,6 +702,7 @@ cards:
       - ASG-001
       - ELG-001
       - PLT-004
+      - WTL-003
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios:
@@ -1047,7 +1055,7 @@ cards:
       sign-up operations. Queries use bind variables and WITH USER_MODE; portal reads and writes go through
       PW_AssignmentPortalSystem, filtered to the resolved identity's Contact, or for listLedRoster to shifts the
       identity leads today. cancelMyAssignment keeps the cancel cutoff (setting cancelCutoffHours, default 2
-      hours), sends PW_Booking_Cancelled through Messaging.sendTemplated, and calls Waitlist.promoteNext."
+      hours), sends PW_Booking_Cancelled through Messaging.sendTemplated, and calls Waitlist.promoteNext. A23: listLedRoster is still the generated stub in the portal service; build it here (after ASG-014), since HRS-009's lead day-of screen reads it."
     score_slices:
       - score/contracts/assignment.yaml#listMySchedule
       - score/contracts/assignment.yaml#cancelMyAssignment
@@ -1102,7 +1110,7 @@ cards:
         - My schedule, cancel, and the lead roster refuse a missing, expired, or forged session
     test_plan:
       unit:
-        - 'cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 1 DML, 800
+        - 'cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 2 DML, 800
           ms CPU'
         - "listMySchedule: The signed-in person's shifts in a date range (My Schedule, My Dashboard); budget 2
           SOQL, 0 DML, 500 ms CPU"

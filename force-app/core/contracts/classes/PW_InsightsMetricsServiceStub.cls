@@ -9,6 +9,9 @@
 public inherited sharing class PW_InsightsMetricsServiceStub implements PW_IInsightsMetricsService {
     /**
      * Not built yet: tiles and trends for the Insights page, read from snapshots for past days.
+     * A22: report links carry reportId, found by developer name with one query on Report.
+     * canRebuildSnapshots says whether the user may edit Metric Snapshots (a describe check, no
+     * query).
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -35,7 +38,8 @@ public inherited sharing class PW_InsightsMetricsServiceStub implements PW_IInsi
     }
 
     /**
-     * Not built yet: answer one question for a range and programs.
+     * Not built yet: answer one question for a range and programs. A22: report links carry
+     * reportId, found by developer name with one query on Report.
      * @param questionKey Question key. One of: how-many-active-people, how-many-hours,
      *     how-many-shifts-filled, how-full-are-shifts, how-many-no-shows, how-many-new-volunteers,
      *     how-many-lapsed, how-many-come-back.

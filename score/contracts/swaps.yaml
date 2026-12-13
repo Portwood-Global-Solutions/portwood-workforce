@@ -141,7 +141,7 @@ operations:
     reads: [ShiftSwap, Assignment, Shift, Settings]
     writes: [ShiftSwap, Assignment, Message]
     publishes: [AssignmentChanged]
-    budget: { soql: 14, dml: 3, cpuMs: 2000 }
+    budget: { soql: 14, dml: 4, cpuMs: 2000 }
   withdrawMyOffer:
     part: Swaps
     summary: >-
@@ -183,7 +183,7 @@ operations:
     reads: [ShiftSwap, Assignment]
     writes: [ShiftSwap, Assignment, Message]
     publishes: [AssignmentChanged]
-    budget: { soql: 14, dml: 3, cpuMs: 3000 }
+    budget: { soql: 14, dml: 4, cpuMs: 3000 }
   requestCoverage:
     part: Coverage
     summary: Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers.

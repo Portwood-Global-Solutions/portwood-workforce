@@ -1412,6 +1412,16 @@
           }
         },
         {
+          "apiName": "PW_Matched_Existing__c",
+          "type": "Checkbox",
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
           "apiName": "PW_Program__c",
           "type": "Lookup",
           "required": false,
@@ -2271,6 +2281,15 @@
             "kind": "number",
             "min": 3,
             "max": 15
+          }
+        },
+        {
+          "apiName": "PW_Open_Ended__c",
+          "type": "Checkbox",
+          "required": false,
+          "rule": {
+            "kind": "bool",
+            "p": 0.03
           }
         },
         {
@@ -7258,6 +7277,16 @@
           "length": 64,
           "required": false,
           "unique": true,
+          "systemManaged": true,
+          "writable": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Request_Sent_On__c",
+          "type": "DateTime",
+          "required": false,
           "systemManaged": true,
           "writable": false,
           "rule": {
