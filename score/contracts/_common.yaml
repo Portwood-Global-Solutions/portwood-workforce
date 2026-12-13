@@ -31,7 +31,12 @@ types:
     description: A file sent from a browser. The service stores it as a ContentVersion.
     fields:
       fileName: { type: String, maxLength: 255 }
-      fileBase64: { type: String, maxLength: 4194304, description: Base64 file content of a file up to 3 MB }
+      fileBase64:
+        type: String
+        maxLength: 2796204
+        description: >-
+          Base64 file content of a file up to 2 MB. The base64 text and the decoded file are both in the heap,
+          and a request has 6 MB, so 2 MB is the most that fits.
   FileLink:
     description: A file the caller may download.
     fields:

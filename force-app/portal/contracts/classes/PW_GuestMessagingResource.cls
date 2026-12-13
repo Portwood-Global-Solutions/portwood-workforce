@@ -57,7 +57,7 @@ global without sharing class PW_GuestMessagingResource {
      * the portal.
      *
      * Callers: guestToken. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Rate_Limited.
+     * PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Not_Found.
      */
     public class ReplyAsVolunteerCall implements PW_ContractSupport.Call {
         public String session;

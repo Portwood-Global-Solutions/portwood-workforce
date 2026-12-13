@@ -341,6 +341,67 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 200
+  - id: PLT-008
+    title: Hours, event, engagement, and retention report folders are for staff only
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A21, like WVR-008 and IMP-007: the report folders PW_Hours_Reports, PW_Event_Reports,
+      PW_Engagement_Reports, and PW_Retention_Reports and their dashboard folders (HRS-012, EVT-007, INS-006,
+      RET-005) are public, so every internal user can open them. Share each read-only (View) with the packaged
+      group PW_All_Staff (PLT-002) through folderShares (sharedToType Group) and drop public access. Check in a
+      scratch org that the package keeps the folder shares; if it cannot, tell the conductor and keep the
+      folders as they are rather than make them public another way. Users who hold only PW_Chapter_Coordinator
+      are not in PW_All_Staff and do not see these folders. A follow-up of the four report cards, after
+      PLT-002.'
+    score_slices:
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/events.yaml#PW_Registration__c
+    implements: []
+    consumes: []
+    follows:
+      - HRS-012
+      - EVT-007
+      - INS-006
+      - RET-005
+    files:
+      - force-app/core/main/default/reports/PW_Hours_Reports.reportFolder-meta.xml
+      - force-app/core/main/default/dashboards/PW_Hours_Dashboards.dashboardFolder-meta.xml
+      - force-app/core/main/default/reports/PW_Event_Reports.reportFolder-meta.xml
+      - force-app/core/main/default/dashboards/PW_Event_Dashboards.dashboardFolder-meta.xml
+      - force-app/core/main/default/reports/PW_Engagement_Reports.reportFolder-meta.xml
+      - force-app/core/main/default/dashboards/PW_Engagement_Dashboards.dashboardFolder-meta.xml
+      - force-app/core/main/default/reports/PW_Retention_Reports.reportFolder-meta.xml
+      - force-app/core/main/default/dashboards/PW_Retention_Dashboards.dashboardFolder-meta.xml
+    test_files:
+      - tests/regression/api/plt/PLT-008.spec.ts
+    read_only:
+      - force-app/core/main/default/groups/PW_All_Staff.group-meta.xml
+      - score/acceptance/plt.feature
+    depends_on:
+      - HRS-012
+      - EVT-007
+      - INS-006
+      - RET-005
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - Only staff can open the hours, event, engagement, and retention reports
+    test_plan:
+      unit:
+        - the folder metadata shares each of the eight folders with PW_All_Staff at View and has no public access
+      bulk:
+        - not applicable to folder metadata; the regression script checks all eight folders in one run
+      negative:
+        - a user with no Portwood permission set group cannot see any of the eight folders
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -363,6 +424,7 @@ cards:
       - PLT-005
       - PLT-006
       - PLT-007
+      - PLT-008
     files: []
     test_files: []
     read_only:
@@ -374,6 +436,7 @@ cards:
       - PLT-005
       - PLT-006
       - PLT-007
+      - PLT-008
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -387,6 +450,7 @@ cards:
         - 'PLT-005: regression scripts tests/regression/api/plt/PLT-005.spec.ts pass every scenario, with no fixme'
         - 'PLT-006: tests written apart from the code (QrCode.test.tsx); regression scripts tests/regression/api/plt/PLT-006.spec.ts pass every scenario, with no fixme'
         - 'PLT-007: tests written apart from the code (PW_ShiftTriggerHandlerTest.cls, PW_ShiftDomainTest.cls); regression scripts tests/regression/api/plt/PLT-007.spec.ts pass every scenario, with no fixme'
+        - 'PLT-008: regression scripts tests/regression/api/plt/PLT-008.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -395,4 +459,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2400
+      changed_lines: 2800

@@ -572,7 +572,7 @@ Feature: Matching people to shifts, and skills and availability
     And another volunteer "Ben Ortiz"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/matching/saveMySkillsAndAvailability with a skillId that is the Id of Contact "Ben Ortiz"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 400 with label key "PW_Error_Validation"
     And no Volunteer Skill is saved for "Ava Reed" or "Ben Ortiz"
 
   @card:MAT-002 @api @op:Matching.getMySkillsAndAvailability @op:Matching.saveMySkillsAndAvailability @guest @negative @security

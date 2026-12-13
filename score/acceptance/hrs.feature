@@ -42,7 +42,7 @@ Feature: Hours
     And no PW_Assignment_Changed__e event is published for Ben
 
   @card:HRS-001 @api @op:Hours.applyRosterActions @negative
-  Scenario: Apply roster actions is refused: You can only check people in on the day of the shift
+  Scenario: Apply roster actions is refused: This shift isn't today
     Given a Shift "Sunday Pantry" tomorrow from 9:00 to 12:00
     And a Confirmed Assignment on the shift for "Ana Ruiz"
     And a coordinator with the PW_Coordinator permission set group
@@ -270,7 +270,7 @@ Feature: Hours
     Given a Shift today with Check-In Code "SORT-7Q2X" and a Confirmed Assignment for "Ben Cole" only
     And "Ana Ruiz" is signed in to the portal and has no Assignment on that shift
     When Ana checks in with code "SORT-7Q2X"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Hrs_Bad_Code" and Ana stays signed in
     And no Assignment is created for Ana
     And Ben's Assignment still has Status "Confirmed"
 
@@ -345,7 +345,7 @@ Feature: Hours
     Given a Placement for "Ben Cole"
     And "Ana Ruiz" is signed in to the portal
     When Ana submits 2 hours for yesterday against Ben's Placement
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And no Time Entry is created
 
   @card:HRS-002 @api @op:Hours.listMyHours @guest
@@ -872,7 +872,7 @@ Feature: Hours
     Given a Shift "Sunday Pantry" today whose Lead Volunteer is "Kim Oduya"
     And "Lee Grant" is signed in with lead tools
     When Lee opens the lead Today page for the Sunday Pantry shift by its address
-    Then the page shows the message for "PW_Error_Not_Authorized" in plain words
+    Then the page shows the message for "PW_Error_Hrs_Not_Your_Shift" in plain words and Lee stays signed in
     And no roster for Sunday Pantry is shown
 
   @card:HRS-009 @api @ui @op:Assignment.listMyLedShifts @op:Assignment.listLedRoster @lead

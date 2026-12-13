@@ -78,7 +78,7 @@ cards:
         - A shift lead closes out a shift they lead
         - The signed-in person checks in by scanning the shift's QR code, inside the geofence when one is set
         - 'Apply roster actions is refused: Check this person in before you check them out'
-        - 'Apply roster actions is refused: You can only check people in on the day of the shift'
+        - "Apply roster actions is refused: This shift isn't today"
         - Hours roster refuses a missing, expired, or forged session
     test_plan:
       unit:
@@ -105,8 +105,7 @@ cards:
           try again.")
         - applyRosterActions refuses with PW_Error_Hrs_Not_Checked_In ("Check this person in before you check
           them out.")
-        - applyRosterActions refuses with PW_Error_Hrs_Shift_Not_Today ("You can only check people in on the
-          day of the shift.")
+        - applyRosterActions refuses with PW_Error_Hrs_Shift_Not_Today ("This shift isn't today.")
         - applyLedRosterActions refuses with PW_Error_Hrs_Not_Your_Shift ("You can only do this for shifts you
           lead.")
         - addWalkIn refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
@@ -120,25 +119,22 @@ cards:
         - selfCheckIn refuses with PW_Error_Hrs_Already_Checked_In ("You are already checked in. Have a great
           shift!")
         - selfCheckIn refuses with PW_Error_Validation for a latitude without a longitude
-        - addLedWalkIn refuses with PW_Error_Hrs_Shift_Not_Today ("You can only check people in on the day of
-          the shift.")
+        - addLedWalkIn refuses with PW_Error_Hrs_Shift_Not_Today ("This shift isn't today.")
         - 'applyRosterActions runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
           ChapterCoordinator permission sets sees no records and changes none'
       guest:
         - 'applyLedRosterActions: no session, a blank, expired, revoked, or forged session, or one without the
           lead scope answers 401 before any query'
-        - "applyLedRosterActions: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "applyLedRosterActions: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'addLedWalkIn: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "addLedWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "addLedWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'closeOutLedShift: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "closeOutLedShift: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "closeOutLedShift: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'selfCheckIn: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - 'selfCheckIn: a valid code for a shift the person is not on answers PW_Error_Not_Authorized'
+        - 'selfCheckIn: a valid code for a shift the person is not on answers PW_Error_Hrs_Bad_Code; PW_Error_Not_Authorized is only for a failed session'
         - 'selfCheckIn: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
@@ -237,10 +233,10 @@ cards:
       guest:
         - 'submitTimeEntry: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "submitTimeEntry: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "submitTimeEntry: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'listMyHours: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "listMyHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "listMyHours: takes no record Id; it answers only the signed-in person's own records"
         - 'getMyHoursTotals: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
       blue_button: []
@@ -345,11 +341,10 @@ cards:
       guest:
         - 'listLedHoursForApproval: no session, a blank, expired, revoked, or forged session, or one without
           the lead scope answers 401 before any query'
-        - "listLedHoursForApproval: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "listLedHoursForApproval: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'decideLedHours: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "decideLedHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "decideLedHours: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/hrs/HRS-003.spec.ts

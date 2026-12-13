@@ -14,7 +14,8 @@ summary: >-
   and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before)
   (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only
   for people booked today on a shift at the kiosk's location, or walk-ins checked in there today;
-  anyone else answers PW_Error_Not_Authorized. An outside acceptance names its channel (Console or
+  anyone else answers PW_Error_Ksk_Not_Here, and a volunteer signing for someone who is not theirs gets
+  PW_Error_Not_Found (A21: PW_Error_Not_Authorized is only for a failed session). An outside acceptance names its channel (Console or
   Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a
   list call, one bad row fails alone: its RecordResult says why and the other rows still save.
   Waiver requests send PW_Waiver_Request.
@@ -248,7 +249,7 @@ operations:
     inputs:
       forContactId: Id?
     output: List<WaiverToSign>
-    errors: [PW_Error_Not_Authorized]
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Ksk_Not_Here]
     reads: [Contact, WaiverTemplate, WaiverSignature, Requirement]
     writes: []
     budget: { soql: 5, dml: 0, cpuMs: 800 }
@@ -268,7 +269,9 @@ operations:
         PW_Error_Wvr_Text_Changed,
         PW_Error_Wvr_Consent_Missing,
         PW_Error_Wvr_Not_Scrolled,
-        PW_Error_Wvr_Guardian_Required
+        PW_Error_Wvr_Guardian_Required,
+        PW_Error_Not_Found,
+        PW_Error_Ksk_Not_Here
       ]
     reads: [Contact, WaiverTemplate, KioskDevice, Shift, Assignment]
     writes: [WaiverSignature, ContentVersion, ContentDocumentLink]

@@ -334,6 +334,15 @@
         }
       ]
     },
+    "CourseEnrollmentView": {
+      "enrollmentId": "a0PPW0002387859464",
+      "contactId": "003PW0002915229726",
+      "name": "Sample name",
+      "status": "Enrolled",
+      "score": 3,
+      "attempts": 3,
+      "passedOn": "2027-03-06"
+    },
     "CourseResultInput": {
       "enrollmentId": "a0PPW0004228840622",
       "status": "Enrolled",
@@ -1450,6 +1459,10 @@
     "SettingsSaveResult": {
       "deploymentId": "Sample deployment id",
       "pending": true
+    },
+    "SettingsSaveStatus": {
+      "state": "Saving",
+      "messageKey": "sample.key"
     },
     "SettingsView": {
       "identityMode": "Small",
@@ -3275,6 +3288,10 @@
       "deploymentId": "Sample deployment id",
       "pending": true
     },
+    "Setup.getSettingsSaveStatus": {
+      "state": "Saving",
+      "messageKey": "sample.key"
+    },
     "Setup.setFeatures": {
       "deploymentId": "Sample deployment id",
       "pending": true
@@ -3552,6 +3569,17 @@
         "enrolled": 3,
         "passed": 3,
         "active": true
+      }
+    ],
+    "Training.listCourseRoster": [
+      {
+        "enrollmentId": "a0PPW0002387859464",
+        "contactId": "003PW0002915229726",
+        "name": "Sample name",
+        "status": "Enrolled",
+        "score": 3,
+        "attempts": 3,
+        "passedOn": "2027-03-06"
       }
     ],
     "Training.enrollInCourse": [
