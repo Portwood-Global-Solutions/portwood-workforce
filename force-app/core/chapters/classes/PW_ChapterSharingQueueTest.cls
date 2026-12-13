@@ -18,7 +18,11 @@ private class PW_ChapterSharingQueueTest {
             }
             Test.startTest();
             Assert.areEqual(200, sharing.queueSharing(firstBatch), 'Two hundred records are queued');
-            Assert.areEqual(1, sharing.queueSharing(new List<Id>{ programs[200] }), 'A second call joins the same run');
+            Assert.areEqual(
+                0,
+                sharing.queueSharing(new List<Id>{ programs[200] }),
+                'A second call queues nothing; the nightly run shares it'
+            );
             Assert.areEqual(0, sharing.queueSharing(null), 'No records, nothing queued');
             Assert.areEqual(0, Limits.getQueries(), 'queueSharing reads nothing');
             Assert.areEqual(0, Limits.getDmlStatements(), 'queueSharing writes nothing');
@@ -26,9 +30,9 @@ private class PW_ChapterSharingQueueTest {
             Test.stopTest();
         }
         Assert.areEqual(
-            201,
+            200,
             [SELECT COUNT() FROM PW_Program__Share WHERE RowCause = 'PW_Chapter_Member__c'],
-            'Every queued program is shared'
+            'Every program of the queued run is shared'
         );
     }
 
