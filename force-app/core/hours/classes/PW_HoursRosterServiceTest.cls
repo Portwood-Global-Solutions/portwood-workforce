@@ -750,6 +750,28 @@ private class PW_HoursRosterServiceTest {
     // ------------------------------------------------------------- later operations
 
     @IsTest
+    static void noShowsOnManyShiftsGoToTheWaitlist50AtATime() {
+        Recorder recorder = recordCollaborators();
+        List<Id> shiftIds = new List<Id>(
+            new Map<Id, PW_Shift__c>(PW_TestDataFactoryScheduling.shift().insertMany(120)).keySet()
+        );
+
+        System.runAs(coordinator()) {
+            Test.startTest();
+            System.enqueueJob(new PW_HoursPromoteNextJob(shiftIds));
+            Test.stopTest();
+        }
+
+        Assert.areEqual(1, recorder.promoted.size(), 'One promoteNext call a job');
+        Assert.areEqual(50, recorder.promoted[0].size(), 'At most 50 shifts a call');
+        Assert.areEqual(
+            70,
+            PW_HoursPromoteNextJob.chainedInTest.shifts().size(),
+            'The next job takes the other 70, 50 of them in its own call'
+        );
+    }
+
+    @IsTest
     static void leadAndSelfCheckInNeedASession() {
         User staff = coordinator();
         List<String> keys = new List<String>();

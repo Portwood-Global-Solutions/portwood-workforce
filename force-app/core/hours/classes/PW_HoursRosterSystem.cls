@@ -6,7 +6,8 @@
  * makes up for that itself: every call first requires the scope the resolved identity holds, then
  * touches only shifts whose Lead Volunteer is that person (lead tools) or that person's own booking
  * (self check-in). Ids from the client are never trusted: an Id that is not an Assignment, or a
- * shift that cannot be found, answers PW_Error_Not_Authorized.
+ * shift that cannot be found, answers PW_Error_Hrs_Not_Your_Shift (A21); only a session without
+ * the scope answers PW_Error_Not_Authorized.
  */
 public without sharing class PW_HoursRosterSystem {
     private static final String LABEL_NOT_YOUR_SHIFT = 'PW_Error_Hrs_Not_Your_Shift';
@@ -92,7 +93,7 @@ public without sharing class PW_HoursRosterSystem {
         }
         Map<Id, PW_Assignment__c> records = selector.selectForRoster(ids);
         if (ids.contains(null) || records.size() != ids.size()) {
-            throw PW_Exception.notAuthorized('A roster action names something that is not an Assignment');
+            throw notYours('A roster action names something that is not an Assignment');
         }
         for (PW_Assignment__c record : records.values()) {
             requireLead(identity, record.PW_Shift__r.PW_Lead_Contact__c);
@@ -108,7 +109,7 @@ public without sharing class PW_HoursRosterSystem {
 
     private static PW_Shift__c ledShift(PW_Identity identity, PW_Shift__c shift) {
         if (shift == null) {
-            throw PW_Exception.notAuthorized('No such shift');
+            throw notYours('No such shift');
         }
         requireLead(identity, shift.PW_Lead_Contact__c);
         return shift;
@@ -116,7 +117,13 @@ public without sharing class PW_HoursRosterSystem {
 
     private static void requireLead(PW_Identity identity, Id leadContactId) {
         if (leadContactId != identity.contactId) {
-            throw new PW_Exception('The shift has another lead').withLabelKey(LABEL_NOT_YOUR_SHIFT);
+            throw notYours('The shift has another lead');
         }
+    }
+
+    // A21: anything that is not the lead's own shift answers Not Your Shift, so it never reads as
+    // an expired session and never signs the lead out.
+    private static PW_Exception notYours(String detail) {
+        return new PW_Exception(detail).withLabelKey(LABEL_NOT_YOUR_SHIFT);
     }
 }

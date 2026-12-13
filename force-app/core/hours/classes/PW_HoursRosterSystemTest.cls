@@ -204,12 +204,12 @@ private class PW_HoursRosterSystemTest {
                 'PW_Error_Hrs_Not_Your_Shift',
                 'PW_Error_Hrs_Not_Your_Shift',
                 'PW_Error_Hrs_Not_Your_Shift',
-                'PW_Error_Not_Authorized',
+                'PW_Error_Hrs_Not_Your_Shift',
                 'PW_Error_Not_Authorized',
                 'PW_Error_Not_Authorized'
             },
             keys,
-            'Other leads, non-bookings, and sessions without the lead scope are refused'
+            'Other leads and non-bookings are not yours (A21); only sessions without the lead scope are not authorized'
         );
         Assert.areEqual('Confirmed', statusOf(booked), 'Nothing changed');
     }
