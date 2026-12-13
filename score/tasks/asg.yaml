@@ -11,13 +11,13 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_AssignmentStaffService, implementing PW_IAssignmentStaffService from
+    goal: "Build PW_AssignmentStaffService, implementing PW_IAssignmentStaffService from
       score/contracts/assignment.yaml: staff assign, cancel, rate, and list rosters and schedules. Queries go
       in PW_AssignmentStaffSelector with bind variables and WITH USER_MODE. Also build the Flow action
       PW_AssignToShiftAction, the Flow action PW_CancelAssignmentAction. Calls Eligibility.checkEligibility,
       Messaging.sendTemplated (score/templates/assignment.yaml), and Waitlist.promoteNext through the generated
       PW_*Services accessors. Flow action labels and descriptions (@InvocableMethod and @InvocableVariable)
-      must be literals, so they stay plain English, not label keys; each class header lists them.'
+      must be literals, so they stay plain English, not label keys; each class header lists them. A22: also build PW_AssignmentSystem (without sharing, with a header comment saying why) with cancelAsSystem(PW_CancelRequestDto), the system-mode path of cancelAssignments for the guest one-click Cancel (Messaging.applyOneClick, MSG-011). It does the same cancel, waitlist hand-off, and notice, and stays within applyOneClick's 3 DML. Only code that has already checked a one-click digest may call it."
     score_slices:
       - score/contracts/assignment.yaml#Staff
       - score/model/people.yaml#Contact
@@ -46,6 +46,7 @@ cards:
       - force-app/core/assignment/classes/PW_AssignmentChecks.cls
       - force-app/core/assignment/classes/PW_AssignmentNotices.cls
       - force-app/core/assignment/classes/PW_AssignmentViews.cls
+      - force-app/core/assignment/classes/PW_AssignmentSystem.cls
     test_files:
       - force-app/core/assignment/classes/PW_AssignmentStaffServiceTest.cls
       - force-app/core/assignment/classes/PW_AssignmentStaffSelectorTest.cls
@@ -56,6 +57,7 @@ cards:
       - force-app/core/assignment/classes/PW_AssignmentNoticesTest.cls
       - force-app/core/assignment/classes/PW_AssignmentViewsTest.cls
       - tests/regression/api/asg/ASG-001.spec.ts
+      - force-app/core/assignment/classes/PW_AssignmentSystemTest.cls
     read_only:
       - score/contracts/assignment.yaml
       - force-app/core/contracts/classes/
@@ -665,8 +667,7 @@ cards:
     user_facing: true
     screens:
       - assign-flow
-    goal: A screen flow (with a shift picker flow screen) that checks eligibility and assigns a person, for admins
-      to add to any page.
+    goal: 'A screen flow (with a shift picker flow screen) that checks eligibility and assigns a person, for admins to add to any page. A21: also ship the Contact quick action "Assign to Shift" (a flow action that runs PW_Assign_To_Shift with the Contact) and a Portwood Contact page layout, PW_Volunteer_Layout, that has the action. No card owned page layouts before; this card owns this one. A package cannot change the layouts an org already uses, so the how-to says to assign PW_Volunteer_Layout or add the action to the org''s own Contact layout.'
     score_slices:
       - score/contracts/eligibility.yaml#checkEligibility
       - score/contracts/assignment.yaml#assignPeople
@@ -681,6 +682,8 @@ cards:
       - force-app/core/main/default/flows/PW_Assign_To_Shift.flow-meta.xml
       - docs/how-to/assign-someone-with-a-guided-flow.md
       - docs/how-to/images/assign-someone-with-a-guided-flow/
+      - force-app/core/main/default/quickActions/Contact.PW_Assign_To_Shift.quickAction-meta.xml
+      - force-app/core/main/default/layouts/Contact-PW_Volunteer_Layout.layout-meta.xml
     test_files:
       - force-app/core/main/default/lwc/pwShiftPicker/__tests__/pwShiftPicker.test.js
       - tests/regression/ui/asg/ASG-008.spec.ts
@@ -1101,7 +1104,7 @@ cards:
         - My schedule, cancel, and the lead roster refuse a missing, expired, or forged session
     test_plan:
       unit:
-        - 'cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 1 DML, 800
+        - 'cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 2 DML, 800
           ms CPU'
         - "listMySchedule: The signed-in person's shifts in a date range (My Schedule, My Dashboard); budget 2
           SOQL, 0 DML, 500 ms CPU"

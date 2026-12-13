@@ -29,6 +29,7 @@ templates:
 | `sentBy` | yes | The operations (`Service.operation`) that send it. |
 | `optOut` | yes | `urgent` (sent at once to anyone with an address: no opt-out and no quiet hours; only for sign-in and email-change mail, which PortalIdentity sends), `transactional` (always sent: confirmations, links a person asked for, safety), `reminder` (skipped when the person turned reminders off), `operational` (skipped for Email Opt Out and Preferred Channel Portal Only; quiet hours apply; a News bulk send also needs News Email Opt-In, checked by the Broadcasts part), or `news` (skipped unless the person opted in to email). |
 | `merge` | yes | The merge values the sender passes in `mergeValues`. Every `{name}` in the subject and body must be listed. An entry is a name, or `{ name: loginLink, secret: true }` for a value that signs someone in or proves who they are. |
+| `conversation` | no | `true` for one person writing to another (A21: `PW_Staff_Reply`). The logged Message body is the `message` merge value only, not the built email; it is never held for quiet hours or the daily limit, and at the daily limit its row fails with `PW_Error_Msg_Daily_Limit`. Like `urgent` mail, it is sent even when the person has Email Opt Out or Preferred Channel Portal Only (A22), because it answers their own message. It lists `message` under `merge`, has no secret value, and is `transactional`. The sender passes `TemplatedSend.threadRef` so the Message joins its thread. |
 | `subject`, `body` | yes | Label keys in `score/labels/email-<contract>.yaml`. Each label needs a `customLabel` (`PW_Email_<Words>_Subject`, `PW_Email_<Words>_Body`), because Apex reads it. The body is one short paragraph of plain text with no line breaks (the validator rejects them: a line break in a catalog string leaves part of the built Console bundle without a source map); Messaging adds the greeting, the organization's logo and name, and the footer with the unsubscribe link. |
 
 **Secret merge values reach only the sent email.** Messaging puts a secret value into the email it
@@ -38,7 +39,7 @@ read Messages can sign in as the person or approve their email change (RT-18). A
 secret value is never held for quiet hours or the daily limit: it is sent at once, or its row fails.
 
 The secret names are `loginLink`, `loginDigits`, `joinLink`, `approveLink`, `verifyLink`, `myDataLink`,
-`manageLink`, and `actionKey` (`SECRET_MERGE_NAMES` in `tools/generators/contracts/lib/score.ts`;
+`manageLink`, `actionKey`, `confirmLink`, and `cancelLink` (`SECRET_MERGE_NAMES` in `tools/generators/contracts/lib/score.ts`;
 Messaging keeps the same list until a generated catalog replaces it). Each is marked secret wherever it
 appears, and only these may be. A value named like a key or code (ending in `Digits`, `Key`, `Token`,
 `Code`, or `Secret`), and every link (ending in `Link`) in a template PortalIdentity sends or one that

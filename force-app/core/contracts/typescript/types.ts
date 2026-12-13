@@ -106,6 +106,9 @@ export type GroupKind = 'Family' | 'Company Team' | 'School' | 'Faith Group' | '
 /** group role (from score/contracts/groups.yaml). */
 export type GroupRole = 'Leader' | 'Member' | 'Minor';
 
+/** group sort (from score/contracts/groups.yaml). */
+export type GroupSort = 'Name' | 'Newest' | 'Largest';
+
 /** hours approval mode (from score/contracts/setup.yaml). */
 export type HoursApprovalMode = 'Automatic' | 'Coordinator' | 'Shift Lead';
 
@@ -303,7 +306,7 @@ export interface AnonymizeResult {
 export interface AnswerInput {
   /** question id */
   questionId: RecordId;
-  /** value (at most 32768 characters) */
+  /** A22: a Multi-Select (Pick some) answer is the picked choices joined by ; with no spaces, in the order shown, as Salesforce stores a multi-select (at most 32768 characters) */
   value?: string | null;
   /** file */
   file?: FileInput | null;
@@ -321,6 +324,8 @@ export interface AnswerResult {
   points: TrendPoint[];
   /** A report in score/reports/insights.yaml. */
   reportDeveloperName?: string | null;
+  /** A22: that report in this org, looked up by developer name in one query; blank when the org does not have it */
+  reportId?: RecordId | null;
   /** suppressed */
   suppressed: boolean;
 }
@@ -329,7 +334,7 @@ export interface AnswerResult {
 export interface AnswerView {
   /** question label */
   questionLabel: string;
-  /** value */
+  /** A Multi-Select answer is its choices joined by ; */
   value?: string | null;
   /** file */
   file?: FileLink | null;
@@ -381,6 +386,8 @@ export interface ApplicationSummary {
   submittedOn: IsoDateTime;
   /** possible duplicates */
   possibleDuplicates: number;
+  /** A22: Matched an Existing Person; true when the email matched a Contact already in the org */
+  matchedExisting: boolean;
   /** reviewer name */
   reviewerName?: string | null;
 }
@@ -1281,6 +1288,14 @@ export interface GenerationResult {
   firstShiftId?: RecordId | null;
 }
 
+/** One group with its members, for staff (A22). */
+export interface GroupDetail {
+  /** details */
+  details: GroupView;
+  /** members (at most 200 items) */
+  members: GroupMemberView[];
+}
+
 /** A group or household. */
 export interface GroupDraft {
   /** group id */
@@ -1289,8 +1304,8 @@ export interface GroupDraft {
   name: string;
   /** kind */
   kind: GroupKind;
-  /** leader contact id */
-  leaderContactId: RecordId;
+  /** A22: optional; a group can be saved before it has a leader */
+  leaderContactId?: RecordId | null;
   /** account id */
   accountId?: RecordId | null;
 }
@@ -1367,7 +1382,7 @@ export interface HoursApprovalItem {
   expectedHours?: number | null;
   /** flagged */
   flagged: boolean;
-  /** flag reason */
+  /** The label key that says why, such as PW_Hrs_Flag_Longer_Than_Shift */
   flagReason?: string | null;
 }
 
@@ -1679,6 +1694,8 @@ export interface InsightsResult {
   snapshotDate?: IsoDate | null;
   /** suppressed count */
   suppressedCount: number;
+  /** A22: true when the user may call rebuildSnapshots (edit on Metric Snapshot), so the page shows that button only then */
+  canRebuildSnapshots: boolean;
 }
 
 /** What the Form Builder saves. */
@@ -1989,6 +2006,8 @@ export interface MetricTile {
   suppressed: boolean;
   /** A report in score/reports/insights.yaml. */
   reportDeveloperName?: string | null;
+  /** A22: that report in this org, looked up by developer name in one query; blank when the org does not have it */
+  reportId?: RecordId | null;
 }
 
 /** An hours or service-count threshold. */
@@ -2207,8 +2226,8 @@ export interface OpenShiftView {
   locationName?: string | null;
   /** event name */
   eventName?: string | null;
-  /** spots left */
-  spotsLeft: number;
+  /** Blank for an Open-Ended (drop-in) shift */
+  spotsLeft?: number | null;
 }
 
 /** The first steps of Set up Portwood. */
@@ -4049,6 +4068,7 @@ export interface ContractTypes {
   FillShiftInvite: FillShiftInvite;
   FormQuestionView: FormQuestionView;
   GenerationResult: GenerationResult;
+  GroupDetail: GroupDetail;
   GroupDraft: GroupDraft;
   GroupMemberView: GroupMemberView;
   GroupView: GroupView;

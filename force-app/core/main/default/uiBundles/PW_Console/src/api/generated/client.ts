@@ -136,7 +136,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.scanTicket', input);
   }
 
-  /** Staff register someone at the door. */
+  /** Staff register someone at the door. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   registerWalkUp(input: InputOf<'EventRegistration.registerWalkUp'>): Promise<OutputOf<'EventRegistration.registerWalkUp'>> {
     return this.transport.invoke('EventRegistration.registerWalkUp', input);
   }
@@ -158,6 +158,16 @@ export class GroupsClient {
   /** Staff add people to a group (the Add to Group quick action). */
   addMembers(input: InputOf<'Groups.addMembers'>): Promise<OutputOf<'Groups.addMembers'>> {
     return this.transport.invoke('Groups.addMembers', input);
+  }
+
+  /** Staff list active groups and households with their member counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier answer, continues after it. Only groups the user can see are listed (user mode). */
+  listGroups(input: InputOf<'Groups.listGroups'>): Promise<OutputOf<'Groups.listGroups'>> {
+    return this.transport.invoke('Groups.listGroups', input);
+  }
+
+  /** One group with its members and whether each one's waiver is current, for staff. A group that does not exist or that the user cannot see answers PW_Error_Not_Found. */
+  getGroup(input: InputOf<'Groups.getGroup'>): Promise<OutputOf<'Groups.getGroup'>> {
+    return this.transport.invoke('Groups.getGroup', input);
   }
 
   /** Team day requests for staff, each flagged with the closed dates inside its dates. */
@@ -199,7 +209,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.applyRosterActions', input);
   }
 
-  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. */
+  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   addWalkIn(input: InputOf<'Hours.addWalkIn'>): Promise<OutputOf<'Hours.addWalkIn'>> {
     return this.transport.invoke('Hours.addWalkIn', input);
   }
@@ -287,7 +297,7 @@ export class ImportClient {
     return this.transport.invoke('Import.saveMapping', input);
   }
 
-  /** Import the first 10 rows so the admin can check them. */
+  /** Import the first 10 rows so the admin can check them. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   runTrial(input: InputOf<'Import.runTrial'>): Promise<OutputOf<'Import.runTrial'>> {
     return this.transport.invoke('Import.runTrial', input);
   }
@@ -355,7 +365,7 @@ export class InsightsClient {
     return this.transport.invoke('Insights.getHomeTodos', {});
   }
 
-  /** Tiles and trends for the Insights page, read from snapshots for past days. */
+  /** Tiles and trends for the Insights page, read from snapshots for past days. A22: report links carry reportId, found by developer name with one query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a describe check, no query). */
   getInsights(input: InputOf<'Insights.getInsights'>): Promise<OutputOf<'Insights.getInsights'>> {
     return this.transport.invoke('Insights.getInsights', input);
   }
@@ -370,7 +380,7 @@ export class InsightsClient {
     return this.transport.invoke('Insights.listQuestions', {});
   }
 
-  /** Answer one question for a range and programs. */
+  /** Answer one question for a range and programs. A22: report links carry reportId, found by developer name with one query on Report. */
   answerQuestion(input: InputOf<'Insights.answerQuestion'>): Promise<OutputOf<'Insights.answerQuestion'>> {
     return this.transport.invoke('Insights.answerQuestion', input);
   }
@@ -389,7 +399,7 @@ export class IntakeClient {
     this.transport = transport;
   }
 
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   submitPaperApplication(input: InputOf<'Intake.submitPaperApplication'>): Promise<OutputOf<'Intake.submitPaperApplication'>> {
     return this.transport.invoke('Intake.submitPaperApplication', input);
   }
@@ -506,7 +516,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.listThreads', input);
   }
 
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). */
   replyToVolunteer(input: InputOf<'Messaging.replyToVolunteer'>): Promise<OutputOf<'Messaging.replyToVolunteer'>> {
     return this.transport.invoke('Messaging.replyToVolunteer', input);
   }
@@ -1018,17 +1028,17 @@ export class WaiverClient {
     this.transport = transport;
   }
 
-  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). */
+  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). The picked programIds and roleIds are saved as JSON in Picked Programs and Roles (PW_Scope_Json__c, A21). */
   saveTemplateDraft(input: InputOf<'Waiver.saveTemplateDraft'>): Promise<OutputOf<'Waiver.saveTemplateDraft'>> {
     return this.transport.invoke('Waiver.saveTemplateDraft', input);
   }
 
-  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. */
+  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. The picks come from the draft's Picked Programs and Roles (PW_Scope_Json__c): every current role of a picked program, plus each picked role (A21). */
   activateTemplate(input: InputOf<'Waiver.activateTemplate'>): Promise<OutputOf<'Waiver.activateTemplate'>> {
     return this.transport.invoke('Waiver.activateTemplate', input);
   }
 
-  /** List waivers and their versions for the Waiver Editor. */
+  /** List waivers and their versions for the Waiver Editor, with the roles each one is required for. */
   listTemplates(): Promise<OutputOf<'Waiver.listTemplates'>> {
     return this.transport.invoke('Waiver.listTemplates', {});
   }

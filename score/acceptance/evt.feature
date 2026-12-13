@@ -228,7 +228,7 @@ Feature: Event registration
     And a Registration on the Event for Maya has Source "Walk-Up", Status "Registered", and Party Size 1
     And it has one Attendee for Maya with Ticket Type "Adult"
     And the answer has status "Registered", a ticketCode, and paymentRequired false
-    And the call stays within 6 SOQL queries and 3 DML statements
+    And the call stays within 10 SOQL queries and 5 DML statements
 
   @card:EVT-002 @api @op:EventRegistration.registerWalkUp
   Scenario: A walk-up with a known email uses the existing contact
@@ -323,7 +323,7 @@ Feature: Event registration
     When anyone books one "Supporter" ticket with email "noa.park@example.org", first name "Noa", last name "Park"
     Then the answer has accepted true
     And Noa's Registration has Amount Due 25.00 and Payment Status "Pending"
-    And a PW_Provider_Request__e event is published for the Registration
+    And a checkout request is saved for the Registration: a Payment with Status "Pending", a Request ID, and Request Sent On blank, for the flow to send (PRV-013)
 
   @card:EVT-003 @api @op:EventRegistration.registerPublic @public @negative
   Scenario: Register public is refused: Sign-ups for this event are closed
@@ -804,7 +804,7 @@ Feature: Event registration
       """
       Registration = PW_Registration__c (PW_Status__c, PW_Payment_Status__c, PW_Amount_Due__c, PW_Hold_Expires__c)
       """
-    And a PW_Provider_Request__e checkout request is published for Cara's Registration
+    And a checkout request is saved for Cara's Registration (a Pending Payment with a Request ID), for the flow to send (PRV-013)
     And a PW_Event_Seat_Held email is queued for Cara with the deadline, and no PW_Event_Ticket yet
 
   @card:EVT-011 @api @op:EventRegistration.promoteEventWaitlists @system @negative

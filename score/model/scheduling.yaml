@@ -127,6 +127,8 @@ objects:
     description: One dated slot on a role. Filled and Waitlist roll up from Assignments; Open Spots is a formula.
     name: { type: Text, label: Shift Name }
     sharing: ControlledByParent
+    # A21: updateShifts (SHF-003) may move a shift to another role.
+    reparentable: true
     access:
       coordinator: CRED
       chapterCoordinator: CRED
