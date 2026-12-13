@@ -415,6 +415,7 @@
     "platform.error.emailFormat": "That email address doesn't look right. Check it and try again.",
     "platform.email.magicLinkSubject": "Your sign-in code",
     "platform.email.magicLinkBody": "Your sign-in code is {0}.\n\nOr open this link to sign in:\n{1}\n\nThe code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email.",
+    "people.householdName": "{0} Household",
     "review.queue.title": "Applications",
     "review.queue.intro": "Read who wants to help, then say yes or no.",
     "review.queue.caption": "Applications waiting for you",
@@ -913,6 +914,7 @@
     "platform.error.emailFormat": "Ese correo electrónico no parece correcto. Revísalo e inténtalo de nuevo.",
     "platform.email.magicLinkSubject": "Tu código para iniciar sesión",
     "platform.email.magicLinkBody": "Tu código para iniciar sesión es {0}.\n\nO abre este enlace para iniciar sesión:\n{1}\n\nEl código y el enlace sirven por {2} minutos. Si no pediste iniciar sesión, puedes ignorar este correo.",
+    "people.householdName": "Hogar {0}",
     "review.queue.title": "Solicitudes",
     "review.queue.intro": "Lee quién quiere ayudar y luego di sí o no.",
     "review.queue.caption": "Solicitudes que te esperan",
@@ -1258,6 +1260,7 @@
     "PW_Error_Wvr_Empty_Body": "waiver.error.emptyBody",
     "PW_Error_Email_Format": "platform.error.emailFormat",
     "PW_Email_Magic_Link_Subject": "platform.email.magicLinkSubject",
-    "PW_Email_Magic_Link_Body": "platform.email.magicLinkBody"
+    "PW_Email_Magic_Link_Body": "platform.email.magicLinkBody",
+    "PW_Household_Name": "people.householdName"
   }
 }

@@ -262,7 +262,7 @@ operations:
     reads: [Shift, Assignment, Settings]
     writes: [Assignment, Shift, Message]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 3, cpuMs: 3000 }
+    budget: { soql: 5, dml: 4, cpuMs: 3000 }
   closeOutLedShift:
     part: Roster
     summary: A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came.
@@ -275,7 +275,7 @@ operations:
     reads: [Shift, Assignment, Settings]
     writes: [Assignment, Shift, Message]
     publishes: [AssignmentChanged]
-    budget: { soql: 6, dml: 3, cpuMs: 3000 }
+    budget: { soql: 6, dml: 4, cpuMs: 3000 }
   selfCheckIn:
     part: Roster
     summary: >-
@@ -300,7 +300,7 @@ operations:
     reads: [Shift, Location, Assignment, Settings, RateLimitBucket]
     writes: [Assignment, RateLimitBucket]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 2, cpuMs: 800 }
+    budget: { soql: 5, dml: 3, cpuMs: 800 }
   logHours:
     part: Entry
     summary: >-

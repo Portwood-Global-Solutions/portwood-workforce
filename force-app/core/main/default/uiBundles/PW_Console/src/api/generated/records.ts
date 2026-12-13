@@ -1933,6 +1933,8 @@ export interface PaymentRecord {
   PW_Provider_Ref__c: string | null;
   /** Request ID. The Correlation ID Portwood sent in the checkout request. A result must bring it back, and is stored once. */
   PW_Request_Id__c: string | null;
+  /** Request Sent On. When the checkout request went to the payment app. Blank means it has not gone yet. */
+  PW_Request_Sent_On__c: string | null;
   /** Paid On. When the payment went through. */
   PW_Paid_On__c: string | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */

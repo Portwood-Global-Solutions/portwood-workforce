@@ -339,7 +339,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.kioskCheckOut', input);
   }
 
-  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
+  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household step. */
   kioskWalkIn(input: InputOf<'Kiosk.kioskWalkIn'>): Promise<OutputOf<'Kiosk.kioskWalkIn'>> {
     return this.transport.invoke('Kiosk.kioskWalkIn', input);
   }
@@ -437,7 +437,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.getMyCalendarFeed', {});
   }
 
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21: a one-click Cancel of a shift goes through Assignment.cancelAssignments as the system, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within this budget of 3 DML. */
   applyOneClick(input: InputOf<'Messaging.applyOneClick'>): Promise<OutputOf<'Messaging.applyOneClick'>> {
     return this.transport.invoke('Messaging.applyOneClick', input);
   }

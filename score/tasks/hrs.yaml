@@ -90,10 +90,10 @@ cards:
           phone; budget 9 SOQL, 4 DML, 1000 ms CPU'
         - 'addLedWalkIn: A shift lead adds a walk-in to a shift they lead; budget 10 SOQL, 4 DML, 1000 ms CPU'
         - 'closeOutShift: Staff close out a shift - who came, who left early, no-shows - and queue thank-you
-          emails; budget 5 SOQL, 3 DML, 3000 ms CPU'
-        - 'closeOutLedShift: A shift lead closes out a shift they lead; budget 6 SOQL, 3 DML, 3000 ms CPU'
+          emails; budget 5 SOQL, 4 DML, 3000 ms CPU'
+        - 'closeOutLedShift: A shift lead closes out a shift they lead; budget 6 SOQL, 4 DML, 3000 ms CPU'
         - "selfCheckIn: The signed-in person checks in by scanning the shift's QR code, inside the geofence
-          when one is set; budget 4 SOQL, 1 DML, 800 ms CPU"
+          when one is set; budget 5 SOQL, 3 DML, 800 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:

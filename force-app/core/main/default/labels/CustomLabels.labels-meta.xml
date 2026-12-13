@@ -2090,6 +2090,14 @@
         <value>This ticket is for a different event.</value>
     </labels>
     <labels>
+        <fullName>PW_Household_Name</fullName>
+        <categories>platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The name we give a home's Account. {0} is the last name.</shortDescription>
+        <value>{0} Household</value>
+    </labels>
+    <labels>
         <fullName>PW_Hrs_Flag_Longer_Than_Shift</fullName>
         <categories>errors-hours</categories>
         <language>en_US</language>
