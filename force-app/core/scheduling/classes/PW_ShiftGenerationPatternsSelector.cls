@@ -72,6 +72,21 @@ public inherited sharing class PW_ShiftGenerationPatternsSelector {
     }
 
     /**
+     * Reads the active ones of some shift patterns, as selectPatterns does.
+     * @param patternIds the patterns
+     * @return the active patterns the running user can see
+     */
+    public List<PW_Shift_Pattern__c> selectActivePatterns(Set<Id> patternIds) {
+        List<PW_Shift_Pattern__c> active = new List<PW_Shift_Pattern__c>();
+        for (PW_Shift_Pattern__c pattern : selectPatterns(patternIds)) {
+            if (pattern.PW_Active__c) {
+                active.add(pattern);
+            }
+        }
+        return active;
+    }
+
+    /**
      * Reads shift patterns with what generating their shifts needs: the role, its program, and the
      * time zones of the pattern's and the role's locations.
      * @param patternIds the patterns

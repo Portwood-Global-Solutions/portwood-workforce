@@ -373,14 +373,140 @@ private class PW_ShiftGenerationPatternsServiceTest {
     }
 
     @IsTest
-    static void generateShiftsIsNotBuiltYet() {
+    static void generateMakesTheNextWeeksForTwoHundredPatternsWithinBudget() {
         System.runAs(coordinator()) {
-            try {
-                service().generateShifts(new List<Id>());
-                Assert.fail('Not built yet');
-            } catch (PW_Exception error) {
-                Assert.areEqual(PW_ContractSupport.LABEL_NOT_IMPLEMENTED, error.getLabelKey(), 'Not built yet');
+            PW_Role__c sorter = roleAt(null);
+            List<PW_Shift_Pattern__c> patterns = PW_TestDataFactoryScheduling.shiftPattern()
+                .put('PW_Role__c', sorter.Id)
+                .put('PW_Starts_On__c', nextSaturday())
+                .put('PW_Generate_Weeks_Ahead__c', 2)
+                .insertMany(200);
+            List<Id> patternIds = new List<Id>(new Map<Id, PW_Shift_Pattern__c>(patterns).keySet());
+
+            Test.startTest();
+            List<PW_GenerationResultDto> results = service().generateShifts(patternIds);
+            Integer queries = Limits.getQueries();
+            Integer statements = Limits.getDmlStatements();
+            Test.stopTest();
+
+            Assert.areEqual(200, results.size(), 'One result per pattern');
+            for (PW_GenerationResultDto result : results) {
+                Assert.areEqual(2, result.created, 'Two Saturdays each');
+                Assert.isNotNull(result.firstShiftId, 'The first shift');
             }
+            Assert.areEqual(
+                400,
+                [SELECT COUNT() FROM PW_Shift__c WHERE PW_Role__c = :sorter.Id WITH SYSTEM_MODE],
+                '400 shifts'
+            );
+            Assert.isTrue(queries <= 4, 'Within 4 SOQL: ' + queries);
+            Assert.isTrue(statements <= 2, 'Within 2 DML: ' + statements);
+            Assert.areEqual(
+                200,
+                [SELECT COUNT() FROM PW_Shift_Pattern__c WHERE PW_Generated_Through__c != NULL WITH SYSTEM_MODE],
+                'Every pattern records how far it made shifts'
+            );
+            for (PW_GenerationResultDto again : service().generateShifts(patternIds)) {
+                Assert.areEqual(0, again.created, 'A second run makes no copies');
+            }
+        }
+    }
+
+    @IsTest
+    static void generateSkipsClosedAndPickedDatesInactivePatternsAndAPatternItCannotRead() {
+        System.runAs(coordinator()) {
+            PW_Role__c sorter = roleAt(null);
+            Date first = nextSaturday();
+            PW_TestDataFactoryPrograms.closedDate()
+                .put('PW_Date__c', first.addDays(7))
+                .put('PW_Program__c', sorter.PW_Program__c)
+                .insertOne();
+            List<PW_Shift_Pattern__c> patterns = PW_TestDataFactoryScheduling.shiftPattern()
+                .put('PW_Role__c', sorter.Id)
+                .put('PW_Starts_On__c', first)
+                .put('PW_Generate_Weeks_Ahead__c', 3)
+                .insertMany(4);
+            update new List<PW_Shift_Pattern__c>{
+                new PW_Shift_Pattern__c(Id = patterns[0].Id, PW_Skip_Dates__c = String.valueOf(first.addDays(14))),
+                new PW_Shift_Pattern__c(Id = patterns[1].Id, PW_Active__c = false),
+                new PW_Shift_Pattern__c(Id = patterns[2].Id, PW_Recurrence_Rule__c = 'FREQ=MONTHLY'),
+                new PW_Shift_Pattern__c(Id = patterns[3].Id, PW_Ends_On__c = first)
+            };
+
+            List<PW_GenerationResultDto> results = service()
+                .generateShifts(new List<Id>(new Map<Id, PW_Shift_Pattern__c>(patterns).keySet()));
+
+            Map<Id, PW_GenerationResultDto> byPattern = new Map<Id, PW_GenerationResultDto>();
+            for (PW_GenerationResultDto result : results) {
+                byPattern.put(result.patternId, result);
+            }
+            Assert.areEqual(
+                new Set<Id>{ patterns[0].Id, patterns[3].Id },
+                byPattern.keySet(),
+                'Only active, readable patterns'
+            );
+            Assert.areEqual(1, byPattern.get(patterns[0].Id).created, 'Only the first Saturday is made');
+            Assert.areEqual(
+                2,
+                byPattern.get(patterns[0].Id).skipped,
+                'The closed and the picked Saturdays are skipped'
+            );
+            Assert.areEqual(1, byPattern.get(patterns[3].Id).created, 'Nothing after the end date');
+            PW_Shift_Pattern__c unreadable = [
+                SELECT PW_Generated_Through__c
+                FROM PW_Shift_Pattern__c
+                WHERE Id = :patterns[2].Id
+                WITH SYSTEM_MODE
+            ];
+            Assert.isNull(unreadable.PW_Generated_Through__c, 'A pattern it cannot read is left as it was');
+            Assert.isTrue(service().generateShifts(null).isEmpty(), 'No patterns, no results');
+        }
+    }
+
+    @IsTest
+    static void generateStopsAtTheShiftLimitAndGoesOnTheNextNight() {
+        System.runAs(coordinator()) {
+            PW_Role__c sorter = roleAt(null);
+            Integer shiftLimit = PW_Settings__mdt.getInstance('Default')?.PW_Shift_Limit__c?.intValue() ?? 500;
+            PW_Shift_Pattern__c daily = PW_TestDataFactoryScheduling.shiftPattern()
+                .put('PW_Role__c', sorter.Id)
+                .put('PW_Recurrence_Rule__c', 'FREQ=DAILY')
+                .put('PW_Starts_On__c', nextSaturday())
+                .put('PW_Generate_Weeks_Ahead__c', 999)
+                .insertOne();
+
+            PW_GenerationResultDto result = service().generateShifts(new List<Id>{ daily.Id })[0];
+
+            Assert.areEqual(shiftLimit, result.created, 'Stops at the shift limit');
+            PW_Shift_Pattern__c saved = [
+                SELECT PW_Generated_Through__c
+                FROM PW_Shift_Pattern__c
+                WHERE Id = :daily.Id
+                WITH SYSTEM_MODE
+            ];
+            Assert.areEqual(
+                nextSaturday().addDays(shiftLimit - 1),
+                saved.PW_Generated_Through__c,
+                'Made through the last shift'
+            );
+        }
+    }
+
+    @IsTest
+    static void generateRefusesMoreThanTwoHundredPatterns() {
+        System.runAs(coordinator()) {
+            PW_Shift_Pattern__c pattern = PW_TestDataFactoryScheduling.shiftPattern().insertOne();
+            List<Id> patternIds = new List<Id>();
+            for (Integer i = 0; i <= PW_ShiftGenerationPatternsService.MAX_PATTERNS; i++) {
+                patternIds.add(pattern.Id);
+            }
+            try {
+                service().generateShifts(patternIds);
+                Assert.fail('More than 200 patterns are refused');
+            } catch (PW_Exception error) {
+                Assert.areEqual(PW_ShiftGenerationPatternsService.LABEL_TOO_MANY, error.getLabelKey(), 'Too many');
+            }
+            Assert.areEqual(0, [SELECT COUNT() FROM PW_Shift__c WHERE Id != NULL WITH SYSTEM_MODE], 'No shifts');
         }
     }
 
