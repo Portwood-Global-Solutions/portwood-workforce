@@ -8,7 +8,14 @@
  */
 public inherited sharing class PW_ProviderSlotsPaymentsServiceStub implements PW_IProviderSlotsPaymentsService {
     /**
-     * Not built yet: publish a checkout request for paid registrations.
+     * Not built yet: save a checkout request for paid registrations: one Payment per Registration,
+     * Status Pending, with a new Correlation ID as Request ID and Request Sent On blank. A22: it
+     * does not publish. A site guest cannot publish PW_Provider_Request__e, even from system-mode
+     * Apex, so the packaged flow PW_Payment_Request_Publish sends each saved request from a
+     * scheduled path that runs as the Automated Process user (publishCheckoutRequests), and the
+     * hourly PW_CheckoutRequestJob sends any the flow missed. Every caller takes the same path, so
+     * staff and guest checkouts behave the same. The answer's published is false; requestKey is the
+     * Correlation ID the result must bring back.
      * @param registrationIds Registration ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

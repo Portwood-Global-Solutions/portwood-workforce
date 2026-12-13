@@ -33,6 +33,14 @@ public class PW_TestDataFactory {
     }
 
     /**
+     * @description Starts a file (ContentVersion) builder.
+     * @return A new builder.
+     */
+    public static ContentVersionBuilder contentVersion() {
+        return new ContentVersionBuilder();
+    }
+
+    /**
      * @description Saves contacts with the factory defaults.
      * @param count How many contacts.
      * @return The saved contacts.
@@ -166,10 +174,27 @@ public class PW_TestDataFactory {
          * @return The user.
          */
         public User buildOne() {
-            String unique = PW_TestDataFactoryEngine.format('{u}', PW_TestDataFactoryEngine.nextSequence());
+            return buildMany(1)[0];
+        }
+
+        /**
+         * @description Builds users without saving them, with one profile query.
+         * @param count How many.
+         * @return The users.
+         */
+        public List<User> buildMany(Integer count) {
             Profile profile = [SELECT Id FROM Profile WHERE Name = :profileName WITH SYSTEM_MODE LIMIT 1];
+            List<User> users = new List<User>();
+            for (Integer i = 0; i < count; i++) {
+                users.add(newUser(profile.Id));
+            }
+            return users;
+        }
+
+        private User newUser(Id profileId) {
+            String unique = PW_TestDataFactoryEngine.format('{u}', PW_TestDataFactoryEngine.nextSequence());
             return new User(
-                ProfileId = profile.Id,
+                ProfileId = profileId,
                 LastName = 'Tester ' + unique,
                 Email = 'pw.user' + unique + '@example.org',
                 Username = 'pw.user' + unique + '.' + UserInfo.getOrganizationId() + '@example.org',
@@ -189,34 +214,142 @@ public class PW_TestDataFactory {
          * @return The saved user.
          */
         public User insertOne() {
-            User record = buildOne();
-            System.runAs(new User(Id = UserInfo.getUserId())) {
-                Database.insert(record, AccessLevel.SYSTEM_MODE);
-                Database.insert(assignmentsFor(record.Id), AccessLevel.SYSTEM_MODE);
-            }
-            return record;
+            return insertMany(1)[0];
         }
 
-        private List<PermissionSetAssignment> assignmentsFor(Id userId) {
+        /**
+         * @description Saves many users with the same access in one insert, and their assignments
+         * in a second (A22: for tests that need hundreds of users).
+         * @param count How many.
+         * @return The saved users.
+         */
+        public List<User> insertMany(Integer count) {
+            List<User> users = buildMany(count);
+            System.runAs(new User(Id = UserInfo.getUserId())) {
+                Database.insert(users, AccessLevel.SYSTEM_MODE);
+                Database.insert(assignmentsFor(users), AccessLevel.SYSTEM_MODE);
+            }
+            return users;
+        }
+
+        private List<PermissionSetAssignment> assignmentsFor(List<User> users) {
             List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();
             Set<String> found = new Set<String>();
             List<Id> groupIds = new List<Id>();
             for (PermissionSetGroup permissionGroup : [SELECT Id, DeveloperName FROM PermissionSetGroup WHERE DeveloperName IN :accessNames WITH SYSTEM_MODE]) {
                 groupIds.add(permissionGroup.Id);
                 found.add(permissionGroup.DeveloperName);
-                assignments.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetGroupId = permissionGroup.Id));
+                for (User record : users) {
+                    assignments.add(new PermissionSetAssignment(AssigneeId = record.Id, PermissionSetGroupId = permissionGroup.Id));
+                }
             }
             if (!groupIds.isEmpty()) {
                 Test.calculatePermissionSetGroup(groupIds);
             }
             for (PermissionSet permissionSet : [SELECT Id, Name FROM PermissionSet WHERE Name IN :accessNames AND Name NOT IN :found AND IsOwnedByProfile = false AND PermissionSetGroupId = null WITH SYSTEM_MODE]) {
                 found.add(permissionSet.Name);
-                assignments.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = permissionSet.Id));
+                for (User record : users) {
+                    assignments.add(new PermissionSetAssignment(AssigneeId = record.Id, PermissionSetId = permissionSet.Id));
+                }
             }
             if (!found.containsAll(accessNames)) {
                 throw new IllegalArgumentException('Unknown permission set group or permission set in ' + String.join(accessNames, ', '));
             }
             return assignments;
+        }
+    }
+
+    /**
+     * @description Builds test files (ContentVersion). A file linked to a record also gets its
+     * ContentDocumentLink, which Salesforce makes from First Publish Location.
+     */
+    public class ContentVersionBuilder {
+        private String title;
+        private String extension = 'txt';
+        private Blob body = Blob.valueOf('Portwood test file');
+        private Id linkedTo;
+
+        /**
+         * @description Sets the title.
+         * @param value The title.
+         * @return This builder.
+         */
+        public ContentVersionBuilder withTitle(String value) {
+            title = value;
+            return this;
+        }
+
+        /**
+         * @description Sets the file name extension, such as pdf or jpg.
+         * @param value The extension, without the dot.
+         * @return This builder.
+         */
+        public ContentVersionBuilder withExtension(String value) {
+            extension = value;
+            return this;
+        }
+
+        /**
+         * @description Sets the file contents.
+         * @param value The contents.
+         * @return This builder.
+         */
+        public ContentVersionBuilder withBody(Blob value) {
+            body = value;
+            return this;
+        }
+
+        /**
+         * @description Makes the contents this many kilobytes, for size limit tests.
+         * @param kilobytes The size in KB.
+         * @return This builder.
+         */
+        public ContentVersionBuilder withSizeKb(Integer kilobytes) {
+            body = Blob.valueOf('x'.repeat(kilobytes * 1024));
+            return this;
+        }
+
+        /**
+         * @description Links the file to a record through First Publish Location.
+         * @param recordId The record.
+         * @return This builder.
+         */
+        public ContentVersionBuilder linkedTo(Id recordId) {
+            linkedTo = recordId;
+            return this;
+        }
+
+        /**
+         * @description Builds files without saving them.
+         * @param count How many.
+         * @return The files.
+         */
+        public List<ContentVersion> buildMany(Integer count) {
+            List<ContentVersion> files = new List<ContentVersion>();
+            for (Integer i = 0; i < count; i++) {
+                String name = title == null ? PW_TestDataFactoryEngine.format('Test file {u}', PW_TestDataFactoryEngine.nextSequence()) : title;
+                files.add(new ContentVersion(Title = name, PathOnClient = name + '.' + extension, VersionData = body, FirstPublishLocationId = linkedTo));
+            }
+            return files;
+        }
+
+        /**
+         * @description Saves one file.
+         * @return The saved file.
+         */
+        public ContentVersion insertOne() {
+            return insertMany(1)[0];
+        }
+
+        /**
+         * @description Saves files in one insert.
+         * @param count How many.
+         * @return The saved files.
+         */
+        public List<ContentVersion> insertMany(Integer count) {
+            List<ContentVersion> files = buildMany(count);
+            Database.insert(files, AccessLevel.SYSTEM_MODE);
+            return files;
         }
     }
 }

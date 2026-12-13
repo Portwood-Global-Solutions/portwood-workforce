@@ -17,11 +17,28 @@ public inherited sharing class PW_SetupSettingsServiceStub implements PW_ISetupS
 
     /**
      * Not built yet: change settings (deployed in the background, since they are custom metadata).
+     * In a subscriber org, deploying from Apex needs Customize Application or the org setting
+     * Deploy Metadata from Non-Certified Package Versions via Apex; when the org refuses the
+     * deployment, the answer is PW_Error_Set_Save_Failed. getSettingsSaveStatus says when it is
+     * done.
      * @param changes Changes. At most 50 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public PW_SettingsSaveResultDto saveSettings(List<PW_SettingChangeDto> changes) {
         throw PW_ContractSupport.notImplemented('Setup.saveSettings');
+    }
+
+    /**
+     * Not built yet: whether a settings save is still Saving, Saved, or Failed, from the
+     * deploymentId saveSettings answered. The deployment's callback writes one Portwood Error Log
+     * entry whose Context ID is the deployment Id: INFO when it saved, ERROR with the problem when
+     * it failed (messageKey PW_Error_Set_Save_Failed). No entry yet means Saving; the screen stops
+     * asking after two minutes and says the save is taking longer than usual.
+     * @param jobId The deploymentId saveSettings answered. At most 18 characters.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public PW_SettingsSaveStatusDto getSettingsSaveStatus(String jobId) {
+        throw PW_ContractSupport.notImplemented('Setup.getSettingsSaveStatus');
     }
 
     /**
@@ -35,8 +52,10 @@ public inherited sharing class PW_SetupSettingsServiceStub implements PW_ISetupS
     }
 
     /**
-     * Not built yet: write the website sign-up snippet the admin pastes into their own site.
-     * @param kind Kind. One of: Frame, Script.
+     * Not built yet: write the website sign-up snippet the admin pastes into their own site: one
+     * frame of the portal site's open-shifts page. No script, so nothing needs serving and no code
+     * from the org runs on the admin's site.
+     * @param kind Kind. One of: Frame.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public String buildEmbedSnippet(String kind) {

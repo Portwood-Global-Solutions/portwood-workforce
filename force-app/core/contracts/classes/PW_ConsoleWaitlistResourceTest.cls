@@ -124,7 +124,7 @@ private class PW_ConsoleWaitlistResourceTest {
 
         /**
          * Records Waitlist.promoteNext and answers with a sample.
-         * @param shiftIds Shift ids. At most 200 items.
+         * @param shiftIds Shift ids. At most 50 items.
          * @return one entry per item: what a promotion pass did on one shift.
          */
         public List<PW_PromotionResultDto> promoteNext(List<Id> shiftIds) {

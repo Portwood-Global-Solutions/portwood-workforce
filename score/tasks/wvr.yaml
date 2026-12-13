@@ -56,9 +56,10 @@ cards:
         - "saveTemplateDraft: Save the waiver wizard's draft (a new waiver, or a new version of a live one);
           budget 2 SOQL, 1 DML, 600 ms CPU"
         - 'activateTemplate: Publish a waiver version; the old version retires and its acceptances keep
-          pointing at it; budget 2 SOQL, 1 DML, 600 ms CPU'
-        - 'listTemplates: List waivers and their versions for the Waiver Editor; budget 2 SOQL, 0 DML, 500 ms
-          CPU'
+          pointing at it; writes the requirements from PW_Scope_Json__c; budget 5 SOQL, 4 DML, 1500 ms CPU'
+        - 'listTemplates: List waivers and their versions for the Waiver Editor, with roleIds filled; budget 3
+          SOQL, 0 DML, 500 ms CPU'
+        - saveTemplateDraft saves the picked programIds and roleIds as JSON in PW_Scope_Json__c
         - 'sendWaiverRequests: Email volunteers a link to sign a waiver (the Send Waiver Request quick
           action); budget 4 SOQL, 1 DML, 1500 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
@@ -198,13 +199,12 @@ cards:
       guest:
         - 'listWaiversToSign: no session, a blank, expired, revoked, or forged session, or one without the
           self or kiosk scope answers 401 before any query'
-        - "listWaiversToSign: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "listWaiversToSign: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found (a kiosk: PW_Error_Ksk_Not_Here); PW_Error_Not_Authorized is only for a failed session"
         - 'signWaiver: no session, a blank, expired, revoked, or forged session, or one without the self or
           kiosk scope answers 401 before any query'
-        - "signWaiver: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "signWaiver: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found (a kiosk: PW_Error_Ksk_Not_Here); PW_Error_Not_Authorized is only for a failed session"
         - "signWaiver from a kiosk: a forContactId with no Assignment today at the kiosk's location and no
-          walk-in check-in there today answers PW_Error_Not_Authorized"
+          walk-in check-in there today answers PW_Error_Ksk_Not_Here; PW_Error_Not_Authorized is only for a failed session"
         - 'listMySignedWaivers: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
       blue_button: []
@@ -552,3 +552,103 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: WVR-008
+    title: Compliance report folders are for staff only
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'The Compliance report folder PW_Compliance_Reports and dashboard folder PW_Compliance_Dashboards
+      (WVR-006) are public, so every internal user can open them. Share each read-only (View) with the packaged
+      group PW_All_Staff (PLT-002) through folderShares (sharedToType Group) and drop public access. Check in a
+      scratch org that the package keeps the folder share; if it cannot, tell the conductor and keep the folders
+      as they are rather than make them public another way. Until the conductor decides otherwise, users who hold
+      only PW_Chapter_Coordinator are not in PW_All_Staff and do not see these folders. A follow-up of WVR-006,
+      after PLT-002.'
+    score_slices:
+      - score/model/compliance.yaml#PW_Waiver_Acceptance__c
+      - score/model/provider-slots.yaml#PW_Background_Check__c
+    implements: []
+    consumes: []
+    follows:
+      - WVR-006
+    files:
+      - force-app/core/main/default/reports/PW_Compliance_Reports.reportFolder-meta.xml
+      - force-app/core/main/default/dashboards/PW_Compliance_Dashboards.dashboardFolder-meta.xml
+    test_files:
+      - tests/regression/api/wvr/WVR-008.spec.ts
+    read_only:
+      - force-app/core/main/default/groups/PW_All_Staff.group-meta.xml
+      - score/acceptance/wvr.feature
+    depends_on:
+      - WVR-006
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios:
+        - Only staff can open the compliance reports
+    test_plan:
+      unit:
+        - the folder metadata shares each folder with PW_All_Staff at View and has no public access
+      bulk:
+        - not applicable to folder metadata; the regression script checks both folders in one run
+      negative:
+        - a user with no Portwood permission set group cannot see either folder
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/wvr/WVR-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 60
+  - id: WVR-007
+    title: 'Catch up the WVR cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the WVR cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/wvr.yaml
+      - score/acceptance/wvr.feature
+    implements: []
+    consumes: []
+    covers:
+      - WVR-001
+      - WVR-002
+      - WVR-003
+      - WVR-004
+      - WVR-005
+      - WVR-006
+      - WVR-008
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/wvr.feature
+    depends_on:
+      - WVR-001
+      - WVR-002
+      - WVR-003
+      - WVR-004
+      - WVR-005
+      - WVR-006
+      - WVR-008
+    acceptance:
+      feature: score/acceptance/wvr.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'WVR-001: tests written apart from the code (PW_WaiverTemplatesServiceTest.cls, PW_WaiverTemplatesSelectorTest.cls); regression scripts tests/regression/api/wvr/WVR-001.spec.ts pass every scenario, with no fixme'
+        - 'WVR-002: tests written apart from the code (PW_WaiverSigningServiceTest.cls, PW_WaiverSigningSelectorTest.cls, PW_WaiverSigningSystemTest.cls, PW_RecordSignatureActionTest.cls, PW_WaiverExpiryJobTest.cls); regression scripts tests/regression/api/wvr/WVR-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'WVR-003: tests written apart from the code (WaiverTemplatesScreen.test.tsx); regression scripts tests/regression/ui/wvr/WVR-003.spec.ts and tests/regression/api/wvr/WVR-003.spec.ts pass every scenario, with no fixme; the article create-a-waiver with a screenshot of every step'
+        - 'WVR-004: tests written apart from the code (SignedWaiversScreen.test.tsx); regression scripts tests/regression/ui/wvr/WVR-004.spec.ts and tests/regression/api/wvr/WVR-004.spec.ts pass every scenario, with no fixme; the article see-who-signed-a-waiver with a screenshot of every step'
+        - 'WVR-005: tests written apart from the code (SignWaiversScreen.test.tsx); regression scripts tests/regression/ui/wvr/WVR-005.spec.ts and tests/regression/api/wvr/WVR-005.spec.ts pass every scenario, with no fixme; the article sign-a-waiver with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'WVR-006: tests written apart from the code; regression scripts tests/regression/ui/wvr/WVR-006.spec.ts and tests/regression/api/wvr/WVR-006.spec.ts pass every scenario, with no fixme; the article report-on-waivers-training-and-checks with a screenshot of every step'
+        - 'WVR-008: regression scripts tests/regression/api/wvr/WVR-008.spec.ts pass every scenario, with no fixme'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2800

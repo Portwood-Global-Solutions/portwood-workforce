@@ -11,9 +11,16 @@
  */
 public interface PW_IProviderSlotsPaymentsService {
     /**
-     * Publish a checkout request for paid registrations.
+     * Save a checkout request for paid registrations: one Payment per Registration, Status Pending,
+     * with a new Correlation ID as Request ID and Request Sent On blank. A22: it does not publish.
+     * A site guest cannot publish PW_Provider_Request__e, even from system-mode Apex, so the
+     * packaged flow PW_Payment_Request_Publish sends each saved request from a scheduled path that
+     * runs as the Automated Process user (publishCheckoutRequests), and the hourly
+     * PW_CheckoutRequestJob sends any the flow missed. Every caller takes the same path, so staff
+     * and guest checkouts behave the same. The answer's published is false; requestKey is the
+     * Correlation ID the result must bring back.
      *
-     * Callers: system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: system. Budget: 3 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready.
      * @param registrationIds Registration ids. At most 200 items.
      * @return one entry per item: a published request and its Correlation ID, which the result must
@@ -26,7 +33,8 @@ public interface PW_IProviderSlotsPaymentsService {
      * only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed.
      *
      * Callers: system. Budget: 3 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result.
+     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Not_Authorized,
+     * PW_Error_Prv_Bad_Status_Change.
      * @param results Results. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

@@ -21,7 +21,14 @@ public interface PW_IMessagingBroadcastsService {
 
     /**
      * Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped.
-     * The coordinator's own subject and words go inside template PW_Bulk_Message.
+     * The coordinator's own subject and words go inside template PW_Bulk_Message (optOut
+     * operational). The Bulk Send keeps its Kind (PW_Kind__c). A blank kind is Operational for a
+     * Shift, Event, Role, or Program audience (a roster) and News for NoShiftInDays and Contacts.
+     * Operational skips Email Opt Out and Preferred Channel Portal Only and ignores News Email
+     * Opt-In; News also skips everyone without News Email Opt-In; quiet hours apply to both.
+     * Operational is refused with PW_Error_Validation for an audience that is not a roster, so news
+     * never skips the opt-in. The Tag audience has no tag model yet (a later card, MSG-010, after
+     * Movement 1), so it is refused with PW_Error_Validation.
      *
      * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Msg_No_Recipients,
      * PW_Error_Msg_Empty_Message, PW_Error_Validation.
@@ -31,7 +38,10 @@ public interface PW_IMessagingBroadcastsService {
     PW_SendResultDto sendMessage(PW_MessageDraftDto draft);
 
     /**
-     * Stop a held bulk send (the red Stop sending button on Home).
+     * Stop a held bulk send (the red Stop sending button on Home). A23: the caller must be able to
+     * edit Bulk Sends (a describe check) and read this one in user mode (coordinators have View
+     * All; others only their own); its held Messages, which others may own, are then stopped in
+     * system mode.
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Msg_Too_Late_To_Stop.

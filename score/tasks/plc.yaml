@@ -105,8 +105,7 @@ cards:
           self scope answers 401 before any query'
         - 'logMyPlacementHours: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "logMyPlacementHours: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "logMyPlacementHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/plc/PLC-001.spec.ts
@@ -310,6 +309,7 @@ cards:
       - score/acceptance/plc.feature
     depends_on:
       - PLC-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/plc.feature
       scenarios:
@@ -348,3 +348,46 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PLC-005
+    title: 'Catch up the PLC cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the PLC cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/plc.yaml
+      - score/acceptance/plc.feature
+    implements: []
+    consumes: []
+    covers:
+      - PLC-001
+      - PLC-002
+      - PLC-003
+      - PLC-004
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/plc.feature
+    depends_on:
+      - PLC-001
+      - PLC-002
+      - PLC-003
+      - PLC-004
+    acceptance:
+      feature: score/acceptance/plc.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'PLC-001: tests written apart from the code (PW_PlacementsCoreServiceTest.cls, PW_PlacementsCoreSelectorTest.cls, PW_PlacementsCoreSystemTest.cls, PW_PlacementReminderJobTest.cls); regression scripts tests/regression/api/plc/PLC-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'PLC-002: tests written apart from the code (PlacementsScreen.test.tsx); regression scripts tests/regression/ui/plc/PLC-002.spec.ts and tests/regression/api/plc/PLC-002.spec.ts pass every scenario, with no fixme; the article place-someone-in-an-ongoing-role with a screenshot of every step'
+        - 'PLC-003: tests written apart from the code (MyCommitmentsScreen.test.tsx); regression scripts tests/regression/ui/plc/PLC-003.spec.ts and tests/regression/api/plc/PLC-003.spec.ts pass every scenario, with no fixme; the article log-hours-for-your-ongoing-role with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'PLC-004: tests written apart from the code (pwEndPlacement.test.js); regression scripts tests/regression/ui/plc/PLC-004.spec.ts and tests/regression/api/plc/PLC-004.spec.ts pass every scenario, with no fixme; the article end-a-placement-from-its-record with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 1600

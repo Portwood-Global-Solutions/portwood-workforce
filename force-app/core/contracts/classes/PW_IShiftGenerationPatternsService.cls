@@ -22,9 +22,10 @@ public interface PW_IShiftGenerationPatternsService {
     List<PW_ShiftPreviewDto> previewPattern(PW_ShiftPatternDraftDto draft);
 
     /**
-     * Save a schedule and generate its shifts for the weeks ahead.
+     * Save a schedule and generate its shifts for the weeks ahead. A23: openEnded is saved on the
+     * pattern (PW_Open_Ended__c) and copied to every shift it makes.
      *
-     * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 3 DML, 4000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
      * @param draft Draft.
      * @return what generating from one pattern did.
@@ -33,9 +34,10 @@ public interface PW_IShiftGenerationPatternsService {
 
     /**
      * Nightly, extend each active pattern so it always has shifts the set number of weeks ahead.
-     * The job hands it 50 patterns at a time; one call takes up to 200.
+     * The job hands it 50 patterns at a time; one call takes up to 200. Shifts copy the pattern's
+     * Open-Ended (A23).
      *
-     * Callers: system. Budget: 4 SOQL, 1 DML, 8000 ms CPU, 20000 rows. Errors: PW_Error_Too_Many.
+     * Callers: system. Budget: 4 SOQL, 2 DML, 8000 ms CPU, 20000 rows. Errors: PW_Error_Too_Many.
      * @param patternIds Pattern ids. At most 200 items.
      * @return one entry per item: what generating from one pattern did.
      */

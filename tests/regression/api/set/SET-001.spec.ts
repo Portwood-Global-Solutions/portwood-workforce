@@ -230,25 +230,6 @@ test.describe('SET-001 Setup service: wizard', () => {
         // And the call stays within 3 SOQL queries, 1 DML statement, and 800 ms of CPU
     });
 
-    test.fixme(
-        'Load realistic sample programs, shifts, volunteers, and hours through the sample data generator @card:SET-001',
-        { tag: '@api' },
-        async () => {
-            // Tags: @card:SET-001 @api @op:Setup.loadSampleData
-            // Given an admin
-            // And the org has no Portwood programs
-            // When the admin loads the "Small" sample data
-            // Then the answer is the number of records that will be loaded, greater than 0
-            // And PW_SampleDataJob is queued
-            // And when the job finishes, the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
-            // And every sample record follows the sample-data plan
-            //   """
-            //   score/model/generated/sample-data-plan.json
-            //   """
-            // And the call stays within 4 SOQL queries, 2 DML statements, and 1000 ms of CPU
-        }
-    );
-
     test.fixme('Load sample data is refused for a coordinator @card:SET-001', { tag: '@api' }, async () => {
         // Tags: @card:SET-001 @api @op:Setup.loadSampleData @negative @security
         // Given a coordinator

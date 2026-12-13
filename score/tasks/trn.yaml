@@ -111,10 +111,10 @@ cards:
           scope answers 401 before any query'
         - 'getQuiz: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "getQuiz: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "getQuiz: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'submitQuiz: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "submitQuiz: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "submitQuiz: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/trn/TRN-001.spec.ts
@@ -178,12 +178,13 @@ cards:
         - The signed-in volunteer uploads an outside certificate for staff to verify
         - The signed-in volunteer's credentials and their status
         - Nightly, expire lapsed credentials and enrollments and send reminders ahead of expiry
-        - 'Upload credential is refused: That file is too big. Pick one under 3 MB'
+        - 'Upload credential is refused: That file is too big. Pick one under 2 MB'
         - Training credentials refuses a missing, expired, or forged session
     test_plan:
       unit:
         - 'listCredentialsToVerify: Uploaded credentials waiting for staff; budget 2 SOQL, 0 DML, 800 ms CPU'
-        - 'decideCredentials: Verify or fail uploaded credentials; budget 2 SOQL, 2 DML, 1000 ms CPU'
+        - 'decideCredentials: Verify or fail uploaded credentials; budget 3 SOQL, 2 DML, 1000 ms CPU (a decline
+          looks up the portal address for its link)'
         - 'decideCredentials sets Expires On from expiresOn when given, queues PW_Proof_Approved or
           PW_Proof_Declined (with the note), and Eligibility sees the new status at once'
         - 'expireCredentials reminds people Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c) ahead
@@ -203,8 +204,7 @@ cards:
           try again.")
         - decideCredentials refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
           in red.")
-        - uploadCredential refuses with PW_Error_Trn_File_Too_Big ("That file is too big. Pick one under 3
-          MB.")
+        - uploadCredential refuses with PW_Error_Trn_File_Too_Big ("That file is too big. Pick one under 2 MB.")
         - uploadCredential refuses a credentialType outside Certification, License, Other with
           PW_Error_Validation
         - decideCredentials refuses status Failed without a note with PW_Error_Validation
@@ -230,8 +230,8 @@ cards:
     user_facing: true
     screens:
       - course-builder
-    goal: A wizard to build a course with content and a short quiz, set the passing score, publish it, and enroll
-      people.
+    goal: A wizard to build a course with content and a short quiz, set the passing score, and publish it.
+      Enrolling people, in-person results, and more quiz tries are TRN-008 (A21), on the course roster.
     score_slices:
       - score/contracts/training.yaml#saveCourse
       - score/contracts/training.yaml#listCourses
@@ -242,9 +242,6 @@ cards:
     consumes:
       - Training.saveCourse
       - Training.listCourses
-      - Training.enrollInCourse
-      - Training.recordCourseResults
-      - Training.grantQuizTries
       - Setup.saveWizardDraft
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/course-builder/
@@ -271,15 +268,11 @@ cards:
       scenarios:
         - A coordinator publishes a course with a three-question quiz
         - A course needs a passing score before it is published
-        - A coordinator records in-person results for a class
-        - A coordinator gives a volunteer more quiz tries from the course
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
         - calls Training.saveCourse through the generated client and shows its answer
         - calls Training.listCourses through the generated client and shows its answer
-        - calls Training.enrollInCourse through the generated client and shows its answer
-        - calls Training.recordCourseResults through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from listCourses stays usable: paged, sorted, and reachable by keyboard'
@@ -504,3 +497,213 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: TRN-007
+    title: 'Training service: course roster'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A21: the course page needs who is enrolled before staff can record results or give more tries.
+      Implement Training.listCourseRoster in the courses service: the enrollments of one course, sorted by
+      name, at most 2,000, with status, score, quiz attempts, and the day they passed; PW_Error_Not_Found for a
+      course that does not exist. Queries in PW_TrainingCoursesSelector, WITH USER_MODE. A follow-up of TRN-001,
+      in its courses files.'
+    score_slices:
+      - score/contracts/training.yaml#listCourseRoster
+    implements:
+      - Training.listCourseRoster
+    consumes: []
+    follows:
+      - TRN-001
+    files:
+      - force-app/core/training/classes/PW_TrainingCoursesService.cls
+      - force-app/core/training/classes/PW_TrainingCoursesSelector.cls
+    test_files:
+      - force-app/core/training/classes/PW_TrainingCoursesServiceTest.cls
+      - force-app/core/training/classes/PW_TrainingCoursesSelectorTest.cls
+      - tests/regression/api/trn/TRN-007.spec.ts
+    read_only:
+      - score/contracts/training.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/trn.feature
+    depends_on:
+      - TRN-001
+    acceptance:
+      feature: score/acceptance/trn.feature
+      scenarios:
+        - The roster of a course, sorted by name
+        - Course roster is refused for a course that does not exist
+    test_plan:
+      unit:
+        - 'listCourseRoster: the enrollments of one course with status, score, attempts, and passed day, sorted
+          by name; budget 2 SOQL, 0 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - a course with 2,000 enrollments answers all 2,000 within the budget, and one with 2,001 answers the
+          first 2,000 by name
+        - 200 enrollments are answered within the budget
+      negative:
+        - listCourseRoster refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
+        - 'listCourseRoster runs in user mode: a user with no Portwood permission set sees no enrollments'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/trn/TRN-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
+  - id: TRN-008
+    title: Manage who takes a course
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - course-builder
+    goal: "A21: add the course roster to the course page TRN-003 built. It lists who is enrolled
+      (Training.listCourseRoster); Enroll people finds volunteers by name (People.listPeople) and enrolls them
+      (Training.enrollInCourse); Record results marks in-person results (Training.recordCourseResults); Give more
+      tries resets quiz attempts (Training.grantQuizTries). Those scenarios move here from TRN-003, which had no
+      roster to show them on. A follow-up of TRN-003: it changes that card's course-builder folder, screen, and
+      labels after it merges."
+    score_slices:
+      - score/contracts/training.yaml#listCourseRoster
+      - score/contracts/training.yaml#enrollInCourse
+      - score/contracts/training.yaml#recordCourseResults
+      - score/contracts/training.yaml#grantQuizTries
+      - score/contracts/people.yaml#listPeople
+    implements: []
+    consumes:
+      - Training.listCourseRoster
+      - People.listPeople
+      - Training.enrollInCourse
+      - Training.recordCourseResults
+      - Training.grantQuizTries
+    follows:
+      - TRN-003
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/course-builder/
+      - score/screens/course-builder.yaml
+      - score/labels/course-builder.yaml
+      - docs/how-to/manage-who-takes-a-course.md
+      - docs/how-to/images/manage-who-takes-a-course/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/course-builder/CourseRoster.test.tsx
+      - tests/regression/ui/trn/TRN-008.spec.ts
+      - tests/regression/api/trn/TRN-008.spec.ts
+      - tests/journeys/docs/manage-who-takes-a-course.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/trn.feature
+    depends_on:
+      - TRN-003
+    acceptance:
+      feature: score/acceptance/trn.feature
+      scenarios:
+        - A coordinator enrolls volunteers found by name
+        - A coordinator records in-person results for a class
+        - Enrolling into a removed course says what happened
+        - A coordinator gives a volunteer more quiz tries from the course
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Training.listCourseRoster through the generated client and shows the roster
+        - calls People.listPeople through the generated client and offers the people it finds
+        - calls Training.enrollInCourse through the generated client and shows its answer
+        - calls Training.recordCourseResults through the generated client and shows its answer
+        - calls Training.grantQuizTries through the generated client and shows its answer
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a roster of 2,000 from listCourseRoster stays usable: paged, sorted, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Not_Found message in plain words when the course was removed
+        - shows the PW_Error_Too_Many message in plain words when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - Enroll people, Record results, and Give more tries each finish with the blue button
+      regression:
+        ui: tests/regression/ui/trn/TRN-008.spec.ts
+        api: tests/regression/api/trn/TRN-008.spec.ts
+    article:
+      slug: manage-who-takes-a-course
+      title: Manage who takes a course
+      audience: coordinator
+      module: training
+      prerequisites:
+        - build-a-training-course
+      next: index
+      steps:
+        - do: Open Training from the Console menu and click a course.
+          screen: The course page with its roster
+          link: '{{org}}/app/c__PW_Console#/training'
+        - do: Click Enroll people, type a name, pick the people, and click Enroll.
+          screen: The Enroll people box with two people picked
+          link: '{{org}}/app/c__PW_Console#/training'
+        - do: Click Record results, mark each person, and click Save.
+          screen: The Record results box filled in
+          link: '{{org}}/app/c__PW_Console#/training'
+        - do: Tick someone who used all their quiz tries and click Give more tries.
+          screen: The roster with Give more tries outlined
+          link: '{{org}}/app/c__PW_Console#/training'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: TRN-006
+    title: 'Catch up the TRN cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the TRN cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/trn.yaml
+      - score/acceptance/trn.feature
+    implements: []
+    consumes: []
+    covers:
+      - TRN-001
+      - TRN-002
+      - TRN-003
+      - TRN-004
+      - TRN-005
+      - TRN-007
+      - TRN-008
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/trn.feature
+    depends_on:
+      - TRN-001
+      - TRN-002
+      - TRN-003
+      - TRN-004
+      - TRN-005
+      - TRN-007
+      - TRN-008
+    acceptance:
+      feature: score/acceptance/trn.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'TRN-001: tests written apart from the code (PW_TrainingCoursesServiceTest.cls, PW_TrainingCoursesSelectorTest.cls, PW_TrainingCoursesSystemTest.cls); regression scripts tests/regression/api/trn/TRN-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'TRN-002: tests written apart from the code (PW_TrainingCredentialsServiceTest.cls, PW_TrainingCredentialsSelectorTest.cls, PW_TrainingCredentialsSystemTest.cls, PW_CredentialExpiryJobTest.cls); regression scripts tests/regression/api/trn/TRN-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'TRN-003: tests written apart from the code (CourseBuilderScreen.test.tsx); regression scripts tests/regression/ui/trn/TRN-003.spec.ts and tests/regression/api/trn/TRN-003.spec.ts pass every scenario, with no fixme; the article build-a-training-course with a screenshot of every step'
+        - 'TRN-004: tests written apart from the code (CredentialReviewScreen.test.tsx); regression scripts tests/regression/ui/trn/TRN-004.spec.ts and tests/regression/api/trn/TRN-004.spec.ts pass every scenario, with no fixme; the article check-uploaded-credentials with a screenshot of every step'
+        - 'TRN-005: tests written apart from the code (MyTrainingScreen.test.tsx); regression scripts tests/regression/ui/trn/TRN-005.spec.ts and tests/regression/api/trn/TRN-005.spec.ts pass every scenario, with no fixme; the article take-a-training-course with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'TRN-007: tests written apart from the code (PW_TrainingCoursesServiceTest.cls, PW_TrainingCoursesSelectorTest.cls); regression scripts tests/regression/api/trn/TRN-007.spec.ts pass every scenario, with no fixme'
+        - 'TRN-008: tests written apart from the code (CourseRoster.test.tsx); regression scripts tests/regression/ui/trn/TRN-008.spec.ts and tests/regression/api/trn/TRN-008.spec.ts pass every scenario, with no fixme; the article manage-who-takes-a-course with a screenshot of every step'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 2800

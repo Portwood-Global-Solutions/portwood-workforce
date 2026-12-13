@@ -12,9 +12,11 @@
 public interface PW_IRecognitionAwardsService {
     /**
      * Give any milestones and badges volunteers have newly earned (after hours approval, and
-     * nightly for anniversaries).
+     * nightly for anniversaries). A22: milestones and badges are inserted in user mode; then
+     * PW_RecognitionAwardsSystem.markThanked(ids) sets Notified in system mode, because the
+     * volunteer cannot edit that field. 4 DML.
      *
-     * Callers: system. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: system. Budget: 6 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
      * @return one entry per item: what an award pass gave one volunteer.
      */

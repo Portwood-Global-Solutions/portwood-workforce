@@ -2,7 +2,7 @@
 
 import type { InputOf, OutputOf, PwTransport } from './operations.ts';
 
-/** Assignment: Puts people on shifts and takes them off (volunteers today; the model has no volunteer-only assumptions, so other workers can be added later): staff assignment, self sign-up in the portal, group sign-up, cancellations, rosters, and each person's schedule. Every sign-up goes through Eligibility first. */
+/** Assignment: Puts people on shifts and takes them off (volunteers today; the model has no volunteer-only assumptions, so other workers can be added later): staff assignment, self sign-up in the portal, group sign-up, cancellations, rosters, and each person's schedule. Every sign-up goes through Eligibility first. A23: an Open-Ended (drop-in) shift is never full: claims and assignments on it are confirmed, never waitlisted, whatever People Needed says. */
 export class AssignmentClient {
   private readonly transport: PwTransport;
 
@@ -20,7 +20,7 @@ export class AssignmentClient {
     return this.transport.invoke('Assignment.claimShiftForMembers', input);
   }
 
-  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
+  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a call. */
   cancelMyAssignment(input: InputOf<'Assignment.cancelMyAssignment'>): Promise<OutputOf<'Assignment.cancelMyAssignment'>> {
     return this.transport.invoke('Assignment.cancelMyAssignment', input);
   }
@@ -30,13 +30,18 @@ export class AssignmentClient {
     return this.transport.invoke('Assignment.listMySchedule', input);
   }
 
-  /** The roster of a shift the signed-in lead leads today, first-timers flagged. */
+  /** The shifts the signed-in lead leads (Lead Volunteer is the session's Contact) from fromDate to toDate, soonest first, at most 50, for the lead tools' list of shifts. A range over 31 days, or one that ends before it starts, is refused with PW_Error_Validation. */
+  listMyLedShifts(input: InputOf<'Assignment.listMyLedShifts'>): Promise<OutputOf<'Assignment.listMyLedShifts'>> {
+    return this.transport.invoke('Assignment.listMyLedShifts', input);
+  }
+
+  /** The roster of a shift the signed-in lead leads today, first-timers flagged. A shift led by someone else answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized, which the portal treats as signed out (A21). */
   listLedRoster(input: InputOf<'Assignment.listLedRoster'>): Promise<OutputOf<'Assignment.listLedRoster'>> {
     return this.transport.invoke('Assignment.listLedRoster', input);
   }
 }
 
-/** Chapters: Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their program. Chapter coordinators see their own chapter through Apex-managed sharing (reason PW_Chapter_Member__c, and Manual ContactShares for volunteers) to the chapter's public group, while national staff see all Portwood records through View All and volunteers through the org's own Contact sharing (Portwood never grants View All on Contact); volunteers can follow several chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off. */
+/** Chapters: Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their program. Chapter coordinators see their own chapter through Apex-managed sharing (reason PW_Chapter_Member__c) to the chapter's public group, while national staff see all Portwood records through View All. Volunteers are Contacts, which Portwood never opens with View All: each volunteer is shared with the all-staff group and with their chapter's group, through a Manual ContactShare or, when Contact sharing is Controlled by Parent, a Manual AccountShare on their household Account (A15); volunteers can follow several chapters. Every operation answers PW_Error_Feature_Off while the chapters feature is off, except the Sharing part's all-staff work. Staff edit by chapter (sharing decision, option A): each chapter's group holds its Chapter Coordinator and the users on its Chapter Staff list, so they can change the chapter's programs and everything under them. Records with no chapter, and every record while the chapters feature is off, are shared with the packaged all-staff group PW_All_Staff (reason PW_All_Staff__c), whose members are the users with an org-wide staff group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Safety_Officer), never a Chapter Coordinator alone. */
 export class ChaptersClient {
   private readonly transport: PwTransport;
 
@@ -87,7 +92,7 @@ export class EligibilityClient {
     this.transport = transport;
   }
 
-  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
+  /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because the site guest can read no Screening Progress; staff paths call Screening.getClearance. */
   checkMyEligibility(input: InputOf<'Eligibility.checkMyEligibility'>): Promise<OutputOf<'Eligibility.checkMyEligibility'>> {
     return this.transport.invoke('Eligibility.checkMyEligibility', input);
   }
@@ -116,7 +121,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.getPublicEvent', input);
   }
 
-  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). */
+  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   registerPublic(input: InputOf<'EventRegistration.registerPublic'>): Promise<OutputOf<'EventRegistration.registerPublic'>> {
     return this.transport.invoke('EventRegistration.registerPublic', input);
   }
@@ -150,7 +155,7 @@ export class GroupsClient {
     return this.transport.invoke('Groups.getMyGroup', {});
   }
 
-  /** A group leader or household manager adds members. */
+  /** A group leader or household manager adds members. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   addMyGroupMembers(input: InputOf<'Groups.addMyGroupMembers'>): Promise<OutputOf<'Groups.addMyGroupMembers'>> {
     return this.transport.invoke('Groups.addMyGroupMembers', input);
   }
@@ -184,17 +189,17 @@ export class HoursClient {
     this.transport = transport;
   }
 
-  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized. */
+  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21). */
   applyLedRosterActions(input: InputOf<'Hours.applyLedRosterActions'>): Promise<OutputOf<'Hours.applyLedRosterActions'>> {
     return this.transport.invoke('Hours.applyLedRosterActions', input);
   }
 
-  /** A shift lead adds a walk-in to a shift they lead. */
+  /** A shift lead adds a walk-in to a shift they lead. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   addLedWalkIn(input: InputOf<'Hours.addLedWalkIn'>): Promise<OutputOf<'Hours.addLedWalkIn'>> {
     return this.transport.invoke('Hours.addLedWalkIn', input);
   }
 
-  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem). */
   closeOutLedShift(input: InputOf<'Hours.closeOutLedShift'>): Promise<OutputOf<'Hours.closeOutLedShift'>> {
     return this.transport.invoke('Hours.closeOutLedShift', input);
   }
@@ -249,7 +254,7 @@ export class ImpactClient {
   }
 }
 
-/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. */
+/** Incidents: Feedback, safety, and incidents: injuries, behavior issues, and near misses reported from the Console or the lead roster, the safety contacts told, follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that feed a satisfaction score per program and per lead. Safety contacts are the active users in the Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one is set. A23: Incidents get no sharing and no new Modify All, so everyone sees only the ones they reported; updateIncident reaches the rest through a system path. */
 export class IncidentsClient {
   private readonly transport: PwTransport;
 
@@ -257,7 +262,7 @@ export class IncidentsClient {
     this.transport = transport;
   }
 
-  /** A shift lead files an incident for a shift they lead. */
+  /** A shift lead files an incident for a shift they lead. A23: Location is the shift's Location. Its budget counts notifySafetyContacts. */
   reportLedIncident(input: InputOf<'Incidents.reportLedIncident'>): Promise<OutputOf<'Incidents.reportLedIncident'>> {
     return this.transport.invoke('Incidents.reportLedIncident', input);
   }
@@ -300,7 +305,7 @@ export class IntakeClient {
     return this.transport.invoke('Intake.getPublicForm', input);
   }
 
-  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. */
   submitApplication(input: InputOf<'Intake.submitApplication'>): Promise<OutputOf<'Intake.submitApplication'>> {
     return this.transport.invoke('Intake.submitApplication', input);
   }
@@ -334,7 +339,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.kioskCheckOut', input);
   }
 
-  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. */
+  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household step. */
   kioskWalkIn(input: InputOf<'Kiosk.kioskWalkIn'>): Promise<OutputOf<'Kiosk.kioskWalkIn'>> {
     return this.transport.invoke('Kiosk.kioskWalkIn', input);
   }
@@ -359,7 +364,7 @@ export class KioskClient {
     return this.transport.invoke('Kiosk.getKioskOfflineRoster', {});
   }
 
-  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. */
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), and a row that would take the person past dailyHoursLimit on that day fails with PW_Error_Hrs_Hours_Too_High. */
   syncOfflineActions(input: InputOf<'Kiosk.syncOfflineActions'>): Promise<OutputOf<'Kiosk.syncOfflineActions'>> {
     return this.transport.invoke('Kiosk.syncOfflineActions', input);
   }
@@ -432,7 +437,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.getMyCalendarFeed', {});
   }
 
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). Links are built with PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret). A21, A22: the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within this budget of 3 DML. */
   applyOneClick(input: InputOf<'Messaging.applyOneClick'>): Promise<OutputOf<'Messaging.applyOneClick'>> {
     return this.transport.invoke('Messaging.applyOneClick', input);
   }
@@ -457,7 +462,7 @@ export class PlacementsClient {
   }
 }
 
-/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
+/** PortalIdentity: The portal's sign-in endpoints and the volunteer's own profile, on top of PW_MagicLinkService and PW_IdentityResolver from the platform track: request a link and code (same answer for every email), exchange either for a session, sign out, see and revoke devices, who am I, profile, refer a friend, an email change approved from the current address and verified at the new one, and portal users for large org mode. Operations that take no record Id act only on the signed-in person; a body that names any other field, such as a contactId, answers PW_Error_Validation. */
 export class PortalIdentityClient {
   private readonly transport: PwTransport;
 
@@ -465,17 +470,17 @@ export class PortalIdentityClient {
     this.transport = transport;
   }
 
-  /** Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP. This is the core's PW_MagicLinkService.requestLink: its limits are 5 requests per 15 minutes and 10 a day for one address, and 30 per 15 minutes for one network (an IPv6 address counts per /64). Known and unknown emails do the same database work, the rate-limit counts and one Login Challenge insert; for an unknown email the challenge has no Contact, so it can never be traded for a session. The email goes through the core's PW_MagicLinkEmailJob, queued only for a known address within Sign-In Emails per Day (RT-12), not through Messaging.sendTemplated. */
   requestSignIn(input: InputOf<'PortalIdentity.requestSignIn'>): Promise<OutputOf<'PortalIdentity.requestSignIn'>> {
     return this.transport.invoke('PortalIdentity.requestSignIn', input);
   }
 
-  /** Trade the emailed link for a 30-day session on this device. */
+  /** Trade the emailed link for a 30-day session on this device. The core limits link trades to 30 per 15 minutes for one network. */
   exchangeLink(input: InputOf<'PortalIdentity.exchangeLink'>): Promise<OutputOf<'PortalIdentity.exchangeLink'>> {
     return this.transport.invoke('PortalIdentity.exchangeLink', input);
   }
 
-  /** Trade the email and 6-digit code for a session; attempts are counted and limited. */
+  /** Trade the email and 8-digit code for a session; attempts are counted and limited. */
   exchangeCode(input: InputOf<'PortalIdentity.exchangeCode'>): Promise<OutputOf<'PortalIdentity.exchangeCode'>> {
     return this.transport.invoke('PortalIdentity.exchangeCode', input);
   }
@@ -505,9 +510,14 @@ export class PortalIdentityClient {
     return this.transport.invoke('PortalIdentity.getMyProfile', {});
   }
 
-  /** Save the signed-in volunteer's contact details; a new email must not belong to someone else. */
+  /** Save the signed-in volunteer's contact details. A changed email is never written here: the save starts a pending change (a Login Challenge with Purpose Email Change and Stage Awaiting Current, which cancels any earlier one) and emails PW_Address_Change_Approve to the current address, and the answer carries messageKey myProfile.email.checkCurrent and pendingEmail. A new email that belongs to another Contact answers PW_Error_Idn_Email_Taken; those answers count through PW_RateLimiter per Contact, 5 a day, and past that the answer is PW_Error_Rate_Limited. */
   saveMyProfile(input: InputOf<'PortalIdentity.saveMyProfile'>): Promise<OutputOf<'PortalIdentity.saveMyProfile'>> {
     return this.transport.invoke('PortalIdentity.saveMyProfile', input);
+  }
+
+  /** Use a link from an email change, with the key from the link's #link= part in the POST body. A key at Stage Awaiting Current (sent to the current address) approves: the stage moves to Awaiting New, a new key goes to the new address in PW_Address_Change_Verify, and the first key stops working. A key at Stage Awaiting New verifies: the new email is checked again, the Contact's Email changes, the stage is Done, the pending email is cleared, every portal session of the Contact ends (RT-02, through the Contact trigger), and PW_Address_Changed goes to the old address. Keys are SHA-256 digests, single use, compared in constant time, and expire after 30 minutes. Every failure (unknown, used, expired, or cancelled key, a sign-in key, an email taken meanwhile, a malformed key) gets the same answer. Attempts count through PW_RateLimiter per network, as exchangeLink does. */
+  confirmEmailChange(input: InputOf<'PortalIdentity.confirmEmailChange'>): Promise<OutputOf<'PortalIdentity.confirmEmailChange'>> {
+    return this.transport.invoke('PortalIdentity.confirmEmailChange', input);
   }
 
   /** Send a friend an invitation to volunteer (PW_Friend_Invite, to the friend's email address); the same answer whether or not the friend already volunteers. Limited to referralsPerDay per person (default 10). */
@@ -516,7 +526,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back only through one invocable action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps only its status, dates, and the provider's reference, never a report or its summary. Background checks belong to safety officers and admins; coordinators do not see them. Requests are published from each part's System class, so a guest checkout publishes too, and carry only data scoped to the resolved Contact. Results come in through the System classes: the Correlation ID must match an open request, only allowed status changes are taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin has it; an adapter's Flow must run as a user who holds it). */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
@@ -529,7 +539,7 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.getGiveLink', {});
   }
 
-  /** The signed-in volunteer claims mileage or an expense with a receipt photo. */
+  /** The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's program when one is given, otherwise the newest active Per Mile rule. */
   submitMyExpenseClaim(input: InputOf<'ProviderSlots.submitMyExpenseClaim'>): Promise<OutputOf<'ProviderSlots.submitMyExpenseClaim'>> {
     return this.transport.invoke('ProviderSlots.submitMyExpenseClaim', input);
   }
@@ -559,7 +569,7 @@ export class RecognitionClient {
   }
 }
 
-/** Screening: Screening plans and the onboarding pipeline: ordered steps per program or role, a board of volunteers by step, references answered on a public single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up. A plan covers one program or one role, never both. Enrolling someone never starts a background check: a Background Check step waits for a Safety Officer, who starts the check from the Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears. Only a Safety Officer or an admin can decide a Background Check step. Clearance counts a step as done when its Screening Progress is Passed or Waived; it never reads background check records. Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a role. */
+/** Screening: Screening plans and the onboarding pipeline: ordered steps per program or role, a board of volunteers by step, references answered on a public single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up. A plan covers one program or one role, never both. Enrolling someone never starts a background check: a Background Check step waits for a Safety Officer, who starts the check from the Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the check clears. Only someone who may edit Background Checks (a describe check on PW_Background_Check__c: Safety Officers and admins) can decide a Background Check step. Clearance counts a step as done when its Screening Progress is Passed or Waived, or, for a Training step, when the person has a current Passed enrollment in the step's course (A23); it never reads background check records. Staff change Screening Progress others made through the A23 shares (CHP-010). Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c, 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c) per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a role. */
 export class ScreeningClient {
   private readonly transport: PwTransport;
 
@@ -567,17 +577,17 @@ export class ScreeningClient {
     this.transport = transport;
   }
 
-  /** Open the public reference form behind a single-use link. */
+  /** Open the public reference form behind a single-use link. A23: the questions come from the newest active intake form whose Purpose is Reference Check. The rate limit is one bucket per network, referenceForm: plus the network, at Public Forms per Hour. */
   getReferenceForm(input: InputOf<'Screening.getReferenceForm'>): Promise<OutputOf<'Screening.getReferenceForm'>> {
     return this.transport.invoke('Screening.getReferenceForm', input);
   }
 
-  /** Store a referee's answers and use up the link. */
+  /** Store a referee's answers and use up the link. A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With Reservations, and No. It shares the referenceForm: bucket with getReferenceForm. */
   submitReference(input: InputOf<'Screening.submitReference'>): Promise<OutputOf<'Screening.submitReference'>> {
     return this.transport.invoke('Screening.submitReference', input);
   }
 
-  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey says what to do next (ScreeningActionKey: Interview attendInterview, Reference shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a Passed or Waived step. */
   listMyScreeningSteps(): Promise<OutputOf<'Screening.listMyScreeningSteps'>> {
     return this.transport.invoke('Screening.listMyScreeningSteps', {});
   }
@@ -693,7 +703,7 @@ export class WaitlistClient {
   }
 }
 
-/** Waiver: Versioned waiver text and free native e-signature: full text shown, scroll to the end, consent, typed name, and a drawn mark. Stores the ink image, IP address, user agent, time, and a SHA-256 digest of the exact text, renders a signed PDF, handles guardians for minors, and expires old acceptances. DocGen signing plugs in through PW_DocumentProvider. Rules: publishing a waiver makes one Requirement (Type Waiver) for it and a Role Requirement for each role picked in the wizard and each current role of each program picked; publishing a new version moves those Requirements to the new version, so roles never need to be picked again. An acceptance lasts Valid For (Months) on its waiver (no end date when blank). The nightly pass marks acceptances past their end date Expired and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only for people booked today on a shift at the kiosk's location, or walk-ins checked in there today; anyone else answers PW_Error_Not_Authorized. An outside acceptance names its channel (Console or Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a list call, one bad row fails alone: its RecordResult says why and the other rows still save. Waiver requests send PW_Waiver_Request. */
+/** Waiver: Versioned waiver text and free native e-signature: full text shown, scroll to the end, consent, typed name, and a drawn mark. Stores the ink image, IP address, user agent, time, and a SHA-256 digest of the exact text, renders a signed PDF, handles guardians for minors, and expires old acceptances. DocGen signing plugs in through PW_DocumentProvider. Rules: publishing a waiver makes one Requirement (Type Waiver) for it and a Role Requirement for each role picked in the wizard and each current role of each program picked; publishing a new version moves those Requirements to the new version, so roles never need to be picked again. An acceptance lasts Valid For (Months) on its waiver (no end date when blank). The nightly pass marks acceptances past their end date Expired and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only for people booked today on a shift at the kiosk's location, or walk-ins checked in there today; anyone else answers PW_Error_Ksk_Not_Here, and a volunteer signing for someone who is not theirs gets PW_Error_Not_Found (A21: PW_Error_Not_Authorized is only for a failed session). An outside acceptance names its channel (Console or Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a list call, one bad row fails alone: its RecordResult says why and the other rows still save. Waiver requests send PW_Waiver_Request. */
 export class WaiverClient {
   private readonly transport: PwTransport;
 
