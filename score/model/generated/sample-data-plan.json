@@ -4236,7 +4236,7 @@
         {
           "apiName": "PW_User__c",
           "type": "Lookup",
-          "required": true,
+          "required": false,
           "referenceTo": "User",
           "rule": {
             "kind": "currentUser"

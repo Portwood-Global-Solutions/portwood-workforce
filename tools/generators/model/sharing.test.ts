@@ -58,7 +58,7 @@ describe('master-detail sharing', () => {
 describe('staff sharing in the model', () => {
     const model = loadModel(ROOT);
 
-    it('defines Chapter Staff: master-detail to Chapter, a required User, one record per chapter and user', () => {
+    it('defines Chapter Staff: master-detail to Chapter, a User, one record per chapter and user', () => {
         const staff = model.byName.get('PW_Chapter_Staff__c');
         assert.ok(staff);
         assert.equal(staff.sharing, 'ControlledByParent');
@@ -68,7 +68,6 @@ describe('staff sharing in the model', () => {
         assert.equal(chapter.referenceTo, 'PW_Chapter__c');
         assert.equal(user?.type, 'Lookup');
         assert.equal(user.referenceTo, 'User');
-        assert.equal(user.required, true);
         assert.deepEqual([...staff.sampleUnique].sort(), ['PW_Chapter__c', 'PW_User__c']);
         assert.deepEqual([...(staff.access.get('coordinator') ?? [])].sort(), ['C', 'D', 'E', 'R']);
         assert.deepEqual([...(staff.access.get('chapterCoordinator') ?? [])], ['R']);
@@ -109,10 +108,7 @@ describe('master-detail sharing in a broken score', () => {
 
     it('refuses sharing on a field that is not master-detail', () => {
         const root = withProgramsYaml((text) =>
-            text.replace(
-                '        label: Staff Member\n        required: true\n',
-                '        label: Staff Member\n        required: true\n        sharing: Read\n'
-            )
+            text.replace('        label: Staff Member\n', '        label: Staff Member\n        sharing: Read\n')
         );
         assert.throws(
             () => loadModel(root),
@@ -133,6 +129,18 @@ describe('master-detail sharing in a broken score', () => {
             () => loadModel(root),
             (error: unknown) => {
                 return error instanceof ScoreError && error.message.includes('"Edit" is not Read or ReadWrite');
+            }
+        );
+    });
+
+    it('refuses a required lookup to User, which Salesforce cannot save', () => {
+        const root = withProgramsYaml((text) =>
+            text.replace('        label: Staff Member\n', '        label: Staff Member\n        required: true\n')
+        );
+        assert.throws(
+            () => loadModel(root),
+            (error: unknown) => {
+                return error instanceof ScoreError && error.message.includes('a lookup to User cannot be required');
             }
         );
     });

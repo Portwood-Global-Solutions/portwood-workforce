@@ -114,7 +114,7 @@ objects:
       PW_User__c:
         type: Lookup(User)
         label: Staff Member
-        required: true
+        # Salesforce cannot require a lookup to User; the Chapter Staff trigger (CHP-007) refuses a blank one.
         relationshipName: PW_Chapter_Staff
         help: The staff member. They can change this chapter's programs, shifts, and sign-ups.
         sample: { kind: currentUser }

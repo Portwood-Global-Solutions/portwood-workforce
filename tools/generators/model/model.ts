@@ -499,6 +499,10 @@ function readField(objectApiName: string, apiName: string, value: unknown, stand
     const sens = sensitivity(raw['sensitive'], `${where}.sensitive`);
     const sample = sampleRule(raw['sample'], `${where}.sample`);
     const masterSharing = fieldSharing(raw['sharing'], parsed.type, `${where}.sharing`);
+    if (parsed.type === 'Lookup' && referenceTo === 'User' && optBool(raw['required'], `${where}.required`)) {
+        // Salesforce needs restrict or cascade delete on a required lookup and allows neither to User.
+        throw new ScoreError(`${where}.required: a lookup to User cannot be required; check it in Apex instead`);
+    }
     return {
         apiName,
         objectApiName,

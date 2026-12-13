@@ -642,7 +642,7 @@ export interface ChapterStaffRecord {
   /** Chapter. The chapter this person works in. */
   PW_Chapter__c: SalesforceId;
   /** Staff Member. The staff member. They can change this chapter's programs, shifts, and sign-ups. */
-  PW_User__c: SalesforceId;
+  PW_User__c: SalesforceId | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
   PW_Seed_Ref__c: string | null;
 }

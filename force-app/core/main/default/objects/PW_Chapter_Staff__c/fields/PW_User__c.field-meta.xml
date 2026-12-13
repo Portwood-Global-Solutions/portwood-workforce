@@ -6,6 +6,5 @@
     <label>Staff Member</label>
     <referenceTo>User</referenceTo>
     <relationshipName>PW_Chapter_Staff</relationshipName>
-    <required>true</required>
     <type>Lookup</type>
 </CustomField>
