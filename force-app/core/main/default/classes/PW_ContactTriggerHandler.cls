@@ -1,6 +1,7 @@
 /**
- * Handles `Contact` for portal sign-in (red team RT-02). A portal session proves who a volunteer
- * is through the Contact and its email address, so:
+ * Handles `Contact` for portal sign-in (red team RT-02) and households (A15).
+ *
+ * A portal session proves who a volunteer is through the Contact and its email address, so:
  *
  * - Before delete (which also runs for the records a merge removes): revokes the Contact's
  *   sessions and closes its open sign-in challenges, before a merge moves them to the surviving
@@ -11,6 +12,11 @@
  *
  * `PW_IdentityResolver` also refuses a session whose Contact or address no longer matches, so a
  * bypassed trigger still fails closed.
+ *
+ * A Contact with no Account is private, so staff cannot be given access to it. After insert, and
+ * after an update that sets a Volunteer Status or clears the Account, a volunteer with no Account
+ * is given a household Account of their own through `People.assignHouseholds`. The nightly
+ * `PW_HouseholdJob` catches any the trigger missed.
  */
 public inherited sharing class PW_ContactTriggerHandler extends PW_TriggerHandler {
     /**
@@ -22,7 +28,16 @@ public inherited sharing class PW_ContactTriggerHandler extends PW_TriggerHandle
     }
 
     /**
-     * Ends sign-ins for Contacts whose email address changed.
+     * Gives new volunteers with no Account a household.
+     * @param records Trigger.new
+     */
+    protected override void afterInsert(List<SObject> records) {
+        giveHouseholds(records, new Map<Id, SObject>());
+    }
+
+    /**
+     * Ends sign-ins for Contacts whose email address changed, and gives a household to volunteers
+     * whose Volunteer Status was just set or whose Account was cleared.
      * @param records Trigger.new
      * @param oldMap Trigger.oldMap
      */
@@ -37,6 +52,27 @@ public inherited sharing class PW_ContactTriggerHandler extends PW_TriggerHandle
         }
         if (!changed.isEmpty()) {
             PW_IdentitySystem.endSignInsForContacts(changed);
+        }
+        giveHouseholds(records, oldMap);
+    }
+
+    // A volunteer (a Contact with a Volunteer Status) with no Account needs a household: every one
+    // after insert, and after update those whose status or Account just changed.
+    private static void giveHouseholds(List<SObject> records, Map<Id, SObject> oldMap) {
+        List<Id> volunteers = new List<Id>();
+        for (SObject record : records) {
+            Contact person = (Contact) record;
+            Contact before = (Contact) oldMap.get(person.Id);
+            Boolean justChanged =
+                before == null ||
+                before.PW_Volunteer_Status__c != person.PW_Volunteer_Status__c ||
+                before.AccountId != null;
+            if (String.isNotBlank(person.PW_Volunteer_Status__c) && person.AccountId == null && justChanged) {
+                volunteers.add(person.Id);
+            }
+        }
+        if (!volunteers.isEmpty()) {
+            PW_PeopleServices.households().assignHouseholds(volunteers);
         }
     }
 }
