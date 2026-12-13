@@ -1,0 +1,559 @@
+# People: the volunteer (a standard Contact with packaged fields), groups, skills, availability.
+area: people
+label: People
+description: The volunteer is a standard Contact; Portwood adds packaged fields to it and keeps groups, skills, and availability around it.
+
+objects:
+  Contact:
+    kind: standard
+    label: Contact
+    plural: Contacts
+    description: The volunteer. Portwood adds packaged fields so reports, email, DocGen, and other apps all see the same person.
+    access:
+      admin: CRED
+      coordinator: CRE
+      shiftLead: CRE
+      eventStaff: CRE
+      chapterCoordinator: CRE
+      safetyOfficer: R
+      portal: RE
+      demographics: RE
+    sample: { count: 120, fixtures: 6 }
+    factory:
+      with: [Email, PW_Volunteer_Status__c]
+      helpers:
+        - name: withAge
+          param: Integer years
+          field: Birthdate
+          value: Date.today().addYears(-years).addMonths(-1)
+          doc: Sets Birthdate so the contact is the given age in whole years for the next eleven months.
+    standardFields:
+      FirstName:
+        type: Text(40)
+        label: First Name
+        help: Given name.
+        sample: { kind: firstName }
+      LastName:
+        type: Text(80)
+        label: Last Name
+        required: true
+        help: Family name.
+        sample: { kind: lastName }
+        factory: "'Volunteer {n}'"
+      Email:
+        type: Email
+        label: Email
+        help: Where Portwood sends sign-in links, confirmations, and reminders.
+        sample: { kind: email }
+        factory: "'pw.volunteer{n}@example.org'"
+        sensitive: { level: Confidential, compliance: [PII] }
+      Phone:
+        type: Phone
+        label: Phone
+        help: Best phone number.
+        sample: { kind: phone, blank: 0.2 }
+        sensitive: { level: Confidential, compliance: [PII] }
+      Birthdate:
+        type: Date
+        label: Birthdate
+        help: Date of birth. Used for minimum ages and the minor check.
+        sample: { kind: date, days: [-27000, -4800] }
+        access: { shiftLead: none, eventStaff: none }
+        sensitive: { level: Restricted, compliance: [PII, COPPA] }
+      MailingCity:
+        type: Text(40)
+        label: Mailing City
+        help: City for mail and distance matching.
+        sample: { kind: city }
+      MailingPostalCode:
+        type: Text(20)
+        label: Mailing Zip/Postal Code
+        help: Postal code for mail and distance matching.
+        sample: { kind: postalCode }
+      AccountId:
+        type: Lookup(Account)
+        label: Account ID
+        help: The household or company account.
+        sample: { kind: blank }
+      HasOptedOutOfEmail:
+        type: Checkbox
+        label: Email Opt Out
+        help: Salesforce standard opt-out. When checked, Portwood sends only messages the volunteer asked for.
+        sample: { kind: bool, p: 0.03 }
+    fields:
+      PW_Volunteer_Status__c:
+        type: Picklist
+        label: Volunteer Status
+        values: [Prospect, Applicant, Active, Inactive, Do Not Place]
+        default: Prospect
+        help: Where this person is with you. Only Active volunteers can book shifts.
+        sample: { kind: pick, weights: [10, 10, 60, 15, 5] }
+      PW_Status_Reason__c:
+        type: Text(255)
+        label: Status Reason
+        staffOnly: true
+        help: Why the status changed. For staff only; volunteers never see it.
+        sample: { kind: sentence, blank: 0.8 }
+      PW_Volunteer_Since__c:
+        type: Date
+        label: Volunteer Since
+        help: The day this person became an active volunteer. Service anniversaries count from here.
+        sample: { kind: date, days: [-2500, -10] }
+      PW_First_Service_Date__c:
+        type: Date
+        label: First Service Date
+        systemManaged: true
+        help: Date of the first completed shift or approved hours. Filled in each night.
+        sample: { kind: derived, by: rollup job }
+      PW_Last_Shift_Date__c:
+        type: Date
+        label: Last Shift Date
+        systemManaged: true
+        help: Date of the most recent completed shift or approved hours. Filled in each night.
+        sample: { kind: derived, by: rollup job, fixture: { kind: date, days: [-200, -1] } }
+      PW_Lifetime_Hours__c:
+        type: Number(10,2)
+        label: Lifetime Hours
+        systemManaged: true
+        help: All approved hours, from shifts and time entries. Added up each night.
+        sample: { kind: derived, by: rollup job, fixture: { kind: number, min: 0, max: 400, scale: 1 } }
+      PW_Hours_This_Year__c:
+        type: Number(10,2)
+        label: Hours This Year
+        systemManaged: true
+        help: Approved hours since January 1. Added up each night.
+        sample: { kind: derived, by: rollup job, fixture: { kind: number, min: 0, max: 60, scale: 1 } }
+      PW_Shifts_Completed__c:
+        type: Number(8,0)
+        label: Shifts Completed
+        systemManaged: true
+        help: Count of shifts this volunteer finished. Added up each night.
+        sample: { kind: derived, by: rollup job, fixture: { kind: number, min: 0, max: 80 } }
+      PW_No_Show_Count__c:
+        type: Number(8,0)
+        label: No-Shows
+        systemManaged: true
+        staffOnly: true
+        help: Count of shifts this volunteer was booked for but missed. Added up each night.
+        sample: { kind: derived, by: rollup job, fixture: { kind: number, min: 0, max: 3 } }
+      PW_Engagement_Score__c:
+        type: Formula(Number,3,0)
+        label: Engagement Score
+        formula: ROUND(MAX(0, 60 - (TODAY() - BLANKVALUE(PW_Last_Shift_Date__c, TODAY() - 3650)) / 6), 0) + MIN(40, ROUND(BLANKVALUE(PW_Hours_This_Year__c, 0), 0))
+        blankAs: zero
+        staffOnly: true
+        help: A score from 0 to 100. Recent service counts up to 60 points and hours this year up to 40.
+        sample: { kind: derived, by: formula, fixture: { kind: number, min: 0, max: 100 } }
+      PW_Reliability_Score__c:
+        type: Number(3,0)
+        label: Reliability Score
+        systemManaged: true
+        staffOnly: true
+        help: A score from 0 to 100 based on attendance, late cancellations, and no-shows. Worked out each night.
+        sample: { kind: derived, by: scoring job, fixture: { kind: number, min: 40, max: 100 } }
+      PW_Lapse_Risk__c:
+        type: Picklist
+        label: Lapse Risk
+        values: [Low, Medium, High]
+        systemManaged: true
+        staffOnly: true
+        help: How likely this volunteer is to stop coming, from recent activity. Worked out each night.
+        sample: { kind: derived, by: scoring job, fixture: { kind: pick, weights: [70, 20, 10] } }
+      PW_Is_Minor__c:
+        type: Formula(Checkbox)
+        label: Is Minor
+        formula: AND(NOT(ISBLANK(Birthdate)), ADDMONTHS(Birthdate, 216) > TODAY())
+        help: Checked when the volunteer is under 18 today, worked out from Birthdate. Minors need a guardian on file.
+        sensitive: { level: Confidential, compliance: [PII, COPPA] }
+        sample: { kind: derived, by: formula, fixture: { kind: ageBelow, field: Birthdate, years: 18 } }
+      PW_Guardian__c:
+        type: Lookup(Contact)
+        label: Guardian
+        relationshipName: PW_Minors
+        relationshipLabel: Minors in Their Care
+        help: The parent or guardian who signs for this volunteer while they are under 18.
+        sensitive: { level: Confidential, compliance: [PII, COPPA] }
+        sample: { kind: parent, blank: 0.9 }
+      PW_Manages_Household__c:
+        type: Checkbox
+        label: Manages Household
+        help: Checked for the adult who books the family into shifts and signs for the minors in the household.
+        sample: { kind: bool, p: 0.1 }
+      PW_Is_Lead__c:
+        type: Checkbox
+        label: Lead Volunteer
+        staffOnlyEdit: true
+        help: Checked for volunteers who lead shifts. Turns on the lead tools in the portal. No Salesforce license needed.
+        sample: { kind: bool, p: 0.08 }
+      PW_Emergency_Contact_Name__c:
+        type: Text(120)
+        label: Emergency Contact Name
+        help: Who to call if something happens during a shift.
+        access: { shiftLead: read, eventStaff: none }
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: fullName, blank: 0.15 }
+      PW_Emergency_Contact_Phone__c:
+        type: Phone
+        label: Emergency Contact Phone
+        help: Phone number for the emergency contact. Shift leads see it on the roster, even offline.
+        access: { shiftLead: read, eventStaff: none }
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: phone, blank: 0.15 }
+      PW_Emergency_Contact_Relation__c:
+        type: Text(80)
+        label: Emergency Contact Relation
+        help: How the emergency contact knows the volunteer, such as Mother or Partner.
+        access: { shiftLead: read, eventStaff: none }
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: list, values: [Mother, Father, Partner, Sister, Brother, Friend, Spouse], blank: 0.15 }
+      PW_Email_Opt_In__c:
+        type: Checkbox
+        label: News Email Opt-In
+        help: Checked when the volunteer wants news and new opportunities by email. Shift emails always go out.
+        sample: { kind: bool, p: 0.6 }
+      PW_Reminders_Enabled__c:
+        type: Checkbox
+        label: Shift Reminders
+        default: true
+        help: Send shift reminder emails. Volunteers can turn this off in the portal.
+        sample: { kind: bool, p: 0.95 }
+      PW_Preferred_Language__c:
+        type: Picklist
+        label: Preferred Language
+        values:
+          - { value: en_US, label: English }
+          - { value: es, label: Spanish }
+        default: en_US
+        help: The language for the portal and volunteer emails.
+        sample: { kind: pick, weights: [85, 15] }
+      PW_Referred_By__c:
+        type: Lookup(Contact)
+        label: Referred By
+        relationshipName: PW_Referrals
+        relationshipLabel: Volunteers Referred
+        help: The volunteer who brought this person in.
+        sample: { kind: parent, blank: 0.85 }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Volunteers
+        relationshipLabel: Volunteers
+        help: The volunteer's home chapter. Chapter coordinators see the volunteers in their chapter.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Calendar_Feed_Digest__c:
+        type: Text(64)
+        label: Calendar Feed Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the private calendar feed link. The link itself is never stored.
+        sample: { kind: digest, blank: 0.5 }
+      PW_Photo_File_Id__c:
+        type: Text(18)
+        label: Photo File ID
+        help: ContentVersion ID of the photo printed on the volunteer badge.
+        sample: { kind: blank }
+      PW_Leaderboard_Opt_In__c:
+        type: Checkbox
+        label: Show on Leaderboard
+        help: Checked when the volunteer agreed to appear on the portal leaderboard.
+        sample: { kind: bool, p: 0.3 }
+      PW_Is_Donor__c:
+        type: Checkbox
+        label: Is Donor
+        systemManaged: true
+        staffOnly: true
+        help: Checked when this volunteer has also given a gift. Set each night from gift records.
+        sample: { kind: derived, by: donor job, fixture: { kind: bool, p: 0.2 } }
+      PW_Lifetime_Giving__c:
+        type: Currency(12,2)
+        label: Lifetime Giving
+        systemManaged: true
+        staffOnly: true
+        help: Total gifts from this volunteer. Set each night from gift records.
+        sample: { kind: derived, by: donor job, fixture: { kind: number, min: 0, max: 500, scale: 2 } }
+      PW_Anonymized_On__c:
+        type: DateTime
+        label: Anonymized On
+        systemManaged: true
+        help: When personal details were removed at the volunteer's request. Hours stay for reports.
+        sample: { kind: blank }
+      PW_Age_Range__c:
+        type: Picklist
+        label: Age Range
+        values: [Under 18, 18 to 24, 25 to 34, 35 to 44, 45 to 54, 55 to 64, 65 or older, Prefer not to say]
+        group: demographics
+        help: Optional, self-reported. Never required, never shown on volunteer pages, reported only in groups of 5 or more.
+        sensitive: { level: Restricted, compliance: [PII, GDPR, CCPA] }
+        sample: { kind: pick, blank: 0.5 }
+      PW_Gender__c:
+        type: Picklist
+        label: Gender
+        values: [Woman, Man, Non-binary, Self-described, Prefer not to say]
+        group: demographics
+        help: Optional, self-reported. Never required, never shown on volunteer pages, reported only in groups of 5 or more.
+        sensitive: { level: Restricted, compliance: [PII, GDPR, CCPA] }
+        sample: { kind: pick, blank: 0.5 }
+      PW_Race_Ethnicity__c:
+        type: MultiPicklist(4)
+        label: Race and Ethnicity
+        values:
+          - American Indian or Alaska Native
+          - Asian
+          - Black or African American
+          - Hispanic or Latino
+          - Middle Eastern or North African
+          - Native Hawaiian or Pacific Islander
+          - White
+          - Another
+          - Prefer not to say
+        group: demographics
+        help: Optional, self-reported, pick any that fit. Never required, never shown on volunteer pages, reported only in groups of 5 or more.
+        sensitive: { level: Restricted, compliance: [PII, GDPR, CCPA] }
+        sample: { kind: picks, max: 2, blank: 0.5 }
+      PW_Veteran_Status__c:
+        type: Picklist
+        label: Veteran Status
+        values: [Veteran, Not a veteran, Prefer not to say]
+        group: demographics
+        help: Optional, self-reported. Never required, never shown on volunteer pages, reported only in groups of 5 or more.
+        sensitive: { level: Restricted, compliance: [PII, GDPR, CCPA] }
+        sample: { kind: pick, weights: [10, 80, 10], blank: 0.5 }
+      PW_Disability_Status__c:
+        type: Picklist
+        label: Disability
+        values: [Yes, No, Prefer not to say]
+        group: demographics
+        help: Optional, self-reported. Never required, never shown on volunteer pages, reported only in groups of 5 or more.
+        sensitive: { level: Restricted, compliance: [PII, GDPR, CCPA] }
+        sample: { kind: pick, weights: [10, 80, 10], blank: 0.5 }
+
+  PW_Volunteer_Group__c:
+    label: Volunteer Group
+    plural: Volunteer Groups
+    description: A family, company team, or school group that signs up together. The leader books spots and names members.
+    name: { type: Text, label: Group Name }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: RV
+      eventStaff: RV
+      portal: CRE
+    sample: { count: 12, fixtures: 3 }
+    nameSample: { kind: list, values: [Rivera Family, Northside High Key Club, Acme Logistics Team, Grace Church Youth, Oak Street Neighbors, Lincoln Elementary PTA, Harbor Credit Union Crew, Chen Family] }
+    fields:
+      PW_Leader__c:
+        type: Lookup(Contact)
+        label: Leader
+        relationshipName: PW_Led_Groups
+        relationshipLabel: Groups Led
+        help: The person who books spots for the group and names the members.
+        sample: { kind: parent }
+        factoryCreate: true
+      PW_Group_Type__c:
+        type: Picklist
+        label: Group Type
+        values: [Family, Company Team, School, Faith Group, Community Group, Other]
+        default: Family
+        help: What kind of group this is. Company teams can count toward matching grants.
+        sample: { kind: pick, weights: [35, 25, 15, 10, 10, 5] }
+      PW_Planned_Size__c:
+        type: Number(5,0)
+        label: Planned Size
+        help: How many people the leader expects to bring.
+        sample: { kind: number, min: 2, max: 25 }
+      PW_Account__c:
+        type: Lookup(Account)
+        label: Account
+        relationshipName: PW_Volunteer_Groups
+        relationshipLabel: Volunteer Groups
+        help: The household or company account, if there is one.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Member_Count__c:
+        type: Rollup
+        label: Members
+        rollup: { op: count, child: PW_Group_Member__c }
+        help: How many members are on the group's list.
+        sample: { kind: derived, by: rollup }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this when the group stops signing up together.
+        sample: { kind: bool, p: 0.9 }
+      PW_Description__c:
+        type: LongText(2000)
+        label: Description
+        help: Anything staff should know about the group.
+        sample: { kind: sentence, blank: 0.5 }
+
+  PW_Group_Member__c:
+    label: Group Member
+    plural: Group Members
+    description: One person in a volunteer group.
+    name: { type: AutoNumber, label: Group Member Number, format: "GM-{000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: R
+      eventStaff: R
+      portal: CRED
+    sample: { count: 60, fixtures: 4 }
+    fields:
+      PW_Volunteer_Group__c:
+        type: MasterDetail(PW_Volunteer_Group__c)
+        label: Group
+        relationshipName: PW_Members
+        relationshipLabel: Members
+        help: The group this person belongs to.
+        sample: { kind: parent }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Member
+        required: true
+        relationshipName: PW_Group_Memberships
+        relationshipLabel: Group Memberships
+        help: The person in the group.
+        sample: { kind: parent }
+      PW_Member_Type__c:
+        type: Picklist
+        label: Member Type
+        values: [Leader, Member, Minor]
+        default: Member
+        help: Leader books for the group. A guardian signs waivers for each Minor.
+        sample: { kind: pick, weights: [10, 70, 20] }
+      PW_Joined_On__c:
+        type: Date
+        label: Joined On
+        help: When this person joined the group.
+        sample: { kind: date, days: [-700, -1] }
+
+  PW_Skill__c:
+    label: Skill
+    plural: Skills
+    description: The catalog of skills, languages, and interests used for matching.
+    name: { type: Text, label: Skill Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRE
+      shiftLead: R
+      eventStaff: R
+      safetyOfficer: R
+      portal: R
+    sample: { count: 16, fixtures: 4 }
+    nameSample: { kind: list, unique: true, values: [Spanish, First Aid, Forklift, Food Safety, Tutoring, Carpentry, Data Entry, Photography, Graphic Design, Event Setup, Driving, Mandarin, Gardening, Childcare, Cooking, Social Media] }
+    fields:
+      PW_Category__c:
+        type: Picklist
+        label: Category
+        values: [Skill, Language, Interest]
+        default: Skill
+        help: Skill for things a person can do, Language for languages spoken, Interest for causes they care about.
+        sample: { kind: pick, weights: [70, 15, 15] }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to hide the skill from new forms without losing history.
+        sample: { kind: bool, p: 0.95 }
+      PW_Description__c:
+        type: Text(255)
+        label: Description
+        help: A short note shown when volunteers pick skills.
+        sample: { kind: sentence, blank: 0.4 }
+
+  PW_Volunteer_Skill__c:
+    label: Volunteer Skill
+    plural: Volunteer Skills
+    description: A skill, language, or interest a volunteer has.
+    name: { type: AutoNumber, label: Volunteer Skill Number, format: "VS-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRED
+      shiftLead: RV
+      portal: CRED
+    sample: { count: 240, fixtures: 6 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Volunteer
+        required: true
+        relationshipName: PW_Skills
+        relationshipLabel: Skills
+        help: The volunteer who has this skill.
+        sample: { kind: parent }
+      PW_Skill__c:
+        type: Lookup(PW_Skill__c)
+        label: Skill
+        required: true
+        relationshipName: PW_Volunteer_Skills
+        relationshipLabel: Volunteers With This Skill
+        help: The skill, language, or interest.
+        sample: { kind: parent }
+      PW_Level__c:
+        type: Picklist
+        label: Level
+        values: [Beginner, Intermediate, Advanced, Expert]
+        default: Intermediate
+        help: How strong the volunteer is at this. Used to rank volunteers when filling a shift.
+        sample: { kind: pick, weights: [25, 40, 25, 10] }
+      PW_Verified__c:
+        type: Checkbox
+        label: Verified
+        staffOnlyEdit: true
+        help: Checked when staff confirmed the skill, for example by seeing a license.
+        sample: { kind: bool, p: 0.3 }
+
+  PW_Availability__c:
+    label: Availability
+    plural: Availability
+    description: A weekly window when a volunteer can serve.
+    name: { type: AutoNumber, label: Availability Number, format: "AV-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRED
+      shiftLead: RV
+      portal: CRED
+    sample: { count: 200, fixtures: 6 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Volunteer
+        required: true
+        relationshipName: PW_Availability
+        relationshipLabel: Availability
+        help: The volunteer who is free at this time.
+        sample: { kind: parent }
+      PW_Day_Of_Week__c:
+        type: Picklist
+        label: Day of Week
+        values: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday]
+        required: true
+        help: The day of the week.
+        sample: { kind: pick, weights: [10, 10, 10, 10, 12, 30, 18] }
+        factory: "'Saturday'"
+      PW_Start_Time__c:
+        type: Time
+        label: Start Time
+        help: When the window opens on that day.
+        sample: { kind: time, hours: [7, 13] }
+      PW_End_Time__c:
+        type: Time
+        label: End Time
+        help: When the window closes on that day.
+        sample: { kind: offset, from: PW_Start_Time__c, hours: [2, 5] }
+      PW_Effective_From__c:
+        type: Date
+        label: Effective From
+        help: First day this window applies. Leave blank for now.
+        sample: { kind: date, days: [-200, 0], blank: 0.5 }
+      PW_Effective_To__c:
+        type: Date
+        label: Effective To
+        help: Last day this window applies. Leave blank for no end.
+        sample: { kind: date, days: [30, 300], blank: 0.7 }

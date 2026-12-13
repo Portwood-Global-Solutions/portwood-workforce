@@ -1,0 +1,680 @@
+# Operations: incidents, equipment, kiosks, impact numbers, data requests, and imports.
+area: operations
+label: Operations
+description: Safety incidents, equipment loans, kiosk devices, impact metrics and nightly snapshots, privacy data requests, and import batches.
+
+objects:
+  PW_Incident__c:
+    label: Incident
+    plural: Incidents
+    description: A safety incident or near miss on a shift or at an event. Safety officers see all incidents; others see only what they reported.
+    name: { type: AutoNumber, label: Incident Number, format: "INC-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CR
+      chapterCoordinator: CR
+      shiftLead: CR
+      eventStaff: CR
+      safetyOfficer: CREDV
+      portal: CR
+    sample: { count: 12, fixtures: 2 }
+    factory: { with: [PW_Status__c, PW_Severity__c] }
+    fields:
+      PW_Occurred_At__c:
+        type: DateTime
+        label: Happened At
+        required: true
+        help: When it happened.
+        sample: { kind: datetime, days: [-200, 0], hours: [8, 18] }
+        factory: Datetime.now().addHours(-2)
+      PW_Incident_Type__c:
+        type: Picklist
+        label: Type
+        values: [Injury, Near Miss, Property Damage, Behavior, Illness, Other]
+        default: Near Miss
+        required: true
+        help: What kind of incident.
+        sample: { kind: pick, weights: [30, 35, 10, 10, 10, 5] }
+      PW_Severity__c:
+        type: Picklist
+        label: Severity
+        values: [Low, Medium, High, Critical]
+        default: Low
+        required: true
+        history: true
+        help: How serious it was. High and Critical alert the safety officer right away.
+        sample: { kind: pick, weights: [60, 25, 12, 3] }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Open, Investigating, Closed]
+        default: Open
+        required: true
+        history: true
+        help: Open until the safety officer reviews it.
+        sample: { kind: pick, weights: [20, 15, 65] }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person Involved
+        relationshipName: PW_Incidents
+        relationshipLabel: Incidents
+        help: The person hurt or involved, if any.
+        sensitive: { level: Restricted, compliance: [PII, HIPAA] }
+        sample: { kind: parent, blank: 0.3 }
+      PW_Shift__c:
+        type: Lookup(PW_Shift__c)
+        label: Shift
+        relationshipName: PW_Incidents
+        relationshipLabel: Incidents
+        help: The shift it happened on.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Incidents
+        relationshipLabel: Incidents
+        help: The event it happened at.
+        sample: { kind: blank }
+      PW_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Location
+        relationshipName: PW_Incidents
+        relationshipLabel: Incidents
+        help: Where it happened.
+        sample: { kind: parent }
+      PW_Description__c:
+        type: LongText(32768)
+        label: What Happened
+        required: false
+        help: What happened, in plain words.
+        sensitive: { level: Restricted, compliance: [PII, HIPAA] }
+        sample: { kind: paragraph }
+        factory: "'Test incident {n}'"
+      PW_Action_Taken__c:
+        type: LongText(32768)
+        label: What Was Done
+        help: First aid given, who was called, what was fixed.
+        sensitive: { level: Restricted, compliance: [PII, HIPAA] }
+        sample: { kind: sentence }
+      PW_Medical_Care__c:
+        type: Checkbox
+        label: Needed Medical Care
+        help: Checked when someone needed care beyond first aid.
+        sensitive: { level: Restricted, compliance: [HIPAA] }
+        sample: { kind: bool, p: 0.1 }
+      PW_Reported_By__c:
+        type: Lookup(Contact)
+        label: Reported By
+        relationshipName: PW_Reported_Incidents
+        relationshipLabel: Incidents Reported
+        help: The lead or volunteer who reported it.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Follow_Up_On__c:
+        type: Date
+        label: Follow Up On
+        help: When the safety officer should check back.
+        sample: { kind: date, days: [1, 30], blank: 0.6 }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Incidents
+        relationshipLabel: Incidents
+        help: The chapter where it happened, for chapter reports.
+        sample: { kind: parent, blank: 0.3 }
+
+  PW_Equipment__c:
+    label: Equipment
+    plural: Equipment
+    description: A tool, vest, radio, or other item people borrow on a shift.
+    name: { type: Text, label: Item Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRE
+      shiftLead: R
+      eventStaff: R
+    sample: { count: 8, fixtures: 2 }
+    nameSample: { kind: list, unique: true, values: [Safety Vest, Two-Way Radio, Pallet Jack, Hand Truck, First Aid Kit, Gloves Box, Folding Table, Canopy Tent] }
+    fields:
+      PW_Category__c:
+        type: Picklist
+        label: Category
+        values: [Safety, Tools, Communication, Furniture, Other]
+        default: Other
+        help: What kind of item.
+        sample: { kind: pick }
+      PW_Quantity__c:
+        type: Number(6,0)
+        label: How Many
+        default: 1
+        help: How many of this item you have.
+        sample: { kind: number, min: 1, max: 30 }
+      PW_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Kept At
+        relationshipName: PW_Equipment
+        relationshipLabel: Equipment
+        help: Where the item is kept.
+        sample: { kind: parent }
+      PW_Tag_Number__c:
+        type: Text(80)
+        label: Tag Number
+        help: The asset tag or serial number, if any.
+        sample: { kind: code, length: 6, blank: 0.5 }
+      PW_Condition__c:
+        type: Picklist
+        label: Condition
+        values: [Good, Fair, Needs Repair, Retired]
+        default: Good
+        help: The item's condition.
+        sample: { kind: pick, weights: [70, 20, 8, 2] }
+
+  PW_Equipment_Loan__c:
+    label: Equipment Loan
+    plural: Equipment Loans
+    description: An item lent to a person for a shift, with when it is due back and its condition on return.
+    name: { type: AutoNumber, label: Loan Number, format: "EQL-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: CREV
+      eventStaff: CRE
+      portal: R
+    sample: { count: 30, fixtures: 2 }
+    fields:
+      PW_Equipment__c:
+        type: Lookup(PW_Equipment__c)
+        label: Item
+        required: true
+        relationshipName: PW_Loans
+        relationshipLabel: Loans
+        help: The item lent.
+        sample: { kind: parent }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Borrowed By
+        required: true
+        relationshipName: PW_Equipment_Loans
+        relationshipLabel: Equipment Loans
+        help: The person who has it.
+        sample: { kind: parent }
+      PW_Booking__c:
+        type: Lookup(PW_Assignment__c)
+        label: Assignment
+        relationshipName: PW_Equipment_Loans
+        relationshipLabel: Equipment Loans
+        help: The shift assignment it was lent for.
+        description: Named Booking because Code Analyzer treats SIGN in a field name as a secret; it points at an Assignment.
+        sample: { kind: blank }
+      PW_Quantity__c:
+        type: Number(4,0)
+        label: How Many
+        default: 1
+        help: How many were lent.
+        sample: { kind: number, min: 1, max: 2 }
+      PW_Lent_At__c:
+        type: DateTime
+        label: Lent At
+        help: When it was handed out.
+        sample: { kind: datetime, days: [-60, 0], hours: [8, 12] }
+      PW_Due_Back__c:
+        type: DateTime
+        label: Due Back
+        help: When it should come back.
+        sample: { kind: offset, from: PW_Lent_At__c, hours: [3, 8] }
+      PW_Returned_At__c:
+        type: DateTime
+        label: Returned At
+        help: When it came back.
+        sample: { kind: blank }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Out, Returned, Lost, Damaged]
+        default: Out
+        required: true
+        help: Out until it comes back.
+        sample: { kind: pick, weights: [15, 80, 3, 2] }
+      PW_Return_Note__c:
+        type: Text(255)
+        label: Return Note
+        help: Anything wrong when it came back.
+        sample: { kind: blank }
+
+  PW_Kiosk_Device__c:
+    label: Kiosk Device
+    plural: Kiosk Devices
+    description: A shared tablet paired to a location for check-in and walk-up sign-up. The device and its unlock code are stored only as digests.
+    name: { type: Text, label: Device Name }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      eventStaff: RE
+    sample: { count: 3, fixtures: 1 }
+    nameSample: { kind: list, unique: true, values: [Front Desk Tablet, Warehouse Door Tablet, Event Check-In iPad] }
+    fields:
+      PW_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Location
+        required: true
+        relationshipName: PW_Kiosk_Devices
+        relationshipLabel: Kiosk Devices
+        help: Where the tablet sits. It shows that location's shifts.
+        sample: { kind: parent }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Kiosk_Devices
+        relationshipLabel: Kiosk Devices
+        help: An event to show instead of shifts, for event check-in.
+        sample: { kind: blank }
+      PW_Kiosk_Mode__c:
+        type: Picklist
+        label: Mode
+        values: [Check-In, Sign-Up, Both]
+        default: Both
+        help: Check-In only, walk-up Sign-Up only, or both.
+        sample: { kind: pick }
+      PW_Device_Digest__c:
+        type: Text(64)
+        label: Device Token Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the device's pairing value. The value itself is never stored.
+        sample: { kind: digest }
+      PW_Unlock_Digest__c:
+        type: Text(64)
+        label: Kiosk PIN Digest
+        apexOnly: true
+        help: SHA-256 fingerprint of the staff code that leaves kiosk mode.
+        sample: { kind: digest }
+      PW_Paired_On__c:
+        type: DateTime
+        label: Paired On
+        systemManaged: true
+        help: When the tablet was paired.
+        sample: { kind: datetime, days: [-120, -1], hours: [9, 17] }
+      PW_Paired_By__c:
+        type: Lookup(User)
+        label: Paired By
+        relationshipName: PW_Paired_Kiosks
+        systemManaged: true
+        help: The staff member who paired it.
+        sample: { kind: currentUser }
+      PW_Last_Seen_At__c:
+        type: DateTime
+        label: Last Seen At
+        systemManaged: true
+        help: The last time the tablet checked in.
+        sample: { kind: datetime, days: [-3, 0], hours: [8, 18] }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to lock the tablet out right away.
+        sample: { kind: bool, p: 0.9 }
+
+  PW_Impact_Metric__c:
+    label: Impact Metric
+    plural: Impact Metrics
+    description: Something you count, such as meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal.
+    name: { type: Text, label: Metric Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRE
+      shiftLead: R
+      eventStaff: R
+      portal: R
+    sample: { count: 4, fixtures: 2 }
+    nameSample: { kind: list, unique: true, values: [Meals Served, Pounds Sorted, Trees Planted, Students Tutored] }
+    fields:
+      PW_Unit__c:
+        type: Text(40)
+        label: Unit
+        required: true
+        help: What one counts, such as meals or pounds.
+        sample: { kind: list, values: [meals, pounds, trees, students] }
+        factory: "'items'"
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Impact_Metrics
+        relationshipLabel: Impact Metrics
+        help: The program this is counted for. Leave blank for an org-wide number.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Show_On_Portal__c:
+        type: Checkbox
+        label: Show on Portal
+        help: Checked to show the total on the portal home page.
+        sample: { kind: bool, p: 0.5 }
+      PW_Description__c:
+        type: Text(255)
+        label: Description
+        help: What this number means, in plain words.
+        sample: { kind: sentence }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to stop counting.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Impact_Entry__c:
+    label: Impact Entry
+    plural: Impact Entries
+    description: An amount counted for an impact metric on a shift, event, or day.
+    name: { type: AutoNumber, label: Entry Number, format: "IMP-{000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: CRE
+      eventStaff: CRE
+      portal: R
+    sample: { count: 80, fixtures: 3 }
+    fields:
+      PW_Impact_Metric__c:
+        type: MasterDetail(PW_Impact_Metric__c)
+        label: Metric
+        relationshipName: PW_Entries
+        relationshipLabel: Entries
+        help: What was counted.
+        sample: { kind: parent, strategy: spread }
+      PW_Amount__c:
+        type: Number(14,2)
+        label: Amount
+        required: true
+        help: How many.
+        sample: { kind: number, min: 20, max: 900 }
+        factory: "100"
+      PW_Date__c:
+        type: Date
+        label: Date
+        required: true
+        help: The day it was counted.
+        sample: { kind: date, days: [-180, 0] }
+        factory: Date.today()
+      PW_Shift__c:
+        type: Lookup(PW_Shift__c)
+        label: Shift
+        relationshipName: PW_Impact_Entries
+        relationshipLabel: Impact Entries
+        help: The shift that did the work, if any.
+        sample: { kind: parent, blank: 0.4 }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Impact_Entries
+        relationshipLabel: Impact Entries
+        help: The event that did the work, if any.
+        sample: { kind: blank }
+      PW_Note__c:
+        type: Text(255)
+        label: Note
+        help: Anything to know about this count.
+        sample: { kind: blank }
+
+  PW_Metric_Snapshot__c:
+    label: Metric Snapshot
+    plural: Metric Snapshots
+    description: A number saved each night (active people, hours, fill rate) so trend charts need no heavy queries.
+    name: { type: AutoNumber, label: Snapshot Number, format: "SNP-{0000000}" }
+    sharing: Read
+    access:
+      coordinator: R
+      chapterCoordinator: R
+      safetyOfficer: R
+    sample: { count: 120, fixtures: 4 }
+    fields:
+      PW_Metric__c:
+        type: Picklist
+        label: Metric
+        values: [Active People, Hours, Shifts Filled, Fill Rate, No-Show Rate, New People, Lapsed People, Retention Rate]
+        required: true
+        help: Which number this is.
+        sample: { kind: pick }
+        factory: "'Hours'"
+      PW_Period_Type__c:
+        type: Picklist
+        label: Period
+        values: [Day, Week, Month, Year]
+        default: Month
+        required: true
+        help: The length of time the number covers.
+        sample: { kind: pick, weights: [10, 20, 60, 10] }
+      PW_Period_Start__c:
+        type: Date
+        label: Period Start
+        required: true
+        help: The first day the number covers.
+        sample: { kind: date, days: [-365, -1] }
+        factory: Date.today().toStartOfMonth()
+      PW_Value__c:
+        type: Number(16,2)
+        label: Value
+        help: The number.
+        sample: { kind: number, min: 10, max: 2000 }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Metric_Snapshots
+        relationshipLabel: Metric Snapshots
+        help: The program, or blank for the whole org.
+        sample: { kind: parent, blank: 0.4 }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Metric_Snapshots
+        relationshipLabel: Metric Snapshots
+        help: The chapter, or blank for the whole org.
+        sample: { kind: parent, blank: 0.6 }
+      PW_Unique_Ref__c:
+        type: Text(120)
+        label: Snapshot Key
+        unique: true
+        externalId: true
+        systemManaged: true
+        help: Metric, period, program, and chapter joined, so the nightly job updates instead of adding a copy.
+        sample: { kind: pattern, pattern: "snapshot-{n}" }
+        factory: "'snapshot-{u}'"
+
+  PW_Data_Request__c:
+    label: Data Request
+    plural: Data Requests
+    description: A person asking for a copy of their data, a correction, or deletion. Deletion anonymizes the Contact and keeps the hours totals.
+    name: { type: AutoNumber, label: Request Number, format: "DR-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREV
+      safetyOfficer: R
+      portal: CR
+    sample: { count: 5, fixtures: 2 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Data_Requests
+        relationshipLabel: Data Requests
+        help: The person the request is about. Kept after anonymizing so the request has a record.
+        sample: { kind: parent }
+      PW_Request_Type__c:
+        type: Picklist
+        label: Type
+        values: [Copy of My Data, Correct My Data, Delete My Data]
+        default: Copy of My Data
+        required: true
+        help: What the person asked for.
+        sample: { kind: pick, weights: [50, 20, 30] }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Received, Verifying, In Progress, Completed, Declined]
+        default: Received
+        required: true
+        history: true
+        help: Where the request is. Most laws give you 30 to 45 days.
+        sample: { kind: pick, weights: [20, 10, 10, 55, 5] }
+      PW_Requester_Email__c:
+        type: Email
+        label: Requester Email
+        help: The email the request came from.
+        sensitive: { level: Confidential, compliance: [PII, GDPR, CCPA] }
+        sample: { kind: email }
+      PW_Received_On__c:
+        type: Date
+        label: Received On
+        help: When the request came in.
+        sample: { kind: date, days: [-90, 0] }
+      PW_Due_On__c:
+        type: Date
+        label: Due On
+        help: When the answer is due.
+        sample: { kind: offset, from: PW_Received_On__c, days: [30, 30] }
+      PW_Completed_On__c:
+        type: Date
+        label: Completed On
+        help: When the request was finished.
+        sample: { kind: blank }
+      PW_Export_File_Id__c:
+        type: Text(18)
+        label: Export File ID
+        help: ContentVersion ID of the exported data file.
+        sample: { kind: blank }
+      PW_Handled_By__c:
+        type: Lookup(User)
+        label: Handled By
+        relationshipName: PW_Handled_Data_Requests
+        staffOnly: true
+        help: The staff member handling the request.
+        sample: { kind: currentUser, blank: 0.3 }
+      PW_Notes__c:
+        type: LongText(4000)
+        label: Notes
+        staffOnly: true
+        help: How the person's identity was checked and what was done.
+        sample: { kind: sentence, blank: 0.5 }
+
+  PW_Import_Batch__c:
+    label: Import Batch
+    plural: Import Batches
+    description: One import from a spreadsheet or from Volunteers for Salesforce, with its field mapping, preview, and undo.
+    name: { type: Text, label: Batch Name }
+    sharing: Private
+    access:
+      coordinator: CREDV
+    sample: { count: 2, fixtures: 1 }
+    nameSample: { kind: list, values: [Spring volunteer list, V4S move] }
+    fields:
+      PW_Source__c:
+        type: Picklist
+        label: Source
+        values: [Spreadsheet, Volunteers for Salesforce, Other]
+        default: Spreadsheet
+        required: true
+        help: Where the data comes from.
+        sample: { kind: pick, weights: [70, 25, 5] }
+      PW_Target_Object__c:
+        type: Text(80)
+        label: Import Into
+        help: The API name of the object being filled, such as Contact.
+        sample: { kind: const, value: Contact }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Draft, Mapped, Checked, Importing, Completed, Failed, Undone]
+        default: Draft
+        required: true
+        history: true
+        help: Where the import is. Completed imports can be undone for 7 days.
+        sample: { kind: pick, weights: [10, 5, 5, 0, 75, 3, 2] }
+      PW_Mapping_Json__c:
+        type: LongText(131072)
+        label: Field Mapping
+        apexOnly: true
+        help: Which column goes to which field, saved by the Import wizard.
+        sample: { kind: blank }
+      PW_File_Id__c:
+        type: Text(18)
+        label: File ID
+        help: ContentVersion ID of the uploaded spreadsheet.
+        sample: { kind: blank }
+      PW_Row_Count__c:
+        type: Rollup
+        label: Rows
+        rollup: { op: count, child: PW_Import_Row__c }
+        help: How many rows were read.
+        sample: { kind: derived, by: rollup }
+      PW_Problem_Count__c:
+        type: Rollup
+        label: Rows With Problems
+        rollup: { op: count, child: PW_Import_Row__c, where: { PW_Status__c: [Problem] } }
+        help: Rows that could not be imported.
+        sample: { kind: derived, by: rollup }
+      PW_Started_At__c:
+        type: DateTime
+        label: Started At
+        help: When the import started.
+        sample: { kind: datetime, days: [-60, -1], hours: [9, 17] }
+      PW_Completed_At__c:
+        type: DateTime
+        label: Completed At
+        help: When the import finished.
+        sample: { kind: offset, from: PW_Started_At__c, minutes: [2, 30] }
+
+  PW_Import_Row__c:
+    label: Import Row
+    plural: Import Rows
+    description: One row of an import, with its raw values, what it matched, and any problem.
+    name: { type: AutoNumber, label: Row Number, format: "ROW-{0000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+    sample: { count: 40, fixtures: 3 }
+    fields:
+      PW_Import_Batch__c:
+        type: MasterDetail(PW_Import_Batch__c)
+        label: Import Batch
+        relationshipName: PW_Rows
+        relationshipLabel: Rows
+        help: The import this row belongs to.
+        sample: { kind: parent, strategy: spread }
+      PW_Row_Index__c:
+        type: Number(8,0)
+        label: Row
+        help: The row number in the file.
+        sample: { kind: sequence }
+      PW_Raw_Json__c:
+        type: LongText(131072)
+        label: Raw Values
+        help: The row's values as read from the file.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: blank }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Pending, Imported, Skipped, Problem, Possible Duplicate]
+        default: Pending
+        required: true
+        help: What happened to this row.
+        sample: { kind: pick, weights: [5, 80, 5, 5, 5] }
+      PW_Problem__c:
+        type: Text(255)
+        label: Problem
+        help: Why the row could not be imported, in plain words.
+        sample: { kind: blank }
+      PW_Record_Id__c:
+        type: Text(18)
+        label: Record ID
+        help: The record this row created or updated. Used to undo the import.
+        sample: { kind: blank }
+      PW_Matched_Contact__c:
+        type: Lookup(Contact)
+        label: Matched Person
+        relationshipName: PW_Import_Rows
+        relationshipLabel: Import Rows
+        help: The existing person this row matched, if any.
+        sample: { kind: blank }

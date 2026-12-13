@@ -1,0 +1,437 @@
+# Events: dated gatherings with sessions, ticket types, registrations, and attendees.
+area: events
+label: Events
+description: Events that need volunteers, attendees, or both, with their sessions, ticket types, registrations, and the people in each registration.
+
+objects:
+  PW_Event__c:
+    label: Event
+    plural: Events
+    description: A dated gathering such as a 5K or a food drive. Shifts can hang off an event so one event carries its staffing and its registrations.
+    name: { type: Text, label: Event Name }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      eventStaff: CRE
+      shiftLead: R
+      safetyOfficer: R
+      portal: R
+    sample: { count: 6, fixtures: 2 }
+    nameSample: { kind: list, values: [Spring 5K, Holiday Food Drive, Park Cleanup Day, Back to School Fair, Volunteer Thank-You Night, Coat Drive] }
+    factory: { with: [PW_Start__c, PW_End__c, PW_Status__c] }
+    fields:
+      PW_Program__c:
+        type: MasterDetail(PW_Program__c)
+        label: Program
+        relationshipName: PW_Events
+        relationshipLabel: Events
+        help: The program running the event.
+        sample: { kind: parent, strategy: spread }
+      PW_Event_Type__c:
+        type: Picklist
+        label: Type
+        values: [Volunteer, Attendee, Both]
+        default: Both
+        required: true
+        help: Volunteer events need staffing, Attendee events take registrations, Both does both.
+        sample: { kind: pick, weights: [30, 30, 40] }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Draft, Published, Cancelled, Completed]
+        default: Draft
+        required: true
+        history: true
+        help: Only Published events show on the portal.
+        sample: { kind: pick, weights: [10, 70, 5, 15] }
+      PW_Start__c:
+        type: DateTime
+        label: Start
+        required: true
+        history: true
+        help: When the event starts, in the location's time zone.
+        sample: { kind: datetime, days: [-60, 120], hours: [8, 18] }
+        factory: Datetime.now().addDays(14)
+      PW_End__c:
+        type: DateTime
+        label: End
+        required: true
+        history: true
+        help: When the event ends.
+        sample: { kind: offset, from: PW_Start__c, hours: [2, 6] }
+        factory: Datetime.now().addDays(14).addHours(4)
+      PW_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Location
+        relationshipName: PW_Events
+        relationshipLabel: Events
+        help: Where the event happens.
+        sample: { kind: parent }
+      PW_Virtual_Link__c:
+        type: Url
+        label: Online Link
+        help: The meeting link for online events. Sent only to people who registered.
+        staffOnly: true
+        sample: { kind: blank }
+      PW_Capacity__c:
+        type: Number(6,0)
+        label: Capacity
+        help: The most people who can register. Leave blank for no limit.
+        sample: { kind: number, min: 50, max: 500 }
+      PW_Registered_Count__c:
+        type: Rollup
+        label: Registered
+        rollup: { op: sum, child: PW_Registration__c, field: PW_Party_Size__c, where: { PW_Status__c: [Registered, Attended] } }
+        help: People registered or attended, counting each party in full.
+        sample: { kind: derived, by: rollup }
+      PW_Registration_Opens__c:
+        type: DateTime
+        label: Registration Opens
+        help: When people can start registering.
+        sample: { kind: datetime, days: [-90, -10], hours: [9, 10] }
+      PW_Registration_Closes__c:
+        type: DateTime
+        label: Registration Closes
+        help: When registration stops.
+        sample: { kind: offset, from: PW_Start__c, hours: [-24, -1] }
+      PW_Waitlist_Enabled__c:
+        type: Checkbox
+        label: Waitlist
+        default: true
+        help: When the event is full, new people join a waitlist and move up when someone cancels.
+        sample: { kind: bool, p: 0.8 }
+      PW_Show_On_Portal__c:
+        type: Checkbox
+        label: Show on Portal
+        default: true
+        help: Clear this to hide the event from portal lists.
+        sample: { kind: bool, p: 0.9 }
+      PW_Visibility__c:
+        type: Picklist
+        label: Who Can See It
+        values: [Public, Volunteers Only, Invite Only]
+        default: Public
+        help: Invite Only events never appear in public lists.
+        sample: { kind: pick, weights: [85, 10, 5] }
+      PW_Description__c:
+        type: LongText(32768)
+        label: Description
+        help: What the event is, in plain words. Shown on the public event page.
+        sample: { kind: paragraph }
+      PW_Alt_Language__c:
+        type: Picklist
+        label: Second Language
+        values:
+          - { value: es, label: Spanish }
+        help: The language of the translated description below.
+        sample: { kind: pick, blank: 0.8 }
+      PW_Alt_Description__c:
+        type: LongText(32768)
+        label: Translated Description
+        help: The description in the second language.
+        sample: { kind: blank }
+      PW_Campaign__c:
+        type: Lookup(Campaign)
+        label: Campaign
+        relationshipName: PW_Events
+        relationshipLabel: Portwood Events
+        help: An optional Salesforce Campaign. Registrations can sync to Campaign Members.
+        sample: { kind: blank }
+      PW_Team_Day_Request__c:
+        type: Lookup(PW_Team_Day_Request__c)
+        label: Team Day Request
+        relationshipName: PW_Events
+        relationshipLabel: Events
+        help: The company request this event was made from, if any.
+        sample: { kind: blank }
+      PW_Reserved_Spots__c:
+        type: Number(5,0)
+        label: Reserved Spots
+        help: Spots held for a company team or group.
+        sample: { kind: blank }
+      PW_Invite_Link_Digest__c:
+        type: Text(64)
+        label: Invite Link Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the event's private invite link. The link itself is never stored.
+        sample: { kind: blank }
+
+  PW_Event_Session__c:
+    label: Event Session
+    plural: Event Sessions
+    description: One block of a multi-part agenda that attendees can choose.
+    name: { type: Text, label: Session Name }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      eventStaff: CRED
+      shiftLead: R
+      portal: R
+    sample: { count: 10, fixtures: 2 }
+    nameSample: { kind: list, values: [Welcome, Safety Briefing, Morning Workshop, Lunch, Afternoon Workshop, Closing] }
+    fields:
+      PW_Event__c:
+        type: MasterDetail(PW_Event__c)
+        label: Event
+        relationshipName: PW_Sessions
+        relationshipLabel: Sessions
+        help: The event this session is part of.
+        sample: { kind: parent, strategy: spread }
+      PW_Start__c:
+        type: DateTime
+        label: Start
+        required: true
+        help: When the session starts.
+        sample: { kind: datetime, days: [1, 120], hours: [9, 15] }
+        factory: Datetime.now().addDays(14)
+      PW_End__c:
+        type: DateTime
+        label: End
+        required: true
+        help: When the session ends.
+        sample: { kind: offset, from: PW_Start__c, hours: [1, 2] }
+        factory: Datetime.now().addDays(14).addHours(1)
+      PW_Room__c:
+        type: Text(80)
+        label: Room
+        help: The room or area.
+        sample: { kind: list, values: [Main Hall, Room A, Room B, Gym, Pavilion] }
+      PW_Capacity__c:
+        type: Number(5,0)
+        label: Capacity
+        help: The most people for this session. Leave blank for no limit.
+        sample: { kind: number, min: 20, max: 100 }
+      PW_Speaker__c:
+        type: Text(120)
+        label: Speaker
+        help: Who leads the session.
+        sample: { kind: fullName, blank: 0.4 }
+      PW_Description__c:
+        type: LongText(4000)
+        label: Description
+        help: What happens in the session.
+        sample: { kind: sentence }
+
+  PW_Ticket_Type__c:
+    label: Ticket Type
+    plural: Ticket Types
+    description: A kind of registration with its price, capacity, sales window, and age and waiver rules.
+    name: { type: Text, label: Ticket Name }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      eventStaff: CRED
+      shiftLead: R
+      portal: R
+    sample: { count: 10, fixtures: 2 }
+    nameSample: { kind: list, values: [General Admission, Child, Family Pack, Runner, Walker, Free RSVP] }
+    fields:
+      PW_Event__c:
+        type: MasterDetail(PW_Event__c)
+        label: Event
+        relationshipName: PW_Ticket_Types
+        relationshipLabel: Ticket Types
+        help: The event this ticket is for.
+        sample: { kind: parent, strategy: spread }
+      PW_Price__c:
+        type: Currency(8,2)
+        label: Price
+        default: 0
+        help: Price per ticket. 0 means free. Paid tickets go through the payment provider slot.
+        sample: { kind: list, values: ["0", "0", "10", "25"] }
+      PW_Capacity__c:
+        type: Number(5,0)
+        label: Capacity
+        help: The most tickets of this type. Leave blank for no limit.
+        sample: { kind: number, min: 20, max: 300 }
+      PW_Sales_Start__c:
+        type: DateTime
+        label: Sales Start
+        help: When this ticket goes on sale.
+        sample: { kind: datetime, days: [-60, -5], hours: [9, 10] }
+      PW_Sales_End__c:
+        type: DateTime
+        label: Sales End
+        help: When this ticket stops selling.
+        sample: { kind: datetime, days: [1, 100], hours: [17, 23] }
+      PW_Requires_Waiver__c:
+        type: Checkbox
+        label: Needs a Waiver
+        help: When checked, each person must sign the waiver below to register.
+        sample: { kind: bool, p: 0.4 }
+      PW_Waiver_Template__c:
+        type: Lookup(PW_Waiver_Template__c)
+        label: Waiver
+        relationshipName: PW_Ticket_Types
+        relationshipLabel: Ticket Types
+        help: The waiver this ticket needs.
+        sample: { kind: parent, blank: 0.6 }
+      PW_Minimum_Age__c:
+        type: Number(3,0)
+        label: Minimum Age
+        help: The youngest age allowed for this ticket.
+        sample: { kind: list, values: ["5", "12", "18"], blank: 0.7 }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to stop selling the ticket.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Registration__c:
+    label: Registration
+    plural: Registrations
+    description: One booking for an event, possibly for a party, with its ticket, QR check-in code, and payment status.
+    name: { type: AutoNumber, label: Registration Number, format: "REG-{000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      eventStaff: CRED
+      safetyOfficer: R
+      portal: CRE
+    sample: { count: 240, fixtures: 4 }
+    factory: { with: [PW_Status__c, PW_Party_Size__c] }
+    fields:
+      PW_Event__c:
+        type: MasterDetail(PW_Event__c)
+        label: Event
+        relationshipName: PW_Registrations
+        relationshipLabel: Registrations
+        help: The event registered for.
+        sample: { kind: parent, strategy: spread }
+      PW_Registrant__c:
+        type: Lookup(Contact)
+        label: Registrant
+        required: true
+        relationshipName: PW_Registrations
+        relationshipLabel: Event Registrations
+        help: The person who made the booking.
+        sample: { kind: parent }
+      PW_Ticket_Type__c:
+        type: Lookup(PW_Ticket_Type__c)
+        label: Ticket Type
+        relationshipName: PW_Registrations
+        relationshipLabel: Registrations
+        help: The ticket bought or reserved.
+        sample: { kind: parent, blank: 0.2 }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Registered, Waitlisted, Cancelled, Attended, No Show]
+        default: Registered
+        required: true
+        history: true
+        help: Where the registration is. Attended is set at check-in.
+        sample: { kind: pick, weights: [55, 5, 8, 27, 5] }
+      PW_Party_Size__c:
+        type: Number(4,0)
+        label: Party Size
+        default: 1
+        help: How many people this booking covers, including the registrant.
+        sample: { kind: number, min: 1, max: 4 }
+      PW_Registered_On__c:
+        type: DateTime
+        label: Registered On
+        help: When the booking was made.
+        sample: { kind: datetime, days: [-60, 0], hours: [7, 22] }
+      PW_Source__c:
+        type: Picklist
+        label: Source
+        values: [Portal, Console, Kiosk, Walk-Up]
+        default: Portal
+        help: Where the registration came in.
+        sample: { kind: pick, weights: [80, 10, 5, 5] }
+      PW_Check_In_Ref__c:
+        type: Text(16)
+        label: QR Code
+        unique: true
+        help: The code inside the ticket's QR image. Scanned at the door.
+        sample: { kind: code, length: 10 }
+        factory: "'REG{u}'"
+      PW_Waitlist_Position__c:
+        type: Number(5,0)
+        label: Waitlist Position
+        systemManaged: true
+        help: Place in line while Waitlisted.
+        sample: { kind: blank }
+      PW_Amount_Due__c:
+        type: Currency(10,2)
+        label: Amount Due
+        help: What the booking costs. 0 for free events.
+        sample: { kind: list, values: ["0", "0", "10", "25", "50"] }
+      PW_Payment_Status__c:
+        type: Picklist
+        label: Payment Status
+        values: [Not Needed, Pending, Paid, Refunded, Failed]
+        default: Not Needed
+        help: Set by the payment provider slot. Portwood never handles card numbers.
+        sample: { kind: pick, weights: [70, 5, 22, 2, 1] }
+      PW_Payment_Ref__c:
+        type: Text(255)
+        label: Payment Reference
+        staffOnly: true
+        help: The payment provider's reference for this booking.
+        sample: { kind: blank }
+
+  PW_Attendee__c:
+    label: Attendee
+    plural: Attendees
+    description: One person in a registration, with their ticket, session choices, and check-in.
+    name: { type: AutoNumber, label: Attendee Number, format: "ATT-{000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      eventStaff: CRED
+      safetyOfficer: R
+      portal: CRE
+    sample: { count: 320, fixtures: 4 }
+    fields:
+      PW_Registration__c:
+        type: MasterDetail(PW_Registration__c)
+        label: Registration
+        relationshipName: PW_Attendees
+        relationshipLabel: Attendees
+        help: The booking this person is part of.
+        sample: { kind: parent, strategy: spread }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Event_Attendance
+        relationshipLabel: Event Attendance
+        help: The person, if they are on file. Leave blank and fill in Guest Name for a guest.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Guest_Name__c:
+        type: Text(120)
+        label: Guest Name
+        help: The name of a guest who is not on file.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: fullName, blank: 0.7 }
+      PW_Ticket_Type__c:
+        type: Lookup(PW_Ticket_Type__c)
+        label: Ticket Type
+        relationshipName: PW_Attendees
+        relationshipLabel: Attendees
+        help: This person's ticket.
+        sample: { kind: blank }
+      PW_Session_Choices__c:
+        type: LongText(4000)
+        label: Session Choices
+        help: The Event Session IDs this person picked, separated by commas.
+        sample: { kind: blank }
+      PW_Checked_In_At__c:
+        type: DateTime
+        label: Checked In At
+        help: When this person was scanned in at the door.
+        sample: { kind: blank }
+      PW_Badge_Printed__c:
+        type: Checkbox
+        label: Badge Printed
+        help: Checked once a name badge was printed.
+        sample: { kind: bool, p: 0.2 }

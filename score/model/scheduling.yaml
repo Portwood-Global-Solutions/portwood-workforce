@@ -1,0 +1,793 @@
+# Scheduling: shift patterns, shifts, assignments, hours, swaps, coverage, placements, service requirements.
+# Shift, Assignment, and Time Entry stay worker-neutral (CLAUDE.md standing rule 14): labels say "person",
+# and Worker Type is the hook for paid staff later.
+area: scheduling
+label: Scheduling
+description: Shift patterns and the shifts they make, who is booked on each shift, hours, swaps, coverage requests, ongoing placements, and service-hour targets.
+
+objects:
+  PW_Shift_Pattern__c:
+    label: Shift Pattern
+    plural: Shift Patterns
+    description: A repeating schedule on a role. A nightly job makes its shifts a set number of weeks ahead and skips closed dates.
+    name: { type: Text, label: Pattern Name }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: R
+      eventStaff: R
+    sample: { count: 8, fixtures: 2 }
+    nameSample: { kind: list, values: [Saturday Morning Sort, Weekday Lunch Rush, Tuesday Tutoring, Sunday Garden Crew] }
+    fields:
+      PW_Role__c:
+        type: MasterDetail(PW_Role__c)
+        label: Role
+        relationshipName: PW_Shift_Patterns
+        relationshipLabel: Shift Patterns
+        help: The role these shifts are for.
+        sample: { kind: parent, strategy: spread }
+      PW_Recurrence_Rule__c:
+        type: Text(255)
+        label: Repeat Rule
+        required: true
+        help: How often it repeats, as an RRULE such as FREQ=WEEKLY;BYDAY=SA. The wizard writes this for you.
+        sample: { kind: list, values: ["FREQ=WEEKLY;BYDAY=SA", "FREQ=WEEKLY;BYDAY=TU,TH", "FREQ=WEEKLY;BYDAY=MO,WE,FR"] }
+        factory: "'FREQ=WEEKLY;BYDAY=SA'"
+      PW_Start_Time__c:
+        type: Time
+        label: Start Time
+        required: true
+        help: The time each shift starts, in the location's time zone.
+        sample: { kind: time, hours: [8, 14] }
+        factory: Time.newInstance(9, 0, 0, 0)
+      PW_Duration_Minutes__c:
+        type: Number(5,0)
+        label: Length (Minutes)
+        required: true
+        help: How long each shift lasts, in minutes.
+        sample: { kind: list, values: ["120", "180", "240"] }
+        factory: "180"
+      PW_Capacity__c:
+        type: Number(5,0)
+        label: People Needed
+        required: true
+        help: How many people each shift needs.
+        sample: { kind: number, min: 3, max: 15 }
+        factory: "6"
+      PW_Starts_On__c:
+        type: Date
+        label: Starts On
+        required: true
+        help: The first day the pattern makes shifts.
+        sample: { kind: date, days: [-60, 7] }
+        factory: Date.today()
+      PW_Ends_On__c:
+        type: Date
+        label: Ends On
+        help: The last day the pattern makes shifts. Leave blank to keep going.
+        sample: { kind: date, days: [90, 400], blank: 0.6 }
+      PW_Generate_Weeks_Ahead__c:
+        type: Number(3,0)
+        label: Weeks Ahead
+        default: 8
+        help: How many weeks of shifts to keep on the calendar.
+        sample: { kind: list, values: ["4", "8", "12"] }
+      PW_Skip_Dates__c:
+        type: LongText(4000)
+        label: Dates To Skip
+        help: Extra dates to skip, as YYYY-MM-DD separated by commas. Closed dates are skipped on their own.
+        sample: { kind: blank }
+      PW_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Location
+        relationshipName: PW_Shift_Patterns
+        relationshipLabel: Shift Patterns
+        help: Where the shifts happen. Leave blank to use the role's location.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Lead_Contact__c:
+        type: Lookup(Contact)
+        label: Usual Lead
+        relationshipName: PW_Led_Shift_Patterns
+        relationshipLabel: Shift Patterns Led
+        help: The lead volunteer who usually runs these shifts.
+        sample: { kind: parent, blank: 0.6 }
+      PW_Generated_Through__c:
+        type: Date
+        label: Shifts Made Through
+        systemManaged: true
+        help: The last date the nightly job has made shifts for.
+        sample: { kind: date, days: [20, 60] }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to stop making new shifts. Shifts already made stay.
+        sample: { kind: bool, p: 0.9 }
+
+  PW_Shift__c:
+    label: Shift
+    plural: Shifts
+    description: One dated slot on a role. Filled and Waitlist roll up from Assignments; Open Spots is a formula.
+    name: { type: Text, label: Shift Name }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: RE
+      eventStaff: CRE
+      safetyOfficer: R
+      portal: R
+    sample: { count: 150, fixtures: 4 }
+    nameSample: { kind: pattern, pattern: "Shift {n}" }
+    factory: { with: [PW_Start__c, PW_End__c, PW_Capacity__c, PW_Status__c] }
+    fields:
+      PW_Role__c:
+        type: MasterDetail(PW_Role__c)
+        label: Role
+        relationshipName: PW_Shifts
+        relationshipLabel: Shifts
+        help: The role this shift is for.
+        sample: { kind: parent, strategy: spread }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Shifts
+        relationshipLabel: Shifts
+        help: The event this shift staffs, if any.
+        sample: { kind: parent, blank: 0.8 }
+      PW_Shift_Pattern__c:
+        type: Lookup(PW_Shift_Pattern__c)
+        label: Shift Pattern
+        relationshipName: PW_Shifts
+        relationshipLabel: Shifts Made
+        help: The repeating pattern that made this shift, if any.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Start__c:
+        type: DateTime
+        label: Start
+        required: true
+        history: true
+        help: When the shift starts. Shown in the location's time zone.
+        sample: { kind: datetime, days: [-45, 60], hours: [7, 16] }
+        factory: Datetime.now().addDays(7)
+      PW_End__c:
+        type: DateTime
+        label: End
+        required: true
+        history: true
+        help: When the shift ends.
+        sample: { kind: offset, from: PW_Start__c, hours: [2, 4] }
+        factory: Datetime.now().addDays(7).addHours(3)
+      PW_Capacity__c:
+        type: Number(5,0)
+        label: People Needed
+        required: true
+        history: true
+        help: How many people the shift needs. When it fills, new requests join the waitlist.
+        sample: { kind: number, min: 2, max: 12 }
+        factory: "5"
+      PW_Open_Ended__c:
+        type: Checkbox
+        label: Open-Ended
+        help: Checked for drop-in shifts with no limit on people, such as in Response Mode.
+        sample: { kind: bool, p: 0.03 }
+      PW_Filled__c:
+        type: Rollup
+        label: Filled
+        rollup: { op: count, child: PW_Assignment__c, where: { PW_Status__c: [Confirmed, Checked In, Completed] } }
+        help: People booked and confirmed, checked in, or completed.
+        sample: { kind: derived, by: rollup }
+      PW_Waitlist_Count__c:
+        type: Rollup
+        label: Waitlist
+        rollup: { op: count, child: PW_Assignment__c, where: { PW_Status__c: [Waitlisted] } }
+        help: People waiting for a spot to open.
+        sample: { kind: derived, by: rollup }
+      PW_Approved_Hours__c:
+        type: Rollup
+        label: Approved Hours
+        rollup: { op: sum, child: PW_Assignment__c, field: PW_Hours__c, where: { PW_Hours_Status__c: [Approved] } }
+        help: Total approved hours on this shift.
+        sample: { kind: derived, by: rollup }
+      PW_Open_Spots__c:
+        type: Formula(Number,5,0)
+        label: Open Spots
+        formula: IF(PW_Open_Ended__c, NULL, MAX(0, PW_Capacity__c - PW_Filled__c))
+        blankAs: blank
+        help: People still needed. Blank for open-ended shifts.
+        sample: { kind: derived, by: formula, fixture: { kind: difference, of: [PW_Capacity__c, PW_Filled__c], min: 0 } }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Open, Full, Cancelled, Completed]
+        default: Open
+        required: true
+        history: true
+        help: Open takes bookings, Full sends new requests to the waitlist, Completed is after the shift ends.
+        sample: { kind: pick, weights: [60, 15, 5, 20] }
+      PW_Location__c:
+        type: Lookup(PW_Location__c)
+        label: Location
+        relationshipName: PW_Shifts
+        relationshipLabel: Shifts
+        help: Where the shift happens. Leave blank to use the role's location.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Lead_Contact__c:
+        type: Lookup(Contact)
+        label: Lead Volunteer
+        relationshipName: PW_Led_Shifts
+        relationshipLabel: Shifts Led
+        history: true
+        help: The lead who runs the roster for this shift in the portal.
+        sample: { kind: parent, blank: 0.6 }
+      PW_Lead_User__c:
+        type: Lookup(User)
+        label: Staff Lead
+        relationshipName: PW_Led_Shifts
+        help: The staff member who leads this shift, if a staff user leads it.
+        sample: { kind: currentUser, blank: 0.7 }
+      PW_Visibility__c:
+        type: Picklist
+        label: Who Can See It
+        values: [Same as Role, Public, Volunteers Only, Invite Only]
+        default: Same as Role
+        help: Who can see this shift on the portal. Invite Only shifts never appear in public lists.
+        sample: { kind: pick, weights: [90, 5, 3, 2] }
+      PW_Check_In_Ref__c:
+        type: Text(16)
+        label: Check-In Code
+        unique: true
+        staffOnly: true
+        help: The code in the shift's QR poster. People scan it on site to check in.
+        sample: { kind: code, length: 8 }
+        factory: "'CHK{u}'"
+      PW_Notes__c:
+        type: LongText(4000)
+        label: What To Know
+        help: What to bring or wear, shown to everyone booked.
+        sample: { kind: sentence, blank: 0.5 }
+      PW_Cancel_Reason__c:
+        type: Text(255)
+        label: Cancel Reason
+        help: Why the shift was cancelled. Sent to everyone who was booked.
+        sample: { kind: blank }
+
+  PW_Assignment__c:
+    label: Assignment
+    plural: Assignments
+    description: A person booked on a shift, with check-in, check-out, and hours. Lookups to this object are named Booking (labeled Assignment) because Code Analyzer flags field names that contain SIGN.
+    name: { type: AutoNumber, label: Assignment Number, format: "ASG-{000000}" }
+    sharing: ControlledByParent
+    reparentable: true
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: CRE
+      eventStaff: CRE
+      safetyOfficer: R
+      portal: CRE
+    sample: { count: 700, fixtures: 8 }
+    factory: { with: [PW_Status__c, PW_Hours__c, PW_Hours_Status__c] }
+    fields:
+      PW_Shift__c:
+        type: MasterDetail(PW_Shift__c)
+        label: Shift
+        relationshipName: PW_Assignments
+        relationshipLabel: Assignments
+        help: The shift the person is booked on.
+        sample: { kind: parent, strategy: spread }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Assignments
+        relationshipLabel: Assignments
+        history: true
+        help: The person booked. Blank only while a group leader holds a spot and has not named who will come.
+        sample: { kind: parent }
+        factoryCreate: true
+      PW_Volunteer_Group__c:
+        type: Lookup(PW_Volunteer_Group__c)
+        label: Group
+        relationshipName: PW_Assignments
+        relationshipLabel: Assignments
+        help: The group this spot was booked through, if any.
+        sample: { kind: parent, blank: 0.85 }
+      PW_Held_For_Name__c:
+        type: Text(120)
+        label: Spot Held For
+        help: A name the group leader gave for a held spot before the person is on file.
+        sample: { kind: blank }
+      PW_Worker_Type__c:
+        type: Picklist
+        label: Worker Type
+        values: [Volunteer, Staff]
+        default: Volunteer
+        help: Volunteer for now. Staff is a hook so paid workers can be booked later.
+        sample: { kind: const, value: Volunteer }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Requested, Confirmed, Waitlisted, Cancelled, Checked In, Completed, No Show]
+        default: Confirmed
+        required: true
+        history: true
+        help: Where this booking is, from Requested through Completed or No Show.
+        sample: { kind: pick, weights: [5, 45, 5, 8, 2, 30, 5] }
+      PW_Source__c:
+        type: Picklist
+        label: Source
+        values: [Portal, Console, Kiosk, Walk-In, Auto-Fill, Swap, Import]
+        default: Portal
+        help: How the booking was made.
+        sample: { kind: pick, weights: [60, 20, 5, 5, 5, 3, 2] }
+      PW_Waitlist_Position__c:
+        type: Number(5,0)
+        label: Waitlist Position
+        systemManaged: true
+        help: Place in line while Waitlisted. The first in line gets the next open spot.
+        sample: { kind: blank }
+      PW_Check_In_Time__c:
+        type: DateTime
+        label: Check-In Time
+        history: true
+        help: When the person checked in.
+        sample: { kind: blank }
+      PW_Check_Out_Time__c:
+        type: DateTime
+        label: Check-Out Time
+        history: true
+        help: When the person checked out. Hours come from check-in to check-out, or from the shift length if nobody checked out.
+        sample: { kind: blank }
+      PW_Left_Early__c:
+        type: Checkbox
+        label: Left Early
+        help: Checked when the person left before the shift ended.
+        sample: { kind: bool, p: 0.03 }
+      PW_Hours__c:
+        type: Number(6,2)
+        label: Hours
+        history: true
+        help: Hours served on this shift.
+        sample: { kind: number, min: 1, max: 4, scale: 1, blank: 0.4 }
+      PW_Hours_Status__c:
+        type: Picklist
+        label: Hours Status
+        values: [Pending, Approved, Rejected]
+        default: Pending
+        history: true
+        staffOnlyEdit: true
+        help: Whether the hours count. Pending hours wait for approval, set in Portwood Settings or on the program.
+        sample: { kind: pick, weights: [25, 70, 5] }
+      PW_Hours_Approved_By__c:
+        type: Lookup(User)
+        label: Hours Approved By
+        relationshipName: PW_Approved_Assignments
+        staffOnly: true
+        help: The staff member who approved the hours.
+        sample: { kind: currentUser, blank: 0.5 }
+      PW_Hours_Approved_On__c:
+        type: DateTime
+        label: Hours Approved On
+        staffOnly: true
+        help: When the hours were approved.
+        sample: { kind: blank }
+      PW_First_Shift__c:
+        type: Checkbox
+        label: First Shift
+        systemManaged: true
+        help: Checked on a person's first shift so the lead can greet them.
+        sample: { kind: bool, p: 0.1 }
+      PW_Staff_Rating__c:
+        type: Number(1,0)
+        label: Staff Rating
+        staffOnly: true
+        help: A private 1 to 5 rating staff can give after the shift. Never shown on the portal.
+        sample: { kind: number, min: 3, max: 5, blank: 0.7 }
+      PW_Cancelled_On__c:
+        type: DateTime
+        label: Cancelled On
+        help: When the booking was cancelled.
+        sample: { kind: blank }
+      PW_Cancel_Reason__c:
+        type: Text(255)
+        label: Cancel Reason
+        help: Why the booking was cancelled.
+        sample: { kind: blank }
+
+  PW_Time_Entry__c:
+    label: Time Entry
+    plural: Time Entries
+    description: Hours not tied to a shift, such as remote work or a placement. Approved entries count toward a person's totals.
+    name: { type: AutoNumber, label: Time Entry Number, format: "TE-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: RV
+      portal: CRE
+    sample: { count: 160, fixtures: 4 }
+    factory: { with: [PW_Status__c, PW_Hours__c, PW_Date__c] }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Time_Entries
+        relationshipLabel: Time Entries
+        help: The person who did the work.
+        sample: { kind: parent }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Time_Entries
+        relationshipLabel: Time Entries
+        help: The program the work was for.
+        sample: { kind: parent }
+      PW_Placement__c:
+        type: Lookup(PW_Placement__c)
+        label: Placement
+        relationshipName: PW_Time_Entries
+        relationshipLabel: Time Entries
+        help: The ongoing placement the hours belong to, if any. Its supervisor approves them.
+        sample: { kind: parent, blank: 0.7 }
+      PW_Service_Requirement__c:
+        type: Lookup(PW_Service_Requirement__c)
+        label: Service Requirement
+        relationshipName: PW_Time_Entries
+        relationshipLabel: Time Entries
+        help: The court, school, or scholarship target these hours count toward, if any.
+        sample: { kind: blank }
+      PW_Worker_Type__c:
+        type: Picklist
+        label: Worker Type
+        values: [Volunteer, Staff]
+        default: Volunteer
+        help: Volunteer for now. Staff is a hook so paid workers can log time later.
+        sample: { kind: const, value: Volunteer }
+      PW_Date__c:
+        type: Date
+        label: Date
+        required: true
+        help: The day the work was done.
+        sample: { kind: date, days: [-120, 0] }
+        factory: Date.today().addDays(-1)
+      PW_Hours__c:
+        type: Number(6,2)
+        label: Hours
+        required: true
+        history: true
+        help: How many hours.
+        sample: { kind: number, min: 0.5, max: 6, scale: 1 }
+        factory: "2"
+      PW_Description__c:
+        type: LongText(4000)
+        label: What Was Done
+        help: A short description of the work.
+        sample: { kind: sentence }
+      PW_Is_Remote__c:
+        type: Checkbox
+        label: Remote
+        help: Checked for work done off site.
+        sample: { kind: bool, p: 0.4 }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Pending, Approved, Rejected]
+        default: Pending
+        required: true
+        history: true
+        staffOnlyEdit: true
+        help: Pending entries wait for approval. Only Approved hours count.
+        sample: { kind: pick, weights: [25, 70, 5] }
+      PW_Approved_By__c:
+        type: Lookup(User)
+        label: Approved By
+        relationshipName: PW_Approved_Time_Entries
+        staffOnly: true
+        help: The staff member who approved the entry.
+        sample: { kind: currentUser, blank: 0.4 }
+      PW_Approved_On__c:
+        type: DateTime
+        label: Approved On
+        staffOnly: true
+        help: When the entry was approved.
+        sample: { kind: blank }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Time_Entries
+        relationshipLabel: Time Entries
+        help: The chapter of the program, copied here so chapter sharing rules can use it.
+        sample: { kind: parent, blank: 0.3 }
+
+  PW_Shift_Swap__c:
+    label: Shift Swap
+    plural: Shift Swaps
+    description: A person offers their booking; someone eligible claims it; staff approve, or it approves itself by setting.
+    name: { type: AutoNumber, label: Swap Number, format: "SWP-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: RV
+      portal: CRE
+    sample: { count: 12, fixtures: 2 }
+    fields:
+      PW_Offered_Booking__c:
+        type: Lookup(PW_Assignment__c)
+        label: Offered Assignment
+        required: true
+        relationshipName: PW_Swaps
+        relationshipLabel: Swaps
+        help: The assignment being offered.
+        description: Named Booking because Code Analyzer treats SIGN in a field name as a secret; it points at an Assignment.
+        sample: { kind: parent }
+      PW_Claimant__c:
+        type: Lookup(Contact)
+        label: Claimed By
+        relationshipName: PW_Claimed_Swaps
+        relationshipLabel: Swaps Claimed
+        help: The person taking the spot.
+        sample: { kind: parent, blank: 0.4 }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Offered, Claimed, Approved, Declined, Withdrawn, Expired]
+        default: Offered
+        required: true
+        history: true
+        help: Offered until someone claims it; Approved moves the booking to the new person.
+        sample: { kind: pick, weights: [30, 20, 35, 5, 5, 5] }
+      PW_Offered_On__c:
+        type: DateTime
+        label: Offered On
+        help: When the swap was offered.
+        sample: { kind: datetime, days: [-20, 0], hours: [8, 21] }
+      PW_Claimed_On__c:
+        type: DateTime
+        label: Claimed On
+        help: When someone claimed it.
+        sample: { kind: blank }
+      PW_Approved_By__c:
+        type: Lookup(User)
+        label: Approved By
+        relationshipName: PW_Approved_Swaps
+        staffOnly: true
+        help: The staff member who approved the swap. Blank when it approved itself.
+        sample: { kind: blank }
+      PW_Note__c:
+        type: Text(255)
+        label: Note
+        help: A note from the person offering the spot.
+        sample: { kind: sentence, blank: 0.5 }
+
+  PW_Coverage_Request__c:
+    label: Coverage Request
+    plural: Coverage Requests
+    description: A lead flags a gap on a shift; the matcher emails the best-fit eligible people in waves until it fills.
+    name: { type: AutoNumber, label: Request Number, format: "COV-{000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: CRE
+      eventStaff: CRE
+    sample: { count: 10, fixtures: 2 }
+    fields:
+      PW_Shift__c:
+        type: MasterDetail(PW_Shift__c)
+        label: Shift
+        relationshipName: PW_Coverage_Requests
+        relationshipLabel: Coverage Requests
+        help: The shift that needs people.
+        sample: { kind: parent }
+      PW_Spots_Needed__c:
+        type: Number(4,0)
+        label: Spots Needed
+        required: true
+        help: How many more people the shift needs.
+        sample: { kind: number, min: 1, max: 4 }
+        factory: "1"
+      PW_Reason__c:
+        type: Text(255)
+        label: Reason
+        help: Why the gap opened, in plain words.
+        sample: { kind: sentence }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Open, Filled, Cancelled, Expired]
+        default: Open
+        required: true
+        help: Open while invites go out; Filled when enough people said yes.
+        sample: { kind: pick, weights: [40, 45, 10, 5] }
+      PW_Waves_Sent__c:
+        type: Number(3,0)
+        label: Waves Sent
+        systemManaged: true
+        help: How many rounds of invites have gone out.
+        sample: { kind: number, min: 0, max: 3 }
+      PW_Last_Wave_At__c:
+        type: DateTime
+        label: Last Wave At
+        systemManaged: true
+        help: When the last round of invites went out.
+        sample: { kind: blank }
+      PW_Requested_By__c:
+        type: Lookup(Contact)
+        label: Requested By
+        relationshipName: PW_Coverage_Requests
+        relationshipLabel: Coverage Requests
+        help: The lead who flagged the gap.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Filled_By__c:
+        type: Lookup(Contact)
+        label: Filled By
+        relationshipName: PW_Coverage_Filled
+        relationshipLabel: Coverage Filled
+        help: The person who took the last open spot.
+        sample: { kind: blank }
+
+  PW_Placement__c:
+    label: Placement
+    plural: Placements
+    description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
+    name: { type: AutoNumber, label: Placement Number, format: "PLC-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: R
+      portal: R
+    sample: { count: 15, fixtures: 2 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Placements
+        relationshipLabel: Placements
+        help: The person in the placement.
+        sample: { kind: parent }
+      PW_Role__c:
+        type: Lookup(PW_Role__c)
+        label: Role
+        required: true
+        relationshipName: PW_Placements
+        relationshipLabel: Placements
+        help: The ongoing role, such as Tutor.
+        sample: { kind: parent }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Proposed, Active, Paused, Completed, Ended]
+        default: Proposed
+        required: true
+        history: true
+        help: Active placements count hours through time entries.
+        sample: { kind: pick, weights: [10, 60, 10, 15, 5] }
+      PW_Start_Date__c:
+        type: Date
+        label: Start Date
+        required: true
+        help: The first day of the placement.
+        sample: { kind: date, days: [-300, 14] }
+        factory: Date.today()
+      PW_End_Date__c:
+        type: Date
+        label: End Date
+        help: The planned last day. Leave blank if open-ended.
+        sample: { kind: date, days: [60, 365], blank: 0.4 }
+      PW_Schedule__c:
+        type: Text(255)
+        label: Schedule
+        help: When the person serves, in plain words, such as Tuesdays 3 to 5 p.m.
+        sample: { kind: list, values: [Tuesdays 3 to 5 p.m., Saturday mornings, Every other Thursday evening] }
+      PW_Hours_Per_Week__c:
+        type: Number(4,1)
+        label: Hours per Week
+        help: About how many hours a week.
+        sample: { kind: number, min: 1, max: 6, scale: 1 }
+      PW_Supervisor__c:
+        type: Lookup(Contact)
+        label: Supervisor
+        relationshipName: PW_Supervised_Placements
+        relationshipLabel: Placements Supervised
+        help: The person who supervises the placement and approves its hours.
+        sample: { kind: parent, blank: 0.4 }
+      PW_Supervisor_User__c:
+        type: Lookup(User)
+        label: Staff Supervisor
+        relationshipName: PW_Supervised_Placements
+        help: The staff member who supervises, when the supervisor is a Salesforce user.
+        sample: { kind: currentUser, blank: 0.6 }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Placements
+        relationshipLabel: Placements
+        help: The chapter that runs the placement.
+        sample: { kind: parent, blank: 0.3 }
+
+  PW_Service_Requirement__c:
+    label: Service Requirement
+    plural: Service Requirements
+    description: Court-ordered, school, or scholarship hours tracked against a target and a due date, with a verification letter.
+    name: { type: AutoNumber, label: Requirement Number, format: "SVC-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      safetyOfficer: RV
+      portal: R
+    sample: { count: 10, fixtures: 2 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Service_Requirements
+        relationshipLabel: Service Requirements
+        help: The person who owes the hours.
+        sample: { kind: parent }
+      PW_Requirement_Type__c:
+        type: Picklist
+        label: Type
+        values: [Court Ordered, School, Scholarship, Employer, Other]
+        default: School
+        required: true
+        help: Who asked for the hours.
+        sample: { kind: pick, weights: [20, 50, 15, 10, 5] }
+        sensitive: { level: Confidential, compliance: [PII] }
+      PW_Target_Hours__c:
+        type: Number(6,2)
+        label: Target Hours
+        required: true
+        help: How many hours are needed.
+        sample: { kind: list, values: ["20", "40", "50", "100"] }
+        factory: "20"
+      PW_Due_Date__c:
+        type: Date
+        label: Due Date
+        help: When the hours are due.
+        sample: { kind: date, days: [30, 240] }
+      PW_Hours_Completed__c:
+        type: Number(6,2)
+        label: Hours Completed
+        systemManaged: true
+        help: Approved hours counted toward this target. Added up each night.
+        sample: { kind: derived, by: rollup job, fixture: { kind: number, min: 0, max: 30, scale: 1 } }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Active, Met, Overdue, Closed]
+        default: Active
+        required: true
+        history: true
+        help: Met when hours reach the target; Overdue when the due date passes first.
+        sample: { kind: pick, weights: [60, 25, 10, 5] }
+      PW_Supervisor_Name__c:
+        type: Text(120)
+        label: Supervisor Name
+        help: The officer, counselor, or advisor who gets the verification letter.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: fullName }
+      PW_Supervisor_Email__c:
+        type: Email
+        label: Supervisor Email
+        help: Where the verification letter can be sent.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: email }
+      PW_Case_Number__c:
+        type: Text(80)
+        label: Case or Reference Number
+        staffOnly: true
+        help: The court case or school reference, if one is needed on the letter.
+        sensitive: { level: Restricted, compliance: [PII] }
+        sample: { kind: code, length: 9, blank: 0.5 }
+      PW_Letter_File_Id__c:
+        type: Text(18)
+        label: Letter File ID
+        help: ContentVersion ID of the latest verification letter.
+        sample: { kind: blank }

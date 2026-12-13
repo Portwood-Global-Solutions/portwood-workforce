@@ -1,0 +1,280 @@
+# Intake: configurable application forms, their questions, submissions, and answers.
+area: intake
+label: Intake
+description: Application forms built in the Console form builder, and every submission with its answers.
+
+objects:
+  PW_Intake_Form__c:
+    label: Intake Form
+    plural: Intake Forms
+    description: A configurable form. Volunteer applications, event questions, team day requests, and reference checks all use it.
+    name: { type: Text, label: Form Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRE
+      eventStaff: R
+      shiftLead: R
+      portal: R
+    sample: { count: 4, fixtures: 2 }
+    nameSample: { kind: list, unique: true, values: [General Volunteer Application, Youth Volunteer Application, Food Bank Warehouse Application, Mentor Application] }
+    fields:
+      PW_Purpose__c:
+        type: Picklist
+        label: Purpose
+        values: [Volunteer Application, Event Questions, Team Day Request, Reference Check]
+        default: Volunteer Application
+        required: true
+        help: What the form is for. Each purpose opens a different follow-up step after submit.
+        sample: { kind: pick, weights: [80, 10, 5, 5] }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Intake_Forms
+        relationshipLabel: Intake Forms
+        help: The program this form signs people up for. Leave blank for a general application.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Intake_Forms
+        relationshipLabel: Intake Forms
+        help: The chapter that reviews applications from this form.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Only active forms accept new submissions.
+        sample: { kind: bool, p: 0.85 }
+      PW_Url_Slug__c:
+        type: Text(80)
+        label: Public URL Slug
+        unique: true
+        externalId: true
+        help: The last part of the form's portal link, such as apply-warehouse. Letters, numbers, and dashes only.
+        sample: { kind: pattern, pattern: "apply-{n}" }
+        factory: "'test-form-{u}'"
+      PW_Auto_Approve__c:
+        type: Checkbox
+        label: Auto-Approve
+        help: When checked, people who submit this form become Active right away, with no review step.
+        sample: { kind: bool, p: 0.25 }
+      PW_Description__c:
+        type: LongText(4000)
+        label: Description
+        help: The short introduction shown above the form.
+        sample: { kind: paragraph }
+      PW_Confirmation_Message__c:
+        type: LongText(2000)
+        label: Confirmation Message
+        help: What people see after they submit.
+        sample: { kind: sentence }
+
+  PW_Form_Question__c:
+    label: Form Question
+    plural: Form Questions
+    description: One question on an intake form, in order.
+    name: { type: AutoNumber, label: Question Number, format: "Q-{000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      eventStaff: R
+      shiftLead: R
+      portal: R
+    sample: { count: 32, fixtures: 4 }
+    fields:
+      PW_Intake_Form__c:
+        type: MasterDetail(PW_Intake_Form__c)
+        label: Intake Form
+        relationshipName: PW_Questions
+        relationshipLabel: Questions
+        help: The form this question is on.
+        sample: { kind: parent, strategy: spread }
+      PW_Question_Text__c:
+        type: Text(255)
+        label: Question
+        required: true
+        help: The question in plain words, such as "When can you help?"
+        sample: { kind: list, values: ["When can you help?", "Why do you want to volunteer?", "Have you volunteered with us before?", "Do you speak any languages besides English?", "Anything we should know to keep you safe?", "How did you hear about us?"] }
+        factory: "'Test question {n}?'"
+      PW_Hint__c:
+        type: Text(255)
+        label: Hint
+        help: One line under the question that says why it matters.
+        sample: { kind: sentence, blank: 0.4 }
+      PW_Answer_Type__c:
+        type: Picklist
+        label: Answer Type
+        values: [Text, Long Text, Picklist, Multi-Select, Date, Checkbox, Number, Email, Phone, File]
+        default: Text
+        required: true
+        help: What kind of answer the question takes.
+        sample: { kind: pick, weights: [30, 20, 15, 5, 5, 10, 5, 4, 4, 2] }
+      PW_Options__c:
+        type: LongText(4000)
+        label: Options
+        help: For Picklist and Multi-Select questions, the choices, one per line.
+        sample: { kind: blank }
+      PW_Required__c:
+        type: Checkbox
+        label: Required
+        help: When checked, the form can't be sent without an answer.
+        sample: { kind: bool, p: 0.5 }
+      PW_Order__c:
+        type: Number(4,0)
+        label: Order
+        required: true
+        help: Where the question appears. Lower numbers come first.
+        sample: { kind: sequence }
+        factory: "{n}"
+      PW_Maps_To_Field__c:
+        type: Text(80)
+        label: Maps To Contact Field
+        help: API name of the Contact field this answer fills in, such as MobilePhone. Leave blank to keep it only as an answer.
+        sample: { kind: blank }
+      PW_Is_Demographic__c:
+        type: Checkbox
+        label: Demographic Question
+        help: Checked for optional demographic questions. Answers go only to staff with the Demographics permission.
+        sample: { kind: bool, p: 0.05 }
+
+  PW_Application__c:
+    label: Application
+    plural: Applications
+    description: One submission of an intake form, tied to the Contact it matched or created.
+    name: { type: AutoNumber, label: Application Number, format: "APP-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREV
+      chapterCoordinator: CRE
+      safetyOfficer: RV
+      portal: CR
+    sample: { count: 90, fixtures: 5 }
+    factory: { with: [PW_Status__c] }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Applicant
+        required: true
+        relationshipName: PW_Applications
+        relationshipLabel: Applications
+        history: true
+        help: The person who applied. Portwood matches an existing Contact by email, then by name and phone, before it creates one.
+        sample: { kind: parent }
+      PW_Intake_Form__c:
+        type: Lookup(PW_Intake_Form__c)
+        label: Intake Form
+        required: true
+        relationshipName: PW_Applications
+        relationshipLabel: Applications
+        help: The form that was filled in.
+        sample: { kind: parent }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Submitted, In Review, Approved, Waitlisted, Declined]
+        default: Submitted
+        required: true
+        history: true
+        staffOnlyEdit: true
+        help: Where the application is. Approving it makes the volunteer Active and sends a welcome email.
+        sample: { kind: pick, weights: [20, 10, 55, 5, 10] }
+      PW_Submitted_On__c:
+        type: DateTime
+        label: Submitted On
+        help: When the form was sent.
+        sample: { kind: datetime, days: [-180, 0], hours: [7, 22] }
+        factory: Datetime.now()
+      PW_Source__c:
+        type: Picklist
+        label: Source
+        values: [Portal, Console, Kiosk, Import]
+        default: Portal
+        help: Where the application came in. Console means staff typed in a paper application.
+        sample: { kind: pick, weights: [80, 10, 5, 5] }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Applications
+        relationshipLabel: Applications
+        help: The program applied for, copied from the form.
+        sample: { kind: parent, blank: 0.4 }
+      PW_Chapter__c:
+        type: Lookup(PW_Chapter__c)
+        label: Chapter
+        relationshipName: PW_Applications
+        relationshipLabel: Applications
+        help: The chapter that reviews this application. Chapter coordinators see only their chapter.
+        sample: { kind: parent, blank: 0.3 }
+      PW_Reviewer__c:
+        type: Lookup(User)
+        label: Reviewer
+        relationshipName: PW_Reviewed_Applications
+        staffOnly: true
+        history: true
+        help: The staff member who decided.
+        sample: { kind: currentUser, blank: 0.4 }
+      PW_Reviewed_On__c:
+        type: DateTime
+        label: Reviewed On
+        staffOnly: true
+        help: When the decision was made.
+        sample: { kind: offset, from: PW_Submitted_On__c, days: [1, 10], blank: 0.3 }
+      PW_Decision_Note__c:
+        type: LongText(2000)
+        label: Decision Note
+        staffOnly: true
+        help: Why the application was approved, waitlisted, or declined. Staff only.
+        sample: { kind: sentence, blank: 0.7 }
+      PW_Possible_Duplicate__c:
+        type: Checkbox
+        label: Possible Duplicate
+        staffOnly: true
+        systemManaged: true
+        help: Checked when the applicant looks like someone already in Salesforce. Review before approving.
+        sample: { kind: bool, p: 0.05 }
+
+  PW_Application_Answer__c:
+    label: Application Answer
+    plural: Application Answers
+    description: One answer on an application. Keeps a copy of the question so old answers still read right after the form changes.
+    name: { type: AutoNumber, label: Answer Number, format: "ANS-{0000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRE
+      chapterCoordinator: CRE
+      safetyOfficer: R
+      portal: CR
+    sample: { count: 450, fixtures: 6 }
+    fields:
+      PW_Application__c:
+        type: MasterDetail(PW_Application__c)
+        label: Application
+        relationshipName: PW_Answers
+        relationshipLabel: Answers
+        help: The application this answer belongs to.
+        sample: { kind: parent, strategy: spread }
+      PW_Form_Question__c:
+        type: Lookup(PW_Form_Question__c)
+        label: Question
+        relationshipName: PW_Answers
+        relationshipLabel: Answers
+        help: The question that was answered. Stays blank if the question was later deleted.
+        sample: { kind: parent }
+      PW_Question_Text__c:
+        type: Text(255)
+        label: Question Text
+        help: The question as the applicant saw it.
+        sample: { kind: list, values: ["When can you help?", "Why do you want to volunteer?", "How did you hear about us?"] }
+      PW_Answer_Text__c:
+        type: LongText(32768)
+        label: Answer
+        help: The answer as typed or picked.
+        sample: { kind: sentence }
+      PW_File_Id__c:
+        type: Text(18)
+        label: File ID
+        help: For file questions, the ContentDocument ID of the upload.
+        sample: { kind: blank }
