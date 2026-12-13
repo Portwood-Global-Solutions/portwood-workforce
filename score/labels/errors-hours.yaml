@@ -64,3 +64,10 @@ hours.error.reasonNeeded:
   es: Di por qué no se aprueban estas horas.
   es_review: true
   description: Hours were rejected without a reason.
+
+hours.flag.longerThanShift:
+  customLabel: PW_Hrs_Flag_Longer_Than_Shift
+  en: More hours than the shift is long.
+  es: Más horas de las que dura el turno.
+  es_review: true
+  description: Why an hours line is flagged for approval (HRS-003 flagReason).

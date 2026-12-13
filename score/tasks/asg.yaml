@@ -665,8 +665,7 @@ cards:
     user_facing: true
     screens:
       - assign-flow
-    goal: A screen flow (with a shift picker flow screen) that checks eligibility and assigns a person, for admins
-      to add to any page.
+    goal: 'A screen flow (with a shift picker flow screen) that checks eligibility and assigns a person, for admins to add to any page. A21: also ship the Contact quick action "Assign to Shift" (a flow action that runs PW_Assign_To_Shift with the Contact) and a Portwood Contact page layout, PW_Volunteer_Layout, that has the action. No card owned page layouts before; this card owns this one. A package cannot change the layouts an org already uses, so the how-to says to assign PW_Volunteer_Layout or add the action to the org''s own Contact layout.'
     score_slices:
       - score/contracts/eligibility.yaml#checkEligibility
       - score/contracts/assignment.yaml#assignPeople
@@ -681,6 +680,8 @@ cards:
       - force-app/core/main/default/flows/PW_Assign_To_Shift.flow-meta.xml
       - docs/how-to/assign-someone-with-a-guided-flow.md
       - docs/how-to/images/assign-someone-with-a-guided-flow/
+      - force-app/core/main/default/quickActions/Contact.PW_Assign_To_Shift.quickAction-meta.xml
+      - force-app/core/main/default/layouts/Contact-PW_Volunteer_Layout.layout-meta.xml
     test_files:
       - force-app/core/main/default/lwc/pwShiftPicker/__tests__/pwShiftPicker.test.js
       - tests/regression/ui/asg/ASG-008.spec.ts

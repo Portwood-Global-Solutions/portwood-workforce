@@ -2066,6 +2066,14 @@
         <value>Portwood can't find that Flow or Apex class. Check the name.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Prv_Bad_Status_Change</fullName>
+        <categories>errors-provider-slots</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A provider result tried a status change the record cannot take.</shortDescription>
+        <value>That status change isn't allowed for this record.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Prv_Consent_Missing</fullName>
         <categories>errors-provider-slots</categories>
         <language>en_US</language>
@@ -2480,6 +2488,14 @@
         <protected>false</protected>
         <shortDescription>The scanned ticket belongs to another event.</shortDescription>
         <value>This ticket is for a different event.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Hrs_Flag_Longer_Than_Shift</fullName>
+        <categories>errors-hours</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Why an hours line is flagged for approval (HRS-003 flagReason).</shortDescription>
+        <value>More hours than the shift is long.</value>
     </labels>
     <labels>
         <fullName>PW_Person_Schedule_Attended</fullName>

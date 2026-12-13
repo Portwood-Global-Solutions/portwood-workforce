@@ -136,7 +136,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.scanTicket', input);
   }
 
-  /** Staff register someone at the door. */
+  /** Staff register someone at the door. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   registerWalkUp(input: InputOf<'EventRegistration.registerWalkUp'>): Promise<OutputOf<'EventRegistration.registerWalkUp'>> {
     return this.transport.invoke('EventRegistration.registerWalkUp', input);
   }
@@ -199,7 +199,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.applyRosterActions', input);
   }
 
-  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. */
+  /** Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   addWalkIn(input: InputOf<'Hours.addWalkIn'>): Promise<OutputOf<'Hours.addWalkIn'>> {
     return this.transport.invoke('Hours.addWalkIn', input);
   }
@@ -287,7 +287,7 @@ export class ImportClient {
     return this.transport.invoke('Import.saveMapping', input);
   }
 
-  /** Import the first 10 rows so the admin can check them. */
+  /** Import the first 10 rows so the admin can check them. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   runTrial(input: InputOf<'Import.runTrial'>): Promise<OutputOf<'Import.runTrial'>> {
     return this.transport.invoke('Import.runTrial', input);
   }
@@ -389,7 +389,7 @@ export class IntakeClient {
     this.transport = transport;
   }
 
-  /** Staff type in a paper application; same matching rules, but staff see the duplicates. */
+  /** Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). */
   submitPaperApplication(input: InputOf<'Intake.submitPaperApplication'>): Promise<OutputOf<'Intake.submitPaperApplication'>> {
     return this.transport.invoke('Intake.submitPaperApplication', input);
   }

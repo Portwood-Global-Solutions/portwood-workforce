@@ -1034,6 +1034,10 @@
         <name>PW_Error_Prv_Bad_Adapter</name>
     </customLabels>
     <customLabels>
+        <label>Ese cambio de estado no está permitido para este registro.</label>
+        <name>PW_Error_Prv_Bad_Status_Change</name>
+    </customLabels>
+    <customLabels>
         <label>El voluntario debe firmar primero el formulario de consentimiento.</label>
         <name>PW_Error_Prv_Consent_Missing</name>
     </customLabels>
@@ -1240,6 +1244,10 @@
     <customLabels>
         <label>Este boleto es para otro evento.</label>
         <name>PW_Evt_Scan_Wrong_Event</name>
+    </customLabels>
+    <customLabels>
+        <label>Más horas de las que dura el turno.</label>
+        <name>PW_Hrs_Flag_Longer_Than_Shift</name>
     </customLabels>
     <customLabels>
         <label>Asistió, {0} horas</label>
