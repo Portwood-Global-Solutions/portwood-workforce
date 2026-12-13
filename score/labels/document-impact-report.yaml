@@ -1,0 +1,93 @@
+# The words of the printed funder impact report and the hours export (score/contracts/impact.yaml,
+# Report part). Format: score/labels/README.md.
+
+document.impactReport.title:
+  customLabel: PW_Doc_Impact_Title
+  en: Impact report
+  es: Informe de impacto
+  es_review: true
+  description: Title of the printed funder impact report.
+
+document.impactReport.range:
+  customLabel: PW_Doc_Impact_Range
+  en: '{startDate} to {endDate}'
+  es: '{startDate} a {endDate}'
+  es_review: true
+  description: The dates the printed impact report covers.
+
+document.impactReport.grant:
+  customLabel: PW_Doc_Impact_Grant
+  en: 'Grant: {grantName}'
+  es: 'Subvención: {grantName}'
+  es_review: true
+  description: The grant the printed impact report is for.
+
+document.impactReport.hours:
+  customLabel: PW_Doc_Impact_Hours
+  en: Volunteer hours
+  es: Horas de voluntariado
+  es_review: true
+  description: Label for the total approved hours in the printed impact report.
+
+document.impactReport.rate:
+  customLabel: PW_Doc_Impact_Rate
+  en: Value of an hour
+  es: Valor de una hora
+  es_review: true
+  description: Label for the dollar value of one volunteer hour in the printed impact report.
+
+document.impactReport.valueOfTime:
+  customLabel: PW_Doc_Impact_Value
+  en: Value of volunteer time
+  es: Valor del tiempo de voluntariado
+  es_review: true
+  description: Label for hours times the value of an hour in the printed impact report.
+
+document.impactReport.people:
+  customLabel: PW_Doc_Impact_People
+  en: Volunteers, each counted once
+  es: Voluntarios, cada uno contado una vez
+  es_review: true
+  description: Label for the number of different volunteers in the printed impact report.
+
+document.impactReport.outcome:
+  customLabel: PW_Doc_Impact_Outcome
+  en: Outcome
+  es: Resultado
+  es_review: true
+  description: Column heading for the outcome name in the printed impact report.
+
+document.impactReport.program:
+  customLabel: PW_Doc_Impact_Program
+  en: Program
+  es: Programa
+  es_review: true
+  description: Column heading for the program in the printed impact report.
+
+document.impactReport.amount:
+  customLabel: PW_Doc_Impact_Amount
+  en: Amount
+  es: Cantidad
+  es_review: true
+  description: Column heading for the outcome amount in the printed impact report.
+
+document.impactReport.hidden:
+  customLabel: PW_Doc_Impact_Hidden
+  en: Hidden
+  es: Oculto
+  es_review: true
+  description: Shown for an amount whose group is too small to show safely.
+
+document.impactReport.hiddenNote:
+  customLabel: PW_Doc_Impact_Hidden_Note
+  en: '{count} small groups are hidden to keep people private.'
+  es: '{count} grupos pequeños están ocultos para proteger la privacidad.'
+  es_review: true
+  description: Note on the printed impact report when small groups are hidden.
+
+document.hoursExport.header:
+  customLabel: PW_Doc_Hours_Csv_Header
+  en: Volunteer,Date,Program,Hours,Value
+  es: Voluntario,Fecha,Programa,Horas,Valor
+  es_review: true
+  description: 'Header line of the hours CSV. Keep the commas: one word per column.'
