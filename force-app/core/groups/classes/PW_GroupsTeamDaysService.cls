@@ -66,18 +66,18 @@ public with sharing class PW_GroupsTeamDaysService implements PW_IGroupsTeamDays
 
     /**
      * Lists team day requests for staff, each with the closed dates inside its dates.
-     * @param statuses the statuses to list; empty lists every status
+     * @param askedFor the statuses to list; empty lists every status
      * @return the requests, soonest first
      * @throws PW_Exception PW_Error_Not_Authorized without access to team day requests,
      *   PW_Error_Validation for an unknown status or more than 200
      */
-    public List<PW_TeamDayViewDto> listTeamDayRequests(List<String> statuses) {
+    public List<PW_TeamDayViewDto> listTeamDayRequests(List<String> askedFor) {
         requireAccess(Schema.SObjectType.PW_Team_Day_Request__c.isAccessible());
         Set<String> wanted = new Set<String>();
-        if (statuses != null) {
-            require(statuses.size() <= MAX_STATUSES, 'At most 200 statuses');
-            wanted.addAll(statuses);
-            require(STATUSES.containsAll(wanted), 'Unknown team day status');
+        if (askedFor != null) {
+            require(askedFor.size() <= MAX_STATUSES, 'At most 200 statuses');
+            wanted.addAll(askedFor);
+            require(new Set<String>(STATUSES).containsAll(wanted), 'Unknown team day status');
         }
         if (wanted.isEmpty()) {
             wanted.addAll(STATUSES);

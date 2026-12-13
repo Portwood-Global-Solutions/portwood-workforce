@@ -179,7 +179,7 @@ private class PW_GroupsTeamDaysServiceTest {
     static void requestedByIsSetOnlyWhenExactlyOneContactHasTheEmail() {
         recordSends();
         useSettings(10, 30, null);
-        Contact pat = PW_TestDataFactory.contact().put('Email', PAT).insertOne();
+        Contact patContact = PW_TestDataFactory.contact().put('Email', PAT).insertOne();
         PW_TestDataFactory.contact().put('Email', 'shared@example.com').insertMany(2);
         System.runAs(guest()) {
             SERVICE.requestTeamDay(form(PAT));
@@ -193,7 +193,7 @@ private class PW_GroupsTeamDaysServiceTest {
         ]) {
             contactByEmail.put(saved.PW_Requester_Email__c, saved.PW_Contact__c);
         }
-        Assert.areEqual(pat.Id, contactByEmail.get(PAT), 'One matching Contact becomes Requested By');
+        Assert.areEqual(patContact.Id, contactByEmail.get(PAT), 'One matching Contact becomes Requested By');
         Assert.isNull(contactByEmail.get('shared@example.com'), 'Two matching Contacts leave Requested By blank');
     }
 

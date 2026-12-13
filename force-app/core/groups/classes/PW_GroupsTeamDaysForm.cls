@@ -35,27 +35,27 @@ public inherited sharing class PW_GroupsTeamDaysForm {
         require(isText(request.companyName, MAX_TEXT), 'Company name');
         require(isText(request.contactName, MAX_TEXT), 'Contact name');
         require(isText(request.contactEmail, MAX_EMAIL), 'Email');
-        String email = request.contactEmail.trim().toLowerCase();
-        require(EMAIL.matcher(email).matches(), 'Email');
+        String address = request.contactEmail.trim().toLowerCase();
+        require(EMAIL.matcher(address).matches(), 'Email');
         require(isCount(request.headcount), 'Headcount');
         Date today = Date.today();
         require(request.earliestDate != null && request.earliestDate > today, 'Earliest date');
         require(request.latestDate != null && request.latestDate >= request.earliestDate, 'Latest date');
         require(request.latestDate <= today.addDays(MAX_DAYS_OUT), 'Latest date');
         require(request.interests == null || request.interests.length() <= MAX_INTERESTS, 'Interests');
-        return email;
+        return address;
     }
 
     /**
      * Counts one request against the limits for its email and for the address it came from.
-     * @param email the form's email, trimmed and lowercase
+     * @param requester the form's email, trimmed and lowercase
      * @throws PW_Exception.RateLimitedException past either limit
      */
-    public static void count(String email) {
+    public static void count(String requester) {
         PW_Settings__mdt settings = settings();
         List<PW_RateLimiter.Rule> rules = new List<PW_RateLimiter.Rule>{
             new PW_RateLimiter.Rule(
-                'grp:teamday:email:' + email,
+                'grp:teamday:email:' + requester,
                 positiveOr(settings?.PW_Team_Day_Requests_Per_Day__c, DEFAULT_REQUESTS_PER_DAY),
                 DAY_SECONDS
             ),
@@ -124,11 +124,11 @@ public inherited sharing class PW_GroupsTeamDaysForm {
     }
 
     private static PW_TemplatedSendDto send(String address, String templateKey, Map<String, String> values) {
-        PW_TemplatedSendDto email = new PW_TemplatedSendDto();
-        email.emailAddress = address;
-        email.templateKey = templateKey;
-        email.mergeValues = values;
-        return email;
+        PW_TemplatedSendDto send = new PW_TemplatedSendDto();
+        send.emailAddress = address;
+        send.templateKey = templateKey;
+        send.mergeValues = values;
+        return send;
     }
 
     private static Integer positiveOr(Decimal configured, Integer fallback) {

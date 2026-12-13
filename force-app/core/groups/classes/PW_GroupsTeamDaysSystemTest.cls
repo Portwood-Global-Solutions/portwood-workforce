@@ -9,10 +9,10 @@ private class PW_GroupsTeamDaysSystemTest {
 
     @IsTest
     static void onlyOneContactWithTheEmailIsFoundEvenForAGuest() {
-        Contact pat = PW_TestDataFactory.contact().put('Email', PAT).insertOne();
+        Contact patContact = PW_TestDataFactory.contact().put('Email', PAT).insertOne();
         PW_TestDataFactory.contact().put('Email', 'shared@example.com').insertMany(2);
         System.runAs(guest()) {
-            Assert.areEqual(pat.Id, PW_GroupsTeamDaysSystem.onlyContactWithEmail(PAT), 'One match is found');
+            Assert.areEqual(patContact.Id, PW_GroupsTeamDaysSystem.onlyContactWithEmail(PAT), 'One match is found');
             Assert.isNull(PW_GroupsTeamDaysSystem.onlyContactWithEmail('shared@example.com'), 'Two matches find none');
             Assert.isNull(PW_GroupsTeamDaysSystem.onlyContactWithEmail('nobody@example.com'), 'No match finds none');
         }
