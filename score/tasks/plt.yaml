@@ -1,0 +1,185 @@
+# Movement 1 task cards for platform code that no contract operation describes: identity and sharing.
+# (The wizard engine change is CON-004.)
+# Schema and rules: score/tasks/README.md. Check with: node tools/generators/contracts/validate.ts
+
+module: PLT
+cards:
+  - id: PLT-001
+    title: Kiosk mode identity bound to a kiosk device (PLT-KIOSK)
+    section: platform
+    effort: xhigh
+    user_facing: false
+    goal: 'Bind kiosk mode identity to a Kiosk Device (PW_Kiosk_Device__c), so the kiosk service (KSK-001)
+      can trust a kiosk session. PW_IdentityResolver resolves a kiosk session to an identity with mode Kiosk,
+      the kiosk scope only, and the Kiosk Device it was issued for; PW_Identity carries the device; the device
+      read goes through PW_IdentitySystem (without sharing, with a header comment saying why). A session for a
+      retired device, or one locked again since the session was issued, fails closed with 401 before any
+      query of volunteer records. A kiosk identity names no Contact, so no signed-in volunteer operation
+      accepts it. Owned by the platform track; every portal entry point still calls the resolver the same
+      way and never checks which mode is on (standing rule 7).'
+    score_slices:
+      - score/model/operations.yaml#PW_Kiosk_Device__c
+      - score/contracts/kiosk.yaml#Devices
+      - docs/decisions/0001-portal-framework.md
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentitySystem.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_IdentityResolverTest.cls
+      - force-app/core/main/default/classes/PW_IdentityTest.cls
+      - tests/regression/api/plt/PLT-001.spec.ts
+    read_only:
+      - score/contracts/kiosk.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - A kiosk session resolves to its Kiosk Device and only the kiosk scope
+        - A kiosk session fails closed when its device is retired or locked again
+        - Resolving kiosk sessions for 200 devices stays within budget
+    test_plan:
+      unit:
+        - a kiosk session resolves to mode Kiosk, the kiosk scope only, and its Kiosk Device
+        - the resolver still resolves magic link, lead, and large org mode sessions as before
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - resolving 200 kiosk sessions in one transaction reads the devices in one SOQL query
+      negative:
+        - a session for a retired device, or for a device locked again after the session was issued, answers
+          401 PW_Error_Not_Authorized before any query of volunteer records
+        - a kiosk session for one device never resolves to another device
+        - a kiosk identity carries no Contact, so a self-scoped operation refuses it
+      guest:
+        - a blank, expired, revoked, or forged kiosk session answers 401 before any query
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-001.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: PLT-002
+    title: Staff can check in and edit records in their own chapter
+    section: platform
+    effort: xhigh
+    user_facing: false
+    goal: 'On hold until the maintainer picks an option from the sharing proposal in
+      docs/build/m1-first-slice.md ("Sharing fix proposal"); the conductor re-scopes this card''s files to that
+      option before anyone starts. The problem: Program is Private and everything under it (Role, Shift,
+      Assignment, Event, Registration, Attendee) is controlled by it, and org-wide staff have View All but not
+      Modify All, so a coordinator can check people in, or change a shift or a program, only in programs they
+      own; and Role Requirement is master-detail to the Public Read Only Requirement, so a coordinator cannot
+      link an admin-made requirement. The rules to meet: coordinators change programs, shifts, and
+      assignments in their own chapter (every program when Chapters is off); admins change everything;
+      Chapter Coordinators still see only their own chapter. Recommended option A: chapter groups also hold
+      the chapter''s staff, a packaged all-staff group gets programs with no chapter, and Role Requirement''s
+      Requirement field becomes master-detail with read-only sharing (writeRequiresMasterRead), which the
+      model generator learns to write.'
+    score_slices:
+      - score/model/README.md
+      - score/model/programs.yaml#PW_Program__c
+      - score/model/compliance.yaml#PW_Role_Requirement__c
+      - score/model/permission-sets.yaml
+    implements: []
+    consumes: []
+    files:
+      - tools/generators/model/metadata.ts
+      - tools/generators/model/model.ts
+      - score/model/README.md
+      - score/model/programs.yaml
+      - score/model/scheduling.yaml
+      - score/model/events.yaml
+      - score/model/compliance.yaml
+      - score/model/intake.yaml
+      - score/model/partners.yaml
+    test_files:
+      - tools/generators/model/sharing.test.ts
+      - force-app/core/main/default/classes/PW_StaffSharingTest.cls
+      - tests/regression/api/plt/PLT-002.spec.ts
+    read_only:
+      - score/model/permission-sets.yaml
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - A coordinator checks people in on a shift in their chapter that someone else made
+        - A coordinator changes a program in their chapter that another coordinator made
+        - With Chapters off, coordinators change every program
+        - A coordinator links a requirement an admin made
+        - A chapter coordinator still changes only their own chapter's programs
+    test_plan:
+      unit:
+        - the generator writes writeRequiresMasterRead true for a master-detail field marked sharing read, and
+          leaves every other field as it was
+        - "PW_StaffSharingTest runs as a user with each persona's group: a coordinator of chapter North checks
+          someone in on a North shift another coordinator made, changes that program and its shifts, and adds a
+          Role Requirement for an admin-made Requirement; an admin changes a program in any chapter"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - a coordinator saves 200 Role Requirements against admin-made Requirements in one DML statement
+      negative:
+        - a coordinator of North cannot change a South program, its shifts, or its assignments (they can still
+          read them through View All)
+        - a Chapter Coordinator cannot read or change another chapter's program or anything under it
+        - nobody but an admin and a coordinator can edit a Requirement itself
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-002.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+  - id: PLT-003
+    title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the PLT cards (docs/build/m1-first-slice.md, "Fast
+      lane"): for each card it covers, tests written apart from the code by a separate test writer, the
+      regression scripts filled in from the card''s scenarios with no fixme left, and a red team pass for
+      PLT-001''s guest paths. Fix what they find in the covered card''s files. Mark each covered card done only
+      when its items here pass.'
+    score_slices:
+      - score/tasks/plt.yaml
+      - score/acceptance/plt.feature
+    implements: []
+    consumes: []
+    covers:
+      - PLT-001
+      - PLT-002
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/plt.feature
+    depends_on:
+      - PLT-001
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'PLT-001: tests written apart from the code (PW_IdentityResolverTest.cls, PW_IdentityTest.cls);
+          regression script tests/regression/api/plt/PLT-001.spec.ts passes every scenario, with no fixme; a
+          red team pass over its guest paths'
+        - 'PLT-002: tests written apart from the code (sharing.test.ts, PW_StaffSharingTest.cls); regression script tests/regression/api/plt/PLT-002.spec.ts passes every scenario, with no fixme; a red team pass over who can read and change what'
+      bulk: []
+      negative:
+        - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 800

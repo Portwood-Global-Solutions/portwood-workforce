@@ -133,12 +133,17 @@ cards:
       unit:
         - 'previewPattern: Show the shifts a schedule would make, with skipped closed dates, before Publish;
           budget 4 SOQL, 0 DML, 2000 ms CPU'
-        - 'publishPattern: Save a schedule and generate its shifts for the weeks ahead; budget 5 SOQL, 2 DML,
+        - 'publishPattern: Save a schedule and generate its shifts for the weeks ahead; budget 5 SOQL, 3 DML,
           4000 ms CPU'
+        - "publishPattern's third DML statement sets the pattern's Shifts Made Through (PW_Generated_Through__c,
+          system-managed) in system mode through PW_ShiftGenerationJob.markGenerated; the pattern and the
+          shifts are saved in user mode"
         - "publishPattern and generateShifts: the pattern's Event (from the draft's eventId) is copied to every
           shift made; a pattern with no Event makes shifts with no Event"
         - 'generateShifts: Nightly, extend each active pattern so it always has shifts the set number of weeks
-          ahead; budget 4 SOQL, 1 DML, 8000 ms CPU'
+          ahead; budget 4 SOQL, 2 DML, 8000 ms CPU'
+        - "generateShifts inserts the new shifts and updates each pattern's Shifts Made Through
+          (PW_Generated_Through__c), so the next night starts after the last shift made"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -235,6 +240,7 @@ cards:
           6 SOQL, 3 DML, 4000 ms CPU'
         - 'cancelLocationDay: Cancel every shift and event at a location for one day and notify everyone
           affected; budget 8 SOQL, 4 DML, 6000 ms CPU'
+        - every ShiftView carries locationId with locationName (both blank for a shift with no Location)
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -269,7 +275,8 @@ cards:
     user_facing: true
     screens:
       - program-wizard
-    goal: A wizard to create a program with its roles, location, and leads, then publish it.
+    goal: A wizard to create a program with its roles and leads, then publish it. The step that picks where
+      the program happens comes with SHF-010, once ShiftGeneration.listLocations exists.
     score_slices:
       - score/contracts/shift-generation.yaml#saveProgramDraft
       - score/contracts/shift-generation.yaml#publishProgram
@@ -338,7 +345,7 @@ cards:
         - do: Click New Program on the Programs screen.
           screen: The Programs screen with New Program outlined
           link: '{{org}}/app/c__PW_Console#/programs/new'
-        - do: Name the program and pick its location.
+        - do: Name the program.
           screen: The About this program step
           link: '{{org}}/app/c__PW_Console#/programs/new'
         - do: Add the roles people can sign up for.
@@ -465,8 +472,9 @@ cards:
     user_facing: true
     screens:
       - calendar
-    goal: 'The shift calendar: see shifts by week, add a one-off shift, edit or copy many at once, cancel shifts,
-      and close a location for a day.'
+    goal: 'The shift calendar: see shifts by week, filtered by program (ShiftGeneration.listPrograms), add a
+      one-off shift, edit or copy many at once, and cancel shifts. Close for a day comes with SHF-011, once
+      ShiftGeneration.listLocations exists.'
     score_slices:
       - score/contracts/shift-generation.yaml#listCalendar
       - score/contracts/shift-generation.yaml#createShift
@@ -482,7 +490,7 @@ cards:
       - ShiftGeneration.updateShifts
       - ShiftGeneration.copyShifts
       - ShiftGeneration.cancelShifts
-      - ShiftGeneration.cancelLocationDay
+      - ShiftGeneration.listPrograms
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/calendar/
       - score/screens/calendar.yaml
@@ -508,7 +516,6 @@ cards:
       scenarios:
         - A coordinator copies last week to next week
         - Cancelling a shift tells the people on it
-        - Closing a location for a day cancels its shifts
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
@@ -517,6 +524,8 @@ cards:
         - calls ShiftGeneration.updateShifts through the generated client and shows its answer
         - calls ShiftGeneration.copyShifts through the generated client and shows its answer
         - calls ShiftGeneration.cancelShifts through the generated client and shows its answer
+        - calls ShiftGeneration.listPrograms through the generated client and offers the programs as the
+          calendar's filter
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from listCalendar stays usable: paged, sorted, and reachable by keyboard'
@@ -552,9 +561,6 @@ cards:
           link: '{{org}}/app/c__PW_Console#/calendar'
         - do: Pick several shifts and click Copy to next week.
           screen: Three shifts picked with Copy outlined
-          link: '{{org}}/app/c__PW_Console#/calendar'
-        - do: Click Close for a day to cancel all shifts at a place.
-          screen: The Close for a day box
           link: '{{org}}/app/c__PW_Console#/calendar'
     budget:
       ci_attempts: 3
@@ -642,6 +648,236 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: SHF-009
+    title: 'Shift generation service: locations'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'Build PW_ShiftGenerationLocationsService, implementing PW_IShiftGenerationLocationsService from
+      score/contracts/shift-generation.yaml: the locations staff pick from (listLocations), active ones first
+      and then by name, with inactive ones marked. Queries go in PW_ShiftGenerationLocationsSelector with
+      bind variables and WITH USER_MODE. SHF-010 and SHF-011 use it.'
+    score_slices:
+      - score/contracts/shift-generation.yaml#Locations
+      - score/model/programs.yaml#PW_Location__c
+      - score/model/programs.yaml#PW_Chapter__c
+    implements:
+      - ShiftGeneration.listLocations
+    consumes: []
+    files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationLocationsService.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationLocationsSelector.cls
+    test_files:
+      - force-app/core/scheduling/classes/PW_ShiftGenerationLocationsServiceTest.cls
+      - force-app/core/scheduling/classes/PW_ShiftGenerationLocationsSelectorTest.cls
+      - tests/regression/api/shf/SHF-009.spec.ts
+    read_only:
+      - score/contracts/shift-generation.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/shf.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/shf.feature
+      scenarios:
+        - Locations to pick from, active ones first and then by name
+        - Locations filtered to one chapter
+        - Listing 200 locations stays within budget
+    test_plan:
+      unit:
+        - 'listLocations: Locations for staff to pick from, active ones first and then by name; budget 1 SOQL,
+          0 DML, 1000 ms CPU, 2000 rows'
+        - each LocationSummary carries locationId, name, and active, and nothing else
+        - a chapterId lists only that chapter's locations; a blank one lists every chapter's
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listLocations with 200 locations in the org uses one SOQL query and stays within its budget
+      negative:
+        - 'listLocations runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no locations'
+        - a chapterId that matches no chapter gives an empty list, not an error
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/shf/SHF-009.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+  - id: SHF-010
+    title: 'Start a new program: pick where it happens'
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - program-wizard
+    goal: "Add the Where step to the New Program wizard that SHF-004 built: it lists the locations from
+      ShiftGeneration.listLocations (inactive ones left out), and the place picked becomes each new
+      role's Location in the draft (RoleDraft.locationId). The step is optional, and the review step reads
+      the place back. A follow-up of SHF-004: it changes that card's wizard folder after it merges."
+    score_slices:
+      - score/contracts/shift-generation.yaml#listLocations
+      - score/contracts/shift-generation.yaml#saveProgramDraft
+      - score/screens/program-wizard.yaml
+    implements: []
+    consumes:
+      - ShiftGeneration.listLocations
+      - ShiftGeneration.saveProgramDraft
+      - ShiftGeneration.publishProgram
+    follows:
+      - SHF-004
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/program-wizard/
+      - docs/how-to/choose-where-a-program-happens.md
+      - docs/how-to/images/choose-where-a-program-happens/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/program-wizard/WhereStep.test.tsx
+      - tests/regression/ui/shf/SHF-010.spec.ts
+      - tests/regression/api/shf/SHF-010.spec.ts
+      - tests/journeys/docs/choose-where-a-program-happens.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/acceptance/shf.feature
+    depends_on:
+      - SHF-004
+      - SHF-009
+    acceptance:
+      feature: score/acceptance/shf.feature
+      scenarios:
+        - A coordinator picks where a new program happens
+        - A program can be made before any location exists
+        - A list of 200 locations stays usable on the Where step
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls ShiftGeneration.listLocations through the generated client and offers only the active
+          locations, by name
+        - the place picked is saved as each new role's locationId through ShiftGeneration.saveProgramDraft
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a list of 200 locations stays usable: sorted, searchable, and reachable by keyboard'
+      negative:
+        - with no active location the step says so in plain words, and the blue button still goes on
+        - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - required answers only, blue button only, still reaches Publish with the Where step left blank
+      regression:
+        ui: tests/regression/ui/shf/SHF-010.spec.ts
+        api: tests/regression/api/shf/SHF-010.spec.ts
+    article:
+      slug: choose-where-a-program-happens
+      title: Choose where a program happens
+      audience: coordinator
+      module: shift-generation
+      prerequisites:
+        - start-a-new-program
+      next: plan-a-recurring-schedule
+      steps:
+        - do: Click New Program on the Programs screen, or open a draft program.
+          screen: The Programs screen with New Program outlined
+          link: '{{org}}/app/c__PW_Console#/programs/new'
+        - do: On the Where step, pick the place.
+          screen: The Where step with Main Warehouse picked
+          link: '{{org}}/app/c__PW_Console#/programs/new'
+        - do: Check the place on the review step and click Publish.
+          screen: The Review step showing the place
+          link: '{{org}}/app/c__PW_Console#/programs/new'
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
+  - id: SHF-011
+    title: Close a location for a day
+    section: screen
+    effort: high
+    user_facing: true
+    screens:
+      - calendar
+    goal: "Add Close for a day to the Calendar that SHF-006 built: pick a location (ShiftGeneration.listLocations)
+      and a day, type a reason, see what will be cancelled, and confirm; ShiftGeneration.cancelLocationDay
+      cancels the shifts and events and tells everyone affected. A follow-up of SHF-006: it changes that
+      card's calendar folder after it merges."
+    score_slices:
+      - score/contracts/shift-generation.yaml#listLocations
+      - score/contracts/shift-generation.yaml#cancelLocationDay
+      - score/screens/calendar.yaml
+    implements: []
+    consumes:
+      - ShiftGeneration.listLocations
+      - ShiftGeneration.cancelLocationDay
+    follows:
+      - SHF-006
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/calendar/
+      - docs/how-to/close-a-location-for-a-day.md
+      - docs/how-to/images/close-a-location-for-a-day/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/screens/calendar/CloseForADay.test.tsx
+      - tests/regression/ui/shf/SHF-011.spec.ts
+      - tests/regression/api/shf/SHF-011.spec.ts
+      - tests/journeys/docs/close-a-location-for-a-day.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/acceptance/shf.feature
+    depends_on:
+      - SHF-006
+      - SHF-009
+    acceptance:
+      feature: score/acceptance/shf.feature
+      scenarios:
+        - Closing a location for a day cancels its shifts
+        - Closing a day with no reason is caught in the box
+        - Closing a location someone deleted says so
+        - Close for a day works with the keyboard alone
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls ShiftGeneration.listLocations through the generated client and offers the active locations
+        - calls ShiftGeneration.cancelLocationDay through the generated client and shows how many shifts were
+          cancelled and how many people were told
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - closing a place with 200 people on its shifts shows the counts and stays usable
+      negative:
+        - shows the PW_Error_Validation message in plain words next to the reason when it is blank
+        - shows the PW_Error_Not_Found message in plain words when the location was deleted
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button:
+        - the blue Close for a day button asks once, in words, before it cancels anything
+      regression:
+        ui: tests/regression/ui/shf/SHF-011.spec.ts
+        api: tests/regression/api/shf/SHF-011.spec.ts
+    article:
+      slug: close-a-location-for-a-day
+      title: Close a location for a day
+      audience: coordinator
+      module: shift-generation
+      prerequisites:
+        - manage-shifts-on-the-calendar
+      next: index
+      steps:
+        - do: Open Calendar from the Console menu and click Close for a day.
+          screen: The Calendar with Close for a day outlined
+          link: '{{org}}/app/c__PW_Console#/calendar'
+        - do: Pick the place and the day, and type the reason.
+          screen: The Close for a day box filled in
+          link: '{{org}}/app/c__PW_Console#/calendar'
+        - do: Check what will be cancelled and click Close for a day.
+          screen: The count of shifts and people, with the button outlined
+          link: '{{org}}/app/c__PW_Console#/calendar'
+    budget:
+      ci_attempts: 3
+      changed_lines: 300
   - id: SHF-008
     title: 'Catch up the SHF cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -661,6 +897,9 @@ cards:
       - SHF-005
       - SHF-006
       - SHF-007
+      - SHF-009
+      - SHF-010
+      - SHF-011
     files: []
     test_files: []
     read_only:
@@ -673,6 +912,9 @@ cards:
       - SHF-005
       - SHF-006
       - SHF-007
+      - SHF-009
+      - SHF-010
+      - SHF-011
     acceptance:
       feature: score/acceptance/shf.feature
       scenarios: []
@@ -685,6 +927,9 @@ cards:
         - 'SHF-005: tests written apart from the code (ScheduleWizardScreen.test.tsx); regression scripts tests/regression/ui/shf/SHF-005.spec.ts and tests/regression/api/shf/SHF-005.spec.ts pass every scenario, with no fixme; the article plan-a-recurring-schedule with a screenshot of every step'
         - 'SHF-006: tests written apart from the code (CalendarScreen.test.tsx); regression scripts tests/regression/ui/shf/SHF-006.spec.ts and tests/regression/api/shf/SHF-006.spec.ts pass every scenario, with no fixme; the article manage-shifts-on-the-calendar with a screenshot of every step'
         - 'SHF-007: tests written apart from the code (PW_ShiftGenerationOpeningsServiceTest.cls, PW_ShiftGenerationOpeningsSelectorTest.cls, PW_ShiftGenerationOpeningsSystemTest.cls); regression scripts tests/regression/api/shf/SHF-007.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'SHF-009: tests written apart from the code (PW_ShiftGenerationLocationsServiceTest.cls, PW_ShiftGenerationLocationsSelectorTest.cls); regression scripts tests/regression/api/shf/SHF-009.spec.ts pass every scenario, with no fixme'
+        - 'SHF-010: tests written apart from the code (WhereStep.test.tsx); regression scripts tests/regression/ui/shf/SHF-010.spec.ts and tests/regression/api/shf/SHF-010.spec.ts pass every scenario, with no fixme; the article choose-where-a-program-happens with a screenshot of every step'
+        - 'SHF-011: tests written apart from the code (CloseForADay.test.tsx); regression scripts tests/regression/ui/shf/SHF-011.spec.ts and tests/regression/api/shf/SHF-011.spec.ts pass every scenario, with no fixme; the article close-a-location-for-a-day with a screenshot of every step'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

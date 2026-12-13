@@ -328,8 +328,9 @@ cards:
     screens:
       - sign-up-for-shifts
     goal: Find open shifts (ShiftGeneration.listOpenShifts) and sign up in one click; a full shift offers the
-      waitlist; a group leader can sign up members. Shifts picked for you (Matching.recommendShifts) come later,
-      with MAT-001.
+      waitlist. The page takes an optional members prop, and with members it signs them up through
+      Assignment.claimShiftForMembers; ASG-011 wires a group leader's members into it. Shifts picked for you
+      (Matching.recommendShifts) come later, with MAT-001.
     score_slices:
       - score/contracts/shift-generation.yaml#listOpenShifts
       - score/contracts/assignment.yaml#claimShift
@@ -408,7 +409,7 @@ cards:
       next: see-and-change-your-schedule
       steps:
         - do: Click Find shifts.
-          screen: The list of shifts picked for you
+          screen: The list of open shifts
           link: '{{site}}/#/shifts'
         - do: Click a shift to see the details.
           screen: A shift open
@@ -844,6 +845,7 @@ cards:
       - ASG-007
       - ASG-008
       - ASG-009
+      - ASG-011
     files: []
     test_files: []
     read_only:
@@ -858,6 +860,7 @@ cards:
       - ASG-007
       - ASG-008
       - ASG-009
+      - ASG-011
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios: []
@@ -872,6 +875,7 @@ cards:
         - 'ASG-007: tests written apart from the code (pwPersonSchedule.test.js); regression scripts tests/regression/ui/asg/ASG-007.spec.ts and tests/regression/api/asg/ASG-007.spec.ts pass every scenario, with no fixme; the article see-a-person-schedule-on-their-record with a screenshot of every step'
         - 'ASG-008: tests written apart from the code (pwShiftPicker.test.js); regression scripts tests/regression/ui/asg/ASG-008.spec.ts and tests/regression/api/asg/ASG-008.spec.ts pass every scenario, with no fixme; the article assign-someone-with-a-guided-flow with a screenshot of every step'
         - 'ASG-009: tests written apart from the code (PersonScheduleScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-009.spec.ts and tests/regression/api/asg/ASG-009.spec.ts pass every scenario, with no fixme; the article see-a-person-schedule-in-the-console with a screenshot of every step'
+        - 'ASG-011: tests written apart from the code (GroupSignUpScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-011.spec.ts and tests/regression/api/asg/ASG-011.spec.ts pass every scenario, with no fixme; the article sign-up-your-group-for-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -880,4 +884,96 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3600
+      changed_lines: 4000
+  - id: ASG-011
+    title: Sign up your group for a shift
+    section: portal
+    effort: high
+    user_facing: true
+    screens:
+      - group-sign-up
+    goal: "The group sign-up page (#/shifts/group) for group leaders and household managers. It reads the
+      group with Groups.getMyGroup, passes its members as the members prop of ASG-004's Sign Up for Shifts
+      page (imported from src/screens/sign-up-for-shifts/, not changed), and the leader's Sign up calls
+      Assignment.claimShiftForMembers for the members they tick. A person who leads no group goes to Sign Up
+      for Shifts. Its own folder brings its route and menu entry, shown only to group leaders."
+    score_slices:
+      - score/contracts/groups.yaml#getMyGroup
+      - score/contracts/assignment.yaml#claimShiftForMembers
+      - score/labels/group-sign-up.yaml
+    implements: []
+    consumes:
+      - Groups.getMyGroup
+      - Assignment.claimShiftForMembers
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/group-sign-up/
+      - score/screens/group-sign-up.yaml
+      - score/labels/group-sign-up.yaml
+      - docs/how-to/sign-up-your-group-for-a-shift.md
+      - docs/how-to/images/sign-up-your-group-for-a-shift/
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/group-sign-up/GroupSignUpScreen.test.tsx
+      - tests/regression/ui/asg/ASG-011.spec.ts
+      - tests/regression/api/asg/ASG-011.spec.ts
+      - tests/journeys/docs/sign-up-your-group-for-a-shift.docs.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-up-for-shifts/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/design/tokens.json
+      - score/acceptance/asg.feature
+    depends_on:
+      - GRP-001
+      - ASG-004
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - A group leader signs up members of their group for an open shift
+        - A volunteer who leads no group is sent to Sign Up for Shifts
+        - Group sign-up shows a member's problem on the page
+    test_plan:
+      unit:
+        - renders from the generated fixtures on the mock transport
+        - calls Groups.getMyGroup through the generated client and passes its members to the sign-up page
+        - calls Assignment.claimShiftForMembers through the generated client with only the ticked members
+        - every string comes from the message catalog; no hard-coded text
+      bulk:
+        - 'a group of 50 members stays usable: the member list is sorted, searchable, and reachable by keyboard'
+      negative:
+        - shows the PW_Error_Asg_Not_Your_Member message in plain words on the step when an operation fails with
+          it
+        - shows the PW_Error_Asg_Not_Eligible message in plain words, next to the member it is about
+        - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest:
+        - with no session the page sends the person to Sign in and calls no signed-in operation
+        - a 401 answer clears the stored session and shows Sign in
+        - the session goes only in the POST body, never in a URL or a log line
+        - the page works at 320 px wide and with the browser zoomed to 200%
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/asg/ASG-011.spec.ts
+        api: tests/regression/api/asg/ASG-011.spec.ts
+    article:
+      slug: sign-up-your-group-for-a-shift
+      title: Sign up your group for a shift
+      audience: group-leader
+      module: assignment
+      prerequisites:
+        - sign-up-for-a-shift
+      next: index
+      steps:
+        - do: Click Sign up my group.
+          screen: The group sign-up page with the open shifts
+          link: '{{site}}/#/shifts/group'
+        - do: Tick the members who are coming.
+          screen: The member list with three members ticked
+          link: '{{site}}/#/shifts/group'
+        - do: Click Sign up on the shift.
+          screen: The Sign up button outlined
+          link: '{{site}}/#/shifts/group'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
