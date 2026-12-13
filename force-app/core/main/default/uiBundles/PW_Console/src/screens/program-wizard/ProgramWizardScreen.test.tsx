@@ -81,7 +81,7 @@ describe('New program wizard (SHF-004)', () => {
       },
       answers: { name: { name: 'Food Rescue' }, roles: { roles: 'Sorter' } },
     });
-    expect(visited).toEqual(['name', 'roles', 'hours', 'review']);
+    expect(visited).toEqual(['name', 'where', 'roles', 'hours', 'review']);
     const [save] = calls(transport, 'ShiftGeneration.saveProgramDraft');
     expect(save?.input).toEqual({
       draft: {
@@ -126,6 +126,8 @@ describe('New program wizard (SHF-004)', () => {
       'Food Rescue'
     );
     await user.click(screen.getByRole('button', { name: /Next/ }));
+    // The Where step (SHF-010) is optional.
+    await user.click(await screen.findByRole('button', { name: /Next/ }));
     const roles = await screen.findByLabelText(
       en['programs.wizard.roles.field']
     );
@@ -152,6 +154,8 @@ describe('New program wizard (SHF-004)', () => {
       'Food Rescue'
     );
     await user.click(screen.getByRole('button', { name: /Next/ }));
+    // The Where step (SHF-010) is optional.
+    await user.click(await screen.findByRole('button', { name: /Next/ }));
     await screen.findByLabelText(en['programs.wizard.roles.field']);
     await user.click(screen.getByRole('button', { name: /Next/ }));
     expect(
@@ -205,6 +209,8 @@ describe('New program wizard (SHF-004)', () => {
         'Food Rescue'
       );
       await user.click(screen.getByRole('button', { name: /Next/ }));
+      // The Where step (SHF-010) is optional.
+      await user.click(await screen.findByRole('button', { name: /Next/ }));
       await user.type(
         await screen.findByLabelText(en['programs.wizard.roles.field']),
         'Sorter'
@@ -232,6 +238,8 @@ describe('New program wizard (SHF-004)', () => {
       'Food Rescue'
     );
     await user.click(screen.getByRole('button', { name: /Next/ }));
+    // The Where step (SHF-010) is optional.
+    await user.click(await screen.findByRole('button', { name: /Next/ }));
     await user.type(
       await screen.findByLabelText(en['programs.wizard.roles.field']),
       'Sorter'

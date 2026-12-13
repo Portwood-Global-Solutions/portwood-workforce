@@ -1,0 +1,50 @@
+# Strings of the Where step of the New program wizard (card SHF-010, screen program-wizard).
+# Format: score/labels/README.md.
+
+programs.wizard.where.name:
+  en: Where
+  es: Dónde
+  es_review: true
+  description: Short name of the Where step in the progress list.
+
+programs.wizard.where.question:
+  en: Where does this program happen?
+  es: ¿Dónde se hace este programa?
+  es_review: true
+  description: Question of the Where step.
+
+programs.wizard.where.hint:
+  en: Each new role gets this place. You can skip it and add it later.
+  es: Cada puesto nuevo tiene este lugar. Puedes saltarlo y agregarlo después.
+  es_review: true
+  description: Hint of the Where step.
+
+programs.wizard.where.field:
+  en: Place
+  es: Lugar
+  es_review: true
+  description: Label of the list of places.
+
+programs.wizard.where.none:
+  en: There are no places yet. You can add one later. Go on for now.
+  es: Todavía no hay lugares. Puedes agregar uno después. Sigue por ahora.
+  es_review: true
+  description: Shown on the Where step when the org has no active place.
+
+programs.wizard.where.loadFailed:
+  en: We could not get the places. You can add one later. Go on for now.
+  es: No pudimos traer los lugares. Puedes agregar uno después. Sigue por ahora.
+  es_review: true
+  description: Shown on the Where step when the places could not load.
+
+programs.wizard.review.where:
+  en: 'It happens at {place}.'
+  es: 'Se hace en {place}.'
+  es_review: true
+  description: Review sentence with the place picked.
+
+programs.wizard.review.noWhere:
+  en: It has no place yet.
+  es: Todavía no tiene lugar.
+  es_review: true
+  description: Review sentence when no place was picked.

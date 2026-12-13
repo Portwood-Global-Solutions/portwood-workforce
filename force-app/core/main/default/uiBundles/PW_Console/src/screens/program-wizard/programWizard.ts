@@ -1,13 +1,16 @@
 // The New program wizard (SHF-004): name, roles, and who checks hours, then
 // Publish. Stop saves the program as a Draft through saveProgramDraft.
+import { createElement } from 'react';
 import {
   PwApiError,
   type ConsoleClient,
+  type LocationSummary,
   type ProgramDraft,
   type ProgramView,
 } from '@/api/generated';
 import { keyByCustomLabel } from '@/i18n/generated/catalog';
 import type { MessageKey } from '@/i18n';
+import { Notice } from '@/ui';
 import type {
   Answers,
   DraftAdapter,
@@ -31,6 +34,8 @@ export type ProgramAnswers = Answers & {
   name?: string;
   roles?: string;
   hoursApprover?: string;
+  /** The place each new role gets (SHF-010); blank leaves it for later. */
+  locationId?: string;
 };
 
 const HOURS: { value: HoursApprover; key: string }[] = [
@@ -69,6 +74,7 @@ export function toProgramDraft(a: ProgramAnswers): ProgramDraft {
     hoursApprover: hoursApprover(a),
     roles: roleNames(a.roles).map(name => ({
       name,
+      locationId: a.locationId || undefined,
       visibility: 'Same as Program',
       requirementIds: [],
       skillIds: [],
@@ -137,6 +143,66 @@ export function programDraftAdapter(
   };
 }
 
+/** The places the Where step offers: active ones only, by name. */
+export function activePlaces(found: LocationSummary[]): LocationSummary[] {
+  return found
+    .filter(place => place.active)
+    .sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+    );
+}
+
+/**
+ * The org's places, read once per wizard when the Where step opens. A failed
+ * read leaves the list empty, so the step says so and the program can still
+ * be made; the place can be added later.
+ */
+function placeList(client: ConsoleClient): PlaceList {
+  const known = placeLists.get(client);
+  if (known) return known;
+  const list = newPlaceList(client);
+  placeLists.set(client, list);
+  return list;
+}
+
+type PlaceList = ReturnType<typeof newPlaceList>;
+
+// One list per client, so the screen building its wizard again reads the
+// places only once. It is read again after PLACES_FRESH_MS, so a place added
+// meanwhile shows up the next time someone starts a program.
+const placeLists = new WeakMap<ConsoleClient, PlaceList>();
+
+export const PLACES_FRESH_MS = 60_000;
+
+function newPlaceList(client: ConsoleClient) {
+  let loading: Promise<LocationSummary[]> | undefined;
+  let readAt = 0;
+  const state = { places: [] as LocationSummary[], failed: false };
+  return {
+    state,
+    load(): Promise<LocationSummary[]> {
+      if (loading && Date.now() - readAt > PLACES_FRESH_MS) loading = undefined;
+      readAt = loading ? readAt : Date.now();
+      loading ??= client.shiftGeneration.listLocations({}).then(
+        found => {
+          state.failed = false;
+          state.places = activePlaces(found);
+          return state.places;
+        },
+        () => {
+          state.failed = true;
+          loading = undefined;
+          return [];
+        }
+      );
+      return loading;
+    },
+    nameOf(locationId: string | undefined): string | undefined {
+      return state.places.find(place => place.locationId === locationId)?.name;
+    },
+  };
+}
+
 export interface ProgramWizardOptions {
   client: ConsoleClient;
   /** The org's programs, to catch a name already in use. */
@@ -148,6 +214,10 @@ export function createProgramWizard({
   programs,
 }: ProgramWizardOptions): WizardDefinition<ProgramAnswers> {
   const help = { helpSlug: PROGRAM_WIZARD_HELP };
+  const places = placeList(client);
+  // Read the places now, so a draft reopened on the review step can still
+  // read its place back.
+  void places.load();
   return {
     id: PROGRAM_WIZARD_ID,
     titleKey: 'programs.wizard.title',
@@ -180,6 +250,38 @@ export function createProgramWizard({
             ? [{ field: 'name', key: 'programs.wizard.name.taken' }]
             : [];
         },
+      },
+      {
+        id: 'where',
+        nameKey: 'programs.wizard.where.name',
+        questionKey: 'programs.wizard.where.question',
+        hintKey: 'programs.wizard.where.hint',
+        ...help,
+        helpStep: 2,
+        content: ({ i18n }) =>
+          places.state.places.length > 0
+            ? null
+            : createElement(
+                Notice,
+                { tone: 'info' },
+                i18n.t(
+                  places.state.failed
+                    ? 'programs.wizard.where.loadFailed'
+                    : 'programs.wizard.where.none'
+                )
+              ),
+        fields: [
+          {
+            kind: 'select',
+            name: 'locationId',
+            labelKey: 'programs.wizard.where.field',
+            options: async () =>
+              (await places.load()).map(place => ({
+                value: place.locationId,
+                label: place.name,
+              })),
+          },
+        ],
       },
       {
         id: 'roles',
@@ -243,6 +345,13 @@ export function createProgramWizard({
             params: { name: (a.name ?? '').trim() },
             stepId: 'name',
           },
+          places.nameOf(a.locationId)
+            ? {
+                key: 'programs.wizard.review.where',
+                params: { place: places.nameOf(a.locationId) ?? '' },
+                stepId: 'where',
+              }
+            : { key: 'programs.wizard.review.noWhere', stepId: 'where' },
           {
             pluralKey: 'programs.wizard.review.roles',
             count: names.length,
