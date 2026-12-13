@@ -57,10 +57,11 @@ public interface PW_IHoursRosterService {
 
     /**
      * Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails
-     * to the people who came.
+     * to the people who came. Only on the day of the shift, in the org's Default Time Zone; any
+     * other day is refused with PW_Error_Hrs_Shift_Not_Today.
      *
      * Callers: staff. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Not_Found.
+     * PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today.
      * @param request Request.
      * @return what closing out did.
      */

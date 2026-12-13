@@ -62,6 +62,20 @@ public interface PW_IAssignmentPortalService {
     List<PW_AssignmentViewDto> listMySchedule(PW_Identity identity, PW_DateRangeDto range);
 
     /**
+     * The shifts the signed-in lead leads (Lead Volunteer is the session's Contact) from fromDate
+     * to toDate, soonest first, at most 50, for the lead tools' list of shifts. A range over 31
+     * days, or one that ends before it starts, is refused with PW_Error_Validation.
+     *
+     * Callers: leadToken. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation.
+     * @param identity the resolved portal identity; limit every read and write to it
+     * @param fromDate The first day (from is an Apex reserved word).
+     * @param toDate The last day.
+     * @return one entry per item: one shift on the calendar or a list.
+     */
+    List<PW_ShiftViewDto> listMyLedShifts(PW_Identity identity, Date fromDate, Date toDate);
+
+    /**
      * The roster of a shift the signed-in lead leads today, first-timers flagged.
      *
      * Callers: leadToken. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,

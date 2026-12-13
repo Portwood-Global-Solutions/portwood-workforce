@@ -138,6 +138,8 @@ export interface ContactRecord {
   Email: string | null;
   /** Phone. Best phone number. */
   Phone: string | null;
+  /** Mobile. Mobile phone number. Coordinators read it to match a walk-in to the right person. */
+  MobilePhone: string | null;
   /** Birthdate. Date of birth. Used for minimum ages and the minor check. */
   Birthdate: string | null;
   /** Mailing City. City for mail and distance matching. */

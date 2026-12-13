@@ -1621,6 +1621,12 @@
       "inReplyToId": "a0PPW0000946421564",
       "bodyText": "Sample body text"
     },
+    "StaffUserView": {
+      "userId": "005PW0003531553821",
+      "name": "Sample name",
+      "email": "pat.lee@example.org",
+      "groups": ["PW_Admin"]
+    },
     "StepDecision": {
       "volunteerScreeningIds": ["a0PPW0003051919619"],
       "status": "Not Started",
@@ -3278,6 +3284,14 @@
       "passed": true,
       "messageKey": "sample.key"
     },
+    "Setup.listStaffUsers": [
+      {
+        "userId": "005PW0003531553821",
+        "name": "Sample name",
+        "email": "pat.lee@example.org",
+        "groups": ["PW_Admin"]
+      }
+    ],
     "Setup.assignPermissions": [
       {
         "recordId": "a0PPW0004272797149",

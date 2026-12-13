@@ -149,7 +149,7 @@ export type OperationMap = {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. */
+  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. */
   'Hours.closeOutShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
@@ -234,7 +234,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.V4sDetection;
   };
-  /** Stage a migration of V4S jobs, shifts, and hours to Portwood objects. */
+  /** Stage a migration of V4S jobs, shifts, and hours to Portwood objects. More than 3,000 records of one kind (jobs, shifts, or hours) is refused with PW_Error_Too_Many before anything is staged. */
   'Import.stageV4sMigration': {
     input: Record<string, never>;
     output: T.ImportPreview;
@@ -598,6 +598,11 @@ export type OperationMap = {
   'Setup.verifySetupStep': {
     input: { stepKey: T.SetupStepKey; };
     output: T.SetupCheckResult;
+  };
+  /** The active Standard users (internal staff, never portal, guest, or integration users), at most 200, sorted by name, each with the Portwood permission set groups they have, for the Your team step. */
+  'Setup.listStaffUsers': {
+    input: Record<string, never>;
+    output: T.StaffUserView[];
   };
   /** Give users Portwood permission set groups. A user who is inactive or cannot be found fails alone (PW_Error_Not_Found in its RecordResult); the other rows still save. */
   'Setup.assignPermissions': {
