@@ -5,6 +5,8 @@ module: PRV
 service: ProviderSlots
 cards:
   - id: PRV-001
+    slice: first
+    priority: 1
     title: 'Provider slots service: slots'
     section: service
     effort: high

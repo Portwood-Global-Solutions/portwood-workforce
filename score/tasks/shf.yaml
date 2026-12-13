@@ -5,6 +5,8 @@ module: SHF
 service: ShiftGeneration
 cards:
   - id: SHF-001
+    slice: first
+    priority: 1
     title: 'Shift generation service: programs'
     section: service
     effort: high
@@ -74,6 +76,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SHF-002
+    slice: first
+    priority: 1
     title: 'Shift generation service: patterns'
     section: service
     effort: high
@@ -154,6 +158,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SHF-003
+    slice: first
+    priority: 3
     title: 'Shift generation service: calendar'
     section: service
     effort: high
@@ -246,6 +252,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SHF-004
+    slice: first
+    priority: 2
     title: Start a new program
     section: screen
     effort: high
@@ -334,6 +342,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SHF-005
+    slice: first
+    priority: 2
     title: Plan a recurring schedule
     section: screen
     effort: high

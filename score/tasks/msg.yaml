@@ -5,6 +5,8 @@ module: MSG
 service: Messaging
 cards:
   - id: MSG-001
+    slice: first
+    priority: 1
     title: 'Messaging service: sends'
     section: service
     effort: high

@@ -2,7 +2,7 @@
 
 # Movement 1 task board
 
-157 task cards in 29 modules, in 4 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+158 task cards in 29 modules, in 4 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
@@ -10,7 +10,7 @@
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | ASG | Assignment | 9 | 2 | 2 | 2 | 3 | 0 | 0 |
 | CHP | Chapters | 5 | 2 | 1 | 1 | 1 | 0 | 0 |
-| CON | - | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
+| CON | - | 2 | 0 | 2 | 0 | 0 | 0 | 0 |
 | DRQ | DataRequests | 4 | 1 | 1 | 1 | 0 | 0 | 1 |
 | ELG | Eligibility | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
 | EVT | EventRegistration | 7 | 3 | 2 | 1 | 0 | 1 | 0 |
@@ -37,14 +37,45 @@
 | TRN | Training | 5 | 2 | 2 | 1 | 0 | 0 | 0 |
 | WTL | Waitlist | 3 | 1 | 1 | 0 | 1 | 0 | 0 |
 | WVR | Waiver | 6 | 2 | 2 | 1 | 0 | 1 | 0 |
-| **Total** |  | **157** | **60** | **47** | **28** | **14** | **6** | **2** |
+| **Total** |  | **158** | **60** | **48** | **28** | **14** | **6** | **2** |
+
+## Slice: first
+
+24 cards that run ahead of their waves, merged in 4 rounds (priority). A card starts after the cards it depends on and merges after them and after the cards that build the operations it calls. The plan is in docs/build/m1-first-slice.md.
+
+| Priority | Card | Title | Section | Starts after | Merges after |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | CON-001 | Find your way around the Console | screen | - | - |
+| 1 | ELG-001 | Eligibility service: checks | service | - | - |
+| 1 | MSG-001 | Messaging service: sends | service | - | - |
+| 1 | PRV-001 | Provider slots service: slots | service | - | - |
+| 1 | SET-002 | Setup service: settings | service | - | - |
+| 1 | SET-003 | Setup service: drafts | service | - | - |
+| 1 | SHF-001 | Shift generation service: programs | service | - | - |
+| 1 | SHF-002 | Shift generation service: patterns | service | - | - |
+| 2 | CON-002 | Pick up a wizard where you stopped | screen | CON-001 | CON-001, SET-003 |
+| 2 | EVT-001 | Event registration service: setup | service | - | PRV-001 |
+| 2 | IDN-001 | Portal identity service: sign in | service | - | MSG-001 |
+| 2 | MAT-001 | Matching service: ranking | service | ELG-001, MSG-001 | ELG-001, MSG-001 |
+| 2 | SHF-004 | Start a new program | screen | CON-001 | CON-001, SHF-001 |
+| 2 | SHF-005 | Plan a recurring schedule | screen | CON-001 | CON-001, SET-003, SHF-001, SHF-002 |
+| 2 | WTL-001 | Waitlist service | service | ELG-001, MSG-001 | ELG-001, MSG-001 |
+| 3 | ASG-001 | Assignment service: staff | service | ELG-001, MSG-001 | ELG-001, MSG-001, WTL-001 |
+| 3 | ASG-002 | Assignment service: portal | service | ELG-001, MSG-001, WTL-001 | ELG-001, MSG-001, WTL-001 |
+| 3 | EVT-004 | Create an event | screen | CON-001 | CON-001, EVT-001, PRV-001, SHF-001 |
+| 3 | HRS-001 | Hours service: roster | service | WTL-001 | MSG-001, WTL-001 |
+| 3 | POR-001 | Get around the volunteer portal | portal | - | IDN-001, SET-002 |
+| 3 | SHF-003 | Shift generation service: calendar | service | - | MSG-001, WTL-001 |
+| 4 | ASG-004 | Sign up for a shift | portal | POR-001 | ASG-002, ELG-001, MAT-001, POR-001, WTL-001 |
+| 4 | HRS-004 | Check people in on the day | screen | CON-001 | ASG-001, CON-001, HRS-001, SHF-003 |
+| 4 | IDN-004 | Sign in to the volunteer portal | portal | POR-001 | IDN-001, POR-001 |
 
 ## Dependency waves
 
 | Wave | Cards | Card IDs |
 | ---: | ---: | --- |
 | 1 | 42 | CHP-001, CHP-005, CON-001, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, HRS-002, HRS-003, HRS-012, IDN-001, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, POR-001, PRV-001, PRV-002, PRV-003, PRV-004, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, WVR-006 |
-| 2 | 100 | ASG-001, ASG-003, ASG-004, ASG-005, ASG-009, CHP-002, CHP-003, CHP-004, DRQ-001, DRQ-003, DRQ-004, ELG-003, EVT-003, EVT-004, EVT-005, EVT-006, GRP-004, GRP-005, GRP-006, GRP-007, GRP-008, HRS-004, HRS-005, HRS-006, HRS-007, HRS-008, HRS-009, HRS-010, HRS-011, IDN-002, IDN-003, IDN-004, IDN-005, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INC-005, INS-004, INS-005, INS-006, INT-003, INT-004, INT-005, KSK-004, KSK-005, KSK-006, MAT-001, MAT-003, MAT-004, MAT-005, MIG-003, MIG-004, MSG-004, MSG-005, MSG-006, PLC-001, PLC-002, PLC-003, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, REC-001, REC-003, REC-004, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, SWP-004, TRN-001, TRN-002, TRN-003, TRN-004, TRN-005, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004, WVR-005 |
+| 2 | 101 | ASG-001, ASG-003, ASG-004, ASG-005, ASG-009, CHP-002, CHP-003, CHP-004, CON-002, DRQ-001, DRQ-003, DRQ-004, ELG-003, EVT-003, EVT-004, EVT-005, EVT-006, GRP-004, GRP-005, GRP-006, GRP-007, GRP-008, HRS-004, HRS-005, HRS-006, HRS-007, HRS-008, HRS-009, HRS-010, HRS-011, IDN-002, IDN-003, IDN-004, IDN-005, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INC-005, INS-004, INS-005, INS-006, INT-003, INT-004, INT-005, KSK-004, KSK-005, KSK-006, MAT-001, MAT-003, MAT-004, MAT-005, MIG-003, MIG-004, MSG-004, MSG-005, MSG-006, PLC-001, PLC-002, PLC-003, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, REC-001, REC-003, REC-004, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, SWP-004, TRN-001, TRN-002, TRN-003, TRN-004, TRN-005, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004, WVR-005 |
 | 3 | 11 | ASG-002, ASG-006, ASG-007, ASG-008, GRP-002, HRS-001, INC-006, INT-002, PLC-004, SWP-002, WTL-003 |
 | 4 | 4 | GRP-009, INS-001, INT-006, KSK-002 |
 
@@ -79,6 +110,7 @@
 | Card | Title | Section | Wave | Depends on |
 | --- | --- | --- | ---: | --- |
 | CON-001 | Find your way around the Console | screen | 1 | - |
+| CON-002 | Pick up a wizard where you stopped | screen | 2 | CON-001 |
 
 ### DRQ
 

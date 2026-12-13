@@ -5,6 +5,8 @@ module: ASG
 service: Assignment
 cards:
   - id: ASG-001
+    slice: first
+    priority: 3
     title: 'Assignment service: staff'
     section: service
     effort: high
@@ -99,6 +101,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: ASG-002
+    slice: first
+    priority: 3
     title: 'Assignment service: portal'
     section: service
     effort: high
@@ -315,6 +319,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: ASG-004
+    slice: first
+    priority: 4
     title: Sign up for a shift
     section: portal
     effort: high

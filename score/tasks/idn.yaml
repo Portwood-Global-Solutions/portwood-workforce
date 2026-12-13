@@ -5,6 +5,8 @@ module: IDN
 service: PortalIdentity
 cards:
   - id: IDN-001
+    slice: first
+    priority: 2
     title: 'Portal identity service: sign in'
     section: service
     effort: high
@@ -325,6 +327,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: IDN-004
+    slice: first
+    priority: 4
     title: Sign in to the volunteer portal
     section: portal
     effort: high

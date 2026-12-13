@@ -547,12 +547,13 @@ Feature: Event registration
     And the step shows the message for "PW_Error_Prv_Slot_Not_Ready" with a link to the Plug in a provider steps
     And a free ticket type can still be published once the paid one is removed
 
-  @card:EVT-004 @api @ui @op:EventRegistration.publishEvent @public
-  Scenario: The event shows on the portal after publishing
-    Given a coordinator has just published the Event "Book Swap" 14 days from today with Show on Portal checked and Who Can See It "Public"
-    When a guest with no session opens the portal Events page, which calls EventRegistration.listPublicEvents (built by EVT-003, shown by EVT-006)
-    Then "Book Swap" is listed with its date, place, and spots left
-    And opening it shows the "General" ticket type
+  @card:EVT-004 @ui @op:ShiftGeneration.listPrograms
+  Scenario: The New event wizard offers the active programs
+    Given a Program "Community Meals" with Status "Active" and a Program "Food Rescue" with Status "Draft"
+    And a coordinator in the New Event wizard
+    When the coordinator reaches the step that asks which program the event belongs to
+    Then the choices come from ShiftGeneration.listPrograms and show "Community Meals"
+    And "Food Rescue" is not offered until it is published
 
   @card:EVT-004 @ui @op:EventRegistration.saveEventDraft @op:EventRegistration.publishEvent
   Scenario: The New event wizard reaches Publish with required answers only
@@ -707,6 +708,13 @@ Feature: Event registration
     When the guest pages and sorts the events list with only the keyboard at 320 px wide and at 200% zoom
     Then every control is reachable with visible focus and nothing is cut off
     And axe finds no WCAG 2.1 AA violations
+
+  @card:EVT-006 @api @ui @op:EventRegistration.publishEvent @op:EventRegistration.listPublicEvents @public
+  Scenario: The event shows on the portal after publishing
+    Given a coordinator has just published the Event "Book Swap" 14 days from today with Show on Portal checked and Who Can See It "Public"
+    When a guest with no session opens the portal Events page, which calls EventRegistration.listPublicEvents (built by EVT-003, shown by EVT-006)
+    Then "Book Swap" is listed with its date, place, and spots left
+    And opening it shows the "General" ticket type
 
   # ---------------------------------------------------------------------------
   # EVT-007 Report on event registrations

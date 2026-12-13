@@ -50,26 +50,34 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: CON-001
+    slice: first
+    priority: 1
     title: Find your way around the Console
     section: screen
     effort: high
     user_facing: true
     screens:
       - console-shell
-    goal: 'Make every Movement 1 screen pluggable without touching shared files: routes and menu entries come from
+    goal: "Make every Movement 1 screen pluggable without touching shared files: routes and menu entries come from
       each screen folder (src/screens/<key>/route.tsx), and one provider hands screens the generated Console
-      client on the mock transport.'
+      client. In the org the provider uses the Apex REST transport (createRestTransport, decision 0002); Vitest
+      and local dev use the generated mock transport. ApiProvider.tsx also exports the one function that builds
+      that client, so the wizard adapters (CON-002) share it. Home (src/pages/HomePage.tsx) shows a blue button
+      for each task in the menu and the unfinished drafts, until the INS-004 home screen takes the index route.
+      The Movement 0 demo wizard leaves Home and the menu but keeps its route for the CON-000 script, under a
+      nested adapters provider that keeps its sample Grant number field over the Console's own drafts adapter."
     score_slices:
-      - score/contracts/insights.yaml#getHomeTodos
       - score/labels/console-shell.yaml
     implements: []
-    consumes:
-      - Insights.getHomeTodos
+    consumes: []
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/routes.tsx
       - force-app/core/main/default/uiBundles/PW_Console/src/console/ConsoleLayout.tsx
       - force-app/core/main/default/uiBundles/PW_Console/src/console/navigation.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/consoleUrls.ts
       - force-app/core/main/default/uiBundles/PW_Console/src/api/ApiProvider.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/pages/HomePage.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/pages/NotFoundPage.tsx
       - score/labels/console-shell.yaml
       - docs/how-to/find-your-way-around-the-console.md
       - docs/how-to/images/find-your-way-around-the-console/
@@ -77,6 +85,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/routes.test.tsx
       - force-app/core/main/default/uiBundles/PW_Console/src/console/ConsoleLayout.test.tsx
       - force-app/core/main/default/uiBundles/PW_Console/src/console/navigation.test.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/console.test.tsx
       - force-app/core/main/default/uiBundles/PW_Console/src/api/ApiProvider.test.tsx
       - tests/regression/ui/con/CON-001.spec.ts
       - tests/regression/api/con/CON-001.spec.ts
@@ -86,8 +95,11 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
       - force-app/core/main/default/uiBundles/PW_Console/src/ui/
       - force-app/core/main/default/uiBundles/PW_Console/src/i18n/
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - force-app/core/main/default/uiBundles/PW_Console/src/demo/
       - score/design/tokens.json
       - score/acceptance/con.feature
+      - docs/decisions/0002-console-apex-transport.md
     depends_on: []
     acceptance:
       feature: score/acceptance/con.feature
@@ -95,14 +107,20 @@ cards:
         - A new screen folder shows up in the menu and at its route
         - Every screen gets the same client from the provider
         - An unknown route shows the not-found page
+        - The Console in the org calls Portwood's live services
+        - Home shows the tasks and the unfinished drafts
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
-        - calls Insights.getHomeTodos through the generated client and shows its answer
+        - the provider picks createRestTransport when the bundle runs in the org and the mock transport in Vitest
+          and local dev; no screen chooses its own transport
+        - Home lists one blue button per menu task and the drafts from the wizard drafts adapter; no demo card
+        - the demo route alone gets the sample Grant number field; every other route gets the app's adapters
         - every string comes from the message catalog; no hard-coded text
-      bulk:
-        - 'a list of 200 rows from getHomeTodos stays usable: paged, sorted, and reachable by keyboard'
+      bulk: []
       negative:
+        - an error answer from the REST transport shows its plain message from the catalog, never raw JSON or a
+          sign-in page
         - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
@@ -125,6 +143,94 @@ cards:
           link: '{{org}}/app/c__PW_Console#/'
         - do: Click Help to open the article for the screen you are on.
           screen: The help panel open beside a screen
+          link: '{{org}}/app/c__PW_Console#/'
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: CON-002
+    slice: first
+    priority: 2
+    title: Pick up a wizard where you stopped
+    section: screen
+    effort: high
+    user_facing: true
+    screens: []
+    goal: "Put the Console wizards on real records. Replace the Movement 0 mock adapters in src/console/services.ts:
+      the drafts adapter saves, lists, loads, and throws away drafts through Setup.saveWizardDraft,
+      listWizardDrafts, and discardWizardDraft on the client CON-001's ApiProvider.tsx builds, loading one draft
+      by filtering the list and keeping the step number in payloadJson. The custom-fields adapter asks for no
+      extra fields, so the Movement 0 sample Grant number field leaves every wizard but the demo (CON-001 keeps
+      it on the demo route), until a contract describes the org's required fields. The memory and static
+      adapters stay for Vitest. The regression script uses the demo wizard, which is always deployed; the
+      article's first screenshot needs the program wizard (SHF-004) on main."
+    score_slices:
+      - score/contracts/setup.yaml#Drafts
+    implements: []
+    consumes:
+      - Setup.saveWizardDraft
+      - Setup.listWizardDrafts
+      - Setup.discardWizardDraft
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/services.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/draftAdapter.ts
+      - docs/how-to/pick-up-a-wizard-where-you-stopped.md
+      - docs/how-to/images/pick-up-a-wizard-where-you-stopped/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/services.test.ts
+      - force-app/core/main/default/uiBundles/PW_Console/src/console/draftAdapter.test.ts
+      - tests/regression/ui/con/CON-002.spec.ts
+      - tests/regression/api/con/CON-002.spec.ts
+      - tests/journeys/docs/pick-up-a-wizard-where-you-stopped.docs.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/ApiProvider.tsx
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+      - score/contracts/setup.yaml
+      - score/acceptance/con.feature
+    depends_on:
+      - CON-001
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios:
+        - Stop saves a wizard draft in the org
+        - A draft leaves Home once its wizard is published
+        - A draft saved through the Console resource comes back on the list
+    test_plan:
+      unit:
+        - calls Setup.saveWizardDraft, Setup.listWizardDrafts, and Setup.discardWizardDraft through the generated
+          client on the mock transport
+        - a draft's answers and step number come back the same after a save and a load
+        - services.ts imports nothing from src/demo or src/api/mocks, and its custom-fields adapter returns no
+          field for PW_Shift__c or any other object
+      bulk:
+        - 200 drafts from listWizardDrafts load once and filter by wizard without a second call
+      negative:
+        - a PW_Error_Set_Draft_Gone answer shows "Someone finished or deleted this draft." on the step and the
+          wizard starts fresh
+        - a failed save keeps the answers on the screen and shows the plain message on the step
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/con/CON-002.spec.ts
+        api: tests/regression/api/con/CON-002.spec.ts
+    article:
+      slug: pick-up-a-wizard-where-you-stopped
+      title: Pick up a wizard where you stopped
+      audience: coordinator
+      module: console
+      prerequisites:
+        - find-your-way-around-the-console
+      next: index
+      steps:
+        - do: Press the red Stop button on any step of a wizard.
+          screen: A wizard step with the red Stop button outlined
+          link: '{{org}}/app/c__PW_Console#/programs/new'
+        - do: Find the wizard under Drafts on Home.
+          screen: Home with the saved draft in the Drafts list
+          link: '{{org}}/app/c__PW_Console#/'
+        - do: Click the draft to pick up on the step where you stopped.
+          screen: The wizard open again on the step where it stopped
           link: '{{org}}/app/c__PW_Console#/'
     budget:
       ci_attempts: 3

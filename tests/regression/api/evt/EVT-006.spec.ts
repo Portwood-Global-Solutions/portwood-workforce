@@ -36,4 +36,12 @@ test.describe('EVT-006 Register for an event', () => {
         // Then the page shows she is number 1 on the waitlist
         // And Ana's Registration has Status "Waitlisted" and Waitlist Position 1
     });
+
+    test.fixme('The event shows on the portal after publishing @card:EVT-006', { tag: '@api' }, async () => {
+        // Tags: @card:EVT-006 @api @ui @op:EventRegistration.publishEvent @op:EventRegistration.listPublicEvents @public
+        // Given a coordinator has just published the Event "Book Swap" 14 days from today with Show on Portal checked and Who Can See It "Public"
+        // When a guest with no session opens the portal Events page, which calls EventRegistration.listPublicEvents (built by EVT-003, shown by EVT-006)
+        // Then "Book Swap" is listed with its date, place, and spots left
+        // And opening it shows the "General" ticket type
+    });
 });

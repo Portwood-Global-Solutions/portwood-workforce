@@ -5,6 +5,8 @@ module: HRS
 service: Hours
 cards:
   - id: HRS-001
+    slice: first
+    priority: 3
     title: 'Hours service: roster'
     section: service
     effort: high
@@ -346,6 +348,8 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: HRS-004
+    slice: first
+    priority: 4
     title: Check people in on the day
     section: screen
     effort: high
@@ -359,6 +363,7 @@ cards:
       - score/contracts/hours.yaml#addWalkIn
       - score/contracts/hours.yaml#closeOutShift
       - score/contracts/assignment.yaml#listShiftRoster
+      - score/contracts/shift-generation.yaml#listCalendar
       - score/labels/day-of-roster.yaml
     implements: []
     consumes:
@@ -366,6 +371,7 @@ cards:
       - Hours.addWalkIn
       - Hours.closeOutShift
       - Assignment.listShiftRoster
+      - ShiftGeneration.listCalendar
     files:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/day-of-roster/
       - score/screens/day-of-roster.yaml
@@ -399,6 +405,7 @@ cards:
         - calls Hours.addWalkIn through the generated client and shows its answer
         - calls Hours.closeOutShift through the generated client and shows its answer
         - calls Assignment.listShiftRoster through the generated client and shows its answer
+        - calls ShiftGeneration.listCalendar for today's shifts so staff can pick one
         - every string comes from the message catalog; no hard-coded text
       bulk:
         - 'a list of 200 rows from applyRosterActions stays usable: paged, sorted, and reachable by keyboard'
