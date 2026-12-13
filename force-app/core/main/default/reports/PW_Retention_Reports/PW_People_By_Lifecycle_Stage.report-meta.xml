@@ -15,7 +15,7 @@
         <location>CHART_TOP</location>
         <showAxisLabels>true</showAxisLabels>
         <showPercentage>false</showPercentage>
-        <showTotal>true</showTotal>
+        <showTotal>false</showTotal>
         <showValues>true</showValues>
         <size>Large</size>
         <summaryAxisRange>Auto</summaryAxisRange>
