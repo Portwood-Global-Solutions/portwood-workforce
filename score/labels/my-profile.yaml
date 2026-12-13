@@ -1,0 +1,254 @@
+# Strings of the My profile page (card IDN-005, screen my-profile).
+# Format: score/labels/README.md.
+
+myProfile.title:
+  en: My profile
+  es: Mi perfil
+  es_review: true
+  description: Heading of the My profile page and its menu item.
+
+myProfile.intro:
+  en: Keep your details up to date.
+  es: Mantén tus datos al día.
+  es_review: true
+  description: Line under the My profile heading.
+
+myProfile.loading:
+  en: Getting your profile
+  es: Buscando tu perfil
+  es_review: true
+  description: Shown while the profile loads.
+
+myProfile.details.title:
+  en: Your details
+  es: Tus datos
+  es_review: true
+  description: Heading of the profile form.
+
+myProfile.field.firstName:
+  en: First name
+  es: Nombre
+  es_review: true
+  description: Label of the first name box.
+
+myProfile.field.lastName:
+  en: Last name
+  es: Apellido
+  es_review: true
+  description: Label of the last name box.
+
+myProfile.field.email:
+  en: Email
+  es: Correo
+  es_review: true
+  description: Label of the email box.
+
+myProfile.field.emailHint:
+  en: If you change it, you sign in again with the new one.
+  es: Si lo cambias, vuelves a entrar con el nuevo.
+  es_review: true
+  description: Hint under the email box.
+
+myProfile.field.phone:
+  en: Phone
+  es: Teléfono
+  es_review: true
+  description: Label of the phone box.
+
+myProfile.field.city:
+  en: City
+  es: Ciudad
+  es_review: true
+  description: Label of the city box.
+
+myProfile.field.postalCode:
+  en: Postal code
+  es: Código postal
+  es_review: true
+  description: Label of the postal code box.
+
+myProfile.field.emergencyName:
+  en: Emergency contact
+  es: Contacto de emergencia
+  es_review: true
+  description: Label of the emergency contact name box.
+
+myProfile.field.emergencyPhone:
+  en: Emergency contact phone
+  es: Teléfono de emergencia
+  es_review: true
+  description: Label of the emergency contact phone box.
+
+myProfile.field.language:
+  en: Language
+  es: Idioma
+  es_review: true
+  description: Label of the language list.
+
+myProfile.language.en:
+  en: English
+  es: Inglés
+  es_review: true
+  description: The English choice in the language list.
+
+myProfile.language.es:
+  en: Spanish
+  es: Español
+  es_review: true
+  description: The Spanish choice in the language list.
+
+myProfile.required:
+  en: Fill this in.
+  es: Completa esto.
+  es_review: true
+  description: Error under a required box that is blank.
+
+myProfile.save:
+  en: Save
+  es: Guardar
+  es_review: true
+  description: Blue button that saves the profile.
+
+myProfile.saving:
+  en: Saving
+  es: Guardando
+  es_review: true
+  description: Save button words while saving.
+
+myProfile.saved:
+  en: Your profile is saved.
+  es: Tu perfil está guardado.
+  es_review: true
+  description: Message after the profile saves.
+
+myProfile.devices.title:
+  en: Devices
+  es: Equipos
+  es_review: true
+  description: Heading of the devices list.
+
+myProfile.devices.intro:
+  en: You are signed in on these. Sign out one you lost or no longer use.
+  es: Tienes la sesión abierta en estos. Cierra la de uno que perdiste o ya no usas.
+  es_review: true
+  description: Line under the Devices heading.
+
+myProfile.devices.caption:
+  en: Your devices, newest first
+  es: Tus equipos, los más nuevos primero
+  es_review: true
+  description: Caption of the devices table.
+
+myProfile.devices.device:
+  en: Device
+  es: Equipo
+  es_review: true
+  description: Column with the device name.
+
+myProfile.devices.lastUsed:
+  en: Last used
+  es: Último uso
+  es_review: true
+  description: Column with when the device was last used.
+
+myProfile.devices.notUsed:
+  en: Not yet
+  es: Todavía no
+  es_review: true
+  description: Last used when the device has not been used.
+
+myProfile.devices.this:
+  en: This device
+  es: Este equipo
+  es_review: true
+  description: Badge on the device in use now.
+
+myProfile.devices.signOut:
+  en: Sign out
+  es: Cerrar sesión
+  es_review: true
+  description: Button that signs one device out.
+
+myProfile.devices.signedOut:
+  en: '{device} is signed out.'
+  es: 'Se cerró la sesión en {device}.'
+  es_review: true
+  description: Message after a device is signed out.
+
+myProfile.devices.empty:
+  en: You are not signed in on any other device.
+  es: No tienes la sesión abierta en otro equipo.
+  es_review: true
+  description: Shown when the devices list is empty.
+
+myProfile.devices.previous:
+  en: Previous
+  es: Anterior
+  es_review: true
+  description: Button to the previous page of devices.
+
+myProfile.devices.next:
+  en: Next
+  es: Siguiente
+  es_review: true
+  description: Button to the next page of devices.
+
+myProfile.devices.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: Which page of devices is shown.
+
+myProfile.refer.title:
+  en: Refer a friend
+  es: Invita a un amigo
+  es_review: true
+  description: Heading of the Refer a friend form.
+
+myProfile.refer.intro:
+  en: Ask a friend to help with us. We send them one email.
+  es: Invita a un amigo a ayudar. Le mandamos un correo.
+  es_review: true
+  description: Line under the Refer a friend heading.
+
+myProfile.refer.name:
+  en: "Friend's name"
+  es: Nombre de tu amigo
+  es_review: true
+  description: Label of the friend name box.
+
+myProfile.refer.email:
+  en: "Friend's email"
+  es: Correo de tu amigo
+  es_review: true
+  description: Label of the friend email box.
+
+myProfile.refer.note:
+  en: A note to your friend
+  es: Una nota para tu amigo
+  es_review: true
+  description: Label of the note box.
+
+myProfile.refer.noteHint:
+  en: You can skip this. Links are not allowed.
+  es: Puedes dejarlo en blanco. No se permiten enlaces.
+  es_review: true
+  description: Hint under the note box.
+
+myProfile.refer.send:
+  en: Send
+  es: Enviar
+  es_review: true
+  description: Button that sends the invite.
+
+myProfile.refer.sending:
+  en: Sending
+  es: Enviando
+  es_review: true
+  description: Send button words while sending.
+
+myProfile.refer.sent:
+  en: 'Thanks! We sent your friend an invite.'
+  es: '¡Gracias! Le mandamos una invitación a tu amigo.'
+  es_review: true
+  description: Message after an invite is sent.
