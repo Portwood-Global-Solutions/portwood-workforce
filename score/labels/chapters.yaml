@@ -1,0 +1,458 @@
+# Strings of the Chapters screen and the New chapter wizard (card CHP-002, screen chapters).
+# Format: score/labels/README.md.
+
+chapters.menu:
+  en: 'Chapters'
+  es: 'Capítulos'
+  es_review: true
+  description: 'Menu entry and heading of the Chapters list.'
+
+chapters.list.intro:
+  en: 'A chapter is a branch or site. Each chapter lead sees only their own chapter.'
+  es: 'Un capítulo es una sucursal o un sitio. Cada líder de capítulo ve solo su propio capítulo.'
+  es_review: true
+  description: 'Line under the Chapters heading.'
+
+chapters.list.new:
+  en: 'New chapter'
+  es: 'Nuevo capítulo'
+  es_review: true
+  description: 'Blue button that starts the New chapter wizard.'
+
+chapters.list.caption:
+  en: 'Chapters and how they are doing this year'
+  es: 'Los capítulos y cómo les va este año'
+  es_review: true
+  description: 'Caption of the chapters table.'
+
+chapters.list.name:
+  en: 'Chapter'
+  es: 'Capítulo'
+  es_review: true
+  description: 'Column header: the chapter name.'
+
+chapters.list.region:
+  en: 'Area'
+  es: 'Zona'
+  es_review: true
+  description: 'Column header: the area the chapter covers.'
+
+chapters.list.lead:
+  en: 'Chapter lead'
+  es: 'Líder del capítulo'
+  es_review: true
+  description: 'Column header: the chapter coordinator.'
+
+chapters.list.volunteers:
+  en: 'Volunteers'
+  es: 'Voluntarios'
+  es_review: true
+  description: 'Column header: volunteers in the chapter.'
+
+chapters.list.programs:
+  en: 'Programs'
+  es: 'Programas'
+  es_review: true
+  description: 'Column header: programs in the chapter.'
+
+chapters.list.hours:
+  en: 'Hours this year'
+  es: 'Horas este año'
+  es_review: true
+  description: 'Column header: volunteer hours this year.'
+
+chapters.list.fillRate:
+  en: 'Spots filled'
+  es: 'Lugares cubiertos'
+  es_review: true
+  description: 'Column header: share of shift spots filled this year.'
+
+chapters.list.percent:
+  en: '{value}%'
+  es: '{value} %'
+  es_review: true
+  description: 'A percent in the Spots filled column.'
+
+chapters.list.move:
+  en: 'Move'
+  es: 'Mover'
+  es_review: true
+  description: 'Column header: the button that moves programs or people into the chapter.'
+
+chapters.list.moveInto:
+  en: 'Move into {name}'
+  es: 'Mover a {name}'
+  es_review: true
+  description: 'Button on a chapter row that opens the Move box for that chapter.'
+
+chapters.list.noLead:
+  en: 'No one yet'
+  es: 'Nadie todavía'
+  es_review: true
+  description: 'Shown when a chapter has no chapter lead.'
+
+chapters.list.empty:
+  en: 'There are no chapters yet. Add your first chapter.'
+  es: 'Todavía no hay capítulos. Agrega tu primer capítulo.'
+  es_review: true
+  description: 'Shown when there are no chapters.'
+
+chapters.list.sort:
+  en: 'Sort by'
+  es: 'Ordenar por'
+  es_review: true
+  description: 'Label of the list that sorts the chapters.'
+
+chapters.list.sortName:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Sort choice: by chapter name.'
+
+chapters.list.sortVolunteers:
+  en: 'Most volunteers'
+  es: 'Más voluntarios'
+  es_review: true
+  description: 'Sort choice: most volunteers first.'
+
+chapters.list.sortHours:
+  en: 'Most hours'
+  es: 'Más horas'
+  es_review: true
+  description: 'Sort choice: most hours first.'
+
+chapters.list.pager:
+  en: 'Chapter pages'
+  es: 'Páginas de capítulos'
+  es_review: true
+  description: 'Name of the page buttons under the chapters table.'
+
+chapters.list.previous:
+  en: 'Previous page'
+  es: 'Página anterior'
+  es_review: true
+  description: 'Button: the page before.'
+
+chapters.list.next:
+  en: 'Next page'
+  es: 'Página siguiente'
+  es_review: true
+  description: 'Button: the page after.'
+
+chapters.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page of chapters is showing.'
+
+chapters.wizard.title:
+  en: 'New chapter'
+  es: 'Nuevo capítulo'
+  es_review: true
+  description: 'Heading of the New chapter wizard.'
+
+chapters.wizard.draftTitle:
+  en: 'Finish {name}'
+  es: 'Termina {name}'
+  es_review: true
+  description: 'Name of a stopped New chapter wizard on Home.'
+
+chapters.wizard.draftUntitled:
+  en: 'Finish a new chapter'
+  es: 'Termina un capítulo nuevo'
+  es_review: true
+  description: 'Name of a stopped New chapter wizard on Home, before it has a name.'
+
+chapters.wizard.stopped:
+  en: 'Your chapter is saved as a draft. It is not made yet.'
+  es: 'Tu capítulo está guardado como borrador. Todavía no está creado.'
+  es_review: true
+  description: 'Toast after Stop.'
+
+chapters.name.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Step name: the chapter name.'
+
+chapters.name.question:
+  en: 'What is the chapter called?'
+  es: '¿Cómo se llama el capítulo?'
+  es_review: true
+  description: 'Question of the Name step.'
+
+chapters.name.hint:
+  en: 'Use the name people know, like River City Chapter.'
+  es: 'Usa el nombre que la gente conoce, como Capítulo River City.'
+  es_review: true
+  description: 'Hint on the Name step.'
+
+chapters.name.field:
+  en: 'Chapter name'
+  es: 'Nombre del capítulo'
+  es_review: true
+  description: 'Label of the chapter name box.'
+
+chapters.region.name:
+  en: 'Area'
+  es: 'Zona'
+  es_review: true
+  description: 'Step name: the area the chapter covers.'
+
+chapters.region.question:
+  en: 'Where is it?'
+  es: '¿Dónde está?'
+  es_review: true
+  description: 'Question of the Area step.'
+
+chapters.region.hint:
+  en: 'A city, a county, or a part of town. You can skip this.'
+  es: 'Una ciudad, un condado o una parte de la ciudad. Puedes saltar este paso.'
+  es_review: true
+  description: 'Hint on the Area step.'
+
+chapters.region.field:
+  en: 'Area'
+  es: 'Zona'
+  es_review: true
+  description: 'Label of the area box.'
+
+chapters.lead.name:
+  en: 'Chapter lead'
+  es: 'Líder del capítulo'
+  es_review: true
+  description: 'Step name: who coordinates the chapter.'
+
+chapters.lead.question:
+  en: 'Who leads this chapter?'
+  es: '¿Quién dirige este capítulo?'
+  es_review: true
+  description: 'Question of the Chapter lead step.'
+
+chapters.lead.hint:
+  en: 'Pick a person with the Chapter Coordinator job. They will see only this chapter.'
+  es: 'Elige a una persona con el trabajo de Coordinador de capítulo. Verá solo este capítulo.'
+  es_review: true
+  description: 'Hint on the Chapter lead step.'
+
+chapters.lead.field:
+  en: 'Chapter lead'
+  es: 'Líder del capítulo'
+  es_review: true
+  description: 'Label of the chapter lead list.'
+
+chapters.lead.none:
+  en: 'No one yet'
+  es: 'Nadie todavía'
+  es_review: true
+  description: 'Choice for a chapter with no lead yet.'
+
+chapters.programs.name:
+  en: 'Programs'
+  es: 'Programas'
+  es_review: true
+  description: 'Step name: the programs that move into the chapter.'
+
+chapters.programs.question:
+  en: 'Which programs are part of this chapter?'
+  es: '¿Qué programas son parte de este capítulo?'
+  es_review: true
+  description: 'Question of the Programs step.'
+
+chapters.programs.hint:
+  en: 'Their events and shifts come too. You can add more later.'
+  es: 'Sus eventos y turnos también vienen. Puedes agregar más después.'
+  es_review: true
+  description: 'Hint on the Programs step.'
+
+chapters.programs.empty:
+  en: 'There are no programs yet. You can add them later.'
+  es: 'Todavía no hay programas. Puedes agregarlos después.'
+  es_review: true
+  description: 'Shown on the Programs step when the org has no programs.'
+
+chapters.review.name:
+  en: '{name} is the new chapter.'
+  es: '{name} es el nuevo capítulo.'
+  es_review: true
+  description: 'Review sentence with the chapter name.'
+
+chapters.review.region:
+  en: 'It covers {region}.'
+  es: 'Cubre {region}.'
+  es_review: true
+  description: 'Review sentence with the area.'
+
+chapters.review.noRegion:
+  en: 'No area is set.'
+  es: 'No hay una zona.'
+  es_review: true
+  description: 'Review sentence when no area was given.'
+
+chapters.review.lead:
+  en: '{lead} leads it and sees only this chapter.'
+  es: '{lead} lo dirige y ve solo este capítulo.'
+  es_review: true
+  description: 'Review sentence with the chapter lead.'
+
+chapters.review.noLead:
+  en: 'No one leads it yet.'
+  es: 'Nadie lo dirige todavía.'
+  es_review: true
+  description: 'Review sentence when no lead was picked.'
+
+chapters.review.programs:
+  plural:
+    one: { en: '1 program moves in: {programs}.', es: '1 programa pasa al capítulo: {programs}.' }
+    other: { en: '{count} programs move in: {programs}.', es: '{count} programas pasan al capítulo: {programs}.' }
+  es_review: true
+  description: 'Review sentence with the programs that move into the chapter.'
+
+chapters.review.noPrograms:
+  en: 'No programs move in yet.'
+  es: 'Todavía no pasa ningún programa al capítulo.'
+  es_review: true
+  description: 'Review sentence when no programs were picked.'
+
+chapters.done:
+  en: '{name} is ready.'
+  es: '{name} está listo.'
+  es_review: true
+  description: 'Done message when no programs were picked.'
+
+chapters.done.programs:
+  plural:
+    one: { en: '{name} is ready, and 1 program moved in.', es: '{name} está listo y 1 programa pasó a él.' }
+    other:
+      {
+        en: '{name} is ready, and {count} programs moved in.',
+        es: '{name} está listo y {count} programas pasaron a él.'
+      }
+  es_review: true
+  description: 'Done message with the programs that moved in.'
+
+chapters.done.failed:
+  plural:
+    one:
+      {
+        en: '{name} is ready, but 1 program could not move. Try it again from Chapters.',
+        es: '{name} está listo, pero 1 programa no se pudo mover. Inténtalo de nuevo desde Capítulos.'
+      }
+    other:
+      {
+        en: '{name} is ready, but {count} programs could not move. Try them again from Chapters.',
+        es: '{name} está listo, pero {count} programas no se pudieron mover. Inténtalo de nuevo desde Capítulos.'
+      }
+  es_review: true
+  description: 'Done message when some programs could not move in.'
+
+chapters.next.list:
+  en: 'See all chapters'
+  es: 'Ver todos los capítulos'
+  es_review: true
+  description: "What's next: the Chapters list."
+
+chapters.next.another:
+  en: 'Add another chapter'
+  es: 'Agregar otro capítulo'
+  es_review: true
+  description: "What's next: start the New chapter wizard again."
+
+chapters.move.title:
+  en: 'Move into {name}'
+  es: 'Mover a {name}'
+  es_review: true
+  description: 'Title of the Move box.'
+
+chapters.move.description:
+  en: 'Pick programs and people. The chapter lead will see them. The old chapter lead will not.'
+  es: 'Elige programas y personas. El líder del capítulo los verá. El líder anterior ya no los verá.'
+  es_review: true
+  description: 'Line under the Move box title.'
+
+chapters.move.programs:
+  en: 'Programs'
+  es: 'Programas'
+  es_review: true
+  description: 'Heading of the programs in the Move box.'
+
+chapters.move.noPrograms:
+  en: 'There are no programs yet.'
+  es: 'Todavía no hay programas.'
+  es_review: true
+  description: 'Shown in the Move box when the org has no programs.'
+
+chapters.move.people:
+  en: 'People'
+  es: 'Personas'
+  es_review: true
+  description: 'Heading of the people in the Move box.'
+
+chapters.move.search:
+  en: 'Find people by name or email'
+  es: 'Busca personas por nombre o correo'
+  es_review: true
+  description: 'Label of the people search box.'
+
+chapters.move.find:
+  en: 'Find'
+  es: 'Buscar'
+  es_review: true
+  description: 'Button that searches for people.'
+
+chapters.move.tooShort:
+  en: 'Type at least 2 letters.'
+  es: 'Escribe al menos 2 letras.'
+  es_review: true
+  description: 'Shown when the search is too short.'
+
+chapters.move.noPeople:
+  en: 'No one matches.'
+  es: 'Nadie coincide.'
+  es_review: true
+  description: 'Shown when the people search finds no one.'
+
+chapters.move.nowIn:
+  en: 'Now in {chapter}'
+  es: 'Ahora en {chapter}'
+  es_review: true
+  description: 'Hint under a person or program with the chapter they are in now.'
+
+chapters.move.picked:
+  plural:
+    one: { en: '1 picked', es: '1 elegido' }
+    other: { en: '{count} picked', es: '{count} elegidos' }
+  es_review: true
+  description: 'How many programs and people are picked in the Move box.'
+
+chapters.move.go:
+  en: 'Move them'
+  es: 'Moverlos'
+  es_review: true
+  description: 'Blue button that moves the picked programs and people.'
+
+chapters.move.busy:
+  en: 'Moving'
+  es: 'Moviendo'
+  es_review: true
+  description: 'The Move them button while it works.'
+
+chapters.move.done:
+  plural:
+    one: { en: '1 moved into {name}.', es: '1 pasó a {name}.' }
+    other: { en: '{count} moved into {name}.', es: '{count} pasaron a {name}.' }
+  es_review: true
+  description: 'Message after programs or people moved into a chapter.'
+
+chapters.move.failed:
+  plural:
+    one: { en: '1 could not move.', es: '1 no se pudo mover.' }
+    other: { en: '{count} could not move.', es: '{count} no se pudieron mover.' }
+  es_review: true
+  description: 'Heading of the list of programs or people that could not move.'
+
+chapters.move.failedItem:
+  en: '{name}: {reason}'
+  es: '{name}: {reason}'
+  es_review: true
+  description: 'One program or person that could not move, and why.'
