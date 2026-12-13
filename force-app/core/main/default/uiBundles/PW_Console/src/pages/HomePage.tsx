@@ -1,73 +1,136 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/i18n';
-import { ButtonLink, Card, Icon, Page } from '@/ui';
+import { Button, ButtonLink, Card, Heading, Icon, Notice, Page } from '@/ui';
 import { useWizardAdapters, type WizardDraft } from '@/wizard';
-import { CONSOLE_ROUTES } from '@/console/consoleUrls';
-import { NEW_SHIFT_SCHEDULE_ID } from '@/demo/newShiftSchedule';
+import { apiErrorMessage } from '@/api/ApiProvider';
+import {
+  buildMenu,
+  draftLink,
+  MENU_SECTION_LABELS,
+  menuBySection,
+  useConsoleScreens,
+} from '@/console/navigation';
 
-/** Home is a to-do list. In Movement 0 it starts the demo wizard and lists drafts. */
+type DraftsState =
+  | { status: 'loading' }
+  | { status: 'loaded'; drafts: WizardDraft[] }
+  | { status: 'failed'; message: string };
+
+/**
+ * Home: a blue button for each task in the menu, and the drafts to finish.
+ * The INS-004 home screen takes this route later.
+ */
 export function HomePage() {
   const { t } = useI18n();
   const { drafts } = useWizardAdapters();
-  const [saved, setSaved] = useState<WizardDraft[] | null>(null);
+  const screens = useConsoleScreens();
+  const groups = useMemo(() => menuBySection(buildMenu(screens)), [screens]);
+  const [state, setState] = useState<DraftsState>({ status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => {
+    setState({ status: 'loading' });
+    setAttempt(n => n + 1);
+  }, []);
 
   useEffect(() => {
     let active = true;
     drafts
-      .listDrafts(NEW_SHIFT_SCHEDULE_ID)
-      .then(list => active && setSaved(list))
-      .catch(() => active && setSaved([]));
+      .listDrafts()
+      .then(list => active && setState({ status: 'loaded', drafts: list }))
+      .catch(
+        (error: unknown) =>
+          active &&
+          setState({ status: 'failed', message: apiErrorMessage(error, t) })
+      );
     return () => {
       active = false;
     };
-  }, [drafts]);
+  }, [drafts, t, attempt]);
 
   return (
     <Page title={t('common.home.title')} intro={t('common.home.intro')}>
       <div className="pw-grid">
-        <Card
-          title={t('common.home.demo.title')}
-          icon="list"
-          actions={
-            <ButtonLink
-              variant="go"
-              to={CONSOLE_ROUTES.newShiftScheduleDemo}
-              icon="add"
-              label={t('common.demo.shift.title')}
-            />
-          }
-        >
-          <p>{t('common.home.demo.body')}</p>
+        <Card title={t('console.home.tasks.title')} icon="list">
+          {groups.length === 0 && (
+            <p className="pw-muted">{t('console.home.tasks.empty')}</p>
+          )}
+          {groups.map(group => (
+            <section key={group.section}>
+              <Heading level={3}>
+                {t(MENU_SECTION_LABELS[group.section])}
+              </Heading>
+              <ul className="pw-draft-list">
+                {group.items.map(item => (
+                  <li key={item.to} className="pw-draft-list__item">
+                    <ButtonLink
+                      variant="go"
+                      to={item.to}
+                      icon={item.icon}
+                      label={t(item.labelKey)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
         </Card>
         <Card title={t('common.home.drafts.title')} icon="draft">
-          {saved === null && (
+          {state.status === 'loading' && (
             <p role="status" className="pw-muted">
               <Icon name="loading" size="sm" />
               {t('common.table.loading')}
             </p>
           )}
-          {saved?.length === 0 && (
+          {state.status === 'failed' && (
+            <>
+              <Notice tone="danger" role="alert">
+                <p>{state.message}</p>
+              </Notice>
+              <Button
+                icon="retry"
+                label={t('common.action.retry')}
+                onClick={retry}
+              />
+            </>
+          )}
+          {state.status === 'loaded' && state.drafts.length === 0 && (
             <p className="pw-muted">{t('common.home.drafts.empty')}</p>
           )}
-          {saved && saved.length > 0 && (
+          {state.status === 'loaded' && state.drafts.length > 0 && (
             <ul className="pw-draft-list">
-              {saved.map(draft => (
-                <li key={draft.draftId} className="pw-draft-list__item">
-                  <span>
-                    {t('common.home.drafts.item', {
-                      title: draft.title,
-                      step: draft.stepNumber,
-                    })}
-                  </span>
-                  <ButtonLink
-                    variant="go"
-                    to={`${CONSOLE_ROUTES.newShiftScheduleDemo}?draft=${encodeURIComponent(draft.draftId ?? '')}`}
-                    icon="next"
-                    iconPosition="end"
-                    label={t('common.action.finish')}
-                  />
-                </li>
-              ))}
+              {state.drafts.map(draft => {
+                const to = draftLink(
+                  screens,
+                  draft.wizardId,
+                  draft.draftId ?? ''
+                );
+                return (
+                  <li
+                    key={draft.draftId ?? draft.title}
+                    className="pw-draft-list__item"
+                  >
+                    <span>
+                      {t('common.home.drafts.item', {
+                        title: draft.title,
+                        step: draft.stepNumber,
+                      })}
+                    </span>
+                    {to ? (
+                      <ButtonLink
+                        variant="go"
+                        to={to}
+                        icon="next"
+                        iconPosition="end"
+                        label={t('common.action.finish')}
+                      />
+                    ) : (
+                      <span className="pw-muted">
+                        {t('console.home.drafts.noScreen')}
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           )}
         </Card>
