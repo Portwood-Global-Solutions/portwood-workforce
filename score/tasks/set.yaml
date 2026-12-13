@@ -568,7 +568,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "Build the rest of the plan's rule kinds, which PW_SampleDataRules (SET-008) hands to them: PW_SampleDataPeople (firstName, lastName, fullName, email, phone, company, byAge, guardian, household), PW_SampleDataPlaces (street, city, state, postalCode, geo, timeZone, ip, userAgent), and PW_SampleDataWords (sentence, paragraph, code, digest), drawing from the word lists in PW_SampleDataPlan. Emails use example.org only, phone numbers use the 555-01xx range, and a household shares one last name and street. The same seed gives the same records."
+    goal: "Build the rest of the plan's rule kinds, which PW_SampleDataRules (SET-008) hands to them: PW_SampleDataPeople (firstName, lastName, fullName, email, phone, company, byAge, guardian, household), PW_SampleDataPlaces (street, city, state, postalCode, geo, timeZone, ip, userAgent), and PW_SampleDataWords (sentence, paragraph, code, digest), drawing from the word lists in PW_SampleDataPlan. Emails use example.org only, phone numbers use the 555-01xx range, and a household shares one last name and street. The same seed gives the same records. The household kind follows the plan's solo option (A15): everyone not in a family household gets a household Account of their own, named from their own name (repeats allowed, unlike family households), and manages it, as tools/sample-data/households.ts does. Only family households shape ages, and sample birthdates outside them are adults, so every minor's guardian manages the minor's household."
     score_slices:
       - score/model/generated/sample-data-plan.json
       - tools/sample-data/households.ts

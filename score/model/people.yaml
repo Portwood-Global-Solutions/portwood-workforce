@@ -58,7 +58,7 @@ objects:
         type: Date
         label: Birthdate
         help: Date of birth. Used for minimum ages and the minor check.
-        sample: { kind: date, days: [-27000, -4800] }
+        sample: { kind: date, days: [-27000, -6600] }
         access: { shiftLead: none, eventStaff: none }
         sensitive: { level: Restricted, compliance: [PII, COPPA] }
       MailingCity:
@@ -77,8 +77,9 @@ objects:
         help: The household or company account.
         sample:
           kind: household
-          share: 0.1
+          share: 0.2
           size: [2, 4]
+          solo: true
           accountName: '{LastName} Household'
           accountFlag: PW_Is_Household__c
           managerFlag: PW_Manages_Household__c
