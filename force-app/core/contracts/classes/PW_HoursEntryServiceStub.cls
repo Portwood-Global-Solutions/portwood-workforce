@@ -49,11 +49,16 @@ public inherited sharing class PW_HoursEntryServiceStub implements PW_IHoursEntr
     }
 
     /**
-     * Not built yet: totals for people (Volunteer 360 header, volunteer summary card).
+     * Not built yet: totals for people (Volunteer 360 header, volunteer summary card). A26: with
+     * the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the
+     * person's Approved hours on Completed Assignments and Approved Time Entries dated in the
+     * range, start and end included (two aggregate queries); without one those fields are blank and
+     * the rest is unchanged. Impact reports use it (IMP-008).
      * @param contactIds Contact ids. At most 200 items.
+     * @param range Range. Optional.
      * @return never returns; throws PW_Error_Not_Implemented
      */
-    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds) {
+    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) {
         throw PW_ContractSupport.notImplemented('Hours.getHoursTotals');
     }
 

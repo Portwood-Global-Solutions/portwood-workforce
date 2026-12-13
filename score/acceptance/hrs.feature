@@ -404,7 +404,7 @@ Feature: Hours
     And a coordinator with the PW_Coordinator permission set group
     When the coordinator asks for totals for all 200
     Then the answer has 200 entries
-    And the call stays within 2 SOQL queries, 0 DML statements, and 500 ms of CPU
+    And the call stays within 4 SOQL queries, 0 DML statements, and 500 ms of CPU
 
   @card:HRS-002 @api @op:Hours.recalculateTotals @system
   Scenario: Nightly and on demand, roll hours from Assignments and Time Entries up to each Contact
@@ -1030,3 +1030,21 @@ Feature: Hours
     Given a regression org seeded with 2,000 Assignments and Time Entries from the sample data plan
     When each report in the Portwood Hours folder runs
     Then each report finishes inside the standard report limits
+
+  @card:HRS-014 @api @op:Hours.getHoursTotals
+  Scenario: Totals for a date range count only the hours dated in it
+    Given Portwood Settings has Value of an Hour 34.79
+    And "Ana Ruiz" has a Completed Assignment with 3.00 Approved hours on 2027-03-05
+    And Ana has Approved Time Entries of 2.00 hours on 2027-03-31 and 4.00 hours on 2027-04-01, and a Pending Time Entry of 1.00 hours on 2027-03-10
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator asks for Ana's totals from 2027-03-01 to 2027-03-31
+    Then Ana's entry has rangeHours 5.00, rangeValueOfTime 173.95, and rangeShifts 1
+    And asking without a range gives no rangeHours and the same hoursThisYear and lifetimeHours as before
+
+  @card:HRS-014 @api @op:Hours.getHoursTotals @bulk
+  Scenario: Totals for 200 people over a date range in one call
+    Given 200 Contacts, each with Approved hours dated last month, made by the factory
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator asks for totals for all 200 for last month
+    Then the answer has 200 entries, each with rangeHours
+    And the call stays within 4 SOQL queries, 0 DML statements, and 500 ms of CPU

@@ -145,7 +145,7 @@ cards:
         - Print the impact report through the document provider (PDF natively, branded with DocGen)
     test_plan:
       unit:
-        - 'getImpactReport: The funder impact report for a period, programs, or a grant; budget 6 SOQL, 0 DML,
+        - 'getImpactReport: The funder impact report for a period, programs, or a grant; budget 10 SOQL, 0 DML,
           6000 ms CPU'
         - 'exportHoursCsv: The grant hours export - volunteer, date, program, hours, value - as CSV; budget 4
           SOQL, 1 DML, 8000 ms CPU'
@@ -178,7 +178,7 @@ cards:
     screens:
       - impact-metrics
     goal: 'Impact metrics the org counts (meals served, trees planted): add a metric, its unit, and its program
-      (or org-wide); retire a metric (never delete it); log impact for a shift.'
+      (or org-wide); retire a metric (never delete it); log impact for a shift. A26: adding a metric and Log impact stay single-screen forms, not wizards, because each is one screen of fewer than 5 fields (decision D14).'
     score_slices:
       - score/contracts/impact.yaml#saveMetric
       - score/contracts/impact.yaml#listMetrics
@@ -462,6 +462,65 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 60
+  - id: IMP-008
+    title: 'Impact service: report hours through the hours service'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A26: IMP-002 summed Time Entries itself because Hours.getHoursTotals had no date range, so the
+      report could disagree with the rest of Portwood (it left out hours recorded on Assignments at
+      check-out, D4). Take the report's hours and valueOfTime from Hours.getHoursTotals with the report's range
+      (HRS-014), through the generated PW_HoursServices accessor, for the report's volunteers, 200 per call:
+      the sum of rangeHours and of rangeValueOfTime. Keep the report's own reads for the rows by program and
+      for unduplicatedVolunteers. The budget is for a report of up to 200 volunteers; each further 200 adds 4
+      SOQL. If a real report would pass 100 SOQL, tell the conductor. A follow-up of IMP-002, in its report
+      service and selector."
+    score_slices:
+      - score/contracts/impact.yaml#getImpactReport
+      - score/contracts/hours.yaml#getHoursTotals
+    implements: []
+    consumes:
+      - Hours.getHoursTotals
+    follows:
+      - IMP-002
+    files:
+      - force-app/core/impact/classes/PW_ImpactReportService.cls
+      - force-app/core/impact/classes/PW_ImpactReportSelector.cls
+    test_files:
+      - force-app/core/impact/classes/PW_ImpactReportHoursTest.cls
+      - tests/regression/api/imp/IMP-008.spec.ts
+    read_only:
+      - score/contracts/impact.yaml
+      - score/contracts/hours.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/imp.feature
+    depends_on:
+      - IMP-002
+      - HRS-014
+    acceptance:
+      feature: score/acceptance/imp.feature
+      scenarios:
+        - The impact report counts shift hours and logged hours the same way as the hours screens
+    test_plan:
+      unit:
+        - "getImpactReport: hours and valueOfTime equal the sum of getHoursTotals' rangeHours and
+          rangeValueOfTime for the report's volunteers; budget 10 SOQL, 0 DML, 6000 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - an impact report over 200 volunteers with hours in the range stays within its budget
+      negative:
+        - hours dated outside the report's range, and Pending hours, are not counted
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/imp/IMP-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: IMP-006
     title: 'Catch up the IMP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -480,6 +539,7 @@ cards:
       - IMP-004
       - IMP-005
       - IMP-007
+      - IMP-008
     files: []
     test_files: []
     read_only:
@@ -491,6 +551,7 @@ cards:
       - IMP-004
       - IMP-005
       - IMP-007
+      - IMP-008
     acceptance:
       feature: score/acceptance/imp.feature
       scenarios: []
@@ -502,6 +563,7 @@ cards:
         - 'IMP-004: tests written apart from the code (ImpactReportScreen.test.tsx); regression scripts tests/regression/ui/imp/IMP-004.spec.ts and tests/regression/api/imp/IMP-004.spec.ts pass every scenario, with no fixme; the article make-an-impact-report-for-funders with a screenshot of every step'
         - 'IMP-005: tests written apart from the code; regression scripts tests/regression/ui/imp/IMP-005.spec.ts and tests/regression/api/imp/IMP-005.spec.ts pass every scenario, with no fixme; the article report-on-outcomes with a screenshot of every step'
         - 'IMP-007: regression scripts tests/regression/api/imp/IMP-007.spec.ts pass every scenario, with no fixme'
+        - 'IMP-008: tests written apart from the code (PW_ImpactReportHoursTest.cls); regression scripts tests/regression/api/imp/IMP-008.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -510,4 +572,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2400
+      changed_lines: 2800

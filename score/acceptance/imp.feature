@@ -193,7 +193,7 @@ Feature: Impact
     And the "Students Tutored" row for "Tutoring" has suppressed true and shows no value, because 3 volunteers is fewer than 10
     And suppressedGroups is 1
     And the pending hours are not counted
-    And the call stays within 6 SOQL queries and 0 DML statements
+    And the call stays within 10 SOQL queries and 0 DML statements
 
   @card:IMP-002 @api @op:Impact.getImpactReport @negative
   Scenario: An impact report whose end date is before its start date is refused
@@ -208,7 +208,7 @@ Feature: Impact
     And a coordinator
     When the coordinator asks for the impact report for last month and "Food Pantry"
     Then the answer adds up all 200 time entries and all 200 impact entries
-    And the call stays within 6 SOQL queries, 0 DML statements, and 6000 ms of CPU
+    And the call stays within 10 SOQL queries, 0 DML statements, and 6000 ms of CPU
 
   @card:IMP-002 @api @op:Impact.getImpactReport @negative @security
   Scenario: A user without a Portwood permission set gets an empty impact report
@@ -401,3 +401,11 @@ Feature: Impact
     When each looks for the Impact report and dashboard folders
     Then "Kim Diaz" can open both folders and run the reports, but not change the folders
     And "Una Unlisted" sees neither folder
+
+  @card:IMP-008 @api @op:Impact.getImpactReport
+  Scenario: The impact report counts shift hours and logged hours the same way as the hours screens
+    Given Portwood Settings has Value of an Hour 34.79
+    And a Program "Food Pantry" where "Ana Ruiz" has a Completed Assignment with 3.00 Approved hours and an Approved Time Entry of 2.00 hours, both dated last month
+    And a coordinator
+    When the coordinator asks for the impact report for last month and "Food Pantry"
+    Then the report's hours are 5.00 and its valueOfTime is 173.95, the same as Hours.getHoursTotals answers for Ana for last month

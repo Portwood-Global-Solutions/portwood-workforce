@@ -364,7 +364,7 @@ cards:
       PW_ChapterSharingJob. Writes shares and groups through PW_ChaptersSharingSystem (without sharing, with a
       header comment: a coordinator who moves a record cannot share it with another chapter's group in user
       mode). Queries go in PW_ChaptersSharingSelector with bind variables. Setup objects (Group,
-      GroupMember) are written in a separate transaction from the shares (mixed DML)."
+      GroupMember) are written in a separate transaction from the shares (mixed DML). A26: also implement queueSharing with the Queueable PW_ChapterSharingQueue, as built: one run per call while a Queueable is left (A25), so services can share new and moved records at once; SHF-012 is the first caller."
     score_slices:
       - score/contracts/chapters.yaml#Sharing
       - score/model/programs.yaml#PW_Chapter__c
@@ -374,20 +374,24 @@ cards:
       - score/model/scheduling.yaml#PW_Placement__c
       - score/model/intake.yaml#PW_Application__c
       - score/model/partners.yaml#PW_Team_Day_Request__c
+      - score/contracts/chapters.yaml#queueSharing
     implements:
       - Chapters.recalculateSharing
       - Chapters.shareChapterRecords
+      - Chapters.queueSharing
     consumes: []
     files:
       - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
       - force-app/core/chapters/classes/PW_ChapterSharingJob.cls
+      - force-app/core/chapters/classes/PW_ChapterSharingQueue.cls
     test_files:
       - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelectorTest.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSystemTest.cls
       - force-app/core/chapters/classes/PW_ChapterSharingJobTest.cls
+      - force-app/core/chapters/classes/PW_ChapterSharingQueueTest.cls
       - tests/regression/api/chp/CHP-005.spec.ts
     read_only:
       - score/contracts/chapters.yaml
@@ -419,6 +423,9 @@ cards:
       bulk:
         - recalculateSharing with 200 items in one call stays within its budget
         - shareChapterRecords with 200 items in one call stays within its budget
+        - queueSharing for 200 records enqueues one job, and a second call in the same transaction enqueues a
+          second job with its own records, so neither waits for the nightly run (A25)
+        - with no Queueable left, queueSharing answers 0, queues nothing, and does not throw
       negative:
         - recalculateSharing refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
@@ -527,7 +534,7 @@ cards:
     section: service
     effort: xhigh
     user_facing: false
-    goal: 'A15: change shareChapterRecords as score/contracts/chapters.yaml now says. Every volunteer Contact is
+    goal: "A15: change shareChapterRecords as score/contracts/chapters.yaml now says. Every volunteer Contact is
       shared Read/Edit with PW_All_Staff, and with their chapter group when they have one. Read the Contact
       default from Organization.DefaultContactAccess (not EntityDefinition, which answered Private for
       Controlled by Parent in the A15 check): Private or Read gives a Manual ContactShare; Controlled by Parent
@@ -540,14 +547,11 @@ cards:
       our scratch orgs, so typed code would break the deploy and the package install there. A volunteer with
       no Account is skipped (the share would be saved and give no access); PW_HouseholdJob runs at 01:30,
       before PW_ChapterSharingJob at 02:30, so the nightly run shares them once they have one. A follow-up of
-      CHP-005 and CHP-007, in their sharing files. Also implement queueSharing with the Queueable
-      PW_ChapterSharingQueue (one enqueue per call while a Queueable is left, A25), so services can share new and moved records at
-      once; SHF-012 is the first caller.'
+      CHP-005 and CHP-007, in their sharing files. queueSharing and PW_ChapterSharingQueue are CHP-005's (A26)."
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
       - score/model/README.md
-    implements:
-      - Chapters.queueSharing
+    implements: []
     consumes: []
     follows:
       - CHP-005
@@ -556,10 +560,8 @@ cards:
       - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
-      - force-app/core/chapters/classes/PW_ChapterSharingQueue.cls
     test_files:
       - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
-      - force-app/core/chapters/classes/PW_ChapterSharingQueueTest.cls
       - tests/regression/api/chp/CHP-008.spec.ts
     read_only:
       - score/contracts/chapters.yaml
@@ -590,9 +592,6 @@ cards:
           @IsTest(testFor=...)
       bulk:
         - 200 volunteers with household Accounts are shared in one call within the budget
-        - queueSharing for 200 records enqueues one job, and a second call in the same transaction enqueues a
-          second job with its own records, so neither waits for the nightly run (A25)
-        - with no Queueable left, queueSharing answers 0, queues nothing, and does not throw
       negative:
         - a company Account gets a Read share only, so the other Contacts of the company are not opened for
           editing

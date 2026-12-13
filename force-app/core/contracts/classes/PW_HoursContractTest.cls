@@ -33,7 +33,7 @@ private class PW_HoursContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_HoursController.getHoursTotals(null);
+                PW_HoursController.getHoursTotals(null, null);
                 Assert.fail('getHoursTotals should answer with a labeled error from the stub');
             } catch (AuraHandledException error) {
                 Assert.areEqual('Hours.getHoursTotals', PW_ContractSupport.lastNotImplemented, 'The controller should call getHoursTotals on the service');

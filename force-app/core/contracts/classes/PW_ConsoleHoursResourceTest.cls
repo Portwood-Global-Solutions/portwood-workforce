@@ -312,10 +312,11 @@ private class PW_ConsoleHoursResourceTest {
         /**
          * Records Hours.getHoursTotals and answers with a sample.
          * @param contactIds Contact ids. At most 200 items.
+         * @param range Range. Optional.
          * @return one entry per item: a person's totals, as the rollup stores them.
          */
-        public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds) {
-            return (List<PW_HoursTotalsDto>) RECORDER.answer('getHoursTotals', new List<Object>{ contactIds }, new List<PW_HoursTotalsDto>{ new PW_HoursTotalsDto() });
+        public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) {
+            return (List<PW_HoursTotalsDto>) RECORDER.answer('getHoursTotals', new List<Object>{ contactIds, range }, new List<PW_HoursTotalsDto>{ new PW_HoursTotalsDto() });
         }
 
         /**

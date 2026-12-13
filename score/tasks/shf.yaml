@@ -955,7 +955,7 @@ cards:
     section: catchup
     effort: high
     user_facing: false
-    goal: 'Do the work the Movement 1 fast lane deferred for the SHF cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    goal: 'Do the work the Movement 1 fast lane deferred for the SHF cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass. A26: SHF-001, SHF-002, and SHF-012 merged with their regression scripts still all test.fixme (tests/regression/api/shf/SHF-001.spec.ts, SHF-002.spec.ts, SHF-012.spec.ts). This card stays open until each of those scenarios is a real test that passes.'
     score_slices:
       - score/tasks/shf.yaml
       - score/acceptance/shf.feature
@@ -1008,6 +1008,7 @@ cards:
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+        - 'SHF-001, SHF-002, and SHF-012: every scenario in their API regression scripts is a real test that passes, with no test.fixme left (A26)'
       guest: []
       blue_button: []
       regression: {}

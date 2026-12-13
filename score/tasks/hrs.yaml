@@ -218,7 +218,7 @@ cards:
           600 ms CPU"
         - "getMyHoursTotals: The signed-in person's totals and the value of their time (My Dashboard, hours
           statement); budget 2 SOQL, 0 DML, 300 ms CPU"
-        - 'getHoursTotals: Totals for people (Volunteer 360 header, volunteer summary card); budget 2 SOQL, 0
+        - 'getHoursTotals: Totals for people (Volunteer 360 header, volunteer summary card); budget 4 SOQL, 0
           DML, 500 ms CPU'
         - 'recalculateTotals: Nightly and on demand, roll hours from Assignments and Time Entries up to each
           Contact; budget 4 SOQL, 1 DML, 5000 ms CPU'
@@ -1183,6 +1183,66 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: HRS-014
+    title: 'Hours service: totals for a date range'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A26: Hours.getHoursTotals had no date range, so IMP-002 summed Time Entries itself. Add the optional
+      range (DateRange): with it, each HoursTotals also answers rangeHours (Approved hours on Completed
+      Assignments and Approved Time Entries dated in the range, start and end included), rangeValueOfTime
+      (rangeHours times the Value of an Hour setting), and rangeShifts (Completed Assignments in the range),
+      from two aggregate queries grouped by Contact, with bind variables and WITH USER_MODE. Without a range
+      those fields are blank and nothing else changes, so the Volunteer 360 header and getMyHoursTotals keep
+      working. A follow-up of HRS-002, in its entry service and selector.'
+    score_slices:
+      - score/contracts/hours.yaml#getHoursTotals
+      - score/model/scheduling.yaml#PW_Assignment__c
+      - score/model/scheduling.yaml#PW_Time_Entry__c
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements: []
+    consumes: []
+    follows:
+      - HRS-002
+    files:
+      - force-app/core/hours/classes/PW_HoursEntryService.cls
+      - force-app/core/hours/classes/PW_HoursEntrySelector.cls
+    test_files:
+      - force-app/core/hours/classes/PW_HoursRangeTotalsTest.cls
+      - tests/regression/api/hrs/HRS-014.spec.ts
+    read_only:
+      - score/contracts/hours.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/hrs.feature
+    depends_on:
+      - HRS-002
+    acceptance:
+      feature: score/acceptance/hrs.feature
+      scenarios:
+        - Totals for a date range count only the hours dated in it
+        - Totals for 200 people over a date range in one call
+    test_plan:
+      unit:
+        - 'getHoursTotals with a range: rangeHours, rangeValueOfTime, and rangeShifts count only Approved hours
+          dated in the range, start and end included; budget 4 SOQL, 0 DML, 500 ms CPU'
+        - without a range the three fields are blank and the other totals are unchanged
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - getHoursTotals for 200 people over a range stays within its budget
+      negative:
+        - Pending and Rejected hours, and hours dated a day outside the range, are not counted
+        - a range whose end is before its start is refused with PW_Error_Validation
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/hrs/HRS-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: HRS-013
     title: 'Catch up the HRS cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1207,6 +1267,7 @@ cards:
       - HRS-010
       - HRS-011
       - HRS-012
+      - HRS-014
     files: []
     test_files: []
     read_only:
@@ -1224,6 +1285,7 @@ cards:
       - HRS-010
       - HRS-011
       - HRS-012
+      - HRS-014
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios: []
@@ -1241,6 +1303,7 @@ cards:
         - 'HRS-010: tests written apart from the code (LeadApprovalsScreen.test.tsx); regression scripts tests/regression/ui/hrs/HRS-010.spec.ts and tests/regression/api/hrs/HRS-010.spec.ts pass every scenario, with no fixme; the article approve-hours-and-find-cover-as-a-shift-lead with a screenshot of every step; a red team pass over its guest and public paths'
         - 'HRS-011: tests written apart from the code (pwVolunteerSummary.test.js); regression scripts tests/regression/ui/hrs/HRS-011.spec.ts and tests/regression/api/hrs/HRS-011.spec.ts pass every scenario, with no fixme; the article see-a-volunteer-at-a-glance with a screenshot of every step'
         - 'HRS-012: tests written apart from the code; regression scripts tests/regression/ui/hrs/HRS-012.spec.ts and tests/regression/api/hrs/HRS-012.spec.ts pass every scenario, with no fixme; the article report-on-volunteer-hours with a screenshot of every step'
+        - 'HRS-014: tests written apart from the code (PW_HoursRangeTotalsTest.cls); regression scripts tests/regression/api/hrs/HRS-014.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1249,4 +1312,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 5200

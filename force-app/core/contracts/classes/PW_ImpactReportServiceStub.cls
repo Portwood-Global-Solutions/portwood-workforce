@@ -8,7 +8,10 @@
  */
 public inherited sharing class PW_ImpactReportServiceStub implements PW_IImpactReportService {
     /**
-     * Not built yet: the funder impact report for a period, programs, or a grant.
+     * Not built yet: the funder impact report for a period, programs, or a grant. A26: hours and
+     * valueOfTime come from Hours.getHoursTotals with the report's range, 200 of the report's
+     * volunteers per call, so the report counts hours the way the rest of Portwood does; budget for
+     * a report of up to 200 volunteers.
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */

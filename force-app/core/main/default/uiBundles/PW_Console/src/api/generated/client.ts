@@ -224,7 +224,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.logHours', input);
   }
 
-  /** Totals for people (Volunteer 360 header, volunteer summary card). */
+  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. Impact reports use it (IMP-008). */
   getHoursTotals(input: InputOf<'Hours.getHoursTotals'>): Promise<OutputOf<'Hours.getHoursTotals'>> {
     return this.transport.invoke('Hours.getHoursTotals', input);
   }
@@ -263,7 +263,7 @@ export class ImpactClient {
     return this.transport.invoke('Impact.logImpact', input);
   }
 
-  /** The funder impact report for a period, programs, or a grant. */
+  /** The funder impact report for a period, programs, or a grant. A26: hours and valueOfTime come from Hours.getHoursTotals with the report's range, 200 of the report's volunteers per call, so the report counts hours the way the rest of Portwood does; budget for a report of up to 200 volunteers. */
   getImpactReport(input: InputOf<'Impact.getImpactReport'>): Promise<OutputOf<'Impact.getImpactReport'>> {
     return this.transport.invoke('Impact.getImpactReport', input);
   }
@@ -287,7 +287,7 @@ export class ImportClient {
     this.transport = transport;
   }
 
-  /** Read a spreadsheet, guess the column matches, and count likely duplicates. */
+  /** Read a spreadsheet, guess the column matches, and count likely duplicates. A26: the file is a FileInput, so it is at most 2 MB (A21), and it may hold at most 5,000 rows; a readable file with more rows is refused with PW_Error_Mig_Too_Many_Rows, not PW_Error_Mig_Bad_File. A 2 MB file of 5,000 rows stages within this budget. */
   stageFile(input: InputOf<'Import.stageFile'>): Promise<OutputOf<'Import.stageFile'>> {
     return this.transport.invoke('Import.stageFile', input);
   }
@@ -310,6 +310,16 @@ export class ImportClient {
   /** Remove every record one batch created and restore what it updated, from each Import Row's What It Did and Values Before. Works for 7 days after the import. */
   undoImport(input: InputOf<'Import.undoImport'>): Promise<OutputOf<'Import.undoImport'>> {
     return this.transport.invoke('Import.undoImport', input);
+  }
+
+  /** How far one batch has got (A26): the import wizard asks every few seconds while PW_ImportJob runs and shows rows done of the total, then the counts when the batch is Completed or Failed. */
+  getImportBatch(input: InputOf<'Import.getImportBatch'>): Promise<OutputOf<'Import.getImportBatch'>> {
+    return this.transport.invoke('Import.getImportBatch', input);
+  }
+
+  /** Open a batch that was staged and not yet run, so the import wizard can pick it up (A26): a Volunteers for Salesforce migration staged on the Move screen, or a spreadsheet the admin left part way. Answers its preview; the wizard starts at Match columns for a Draft or Mapped batch and at Try 10 rows for a Checked one. A batch that is Importing, Completed, Failed, or Undone is refused with PW_Error_Mig_Already_Run. */
+  openStagedBatch(input: InputOf<'Import.openStagedBatch'>): Promise<OutputOf<'Import.openStagedBatch'>> {
+    return this.transport.invoke('Import.openStagedBatch', input);
   }
 
   /** Check whether Volunteers for Salesforce is installed and count its records, with describe checks only. */

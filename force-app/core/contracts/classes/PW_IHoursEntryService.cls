@@ -53,13 +53,18 @@ public interface PW_IHoursEntryService {
     PW_HoursTotalsDto getMyHoursTotals(PW_Identity identity);
 
     /**
-     * Totals for people (Volunteer 360 header, volunteer summary card).
+     * Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional
+     * range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's
+     * Approved hours on Completed Assignments and Approved Time Entries dated in the range, start
+     * and end included (two aggregate queries); without one those fields are blank and the rest is
+     * unchanged. Impact reports use it (IMP-008).
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
+     * @param range Range. Optional.
      * @return one entry per item: a person's totals, as the rollup stores them.
      */
-    List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds);
+    List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range);
 
     /**
      * Nightly and on demand, roll hours from Assignments and Time Entries up to each Contact.
