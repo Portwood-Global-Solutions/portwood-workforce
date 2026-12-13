@@ -1,0 +1,68 @@
+/* Insights: filters, tiles, the bar chart, and the answer panel. */
+.pw-insights__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--pw-space-4);
+  margin: 0 0 var(--pw-space-6);
+  padding: 0;
+  border: 0;
+}
+
+.pw-insights__filters legend {
+  margin-bottom: var(--pw-space-2);
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-insights__tiles,
+.pw-insights__actions,
+.pw-insights__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+  margin: var(--pw-space-4) 0;
+}
+
+.pw-insights__pages p {
+  margin: 0;
+}
+
+.pw-insights__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--pw-space-2);
+  block-size: calc(var(--pw-space-6) * 6);
+  margin-bottom: var(--pw-space-4);
+}
+
+.pw-insights__bar {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  block-size: 100%;
+}
+
+.pw-insights__bar-fill {
+  display: block;
+  background: var(--pw-color-brand-accent);
+  border-radius: var(--pw-radius-sm);
+}
+
+.pw-insights__bar-label {
+  overflow: hidden;
+  font-size: var(--pw-font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pw-insights__answer {
+  margin-top: var(--pw-space-4);
+}
+
+.pw-insights__answer-value {
+  margin: 0 0 var(--pw-space-2);
+  font-size: var(--pw-font-size-xl);
+  font-weight: var(--pw-font-weight-semibold);
+}

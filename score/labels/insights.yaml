@@ -1,0 +1,307 @@
+# Strings for the Insights page (score/screens/insights.yaml). Owner: INS-005.
+# insights.metric.* and insights.question.* are the label keys INS-002 sends with each tile and question.
+
+insights.page.title:
+  en: Insights
+  es: Datos
+  es_review: true
+  description: Page heading and menu item of the Insights page.
+insights.page.intro:
+  en: See how your volunteers are doing over time.
+  es: Mira cómo les va a tus voluntarios con el tiempo.
+  es_review: true
+  description: One line under the page heading.
+insights.filter.title:
+  en: What to show
+  es: Qué mostrar
+  es_review: true
+  description: Name of the filter group.
+insights.filter.metric:
+  en: Number
+  es: Número
+  es_review: true
+  description: Picks which number to show.
+insights.filter.metricHint:
+  en: Pick the number you want to see.
+  es: Elige el número que quieres ver.
+  es_review: true
+  description: Hint under the number picker.
+insights.filter.months:
+  en: How far back
+  es: Cuánto tiempo atrás
+  es_review: true
+  description: Picks how many months to show.
+insights.filter.months3:
+  en: Last 3 months
+  es: Últimos 3 meses
+  es_review: true
+  description: Range choice.
+insights.filter.months6:
+  en: Last 6 months
+  es: Últimos 6 meses
+  es_review: true
+  description: Range choice.
+insights.filter.months12:
+  en: Last 12 months
+  es: Últimos 12 meses
+  es_review: true
+  description: Range choice.
+insights.tile.previous:
+  en: 'Last month: {value}'
+  es: 'Mes pasado: {value}'
+  es_review: true
+  description: 'Under a tile: the number for the month before.'
+insights.tile.suppressed:
+  en: Too few people to show
+  es: Muy pocas personas para mostrar
+  es_review: true
+  description: Shown instead of a number drawn from a group too small to share.
+insights.trend.title:
+  en: By month
+  es: Por mes
+  es_review: true
+  description: Title of the trend chart and its table.
+insights.trend.caption:
+  en: '{metric} by month'
+  es: '{metric} por mes'
+  es_review: true
+  description: "Caption of the table of trend numbers. {metric} is the number's name."
+insights.trend.month:
+  en: Month
+  es: Mes
+  es_review: true
+  description: 'Column heading: the month.'
+insights.trend.value:
+  en: Number
+  es: Número
+  es_review: true
+  description: 'Column heading: the number for the month.'
+insights.trend.empty:
+  en: No numbers for these months yet.
+  es: Todavía no hay números para estos meses.
+  es_review: true
+  description: Shown when the trend has no points.
+insights.trend.hidden:
+  en: Hidden
+  es: Oculto
+  es_review: true
+  description: Table cell for a month whose group is too small to share.
+insights.value.percent:
+  en: '{value}%'
+  es: '{value} %'
+  es_review: true
+  description: A percent value.
+insights.value.hours:
+  en: '{value} hours'
+  es: '{value} horas'
+  es_review: true
+  description: A number of hours.
+insights.csv.download:
+  en: Download CSV
+  es: Descargar CSV
+  es_review: true
+  description: Button that makes a CSV file of the numbers on show.
+insights.csv.working:
+  en: Making the file…
+  es: Creando el archivo…
+  es_review: true
+  description: Shown while the CSV file is made.
+insights.csv.ready:
+  en: 'Your file {name} is ready.'
+  es: 'Tu archivo {name} está listo.'
+  es_review: true
+  description: 'Shown when the CSV is ready. {name} is the file name.'
+insights.csv.open:
+  en: Open the file
+  es: Abrir el archivo
+  es_review: true
+  description: Link to the CSV file.
+insights.ask.title:
+  en: Ask a question
+  es: Haz una pregunta
+  es_review: true
+  description: Title of the ready-made question list, and the button that opens it.
+insights.ask.hint:
+  en: Pick a question. We answer it for the months you picked.
+  es: Elige una pregunta. La respondemos para los meses que elegiste.
+  es_review: true
+  description: One line above the question list.
+insights.ask.caption:
+  en: Questions you can ask
+  es: Preguntas que puedes hacer
+  es_review: true
+  description: Caption of the question table.
+insights.ask.question:
+  en: Question
+  es: Pregunta
+  es_review: true
+  description: 'Column heading: the question.'
+insights.ask.answer:
+  en: Answer it
+  es: Responder
+  es_review: true
+  description: Button on a question row that answers it.
+insights.ask.answerTitle:
+  en: The answer
+  es: La respuesta
+  es_review: true
+  description: Title of the answer panel.
+insights.ask.report:
+  en: 'Open the report {name}'
+  es: 'Abrir el informe {name}'
+  es_review: true
+  description: "Link to the Salesforce report behind an answer. {name} is the report's name."
+insights.ask.point:
+  en: '{month}: {value}'
+  es: '{month}: {value}'
+  es_review: true
+  description: One month of an answer. {month} is the month, {value} its number.
+insights.ask.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: Which page of the question list is on show.
+insights.ask.previous:
+  en: Back
+  es: Atrás
+  es_review: true
+  description: Shows the previous page of questions.
+insights.ask.next:
+  en: More
+  es: Más
+  es_review: true
+  description: Shows the next page of questions.
+insights.rebuild.open:
+  en: Rebuild past days
+  es: Reconstruir días pasados
+  es_review: true
+  description: "Button, for admins only, that starts the rebuild wizard; also the wizard's title."
+insights.rebuild.range.name:
+  en: Days
+  es: Días
+  es_review: true
+  description: Step name in the progress list.
+insights.rebuild.range.question:
+  en: Which days should we count again?
+  es: '¿Qué días debemos volver a contar?'
+  es_review: true
+  description: "The rebuild wizard's question."
+insights.rebuild.range.hint:
+  en: Do this after an import or a merge. Last week is filled in.
+  es: Hazlo después de importar o combinar. La semana pasada ya está puesta.
+  es_review: true
+  description: Hint for the rebuild question.
+insights.rebuild.range.start:
+  en: First day
+  es: Primer día
+  es_review: true
+  description: 'Date field: the first day to rebuild.'
+insights.rebuild.range.end:
+  en: Last day
+  es: Último día
+  es_review: true
+  description: 'Date field: the last day to rebuild.'
+insights.rebuild.range.endsBeforeStart:
+  en: The last day must be on or after the first day.
+  es: El último día debe ser igual o posterior al primero.
+  es_review: true
+  description: Error when the last day is before the first day.
+insights.rebuild.range.future:
+  en: Pick days that have already passed.
+  es: Elige días que ya pasaron.
+  es_review: true
+  description: Error when a day is in the future.
+insights.rebuild.review.days:
+  en: 'We will count {start} to {end} again.'
+  es: 'Volveremos a contar del {start} al {end}.'
+  es_review: true
+  description: 'Review sentence. {start} and {end} are dates.'
+
+insights.rebuild.done:
+  plural:
+    one: { en: '{count} day will be rebuilt.', es: '{count} día se reconstruirá.' }
+    other: { en: '{count} days will be rebuilt.', es: '{count} días se reconstruirán.' }
+  es_review: true
+  description: 'Shown after the rebuild starts. {count} is the number of days queued.'
+
+insights.metric.activePeople:
+  en: Active people
+  es: Personas activas
+  es_review: true
+  description: Name of a number on the Insights page.
+insights.metric.hours:
+  en: Hours
+  es: Horas
+  es_review: true
+  description: Name of a number on the Insights page.
+insights.metric.shiftsFilled:
+  en: Shifts filled
+  es: Turnos cubiertos
+  es_review: true
+  description: Name of a number on the Insights page.
+insights.metric.fillRate:
+  en: Fill rate
+  es: Tasa de cobertura
+  es_review: true
+  description: Name of a number on the Insights page.
+insights.metric.noShowRate:
+  en: No-show rate
+  es: Tasa de ausencias
+  es_review: true
+  description: Name of a number on the Insights page.
+insights.metric.newPeople:
+  en: New people
+  es: Personas nuevas
+  es_review: true
+  description: Name of a number on the Insights page.
+insights.metric.lapsedPeople:
+  en: People who stopped coming
+  es: Personas que dejaron de venir
+  es_review: true
+  description: Name of a number on the Insights page.
+insights.metric.retentionRate:
+  en: People who came back
+  es: Personas que volvieron
+  es_review: true
+  description: Name of a number on the Insights page.
+
+insights.question.how.many.active.people:
+  en: How many people helped?
+  es: '¿Cuántas personas ayudaron?'
+  es_review: true
+  description: A ready-made question on the Insights page.
+insights.question.how.many.hours:
+  en: How many hours did people give?
+  es: '¿Cuántas horas dio la gente?'
+  es_review: true
+  description: A ready-made question on the Insights page.
+insights.question.how.many.shifts.filled:
+  en: How many shift spots were filled?
+  es: '¿Cuántos lugares en turnos se cubrieron?'
+  es_review: true
+  description: A ready-made question on the Insights page.
+insights.question.how.full.are.shifts:
+  en: How full are our shifts?
+  es: '¿Qué tan llenos están nuestros turnos?'
+  es_review: true
+  description: A ready-made question on the Insights page.
+insights.question.how.many.no.shows:
+  en: How often do people not show up?
+  es: '¿Con qué frecuencia la gente no se presenta?'
+  es_review: true
+  description: A ready-made question on the Insights page.
+insights.question.how.many.new.volunteers:
+  en: How many new volunteers did we get?
+  es: '¿Cuántos voluntarios nuevos tuvimos?'
+  es_review: true
+  description: A ready-made question on the Insights page.
+insights.question.how.many.lapsed:
+  en: How many people stopped coming?
+  es: '¿Cuántas personas dejaron de venir?'
+  es_review: true
+  description: A ready-made question on the Insights page.
+insights.question.how.many.come.back:
+  en: How many people keep coming back?
+  es: '¿Cuántas personas siguen volviendo?'
+  es_review: true
+  description: A ready-made question on the Insights page.

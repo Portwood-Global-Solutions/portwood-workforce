@@ -1,0 +1,55 @@
+# The Insights page in the Portwood Console. Owner: INS-005.
+# Built in force-app/core/main/default/uiBundles/PW_Console/src/screens/insights/.
+key: insights
+card: INS-005
+app: console
+route: insights
+deep_link: '{{org}}/app/c__PW_Console#/insights'
+title: insights.page.title
+help: read-your-volunteer-numbers
+menu: { section: reports, label: insights.page.title, icon: list, order: 10 }
+kind: dashboard # filters, a tile, a trend with its table, a CSV, and ready-made questions
+loads:
+  - Insights.getInsights # on open and whenever the number or the months change
+  - Insights.listQuestions # when Ask a question opens
+  - Setup.getSetupStatus # only to learn whether to show Rebuild past days (admins may read it; others are refused)
+actions:
+  - Insights.exportInsightsCsv # Download CSV, for the same filters as the chart
+  - Insights.answerQuestion # Answer it, for the months picked
+links:
+  - { label: insights.rebuild.open, to: insights/rebuild } # admins only
+regions:
+  filters:
+    fields: [metric, months]
+    rules:
+      - One number at a time, by month; the last 3, 6, or 12 months (12 by default).
+  tile:
+    rules:
+      - The number for the range, with the number for last month beside it.
+      - A number drawn from fewer people than Small Group Size shows Too few people to show.
+  trend:
+    rules:
+      - Bars are for the eye only; a table of the same numbers by month is always on show.
+      - Hidden months say Hidden in the table.
+  csv:
+    rules:
+      - Download CSV sends the same query as the chart, so the file matches it.
+  questions:
+    page_size: 25
+    rules:
+      - Sorted by their words, then by key; Back and More page through them.
+      - Answer it shows the number, a list by month, and a link to the report behind it.
+      - A failed call shows its plain message, never raw JSON.
+wizards:
+  insights-rebuild:
+    route: insights/rebuild
+    steps: [range]
+    rules:
+      - Last week (Monday to Sunday) is filled in.
+      - The last day must not be before the first day, must have passed, and the range is five years or less.
+      - Publish calls Insights.rebuildSnapshots and says how many days will be rebuilt.
+errors:
+  - PW_Error_Validation
+  - PW_Error_Ins_Unknown_Metric
+  - PW_Error_Ins_Range_Too_Long
+  - PW_Error_Ins_Unknown_Question
