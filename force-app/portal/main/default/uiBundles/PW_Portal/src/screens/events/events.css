@@ -1,0 +1,44 @@
+.pw-portal-events__scroll {
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+.pw-portal-events__when {
+  display: flex;
+  flex-direction: column;
+}
+
+.pw-portal-events__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block-start: var(--pw-space-4);
+}
+
+.pw-portal-events__description {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.pw-portal-events__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.pw-portal-events__form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--pw-space-3);
+}
+
+.pw-portal-events__code {
+  font-family: var(--pw-font-family-mono);
+  font-size: var(--pw-font-size-2xl);
+  letter-spacing: var(--pw-space-1);
+  overflow-wrap: anywhere;
+}

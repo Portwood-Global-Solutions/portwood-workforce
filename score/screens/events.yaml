@@ -1,0 +1,44 @@
+# Portal pages: public Events, one event with sign-up, and My tickets (card EVT-006).
+# Code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/events/
+key: events
+card: EVT-006
+labels: score/labels/events.yaml
+article: register-for-an-event
+routes:
+  - path: /events
+    title: portalEvents.list.title
+    kind: list
+    access: public
+    menu: { label: portalEvents.menu, icon: calendar }
+    calls: [EventRegistration.listPublicEvents]
+    shows: Upcoming public events, 25 a page, soonest or latest first, with date, place, and spots left.
+  - path: /events/:eventId
+    title: the event's name
+    kind: page
+    access: public
+    calls: [EventRegistration.getPublicEvent, EventRegistration.registerPublic, EventRegistration.registerMe]
+    shows: >-
+      The description as plain text, the tickets, the agenda, and Sign up. A guest gives first name, last
+      name, and email (registerPublic, no session sent) and sees the check-your-email message. A signed-in
+      volunteer picks only a ticket when there is more than one (registerMe). A full event offers Join the
+      waitlist (joinWaitlist true).
+    errors:
+      PW_Error_Evt_Not_Published: page
+      PW_Error_Validation: form
+      PW_Error_Rate_Limited: form
+      PW_Error_Evt_Registration_Closed: form
+      PW_Error_Evt_Too_Young: form
+      PW_Error_Evt_Sold_Out: form
+      PW_Error_Not_Authorized: the shell clears the session and the page goes to Sign in
+  - path: /events/tickets
+    title: portalEvents.tickets.title
+    kind: list
+    access: signedIn
+    menu: { label: portalEvents.menu.tickets, icon: check }
+    calls: [EventRegistration.listMyTickets, EventRegistration.cancelMyRegistration]
+    shows: >-
+      Each ticket with its status, date, place, people, and ticket code, and Cancel my spot for a Registered
+      or Waitlisted ticket.
+    gaps:
+      - The ticket code shows as text; a QR image needs a bundled QR library in the portal's package.json.
+      - RegistrationResult has no waitlist position, so the page says "You're on the waitlist" without the number.

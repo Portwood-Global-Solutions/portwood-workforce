@@ -1,0 +1,339 @@
+# Strings of the portal Events pages (card EVT-006, screen events).
+# Format: score/labels/README.md.
+
+events.register.checkEmail:
+  en: Thanks! Check your email for your ticket.
+  es: ¡Gracias! Revisa tu correo electrónico para ver tu boleto.
+  es_review: true
+  description: The answer to a public registration (registerPublic messageKey). Same words for every email.
+
+portalEvents.menu:
+  en: Events
+  es: Eventos
+  es_review: true
+  description: Portal menu entry for the Events page.
+
+portalEvents.menu.tickets:
+  en: My tickets
+  es: Mis boletos
+  es_review: true
+  description: Portal menu entry for My tickets.
+
+portalEvents.list.title:
+  en: Events
+  es: Eventos
+  es_review: true
+  description: Heading of the public Events page.
+
+portalEvents.list.intro:
+  en: Pick an event to see the details and sign up.
+  es: Elige un evento para ver los detalles e inscribirte.
+  es_review: true
+  description: Line under the Events heading.
+
+portalEvents.list.caption:
+  en: Upcoming events
+  es: Próximos eventos
+  es_review: true
+  description: Caption of the events table.
+
+portalEvents.list.empty:
+  en: There are no events to sign up for right now.
+  es: No hay eventos para inscribirse por ahora.
+  es_review: true
+  description: No public event is coming up.
+
+portalEvents.list.name:
+  en: Event
+  es: Evento
+  es_review: true
+  description: Column header for the event name.
+
+portalEvents.list.when:
+  en: When
+  es: Cuándo
+  es_review: true
+  description: Column header for the event date and time.
+
+portalEvents.list.where:
+  en: Where
+  es: Dónde
+  es_review: true
+  description: Column header for the event place.
+
+portalEvents.list.spots:
+  en: Spots left
+  es: Lugares libres
+  es_review: true
+  description: Column header for how many spots are left.
+
+portalEvents.list.full:
+  en: Full
+  es: Lleno
+  es_review: true
+  description: The event has no spots left.
+
+portalEvents.list.open:
+  en: Open
+  es: Abierto
+  es_review: true
+  description: The event has no spot limit.
+
+portalEvents.list.online:
+  en: Online
+  es: En línea
+  es_review: true
+  description: The event happens online.
+
+portalEvents.list.soonest:
+  en: Soonest first
+  es: Primero los más próximos
+  es_review: true
+  description: Button that sorts events soonest first.
+
+portalEvents.list.latest:
+  en: Latest first
+  es: Primero los más tardíos
+  es_review: true
+  description: Button that sorts events latest first.
+
+portalEvents.list.pages:
+  en: Pages of events
+  es: Páginas de eventos
+  es_review: true
+  description: Name of the pager under the events table.
+
+portalEvents.list.previous:
+  en: Previous
+  es: Anterior
+  es_review: true
+  description: Button that shows the previous page of events.
+
+portalEvents.list.next:
+  en: Next
+  es: Siguiente
+  es_review: true
+  description: Button that shows the next page of events.
+
+portalEvents.list.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Which page of events is showing.
+
+portalEvents.event.back:
+  en: All events
+  es: Todos los eventos
+  es_review: true
+  description: Link from an event page back to the Events list.
+
+portalEvents.event.loading:
+  en: Loading the event.
+  es: Cargando el evento.
+  es_review: true
+  description: The event page is loading.
+
+portalEvents.event.tickets:
+  en: Tickets
+  es: Boletos
+  es_review: true
+  description: Heading of the event's ticket list.
+
+portalEvents.event.free:
+  en: Free
+  es: Gratis
+  es_review: true
+  description: A ticket with no price.
+
+portalEvents.event.minimumAge:
+  en: Ages {age} and up
+  es: Desde los {age} años
+  es_review: true
+  description: The youngest age a ticket allows.
+
+portalEvents.event.agenda:
+  en: Agenda
+  es: Programa
+  es_review: true
+  description: Heading of the event's sessions.
+
+portalEvents.register.title:
+  en: Sign up
+  es: Inscribirse
+  es_review: true
+  description: Heading of the sign-up form on an event page.
+
+portalEvents.register.signedInHint:
+  en: You are signed in, so we use your name and email.
+  es: Iniciaste sesión, así que usamos tu nombre y correo electrónico.
+  es_review: true
+  description: Hint on the sign-up form for a signed-in volunteer.
+
+portalEvents.register.firstName:
+  en: First name
+  es: Nombre
+  es_review: true
+  description: Label of the first name on the public sign-up form.
+
+portalEvents.register.lastName:
+  en: Last name
+  es: Apellido
+  es_review: true
+  description: Label of the last name on the public sign-up form.
+
+portalEvents.register.email:
+  en: Email
+  es: Correo electrónico
+  es_review: true
+  description: Label of the email on the public sign-up form.
+
+portalEvents.register.emailHint:
+  en: We send your ticket here.
+  es: Te enviamos el boleto aquí.
+  es_review: true
+  description: Hint under the email on the public sign-up form.
+
+portalEvents.register.ticket:
+  en: Ticket
+  es: Boleto
+  es_review: true
+  description: Label of the ticket choice on the sign-up form.
+
+portalEvents.register.required:
+  en: Fill this in.
+  es: Completa este campo.
+  es_review: true
+  description: A required sign-up answer is blank.
+
+portalEvents.register.go:
+  en: Register
+  es: Inscribirme
+  es_review: true
+  description: Blue button that signs up for the event.
+
+portalEvents.register.waitlist:
+  en: Join the waitlist
+  es: Unirme a la lista de espera
+  es_review: true
+  description: Blue button that joins the waitlist of a full event.
+
+portalEvents.register.full:
+  en: This event is full. Join the waitlist and we'll email you if a spot opens.
+  es: Este evento está lleno. Únete a la lista de espera y te avisaremos por correo si se abre un lugar.
+  es_review: true
+  description: The event has no spots left.
+
+portalEvents.register.busy:
+  en: Signing you up
+  es: Inscribiéndote
+  es_review: true
+  description: The Register button while it works.
+
+portalEvents.register.registered:
+  en: You're signed up. Your ticket is in My tickets.
+  es: Ya estás inscrito. Tu boleto está en Mis boletos.
+  es_review: true
+  description: A signed-in volunteer signed up.
+
+portalEvents.register.waitlisted:
+  en: You're on the waitlist. We'll email you if a spot opens.
+  es: Estás en la lista de espera. Te avisaremos por correo si se abre un lugar.
+  es_review: true
+  description: A signed-in volunteer joined the waitlist.
+
+portalEvents.register.payment:
+  en: Your spot is held until you pay. Watch your email for how to pay.
+  es: Tu lugar está apartado hasta que pagues. Revisa tu correo para saber cómo pagar.
+  es_review: true
+  description: A paid ticket was booked and payment is still needed.
+
+portalEvents.register.ticketsLink:
+  en: Go to My tickets
+  es: Ir a Mis boletos
+  es_review: true
+  description: Link from the sign-up answer to My tickets.
+
+portalEvents.tickets.title:
+  en: My tickets
+  es: Mis boletos
+  es_review: true
+  description: Heading of My tickets.
+
+portalEvents.tickets.intro:
+  en: Show the ticket code at the door.
+  es: Muestra el código del boleto en la entrada.
+  es_review: true
+  description: Line under the My tickets heading.
+
+portalEvents.tickets.empty:
+  en: You have no tickets yet.
+  es: Todavía no tienes boletos.
+  es_review: true
+  description: The volunteer has no tickets.
+
+portalEvents.tickets.loading:
+  en: Loading your tickets.
+  es: Cargando tus boletos.
+  es_review: true
+  description: My tickets is loading.
+
+portalEvents.tickets.code:
+  en: Ticket code
+  es: Código del boleto
+  es_review: true
+  description: Label of a ticket's code.
+
+portalEvents.tickets.people:
+  plural:
+    one: { en: '1 person: {names}', es: '1 persona: {names}' }
+    other: { en: '{count} people: {names}', es: '{count} personas: {names}' }
+  es_review: true
+  description: Who a ticket is for.
+
+portalEvents.tickets.cancel:
+  en: Cancel my spot
+  es: Cancelar mi lugar
+  es_review: true
+  description: Button that cancels a registration.
+
+portalEvents.tickets.cancelNamed:
+  en: Cancel my spot at {name}
+  es: Cancelar mi lugar en {name}
+  es_review: true
+  description: What a screen reader says for the Cancel my spot button of one ticket.
+
+portalEvents.tickets.cancelled:
+  en: Your spot at {name} is cancelled.
+  es: Tu lugar en {name} está cancelado.
+  es_review: true
+  description: A registration was cancelled.
+
+portalEvents.status.registered:
+  en: Signed up
+  es: Inscrito
+  es_review: true
+  description: Ticket status Registered.
+
+portalEvents.status.waitlisted:
+  en: On the waitlist
+  es: En lista de espera
+  es_review: true
+  description: Ticket status Waitlisted.
+
+portalEvents.status.cancelled:
+  en: Cancelled
+  es: Cancelado
+  es_review: true
+  description: Ticket status Cancelled.
+
+portalEvents.status.attended:
+  en: Attended
+  es: Asistió
+  es_review: true
+  description: Ticket status Attended.
+
+portalEvents.status.noShow:
+  en: Missed
+  es: No asistió
+  es_review: true
+  description: Ticket status No Show.
