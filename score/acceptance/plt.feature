@@ -144,3 +144,24 @@ Feature: Platform: identity and sharing
     When each looks for the Hours, Event, Engagement, and Retention report and dashboard folders
     Then "Kim Diaz" can open all eight folders and run the reports, but not change the folders
     And "Una Unlisted" sees none of them
+
+  # ---------------------------------------------------------------------------------------------
+  # PLT-009 A built-in PDF document provider (A22)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:PLT-009 @api @op:Recognition.issueCertificates
+  Scenario: Out of the box, a milestone certificate is a PDF
+    Given the default Portwood Settings, whose Document Provider is PW_PdfDocumentProvider
+    And "Ana Ruiz" earned the milestone "100 Hours"
+    When a coordinator issues Ana's certificate
+    Then a PDF file is saved for Ana's milestone and its link comes back
+      """
+      PW_Settings__mdt.Default.PW_Document_Provider__c = PW_PdfDocumentProvider
+      """
+
+  @card:PLT-009 @api @op:Recognition.issueCertificates @negative
+  Scenario: With Document Provider blank, certificates are refused
+    Given Portwood Settings has Document Provider blank
+    When a coordinator issues Ana's certificate
+    Then the call is refused with "PW_Error_Rec_No_Document_Provider"
+    And no file is saved

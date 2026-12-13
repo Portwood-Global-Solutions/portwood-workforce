@@ -347,6 +347,28 @@ private class PW_TestDataFactoryTest {
     }
 
     @IsTest
+    static void usersInsertManyAssignsAccessToEach() {
+        List<User> users = PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertMany(3);
+        Integer assigned = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId IN :users AND PermissionSetGroup.DeveloperName = 'PW_Coordinator'];
+        System.runAs(adminUser()) {
+            Assert.areEqual(3, users.size(), 'insertMany should save the users asked for');
+            Assert.areEqual(3, assigned, 'Each user should get the Portwood group');
+        }
+    }
+
+    @IsTest
+    static void contentVersionLinksToItsRecord() {
+        System.runAs(adminUser()) {
+            Contact person = PW_TestDataFactory.contact().insertOne();
+            ContentVersion file = PW_TestDataFactory.contentVersion().withExtension('pdf').withSizeKb(2).linkedTo(person.Id).insertOne();
+            ContentVersion saved = [SELECT ContentDocumentId, ContentSize FROM ContentVersion WHERE Id = :file.Id];
+            Integer links = [SELECT COUNT() FROM ContentDocumentLink WHERE ContentDocumentId = :saved.ContentDocumentId AND LinkedEntityId = :person.Id];
+            Assert.areEqual(2048, saved.ContentSize, 'withSizeKb should set the file size');
+            Assert.areEqual(1, links, 'linkedTo should link the file to the record');
+        }
+    }
+
+    @IsTest
     static void demographicsStayHiddenWithoutTheirSet() {
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Coordinator' })) {
             Assert.isTrue(Schema.SObjectType.Contact.fields.PW_Volunteer_Status__c.isAccessible(), 'A coordinator should see Volunteer Status');

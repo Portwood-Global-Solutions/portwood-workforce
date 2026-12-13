@@ -78,7 +78,7 @@ global with sharing class PW_ConsoleHoursResource {
      * shift, in the org's Default Time Zone; any other day is refused with
      * PW_Error_Hrs_Shift_Not_Today.
      *
-     * Callers: staff. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 5 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today.
      */
     public class CloseOutShiftCall implements PW_ContractSupport.Call {

@@ -83,9 +83,11 @@ global without sharing class PW_GuestHoursResource {
 
     /**
      * The JSON body of Hours.closeOutLedShift: a shift lead closes out a shift they lead, queueing
-     * PW_Thank_You emails to the people who came.
+     * PW_Thank_You emails to the people who came. A23: the PW_Thank_You sends and any promoteNext
+     * Queueables it queues as the site guest do their work in system mode (Messaging.sendTemplated,
+     * PW_WaitlistSystem).
      *
-     * Callers: leadToken. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: leadToken. Budget: 6 SOQL, 4 DML, 3000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
      */
     public class CloseOutLedShiftCall implements PW_ContractSupport.Call {
@@ -107,7 +109,7 @@ global without sharing class PW_GuestHoursResource {
      * address (setting checkInsPerHour, default 10). A latitude without a longitude, or values out
      * of range, answer PW_Error_Validation.
      *
-     * Callers: guestToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 5 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Hrs_Bad_Code, PW_Error_Hrs_Too_Far,
      * PW_Error_Hrs_Shift_Not_Today, PW_Error_Hrs_Already_Checked_In, PW_Error_Rate_Limited.
      */

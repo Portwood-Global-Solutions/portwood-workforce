@@ -91,7 +91,9 @@ cards:
       PW_HouseholdJob, which gives an Account to every volunteer still without one (the backfill for Contacts
       made before this card, by imports with triggers off, or by other apps). Add Make Households and Household
       Owner to the Settings article table only through the setup card that owns it; this card owns no
-      article. A21: the trigger calls assignHouseholds inline, so every call that
+      article. A22: name the Account with System.Label.PW_Household_Name (score/labels/platform.yaml, {0}
+      Household in English and Hogar {0} in Spanish) filled by String.format in the org's default language,
+      never a hard-coded suffix. A21: the trigger calls assignHouseholds inline, so every call that
       inserts volunteer Contacts counts its 4 SOQL and 2 DML; those budgets were raised in A21 (sign-up,
       walk-ins, kiosk walk-up, intake, import, group members). Empty households left by a delete or merge
       are PPL-004's job."
@@ -125,6 +127,7 @@ cards:
       - force-app/core/main/default/classes/PW_ErrorLog.cls
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - score/acceptance/ppl.feature
+      - score/labels/platform.yaml
     depends_on: []
     acceptance:
       feature: score/acceptance/ppl.feature

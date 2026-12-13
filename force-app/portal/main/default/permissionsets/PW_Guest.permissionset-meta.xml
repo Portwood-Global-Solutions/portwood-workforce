@@ -54,10 +54,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>PW_GuestLoginResource</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>PW_GuestMatchingResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>

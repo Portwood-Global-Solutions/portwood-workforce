@@ -66,7 +66,8 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: a shift lead closes out a shift they lead, queueing PW_Thank_You emails to the
-     * people who came.
+     * people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the
+     * site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented

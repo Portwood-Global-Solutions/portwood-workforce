@@ -10,6 +10,7 @@ objects:
     description: A configurable form. Volunteer applications, event questions, team day requests, and reference checks all use it.
     name: { type: Text, label: Form Name }
     sharing: Read
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CRED
       chapterCoordinator: CRE
@@ -222,6 +223,13 @@ objects:
         default: Portal
         help: Where the application came in. Console means staff typed in a paper application.
         sample: { kind: pick, weights: [80, 10, 5, 5] }
+      PW_Matched_Existing__c:
+        type: Checkbox
+        label: Matched an Existing Person
+        default: false
+        systemManaged: true
+        help: Checked when the email matched a Contact already in the org, so no new Contact was made.
+        sample: { kind: bool, true: 0.3 }
       PW_Program__c:
         type: Lookup(PW_Program__c)
         label: Program

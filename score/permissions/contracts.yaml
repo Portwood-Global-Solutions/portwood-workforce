@@ -151,7 +151,6 @@ grants:
       - PW_GuestInsightsResource
       - PW_GuestIntakeResource
       - PW_GuestKioskResource
-      - PW_GuestLoginResource
       - PW_GuestMatchingResource
       - PW_GuestMessagingResource
       - PW_GuestPlacementsResource

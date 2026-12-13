@@ -236,6 +236,10 @@
         <value xsi:type="xsd:double">730</value>
     </values>
     <values>
+        <field>PW_Document_Provider__c</field>
+        <value xsi:type="xsd:string">PW_PdfDocumentProvider</value>
+    </values>
+    <values>
         <field>PW_Shift_Limit__c</field>
         <value xsi:type="xsd:double">500</value>
     </values>

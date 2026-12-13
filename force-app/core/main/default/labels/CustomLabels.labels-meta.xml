@@ -1207,7 +1207,7 @@
         <language>en_US</language>
         <protected>false</protected>
         <shortDescription>Body of the Fill a shift invite email. The note is the coordinator's own words.</shortDescription>
-        <value>We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {link}</value>
+        <value>We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {inviteLink}</value>
     </labels>
     <labels>
         <fullName>PW_Email_Shift_Invite_Subject</fullName>
@@ -2488,6 +2488,14 @@
         <protected>false</protected>
         <shortDescription>The scanned ticket belongs to another event.</shortDescription>
         <value>This ticket is for a different event.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Household_Name</fullName>
+        <categories>platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The name we give a home's Account. {0} is the last name.</shortDescription>
+        <value>{0} Household</value>
     </labels>
     <labels>
         <fullName>PW_Hrs_Flag_Longer_Than_Shift</fullName>
