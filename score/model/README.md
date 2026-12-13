@@ -90,6 +90,7 @@ metadata records: `developerName: { label, values }`).
 | `required`, `unique`, `externalId`, `default` | As in Salesforce. Long text cannot be required in metadata. |
 | `values` | Picklist values, in order. A value can be `{ value, label }`. |
 | `relationshipName`, `relationshipLabel` | Required on every custom lookup and master-detail |
+| `sharing` | Master-detail only. `Read` writes `writeRequiresMasterRead`: anyone who can read the master and edit this object can save a child. `ReadWrite` (the default) needs edit access to the master. |
 | `formula`, `blankAs` | Formula text and `zero` or `blank` |
 | `rollup` | `{ op: count\|sum\|min\|max, child, field, where: { Field: [values] } }` |
 | `history` | Track field history (20 per object at most; not on Contact or Account, because a package cannot turn history on for a standard object) |
@@ -286,17 +287,31 @@ Every name that differs from the names used in planning, with the label it keeps
   closed dates, skills, tags, intake forms, waiver templates, requirements, screening plans, courses,
   milestones, badges, equipment, impact metrics, metric snapshots, stipend rules) is Public Read Only.
   Master-detail children are Controlled by Parent. External sharing is Private.
-- **Chapter sharing**: chapter coordinators see only their own chapter's programs, shifts, and
-  volunteers, through sharing, never through field rules. Programs are Private (their roles, shifts,
-  events, assignments, and registrations are Controlled by Parent, so they follow), and so are Time
-  Entries, Applications, Placements, and Team Day Requests. Each of these objects declares the Apex
-  sharing reason `PW_Chapter_Member__c` ("Chapter Member"). Every chapter has one public group
-  (`PW_Chapter__c.PW_Sharing_Group_Id__c`) whose only member is its Chapter Coordinator;
-  `Chapters.shareChapterRecords` shares each record whose Chapter field names the chapter with that
-  group (Read/Edit) and removes the share when the record leaves the chapter, and the nightly
-  `PW_ChapterSharingJob` repairs any drift. Coordinators, shift leads, event staff, safety officers,
-  and admins keep seeing everything through View All on these objects, which the chapter
-  coordinator group does not have.
+- **Chapter sharing**: staff change records in their own chapter, and chapter coordinators see only
+  their own chapter's programs, shifts, and volunteers, through sharing, never through field rules.
+  Programs are Private (their roles, shifts, events, assignments, and registrations are Controlled by
+  Parent, so they follow), and so are Time Entries, Applications, Placements, and Team Day Requests.
+  Each of these objects declares two Apex sharing reasons: `PW_Chapter_Member__c` ("Chapter Member")
+  and `PW_All_Staff__c` ("All Staff").
+  - Every chapter has one public group (`PW_Chapter__c.PW_Sharing_Group_Id__c`). Its members are the
+    chapter's Chapter Coordinator and its staff, listed in Chapter Staff (`PW_Chapter_Staff__c`: one
+    record per chapter and user). `Chapters.shareChapterRecords` shares each record whose Chapter
+    field names the chapter with that group (Read/Edit, reason `PW_Chapter_Member__c`) and removes the
+    share when the record leaves the chapter.
+  - Records with no chapter, and every record while Chapters is off, are shared Read/Edit with the
+    packaged public group `PW_All_Staff` (reason `PW_All_Staff__c`). Its members are the users who
+    hold a staff permission set group (admin, coordinator, shift lead, event staff, safety officer),
+    never Chapter Coordinators.
+  - `Chapters.recalculateSharing` keeps both kinds of group in step, and the nightly
+    `PW_ChapterSharingJob` repairs any drift.
+  - A share gives Read/Edit on the record and what it controls; each persona's object access still
+    decides what they can do, so a shift lead stays read-only on Program and Role. Coordinators, shift
+    leads, event staff, and safety officers keep seeing everything through View All, which Chapter
+    Coordinators do not have; admins change everything through Modify All.
+  - Role Requirement's Requirement field uses read-only master sharing (`sharing: Read`), so anyone
+    who can read a Public Read Only requirement and edit the role can link them; the requirement
+    itself stays editable only by its owner and admins. Chapter Staff's Chapter field does the same,
+    so coordinators add staff to any chapter they can see.
 - **Contact and chapters**: Contact is a standard object, so it has no custom sharing reasons and its
   org-wide default belongs to the org. When Chapters is on, the Chapters step of Set up Portwood checks
   that the Contact org-wide default is Private and shows the admin how to set it; Portwood then shares

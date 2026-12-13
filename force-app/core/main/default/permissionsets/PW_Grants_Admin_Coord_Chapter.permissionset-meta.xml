@@ -1026,6 +1026,14 @@
         <object>PW_Broadcast__c</object>
     </objectPermissions>
     <objectPermissions>
+        <allowRead>true</allowRead>
+        <object>PW_Chapter_Staff__c</object>
+    </objectPermissions>
+    <objectPermissions>
+        <allowRead>true</allowRead>
+        <object>PW_Chapter__c</object>
+    </objectPermissions>
+    <objectPermissions>
         <allowCreate>true</allowCreate>
         <allowDelete>true</allowDelete>
         <allowEdit>true</allowEdit>

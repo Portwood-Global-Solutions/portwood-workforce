@@ -77,7 +77,7 @@ objects:
     description: A company asking for a group volunteering day, from a portal form. Staff turn it into an event with reserved spots.
     name: { type: AutoNumber, label: Request Number, format: 'TDR-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

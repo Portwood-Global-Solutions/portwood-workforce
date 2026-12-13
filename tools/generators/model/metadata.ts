@@ -149,6 +149,7 @@ function addRelationship(elements: Elements, object: ObjectDef, field: FieldDef)
     }
     set(elements, 'relationshipOrder', masterDetailFields(object).indexOf(field));
     set(elements, 'reparentableMasterDetail', object.reparentable ? true : undefined);
+    set(elements, 'writeRequiresMasterRead', field.masterSharing === 'Read' ? true : undefined);
 }
 
 function addShape(elements: Elements, object: ObjectDef, field: FieldDef): void {
