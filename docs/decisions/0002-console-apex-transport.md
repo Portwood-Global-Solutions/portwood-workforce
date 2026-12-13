@@ -84,7 +84,7 @@ The change roughly doubles the staff entry points that Graph Engine walks. The s
 - that every operation answers 200 with the serialized output and reaches its part;
 - that every operation taking a list (at the top, or one level inside an input type) passes 200 items, or its `maxItems`, through unchanged (78 operations);
 - that each labeled error, including the contract's own, maps to its status and keeps its label key;
-- that only the permission sets the contract's `access` names grant the class, that a user without them cannot call it, and that a user with one can.
+- that only the permission set groups the contract's `access` names grant the class, that a user without them cannot call it, and that a user with one can. (Staff personas became permission set groups in the reconcile; a group grants what its `PW_Grants_*` sets grant.)
 
 Apex tests cannot run a REST request as another user, so the permission test reads the class grants (`SetupEntityAccess`) rather than calling the resource as that user. On the scratch org `pwv-transport` all 797 Apex tests pass, and the 52 generated REST classes have 100% coverage.
 
@@ -122,7 +122,7 @@ Apex tests cannot run a REST request as another user, so the permission test rea
 
 ## How to rerun
 
-1. Deploy `force-app/core` and `force-app/portal` to a scratch org and assign `PW_Admin`.
+1. Deploy `force-app/core` and `force-app/portal` to a scratch org and assign the `PW_Admin` permission set group.
 2. Open Portwood Console from the App Launcher.
 3. In the browser console on the Console tab, repeat the requests in the Evidence section.
 4. For the round trip through the generated client, call `createConsoleClient(createRestTransport())` from a screen (or a temporary probe) and watch the network panel: a stubbed operation answers `501` with a JSON `PW_Error_Not_Implemented` body.

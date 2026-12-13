@@ -54,9 +54,10 @@ global without sharing class PW_GuestWaiverResource {
 
     /**
      * The JSON body of Waiver.signWaiver: store an acceptance with its audit fields and signed PDF;
-     * a kiosk may sign for the volunteer at the counter.
+     * a kiosk may sign for a volunteer at the counter who is booked today at its location or
+     * checked in there as a walk-in.
      *
-     * Callers: guestToken, kioskToken. Budget: 5 SOQL, 4 DML, 3000 ms CPU, 4000 KB heap. Errors:
+     * Callers: guestToken, kioskToken. Budget: 6 SOQL, 4 DML, 3000 ms CPU, 4000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Wvr_Text_Changed, PW_Error_Wvr_Consent_Missing,
      * PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required.
      */

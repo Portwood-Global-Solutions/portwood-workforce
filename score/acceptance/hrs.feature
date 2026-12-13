@@ -17,7 +17,7 @@ Feature: Hours
       """
     And Confirmed Assignments on the shift for "Ana Ruiz", "Ben Cole", and "Dee Shah"
     And Ana is already Checked In at 9:00 today
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator sends these roster actions at 12:00 today:
       | person   | action   | at    |
       | Ben Cole | CheckIn  | 9:05  |
@@ -35,7 +35,7 @@ Feature: Hours
   Scenario: Apply roster actions is refused: Check this person in before you check them out
     Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
     And a Confirmed Assignment on the shift for "Ben Cole" who has not been checked in
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator sends a CheckOut action for Ben at 12:00 today
     Then the result for Ben has errorKey "PW_Error_Hrs_Not_Checked_In"
     And Ben's Assignment still has Status "Confirmed" and no Check-Out Time
@@ -45,7 +45,7 @@ Feature: Hours
   Scenario: Apply roster actions is refused: You can only check people in on the day of the shift
     Given a Shift "Sunday Pantry" tomorrow from 9:00 to 12:00
     And a Confirmed Assignment on the shift for "Ana Ruiz"
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator sends a CheckIn action for Ana today
     Then the result for Ana has errorKey "PW_Error_Hrs_Shift_Not_Today"
     And Ana's Assignment still has Status "Confirmed" and no Check-In Time
@@ -53,7 +53,7 @@ Feature: Hours
   @card:HRS-001 @api @op:Hours.applyRosterActions @negative
   Scenario: Apply roster actions is refused for more than 200 actions
     Given a Shift today with 201 Confirmed Assignments
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator sends 201 CheckIn actions in one call
     Then the call is refused with "PW_Error_Too_Many"
     And no Assignment changes
@@ -71,7 +71,7 @@ Feature: Hours
   Scenario: Staff apply 200 roster actions in one call
     Given a Shift "Warehouse Blitz" today from 8:00 to 16:00 with 200 People Needed
     And 200 Confirmed Assignments on the shift, made by the factory
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator sends 200 CheckIn actions in one call
     Then all 200 Assignments have Status "Checked In"
     And 200 PW_Assignment_Changed__e events are published
@@ -114,7 +114,7 @@ Feature: Hours
     Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
     And a Contact "Rosa Diaz" with email "rosa.diaz@example.org" and a current Waiver Signature
     And a Contact "Sam Lee" with phone "555-0142" and no Waiver Signature
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator adds these walk-ins to the shift, one call each:
       | firstName | lastName | email                 | phone    |
       | Rosa      | Diaz     | rosa.diaz@example.org |          |
@@ -129,7 +129,7 @@ Feature: Hours
   @card:HRS-001 @api @op:Hours.addWalkIn @negative
   Scenario: A walk-in with no last name is refused
     Given a Shift "Saturday Food Sort" today
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator adds a walk-in with first name "Tia" and a blank last name
     Then the call is refused with "PW_Error_Validation"
     And no Contact or Assignment is created
@@ -164,7 +164,7 @@ Feature: Hours
   Scenario: Staff close out a shift - who came, who left early, no-shows - and queue thank-you emails
     Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
     And Checked In Assignments for "Ana Ruiz" and "Ben Cole" from 9:00, and a Confirmed Assignment for "Dee Shah"
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator closes out the shift with:
       | attended    | Ana Ruiz, Ben Cole                       |
       | left early  | Ben Cole at 11:00                        |
@@ -182,7 +182,7 @@ Feature: Hours
   @card:HRS-001 @api @op:Hours.closeOutShift @negative
   Scenario: Closing out a shift that was removed is refused
     Given a Shift that has been deleted
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator closes out that shift
     Then the call is refused with "PW_Error_Not_Found"
     And no Message is queued
@@ -299,7 +299,7 @@ Feature: Hours
   Scenario: Staff log hours for one person
     Given a volunteer "Ana Ruiz" with 10.00 Lifetime Hours
     And a Program "Food Pantry" with Who Approves Hours "Coordinator"
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator logs 2.5 hours for Ana on yesterday's date in Food Pantry with "Sorted donations at the back dock"
       """
       request = { contactIds: [<Ana>], entries: [{ programId: <Food Pantry>, entryDate: <yesterday>, hours: 2.5, description: "Sorted donations at the back dock" }] }
@@ -316,7 +316,7 @@ Feature: Hours
   @card:HRS-002 @api @op:Hours.logHours @negative
   Scenario: Log hours is refused: That is more hours than fit in one day
     Given a volunteer "Ana Ruiz"
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     And Portwood Settings has Most Hours in a Day 12, the default
     When the coordinator logs 13 hours for Ana on yesterday's date
     Then the call is refused with "PW_Error_Hrs_Hours_Too_High"
@@ -385,7 +385,7 @@ Feature: Hours
     Given "Ana Ruiz" with Hours This Year 12.00 and Lifetime Hours 40.00
     And "Ben Cole" with Hours This Year 0 and Lifetime Hours 0
     And Portwood Settings has Value of an Hour 34.79
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator asks for totals for Ana and Ben
     Then the answer has two entries in the same order
     And Ana's entry has hoursThisYear 12.00, lifetimeHours 40.00, and valueOfTime 1391.60
@@ -394,14 +394,14 @@ Feature: Hours
   @card:HRS-002 @api @op:Hours.getHoursTotals @negative
   Scenario: Totals for more than 200 people are refused
     Given 201 Contacts
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator asks for totals for all 201
     Then the call is refused with "PW_Error_Too_Many"
 
   @card:HRS-002 @api @op:Hours.getHoursTotals @bulk
   Scenario: Totals for 200 people in one call
     Given 200 Contacts with rolled-up hours, made by the factory
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator asks for totals for all 200
     Then the answer has 200 entries
     And the call stays within 2 SOQL queries, 0 DML statements, and 500 ms of CPU
@@ -464,7 +464,7 @@ Feature: Hours
     And Completed Assignments on it with Hours Status "Pending": "Ana Ruiz" 3.00 hours and "Ben Cole" 9.00 hours
     And a Pending Time Entry for "Dee Shah" for 2.00 hours yesterday in Food Pantry
     And an Approved Time Entry for "Eli Stone" yesterday in Food Pantry
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator lists hours waiting for approval in Food Pantry for the last 7 days
     Then the answer has 3 items: Ana, Ben, and Dee
     And Ana's item has source "Shift", hours 3.00, expectedHours 3.00, and flagged false
@@ -475,7 +475,7 @@ Feature: Hours
 
   @card:HRS-003 @api @op:Hours.listHoursForApproval @negative
   Scenario: The approval list with an end date before the start date is refused
-    Given a coordinator with the PW_Coordinator permission set
+    Given a coordinator with the PW_Coordinator permission set group
     When the coordinator lists hours waiting for approval from today to 7 days ago
     Then the call is refused with "PW_Error_Validation"
 
@@ -490,7 +490,7 @@ Feature: Hours
   @card:HRS-003 @api @op:Hours.listHoursForApproval @bulk
   Scenario: The approval list stays within budget with 200 waiting lines
     Given 100 Completed Assignments with Hours Status "Pending" and 100 Pending Time Entries, made by the factory
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator lists all hours waiting for approval
     Then the answer has 200 items
     And the call stays within 4 SOQL queries and 1500 ms of CPU
@@ -500,7 +500,7 @@ Feature: Hours
     Given "Ana Ruiz" has 9.00 Lifetime Hours and a Milestone "10 Hours" exists
     And Ana has a Completed Assignment with Hours 3.00 and Hours Status "Pending"
     And "Ben Cole" has a Pending Time Entry for 6.00 hours
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator approves Ana's Assignment hours and rejects Ben's Time Entry with note "Not a Portwood shift"
     Then Ana's Assignment has Hours Status "Approved", Hours Approved By the coordinator, and Hours Approved On today
     And Ben's Time Entry has Status "Rejected"
@@ -514,7 +514,7 @@ Feature: Hours
   @card:HRS-003 @api @op:Hours.decideHours @negative
   Scenario: Decide hours is refused: These hours were already approved or rejected
     Given "Ana Ruiz" has a Time Entry with Status "Approved"
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator rejects Ana's Time Entry
     Then the result for the entry has success false and errorKey "PW_Error_Hrs_Already_Decided"
     And Ana's Time Entry still has Status "Approved"
@@ -522,7 +522,7 @@ Feature: Hours
   @card:HRS-003 @api @op:Hours.decideHours @negative
   Scenario: Rejecting hours without a reason is refused
     Given "Ben Cole" has a Pending Time Entry for 6.00 hours
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator rejects Ben's Time Entry with no note
     Then the call is refused with "PW_Error_Hrs_Reason_Needed"
     And Ben's Time Entry still has Status "Pending"
@@ -530,7 +530,7 @@ Feature: Hours
   @card:HRS-003 @api @op:Hours.decideHours @negative
   Scenario: Deciding more than 200 hours lines at once is refused
     Given 201 Pending Time Entries
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator approves all 201 in one decision
     Then the call is refused with "PW_Error_Too_Many"
     And every Time Entry still has Status "Pending"
@@ -538,7 +538,7 @@ Feature: Hours
   @card:HRS-003 @api @op:Hours.decideHours @bulk
   Scenario: A coordinator approves 200 hours lines in one decision
     Given 200 Pending Time Entries for 200 different people, made by the factory
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator approves all 200 in one decision
     Then all 200 Time Entries have Status "Approved"
     And the call stays within 10 SOQL queries, 4 DML statements, and 4000 ms of CPU
@@ -628,7 +628,7 @@ Feature: Hours
   Scenario: Staff check in three people and close out the shift
     Given a Shift "Saturday Food Sort" today from 9:00 to 12:00
     And Confirmed Assignments on the shift for "Ana Ruiz", "Ben Cole", and "Dee Shah"
-    And a coordinator with the PW_Coordinator permission set opens Today in the Console
+    And a coordinator with the PW_Coordinator permission set group opens Today in the Console
     When the coordinator picks the shift, clicks Check in next to each of the three people, and later clicks Close out shift and finishes the wizard
     Then the roster shows all three as checked in, then completed
     And each of the three Assignments has Status "Completed" and Hours 3.00
@@ -991,7 +991,7 @@ Feature: Hours
   Scenario: Hours by program this year match the Console totals
     Given the Program "Food Pantry" has 30.00 approved hours this year from Assignments and 6.00 from Time Entries
     And the Program "Youth Mentoring" has 12.00 approved hours this year
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator opens the PW_Hours_By_Program report (Hours by Program) in the Portwood Hours folder
     Then the report shows Food Pantry 36.00 and Youth Mentoring 12.00 for this year
     And those numbers match the hours the Console shows for each program
@@ -999,7 +999,7 @@ Feature: Hours
   @card:HRS-012 @api @ui
   Scenario: No-show rate by program shows
     Given the Program "Food Pantry" has 18 Completed and 2 No Show Assignments this year
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator opens the PW_No_Show_Rate_By_Program report in the Portwood Hours folder
     Then Food Pantry shows a no-show rate of 10%
 

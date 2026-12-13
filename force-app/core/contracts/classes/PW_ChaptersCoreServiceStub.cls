@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_ChaptersCoreServiceStub implements PW_IChaptersCoreService {
     /**
-     * Not built yet: save a chapter and its coordinators, and keep its sharing group in step.
+     * Not built yet: save a chapter and its coordinator, and keep its sharing group in step.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -17,7 +17,8 @@ public inherited sharing class PW_ChaptersCoreServiceStub implements PW_IChapter
     }
 
     /**
-     * Not built yet: chapters with their scorecards.
+     * Not built yet: chapters with their scorecards; a chapter coordinator sees only the chapters
+     * shared with them.
      * @param range Range.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -26,7 +27,8 @@ public inherited sharing class PW_ChaptersCoreServiceStub implements PW_IChapter
     }
 
     /**
-     * Not built yet: put programs, events, or volunteers into a chapter.
+     * Not built yet: put programs or volunteers into a chapter, then call shareChapterRecords so
+     * the new chapter's coordinator sees them and the old one no longer does.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -35,16 +37,8 @@ public inherited sharing class PW_ChaptersCoreServiceStub implements PW_IChapter
     }
 
     /**
-     * Not built yet: keep each chapter's public group membership in step with its coordinators.
-     * @param chapterIds Chapter ids. At most 200 items.
-     * @return never returns; throws PW_Error_Not_Implemented
-     */
-    public Integer recalculateSharing(List<Id> chapterIds) {
-        throw PW_ContractSupport.notImplemented('Chapters.recalculateSharing');
-    }
-
-    /**
-     * Not built yet: chapters anyone can see and follow.
+     * Not built yet: chapters anyone can see and follow; an empty list while the chapters feature
+     * is off.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_PublicChapterDto> listPublicChapters() {

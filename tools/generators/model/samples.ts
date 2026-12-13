@@ -5,6 +5,8 @@ import type { FieldDef, Model, ObjectDef, SampleRule } from './model.ts';
 import { ScoreError, allFields, compare, isComputed, isDataObject } from './model.ts';
 import { generatedHeader } from './metadata.ts';
 import { autoParentFields } from './validate.ts';
+import { fieldLevel, permissionFieldName } from './access.ts';
+import { Random, fnv } from './random.ts';
 
 export const SAMPLE_PLAN_FILE = 'score/model/generated/sample-data-plan.json';
 export const FIXTURE_TODAY = '2027-01-15';
@@ -111,60 +113,6 @@ const KNOWN_PREFIXES: Readonly<Record<string, string>> = {
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 const MINUTE_MS = 60_000;
-
-function fnv(text: string): number {
-    let hash = 0x811c9dc5;
-    for (const char of text) {
-        hash ^= char.charCodeAt(0);
-        hash = Math.imul(hash, 0x01000193) >>> 0;
-    }
-    return hash;
-}
-
-/** Small seeded random number generator (mulberry32), so fixtures never change between runs. */
-class Random {
-    private state: number;
-
-    constructor(seed: string) {
-        this.state = fnv(seed);
-    }
-
-    next(): number {
-        this.state = (this.state + 0x6d2b79f5) >>> 0;
-        let t = this.state;
-        t = Math.imul(t ^ (t >>> 15), t | 1);
-        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    }
-
-    int(min: number, max: number): number {
-        return min + Math.floor(this.next() * (max - min + 1));
-    }
-
-    pick<T>(items: readonly T[]): T {
-        const item = items[Math.floor(this.next() * items.length)];
-        if (item === undefined) {
-            throw new ScoreError('cannot pick from an empty list');
-        }
-        return item;
-    }
-
-    weighted<T>(items: readonly T[], weights: readonly number[] | undefined): T {
-        if (weights === undefined || weights.length !== items.length) {
-            return this.pick(items);
-        }
-        const total = weights.reduce((sum, weight) => sum + weight, 0);
-        let roll = this.next() * total;
-        for (let index = 0; index < items.length; index += 1) {
-            roll -= weights[index] ?? 0;
-            const item = items[index];
-            if (roll < 0 && item !== undefined) {
-                return item;
-            }
-        }
-        return this.pick(items);
-    }
-}
 
 function pair(rule: SampleRule, key: string, fallback: readonly [number, number]): readonly [number, number] {
     const value = rule[key];
@@ -456,6 +404,12 @@ const TEXT_KINDS = new Set([
 ]);
 const TIME_KINDS = new Set(['date', 'datetime', 'time', 'offset']);
 const DEFERRED_KINDS = new Set(['difference', 'ageBelow']);
+/**
+ * Rules only the sample data tool can follow, because they look at other records (households, a
+ * contact's age, a parent's field) or at the load itself. React fixtures leave these fields blank,
+ * except byAge, which fixtures fill with its adult rule.
+ */
+const PLAN_ONLY_KINDS = new Set(['household', 'guardian', 'copy', 'sampleKey']);
 
 /** Generates one value, or returns undefined when the value is filled in a later pass. */
 function generate(rule: SampleRule, context: Context, field: FieldDef | undefined): FixtureValue | undefined {
@@ -476,6 +430,13 @@ function generate(rule: SampleRule, context: Context, field: FieldDef | undefine
     }
     if (DEFERRED_KINDS.has(kind)) {
         return undefined;
+    }
+    if (PLAN_ONLY_KINDS.has(kind)) {
+        return null;
+    }
+    if (kind === 'byAge') {
+        const adult = nestedRule(rule, 'adult');
+        return adult === undefined ? null : generate(adult, context, field);
     }
     if (kind === 'parent') {
         return chooseParent(field?.referenceTo ?? '', rule, context);
@@ -670,7 +631,7 @@ export function buildFixtures(model: Model): Map<string, FixtureRecord[]> {
     return fixtures;
 }
 
-function planField(field: FieldDef): Record<string, unknown> {
+function planField(field: FieldDef, writable: boolean): Record<string, unknown> {
     return {
         apiName: field.apiName,
         type: field.type,
@@ -682,12 +643,20 @@ function planField(field: FieldDef): Record<string, unknown> {
         ...(field.referenceTo === undefined ? {} : { referenceTo: field.referenceTo }),
         ...(field.values.length === 0 ? {} : { values: field.values.map((value) => value.value) }),
         ...(field.systemManaged ? { systemManaged: true } : {}),
-        rule: field.sample ?? { kind: 'blank' }
+        ...(writable ? {} : { writable: false }),
+        rule: writable ? (field.sample ?? { kind: 'blank' }) : { kind: 'blank' }
     };
 }
 
-/** The sample data plan: objects in load order with counts and a rule per settable field. */
+/**
+ * The sample data plan: objects in load order with counts and a rule per settable field. A field no
+ * Portwood permission set can edit (digests, Apex-only and system-managed fields) is always blank:
+ * the loader works as a Portwood admin and could not set it.
+ */
 export function sampleFiles(model: Model): Map<string, string> {
+    const writable = (object: ObjectDef, field: FieldDef): boolean =>
+        permissionFieldName(object, field) === undefined ||
+        model.permissionSets.some((permissionSet) => fieldLevel(object, field, permissionSet) === 'edit');
     const objects = parentOrder(
         model,
         model.objects.filter((object) => isDataObject(object) && object.sampleCount > 0)
@@ -699,13 +668,22 @@ export function sampleFiles(model: Model): Map<string, string> {
             'Load objects in the order listed; every parent comes first.',
             'date, datetime, and offset rules count days and hours from the day the data is loaded.',
             'blank is the chance a value is left empty; derived values are set by Portwood jobs, formulas, or rollups.',
-            'currentUser means the user running the load.'
+            'currentUser means the user running the load.',
+            "sampleKey is the loader's own key for the record (PW_Seed_Ref__c, External ID): upsert on it, and find the records to remove by it.",
+            'household puts about `share` of contacts in household Accounts of `size` people, named by `accountName`; the Account gets `accountFlag` and the first adult gets `managerFlag`.',
+            'guardian is set only for a minor (younger than `minorBelow` years by `birthdate`): the adult who manages their household, else an adult made earlier.',
+            'byAge follows the `minor` rule when the Contact in the `contact` field is younger than `minorBelow` years, else the `adult` rule.',
+            'copy takes the value of `field` from the record the `from` lookup points at.',
+            "unique lists lookup fields whose values together never repeat (a join object's pair); fixedCount objects keep their count at every size.",
+            'writable: false marks a field no Portwood permission set can edit; its rule is always blank.'
         ],
         objects: objects.map((object) => ({
             apiName: object.apiName,
             area: object.area,
             label: object.label,
             count: object.sampleCount,
+            ...(object.sampleFixed ? { fixedCount: true } : {}),
+            ...(object.sampleUnique.length === 0 ? {} : { unique: object.sampleUnique }),
             dependsOn: sampleParents(object).filter((parent) => parent !== object.apiName),
             name:
                 object.nameField === undefined
@@ -717,7 +695,7 @@ export function sampleFiles(model: Model): Map<string, string> {
                       },
             fields: allFields(object)
                 .filter((field) => !isComputed(field))
-                .map(planField)
+                .map((field) => planField(field, writable(object, field)))
         }))
     };
     return new Map([[SAMPLE_PLAN_FILE, `${JSON.stringify(plan, null, 2)}\n`]]);

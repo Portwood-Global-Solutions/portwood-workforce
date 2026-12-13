@@ -18,7 +18,9 @@ public inherited sharing class PW_KioskCheckInServiceStub implements PW_IKioskCh
     }
 
     /**
-     * Not built yet: check someone in at the kiosk and list any waivers they must sign first.
+     * Not built yet: check someone in at the kiosk and list any waivers they must sign first. A
+     * real Assignment on another place's or another day's roster answers Not Here; an Id that is
+     * not an Assignment answers Not Authorized.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param assignmentId Assignment id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -38,7 +40,9 @@ public inherited sharing class PW_KioskCheckInServiceStub implements PW_IKioskCh
     }
 
     /**
-     * Not built yet: register a walk-up at the kiosk; they sign the waiver next.
+     * Not built yet: register a walk-up at the kiosk, only for a shift today at the kiosk's place
+     * and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this
+     * itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -48,7 +52,8 @@ public inherited sharing class PW_KioskCheckInServiceStub implements PW_IKioskCh
     }
 
     /**
-     * Not built yet: scan an event ticket at a kiosk in Tickets mode.
+     * Not built yet: scan an event ticket at a kiosk in Tickets mode, for the kiosk's event only.
+     * Checks in the Registration and its Attendee, as the staff scan does.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param ticketCode Ticket code. At most 64 characters.
      * @return never returns; throws PW_Error_Not_Implemented

@@ -108,9 +108,9 @@ private class PW_ConsoleHoursResourceTest {
     static void logHoursTakesABulkList() {
         useDoubles();
         System.runAs(runner()) {
-            RestResponse response = post('logHours', new Map<String, Object>{ 'request' => new Map<String, Object>{ 'entries' => PW_RestTestSupport.many(new Map<String, Object>(), 50) } });
-            Assert.areEqual(200, response.statusCode, 'logHours should take 50 items in one call');
-            Assert.areEqual(50, ((PW_LogHoursRequestDto) RECORDER.args[0]).entries.size(), 'logHours should hand every item to its part');
+            RestResponse response = post('logHours', new Map<String, Object>{ 'request' => new Map<String, Object>{ 'contactIds' => PW_RestTestSupport.ids(200) } });
+            Assert.areEqual(200, response.statusCode, 'logHours should take 200 items in one call');
+            Assert.areEqual(200, ((PW_LogHoursRequestDto) RECORDER.args[0]).contactIds.size(), 'logHours should hand every item to its part');
         }
     }
 
@@ -184,6 +184,7 @@ private class PW_ConsoleHoursResourceTest {
             'PW_Error_Hrs_Already_Decided' => 400,
             'PW_Error_Hrs_Hours_Too_High' => 400,
             'PW_Error_Hrs_Not_Checked_In' => 400,
+            'PW_Error_Hrs_Reason_Needed' => 400,
             'PW_Error_Hrs_Shift_Not_Today' => 400,
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,

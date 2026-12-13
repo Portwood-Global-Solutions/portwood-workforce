@@ -8,8 +8,8 @@
  */
 public inherited sharing class PW_ShiftGenerationProgramsServiceStub implements PW_IShiftGenerationProgramsService {
     /**
-     * Not built yet: save the New program wizard's answers as a draft program with its roles and
-     * requirements.
+     * Not built yet: save the New program wizard's answers as a draft program with its roles,
+     * requirements, and skills.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */

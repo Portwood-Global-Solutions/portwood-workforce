@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_ImpactOutcomesServiceStub implements PW_IImpactOutcomesService {
     /**
-     * Not built yet: save an outcome the org counts.
+     * Not built yet: save an outcome the org counts. Retire one by saving it with active false.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -17,7 +17,7 @@ public inherited sharing class PW_ImpactOutcomesServiceStub implements PW_IImpac
     }
 
     /**
-     * Not built yet: the org's outcomes with totals this year.
+     * Not built yet: the org's outcomes with totals this year and how many entries each has.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_ImpactMetricViewDto> listMetrics() {
@@ -25,7 +25,7 @@ public inherited sharing class PW_ImpactOutcomesServiceStub implements PW_IImpac
     }
 
     /**
-     * Not built yet: staff log outcomes.
+     * Not built yet: staff log outcomes, one RecordResult per entry.
      * @param entries Entries. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -34,7 +34,9 @@ public inherited sharing class PW_ImpactOutcomesServiceStub implements PW_IImpac
     }
 
     /**
-     * Not built yet: a shift lead logs outcomes for a shift they lead.
+     * Not built yet: a shift lead logs outcomes for a shift they lead, at most 20 at once (more
+     * answers PW_Error_Too_Many). Every entry needs a shiftId the lead leads, or the whole call
+     * answers PW_Error_Hrs_Not_Your_Shift; data problems fail only their own entry.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param entries Entries. At most 20 items.
      * @return never returns; throws PW_Error_Not_Implemented

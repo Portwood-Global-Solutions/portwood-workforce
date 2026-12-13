@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRosterService {
     /**
-     * Not built yet: staff check people in, out, or mark no-shows on a roster.
+     * Not built yet: staff check people in, out, or mark no-shows on a roster. A no-show hands the
+     * spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit.
      * @param actions Actions. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -17,7 +18,9 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
     }
 
     /**
-     * Not built yet: a shift lead checks people in, out, or marks no-shows on a shift they lead.
+     * Not built yet: a shift lead checks people in, out, or marks no-shows on a shift they lead. An
+     * assignment on a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session
+     * without the lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param actions Actions. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -48,7 +51,7 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: staff close out a shift - who came, who left early, no-shows - and queue
-     * thank-you emails.
+     * PW_Thank_You emails to the people who came.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -57,7 +60,8 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
     }
 
     /**
-     * Not built yet: a shift lead closes out a shift they lead.
+     * Not built yet: a shift lead closes out a shift they lead, queueing PW_Thank_You emails to the
+     * people who came.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -68,7 +72,9 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: the signed-in person checks in by scanning the shift's QR code, inside the
-     * geofence when one is set.
+     * geofence when one is set. Tries are limited per person and per internet address (setting
+     * checkInsPerHour, default 10). A latitude without a longitude, or values out of range, answer
+     * PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented

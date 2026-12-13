@@ -31,8 +31,8 @@ global without sharing class PW_GuestProviderSlotsResource {
     }
 
     /**
-     * The JSON body of ProviderSlots.getGiveLink: the org's donation link for the Give button, or
-     * none when the slot is off.
+     * The JSON body of ProviderSlots.getGiveLink: the org's donation link (the active Donation
+     * adapter's Give Link) for the Give button, or none when it is blank.
      *
      * Callers: public. Budget: 1 SOQL, 0 DML, 200 ms CPU.
      */

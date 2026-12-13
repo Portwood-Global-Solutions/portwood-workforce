@@ -10,8 +10,11 @@
  */
 public interface PW_IPortalIdentitySignInService {
     /**
-     * Email a one-time link and 6-digit code; identical answer and timing for every email;
-     * rate-limited by email and IP.
+     * Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every
+     * email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the
+     * same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an
+     * unknown email the challenge has no Contact, so it can never be traded for a session, and the
+     * Queueable sends nothing.
      *
      * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Rate_Limited,
      * PW_Error_Validation.
@@ -23,8 +26,8 @@ public interface PW_IPortalIdentitySignInService {
     /**
      * Trade the emailed link for a 30-day session on this device.
      *
-     * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Idn_Link_Expired,
-     * PW_Error_Rate_Limited.
+     * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited.
      * @param linkKey Link key. At most 64 characters.
      * @param deviceLabel Device label. At most 80 characters.
      * @return a new session. The key is shown once; the org stores only its digest.
@@ -34,8 +37,8 @@ public interface PW_IPortalIdentitySignInService {
     /**
      * Trade the email and 6-digit code for a session; attempts are counted and limited.
      *
-     * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Idn_Code_Wrong,
-     * PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited.
+     * Callers: public. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Idn_Code_Wrong, PW_Error_Idn_Link_Expired, PW_Error_Rate_Limited.
      * @param exchange Exchange.
      * @param deviceLabel Device label. At most 80 characters.
      * @return a new session. The key is shown once; the org stores only its digest.
@@ -91,4 +94,17 @@ public interface PW_IPortalIdentitySignInService {
      * @return the integer result
      */
     Integer revokeSessions(List<Id> contactIds);
+
+    /**
+     * Make one Login Challenge per person, so a welcome email can carry a link that signs them in
+     * once. The link works for welcomeLinkDays (default 7). People with no email, or not Active,
+     * get no link and are left out of the answer.
+     *
+     * Callers: system. Budget: 2 SOQL, 1 DML, 2000 ms CPU. Errors: PW_Error_Too_Many.
+     * @param contactIds Contact ids. At most 200 items.
+     * @return one entry per item: a one-time portal link for a newly approved volunteer. The link
+     *     key is in loginLink once, after the "#"; the org stores only its digest. Callers pass it
+     *     straight into the welcome email and keep no copy.
+     */
+    List<PW_WelcomeLinkDto> issueWelcomeLinks(List<Id> contactIds);
 }

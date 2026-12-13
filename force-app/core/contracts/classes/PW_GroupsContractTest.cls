@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_GroupsServices, ApexClass:PW_GroupsGroupsServiceStub, ApexClass:PW_GroupsTeamDaysServiceStub, ApexClass:PW_GroupsRequirementsServiceStub')
+@IsTest(testFor='ApexClass:PW_GroupsController, ApexClass:PW_GroupsServices, ApexClass:PW_GroupsGroupsServiceStub, ApexClass:PW_GroupsTeamDaysServiceStub, ApexClass:PW_GroupsRequirementsServiceStub')
 private class PW_GroupsContractTest {
 
     private static User runner() {
@@ -29,6 +29,32 @@ private class PW_GroupsContractTest {
     }
 
     @IsTest
+    static void addMembersReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_GroupsController.addMembers(null, null);
+                Assert.fail('addMembers should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Groups.addMembers', PW_ContractSupport.lastNotImplemented, 'The controller should call addMembers on the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void getPartnerReportReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_GroupsController.getPartnerReport(null);
+                Assert.fail('getPartnerReport should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Groups.getPartnerReport', PW_ContractSupport.lastNotImplemented, 'The controller should call getPartnerReport on the service');
+            }
+        }
+    }
+
+    @IsTest
     static void saveGroupReachesItsPart() {
         useStub();
         System.runAs(runner()) {
@@ -37,19 +63,6 @@ private class PW_GroupsContractTest {
                 Assert.fail('saveGroup should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Groups.saveGroup', PW_ContractSupport.lastNotImplemented, 'The Groups part should answer saveGroup');
-            }
-        }
-    }
-
-    @IsTest
-    static void addMembersReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_GroupsServices.groups().addMembers(null, null);
-                Assert.fail('addMembers should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Groups.addMembers', PW_ContractSupport.lastNotImplemented, 'The Groups part should answer addMembers');
             }
         }
     }
@@ -115,19 +128,6 @@ private class PW_GroupsContractTest {
                 Assert.fail('convertTeamDay should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Groups.convertTeamDay', PW_ContractSupport.lastNotImplemented, 'The TeamDays part should answer convertTeamDay');
-            }
-        }
-    }
-
-    @IsTest
-    static void getPartnerReportReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_GroupsServices.teamDays().getPartnerReport(null);
-                Assert.fail('getPartnerReport should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Groups.getPartnerReport', PW_ContractSupport.lastNotImplemented, 'The TeamDays part should answer getPartnerReport');
             }
         }
     }

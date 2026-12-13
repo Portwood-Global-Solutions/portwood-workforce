@@ -266,7 +266,7 @@ operations:
   getApplicationDetail:
     part: Applications
     summary: Read one application with its answers and possible duplicate Contacts.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:
@@ -283,7 +283,7 @@ operations:
       person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email
       (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks.
       A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       decision: ReviewDecision

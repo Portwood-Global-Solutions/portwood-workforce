@@ -70,7 +70,7 @@ global without sharing class PW_GuestScreeningResource {
 
     /**
      * The JSON body of Screening.listMyScreeningSteps: the signed-in volunteer's progress through
-     * screening.
+     * screening. It takes no record Id; it reads only their own Screening Progress.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
      */

@@ -148,7 +148,7 @@ operations:
   getRecognition:
     part: Views
     summary: One volunteer's milestones and badges (Volunteer 360).
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:

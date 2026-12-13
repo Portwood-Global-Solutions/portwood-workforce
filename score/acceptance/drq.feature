@@ -83,7 +83,7 @@ Feature: Data requests
   @card:DRQ-001 @api @op:DataRequests.listDataRequests
   Scenario: Data requests for an admin
     Given Data Requests for "Ana Ruiz" (Type "Delete My Data", Status "Received"), "Ben Cole" (Type "Copy of My Data", Status "Received"), and "Cara Diaz" (Type "Copy of My Data", Status "Completed")
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin lists data requests with status "Received"
     Then the answer lists Ana's and Ben's requests, oldest first, and not Cara's
     And Ana's row has contactName "Ana Ruiz", kind "Delete My Data", status "Received", her requestedOn time, and dueOn
@@ -100,7 +100,7 @@ Feature: Data requests
   @card:DRQ-001 @api @op:DataRequests.listDataRequests @bulk
   Scenario: List 200 data requests in one call
     Given 200 Data Requests with Status "Received", each for a different Contact
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin lists data requests with status "Received"
     Then the answer has 200 rows
     And the call stays within 1 SOQL query and 300 ms of CPU
@@ -110,7 +110,7 @@ Feature: Data requests
     Given a volunteer "Ana Ruiz" with a Data Request of Type "Delete My Data" and Status "Received", 12.5 approved hours, and a live Portal Session
     And a volunteer "Ben Cole" with a Data Request of Type "Delete My Data" and Status "Received"
     And no Waiver Signature for either of them
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin approves Ana's request and, in a second decision, declines Ben's request with note "Still on an open placement"
     Then Ana's Data Request has Status "Completed", Completed On now, and Handled By the admin
     And Ana's Contact has First Name and Last Name replaced with placeholders, no Email or Phone, and Anonymized On today
@@ -124,7 +124,7 @@ Feature: Data requests
   @card:DRQ-001 @api @op:DataRequests.decideDataRequests @negative
   Scenario: Declining a data request without a note is refused
     Given a volunteer "Ben Cole" with a Data Request of Type "Delete My Data" and Status "Received"
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin declines Ben's request with no note
     Then the call is refused with "PW_Error_Validation"
     And Ben's Data Request still has Status "Received"
@@ -134,7 +134,7 @@ Feature: Data requests
     Given a volunteer "Ana Ruiz" with a Data Request of Type "Copy of My Data" and Status "Received"
     And a volunteer "Ben Cole" with a Data Request of Type "Correct My Data", Status "Received", and Notes "New phone 555-0101"
     And the admin has already fixed Ben's phone on his Contact
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin approves both requests
     Then both Data Requests have Status "Completed", Completed On today, and Handled By the admin
     And a PW_Data_Ready email is queued for Ana that holds no data, only the way to My data in the portal
@@ -146,7 +146,7 @@ Feature: Data requests
     Given a volunteer "Ana Ruiz" with a Data Request of Type "Delete My Data" and Status "Received"
     And Ana has a Valid Waiver Signature signed 30 days ago
     And Portwood Settings has Keep Signed Waivers (Years) 7, the default
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin approves Ana's request
     Then the answer has one RecordResult for Ana's request with success true and errorKey "PW_Error_Drq_Waiver_Hold"
     And Ana's Contact details are replaced with placeholders
@@ -156,7 +156,7 @@ Feature: Data requests
   @card:DRQ-001 @api @op:DataRequests.decideDataRequests @negative
   Scenario: Decide data requests is refused for more than 200 requests
     Given 201 Data Requests with Status "Received"
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin approves all 201 in one decision
     Then the call is refused with "PW_Error_Too_Many"
     And no Data Request changes
@@ -165,7 +165,7 @@ Feature: Data requests
   Scenario: Replace personal details with placeholders and revoke sessions; hours totals stay for reporting
     Given a volunteer "Ana Ruiz" with email "ana.ruiz@example.org", phone, birthdate, emergency contact, an Application with 5 Application Answers, 3 Messages, 2 live Portal Sessions, and 40 approved hours on Time Entries
     And no Waiver Signature for Ana
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin anonymizes Ana
     Then Ana's Contact has placeholder First and Last Name, no Email, Phone, Birthdate, Mailing City, or Emergency Contact Name and Phone, and Anonymized On today
     And her Application Answers hold no answer text
@@ -179,7 +179,7 @@ Feature: Data requests
     Given a volunteer "Ana Ruiz" with a Valid Waiver Signature signed 30 days ago
     And a volunteer "Ben Cole" with a Waiver Signature that ended 8 years ago
     And Portwood Settings has Keep Signed Waivers (Years) 7, the default
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin anonymizes Ana and Ben
     Then the answer row for Ana has anonymized true, waiversKept 1, and errorKey "PW_Error_Drq_Waiver_Hold"
     And Ben's Waiver Signature has its Signed Name replaced with a placeholder, and his row has waiversKept 0
@@ -189,7 +189,7 @@ Feature: Data requests
   @card:DRQ-001 @api @op:DataRequests.anonymizeContacts @bulk
   Scenario: Anonymize 200 people in one call
     Given 200 volunteers, each with one Application, one Message, one live Portal Session, and 2 approved hours
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin anonymizes all 200
     Then each of the 200 Contacts has placeholder names and Anonymized On today
     And all 200 Portal Sessions are Revoked
@@ -199,7 +199,7 @@ Feature: Data requests
   @card:DRQ-001 @api @op:DataRequests.anonymizeContacts @negative
   Scenario: Anonymize contacts is refused for more than 200 people
     Given 201 volunteers
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When the admin anonymizes all 201 in one call
     Then the call is refused with "PW_Error_Too_Many"
     And no Contact changes
@@ -356,7 +356,7 @@ Feature: Data requests
   @card:DRQ-004 @api @ui @op:DataRequests.requestMyDataAction @guest
   Scenario: A deletion request goes to the admin
     Given a volunteer "Ana Ruiz" is signed in to the portal
-    And an admin with the Admin permission set
+    And an admin with the Admin permission set group
     When Ana clicks Delete my data on the My data page and confirms
     Then a Data Request of Type "Delete My Data" and Status "Received" exists for Ana
     And the page says an admin will look at it and she will get an email

@@ -26,6 +26,24 @@ public inherited sharing class PW_ImpactMetricDraftDto {
     public String unit;
 
     /**
+     * Blank for an org-wide number. Optional.
+     */
+    @AuraEnabled
+    public Id programId;
+
+    /**
+     * Description. At most 255 characters. Optional.
+     */
+    @AuraEnabled
+    public String description;
+
+    /**
+     * Show on portal.
+     */
+    @AuraEnabled
+    public Boolean showOnPortal;
+
+    /**
      * Active.
      */
     @AuraEnabled

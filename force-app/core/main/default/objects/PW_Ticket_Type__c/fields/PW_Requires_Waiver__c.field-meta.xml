@@ -5,7 +5,5 @@
     <defaultValue>false</defaultValue>
     <inlineHelpText>When checked, each person must sign the waiver below to register.</inlineHelpText>
     <label>Needs a Waiver</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

@@ -26,7 +26,7 @@ public inherited sharing class PW_IncidentDraftDto {
     public Datetime occurredAt;
 
     /**
-     * Kind. One of: Injury, Conduct, Near Miss, Property, Other.
+     * Kind. One of: Injury, Near Miss, Property Damage, Behavior, Illness, Other.
      */
     @AuraEnabled
     public String kind;
@@ -44,20 +44,20 @@ public inherited sharing class PW_IncidentDraftDto {
     public String anyoneHurt;
 
     /**
-     * Description. At most 32768 characters.
+     * Saved as What Happened. At most 32768 characters.
      */
     @AuraEnabled
     public String description;
 
     /**
-     * Involved contact ids. At most 20 items.
+     * The one person hurt or involved. Optional.
      */
     @AuraEnabled
-    public List<Id> involvedContactIds;
+    public Id involvedContactId;
 
     /**
-     * Next steps. At most 32768 characters. Optional.
+     * First aid given and who was called (What Was Done). At most 32768 characters. Optional.
      */
     @AuraEnabled
-    public String nextSteps;
+    public String whatWasDone;
 }

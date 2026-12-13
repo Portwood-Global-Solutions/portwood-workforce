@@ -53,7 +53,7 @@ private class PW_ConsoleKioskResourceTest {
     static void registerDeviceTakesABulkList() {
         useDoubles();
         System.runAs(runner()) {
-            RestResponse response = post('registerDevice', new Map<String, Object>{ 'draft' => new Map<String, Object>{ 'modes' => PW_RestTestSupport.many('Check-in', 200) } });
+            RestResponse response = post('registerDevice', new Map<String, Object>{ 'draft' => new Map<String, Object>{ 'modes' => PW_RestTestSupport.many('Check-In', 200) } });
             Assert.areEqual(200, response.statusCode, 'registerDevice should take 200 items in one call');
             Assert.areEqual(200, ((PW_KioskDeviceDraftDto) RECORDER.args[0]).modes.size(), 'registerDevice should hand every item to its part');
         }
@@ -103,8 +103,8 @@ private class PW_ConsoleKioskResourceTest {
         /**
          * Records Kiosk.registerDevice and answers with a sample.
          * @param draft Draft.
-         * @return the kiosk link and its unlock code. The code is shown once and stored only as a
-         *     digest.
+         * @return the kiosk link and its one-time unlock code. The code is shown once, stored only
+         *     as a digest, and works once: Unlocked On records its use.
          */
         public PW_KioskSetupResultDto registerDevice(PW_KioskDeviceDraftDto draft) {
             return (PW_KioskSetupResultDto) RECORDER.answer('registerDevice', new List<Object>{ draft }, new PW_KioskSetupResultDto());

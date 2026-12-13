@@ -24,6 +24,11 @@
           "editable": true
         },
         {
+          "field": "PW_Error_Log__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Error_Log__c.PW_Severity__c",
           "readable": true,
           "editable": true
@@ -105,6 +110,11 @@
         },
         {
           "field": "PW_Wizard_Draft__c.PW_Record_Id__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Wizard_Draft__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },

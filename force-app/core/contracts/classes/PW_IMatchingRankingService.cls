@@ -35,7 +35,8 @@ public interface PW_IMatchingRankingService {
     List<PW_MatchCandidateDto> scoreForShift(Id shiftId, List<Id> contactIds);
 
     /**
-     * Email chosen volunteers a one-click invite; the first yes takes the spot.
+     * Email chosen volunteers a one-click invite (template PW_Shift_Invite); the first yes takes
+     * the spot.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Not_Found, PW_Error_Asg_Shift_Full.
@@ -45,7 +46,10 @@ public interface PW_IMatchingRankingService {
     PW_InviteResultDto inviteCandidates(PW_FillShiftInviteDto invite);
 
     /**
-     * Take the spot from an invite link; later yeses get a thank-you and other shifts.
+     * Take the spot from an invite link (the winner gets PW_Shift_Confirmation); later yeses get a
+     * thank-you with other shifts (PW_Shift_Invite_Taken). The link is stored only as the Message's
+     * Link Digest and works until Link Expires On (the shift's start); Link Used On makes it work
+     * once.
      *
      * Callers: public. Budget: 14 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Mat_Invite_Taken,
      * PW_Error_Mat_Invite_Expired, PW_Error_Asg_Not_Eligible, PW_Error_Rate_Limited.
@@ -55,13 +59,16 @@ public interface PW_IMatchingRankingService {
     PW_AssignmentResultDto acceptInvite(String inviteKey);
 
     /**
-     * Shifts suggested to the signed-in volunteer from the same scoring.
+     * Shifts suggested to the signed-in volunteer from the same scoring. With chapters Followed,
+     * only shifts in programs of the chapters the volunteer follows (all chapters when they follow
+     * none).
      *
      * Callers: guestToken. Budget: 7 SOQL, 0 DML, 3000 ms CPU, 10000 rows. Errors:
      * PW_Error_Not_Authorized, PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param limitCount Limit count.
+     * @param chapters Chapters. One of: All, Followed.
      * @return one entry per item: a shift suggested to a volunteer, with the reason in plain words.
      */
-    List<PW_RecommendedShiftDto> recommendShifts(PW_Identity identity, Integer limitCount);
+    List<PW_RecommendedShiftDto> recommendShifts(PW_Identity identity, Integer limitCount, String chapters);
 }

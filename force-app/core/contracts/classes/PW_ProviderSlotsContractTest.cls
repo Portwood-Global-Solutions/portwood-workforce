@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_ProviderSlotsServices, ApexClass:PW_ProviderSlotsSlotsServiceStub, ApexClass:PW_ProviderSlotsChecksServiceStub, ApexClass:PW_ProviderSlotsPaymentsServiceStub, ApexClass:PW_ProviderSlotsStipendsServiceStub')
+@IsTest(testFor='ApexClass:PW_ProviderSlotsController, ApexClass:PW_ProviderSlotsServices, ApexClass:PW_ProviderSlotsSlotsServiceStub, ApexClass:PW_ProviderSlotsChecksServiceStub, ApexClass:PW_ProviderSlotsPaymentsServiceStub, ApexClass:PW_ProviderSlotsStipendsServiceStub')
 private class PW_ProviderSlotsContractTest {
 
     private static User runner() {
@@ -27,6 +27,19 @@ private class PW_ProviderSlotsContractTest {
             Assert.isInstanceOfType(PW_ProviderSlotsServices.checks(), PW_IProviderSlotsChecksService.class, 'The registry should hand out the Checks part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.payments(), PW_IProviderSlotsPaymentsService.class, 'The registry should hand out the Payments part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.stipends(), PW_IProviderSlotsStipendsService.class, 'The registry should hand out the Stipends part');
+        }
+    }
+
+    @IsTest
+    static void reviewBackgroundCheckReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ProviderSlotsController.reviewBackgroundCheck(null);
+                Assert.fail('reviewBackgroundCheck should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('ProviderSlots.reviewBackgroundCheck', PW_ContractSupport.lastNotImplemented, 'The controller should call reviewBackgroundCheck on the service');
+            }
         }
     }
 
@@ -109,19 +122,6 @@ private class PW_ProviderSlotsContractTest {
     }
 
     @IsTest
-    static void reviewBackgroundCheckReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_ProviderSlotsServices.checks().reviewBackgroundCheck(null);
-                Assert.fail('reviewBackgroundCheck should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('ProviderSlots.reviewBackgroundCheck', PW_ContractSupport.lastNotImplemented, 'The Checks part should answer reviewBackgroundCheck');
-            }
-        }
-    }
-
-    @IsTest
     static void requestCheckoutReachesItsPart() {
         useStub();
         System.runAs(runner()) {
@@ -191,7 +191,7 @@ private class PW_ProviderSlotsContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_ProviderSlotsServices.stipends().decideExpenseClaims(null, null);
+                PW_ProviderSlotsServices.stipends().decideExpenseClaims(null, null, null);
                 Assert.fail('decideExpenseClaims should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('ProviderSlots.decideExpenseClaims', PW_ContractSupport.lastNotImplemented, 'The Stipends part should answer decideExpenseClaims');

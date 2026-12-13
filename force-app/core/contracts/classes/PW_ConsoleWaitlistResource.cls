@@ -31,7 +31,7 @@ global with sharing class PW_ConsoleWaitlistResource {
     /**
      * The JSON body of Waitlist.listWaitlist: list the line for a shift in order.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class ListWaitlistCall implements PW_ContractSupport.Call {
         public Id shiftId;
@@ -49,7 +49,7 @@ global with sharing class PW_ConsoleWaitlistResource {
      * The JSON body of Waitlist.promoteManually: staff move chosen people off the waitlist onto the
      * shift, even past the line order.
      *
-     * Callers: staff. Budget: 12 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 12 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Wtl_Not_Waitlisted, PW_Error_Asg_Shift_Full.
      */
     public class PromoteManuallyCall implements PW_ContractSupport.Call {

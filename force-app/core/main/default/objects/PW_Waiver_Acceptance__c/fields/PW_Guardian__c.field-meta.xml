@@ -4,15 +4,11 @@
     <fullName>PW_Guardian__c</fullName>
     <complianceGroup>PII;COPPA</complianceGroup>
     <deleteConstraint>SetNull</deleteConstraint>
-    <externalId>false</externalId>
     <inlineHelpText>The parent or guardian who signed for a minor.</inlineHelpText>
     <label>Guardian</label>
     <referenceTo>Contact</referenceTo>
     <relationshipLabel>Waivers Signed as Guardian</relationshipLabel>
     <relationshipName>PW_Guardian_Acceptances</relationshipName>
-    <required>false</required>
     <securityClassification>Confidential</securityClassification>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Lookup</type>
 </CustomField>

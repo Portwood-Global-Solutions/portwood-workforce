@@ -38,14 +38,16 @@ public interface PW_IGroupsRequirementsService {
     List<PW_ServiceRequirementViewDto> listMyServiceRequirements(PW_Identity identity);
 
     /**
-     * Make the signed verification letter through the document provider once the hours are met.
+     * Make the signed verification letter through the document provider (setting documentProvider)
+     * once the hours are met, or return the letter already made. The letter comes back in the
+     * answer; the file is stored on the requirement for staff only.
      *
-     * Callers: guestToken. Budget: 4 SOQL, 2 DML, 6000 ms CPU, 6000 KB heap. Errors:
+     * Callers: guestToken. Budget: 5 SOQL, 2 DML, 6000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Grp_No_Letter_Yet,
      * PW_Error_Rec_No_Document_Provider.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param requirementId Requirement id.
-     * @return progress toward a service requirement.
+     * @return the requirement and its letter.
      */
-    PW_ServiceRequirementViewDto requestVerificationLetter(PW_Identity identity, Id requirementId);
+    PW_LetterResultDto requestVerificationLetter(PW_Identity identity, Id requirementId);
 }

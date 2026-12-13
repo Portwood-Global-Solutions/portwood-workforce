@@ -10,10 +10,10 @@
  */
 public interface PW_ITrainingCoursesService {
     /**
-     * Save a course and its quiz questions.
+     * Save and publish a course and its quiz questions (the course is Active once saved).
      *
      * Callers: staff. Budget: 3 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Trn_No_Questions.
+     * PW_Error_Trn_No_Questions, PW_Error_Trn_No_Min_Score.
      * @param draft Draft.
      * @return a course for staff.
      */
@@ -51,6 +51,17 @@ public interface PW_ITrainingCoursesService {
     List<PW_RecordResultDto> recordCourseResults(List<PW_CourseResultInputDto> results);
 
     /**
+     * Give people whose quiz closed after Quiz Tries another set of tries (Attempts back to 0,
+     * Status Enrolled).
+     *
+     * Callers: staff. Budget: 1 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Too_Many.
+     * @param enrollmentIds Enrollment ids. At most 200 items.
+     * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
+     *     as a whole for one bad record.
+     */
+    List<PW_RecordResultDto> grantQuizTries(List<Id> enrollmentIds);
+
+    /**
      * The signed-in volunteer's courses.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
@@ -71,7 +82,8 @@ public interface PW_ITrainingCoursesService {
     List<PW_PortalQuizQuestionDto> getQuiz(PW_Identity identity, Id enrollmentId);
 
     /**
-     * Score the signed-in volunteer's quiz; a pass creates a credential with its expiry.
+     * Score the signed-in volunteer's quiz; a pass creates a credential with its expiry. After Quiz
+     * Tries failed attempts the quiz is closed (PW_Error_Trn_Quiz_Closed).
      *
      * Callers: guestToken. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Trn_Quiz_Closed, PW_Error_Trn_Answers_Missing.

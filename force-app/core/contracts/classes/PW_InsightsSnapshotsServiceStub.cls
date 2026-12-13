@@ -18,7 +18,10 @@ public inherited sharing class PW_InsightsSnapshotsServiceStub implements PW_IIn
     }
 
     /**
-     * Not built yet: rebuild snapshots for a past range, after an import or a merge.
+     * Not built yet: an admin rebuilds snapshots for a past range, after an import or a merge: it
+     * queues PW_MetricSnapshotJob for each day in the range and returns the number of days queued.
+     * Only a set that may edit Metric Snapshots (Portwood Admin) may call it; others get Not
+     * Authorized.
      * @param range Range.
      * @return never returns; throws PW_Error_Not_Implemented
      */

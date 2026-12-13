@@ -49,8 +49,8 @@ global with sharing class PW_ConsoleMatchingResource {
     }
 
     /**
-     * The JSON body of Matching.inviteCandidates: email chosen volunteers a one-click invite; the
-     * first yes takes the spot.
+     * The JSON body of Matching.inviteCandidates: email chosen volunteers a one-click invite
+     * (template PW_Shift_Invite); the first yes takes the spot.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Not_Found, PW_Error_Asg_Shift_Full.
@@ -71,7 +71,7 @@ global with sharing class PW_ConsoleMatchingResource {
      * The JSON body of Matching.getSkillsAndAvailability: one volunteer's skills and availability
      * (Volunteer 360 Skills and Availability tab).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class GetSkillsAndAvailabilityCall implements PW_ContractSupport.Call {
         public Id contactId;

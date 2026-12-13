@@ -34,7 +34,9 @@ public inherited sharing class PW_KioskDevicesServiceStub implements PW_IKioskDe
     }
 
     /**
-     * Not built yet: turn a tablet into a kiosk with its device key and unlock code; rate-limited.
+     * Not built yet: turn a tablet into a kiosk with its device key and one-time unlock code. A
+     * used code, a wrong code, or an unknown device answers Locked the same way. Limited to Kiosk
+     * Unlock Tries per Hour per device key and per internet address.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

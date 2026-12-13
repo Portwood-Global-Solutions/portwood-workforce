@@ -29,8 +29,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And nobody is signed in to the portal
     When the visitor posts to portwood/v1/intake/getPublicForm with:
       """json
@@ -55,8 +55,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Intake Form "Old Form" with Public URL Slug "old-form" and Active false
     When the visitor posts to portwood/v1/intake/getPublicForm with slug "old-form"
     Then the answer is HTTP 400 with label key "PW_Error_Int_Form_Closed"
@@ -76,8 +76,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When the visitor posts to portwood/v1/intake/getPublicForm with slug "no-such-form"
     Then the answer is HTTP 400 with label key "PW_Error_Int_Form_Closed"
 
@@ -96,8 +96,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And Intake Form "Volunteer With Us" has 200 Form Questions
     When the visitor posts to portwood/v1/intake/getPublicForm with slug "volunteer-with-us"
     Then the call uses at most 2 SOQL queries, 0 DML statements, and 300 ms of CPU
@@ -118,8 +118,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Intake Form "Event Helpers" with Public URL Slug "event-helpers" and Active false
     When "Andy Admin" calls Intake.listForms
     Then the call succeeds and returns IntakeFormViews for "Volunteer With Us" and "Event Helpers"
@@ -140,8 +140,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     When "Una Unlisted" calls Intake.listForms
     Then the call returns no forms, or is refused
@@ -161,8 +161,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Andy Admin" calls Intake.saveFormDraft with:
       """json
       {
@@ -197,8 +197,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Andy Admin" calls Intake.saveFormDraft with a new form named "Copy Form" and slug "volunteer-with-us"
     Then the call is refused with "PW_Error_Int_Slug_Taken"
     And no Intake Form "Copy Form" is saved
@@ -218,8 +218,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Andy Admin" calls Intake.saveFormDraft with a new form whose question maps to field "OwnerId"
     Then the call is refused with "PW_Error_Int_Bad_Field_Map"
     And no Intake Form is saved
@@ -239,8 +239,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And these cases, each tried on its own:
       | problem                                      |
       | the name is blank                            |
@@ -264,8 +264,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Intake Form "Event Helpers" with Public URL Slug "event-helpers", Active false, and 2 Form Questions
     When "Andy Admin" calls Intake.publishForm with the Id of Intake Form "Event Helpers"
     Then the call succeeds and returns an IntakeFormView with active true
@@ -287,8 +287,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Andy Admin" calls Intake.publishForm with the Id of a deleted Intake Form
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -311,8 +311,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And a Contact "Ava Reed" with Email "ava.reed@example.org"
     And nobody is signed in to the portal
     When the visitor posts to portwood/v1/intake/submitApplication twice, once for "ava.reed@example.org" and once for the unknown "new.person@example.org", each with every required answer, an empty honeypot, and startedAt 2 minutes ago
@@ -338,8 +338,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And a Contact "Ben Ortiz" with Email "ben@old.example.org" and Phone "555-0100"
     When the visitor posts to portwood/v1/intake/submitApplication for "Ben Ortiz" with email "ben@new.example.org", phone "555-0100", and every required answer
     Then the answer is HTTP 200 with accepted true
@@ -360,8 +360,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When the visitor posts to portwood/v1/intake/submitApplication for "Cy Lane" with "Your birthday" answered "2001-04-09" and every required answer
     Then the new Contact "Cy Lane" has Birthdate 2001-04-09
 
@@ -380,8 +380,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When the visitor posts to portwood/v1/intake/submitApplication for "Dee Moss" with no answer to "Why do you want to help?"
     Then the answer is HTTP 400 with label key "PW_Error_Int_Required_Answer"
     And no Application and no Contact "Dee Moss" is saved
@@ -401,8 +401,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And Intake Form "Volunteer With Us" has Active false
     When the visitor posts to portwood/v1/intake/submitApplication for "Dee Moss" with form slug "volunteer-with-us"
     Then the answer is HTTP 400 with label key "PW_Error_Int_Form_Closed"
@@ -423,8 +423,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And these cases, each tried on its own:
       | problem                                                  |
       | email "not-an-email"                                     |
@@ -450,8 +450,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And the Portwood Settings Fastest Human Form is 5 seconds
     When the visitor posts to portwood/v1/intake/submitApplication once with the honeypot filled in and once with startedAt 1 second ago
     Then both answers are HTTP 200 with the same SubmitResult a real applicant gets
@@ -472,8 +472,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And the Portwood Settings Applications per Email per Day is 3
     And the visitor already submitted 3 applications for "ava.reed@example.org" today from the same IP
     When the visitor posts to portwood/v1/intake/submitApplication again for "ava.reed@example.org" from the same IP
@@ -496,8 +496,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And 200 Contacts with similar names and phones
     And Intake Form "Volunteer With Us" has 100 Form Questions
     When the visitor posts to portwood/v1/intake/submitApplication with 100 answers
@@ -518,8 +518,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And a Contact "Ava Reed" with Email "ava.reed@example.org"
     And a Contact "Ava Reid" with Phone "555-0199"
     When "Casey Coordinator" calls Intake.submitPaperApplication for "Ava Reed", email "ava.reed@example.org", phone "555-0199", and every required answer
@@ -543,8 +543,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Casey Coordinator" calls Intake.submitPaperApplication for "Dee Moss" with no answer to "Why do you want to help?"
     Then the call is refused with "PW_Error_Int_Required_Answer"
 
@@ -563,8 +563,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     When "Una Unlisted" calls Intake.submitPaperApplication for "Dee Moss" with every required answer
     Then the call is refused
@@ -585,8 +585,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And Applications for Intake Form "Volunteer With Us" with these Statuses:
       | Applicant | Status    |
       | Ava Reed  | Submitted |
@@ -610,8 +610,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Application from "Ava Reed" with Possible Duplicate checked and an answer "I like to help" to "Why do you want to help?"
     And a Contact "Ava Reid" with the same Phone as "Ava Reed"
     When "Casey Coordinator" calls Intake.getApplicationDetail with that Application's Id
@@ -633,8 +633,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Casey Coordinator" calls Intake.getApplicationDetail with the Id of a deleted Application
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -653,8 +653,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And 3 Applications with Status "Submitted" for Intake Form "Volunteer With Us"
     And a Screening Plan "Food Bank Basics" for Program "Food Bank"
     When "Casey Coordinator" calls Intake.decideApplications with:
@@ -684,8 +684,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Application "A1" and an Application "A2" with Status "Submitted"
     When "Casey Coordinator" calls Intake.decideApplications for "A1" with outcome "Waitlisted" and for "A2" with outcome "Declined" and note "No openings this season"
     Then Application "A1" has Status "Waitlisted"
@@ -707,8 +707,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Application from "Ava Reed" with Status "Submitted"
     When "Casey Coordinator" calls Intake.decideApplications to decline the Application from "Ava Reed" with no note
     Then the call is refused with "PW_Error_Int_Needs_Reason"
@@ -729,8 +729,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Application "A1" with Status "Approved" and an Application "A2" with Status "Submitted"
     When "Casey Coordinator" calls Intake.decideApplications for "A1" and "A2" with outcome "Declined"
     Then the RecordResult for "A1" has success false and errorKey "PW_Error_Int_Already_Decided"
@@ -752,8 +752,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And 201 Applications with Status "Submitted"
     When "Casey Coordinator" calls Intake.decideApplications for all 201 with outcome "Approved"
     Then the call is refused with "PW_Error_Too_Many"
@@ -774,8 +774,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And 200 Applications with Status "Submitted"
     When "Casey Coordinator" calls Intake.decideApplications for all 200 with outcome "Approved"
     Then the call uses at most 6 SOQL queries, 3 DML statements, and 3000 ms of CPU
@@ -800,8 +800,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And "Andy Admin" is signed in to the Console
     When "Andy Admin" opens the Console at "#/forms", starts a new form named "Spring Helpers" with web address "spring-helpers", adds five questions, and clicks the blue button through to Publish
     Then the review step listed all five questions before Publish
@@ -822,8 +822,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And "Andy Admin" is signed in to the Console
     When "Andy Admin" adds a question in the form builder that maps to Contact field "Email"
     Then the Required switch for that question is on and cannot be turned off
@@ -844,8 +844,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And "Andy Admin" published Intake Form "Spring Helpers" with web address "spring-helpers" from the form builder
     When a visitor opens the portal at "#/apply/spring-helpers"
     Then the Apply page shows "Spring Helpers" with its five questions in order
@@ -865,8 +865,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And "Andy Admin" is signed in to the Console
     When "Andy Admin" starts a new form, fills only the required answers, and clicks only the blue button
     Then the wizard reaches Publish
@@ -887,8 +887,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And "Andy Admin" is signed in to the Console
     When "Andy Admin" starts a new form named "Half Done", answers two steps, clicks Stop, and reopens the form builder
     Then the wizard resumes "Half Done" at the step where Stop was clicked
@@ -909,8 +909,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And these cases, each tried on its own:
       | operation     | labelKey                   | message                                                                   |
       | saveFormDraft | PW_Error_Validation        | Something needs a fix. Check the answers marked in red.                   |
@@ -936,8 +936,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And Intake.listForms returns 200 forms
     When "Andy Admin" opens the Console at "#/forms"
     Then the list is paged, sorted, and every row is reachable by keyboard
@@ -962,8 +962,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And 3 Applications with Status "Submitted" for Intake Form "Volunteer With Us"
     And a Screening Plan "Food Bank Basics" for Program "Food Bank"
     And "Casey Coordinator" is signed in to the Console
@@ -987,8 +987,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Application from "Ava Reed" with Status "Submitted"
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the application from "Ava Reed" at "#/applications", clicks Decline, and leaves the reason blank
@@ -1010,8 +1010,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And a Contact "Ava Reed" with Email "ava.reed@example.org"
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/applications", starts Enter a paper application for "Volunteer With Us", types "Ava Reed" and "ava.reed@example.org" with every required answer, and clicks the blue button
@@ -1034,8 +1034,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And these cases, each tried on its own:
       | operation              | labelKey                     | message                                                     |
       | listReviewQueue        | PW_Error_Validation          | Something needs a fix. Check the answers marked in red.     |
@@ -1062,8 +1062,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And Intake.listReviewQueue returns 200 applications
     When "Casey Coordinator" opens the Console at "#/applications"
     Then the list is paged, sorted by Submitted On, and every row is reachable by keyboard
@@ -1088,8 +1088,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And nobody is signed in to the portal
     When the visitor opens the portal at "#/apply/volunteer-with-us", fills in "Eve Park", "eve.park@example.org", and every required answer, and clicks the blue button
     Then the page shows the form's thank-you message
@@ -1111,8 +1111,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And nobody is signed in to the portal
     When the visitor opens the portal at "#/apply/volunteer-with-us", leaves "Why do you want to help?" blank, and clicks the blue button
     Then that step shows "Answer every question marked Required." next to the question
@@ -1133,8 +1133,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And the visitor's IP is already at the application rate limit
     When the visitor opens the portal at "#/apply/volunteer-with-us" and submits a complete application
     Then the page shows "Too many tries. Wait a few minutes, then try again."
@@ -1155,8 +1155,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And these cases, each tried on its own:
       | operation         | labelKey                     | message                                                  |
       | getPublicForm     | PW_Error_Int_Form_Closed     | This form is not taking applications right now.          |
@@ -1181,8 +1181,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When the visitor opens "#/apply/volunteer-with-us" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
     Then every control is reachable with visible focus and nothing is cut off
     And axe finds no WCAG 2.1 AA violations
@@ -1206,8 +1206,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Application from "Ava Reed" with Status "Submitted"
     And "Casey Coordinator" is signed in to Salesforce
     When "Casey Coordinator" opens the Application from the Applications list view and clicks Approve in the review card
@@ -1229,8 +1229,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Application from "Ava Reed" with Status "Submitted"
     When "Casey Coordinator" opens the Application, clicks Decline in the review card, and saves with no reason
     Then the card shows "Say why you are declining. We use it to tell them kindly."
@@ -1251,8 +1251,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And an Application from "Ava Reed" with answers to all 3 Form Questions of "Volunteer With Us"
     When "Casey Coordinator" opens the Application
     Then the review card lists "Why do you want to help?", "Your birthday", and "Days you can come" in that order with their answers
@@ -1272,8 +1272,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And these cases, each tried on its own:
       | operation            | labelKey                     | message                                                     |
       | getApplicationDetail | PW_Error_Not_Found           | We couldn't find that. It may have been removed.            |
@@ -1298,8 +1298,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And decideApplications returns 200 RecordResults
     When the review card shows the results
     Then the results are paged and every row is reachable by keyboard
@@ -1319,8 +1319,8 @@ Feature: Application forms, applications, and review
       | 1     | Why do you want to help?       | Long Text                       | true     |                                             |
       | 2     | Your birthday                  | Date                            | false    | Birthdate                                   |
       | 3     | Days you can come              | Multi-Select                    | false    |                                             |
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Casey Coordinator" opens the Application
     Then the "Open in Console" link points at "#/applications" for that Application
     And the card is usable by keyboard only and the sa11y check finds no violations

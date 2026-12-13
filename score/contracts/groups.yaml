@@ -206,7 +206,7 @@ operations:
   addMembers:
     part: Groups
     summary: Staff add people to a group (the Add to Group quick action).
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       groupId: Id
@@ -296,7 +296,7 @@ operations:
   getPartnerReport:
     part: TeamDays
     summary: Hours by company and the matching amount each owes.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:

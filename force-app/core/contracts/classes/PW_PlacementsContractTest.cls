@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_PlacementsServices, ApexClass:PW_PlacementsCoreServiceStub')
+@IsTest(testFor='ApexClass:PW_PlacementsController, ApexClass:PW_PlacementsServices, ApexClass:PW_PlacementsCoreServiceStub')
 private class PW_PlacementsContractTest {
 
     private static User runner() {
@@ -21,6 +21,19 @@ private class PW_PlacementsContractTest {
     static void registryHandsOutEveryPart() {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_PlacementsServices.core(), PW_IPlacementsCoreService.class, 'The registry should hand out the Core part');
+        }
+    }
+
+    @IsTest
+    static void endPlacementReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_PlacementsController.endPlacement(null, null, null);
+                Assert.fail('endPlacement should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Placements.endPlacement', PW_ContractSupport.lastNotImplemented, 'The controller should call endPlacement on the service');
+            }
         }
     }
 
@@ -46,19 +59,6 @@ private class PW_PlacementsContractTest {
                 Assert.fail('listPlacements should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Placements.listPlacements', PW_ContractSupport.lastNotImplemented, 'The Core part should answer listPlacements');
-            }
-        }
-    }
-
-    @IsTest
-    static void endPlacementReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_PlacementsServices.core().endPlacement(null, null);
-                Assert.fail('endPlacement should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Placements.endPlacement', PW_ContractSupport.lastNotImplemented, 'The Core part should answer endPlacement');
             }
         }
     }

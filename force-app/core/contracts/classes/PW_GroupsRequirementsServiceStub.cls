@@ -35,13 +35,14 @@ public inherited sharing class PW_GroupsRequirementsServiceStub implements PW_IG
     }
 
     /**
-     * Not built yet: make the signed verification letter through the document provider once the
-     * hours are met.
+     * Not built yet: make the signed verification letter through the document provider (setting
+     * documentProvider) once the hours are met, or return the letter already made. The letter comes
+     * back in the answer; the file is stored on the requirement for staff only.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param requirementId Requirement id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
-    public PW_ServiceRequirementViewDto requestVerificationLetter(PW_Identity identity, Id requirementId) {
+    public PW_LetterResultDto requestVerificationLetter(PW_Identity identity, Id requirementId) {
         throw PW_ContractSupport.notImplemented('Groups.requestVerificationLetter');
     }
 }

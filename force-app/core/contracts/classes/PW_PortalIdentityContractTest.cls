@@ -131,6 +131,19 @@ private class PW_PortalIdentityContractTest {
     }
 
     @IsTest
+    static void issueWelcomeLinksReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_PortalIdentityServices.signIn().issueWelcomeLinks(null);
+                Assert.fail('issueWelcomeLinks should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('PortalIdentity.issueWelcomeLinks', PW_ContractSupport.lastNotImplemented, 'The SignIn part should answer issueWelcomeLinks');
+            }
+        }
+    }
+
+    @IsTest
     static void createPortalUsersReachesItsPart() {
         useStub();
         System.runAs(runner()) {

@@ -4,7 +4,15 @@
  *
  * The Core part of the Waitlist service: keeps the line for full shifts. When a spot opens, the
  * first eligible person in line is confirmed and emailed within a minute; anyone no longer eligible
- * is skipped and told why.
+ * is skipped and told why. Rules: lines exist only while Waitlists On (PW_Waitlist_Enabled__c) is
+ * on. Spots fill from the line by themselves only while Fill From Waitlist Automatically
+ * (PW_Waitlist_Auto_Promote__c) is on; when it is off, staff pick with promoteManually. Assignment
+ * calls promoteNext after a booking is cancelled, and ShiftGeneration calls it after a shift's
+ * People Needed goes up. A skipped person (Eligibility.checkEligibility says no, or they are now
+ * booked on an overlapping shift) keeps their place, is tried again at the next opening, and gets
+ * PW_Waitlist_Skipped once per shift saying what to fix. A promoted person gets
+ * PW_Waitlist_Promoted. Every promotion publishes PW_Assignment_Changed__e with Change "Promoted",
+ * Old Status "Waitlisted", and New Status "Confirmed".
  *
  * Build it as PW_WaitlistCoreService (public with sharing, with a public no-argument constructor
  * that touches no data) in force-app/core/waitlist/classes. Callers reach it through
@@ -14,7 +22,7 @@ public interface PW_IWaitlistCoreService {
     /**
      * List the line for a shift in order.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      * @param shiftId Shift id.
      * @return one entry per item: one person in line for a shift.
      */
@@ -22,6 +30,7 @@ public interface PW_IWaitlistCoreService {
 
     /**
      * Fill open spots on these shifts from their waitlists, skipping anyone no longer eligible.
+     * Does nothing while Fill From Waitlist Automatically is off.
      *
      * Callers: system. Budget: 14 SOQL, 3 DML, 5000 ms CPU. Errors: PW_Error_Too_Many.
      * @param shiftIds Shift ids. At most 200 items.
@@ -32,7 +41,7 @@ public interface PW_IWaitlistCoreService {
     /**
      * Staff move chosen people off the waitlist onto the shift, even past the line order.
      *
-     * Callers: staff. Budget: 12 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 12 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Wtl_Not_Waitlisted, PW_Error_Asg_Shift_Full.
      * @param assignmentIds Assignment ids. At most 200 items.
      * @return one entry per item: what a promotion pass did on one shift.
@@ -51,7 +60,9 @@ public interface PW_IWaitlistCoreService {
     List<PW_WaitlistEntryDto> reorderWaitlist(Id shiftId, List<Id> orderedAssignmentIds);
 
     /**
-     * Tell the signed-in person their place in line for a shift.
+     * Tell the signed-in person their place in line for a shift. Any shift Id may be asked about;
+     * the answer is only ever about the signed-in person's own Assignment, and a shift they are not
+     * in line for answers PW_Error_Wtl_Not_Waitlisted.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Wtl_Not_Waitlisted.

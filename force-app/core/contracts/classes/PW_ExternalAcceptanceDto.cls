@@ -32,6 +32,18 @@ public inherited sharing class PW_ExternalAcceptanceDto {
     public Id signedPdfId;
 
     /**
+     * Channel. One of: Portal, Kiosk, Console, Paper.
+     */
+    @AuraEnabled
+    public String channel;
+
+    /**
+     * Provider. One of: Native, DocGen.
+     */
+    @AuraEnabled
+    public String provider;
+
+    /**
      * Provider reference. At most 255 characters. Optional.
      */
     @AuraEnabled

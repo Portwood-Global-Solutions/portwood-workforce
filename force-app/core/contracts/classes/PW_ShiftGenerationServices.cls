@@ -5,7 +5,10 @@
  * Hands out the parts of the ShiftGeneration service. Programs, roles, and shifts: the New program
  * and New shift schedule wizards, repeating patterns that generate shifts weeks ahead (skipping
  * closed dates), the calendar, bulk edit and copy, cancelling shifts, and the one-click bad-weather
- * cancel for a location and day.
+ * cancel for a location and day. A pattern run, a preview, or a copy makes at most Most Shifts per
+ * Pattern Run (PW_Shift_Limit__c, 500 by default) shifts at once. Who approves hours: a program's
+ * Who Approves Hours wins when it is not Org Default; Org Default uses Who Approves Hours in
+ * Portwood Settings.
  *
  * Each part is built by one task card as a class in force-app/core/scheduling/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

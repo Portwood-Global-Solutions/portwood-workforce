@@ -105,6 +105,19 @@ private class PW_TrainingContractTest {
     }
 
     @IsTest
+    static void grantQuizTriesReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_TrainingServices.courses().grantQuizTries(null);
+                Assert.fail('grantQuizTries should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Training.grantQuizTries', PW_ContractSupport.lastNotImplemented, 'The Courses part should answer grantQuizTries');
+            }
+        }
+    }
+
+    @IsTest
     static void listMyCoursesReachesItsPart() {
         useStub();
         System.runAs(runner()) {

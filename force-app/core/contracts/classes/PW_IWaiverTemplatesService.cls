@@ -21,8 +21,10 @@ public interface PW_IWaiverTemplatesService {
 
     /**
      * Publish a waiver version; the old version retires and its acceptances keep pointing at it.
+     * Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the
+     * old version.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 600 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 4 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Wvr_Empty_Body.
      * @param templateId Template id.
      * @return one version of a waiver.
@@ -38,7 +40,8 @@ public interface PW_IWaiverTemplatesService {
     List<PW_WaiverTemplateViewDto> listTemplates();
 
     /**
-     * Email volunteers a link to sign a waiver (the Send Waiver Request quick action).
+     * Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick
+     * action and the Signed tab).
      *
      * Callers: staff. Budget: 4 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Wvr_Not_Active.

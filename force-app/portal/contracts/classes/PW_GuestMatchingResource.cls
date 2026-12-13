@@ -34,8 +34,10 @@ global without sharing class PW_GuestMatchingResource {
     }
 
     /**
-     * The JSON body of Matching.acceptInvite: take the spot from an invite link; later yeses get a
-     * thank-you and other shifts.
+     * The JSON body of Matching.acceptInvite: take the spot from an invite link (the winner gets
+     * PW_Shift_Confirmation); later yeses get a thank-you with other shifts
+     * (PW_Shift_Invite_Taken). The link is stored only as the Message's Link Digest and works until
+     * Link Expires On (the shift's start); Link Used On makes it work once.
      *
      * Callers: public. Budget: 14 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Mat_Invite_Taken,
      * PW_Error_Mat_Invite_Expired, PW_Error_Asg_Not_Eligible, PW_Error_Rate_Limited.
@@ -54,7 +56,8 @@ global without sharing class PW_GuestMatchingResource {
 
     /**
      * The JSON body of Matching.recommendShifts: shifts suggested to the signed-in volunteer from
-     * the same scoring.
+     * the same scoring. With chapters Followed, only shifts in programs of the chapters the
+     * volunteer follows (all chapters when they follow none).
      *
      * Callers: guestToken. Budget: 7 SOQL, 0 DML, 3000 ms CPU, 10000 rows. Errors:
      * PW_Error_Not_Authorized, PW_Error_Validation.
@@ -62,13 +65,14 @@ global without sharing class PW_GuestMatchingResource {
     public class RecommendShiftsCall implements PW_ContractSupport.Call {
         public String session;
         public Integer limitCount;
+        public String chapters;
 
         /**
          * Calls Matching.recommendShifts.
          * @return the operation result
          */
         public Object call() {
-            return PW_MatchingServices.ranking().recommendShifts(PW_ContractSupport.resolve(session, SELF), limitCount);
+            return PW_MatchingServices.ranking().recommendShifts(PW_ContractSupport.resolve(session, SELF), limitCount, chapters);
         }
     }
 

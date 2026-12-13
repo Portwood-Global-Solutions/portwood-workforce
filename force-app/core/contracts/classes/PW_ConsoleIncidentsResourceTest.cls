@@ -51,16 +51,6 @@ private class PW_ConsoleIncidentsResourceTest {
     }
 
     @IsTest
-    static void reportIncidentTakesABulkList() {
-        useDoubles();
-        System.runAs(runner()) {
-            RestResponse response = post('reportIncident', new Map<String, Object>{ 'draft' => new Map<String, Object>{ 'involvedContactIds' => PW_RestTestSupport.ids(20) } });
-            Assert.areEqual(200, response.statusCode, 'reportIncident should take 20 items in one call');
-            Assert.areEqual(20, ((PW_IncidentDraftDto) RECORDER.args[0]).involvedContactIds.size(), 'reportIncident should hand every item to its part');
-        }
-    }
-
-    @IsTest
     static void listIncidentsAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -117,6 +107,7 @@ private class PW_ConsoleIncidentsResourceTest {
     static void reportIncidentKeepsEachErrorStatus() {
         useDoubles();
         Map<String, Integer> statusOf = new Map<String, Integer>{
+            'PW_Error_Inc_Needs_Outcome' => 400,
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
             'PW_Error_Validation' => 400
@@ -135,7 +126,9 @@ private class PW_ConsoleIncidentsResourceTest {
         /**
          * Records Incidents.reportIncident and answers with a sample.
          * @param draft Draft.
-         * @return an incident for staff and the safety officer.
+         * @return an incident for staff and the safety officer. The private details (what happened,
+         *     what was done, medical care, follow-up notes, outcome) are filled only for a safety
+         *     officer or admin.
          */
         public PW_IncidentViewDto reportIncident(PW_IncidentDraftDto draft) {
             return (PW_IncidentViewDto) RECORDER.answer('reportIncident', new List<Object>{ draft }, new PW_IncidentViewDto());
@@ -145,7 +138,9 @@ private class PW_ConsoleIncidentsResourceTest {
          * Records Incidents.reportLedIncident and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
          * @param draft Draft.
-         * @return an incident for staff and the safety officer.
+         * @return an incident for staff and the safety officer. The private details (what happened,
+         *     what was done, medical care, follow-up notes, outcome) are filled only for a safety
+         *     officer or admin.
          */
         public PW_IncidentViewDto reportLedIncident(PW_Identity identity, PW_IncidentDraftDto draft) {
             return (PW_IncidentViewDto) RECORDER.answer('reportLedIncident', new List<Object>{ identity, draft }, new PW_IncidentViewDto());
@@ -154,7 +149,9 @@ private class PW_ConsoleIncidentsResourceTest {
         /**
          * Records Incidents.listIncidents and answers with a sample.
          * @param filter Filter.
-         * @return one entry per item: an incident for staff and the safety officer.
+         * @return one entry per item: an incident for staff and the safety officer. The private
+         *     details (what happened, what was done, medical care, follow-up notes, outcome) are filled
+         *     only for a safety officer or admin.
          */
         public List<PW_IncidentViewDto> listIncidents(PW_IncidentFilterDto filter) {
             return (List<PW_IncidentViewDto>) RECORDER.answer('listIncidents', new List<Object>{ filter }, new List<PW_IncidentViewDto>{ new PW_IncidentViewDto() });
@@ -163,7 +160,9 @@ private class PW_ConsoleIncidentsResourceTest {
         /**
          * Records Incidents.updateIncident and answers with a sample.
          * @param followUp Follow up.
-         * @return an incident for staff and the safety officer.
+         * @return an incident for staff and the safety officer. The private details (what happened,
+         *     what was done, medical care, follow-up notes, outcome) are filled only for a safety
+         *     officer or admin.
          */
         public PW_IncidentViewDto updateIncident(PW_IncidentUpdateDto followUp) {
             return (PW_IncidentViewDto) RECORDER.answer('updateIncident', new List<Object>{ followUp }, new PW_IncidentViewDto());
@@ -203,7 +202,8 @@ private class PW_ConsoleIncidentsResourceTest {
         /**
          * Records Incidents.getSatisfaction and answers with a sample.
          * @param query Query.
-         * @return one entry per item: the average rating for one program or lead.
+         * @return one entry per item: the average rating for one program or lead. A suppressed row
+         *     (fewer answers than Small Group Size) has no average and no comments.
          */
         public List<PW_SatisfactionRowDto> getSatisfaction(PW_SatisfactionQueryDto query) {
             return (List<PW_SatisfactionRowDto>) RECORDER.answer('getSatisfaction', new List<Object>{ query }, new List<PW_SatisfactionRowDto>{ new PW_SatisfactionRowDto() });

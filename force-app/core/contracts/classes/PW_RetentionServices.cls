@@ -6,6 +6,19 @@
  * scores from attendance, cancellations, and recency, with suggested nudges; automatic status moves
  * (Active to Inactive after a set time); volunteer-to- donor flags found through dynamic,
  * describe-guarded queries; and the staff tools that go with them - private notes and tags.
+ * Formulas (each number a Portwood Setting): the reliability score is 100 times the Completed
+ * Assignments divided by Completed, No Show, and late-cancelled Assignments on shifts in the last
+ * Reliability Window (Days) (PW_Reliability_Window_Days__c, 180); a cancellation is late when it
+ * came inside Cancel Cutoff (Hours Before) (PW_Cancel_Cutoff_Hours__c) before the shift. With no
+ * such Assignments the score stays blank. The tier is Reliable at or above Reliable At (Percent)
+ * (PW_Reliable_Percent__c, 90), At Risk below At Risk Below (Percent) (PW_At_Risk_Percent__c, 70),
+ * and Steady between. Lapse risk is High when the days since the last shift reach three quarters of
+ * Days Until Lapsed (PW_Lapse_Days__c, 120) or the tier is At Risk; Medium when they reach half of
+ * it or the tier is Steady; Low otherwise. The lifecycle pass moves an Active volunteer to Inactive
+ * once the days since their last shift pass Days Until Lapsed, and an Inactive volunteer back to
+ * Active after a newer shift; it never touches Prospect, Applicant, or Do Not Place. Donor flags in
+ * an org with NPSP or Nonprofit Cloud are checked only in the nightly rehearsal org that has them
+ * installed.
  *
  * Each part is built by one task card as a class in force-app/core/retention/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

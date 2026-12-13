@@ -14,13 +14,13 @@ public inherited sharing class PW_ImportPreviewDto {
     public Id batchId;
 
     /**
-     * Kind. One of: Volunteers, Hours, Shifts, V4S.
+     * Kind. One of: Volunteers, Hours, Shifts, Volunteers for Salesforce.
      */
     @AuraEnabled
     public String kind;
 
     /**
-     * Status. One of: Staged, Mapped, Trial Done, Running, Done, Undone, Failed.
+     * Status. One of: Draft, Mapped, Checked, Importing, Completed, Failed, Undone.
      */
     @AuraEnabled
     public String status;

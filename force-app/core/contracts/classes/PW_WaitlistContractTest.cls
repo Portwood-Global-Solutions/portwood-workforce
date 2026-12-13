@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_WaitlistServices, ApexClass:PW_WaitlistCoreServiceStub')
+@IsTest(testFor='ApexClass:PW_WaitlistController, ApexClass:PW_WaitlistServices, ApexClass:PW_WaitlistCoreServiceStub')
 private class PW_WaitlistContractTest {
 
     private static User runner() {
@@ -25,14 +25,27 @@ private class PW_WaitlistContractTest {
     }
 
     @IsTest
-    static void listWaitlistReachesItsPart() {
+    static void listWaitlistReachesTheService() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_WaitlistServices.core().listWaitlist(null);
-                Assert.fail('listWaitlist should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Waitlist.listWaitlist', PW_ContractSupport.lastNotImplemented, 'The Core part should answer listWaitlist');
+                PW_WaitlistController.listWaitlist(null);
+                Assert.fail('listWaitlist should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Waitlist.listWaitlist', PW_ContractSupport.lastNotImplemented, 'The controller should call listWaitlist on the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void promoteManuallyReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_WaitlistController.promoteManually(null);
+                Assert.fail('promoteManually should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Waitlist.promoteManually', PW_ContractSupport.lastNotImplemented, 'The controller should call promoteManually on the service');
             }
         }
     }
@@ -46,19 +59,6 @@ private class PW_WaitlistContractTest {
                 Assert.fail('promoteNext should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Waitlist.promoteNext', PW_ContractSupport.lastNotImplemented, 'The Core part should answer promoteNext');
-            }
-        }
-    }
-
-    @IsTest
-    static void promoteManuallyReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_WaitlistServices.core().promoteManually(null);
-                Assert.fail('promoteManually should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Waitlist.promoteManually', PW_ContractSupport.lastNotImplemented, 'The Core part should answer promoteManually');
             }
         }
     }

@@ -4,23 +4,23 @@
     <label>Clean Up Old Records</label>
     <protected>false</protected>
     <values>
-        <field>PW_Active__c</field>
-        <value xsi:type="xsd:boolean">true</value>
-    </values>
-    <values>
-        <field>PW_Batch_Size__c</field>
-        <value xsi:type="xsd:double">200</value>
+        <field>PW_Job_Class__c</field>
+        <value xsi:type="xsd:string">PW_RetentionJob</value>
     </values>
     <values>
         <field>PW_Cron__c</field>
         <value xsi:type="xsd:string">0 0 4 * * ?</value>
     </values>
     <values>
+        <field>PW_Batch_Size__c</field>
+        <value xsi:type="xsd:double">200</value>
+    </values>
+    <values>
         <field>PW_Description__c</field>
         <value xsi:type="xsd:string">Removes old messages, error logs, sessions, and sign-in challenges.</value>
     </values>
     <values>
-        <field>PW_Job_Class__c</field>
-        <value xsi:type="xsd:string">PW_RetentionJob</value>
+        <field>PW_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
 </CustomMetadata>

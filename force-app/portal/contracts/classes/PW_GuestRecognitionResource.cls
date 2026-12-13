@@ -51,7 +51,8 @@ global without sharing class PW_GuestRecognitionResource {
 
     /**
      * The JSON body of Recognition.getLeaderboard: the opt-in leaderboard; volunteers who chose
-     * Hidden never appear.
+     * Hidden never appear. It takes no record Id: it is worked out for the signed-in person (isMe)
+     * from Contacts with Show on Leaderboard checked.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Feature_Off.
@@ -71,7 +72,8 @@ global without sharing class PW_GuestRecognitionResource {
 
     /**
      * The JSON body of Recognition.setLeaderboardChoice: the signed-in volunteer chooses to be
-     * shown on or hidden from the leaderboard.
+     * shown on or hidden from the leaderboard (Show on Leaderboard on their own Contact; never
+     * anyone else's).
      *
      * Callers: guestToken. Budget: 1 SOQL, 1 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
      */

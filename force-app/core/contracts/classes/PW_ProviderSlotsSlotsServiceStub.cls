@@ -16,7 +16,8 @@ public inherited sharing class PW_ProviderSlotsSlotsServiceStub implements PW_IP
     }
 
     /**
-     * Not built yet: pick a slot's adapter; saving checks that the Flow or class exists.
+     * Not built yet: pick a slot's adapter; saving checks that the Flow or class exists and deploys
+     * the Provider Adapter record (custom metadata, with no callout). Admins only.
      * @param input Input.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -26,7 +27,7 @@ public inherited sharing class PW_ProviderSlotsSlotsServiceStub implements PW_IP
 
     /**
      * Not built yet: send a test request through a slot and report whether a result came back.
-     * @param slot Slot. One of: Background Checks, Payments, Donations, Stipends.
+     * @param slot Slot. One of: Background Check, Payment, Donation, Stipend.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public PW_SlotStatusDto sendTestRequest(String slot) {
@@ -34,7 +35,8 @@ public inherited sharing class PW_ProviderSlotsSlotsServiceStub implements PW_IP
     }
 
     /**
-     * Not built yet: store gifts from the donation slot.
+     * Not built yet: store gifts from the donation slot, through the invocable action only. A
+     * repeated providerReference is refused.
      * @param gifts Gifts. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -43,7 +45,8 @@ public inherited sharing class PW_ProviderSlotsSlotsServiceStub implements PW_IP
     }
 
     /**
-     * Not built yet: the org's donation link for the Give button, or none when the slot is off.
+     * Not built yet: the org's donation link (the active Donation adapter's Give Link) for the Give
+     * button, or none when it is blank.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public String getGiveLink() {

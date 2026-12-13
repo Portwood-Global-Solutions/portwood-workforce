@@ -14,7 +14,7 @@ public inherited sharing class PW_VolunteerSkillInputDto {
     public Id skillId;
 
     /**
-     * Level. One of: Beginner, Experienced, Expert.
+     * Level. One of: Beginner, Intermediate, Advanced, Expert.
      */
     @AuraEnabled
     public String level;

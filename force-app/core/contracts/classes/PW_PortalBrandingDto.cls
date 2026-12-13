@@ -8,31 +8,31 @@
  */
 public inherited sharing class PW_PortalBrandingDto {
     /**
-     * Organization name.
+     * Organization Name (PW_Org_Display_Name__c).
      */
     @AuraEnabled
     public String organizationName;
 
     /**
-     * Logo url. Optional.
+     * A link to the file in Logo File (PW_Logo_File__c). Optional.
      */
     @AuraEnabled
     public String logoUrl;
 
     /**
-     * Primary color.
+     * Brand Color (PW_Brand_Color__c).
      */
     @AuraEnabled
     public String primaryColor;
 
     /**
-     * Accent color.
+     * A darker shade of Brand Color with at least 4.5 to 1 contrast on white.
      */
     @AuraEnabled
     public String accentColor;
 
     /**
-     * Give enabled.
+     * True when an active Donation provider adapter other than Manual is set.
      */
     @AuraEnabled
     public Boolean giveEnabled;

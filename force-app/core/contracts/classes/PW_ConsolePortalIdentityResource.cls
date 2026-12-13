@@ -46,7 +46,8 @@ global with sharing class PW_ConsolePortalIdentityResource {
 
     /**
      * The JSON body of PortalIdentity.createPortalUsers: in large org mode, make Experience Cloud
-     * users for approved volunteers with the profile the org picked.
+     * users for approved volunteers with the profile named in the setting portalProfile (blank
+     * means the site's default). Sign-In Mode Small answers PW_Error_Feature_Off.
      *
      * Callers: staff, system. Budget: 3 SOQL, 1 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Feature_Off.

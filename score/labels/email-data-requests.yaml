@@ -24,14 +24,8 @@ email.dataReady.subject:
 
 email.dataReady.body:
   customLabel: PW_Email_Data_Ready_Body
-  en: |-
-    Your copy is ready. Sign in and open My data to download it: {myDataLink}
-
-    This email does not hold your data.
-  es: |-
-    Tu copia está lista. Entra y abre Mis datos para descargarla: {myDataLink}
-
-    Este correo no tiene tus datos.
+  en: 'Your copy is ready. Sign in and open My data to download it: {myDataLink} This email does not hold your data.'
+  es: 'Tu copia está lista. Entra y abre Mis datos para descargarla: {myDataLink} Este correo no tiene tus datos.'
   es_review: true
   description: 'Body of the email that says a copy of data is ready'
 
@@ -58,17 +52,7 @@ email.dataRequestDeclined.subject:
 
 email.dataRequestDeclined.body:
   customLabel: PW_Email_Data_Request_Declined_Body
-  en: |-
-    We could not do your request: {requestKind}.
-
-    {note}
-
-    Questions? Write to {helpEmail}.
-  es: |-
-    No pudimos hacer tu solicitud: {requestKind}.
-
-    {note}
-
-    ¿Preguntas? Escribe a {helpEmail}.
+  en: 'We could not do your request: {requestKind}. {note} Questions? Write to {helpEmail}.'
+  es: 'No pudimos hacer tu solicitud: {requestKind}. {note} ¿Preguntas? Escribe a {helpEmail}.'
   es_review: true
   description: 'Body of the email that says a data request was declined'

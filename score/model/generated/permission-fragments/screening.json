@@ -47,6 +47,11 @@
           "editable": true
         },
         {
+          "field": "PW_Reference__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Reference__c.PW_Volunteer_Screening__c",
           "readable": true,
           "editable": true
@@ -72,6 +77,11 @@
           "editable": true
         },
         {
+          "field": "PW_Screening_Plan__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Screening_Step__c.PW_Course__c",
           "readable": true,
           "editable": true
@@ -92,6 +102,11 @@
           "editable": true
         },
         {
+          "field": "PW_Screening_Step__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Volunteer_Screening__c.PW_Application__c",
           "readable": true,
           "editable": true
@@ -102,12 +117,32 @@
           "editable": true
         },
         {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_At__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Minutes__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Place__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Volunteer_Screening__c.PW_Notes__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Volunteer_Screening__c.PW_Reviewer__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         }
@@ -247,6 +282,21 @@
         },
         {
           "field": "PW_Volunteer_Screening__c.PW_Completed_On__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_At__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Minutes__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Place__c",
           "readable": true,
           "editable": true
         },
@@ -472,6 +522,21 @@
           "editable": true
         },
         {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_At__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Minutes__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Place__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Volunteer_Screening__c.PW_Notes__c",
           "readable": true,
           "editable": true
@@ -621,6 +686,21 @@
           "editable": true
         },
         {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_At__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Minutes__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Place__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Volunteer_Screening__c.PW_Notes__c",
           "readable": true,
           "editable": true
@@ -721,6 +801,21 @@
         },
         {
           "field": "PW_Volunteer_Screening__c.PW_Completed_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_At__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Minutes__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Volunteer_Screening__c.PW_Interview_Place__c",
           "readable": true,
           "editable": false
         }

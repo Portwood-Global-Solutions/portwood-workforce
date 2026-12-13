@@ -10,10 +10,12 @@
  */
 public interface PW_IHoursEntryService {
     /**
-     * Staff log hours for one person.
+     * Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By
+     * and Approved On set), and the people's totals are brought up to date through
+     * recalculateTotals. A date in the future answers PW_Error_Validation.
      *
-     * Callers: staff. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Hrs_Hours_Too_High.
+     * Callers: staff. Budget: 8 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High.
      * @param request Request.
      * @return one entry per item: one hours line for a person.
      */
@@ -53,7 +55,7 @@ public interface PW_IHoursEntryService {
     /**
      * Totals for people (Volunteer 360 header, volunteer summary card).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
      * @return one entry per item: a person's totals, as the rollup stores them.
      */

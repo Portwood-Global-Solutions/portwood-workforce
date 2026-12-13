@@ -5,6 +5,16 @@
  * Hands out the parts of the Screening service. Screening plans and the onboarding pipeline:
  * ordered steps per program or role, a board of volunteers by step, references answered on a public
  * single-use form, interview scheduling, and clearance that Eligibility checks before any sign-up.
+ * A plan covers one program or one role, never both. Enrolling someone never starts a background
+ * check: a Background Check step waits for a Safety Officer, who starts the check from the
+ * Background Checks screen (ProviderSlots.requestBackgroundChecks), and the step passes when the
+ * check clears. Only a Safety Officer or an admin can decide a Background Check step. Clearance
+ * counts a step as done when its Screening Progress is Passed or Waived; it never reads background
+ * check records. Reference links last Reference Link Lifetime (Days) (PW_Reference_Link_Days__c,
+ * 14). The public reference form allows Public Forms per Hour (One Address) (PW_Forms_Per_Hour__c)
+ * per internet address. Emails: PW_Interview_Booked, PW_Reference_Request (to the referee's email
+ * address, not a Contact), and PW_Screening_Cleared when someone passes every required step for a
+ * role.
  *
  * Each part is built by one task card as a class in force-app/core/screening/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

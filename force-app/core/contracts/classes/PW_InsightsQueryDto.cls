@@ -26,7 +26,8 @@ public inherited sharing class PW_InsightsQueryDto {
     public Id chapterId;
 
     /**
-     * Metric keys. At most 200 items.
+     * Metric keys. Each one of: Active People, Hours, Shifts Filled, Fill Rate, No-Show Rate, New
+     * People, Lapsed People, Retention Rate. At most 200 items.
      */
     @AuraEnabled
     public List<String> metricKeys;

@@ -10,14 +10,8 @@ email.waitlistPromoted.subject:
 
 email.waitlistPromoted.body:
   customLabel: PW_Email_Waitlist_Promoted_Body
-  en: |-
-    A spot opened up. You are now on {shiftName} on {shiftStart} at {locationName}.
-
-    If you can not come now, please cancel so the next person can go: {manageLink}
-  es: |-
-    Se abrió un lugar. Ahora estás en {shiftName} el {shiftStart} en {locationName}.
-
-    Si ya no puedes venir, cancela para que pase la siguiente persona: {manageLink}
+  en: 'A spot opened up. You are now on {shiftName} on {shiftStart} at {locationName}. If you can not come now, please cancel so the next person can go: {manageLink}'
+  es: 'Se abrió un lugar. Ahora estás en {shiftName} el {shiftStart} en {locationName}. Si ya no puedes venir, cancela para que pase la siguiente persona: {manageLink}'
   es_review: true
   description: Body of the email sent when a waitlisted person got a spot.
 
@@ -30,13 +24,7 @@ email.waitlistSkipped.subject:
 
 email.waitlistSkipped.body:
   customLabel: PW_Email_Waitlist_Skipped_Body
-  en: |-
-    A spot opened on {shiftName} on {shiftStart}, but we could not give it to you yet. {reason}
-
-    You keep your place on the waitlist. We will try again when the next spot opens.
-  es: |-
-    Se abrió un lugar en {shiftName} el {shiftStart}, pero todavía no te lo pudimos dar. {reason}
-
-    Sigues en tu lugar de la lista de espera. Lo intentaremos de nuevo con el próximo lugar.
+  en: 'A spot opened on {shiftName} on {shiftStart}, but we could not give it to you yet. {reason} You keep your place on the waitlist. We will try again when the next spot opens.'
+  es: 'Se abrió un lugar en {shiftName} el {shiftStart}, pero todavía no te lo pudimos dar. {reason} Sigues en tu lugar de la lista de espera. Lo intentaremos de nuevo con el próximo lugar.'
   es_review: true
   description: Body of the email sent when a waitlisted person was skipped for now.

@@ -4,8 +4,8 @@
  *
  * A file the caller may download.
  *
- * Used by DataRequests.downloadMyData, Impact.exportHoursCsv, Impact.generateFunderDocument,
- * Insights.exportInsightsCsv, ProviderSlots.exportPayoutCsv, Recognition.issueCertificates.
+ * Used by Impact.exportHoursCsv, Impact.generateFunderDocument, Insights.exportInsightsCsv,
+ * ProviderSlots.exportPayoutCsv, Recognition.issueCertificates.
  */
 public inherited sharing class PW_FileLinkDto {
     /**

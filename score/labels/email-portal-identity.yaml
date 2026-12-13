@@ -10,18 +10,8 @@ email.loginLink.subject:
 
 email.loginLink.body:
   customLabel: PW_Email_Login_Link_Body
-  en: |-
-    Tap this link to get in: {loginLink}
-
-    Or type this number on the page: {loginDigits}
-
-    The link and number work once, for {minutes} minutes. Did not ask for this? You can ignore this email.
-  es: |-
-    Toca este enlace para entrar: {loginLink}
-
-    O escribe este número en la página: {loginDigits}
-
-    El enlace y el número sirven una vez, por {minutes} minutos. ¿No lo pediste? Puedes ignorar este correo.
+  en: 'Tap this link to get in: {loginLink} Or type this number on the page: {loginDigits} The link and number work once, for {minutes} minutes. Did not ask for this? You can ignore this email.'
+  es: 'Toca este enlace para entrar: {loginLink} O escribe este número en la página: {loginDigits} El enlace y el número sirven una vez, por {minutes} minutos. ¿No lo pediste? Puedes ignorar este correo.'
   es_review: true
   description: 'Body of the email with the portal link and one-time number'
 
@@ -34,17 +24,7 @@ email.friendInvite.subject:
 
 email.friendInvite.body:
   customLabel: PW_Email_Friend_Invite_Body
-  en: |-
-    Hi {friendName}, {senderName} volunteers with us and asked us to invite you.
-
-    {note}
-
-    See what you can help with: {joinLink}
-  es: |-
-    Hola {friendName}, {senderName} es voluntario con nosotros y nos pidió invitarte.
-
-    {note}
-
-    Mira cómo puedes ayudar: {joinLink}
+  en: 'Hi {friendName}, {senderName} volunteers with us and asked us to invite you. {note} See what you can help with: {joinLink}'
+  es: 'Hola {friendName}, {senderName} es voluntario con nosotros y nos pidió invitarte. {note} Mira cómo puedes ayudar: {joinLink}'
   es_review: true
   description: 'Body of the email that invites a friend to volunteer'

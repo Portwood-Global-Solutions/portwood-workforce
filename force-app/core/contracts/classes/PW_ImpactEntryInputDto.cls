@@ -42,4 +42,10 @@ public inherited sharing class PW_ImpactEntryInputDto {
      */
     @AuraEnabled
     public Date entryDate;
+
+    /**
+     * Note. At most 255 characters. Optional.
+     */
+    @AuraEnabled
+    public String note;
 }

@@ -28,7 +28,8 @@ public inherited sharing class PW_MatchingRankingServiceStub implements PW_IMatc
     }
 
     /**
-     * Not built yet: email chosen volunteers a one-click invite; the first yes takes the spot.
+     * Not built yet: email chosen volunteers a one-click invite (template PW_Shift_Invite); the
+     * first yes takes the spot.
      * @param invite Invite.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -37,8 +38,10 @@ public inherited sharing class PW_MatchingRankingServiceStub implements PW_IMatc
     }
 
     /**
-     * Not built yet: take the spot from an invite link; later yeses get a thank-you and other
-     * shifts.
+     * Not built yet: take the spot from an invite link (the winner gets PW_Shift_Confirmation);
+     * later yeses get a thank-you with other shifts (PW_Shift_Invite_Taken). The link is stored
+     * only as the Message's Link Digest and works until Link Expires On (the shift's start); Link
+     * Used On makes it work once.
      * @param inviteKey Invite key. At most 64 characters.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -47,12 +50,15 @@ public inherited sharing class PW_MatchingRankingServiceStub implements PW_IMatc
     }
 
     /**
-     * Not built yet: shifts suggested to the signed-in volunteer from the same scoring.
+     * Not built yet: shifts suggested to the signed-in volunteer from the same scoring. With
+     * chapters Followed, only shifts in programs of the chapters the volunteer follows (all
+     * chapters when they follow none).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param limitCount Limit count.
+     * @param chapters Chapters. One of: All, Followed.
      * @return never returns; throws PW_Error_Not_Implemented
      */
-    public List<PW_RecommendedShiftDto> recommendShifts(PW_Identity identity, Integer limitCount) {
+    public List<PW_RecommendedShiftDto> recommendShifts(PW_Identity identity, Integer limitCount, String chapters) {
         throw PW_ContractSupport.notImplemented('Matching.recommendShifts');
     }
 }

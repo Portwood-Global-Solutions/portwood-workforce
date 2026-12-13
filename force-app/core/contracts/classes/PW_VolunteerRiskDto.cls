@@ -20,10 +20,16 @@ public inherited sharing class PW_VolunteerRiskDto {
     public String name;
 
     /**
-     * Reliability score.
+     * Reliability score. Optional.
      */
     @AuraEnabled
     public Integer reliabilityScore;
+
+    /**
+     * Reliability tier. One of: Reliable, Steady, At Risk. Optional.
+     */
+    @AuraEnabled
+    public String reliabilityTier;
 
     /**
      * Lapse risk. One of: Low, Medium, High.
@@ -38,6 +44,12 @@ public inherited sharing class PW_VolunteerRiskDto {
     public Date lastServedOn;
 
     /**
+     * When staff last sent this person a nudge (Contact.PW_Last_Nudged_On__c). Optional.
+     */
+    @AuraEnabled
+    public Date lastNudgedOn;
+
+    /**
      * No shows.
      */
     @AuraEnabled
@@ -50,7 +62,7 @@ public inherited sharing class PW_VolunteerRiskDto {
     public Integer cancellations;
 
     /**
-     * Suggested nudge key.
+     * A template key: PW_We_Miss_You when lapse risk is High, else PW_New_Shifts_Nudge.
      */
     @AuraEnabled
     public String suggestedNudgeKey;

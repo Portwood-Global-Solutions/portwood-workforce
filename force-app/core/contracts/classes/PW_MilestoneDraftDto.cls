@@ -32,6 +32,12 @@ public inherited sharing class PW_MilestoneDraftDto {
     public Integer thresholdShifts;
 
     /**
+     * Years since Volunteer Since. Exactly one threshold is set; it decides the Type. Optional.
+     */
+    @AuraEnabled
+    public Integer thresholdYears;
+
+    /**
      * Email certificate.
      */
     @AuraEnabled

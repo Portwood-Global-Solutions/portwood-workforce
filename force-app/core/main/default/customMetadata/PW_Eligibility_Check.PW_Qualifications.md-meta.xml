@@ -4,23 +4,23 @@
     <label>Training and Credentials</label>
     <protected>false</protected>
     <values>
-        <field>PW_Active__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>PW_Check_Class__c</field>
+        <value xsi:type="xsd:string">PW_QualificationEligibilityCheck</value>
     </values>
     <values>
         <field>PW_Applies_To__c</field>
         <value xsi:type="xsd:string">All</value>
     </values>
     <values>
+        <field>PW_Order__c</field>
+        <value xsi:type="xsd:double">30</value>
+    </values>
+    <values>
         <field>PW_Blocking__c</field>
         <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
-        <field>PW_Check_Class__c</field>
-        <value xsi:type="xsd:string">PW_QualificationEligibilityCheck</value>
-    </values>
-    <values>
-        <field>PW_Order__c</field>
-        <value xsi:type="xsd:double">30</value>
+        <field>PW_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
 </CustomMetadata>

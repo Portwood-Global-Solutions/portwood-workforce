@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_SlotConfigInputDto {
     /**
-     * Slot. One of: Background Checks, Payments, Donations, Stipends.
+     * Slot. One of: Background Check, Payment, Donation, Stipend.
      */
     @AuraEnabled
     public String slot;
@@ -24,4 +24,10 @@ public inherited sharing class PW_SlotConfigInputDto {
      */
     @AuraEnabled
     public String adapterName;
+
+    /**
+     * For the Donation slot. At most 255 characters. Format: url. Optional.
+     */
+    @AuraEnabled
+    public String giveUrl;
 }

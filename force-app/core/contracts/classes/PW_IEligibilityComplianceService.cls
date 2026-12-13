@@ -13,7 +13,7 @@ public interface PW_IEligibilityComplianceService {
      * Give the compliance badge and requirement list for each person (Volunteer 360, the volunteer
      * summary card).
      *
-     * Callers: staff. Budget: 6 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 6 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
      * @return one entry per item: the green, amber, or red badge on a person, with each requirement

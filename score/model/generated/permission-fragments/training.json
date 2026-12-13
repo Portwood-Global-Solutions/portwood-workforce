@@ -32,6 +32,11 @@
           "editable": true
         },
         {
+          "field": "PW_Course_Enrollment__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Course__c.PW_Active__c",
           "readable": true,
           "editable": true
@@ -57,6 +62,11 @@
           "editable": true
         },
         {
+          "field": "PW_Course__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Course__c.PW_Valid_For_Months__c",
           "readable": true,
           "editable": true
@@ -68,6 +78,11 @@
         },
         {
           "field": "PW_Quiz_Question__c.PW_Order__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Quiz_Question__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         }

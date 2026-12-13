@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_RetentionServices, ApexClass:PW_RetentionScoresServiceStub, ApexClass:PW_RetentionNotesServiceStub')
+@IsTest(testFor='ApexClass:PW_RetentionController, ApexClass:PW_RetentionServices, ApexClass:PW_RetentionScoresServiceStub, ApexClass:PW_RetentionNotesServiceStub')
 private class PW_RetentionContractTest {
 
     private static User runner() {
@@ -23,6 +23,58 @@ private class PW_RetentionContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_RetentionServices.scores(), PW_IRetentionScoresService.class, 'The registry should hand out the Scores part');
             Assert.isInstanceOfType(PW_RetentionServices.notes(), PW_IRetentionNotesService.class, 'The registry should hand out the Notes part');
+        }
+    }
+
+    @IsTest
+    static void addStaffNoteReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_RetentionController.addStaffNote(null);
+                Assert.fail('addStaffNote should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Retention.addStaffNote', PW_ContractSupport.lastNotImplemented, 'The controller should call addStaffNote on the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void listStaffNotesReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_RetentionController.listStaffNotes(null);
+                Assert.fail('listStaffNotes should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Retention.listStaffNotes', PW_ContractSupport.lastNotImplemented, 'The controller should call listStaffNotes on the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void tagRecordsReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_RetentionController.tagRecords(null);
+                Assert.fail('tagRecords should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Retention.tagRecords', PW_ContractSupport.lastNotImplemented, 'The controller should call tagRecords on the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void listTagsReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_RetentionController.listTags();
+                Assert.fail('listTags should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Retention.listTags', PW_ContractSupport.lastNotImplemented, 'The controller should call listTags on the service');
+            }
         }
     }
 
@@ -87,58 +139,6 @@ private class PW_RetentionContractTest {
                 Assert.fail('refreshDonorFlags should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Retention.refreshDonorFlags', PW_ContractSupport.lastNotImplemented, 'The Scores part should answer refreshDonorFlags');
-            }
-        }
-    }
-
-    @IsTest
-    static void addStaffNoteReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_RetentionServices.notes().addStaffNote(null);
-                Assert.fail('addStaffNote should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Retention.addStaffNote', PW_ContractSupport.lastNotImplemented, 'The Notes part should answer addStaffNote');
-            }
-        }
-    }
-
-    @IsTest
-    static void listStaffNotesReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_RetentionServices.notes().listStaffNotes(null);
-                Assert.fail('listStaffNotes should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Retention.listStaffNotes', PW_ContractSupport.lastNotImplemented, 'The Notes part should answer listStaffNotes');
-            }
-        }
-    }
-
-    @IsTest
-    static void tagRecordsReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_RetentionServices.notes().tagRecords(null);
-                Assert.fail('tagRecords should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Retention.tagRecords', PW_ContractSupport.lastNotImplemented, 'The Notes part should answer tagRecords');
-            }
-        }
-    }
-
-    @IsTest
-    static void listTagsReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_RetentionServices.notes().listTags();
-                Assert.fail('listTags should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Retention.listTags', PW_ContractSupport.lastNotImplemented, 'The Notes part should answer listTags');
             }
         }
     }

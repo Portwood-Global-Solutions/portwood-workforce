@@ -14,8 +14,8 @@ public interface PW_IKioskDevicesService {
      *
      * Callers: staff. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.
-     * @return the kiosk link and its unlock code. The code is shown once and stored only as a
-     *     digest.
+     * @return the kiosk link and its one-time unlock code. The code is shown once, stored only as a
+     *     digest, and works once: Unlocked On records its use.
      */
     PW_KioskSetupResultDto registerDevice(PW_KioskDeviceDraftDto draft);
 
@@ -37,7 +37,9 @@ public interface PW_IKioskDevicesService {
     PW_KioskDeviceViewDto retireDevice(Id deviceId);
 
     /**
-     * Turn a tablet into a kiosk with its device key and unlock code; rate-limited.
+     * Turn a tablet into a kiosk with its device key and one-time unlock code. A used code, a wrong
+     * code, or an unknown device answers Locked the same way. Limited to Kiosk Unlock Tries per
+     * Hour per device key and per internet address.
      *
      * Callers: public. Budget: 3 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Ksk_Locked,
      * PW_Error_Ksk_Retired, PW_Error_Rate_Limited.

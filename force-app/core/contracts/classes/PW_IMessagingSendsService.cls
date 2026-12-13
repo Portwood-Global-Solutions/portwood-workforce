@@ -20,7 +20,8 @@ public interface PW_IMessagingSendsService {
     PW_AudiencePreviewDto previewAudience(PW_AudienceQueryDto query);
 
     /**
-     * Queue a bulk message, held five minutes so it can be stopped.
+     * Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped.
+     * The coordinator's own subject and words go inside template PW_Bulk_Message.
      *
      * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Msg_No_Recipients,
      * PW_Error_Msg_Empty_Message, PW_Error_Validation.
@@ -49,10 +50,12 @@ public interface PW_IMessagingSendsService {
 
     /**
      * Send templated emails for other services, honoring opt-in, quiet hours, language, and the
-     * daily limit.
+     * daily limit. Each send names exactly one recipient (Contact, User, or email address) or its
+     * row fails with PW_Error_Validation; a Message is logged with the Contact or the staff User it
+     * went to.
      *
      * Callers: system. Budget: 4 SOQL, 1 DML, 5000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Msg_Daily_Limit.
+     * PW_Error_Msg_Daily_Limit, PW_Error_Validation.
      * @param sends Sends. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.
@@ -69,7 +72,11 @@ public interface PW_IMessagingSendsService {
     Integer releaseHeldSends(Datetime asOf);
 
     /**
-     * Send shift and event reminders whose lead time (24 hours and 2 hours by default) has come.
+     * Send shift and event reminders whose lead time has come: First Reminder (48 hours by default,
+     * or the volunteer's own lead time) and Second Reminder (3 hours by default) in Portwood
+     * Settings, with templates PW_Shift_Reminder and PW_Event_Reminder. Reminders Sent on each
+     * Assignment and Registration keeps each reminder to once; volunteers with Shift Reminders off
+     * get none.
      *
      * Callers: system. Budget: 5 SOQL, 2 DML, 8000 ms CPU.
      * @param asOf As of.

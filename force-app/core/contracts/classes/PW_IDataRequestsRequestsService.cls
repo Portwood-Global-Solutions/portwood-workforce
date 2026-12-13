@@ -11,42 +11,52 @@
  */
 public interface PW_IDataRequestsRequestsService {
     /**
-     * The signed-in volunteer asks for a copy of their data or for deletion.
+     * The signed-in volunteer asks for a copy of their data, a correction, or deletion. The request
+     * is Received, due in 30 days, and PW_Data_Request_Received is sent. One open request of each
+     * kind at a time.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 2 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Drq_Already_Requested.
+     * Callers: guestToken. Budget: 3 SOQL, 2 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation, PW_Error_Drq_Already_Requested, PW_Error_Drq_Details_Needed.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @param kind Kind. One of: Export, Delete.
+     * @param request Request.
      * @return the same answer for every caller, so a public form never reveals whether an email
      *     address is known.
      */
-    PW_SubmitResultDto requestMyDataAction(PW_Identity identity, String kind);
+    PW_SubmitResultDto requestMyDataAction(PW_Identity identity, PW_DataRequestInputDto request);
 
     /**
-     * Everything Portwood holds about the signed-in volunteer, as a JSON file.
+     * Everything Portwood holds about the signed-in volunteer, as one JSON document in the answer
+     * (no digests, session fields, or staff-only fields). Nothing is stored. An open Copy of My
+     * Data request for the person is marked Completed. Limited per person and address (setting
+     * formsPerHour).
      *
-     * Callers: guestToken. Budget: 9 SOQL, 1 DML, 5000 ms CPU, 8000 KB heap. Errors:
+     * Callers: guestToken. Budget: 12 SOQL, 2 DML, 5000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @return a file the caller may download.
+     * @return the signed-in person's data as one JSON document, built on demand and returned in the
+     *     answer. The portal saves it with the browser; the answer is sent with Cache-Control no-store.
      */
-    PW_FileLinkDto downloadMyData(PW_Identity identity);
+    PW_MyDataFileDto downloadMyData(PW_Identity identity);
 
     /**
      * Data requests for an admin.
      *
      * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
-     * @param statuses Statuses. Each one of: Requested, Approved, Completed, Declined. At most 200
-     *     items.
+     * @param statuses Statuses. Each one of: Received, Verifying, In Progress, Completed, Declined.
+     *     At most 200 items.
      * @return one entry per item: a volunteer's request about their data.
      */
     List<PW_DataRequestViewDto> listDataRequests(List<String> statuses);
 
     /**
-     * Approve or decline data requests; approved deletions anonymize the person.
+     * Approve or decline data requests. Approving sets Completed, Completed On, and Handled By: a
+     * copy sends PW_Data_Ready (sign in and download from My data; the email holds no data); a
+     * correction means staff already fixed the details and sends PW_Data_Corrected; a deletion
+     * anonymizes the person through anonymizeContacts and sends nothing, because the email address
+     * is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined.
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Drq_Waiver_Hold.
+     * Callers: staff. Budget: 9 SOQL, 7 DML, 6000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Validation, PW_Error_Drq_Waiver_Hold.
      * @param decision Decision.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.
@@ -55,7 +65,8 @@ public interface PW_IDataRequestsRequestsService {
 
     /**
      * Replace personal details with placeholders and revoke sessions; hours totals stay for
-     * reporting.
+     * reporting. Waiver signatures that ended less than waiverRetentionYears ago are kept as they
+     * are, and the row says PW_Error_Drq_Waiver_Hold.
      *
      * Callers: staff, system. Budget: 6 SOQL, 5 DML, 6000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Drq_Waiver_Hold.

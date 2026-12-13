@@ -16,6 +16,7 @@ private class PW_GuestChaptersResourceTest {
 
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_ChaptersCoreService', new PW_ChaptersCoreServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new PW_ChaptersSharingServiceStub());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

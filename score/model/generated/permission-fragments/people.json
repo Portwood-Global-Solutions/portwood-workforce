@@ -97,6 +97,11 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Last_Nudged_On__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Last_Shift_Date__c",
           "readable": true,
           "editable": false
@@ -132,7 +137,22 @@
           "editable": true
         },
         {
+          "field": "Contact.PW_Preferred_Channel__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Preferred_Language__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_End_Hour__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_Start_Hour__c",
           "readable": true,
           "editable": true
         },
@@ -147,7 +167,17 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Reminder_Lead_Hours__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Reminders_Enabled__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -192,6 +222,11 @@
           "editable": true
         },
         {
+          "field": "PW_Availability__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Availability__c.PW_Start_Time__c",
           "readable": true,
           "editable": true
@@ -207,6 +242,11 @@
           "editable": true
         },
         {
+          "field": "PW_Group_Member__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Skill__c.PW_Active__c",
           "readable": true,
           "editable": true
@@ -218,6 +258,11 @@
         },
         {
           "field": "PW_Skill__c.PW_Description__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Skill__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -257,7 +302,17 @@
           "editable": true
         },
         {
+          "field": "PW_Volunteer_Group__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Volunteer_Skill__c.PW_Level__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Volunteer_Skill__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -419,6 +474,11 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Last_Nudged_On__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Last_Shift_Date__c",
           "readable": true,
           "editable": false
@@ -454,7 +514,22 @@
           "editable": true
         },
         {
+          "field": "Contact.PW_Preferred_Channel__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Preferred_Language__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_End_Hour__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_Start_Hour__c",
           "readable": true,
           "editable": true
         },
@@ -467,6 +542,11 @@
           "field": "Contact.PW_Reliability_Score__c",
           "readable": true,
           "editable": false
+        },
+        {
+          "field": "Contact.PW_Reminder_Lead_Hours__c",
+          "readable": true,
+          "editable": true
         },
         {
           "field": "Contact.PW_Reminders_Enabled__c",
@@ -736,6 +816,11 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Last_Nudged_On__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Last_Shift_Date__c",
           "readable": true,
           "editable": false
@@ -771,7 +856,22 @@
           "editable": true
         },
         {
+          "field": "Contact.PW_Preferred_Channel__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Preferred_Language__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_End_Hour__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_Start_Hour__c",
           "readable": true,
           "editable": true
         },
@@ -784,6 +884,11 @@
           "field": "Contact.PW_Reliability_Score__c",
           "readable": true,
           "editable": false
+        },
+        {
+          "field": "Contact.PW_Reminder_Lead_Hours__c",
+          "readable": true,
+          "editable": true
         },
         {
           "field": "Contact.PW_Reminders_Enabled__c",
@@ -1038,6 +1143,11 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Last_Nudged_On__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Last_Shift_Date__c",
           "readable": true,
           "editable": false
@@ -1073,7 +1183,22 @@
           "editable": true
         },
         {
+          "field": "Contact.PW_Preferred_Channel__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Preferred_Language__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_End_Hour__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_Start_Hour__c",
           "readable": true,
           "editable": true
         },
@@ -1086,6 +1211,11 @@
           "field": "Contact.PW_Reliability_Score__c",
           "readable": true,
           "editable": false
+        },
+        {
+          "field": "Contact.PW_Reminder_Lead_Hours__c",
+          "readable": true,
+          "editable": true
         },
         {
           "field": "Contact.PW_Reminders_Enabled__c",
@@ -1312,6 +1442,11 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Last_Nudged_On__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Last_Shift_Date__c",
           "readable": true,
           "editable": false
@@ -1347,7 +1482,22 @@
           "editable": true
         },
         {
+          "field": "Contact.PW_Preferred_Channel__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Preferred_Language__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_End_Hour__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_Start_Hour__c",
           "readable": true,
           "editable": true
         },
@@ -1360,6 +1510,11 @@
           "field": "Contact.PW_Reliability_Score__c",
           "readable": true,
           "editable": false
+        },
+        {
+          "field": "Contact.PW_Reminder_Lead_Hours__c",
+          "readable": true,
+          "editable": true
         },
         {
           "field": "Contact.PW_Reminders_Enabled__c",
@@ -1634,6 +1789,11 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Last_Nudged_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.PW_Last_Shift_Date__c",
           "readable": true,
           "editable": false
@@ -1669,7 +1829,22 @@
           "editable": false
         },
         {
+          "field": "Contact.PW_Preferred_Channel__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "Contact.PW_Preferred_Language__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "Contact.PW_Quiet_End_Hour__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "Contact.PW_Quiet_Start_Hour__c",
           "readable": true,
           "editable": false
         },
@@ -1680,6 +1855,11 @@
         },
         {
           "field": "Contact.PW_Reliability_Score__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "Contact.PW_Reminder_Lead_Hours__c",
           "readable": true,
           "editable": false
         },
@@ -1855,12 +2035,32 @@
           "editable": true
         },
         {
+          "field": "Contact.PW_Preferred_Channel__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Preferred_Language__c",
           "readable": true,
           "editable": true
         },
         {
+          "field": "Contact.PW_Quiet_End_Hour__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Quiet_Start_Hour__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Contact.PW_Referred_By__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "Contact.PW_Reminder_Lead_Hours__c",
           "readable": true,
           "editable": true
         },

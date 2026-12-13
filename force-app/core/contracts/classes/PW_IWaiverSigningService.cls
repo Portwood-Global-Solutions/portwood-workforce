@@ -19,6 +19,18 @@ public interface PW_IWaiverSigningService {
     List<PW_SignedWaiverViewDto> listSignedWaivers(List<Id> contactIds);
 
     /**
+     * Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments,
+     * with whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted
+     * by next shift.
+     *
+     * Callers: staff. Budget: 6 SOQL, 0 DML, 2000 ms CPU, 10000 rows. Errors: PW_Error_Validation,
+     * PW_Error_Not_Found.
+     * @param query Query.
+     * @return one entry per item: one person and one waiver their roles need, signed or not.
+     */
+    List<PW_WaiverRosterRowDto> listWaiverRoster(PW_WaiverRosterQueryDto query);
+
+    /**
      * The waivers the signed-in volunteer (or the minors they sign for) must sign now.
      *
      * Callers: guestToken, kioskToken. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors:
@@ -31,10 +43,10 @@ public interface PW_IWaiverSigningService {
     List<PW_WaiverToSignDto> listWaiversToSign(PW_Identity identity, Id forContactId);
 
     /**
-     * Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the volunteer
-     * at the counter.
+     * Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at
+     * the counter who is booked today at its location or checked in there as a walk-in.
      *
-     * Callers: guestToken, kioskToken. Budget: 5 SOQL, 4 DML, 3000 ms CPU, 4000 KB heap. Errors:
+     * Callers: guestToken, kioskToken. Budget: 6 SOQL, 4 DML, 3000 ms CPU, 4000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Wvr_Text_Changed, PW_Error_Wvr_Consent_Missing,
      * PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required.
      * @param identity the resolved portal identity; limit every read and write to it
@@ -53,7 +65,8 @@ public interface PW_IWaiverSigningService {
     List<PW_SignedWaiverViewDto> listMySignedWaivers(PW_Identity identity);
 
     /**
-     * Record acceptances signed outside the portal (DocGen, paper), from Flow.
+     * Record acceptances signed outside the portal (DocGen, paper), from Flow, with their channel
+     * and provider. A row with an unknown Contact or a waiver that is not Active fails alone.
      *
      * Callers: system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many.
@@ -64,8 +77,9 @@ public interface PW_IWaiverSigningService {
     List<PW_RecordResultDto> recordExternalAcceptances(List<PW_ExternalAcceptanceDto> acceptances);
 
     /**
-     * Nightly, mark acceptances past their validity as expired and email re-sign links 30 days
-     * ahead.
+     * Nightly, mark acceptances past their end date Expired and email re-sign links
+     * (PW_Waiver_Expiring) Expiry Reminder (Days Before) ahead. Answers how many acceptances it
+     * marked Expired.
      *
      * Callers: system. Budget: 3 SOQL, 2 DML, 8000 ms CPU.
      * @param asOf As of.

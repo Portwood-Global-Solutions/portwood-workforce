@@ -9,7 +9,8 @@
 public inherited sharing class PW_AssignmentStaffServiceStub implements PW_IAssignmentStaffService {
     /**
      * Not built yet: staff assign people to a shift; ineligible people come back with reasons, and
-     * a full shift waitlists them.
+     * a full shift waitlists them. With notify Email, each person gets PW_Shift_Confirmation or
+     * PW_Waitlist_Joined.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -18,8 +19,9 @@ public inherited sharing class PW_AssignmentStaffServiceStub implements PW_IAssi
     }
 
     /**
-     * Not built yet: cancel assignments, tell the people if asked, and hand the open spots to the
-     * waitlist.
+     * Not built yet: cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand
+     * the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel
+     * commits.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

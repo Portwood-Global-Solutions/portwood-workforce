@@ -21,7 +21,8 @@ public interface PW_IShiftGenerationCalendarService {
     PW_ShiftViewDto createShift(PW_ShiftDraftDto draft);
 
     /**
-     * Shifts for the calendar, colored by fill rate on the screen.
+     * Shifts for the calendar, colored by fill rate on the screen. The range may span at most 92
+     * days and may not end before it starts (PW_Error_Validation).
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      * @param query Query.
@@ -31,7 +32,8 @@ public interface PW_IShiftGenerationCalendarService {
 
     /**
      * Change time, place, capacity, role, or visibility for many shifts at once (also drag to
-     * reschedule).
+     * reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed.
+     * Raising People Needed calls Waitlist.promoteNext for that shift.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Shf_Ends_Before_Start, PW_Error_Shf_Capacity_Below_Filled.
@@ -51,7 +53,8 @@ public interface PW_IShiftGenerationCalendarService {
     List<PW_ShiftViewDto> copyShifts(PW_CopyShiftsRequestDto request);
 
     /**
-     * Cancel shifts, tell everyone on them, and offer open shifts in the same role.
+     * Cancel shifts, tell everyone on them (PW_Shift_Cancelled), and offer open shifts in the same
+     * role when offerAlternatives is true.
      *
      * Callers: staff. Budget: 6 SOQL, 3 DML, 4000 ms CPU. Errors: PW_Error_Too_Many.
      * @param request Request.
@@ -60,7 +63,8 @@ public interface PW_IShiftGenerationCalendarService {
     PW_CancelOutcomeDto cancelShifts(PW_CancelShiftsRequestDto request);
 
     /**
-     * Cancel every shift and event at a location for one day and notify everyone affected.
+     * Cancel every shift and event at a location for one day and tell everyone affected: people
+     * booked on the shifts and everyone registered for the events get PW_Location_Closed.
      *
      * Callers: staff. Budget: 8 SOQL, 4 DML, 6000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.

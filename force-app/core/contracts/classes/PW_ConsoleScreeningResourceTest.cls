@@ -54,9 +54,20 @@ private class PW_ConsoleScreeningResourceTest {
     static void savePlanTakesABulkList() {
         useDoubles();
         System.runAs(runner()) {
-            RestResponse response = post('savePlan', new Map<String, Object>{ 'draft' => new Map<String, Object>{ 'steps' => PW_RestTestSupport.many(new Map<String, Object>(), 200) } });
-            Assert.areEqual(200, response.statusCode, 'savePlan should take 200 items in one call');
-            Assert.areEqual(200, ((PW_ScreeningPlanDraftDto) RECORDER.args[0]).steps.size(), 'savePlan should hand every item to its part');
+            RestResponse response = post('savePlan', new Map<String, Object>{ 'draft' => new Map<String, Object>{ 'steps' => PW_RestTestSupport.many(new Map<String, Object>(), 20) } });
+            Assert.areEqual(200, response.statusCode, 'savePlan should take 20 items in one call');
+            Assert.areEqual(20, ((PW_ScreeningPlanDraftDto) RECORDER.args[0]).steps.size(), 'savePlan should hand every item to its part');
+        }
+    }
+
+    @IsTest
+    static void listPlansAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listPlans', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listPlans should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_ScreeningPlanViewDto>{ new PW_ScreeningPlanViewDto() }), response.responseBody.toString(), 'listPlans should answer with the JSON of its result');
+            Assert.areEqual('listPlans', RECORDER.operation, 'The resource should hand listPlans to its part');
         }
     }
 
@@ -173,6 +184,7 @@ private class PW_ConsoleScreeningResourceTest {
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
             'PW_Error_Scr_Already_Enrolled' => 400,
+            'PW_Error_Scr_Check_Step_Locked' => 400,
             'PW_Error_Scr_Plan_Has_No_Steps' => 400,
             'PW_Error_Too_Many' => 400,
             'PW_Error_Validation' => 400
@@ -191,10 +203,18 @@ private class PW_ConsoleScreeningResourceTest {
         /**
          * Records Screening.savePlan and answers with a sample.
          * @param draft Draft.
-         * @return a plan for a program or a role.
+         * @return a plan for one program or one role (set one of programId and roleId, not both).
          */
         public PW_ScreeningPlanDraftDto savePlan(PW_ScreeningPlanDraftDto draft) {
             return (PW_ScreeningPlanDraftDto) RECORDER.answer('savePlan', new List<Object>{ draft }, new PW_ScreeningPlanDraftDto());
+        }
+
+        /**
+         * Records Screening.listPlans and answers with a sample.
+         * @return one entry per item: a plan in the list of plans.
+         */
+        public List<PW_ScreeningPlanViewDto> listPlans() {
+            return (List<PW_ScreeningPlanViewDto>) RECORDER.answer('listPlans', new List<Object>(), new List<PW_ScreeningPlanViewDto>{ new PW_ScreeningPlanViewDto() });
         }
 
         /**

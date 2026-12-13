@@ -60,4 +60,10 @@ public inherited sharing class PW_WaiverTemplateViewDto {
      */
     @AuraEnabled
     public Integer acceptedCount;
+
+    /**
+     * Role ids. At most 200 items.
+     */
+    @AuraEnabled
+    public List<Id> roleIds;
 }

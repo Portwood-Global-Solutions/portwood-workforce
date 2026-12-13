@@ -17,7 +17,8 @@ public inherited sharing class PW_ProviderSlotsPaymentsServiceStub implements PW
     }
 
     /**
-     * Not built yet: store payment results and confirm or release the registrations.
+     * Not built yet: store payment results and confirm or release the registrations, through the
+     * invocable action only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed.
      * @param results Results. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

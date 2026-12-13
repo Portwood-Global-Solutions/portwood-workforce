@@ -5,7 +5,10 @@
  * Hands out the parts of the Impact service. Outcomes such as meals packed or trees planted, logged
  * per shift, event, or program; the value of volunteer time at the org's rate; the funder impact
  * report; and the hours export many grants ask for. Groups smaller than the privacy threshold are
- * hidden.
+ * hidden. Metrics are retired (active false), never deleted, so past entries stay. Logging answers
+ * one RecordResult per entry: a retired metric or a negative number fails only that entry. Each
+ * entry's program is the one given, else the metric's, the shift's, or the event's. The printed
+ * report shows the org logo from the setting logoFile when one is set.
  *
  * Each part is built by one task card as a class in force-app/core/impact/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

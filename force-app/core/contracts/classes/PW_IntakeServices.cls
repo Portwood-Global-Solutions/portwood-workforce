@@ -4,8 +4,12 @@
  *
  * Hands out the parts of the Intake service. Application forms and the review queue. Admins build
  * forms; the public portal and staff (for paper forms) submit them; Apex matches an existing
- * Contact or creates one; coordinators approve, waitlist, or decline in bulk, and approval sends
- * the welcome email with a magic link.
+ * Contact or creates one; coordinators approve, waitlist, or decline in bulk (a decline needs a
+ * reason), and approval sends the welcome email with a sign-in link that Portal Identity makes, so
+ * Intake never writes sign-in records. A new Contact starts with Volunteer Status Applicant and
+ * becomes Active when approved. Spam rules come from Portwood Settings: a form sent faster than
+ * Fastest Human Form, or with the honeypot filled, gets the usual thank-you and saves nothing;
+ * Applications per Email per Day and Public Forms per Hour (One Address) cap the rest.
  *
  * Each part is built by one task card as a class in force-app/core/intake/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

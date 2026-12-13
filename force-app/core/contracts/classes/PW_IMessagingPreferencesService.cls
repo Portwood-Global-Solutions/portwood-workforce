@@ -15,7 +15,9 @@ public interface PW_IMessagingPreferencesService {
      *
      * Callers: guestToken. Budget: 1 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @return how a volunteer wants to hear from the org.
+     * @return how a volunteer wants to hear from the org, saved on their Contact. Email only: there
+     *     is no text messaging. Blank quiet hours and reminder lead time use the org's Portwood
+     *     Settings.
      */
     PW_NotificationPreferencesDto getMyPreferences(PW_Identity identity);
 
@@ -26,7 +28,9 @@ public interface PW_IMessagingPreferencesService {
      * PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param preferences Preferences.
-     * @return how a volunteer wants to hear from the org.
+     * @return how a volunteer wants to hear from the org, saved on their Contact. Email only: there
+     *     is no text messaging. Blank quiet hours and reminder lead time use the org's Portwood
+     *     Settings.
      */
     PW_NotificationPreferencesDto saveMyPreferences(PW_Identity identity, PW_NotificationPreferencesDto preferences);
 
@@ -40,7 +44,8 @@ public interface PW_IMessagingPreferencesService {
     PW_CalendarFeedLinkDto getMyCalendarFeed(PW_Identity identity);
 
     /**
-     * Confirm, cancel, or unsubscribe from a single-use link in an email.
+     * Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only
+     * as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On).
      *
      * Callers: public. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Msg_Link_Used,
      * PW_Error_Rate_Limited.

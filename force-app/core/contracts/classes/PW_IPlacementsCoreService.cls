@@ -31,15 +31,20 @@ public interface PW_IPlacementsCoreService {
     List<PW_PlacementViewDto> listPlacements(PW_PlacementFilterDto filter);
 
     /**
-     * End a placement on a date.
+     * End a placement on a date, with a reason. Term Complete marks it Completed; any other reason
+     * marks it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once;
+     * Thanked On records it. An end date before the start date, or a placement already Completed or
+     * Ended, is refused.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Validation.
+     * Callers: staff, lwc. Budget: 3 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Validation, PW_Error_Plc_Ended.
      * @param placementId Placement id.
      * @param endDate End date.
+     * @param reason Reason. One of: Term Complete, Moved Away, Schedule Changed, Personal Reasons,
+     *     Not a Good Fit, Other.
      * @return a placement at a glance.
      */
-    PW_PlacementViewDto endPlacement(Id placementId, Date endDate);
+    PW_PlacementViewDto endPlacement(Id placementId, Date endDate, String reason);
 
     /**
      * The signed-in volunteer's placements (My Commitments).
@@ -63,7 +68,8 @@ public interface PW_IPlacementsCoreService {
     PW_TimeEntryViewDto logMyPlacementHours(PW_Identity identity, PW_PlacementHoursInputDto entry);
 
     /**
-     * Weekly, tell coordinators about placements ending in the next 30 days.
+     * Weekly, email each Active placement's staff supervisor (or its owner when it has none) about
+     * it when it ends in the next 30 days (template PW_Placement_Ending), one email per placement.
      *
      * Callers: system. Budget: 2 SOQL, 1 DML, 2000 ms CPU.
      * @param asOf As of.

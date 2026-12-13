@@ -9,7 +9,7 @@
 public inherited sharing class PW_HomeTodoDto {
     /**
      * Kind. One of: ApplicationsToReview, ShiftsShort, HoursToApprove, WaiversExpiring,
-     * HeldMessages, UnfinishedWizards, IncidentsOpen, ChecksToReview.
+     * HeldMessages, UnfinishedWizards, IncidentsOpen, ChecksToReview, SwapsToApprove.
      */
     @AuraEnabled
     public String kind;

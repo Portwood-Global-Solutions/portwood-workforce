@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_FeatureToggleDto {
     /**
-     * Feature key. At most 40 characters.
+     * A feature key: chapters, events, screening, training, stipends, kiosk, leaderboard, waitlist,
+     * or autoFill. At most 40 characters.
      */
     @AuraEnabled
     public String featureKey;

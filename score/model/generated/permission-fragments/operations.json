@@ -22,11 +22,6 @@
           "editable": true
         },
         {
-          "field": "PW_Data_Request__c.PW_Export_File_Id__c",
-          "readable": true,
-          "editable": true
-        },
-        {
           "field": "PW_Data_Request__c.PW_Handled_By__c",
           "readable": true,
           "editable": true
@@ -43,6 +38,11 @@
         },
         {
           "field": "PW_Data_Request__c.PW_Requester_Email__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Data_Request__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -77,6 +77,11 @@
           "editable": true
         },
         {
+          "field": "PW_Equipment_Loan__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Equipment__c.PW_Category__c",
           "readable": true,
           "editable": true
@@ -97,6 +102,11 @@
           "editable": true
         },
         {
+          "field": "PW_Equipment__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Equipment__c.PW_Tag_Number__c",
           "readable": true,
           "editable": true
@@ -108,6 +118,16 @@
         },
         {
           "field": "PW_Impact_Entry__c.PW_Note__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Impact_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Impact_Entry__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -128,6 +148,11 @@
         },
         {
           "field": "PW_Impact_Metric__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Impact_Metric__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -157,12 +182,27 @@
           "editable": false
         },
         {
+          "field": "PW_Import_Batch__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Import_Batch__c.PW_Started_At__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Import_Batch__c.PW_Target_Object__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Import_Row__c.PW_Before_Json__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Import_Row__c.PW_Change__c",
           "readable": true,
           "editable": true
         },
@@ -192,7 +232,17 @@
           "editable": true
         },
         {
+          "field": "PW_Import_Row__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Incident__c.PW_Action_Taken__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Incident__c.PW_Anyone_Hurt__c",
           "readable": true,
           "editable": true
         },
@@ -217,6 +267,11 @@
           "editable": true
         },
         {
+          "field": "PW_Incident__c.PW_Follow_Up_Notes__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Incident__c.PW_Follow_Up_On__c",
           "readable": true,
           "editable": true
@@ -232,7 +287,17 @@
           "editable": true
         },
         {
+          "field": "PW_Incident__c.PW_Outcome__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Incident__c.PW_Reported_By__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Incident__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -262,6 +327,11 @@
           "editable": false
         },
         {
+          "field": "PW_Kiosk_Device__c.PW_Location__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Kiosk_Device__c.PW_Paired_By__c",
           "readable": true,
           "editable": false
@@ -272,12 +342,27 @@
           "editable": false
         },
         {
+          "field": "PW_Kiosk_Device__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Kiosk_Device__c.PW_Unlocked_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Metric_Snapshot__c.PW_Chapter__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Metric_Snapshot__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Metric_Snapshot__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -405,11 +490,6 @@
           "editable": true
         },
         {
-          "field": "PW_Data_Request__c.PW_Export_File_Id__c",
-          "readable": true,
-          "editable": true
-        },
-        {
           "field": "PW_Data_Request__c.PW_Handled_By__c",
           "readable": true,
           "editable": true
@@ -495,6 +575,11 @@
           "editable": true
         },
         {
+          "field": "PW_Impact_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Impact_Entry__c.PW_Shift__c",
           "readable": true,
           "editable": true
@@ -550,6 +635,11 @@
           "editable": true
         },
         {
+          "field": "PW_Import_Row__c.PW_Change__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Import_Row__c.PW_Matched_Contact__c",
           "readable": true,
           "editable": true
@@ -575,7 +665,7 @@
           "editable": true
         },
         {
-          "field": "PW_Incident__c.PW_Action_Taken__c",
+          "field": "PW_Incident__c.PW_Anyone_Hurt__c",
           "readable": true,
           "editable": false
         },
@@ -586,11 +676,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Contact__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Description__c",
           "readable": true,
           "editable": false
         },
@@ -606,11 +691,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Location__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Medical_Care__c",
           "readable": true,
           "editable": false
         },
@@ -645,12 +725,22 @@
           "editable": false
         },
         {
+          "field": "PW_Kiosk_Device__c.PW_Location__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Kiosk_Device__c.PW_Paired_By__c",
           "readable": true,
           "editable": false
         },
         {
           "field": "PW_Kiosk_Device__c.PW_Paired_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Kiosk_Device__c.PW_Unlocked_On__c",
           "readable": true,
           "editable": false
         },
@@ -717,7 +807,7 @@
           "allowCreate": true,
           "allowRead": true,
           "allowEdit": true,
-          "allowDelete": true,
+          "allowDelete": false,
           "viewAllRecords": false,
           "modifyAllRecords": false
         },
@@ -838,6 +928,11 @@
           "editable": true
         },
         {
+          "field": "PW_Impact_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Impact_Entry__c.PW_Shift__c",
           "readable": true,
           "editable": true
@@ -863,7 +958,7 @@
           "editable": false
         },
         {
-          "field": "PW_Incident__c.PW_Action_Taken__c",
+          "field": "PW_Incident__c.PW_Anyone_Hurt__c",
           "readable": true,
           "editable": false
         },
@@ -874,11 +969,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Contact__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Description__c",
           "readable": true,
           "editable": false
         },
@@ -894,11 +984,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Location__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Medical_Care__c",
           "readable": true,
           "editable": false
         },
@@ -1031,6 +1116,11 @@
           "editable": true
         },
         {
+          "field": "PW_Impact_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Impact_Entry__c.PW_Shift__c",
           "readable": true,
           "editable": true
@@ -1056,7 +1146,7 @@
           "editable": false
         },
         {
-          "field": "PW_Incident__c.PW_Action_Taken__c",
+          "field": "PW_Incident__c.PW_Anyone_Hurt__c",
           "readable": true,
           "editable": false
         },
@@ -1067,11 +1157,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Contact__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Description__c",
           "readable": true,
           "editable": false
         },
@@ -1087,11 +1172,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Location__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Medical_Care__c",
           "readable": true,
           "editable": false
         },
@@ -1126,12 +1206,22 @@
           "editable": false
         },
         {
+          "field": "PW_Kiosk_Device__c.PW_Location__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Kiosk_Device__c.PW_Paired_By__c",
           "readable": true,
           "editable": false
         },
         {
           "field": "PW_Kiosk_Device__c.PW_Paired_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Kiosk_Device__c.PW_Unlocked_On__c",
           "readable": true,
           "editable": false
         }
@@ -1263,6 +1353,11 @@
           "editable": true
         },
         {
+          "field": "PW_Impact_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Impact_Entry__c.PW_Shift__c",
           "readable": true,
           "editable": true
@@ -1288,7 +1383,7 @@
           "editable": true
         },
         {
-          "field": "PW_Incident__c.PW_Action_Taken__c",
+          "field": "PW_Incident__c.PW_Anyone_Hurt__c",
           "readable": true,
           "editable": false
         },
@@ -1299,11 +1394,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Contact__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Description__c",
           "readable": true,
           "editable": false
         },
@@ -1319,11 +1409,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Location__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Medical_Care__c",
           "readable": true,
           "editable": false
         },
@@ -1358,12 +1443,22 @@
           "editable": false
         },
         {
+          "field": "PW_Kiosk_Device__c.PW_Location__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Kiosk_Device__c.PW_Paired_By__c",
           "readable": true,
           "editable": false
         },
         {
           "field": "PW_Kiosk_Device__c.PW_Paired_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Kiosk_Device__c.PW_Unlocked_On__c",
           "readable": true,
           "editable": false
         },
@@ -1474,11 +1569,6 @@
           "editable": false
         },
         {
-          "field": "PW_Data_Request__c.PW_Export_File_Id__c",
-          "readable": true,
-          "editable": false
-        },
-        {
           "field": "PW_Data_Request__c.PW_Handled_By__c",
           "readable": true,
           "editable": false
@@ -1504,6 +1594,11 @@
           "editable": true
         },
         {
+          "field": "PW_Incident__c.PW_Anyone_Hurt__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Incident__c.PW_Chapter__c",
           "readable": true,
           "editable": true
@@ -1524,6 +1619,11 @@
           "editable": true
         },
         {
+          "field": "PW_Incident__c.PW_Follow_Up_Notes__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Incident__c.PW_Follow_Up_On__c",
           "readable": true,
           "editable": true
@@ -1535,6 +1635,11 @@
         },
         {
           "field": "PW_Incident__c.PW_Medical_Care__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Incident__c.PW_Outcome__c",
           "readable": true,
           "editable": true
         },
@@ -1619,11 +1724,6 @@
           "editable": false
         },
         {
-          "field": "PW_Data_Request__c.PW_Export_File_Id__c",
-          "readable": true,
-          "editable": false
-        },
-        {
           "field": "PW_Data_Request__c.PW_Received_On__c",
           "readable": true,
           "editable": false
@@ -1674,6 +1774,11 @@
           "editable": false
         },
         {
+          "field": "PW_Impact_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Impact_Entry__c.PW_Shift__c",
           "readable": true,
           "editable": false
@@ -1699,7 +1804,7 @@
           "editable": false
         },
         {
-          "field": "PW_Incident__c.PW_Action_Taken__c",
+          "field": "PW_Incident__c.PW_Anyone_Hurt__c",
           "readable": true,
           "editable": false
         },
@@ -1710,11 +1815,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Contact__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Description__c",
           "readable": true,
           "editable": false
         },
@@ -1730,11 +1830,6 @@
         },
         {
           "field": "PW_Incident__c.PW_Location__c",
-          "readable": true,
-          "editable": false
-        },
-        {
-          "field": "PW_Incident__c.PW_Medical_Care__c",
           "readable": true,
           "editable": false
         },

@@ -4,23 +4,23 @@
     <label>Background Checks</label>
     <protected>false</protected>
     <values>
-        <field>PW_Active__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>PW_Check_Class__c</field>
+        <value xsi:type="xsd:string">PW_BackgroundEligibilityCheck</value>
     </values>
     <values>
         <field>PW_Applies_To__c</field>
         <value xsi:type="xsd:string">All</value>
     </values>
     <values>
+        <field>PW_Order__c</field>
+        <value xsi:type="xsd:double">40</value>
+    </values>
+    <values>
         <field>PW_Blocking__c</field>
         <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
-        <field>PW_Check_Class__c</field>
-        <value xsi:type="xsd:string">PW_BackgroundEligibilityCheck</value>
-    </values>
-    <values>
-        <field>PW_Order__c</field>
-        <value xsi:type="xsd:double">40</value>
+        <field>PW_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
 </CustomMetadata>

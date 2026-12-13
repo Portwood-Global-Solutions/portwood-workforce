@@ -24,4 +24,10 @@ public inherited sharing class PW_SurveyInputDto {
      */
     @AuraEnabled
     public String comment;
+
+    /**
+     * True to show the comment to staff without the volunteer's name.
+     */
+    @AuraEnabled
+    public Boolean anonymous;
 }

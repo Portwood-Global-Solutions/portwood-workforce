@@ -50,7 +50,9 @@ public interface PW_IImportSheetsService {
     PW_ImportRunResultDto runImport(Id batchId);
 
     /**
-     * Import one chunk of rows (the batch job's work).
+     * Import one chunk of rows (the batch job's work). Before updating an existing record, it saves
+     * the fields it changes in the row's Values Before; one bad row is marked Problem and the rest
+     * go on.
      *
      * Callers: system. Budget: 10 SOQL, 8 DML, 9000 ms CPU. Errors: PW_Error_Too_Many.
      * @param batchId Batch id.
@@ -60,7 +62,8 @@ public interface PW_IImportSheetsService {
     PW_ImportRunResultDto importChunk(Id batchId, List<Id> rowIds);
 
     /**
-     * Remove every record one batch created and restore what it updated.
+     * Remove every record one batch created and restore what it updated, from each Import Row's
+     * What It Did and Values Before. Works for 7 days after the import.
      *
      * Callers: staff. Budget: 4 SOQL, 6 DML, 6000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Mig_Undo_Expired.

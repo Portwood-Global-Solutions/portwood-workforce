@@ -4,8 +4,9 @@ folder: chapters
 summary: >-
   Branches, sites, and affiliates. Programs and volunteers belong to a chapter, and events follow their
   program. Chapter coordinators see their own chapter through Apex-managed sharing (reason
-  PW_Chapter_Member, and Manual ContactShares for volunteers) to the chapter's public group, while
-  national staff see all through View All; volunteers can follow several chapters. Every operation
+  PW_Chapter_Member__c, and Manual ContactShares for volunteers) to the chapter's public group, while
+  national staff see all Portwood records through View All and volunteers through the org's own
+  Contact sharing (Portwood never grants View All on Contact); volunteers can follow several chapters. Every operation
   answers PW_Error_Feature_Off while the chapters feature is off.
 access: [Admin, Coordinator, ChapterCoordinator]
 
@@ -101,7 +102,7 @@ operations:
     summary: >-
       Put programs or volunteers into a chapter, then call shareChapterRecords so the new chapter's
       coordinator sees them and the old one no longer does.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       request: ChapterAssignment
@@ -126,7 +127,7 @@ operations:
     part: Sharing
     summary: >-
       Share each given record whose Chapter field names a chapter with that chapter's public group
-      (Read/Edit, reason PW_Chapter_Member; a Manual ContactShare for volunteers), and remove Portwood's
+      (Read/Edit, reason PW_Chapter_Member__c; a Manual ContactShare for volunteers), and remove Portwood's
       shares that point at any other chapter. Takes Programs, Contacts, Time Entries, Applications,
       Placements, and Team Day Requests; answers the number of shares written or removed. Besides
       ContactShare it writes the share objects PW_Program__Share, PW_Time_Entry__Share,

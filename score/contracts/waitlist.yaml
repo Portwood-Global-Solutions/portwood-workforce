@@ -55,7 +55,7 @@ errors:
 operations:
   listWaitlist:
     summary: List the line for a shift in order.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:
@@ -81,7 +81,7 @@ operations:
     budget: { soql: 14, dml: 3, cpuMs: 5000 }
   promoteManually:
     summary: Staff move chosen people off the waitlist onto the shift, even past the line order.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       assignmentIds: List<Id>

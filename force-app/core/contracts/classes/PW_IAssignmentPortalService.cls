@@ -11,7 +11,8 @@
  */
 public interface PW_IAssignmentPortalService {
     /**
-     * The signed-in person claims an open shift; a full shift puts them on the waitlist.
+     * The signed-in person claims an open shift and gets PW_Shift_Confirmation; a full shift puts
+     * them on the waitlist and sends PW_Waitlist_Joined.
      *
      * Callers: guestToken. Budget: 12 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap.
@@ -23,7 +24,7 @@ public interface PW_IAssignmentPortalService {
 
     /**
      * A group leader or household manager books members of their own group or family onto one
-     * shift.
+     * shift; each member gets PW_Shift_Confirmation or PW_Waitlist_Joined.
      *
      * Callers: guestToken. Budget: 14 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Not_Your_Member, PW_Error_Asg_Not_Eligible.
@@ -35,7 +36,10 @@ public interface PW_IAssignmentPortalService {
     List<PW_AssignmentResultDto> claimShiftForMembers(PW_Identity identity, Id shiftId, List<Id> contactIds);
 
     /**
-     * The signed-in person cancels one of their own shifts.
+     * The signed-in person cancels one of their own shifts until the cancel cutoff (setting
+     * cancelCutoffHours, default 2 hours before the start); later answers
+     * PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the
+     * waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
      *
      * Callers: guestToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Too_Late_To_Cancel.

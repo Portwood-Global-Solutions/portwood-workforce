@@ -36,7 +36,8 @@ public inherited sharing class PW_IncidentsSurveysServiceStub implements PW_IInc
     }
 
     /**
-     * Not built yet: after shifts and events end, email the survey link to people who came.
+     * Not built yet: after shifts and events end, email the survey link (template PW_Survey_Invite)
+     * to people who came, once: it stamps Survey Sent On on the Assignment or Registration.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */

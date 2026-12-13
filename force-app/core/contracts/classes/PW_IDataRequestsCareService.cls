@@ -11,10 +11,12 @@
  */
 public interface PW_IDataRequestsCareService {
     /**
-     * Nightly, purge what the org's retention settings say to (declined applications, old logs, old
-     * registrations).
+     * Nightly, purge what the org's retention settings say to: Declined applications reviewed more
+     * than declinedRetentionDays ago (default 365), messages older than messageRetentionDays (730),
+     * registrations on events that ended more than registrationRetentionDays ago (730), and error
+     * logs older than errorLogRetentionDays (30). Nothing else is purged.
      *
-     * Callers: system. Budget: 4 SOQL, 3 DML, 8000 ms CPU.
+     * Callers: system. Budget: 5 SOQL, 4 DML, 8000 ms CPU.
      * @param asOf As of.
      * @return what the retention purge removed.
      */

@@ -50,10 +50,14 @@ global with sharing class PW_ConsoleEventRegistrationResource {
     }
 
     /**
-     * The JSON body of EventRegistration.publishEvent: publish an event and its public page.
+     * The JSON body of EventRegistration.publishEvent: publish an event and its public page. A
+     * ticket type with a price needs the payments slot ready (ProviderSlots.getSlotStatuses), or
+     * the call answers PW_Error_Prv_Slot_Not_Ready. When the event has a Campaign, its Campaign
+     * Member Statuses are set to the registration statuses (Registered, Waitlisted, Attended as
+     * responded, No Show, Cancelled).
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Evt_No_Tickets.
+     * Callers: staff. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Evt_No_Tickets, PW_Error_Prv_Slot_Not_Ready.
      */
     public class PublishEventCall implements PW_ContractSupport.Call {
         public Id eventId;
@@ -86,7 +90,8 @@ global with sharing class PW_ConsoleEventRegistrationResource {
 
     /**
      * The JSON body of EventRegistration.scanTicket: staff scan a QR ticket at the door (Event
-     * Check-in, Salesforce mobile app).
+     * Check-in, Salesforce mobile app). Admitting marks the Registration Attended and stamps each
+     * Attendee's check-in time.
      *
      * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */

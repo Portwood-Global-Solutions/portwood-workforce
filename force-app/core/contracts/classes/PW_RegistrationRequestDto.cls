@@ -44,4 +44,10 @@ public inherited sharing class PW_RegistrationRequestDto {
      */
     @AuraEnabled
     public String lastName;
+
+    /**
+     * When the ticket or event is full.
+     */
+    @AuraEnabled
+    public Boolean joinWaitlist;
 }

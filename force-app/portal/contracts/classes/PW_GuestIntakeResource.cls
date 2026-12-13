@@ -49,7 +49,8 @@ global without sharing class PW_GuestIntakeResource {
 
     /**
      * The JSON body of Intake.submitApplication: take a public application; match or create the
-     * Contact; the answer is the same for known and unknown emails.
+     * Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and
+     * unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting.
      *
      * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,

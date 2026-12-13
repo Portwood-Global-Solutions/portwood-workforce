@@ -20,7 +20,7 @@ public inherited sharing class PW_ReviewDecisionDto {
     public String outcome;
 
     /**
-     * Note. At most 1000 characters. Optional.
+     * Saved as Decision Note. Needed to decline. At most 1000 characters. Optional.
      */
     @AuraEnabled
     public String note;

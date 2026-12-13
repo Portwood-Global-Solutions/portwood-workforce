@@ -17,6 +17,17 @@ public inherited sharing class PW_WaiverSigningServiceStub implements PW_IWaiver
     }
 
     /**
+     * Not built yet: who must sign which waiver, from their roles' Requirements and their Confirmed
+     * Assignments, with whether each has signed (the Signed tab's Not signed filter). At most 2000
+     * rows, sorted by next shift.
+     * @param query Query.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_WaiverRosterRowDto> listWaiverRoster(PW_WaiverRosterQueryDto query) {
+        throw PW_ContractSupport.notImplemented('Waiver.listWaiverRoster');
+    }
+
+    /**
      * Not built yet: the waivers the signed-in volunteer (or the minors they sign for) must sign
      * now.
      * @param identity the resolved portal identity; limit every read and write to it
@@ -29,7 +40,8 @@ public inherited sharing class PW_WaiverSigningServiceStub implements PW_IWaiver
 
     /**
      * Not built yet: store an acceptance with its audit fields and signed PDF; a kiosk may sign for
-     * the volunteer at the counter.
+     * a volunteer at the counter who is booked today at its location or checked in there as a
+     * walk-in.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -48,7 +60,9 @@ public inherited sharing class PW_WaiverSigningServiceStub implements PW_IWaiver
     }
 
     /**
-     * Not built yet: record acceptances signed outside the portal (DocGen, paper), from Flow.
+     * Not built yet: record acceptances signed outside the portal (DocGen, paper), from Flow, with
+     * their channel and provider. A row with an unknown Contact or a waiver that is not Active
+     * fails alone.
      * @param acceptances Acceptances. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -57,8 +71,9 @@ public inherited sharing class PW_WaiverSigningServiceStub implements PW_IWaiver
     }
 
     /**
-     * Not built yet: nightly, mark acceptances past their validity as expired and email re-sign
-     * links 30 days ahead.
+     * Not built yet: nightly, mark acceptances past their end date Expired and email re-sign links
+     * (PW_Waiver_Expiring) Expiry Reminder (Days Before) ahead. Answers how many acceptances it
+     * marked Expired.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */

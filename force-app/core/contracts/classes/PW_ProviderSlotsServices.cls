@@ -5,9 +5,12 @@
  * Hands out the parts of the ProviderSlots service. The wiring, with no callouts, for outside
  * services such as background checks, payments for paid tickets, donations, and stipends. Each slot
  * names its adapter (Manual by default, Flow, Apex, or Event Only), publishes
- * PW_Provider_Request__e when work is needed, and takes results back through one invocable action
- * per slot or an inbound REST endpoint that is off by default and checks a signed timestamp. Each
- * slot ships a demo adapter so the whole flow runs with no outside service.
+ * PW_Provider_Request__e when work is needed, and takes results back only through one invocable
+ * action per slot (standing rule 2: no callouts and no inbound endpoint). Each request carries a
+ * Correlation ID that the record keeps as its Request ID; a result must bring it back. Each slot
+ * ships a demo adapter so the whole flow runs with no outside service. A Background Check keeps
+ * only its status, dates, and the provider's reference, never a report or its summary. Background
+ * checks belong to safety officers and admins; coordinators do not see them.
  *
  * Each part is built by one task card as a class in force-app/core/providers/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

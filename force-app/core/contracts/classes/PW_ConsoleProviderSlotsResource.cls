@@ -52,7 +52,8 @@ global with sharing class PW_ConsoleProviderSlotsResource {
 
     /**
      * The JSON body of ProviderSlots.configureSlot: pick a slot's adapter; saving checks that the
-     * Flow or class exists.
+     * Flow or class exists and deploys the Provider Adapter record (custom metadata, with no
+     * callout). Admins only.
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Prv_Bad_Adapter.
@@ -89,10 +90,12 @@ global with sharing class PW_ConsoleProviderSlotsResource {
 
     /**
      * The JSON body of ProviderSlots.requestBackgroundChecks: start checks; volunteers without
-     * consent get the consent form first.
+     * consent get the consent form first (template PW_Check_Consent_Request) and a check with
+     * Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as
+     * the system for onboarding steps.
      *
      * Callers: staff, system. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Prv_Slot_Not_Ready.
+     * PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized.
      */
     public class RequestBackgroundChecksCall implements PW_ContractSupport.Call {
         public PW_BackgroundCheckRequestDto request;
@@ -108,7 +111,7 @@ global with sharing class PW_ConsoleProviderSlotsResource {
 
     /**
      * The JSON body of ProviderSlots.listBackgroundChecks: checks for the Safety Officer, the ones
-     * needing review first.
+     * needing review first. Safety officers and admins only.
      *
      * Callers: staff. Budget: 1 SOQL, 0 DML, 500 ms CPU.
      */
@@ -126,10 +129,12 @@ global with sharing class PW_ConsoleProviderSlotsResource {
 
     /**
      * The JSON body of ProviderSlots.reviewBackgroundCheck: the Safety Officer clears a check or
-     * starts the adverse-action steps with their waiting period.
+     * starts the adverse-action steps: Pre-Adverse Notice emails the person (template
+     * PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After
+     * Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action).
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Prv_Waiting_Period.
+     * Callers: staff, lwc. Budget: 2 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized.
      */
     public class ReviewBackgroundCheckCall implements PW_ContractSupport.Call {
         public PW_CheckReviewDto review;
@@ -161,26 +166,32 @@ global with sharing class PW_ConsoleProviderSlotsResource {
     }
 
     /**
-     * The JSON body of ProviderSlots.decideExpenseClaims: approve or reject claims.
+     * The JSON body of ProviderSlots.decideExpenseClaims: approve or reject claims, saving the note
+     * as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in
+     * Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person
+     * gets PW_Claim_Approved or PW_Claim_Rejected.
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Prv_Needs_Note.
      */
     public class DecideExpenseClaimsCall implements PW_ContractSupport.Call {
         public List<Id> claimIds;
         public String outcome;
+        public String note;
 
         /**
          * Calls ProviderSlots.decideExpenseClaims.
          * @return the operation result
          */
         public Object call() {
-            return PW_ProviderSlotsServices.stipends().decideExpenseClaims(claimIds, outcome);
+            return PW_ProviderSlotsServices.stipends().decideExpenseClaims(claimIds, outcome, note);
         }
     }
 
     /**
      * The JSON body of ProviderSlots.buildPayoutBatch: gather approved stipends and claims for a
-     * period into payouts, checking year-to-date thresholds.
+     * period into payouts, checking each person's year-to-date total against the Yearly Stipend
+     * Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over.
      *
      * Callers: staff. Budget: 5 SOQL, 3 DML, 6000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Prv_Slot_Not_Ready.

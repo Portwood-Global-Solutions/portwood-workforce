@@ -52,6 +52,11 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Hours_Rejection_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Assignment__c.PW_Hours_Status__c",
           "readable": true,
           "editable": true
@@ -67,6 +72,21 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Reminders_Sent__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Assignment__c.PW_Source__c",
           "readable": true,
           "editable": true
@@ -75,6 +95,11 @@
           "field": "PW_Assignment__c.PW_Staff_Rating__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Assignment__c.PW_Survey_Sent_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Assignment__c.PW_Volunteer_Group__c",
@@ -112,6 +137,11 @@
           "editable": true
         },
         {
+          "field": "PW_Coverage_Request__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Coverage_Request__c.PW_Waves_Sent__c",
           "readable": true,
           "editable": false
@@ -127,12 +157,22 @@
           "editable": true
         },
         {
+          "field": "PW_Placement__c.PW_End_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Placement__c.PW_Hours_Per_Week__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Placement__c.PW_Schedule__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Placement__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -145,6 +185,11 @@
           "field": "PW_Placement__c.PW_Supervisor__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Placement__c.PW_Thanked_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Service_Requirement__c.PW_Case_Number__c",
@@ -163,6 +208,11 @@
         },
         {
           "field": "PW_Service_Requirement__c.PW_Letter_File_Id__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Service_Requirement__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -207,7 +257,17 @@
           "editable": true
         },
         {
+          "field": "PW_Shift_Pattern__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Shift_Pattern__c.PW_Skip_Dates__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Shift_Pattern__c.PW_Visibility__c",
           "readable": true,
           "editable": true
         },
@@ -233,6 +293,11 @@
         },
         {
           "field": "PW_Shift_Swap__c.PW_Offered_On__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Shift_Swap__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -292,6 +357,11 @@
           "editable": false
         },
         {
+          "field": "PW_Shift__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Shift__c.PW_Shift_Pattern__c",
           "readable": true,
           "editable": true
@@ -338,6 +408,16 @@
         },
         {
           "field": "PW_Time_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Time_Entry__c.PW_Rejection_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Time_Entry__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -477,6 +557,11 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Hours_Rejection_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Assignment__c.PW_Hours_Status__c",
           "readable": true,
           "editable": true
@@ -492,6 +577,16 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Reminders_Sent__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Source__c",
           "readable": true,
           "editable": true
@@ -500,6 +595,11 @@
           "field": "PW_Assignment__c.PW_Staff_Rating__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Assignment__c.PW_Survey_Sent_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Assignment__c.PW_Volunteer_Group__c",
@@ -552,6 +652,11 @@
           "editable": true
         },
         {
+          "field": "PW_Placement__c.PW_End_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Placement__c.PW_Hours_Per_Week__c",
           "readable": true,
           "editable": true
@@ -570,6 +675,11 @@
           "field": "PW_Placement__c.PW_Supervisor__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Placement__c.PW_Thanked_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Service_Requirement__c.PW_Case_Number__c",
@@ -633,6 +743,11 @@
         },
         {
           "field": "PW_Shift_Pattern__c.PW_Skip_Dates__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Shift_Pattern__c.PW_Visibility__c",
           "readable": true,
           "editable": true
         },
@@ -763,6 +878,11 @@
         },
         {
           "field": "PW_Time_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Time_Entry__c.PW_Rejection_Reason__c",
           "readable": true,
           "editable": true
         },
@@ -902,6 +1022,11 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Hours_Rejection_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Assignment__c.PW_Hours_Status__c",
           "readable": true,
           "editable": true
@@ -917,6 +1042,16 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Reminders_Sent__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Source__c",
           "readable": true,
           "editable": true
@@ -925,6 +1060,11 @@
           "field": "PW_Assignment__c.PW_Staff_Rating__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Assignment__c.PW_Survey_Sent_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Assignment__c.PW_Volunteer_Group__c",
@@ -977,6 +1117,11 @@
           "editable": false
         },
         {
+          "field": "PW_Placement__c.PW_End_Reason__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Placement__c.PW_Hours_Per_Week__c",
           "readable": true,
           "editable": false
@@ -993,6 +1138,11 @@
         },
         {
           "field": "PW_Placement__c.PW_Supervisor__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_Thanked_On__c",
           "readable": true,
           "editable": false
         },
@@ -1028,6 +1178,11 @@
         },
         {
           "field": "PW_Shift_Pattern__c.PW_Skip_Dates__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Shift_Pattern__c.PW_Visibility__c",
           "readable": true,
           "editable": false
         },
@@ -1162,6 +1317,11 @@
           "editable": false
         },
         {
+          "field": "PW_Time_Entry__c.PW_Rejection_Reason__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Time_Entry__c.PW_Service_Requirement__c",
           "readable": true,
           "editable": false
@@ -1288,6 +1448,11 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Hours_Rejection_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Assignment__c.PW_Hours_Status__c",
           "readable": true,
           "editable": true
@@ -1303,6 +1468,16 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Reminders_Sent__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Source__c",
           "readable": true,
           "editable": true
@@ -1311,6 +1486,11 @@
           "field": "PW_Assignment__c.PW_Staff_Rating__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Assignment__c.PW_Survey_Sent_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Assignment__c.PW_Volunteer_Group__c",
@@ -1384,6 +1564,11 @@
         },
         {
           "field": "PW_Shift_Pattern__c.PW_Skip_Dates__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Shift_Pattern__c.PW_Visibility__c",
           "readable": true,
           "editable": false
         },
@@ -1547,6 +1732,11 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Hours_Rejection_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Assignment__c.PW_Hours_Status__c",
           "readable": true,
           "editable": true
@@ -1562,6 +1752,16 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Reminders_Sent__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Source__c",
           "readable": true,
           "editable": true
@@ -1570,6 +1770,11 @@
           "field": "PW_Assignment__c.PW_Staff_Rating__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Assignment__c.PW_Survey_Sent_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Assignment__c.PW_Volunteer_Group__c",
@@ -1622,6 +1827,11 @@
           "editable": true
         },
         {
+          "field": "PW_Placement__c.PW_End_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Placement__c.PW_Hours_Per_Week__c",
           "readable": true,
           "editable": true
@@ -1640,6 +1850,11 @@
           "field": "PW_Placement__c.PW_Supervisor__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Placement__c.PW_Thanked_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Service_Requirement__c.PW_Case_Number__c",
@@ -1703,6 +1918,11 @@
         },
         {
           "field": "PW_Shift_Pattern__c.PW_Skip_Dates__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Shift_Pattern__c.PW_Visibility__c",
           "readable": true,
           "editable": true
         },
@@ -1833,6 +2053,11 @@
         },
         {
           "field": "PW_Time_Entry__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Time_Entry__c.PW_Rejection_Reason__c",
           "readable": true,
           "editable": true
         },
@@ -1972,6 +2197,11 @@
           "editable": false
         },
         {
+          "field": "PW_Assignment__c.PW_Hours_Rejection_Reason__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Hours_Status__c",
           "readable": true,
           "editable": false
@@ -1987,12 +2217,27 @@
           "editable": false
         },
         {
+          "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Reminders_Sent__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Source__c",
           "readable": true,
           "editable": false
         },
         {
           "field": "PW_Assignment__c.PW_Staff_Rating__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Survey_Sent_On__c",
           "readable": true,
           "editable": false
         },
@@ -2182,6 +2427,11 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Hours_Rejection_Reason__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Hours_Status__c",
           "readable": true,
           "editable": false
@@ -2197,9 +2447,24 @@
           "editable": true
         },
         {
+          "field": "PW_Assignment__c.PW_Offline_Refs__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Assignment__c.PW_Reminders_Sent__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Assignment__c.PW_Source__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Assignment__c.PW_Survey_Sent_On__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Assignment__c.PW_Volunteer_Group__c",
@@ -2227,6 +2492,11 @@
           "editable": false
         },
         {
+          "field": "PW_Placement__c.PW_End_Reason__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Placement__c.PW_Hours_Per_Week__c",
           "readable": true,
           "editable": false
@@ -2243,6 +2513,11 @@
         },
         {
           "field": "PW_Placement__c.PW_Supervisor__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Placement__c.PW_Thanked_On__c",
           "readable": true,
           "editable": false
         },
@@ -2380,6 +2655,11 @@
           "field": "PW_Time_Entry__c.PW_Program__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Time_Entry__c.PW_Rejection_Reason__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Time_Entry__c.PW_Service_Requirement__c",

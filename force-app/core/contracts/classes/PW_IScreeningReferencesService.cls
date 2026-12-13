@@ -10,7 +10,8 @@
  */
 public interface PW_IScreeningReferencesService {
     /**
-     * Email referees a single-use link to the reference form.
+     * Email referees a single-use link to the reference form (PW_Reference_Request, sent to the
+     * referee's address). The link expires after Reference Link Lifetime (Days).
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation.

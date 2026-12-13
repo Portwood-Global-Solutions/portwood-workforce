@@ -26,10 +26,40 @@ public inherited sharing class PW_ImpactMetricViewDto {
     public String unit;
 
     /**
+     * Program id. Optional.
+     */
+    @AuraEnabled
+    public Id programId;
+
+    /**
+     * Program name. Optional.
+     */
+    @AuraEnabled
+    public String programName;
+
+    /**
+     * Description. Optional.
+     */
+    @AuraEnabled
+    public String description;
+
+    /**
+     * Show on portal.
+     */
+    @AuraEnabled
+    public Boolean showOnPortal;
+
+    /**
      * Active.
      */
     @AuraEnabled
     public Boolean active;
+
+    /**
+     * Entry count.
+     */
+    @AuraEnabled
+    public Integer entryCount;
 
     /**
      * Total this year.

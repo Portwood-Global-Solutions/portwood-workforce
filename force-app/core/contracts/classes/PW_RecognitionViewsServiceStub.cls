@@ -17,7 +17,18 @@ public inherited sharing class PW_RecognitionViewsServiceStub implements PW_IRec
     }
 
     /**
-     * Not built yet: milestones and badges given in the last few days.
+     * Not built yet: milestones volunteers reached in one calendar year, newest first, for the
+     * Certificates step.
+     * @param query Query.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_ReachedMilestoneDto> listReachedMilestones(PW_ReachedMilestoneQueryDto query) {
+        throw PW_ContractSupport.notImplemented('Recognition.listReachedMilestones');
+    }
+
+    /**
+     * Not built yet: milestones and badges given in the last few days (days is 1 to 90; anything
+     * else is PW_Error_Validation).
      * @param days Days.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -35,7 +46,9 @@ public inherited sharing class PW_RecognitionViewsServiceStub implements PW_IRec
     }
 
     /**
-     * Not built yet: the opt-in leaderboard; volunteers who chose Hidden never appear.
+     * Not built yet: the opt-in leaderboard; volunteers who chose Hidden never appear. It takes no
+     * record Id: it is worked out for the signed-in person (isMe) from Contacts with Show on
+     * Leaderboard checked.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param scope Scope. One of: ThisYear, AllTime.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -45,7 +58,8 @@ public inherited sharing class PW_RecognitionViewsServiceStub implements PW_IRec
     }
 
     /**
-     * Not built yet: the signed-in volunteer chooses to be shown on or hidden from the leaderboard.
+     * Not built yet: the signed-in volunteer chooses to be shown on or hidden from the leaderboard
+     * (Show on Leaderboard on their own Contact; never anyone else's).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param choice Choice. One of: Shown, Hidden.
      * @return never returns; throws PW_Error_Not_Implemented

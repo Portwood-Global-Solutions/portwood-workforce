@@ -45,8 +45,10 @@ global with sharing class PW_ConsoleSwapsResource {
     }
 
     /**
-     * The JSON body of Swaps.decideSwaps: approve or decline claimed swaps; approval moves the
-     * assignment and tells both people.
+     * The JSON body of Swaps.decideSwaps: approve or decline claimed swaps. Approval cancels the
+     * offered Assignment and confirms a new one for the claimant with Source Swap, and both get
+     * PW_Swap_Approved; a decline leaves the shift with the person who offered it and the claimant
+     * gets PW_Swap_Declined.
      *
      * Callers: staff. Budget: 14 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Asg_Not_Eligible.
@@ -64,8 +66,8 @@ global with sharing class PW_ConsoleSwapsResource {
     }
 
     /**
-     * The JSON body of Swaps.requestCoverage: staff flag a gap; the first wave goes to the best-fit
-     * eligible volunteers.
+     * The JSON body of Swaps.requestCoverage: staff flag a gap; the first wave (PW_Cover_Needed)
+     * goes to the best-fit eligible volunteers.
      *
      * Callers: staff. Budget: 10 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
@@ -83,7 +85,8 @@ global with sharing class PW_ConsoleSwapsResource {
     }
 
     /**
-     * The JSON body of Swaps.listCoverage: coverage requests and their waves.
+     * The JSON body of Swaps.listCoverage: coverage requests and their waves. A range, when given,
+     * may span at most 366 days and may not end before it starts (PW_Error_Validation).
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */

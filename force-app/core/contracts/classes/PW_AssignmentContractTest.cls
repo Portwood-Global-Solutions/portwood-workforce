@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_AssignmentServices, ApexClass:PW_AssignmentStaffServiceStub, ApexClass:PW_AssignmentPortalServiceStub')
+@IsTest(testFor='ApexClass:PW_AssignmentController, ApexClass:PW_AssignmentServices, ApexClass:PW_AssignmentStaffServiceStub, ApexClass:PW_AssignmentPortalServiceStub')
 private class PW_AssignmentContractTest {
 
     private static User runner() {
@@ -27,53 +27,53 @@ private class PW_AssignmentContractTest {
     }
 
     @IsTest
-    static void assignPeopleReachesItsPart() {
+    static void assignPeopleReachesTheService() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_AssignmentServices.staff().assignPeople(null);
-                Assert.fail('assignPeople should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Assignment.assignPeople', PW_ContractSupport.lastNotImplemented, 'The Staff part should answer assignPeople');
+                PW_AssignmentController.assignPeople(null);
+                Assert.fail('assignPeople should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Assignment.assignPeople', PW_ContractSupport.lastNotImplemented, 'The controller should call assignPeople on the service');
             }
         }
     }
 
     @IsTest
-    static void cancelAssignmentsReachesItsPart() {
+    static void cancelAssignmentsReachesTheService() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_AssignmentServices.staff().cancelAssignments(null);
-                Assert.fail('cancelAssignments should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Assignment.cancelAssignments', PW_ContractSupport.lastNotImplemented, 'The Staff part should answer cancelAssignments');
+                PW_AssignmentController.cancelAssignments(null);
+                Assert.fail('cancelAssignments should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Assignment.cancelAssignments', PW_ContractSupport.lastNotImplemented, 'The controller should call cancelAssignments on the service');
             }
         }
     }
 
     @IsTest
-    static void listShiftRosterReachesItsPart() {
+    static void listShiftRosterReachesTheService() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_AssignmentServices.staff().listShiftRoster(null);
-                Assert.fail('listShiftRoster should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Assignment.listShiftRoster', PW_ContractSupport.lastNotImplemented, 'The Staff part should answer listShiftRoster');
+                PW_AssignmentController.listShiftRoster(null);
+                Assert.fail('listShiftRoster should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Assignment.listShiftRoster', PW_ContractSupport.lastNotImplemented, 'The controller should call listShiftRoster on the service');
             }
         }
     }
 
     @IsTest
-    static void listPersonScheduleReachesItsPart() {
+    static void listPersonScheduleReachesTheService() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_AssignmentServices.staff().listPersonSchedule(null, null);
-                Assert.fail('listPersonSchedule should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Assignment.listPersonSchedule', PW_ContractSupport.lastNotImplemented, 'The Staff part should answer listPersonSchedule');
+                PW_AssignmentController.listPersonSchedule(null, null);
+                Assert.fail('listPersonSchedule should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Assignment.listPersonSchedule', PW_ContractSupport.lastNotImplemented, 'The controller should call listPersonSchedule on the service');
             }
         }
     }

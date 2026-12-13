@@ -39,7 +39,7 @@ Say what the reader gets in one or two short sentences. Say who it helps.
 
 ## Before you start
 
-- You need the Portwood Coordinator permission set.
+- You need the Portwood Coordinator permission set group.
 - Read [the article to finish first](other-article.md) if this task needs one.
 
 ## Steps

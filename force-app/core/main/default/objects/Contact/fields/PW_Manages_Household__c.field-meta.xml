@@ -5,7 +5,5 @@
     <defaultValue>false</defaultValue>
     <inlineHelpText>Checked for the adult who books the family into shifts and signs for the minors in the household.</inlineHelpText>
     <label>Manages Household</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

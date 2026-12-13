@@ -4,7 +4,7 @@
     <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>Something you count, such as meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal.</description>
+    <description>Something you count, such as meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal. Retired (Active cleared), never deleted, so past entries stay; only an admin can delete one.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

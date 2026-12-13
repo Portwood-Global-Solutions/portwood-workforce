@@ -94,7 +94,7 @@ objects:
       eventStaff: R
       shiftLead: R
       portal: R
-    sample: { count: 32, fixtures: 4 }
+    sample: { count: 32, fixtures: 4, fixed: true }
     fields:
       PW_Intake_Form__c:
         type: MasterDetail(PW_Intake_Form__c)
@@ -169,7 +169,7 @@ objects:
     description: One submission of an intake form, tied to the Contact it matched or created.
     name: { type: AutoNumber, label: Application Number, format: 'APP-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREV
       chapterCoordinator: CRE
@@ -214,7 +214,11 @@ objects:
       PW_Source__c:
         type: Picklist
         label: Source
-        values: [Portal, Console, Kiosk, Import]
+        values:
+          - { value: Portal, description: Sent from the apply page. }
+          - { value: Console, description: Typed in by staff from a paper application. }
+          - { value: Kiosk, description: Sent from a kiosk. }
+          - { value: Import, description: Brought in by an import. }
         default: Portal
         help: Where the application came in. Console means staff typed in a paper application.
         sample: { kind: pick, weights: [80, 10, 5, 5] }

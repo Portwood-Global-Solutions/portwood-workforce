@@ -12,19 +12,21 @@
 public interface PW_IAssignmentStaffService {
     /**
      * Staff assign people to a shift; ineligible people come back with reasons, and a full shift
-     * waitlists them.
+     * waitlists them. With notify Email, each person gets PW_Shift_Confirmation or
+     * PW_Waitlist_Joined.
      *
-     * Callers: staff, system. Budget: 14 SOQL, 3 DML, 4000 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Too_Many, PW_Error_Not_Found, PW_Error_Asg_Shift_Full.
+     * Callers: staff, system, lwc. Budget: 14 SOQL, 3 DML, 4000 ms CPU. Errors:
+     * PW_Error_Validation, PW_Error_Too_Many, PW_Error_Not_Found, PW_Error_Asg_Shift_Full.
      * @param request Request.
      * @return one entry per item: what happened to one person on one shift.
      */
     List<PW_AssignmentResultDto> assignPeople(PW_AssignRequestDto request);
 
     /**
-     * Cancel assignments, tell the people if asked, and hand the open spots to the waitlist.
+     * Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots
+     * to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
      *
-     * Callers: staff, system. Budget: 8 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, system, lwc. Budget: 8 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Not_Found.
      * @param request Request.
      * @return one entry per item: what happened to one person on one shift.
@@ -34,7 +36,7 @@ public interface PW_IAssignmentStaffService {
     /**
      * List everyone on a shift, first-timers flagged (roster card, Shift page).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
      * @param shiftId Shift id.
      * @return one entry per item: one line on a roster or a schedule.
      */
@@ -43,7 +45,7 @@ public interface PW_IAssignmentStaffService {
     /**
      * List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
      * @param contactId Contact id.
      * @param range Range.

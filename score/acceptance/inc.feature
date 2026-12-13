@@ -19,8 +19,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     When "Casey Coordinator" calls Incidents.reportIncident with:
       """json
       {
@@ -58,8 +58,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     When "Casey Coordinator" calls Incidents.reportIncident with a draft that has no occurredAt and no description
     Then the call is refused with "PW_Error_Validation"
     And no Incident is saved
@@ -72,8 +72,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     When "Una Unlisted" calls Incidents.reportIncident with a complete draft for Shift "Saturday Sort"
     Then the call is refused
@@ -86,8 +86,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And Shift "Saturday Sort" has Lead Volunteer "Leo Lead"
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -115,8 +115,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And a Shift "Sunday Sort" for Role "Sorter" with Lead Volunteer "Rita Other"
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -131,8 +131,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And Shift "Saturday Sort" has Lead Volunteer "Leo Lead"
     And a volunteer "Pat Stranger" with no Assignment on Shift "Saturday Sort"
@@ -148,8 +148,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And Shift "Saturday Sort" has Lead Volunteer "Leo Lead"
     And these cases, each tried on its own:
@@ -173,8 +173,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And these Incidents:
       | Type      | Severity | Status        | Happened At  |
       | Injury    | High     | Open          | 2 days ago   |
@@ -194,8 +194,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     When "Sam Safety" calls Incidents.listIncidents with a range from 1 day ago to 5 days ago
     Then the call is refused with "PW_Error_Validation"
 
@@ -206,8 +206,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with Status "Open" and Severity "High"
     When "Sam Safety" calls Incidents.updateIncident with:
       """json
@@ -231,8 +231,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     When "Sam Safety" calls Incidents.updateIncident with an incidentId of a deleted Incident
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -243,8 +243,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with Status "Open" reported by "Casey Coordinator"
     When "Casey Coordinator" calls Incidents.updateIncident for Incident "INC-A" with Status "Closed" and Outcome "Resolved"
     Then the call is refused with "PW_Error_Not_Authorized"
@@ -257,8 +257,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with Status "Investigating"
     When "Sam Safety" calls Incidents.updateIncident for Incident "INC-A" with Status "Closed", a follow-up note, and no outcome
     Then the call is refused with "PW_Error_Inc_Needs_Outcome"
@@ -271,8 +271,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with Status "Open" and Follow-Up Notes holding one note from last week
     When "Sam Safety" calls Incidents.updateIncident for Incident "INC-A" with the follow-up note "Volunteer is back at work."
     Then Incident "INC-A" has Follow-Up Notes starting with today's date, "Sam Safety", and "Volunteer is back at work."
@@ -285,9 +285,9 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Sid Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Sid Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-B" with Severity "Critical"
     When the system calls Incidents.notifySafetyContacts with the Id of Incident "INC-B"
     Then the call returns 2
@@ -301,9 +301,9 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And no active user has the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And no active user has the "Portwood Safety Officer" permission set group
     And the Portwood Settings Safety Inbox is blank
     And an Incident "INC-C" with Severity "High"
     When the system calls Incidents.notifySafetyContacts with the Id of Incident "INC-C"
@@ -317,8 +317,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And 200 Incidents with Severity "High"
     When the system calls Incidents.notifySafetyContacts with the Ids of all 200 Incidents
     Then the call uses at most 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
@@ -335,8 +335,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed"
     And "Ava Reed" has an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
     And "Ava Reed" has an Assignment on a Shift "Thursday Pack" that ended 2 days ago with Status "Completed" and a Survey Response already saved
@@ -352,8 +352,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed"
     And "Ava Reed" has an Assignment on a Shift "Friday Pack" in Program "Food Bank" that ended yesterday with Status "Completed"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -378,8 +378,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed"
     And "Ava Reed" has an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
     And "Ava Reed" already saved a Survey Response with Rating 4 for Shift "Friday Pack"
@@ -395,8 +395,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed"
     And "Ava Reed" has an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -416,8 +416,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed"
     And a Shift "Other Team Pack" that ended yesterday with no Assignment for "Ava Reed"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -432,8 +432,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed"
     And these cases, each tried on its own:
       | operation     | session                                                                |
@@ -458,8 +458,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And the Portwood Settings Small Group Size is 10
     And a Program "Tutoring" with Status "Active"
     And 12 Survey Responses for Program "Food Bank" with Ratings averaging 4.5 submitted this month
@@ -480,8 +480,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     When "Casey Coordinator" calls Incidents.getSatisfaction with no range and groupBy "Program"
     Then the call is refused with "PW_Error_Validation"
 
@@ -492,8 +492,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     And 12 Survey Responses for Program "Food Bank" submitted this month
     When "Una Unlisted" calls Incidents.getSatisfaction for this month grouped by "Program"
@@ -506,8 +506,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed" with an Assignment on Shift "Saturday Sort" with Status "Completed"
     And a volunteer "Ben Ortiz" with an Assignment on Shift "Saturday Sort" with Status "No Show"
     And a volunteer "Cy Lane" with an Assignment on Shift "Saturday Sort" with Status "Cancelled"
@@ -524,8 +524,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed" with an Assignment on Shift "Saturday Sort" with Status "Completed"
     And Shift "Saturday Sort" ended 1 hour ago
     And the system already called Incidents.sendSurveyInvites with asOf now
@@ -541,8 +541,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And 200 volunteers each with an Assignment with Status "Completed" on Shifts that ended in the last hour
     When PW_SurveyInviteJob runs one batch of 200
     Then the batch uses at most 4 SOQL queries, 1 DML statement, and 5000 ms of CPU
@@ -559,8 +559,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/incidents", starts Report an incident, answers only the required steps for an Injury with Severity "High" on Shift "Saturday Sort", and clicks the blue button on the review step
     Then the incidents list shows the new Incident at the top with Severity "High" and Status "Open"
@@ -574,8 +574,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And "Casey Coordinator" is signed in to the Console
     And Incidents.reportIncident is set to fail with "PW_Error_Validation"
     When "Casey Coordinator" finishes the Report an incident wizard
@@ -589,8 +589,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with Status "Open"
     And "Sam Safety" is signed in to the Console
     When "Sam Safety" opens Incident "INC-A" at "#/incidents", adds the follow-up note "Called the volunteer.", sets Status "Investigating", and saves; then adds the note "Volunteer is back at work." and sets Status "Closed"
@@ -604,8 +604,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with What Happened "Cut on left hand" and Needed Medical Care checked, reported by "Casey Coordinator"
     When "Casey Coordinator" and then "Sam Safety" open Incident "INC-A" in the Console at "#/incidents"
     Then each of them sees this on Incident "INC-A":
@@ -620,8 +620,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And 200 Incidents with mixed Severity
     When "Sam Safety" opens the Console at "#/incidents"
     Then the list is paged, sorted by Severity with Critical first, and every row is reachable by keyboard
@@ -633,8 +633,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     When "Sam Safety" opens the Console at "#/incidents" and uses only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
@@ -650,8 +650,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And 12 Survey Responses for Program "Food Bank" with Ratings averaging 4.5 submitted this month
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/surveys" and picks Program "Food Bank" and this month
@@ -664,8 +664,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And 12 Survey Responses for Program "Food Bank" submitted this month
     And one of them, from "Ava Reed", has Comments "Loved it" and asked to stay anonymous
     When "Casey Coordinator" opens the Console at "#/surveys" for Program "Food Bank"
@@ -679,8 +679,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And the Portwood Settings Small Group Size is 10
     And a Program "Tutoring" with 3 Survey Responses this month
     When "Casey Coordinator" opens the Console at "#/surveys" for Program "Tutoring"
@@ -694,8 +694,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And Incidents.getSatisfaction is set to fail with "PW_Error_Validation"
     When "Casey Coordinator" opens the Console at "#/surveys"
     Then the screen shows "Something needs a fix. Check the answers marked in red."
@@ -707,8 +707,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And getSatisfaction returns 200 rows
     When "Casey Coordinator" opens the Console at "#/surveys"
     Then the list is paged, sortable, and every row is reachable by keyboard
@@ -725,8 +725,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed" with an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/surveys", picks 5 stars for "Friday Pack", clicks the blue button, and then reloads the page
@@ -740,8 +740,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed" with an Assignment on a Shift "Friday Pack" that ended yesterday with Status "No Show"
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/surveys"
@@ -754,8 +754,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And a volunteer "Ava Reed" with an Assignment on a Shift "Friday Pack" that ended yesterday with Status "Completed"
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" rates "Friday Pack" 4, writes the comment "More gloves please", checks "Keep my comment anonymous", and clicks the blue button
@@ -769,8 +769,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And nobody is signed in to the portal
     When the visitor opens the portal at "#/surveys"
     Then the page shows Sign in
@@ -783,8 +783,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     And her Portal Session is revoked
     When "Ava Reed" opens the portal at "#/surveys"
@@ -798,8 +798,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     And these cases, each tried on its own:
       | labelKey                      | message                                                    |
@@ -817,8 +817,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens "#/surveys" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
     Then every control is reachable with visible focus and nothing is cut off
@@ -831,8 +831,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And listMySurveys returns 200 SurveyPrompts
     When "Ava Reed" opens the portal at "#/surveys"
     Then the list is paged and every row is reachable by keyboard
@@ -848,8 +848,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with Status "Open"
     And "Sam Safety" is signed in to Salesforce
     When "Sam Safety" opens Incident "INC-A" from the Incidents list view, types "Spoke with the site lead." in the follow-up card, and clicks Save
@@ -863,8 +863,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with Status "Investigating"
     And "Sam Safety" is signed in to Salesforce
     When "Sam Safety" opens Incident "INC-A", picks Status "Closed", leaves Outcome blank, and clicks Save
@@ -878,8 +878,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And an Incident "INC-A" with What Happened "Cut on left hand" reported by "Casey Coordinator"
     When "Casey Coordinator" and then "Sam Safety" open Incident "INC-A" from the Incidents list view
     Then the follow-up card shows "Cut on left hand" to "Sam Safety" only
@@ -892,8 +892,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     And Incidents.updateIncident is set to fail with "PW_Error_Not_Found"
     When "Sam Safety" saves a follow-up note on Incident "INC-A"
     Then the card shows "We couldn't find that. It may have been removed."
@@ -905,8 +905,8 @@ Feature: Safety incidents and volunteer surveys
     And a Role "Sorter" in Program "Food Bank"
     And a Location "North Warehouse" with Time Zone "America/Chicago"
     And a Shift "Saturday Sort" for Role "Sorter" at Location "North Warehouse" that starts 2 hours ago and ends in 1 hour
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
     When "Sam Safety" opens Incident "INC-A"
     Then the "Open in Console" link points at "#/incidents" for Incident "INC-A"
     And the card is usable by keyboard only and the sa11y check finds no violations

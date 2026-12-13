@@ -344,7 +344,7 @@ operations:
   getHoursTotals:
     part: Entry
     summary: Totals for people (Volunteer 360 header, volunteer summary card).
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:

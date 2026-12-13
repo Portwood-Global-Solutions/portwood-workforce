@@ -36,7 +36,9 @@ public inherited sharing class PW_InsightsMetricsServiceStub implements PW_IInsi
 
     /**
      * Not built yet: answer one question for a range and programs.
-     * @param questionKey Question key. At most 80 characters.
+     * @param questionKey Question key. One of: how-many-active-people, how-many-hours,
+     *     how-many-shifts-filled, how-full-are-shifts, how-many-no-shows, how-many-new-volunteers,
+     *     how-many-lapsed, how-many-come-back.
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */

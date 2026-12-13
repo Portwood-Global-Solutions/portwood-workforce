@@ -40,7 +40,9 @@ global without sharing class PW_GuestHoursResource {
 
     /**
      * The JSON body of Hours.applyLedRosterActions: a shift lead checks people in, out, or marks
-     * no-shows on a shift they lead.
+     * no-shows on a shift they lead. An assignment on a shift the lead does not lead answers
+     * PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an Id that is not an
+     * Assignment, answers PW_Error_Not_Authorized.
      *
      * Callers: leadToken. Budget: 5 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today.
@@ -62,7 +64,7 @@ global without sharing class PW_GuestHoursResource {
      * The JSON body of Hours.addLedWalkIn: a shift lead adds a walk-in to a shift they lead.
      *
      * Callers: leadToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
+     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Hrs_Shift_Not_Today.
      */
     public class AddLedWalkInCall implements PW_ContractSupport.Call {
         public String session;
@@ -78,7 +80,8 @@ global without sharing class PW_GuestHoursResource {
     }
 
     /**
-     * The JSON body of Hours.closeOutLedShift: a shift lead closes out a shift they lead.
+     * The JSON body of Hours.closeOutLedShift: a shift lead closes out a shift they lead, queueing
+     * PW_Thank_You emails to the people who came.
      *
      * Callers: leadToken. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
@@ -98,11 +101,13 @@ global without sharing class PW_GuestHoursResource {
 
     /**
      * The JSON body of Hours.selfCheckIn: the signed-in person checks in by scanning the shift's QR
-     * code, inside the geofence when one is set.
+     * code, inside the geofence when one is set. Tries are limited per person and per internet
+     * address (setting checkInsPerHour, default 10). A latitude without a longitude, or values out
+     * of range, answer PW_Error_Validation.
      *
-     * Callers: guestToken. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Bad_Code, PW_Error_Hrs_Too_Far, PW_Error_Hrs_Shift_Not_Today,
-     * PW_Error_Rate_Limited.
+     * Callers: guestToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation, PW_Error_Hrs_Bad_Code, PW_Error_Hrs_Too_Far,
+     * PW_Error_Hrs_Shift_Not_Today, PW_Error_Hrs_Already_Checked_In, PW_Error_Rate_Limited.
      */
     public class SelfCheckInCall implements PW_ContractSupport.Call {
         public String session;
@@ -177,7 +182,8 @@ global without sharing class PW_GuestHoursResource {
 
     /**
      * The JSON body of Hours.listLedHoursForApproval: hours waiting on shifts the signed-in lead
-     * leads, when the org lets leads approve.
+     * leads, when Who Approves Hours (the program's, or the setting when the program says Org
+     * Default) is Shift Lead; otherwise PW_Error_Feature_Off.
      *
      * Callers: leadToken. Budget: 4 SOQL, 0 DML, 600 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Feature_Off.
@@ -197,10 +203,12 @@ global without sharing class PW_GuestHoursResource {
 
     /**
      * The JSON body of Hours.decideLedHours: a lead approves or rejects hours on a shift they lead,
-     * when the org lets leads approve.
+     * when Who Approves Hours is Shift Lead. A rejection needs a note. Totals and awards follow as
+     * in decideHours.
      *
-     * Callers: leadToken. Budget: 5 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Feature_Off, PW_Error_Hrs_Already_Decided.
+     * Callers: leadToken. Budget: 10 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Feature_Off, PW_Error_Hrs_Already_Decided,
+     * PW_Error_Hrs_Reason_Needed.
      */
     public class DecideLedHoursCall implements PW_ContractSupport.Call {
         public String session;

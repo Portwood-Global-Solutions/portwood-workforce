@@ -51,6 +51,16 @@ private class PW_ConsoleWaiverResourceTest {
     }
 
     @IsTest
+    static void saveTemplateDraftTakesABulkList() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('saveTemplateDraft', new Map<String, Object>{ 'draft' => new Map<String, Object>{ 'programIds' => PW_RestTestSupport.ids(50) } });
+            Assert.areEqual(200, response.statusCode, 'saveTemplateDraft should take 50 items in one call');
+            Assert.areEqual(50, ((PW_WaiverDraftDto) RECORDER.args[0]).programIds.size(), 'saveTemplateDraft should hand every item to its part');
+        }
+    }
+
+    @IsTest
     static void activateTemplateAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -90,6 +100,17 @@ private class PW_ConsoleWaiverResourceTest {
             RestResponse response = post('listSignedWaivers', new Map<String, Object>{ 'contactIds' => PW_RestTestSupport.ids(200) });
             Assert.areEqual(200, response.statusCode, 'listSignedWaivers should take 200 items in one call');
             Assert.areEqual(200, ((List<Object>) RECORDER.args[0]).size(), 'listSignedWaivers should hand every item to its part');
+        }
+    }
+
+    @IsTest
+    static void listWaiverRosterAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listWaiverRoster', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listWaiverRoster should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_WaiverRosterRowDto>{ new PW_WaiverRosterRowDto() }), response.responseBody.toString(), 'listWaiverRoster should answer with the JSON of its result');
+            Assert.areEqual('listWaiverRoster', RECORDER.operation, 'The resource should hand listWaiverRoster to its part');
         }
     }
 
@@ -182,6 +203,15 @@ private class PW_ConsoleWaiverResourceTest {
          */
         public List<PW_SignedWaiverViewDto> listSignedWaivers(List<Id> contactIds) {
             return (List<PW_SignedWaiverViewDto>) RECORDER.answer('listSignedWaivers', new List<Object>{ contactIds }, new List<PW_SignedWaiverViewDto>{ new PW_SignedWaiverViewDto() });
+        }
+
+        /**
+         * Records Waiver.listWaiverRoster and answers with a sample.
+         * @param query Query.
+         * @return one entry per item: one person and one waiver their roles need, signed or not.
+         */
+        public List<PW_WaiverRosterRowDto> listWaiverRoster(PW_WaiverRosterQueryDto query) {
+            return (List<PW_WaiverRosterRowDto>) RECORDER.answer('listWaiverRoster', new List<Object>{ query }, new List<PW_WaiverRosterRowDto>{ new PW_WaiverRosterRowDto() });
         }
 
         /**

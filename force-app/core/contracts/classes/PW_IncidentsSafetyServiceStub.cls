@@ -8,7 +8,9 @@
  */
 public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IIncidentsSafetyService {
     /**
-     * Not built yet: file an incident from the Console and tell the safety contact.
+     * Not built yet: file an incident from the Console and tell the safety contacts. The service
+     * checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because
+     * reporters write the private details but cannot read them back.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -27,7 +29,8 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
     }
 
     /**
-     * Not built yet: incidents for staff and the safety officer.
+     * Not built yet: incidents for staff and the safety officer; others see the ones they reported,
+     * without private details.
      * @param filter Filter.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -36,7 +39,7 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
     }
 
     /**
-     * Not built yet: record follow-up and move an incident toward closed.
+     * Not built yet: the safety officer records follow-up and moves an incident toward closed.
      * @param followUp Follow up.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -45,8 +48,9 @@ public inherited sharing class PW_IncidentsSafetyServiceStub implements PW_IInci
     }
 
     /**
-     * Not built yet: tell the safety contacts about new or escalated incidents, by email and in-app
-     * notification.
+     * Not built yet: tell the safety contacts about new or escalated incidents, by email (template
+     * PW_Incident_Alert) and in-app notification (custom notification type PW_Safety_Alert).
+     * Returns how many people were told.
      * @param incidentIds Incident ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

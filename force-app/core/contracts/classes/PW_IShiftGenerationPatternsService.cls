@@ -11,7 +11,8 @@
  */
 public interface PW_IShiftGenerationPatternsService {
     /**
-     * Show the shifts a schedule would make, with skipped closed dates, before Publish.
+     * Show the shifts a schedule would make, with skipped closed dates, before Publish (up to the
+     * shift limit).
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
@@ -32,6 +33,7 @@ public interface PW_IShiftGenerationPatternsService {
 
     /**
      * Nightly, extend each active pattern so it always has shifts the set number of weeks ahead.
+     * The job hands it 50 patterns at a time; one call takes up to 200.
      *
      * Callers: system. Budget: 4 SOQL, 1 DML, 8000 ms CPU, 20000 rows. Errors: PW_Error_Too_Many.
      * @param patternIds Pattern ids. At most 200 items.

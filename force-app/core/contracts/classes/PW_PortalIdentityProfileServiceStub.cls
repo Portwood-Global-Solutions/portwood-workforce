@@ -28,7 +28,9 @@ public inherited sharing class PW_PortalIdentityProfileServiceStub implements PW
     }
 
     /**
-     * Not built yet: send a friend an invitation to volunteer; rate-limited.
+     * Not built yet: send a friend an invitation to volunteer (PW_Friend_Invite, to the friend's
+     * email address); the same answer whether or not the friend already volunteers. Limited to
+     * referralsPerDay per person (default 10).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param referral Referral.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -39,7 +41,8 @@ public inherited sharing class PW_PortalIdentityProfileServiceStub implements PW
 
     /**
      * Not built yet: in large org mode, make Experience Cloud users for approved volunteers with
-     * the profile the org picked.
+     * the profile named in the setting portalProfile (blank means the site's default). Sign-In Mode
+     * Small answers PW_Error_Feature_Off.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

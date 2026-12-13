@@ -10,14 +10,8 @@ email.waiverRequest.subject:
 
 email.waiverRequest.body:
   customLabel: PW_Email_Waiver_Request_Body
-  en: |-
-    Before your next shift, please read and sign the {waiverName}.
-
-    It takes a few minutes: {signLink}
-  es: |-
-    Antes de tu próximo turno, lee y firma el {waiverName}.
-
-    Toma unos minutos: {signLink}
+  en: 'Before your next shift, please read and sign the {waiverName}. It takes a few minutes: {signLink}'
+  es: 'Antes de tu próximo turno, lee y firma el {waiverName}. Toma unos minutos: {signLink}'
   es_review: true
   description: Body of the email sent when a person is asked to sign a waiver.
 
@@ -30,9 +24,7 @@ email.waiverExpiring.subject:
 
 email.waiverExpiring.body:
   customLabel: PW_Email_Waiver_Expiring_Body
-  en: |-
-    Your signed {waiverName} ends on {expiresOn}. Sign it again so you can keep signing up for shifts: {signLink}
-  es: |-
-    Tu {waiverName} firmado vence el {expiresOn}. Fírmalo de nuevo para seguir anotándote en turnos: {signLink}
+  en: 'Your signed {waiverName} ends on {expiresOn}. Sign it again so you can keep signing up for shifts: {signLink}'
+  es: 'Tu {waiverName} firmado vence el {expiresOn}. Fírmalo de nuevo para seguir anotándote en turnos: {signLink}'
   es_review: true
   description: Body of the email sent when a signed waiver will end soon.

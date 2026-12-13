@@ -23,7 +23,9 @@ public interface PW_IKioskCheckInService {
     List<PW_KioskSearchResultDto> searchRoster(PW_Identity identity, String searchText);
 
     /**
-     * Check someone in at the kiosk and list any waivers they must sign first.
+     * Check someone in at the kiosk and list any waivers they must sign first. A real Assignment on
+     * another place's or another day's roster answers Not Here; an Id that is not an Assignment
+     * answers Not Authorized.
      *
      * Callers: kioskToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here.
@@ -45,10 +47,12 @@ public interface PW_IKioskCheckInService {
     PW_KioskCheckInResultDto kioskCheckOut(PW_Identity identity, Id assignmentId);
 
     /**
-     * Register a walk-up at the kiosk; they sign the waiver next.
+     * Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when
+     * the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself
+     * through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn.
      *
      * Callers: kioskToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Ksk_Not_Here.
+     * PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return what the kiosk shows after a check-in.
@@ -56,9 +60,10 @@ public interface PW_IKioskCheckInService {
     PW_KioskCheckInResultDto kioskWalkIn(PW_Identity identity, PW_WalkInRequestDto request);
 
     /**
-     * Scan an event ticket at a kiosk in Tickets mode.
+     * Scan an event ticket at a kiosk in Tickets mode, for the kiosk's event only. Checks in the
+     * Registration and its Attendee, as the staff scan does.
      *
-     * Callers: kioskToken. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param ticketCode Ticket code. At most 64 characters.

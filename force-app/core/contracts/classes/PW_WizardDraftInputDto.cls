@@ -14,7 +14,7 @@ public inherited sharing class PW_WizardDraftInputDto {
     public Id draftId;
 
     /**
-     * Wizard key. At most 60 characters.
+     * Saved as Wizard (PW_Wizard_Name__c). At most 60 characters.
      */
     @AuraEnabled
     public String wizardKey;
@@ -26,13 +26,13 @@ public inherited sharing class PW_WizardDraftInputDto {
     public String title;
 
     /**
-     * Step key. At most 60 characters.
+     * Saved as Step (PW_Step__c). At most 60 characters.
      */
     @AuraEnabled
     public String stepKey;
 
     /**
-     * Payload json. At most 131072 characters.
+     * Saved as Answers (PW_State_Json__c). At most 131072 characters.
      */
     @AuraEnabled
     public String payloadJson;

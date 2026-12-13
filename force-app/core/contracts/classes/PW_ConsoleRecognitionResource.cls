@@ -18,6 +18,7 @@ global with sharing class PW_ConsoleRecognitionResource {
         'saveMilestone' => SaveMilestoneCall.class,
         'listMilestones' => ListMilestonesCall.class,
         'getRecognition' => GetRecognitionCall.class,
+        'listReachedMilestones' => ListReachedMilestonesCall.class,
         'listRecentAwards' => ListRecentAwardsCall.class,
         'awardBadge' => AwardBadgeCall.class,
         'issueCertificates' => IssueCertificatesCall.class
@@ -68,7 +69,7 @@ global with sharing class PW_ConsoleRecognitionResource {
      * The JSON body of Recognition.getRecognition: one volunteer's milestones and badges (Volunteer
      * 360).
      *
-     * Callers: staff. Budget: 4 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class GetRecognitionCall implements PW_ContractSupport.Call {
         public Id contactId;
@@ -83,8 +84,26 @@ global with sharing class PW_ConsoleRecognitionResource {
     }
 
     /**
+     * The JSON body of Recognition.listReachedMilestones: milestones volunteers reached in one
+     * calendar year, newest first, for the Certificates step.
+     *
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU, 2000 rows. Errors: PW_Error_Validation.
+     */
+    public class ListReachedMilestonesCall implements PW_ContractSupport.Call {
+        public PW_ReachedMilestoneQueryDto query;
+
+        /**
+         * Calls Recognition.listReachedMilestones.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_RecognitionServices.views().listReachedMilestones(query);
+        }
+    }
+
+    /**
      * The JSON body of Recognition.listRecentAwards: milestones and badges given in the last few
-     * days.
+     * days (days is 1 to 90; anything else is PW_Error_Validation).
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */

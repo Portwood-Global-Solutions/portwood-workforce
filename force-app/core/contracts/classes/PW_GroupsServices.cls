@@ -5,7 +5,13 @@
  * Hands out the parts of the Groups service. Groups and households: families, company teams, and
  * school groups that sign up together; household managers who book and sign for minors; corporate
  * partners who request team days; partner hours and matching amounts; and service requirements
- * (court, school, scholarship) tracked to a target with a verification letter.
+ * (court, school, scholarship) tracked to a target with a verification letter. The public team day
+ * form is limited to teamDayRequestsPerDay per email (default 3) and formsPerHour per internet
+ * address (default 30). Letters are made by the document provider named in the setting
+ * documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the
+ * share of time used from the day it was made to its due date: On Track when hoursDone is at least
+ * targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status
+ * is Active, and On Track when there is no due date.
  *
  * Each part is built by one task card as a class in force-app/core/groups/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

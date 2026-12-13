@@ -31,9 +31,12 @@ global with sharing class PW_ConsoleIncidentsResource {
 
     /**
      * The JSON body of Incidents.reportIncident: file an incident from the Console and tell the
-     * safety contact.
+     * safety contacts. The service checks the caller may create Incidents, then saves through
+     * PW_IncidentsSafetySystem, because reporters write the private details but cannot read them
+     * back.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Not_Authorized.
      */
     public class ReportIncidentCall implements PW_ContractSupport.Call {
         public PW_IncidentDraftDto draft;
@@ -48,7 +51,8 @@ global with sharing class PW_ConsoleIncidentsResource {
     }
 
     /**
-     * The JSON body of Incidents.listIncidents: incidents for staff and the safety officer.
+     * The JSON body of Incidents.listIncidents: incidents for staff and the safety officer; others
+     * see the ones they reported, without private details.
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
@@ -65,11 +69,11 @@ global with sharing class PW_ConsoleIncidentsResource {
     }
 
     /**
-     * The JSON body of Incidents.updateIncident: record follow-up and move an incident toward
-     * closed.
+     * The JSON body of Incidents.updateIncident: the safety officer records follow-up and moves an
+     * incident toward closed.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Validation.
+     * Callers: staff, lwc. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Validation, PW_Error_Not_Authorized, PW_Error_Inc_Needs_Outcome.
      */
     public class UpdateIncidentCall implements PW_ContractSupport.Call {
         public PW_IncidentUpdateDto followUp;

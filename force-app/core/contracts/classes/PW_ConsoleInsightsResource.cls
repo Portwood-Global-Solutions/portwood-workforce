@@ -33,9 +33,10 @@ global with sharing class PW_ConsoleInsightsResource {
 
     /**
      * The JSON body of Insights.getHomeTodos: what needs doing today, each with the wizard that
-     * does it.
+     * does it, counted in user mode so each person sees only their own work (a coordinator gets no
+     * ChecksToReview).
      *
-     * Callers: staff. Budget: 9 SOQL, 0 DML, 2000 ms CPU.
+     * Callers: staff. Budget: 10 SOQL, 0 DML, 2000 ms CPU.
      */
     public class GetHomeTodosCall implements PW_ContractSupport.Call {
         /**
@@ -120,10 +121,13 @@ global with sharing class PW_ConsoleInsightsResource {
     }
 
     /**
-     * The JSON body of Insights.rebuildSnapshots: rebuild snapshots for a past range, after an
-     * import or a merge.
+     * The JSON body of Insights.rebuildSnapshots: an admin rebuilds snapshots for a past range,
+     * after an import or a merge: it queues PW_MetricSnapshotJob for each day in the range and
+     * returns the number of days queued. Only a set that may edit Metric Snapshots (Portwood Admin)
+     * may call it; others get Not Authorized.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 1000 ms CPU. Errors: PW_Error_Ins_Range_Too_Long.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Ins_Range_Too_Long,
+     * PW_Error_Not_Authorized.
      */
     public class RebuildSnapshotsCall implements PW_ContractSupport.Call {
         public PW_DateRangeDto range;

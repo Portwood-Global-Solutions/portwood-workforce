@@ -5,7 +5,5 @@
     <defaultValue>false</defaultValue>
     <inlineHelpText>Checked for companies that send employee teams or match volunteer hours.</inlineHelpText>
     <label>Corporate Partner</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

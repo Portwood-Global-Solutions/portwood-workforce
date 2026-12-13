@@ -20,7 +20,7 @@ public inherited sharing class PW_ServiceRequirementDraftDto {
     public Id contactId;
 
     /**
-     * Kind. One of: Court, School, Scholarship, Employer, Other.
+     * Kind. One of: Court Ordered, School, Scholarship, Employer, Other.
      */
     @AuraEnabled
     public String kind;

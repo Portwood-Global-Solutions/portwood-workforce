@@ -32,6 +32,12 @@ public inherited sharing class PW_MilestoneViewDto {
     public Integer thresholdShifts;
 
     /**
+     * Threshold years. Optional.
+     */
+    @AuraEnabled
+    public Integer thresholdYears;
+
+    /**
      * Reached on. Optional.
      */
     @AuraEnabled

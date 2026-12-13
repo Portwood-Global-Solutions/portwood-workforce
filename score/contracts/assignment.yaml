@@ -99,7 +99,7 @@ operations:
     summary: >-
       Staff assign people to a shift; ineligible people come back with reasons, and a full shift waitlists
       them. With notify Email, each person gets PW_Shift_Confirmation or PW_Waitlist_Joined.
-    callers: [staff, system]
+    callers: [staff, system, lwc]
     exposure: [aura, invocable]
     invocable: PW_AssignToShiftAction
     inputs:
@@ -115,7 +115,7 @@ operations:
     summary: >-
       Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the
       waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
-    callers: [staff, system]
+    callers: [staff, system, lwc]
     exposure: [aura, invocable]
     invocable: PW_CancelAssignmentAction
     inputs:
@@ -129,7 +129,7 @@ operations:
   listShiftRoster:
     part: Staff
     summary: List everyone on a shift, first-timers flagged (roster card, Shift page).
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:
@@ -142,7 +142,7 @@ operations:
   listPersonSchedule:
     part: Staff
     summary: List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs).
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:

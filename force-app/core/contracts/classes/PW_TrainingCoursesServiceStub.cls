@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_TrainingCoursesServiceStub implements PW_ITrainingCoursesService {
     /**
-     * Not built yet: save a course and its quiz questions.
+     * Not built yet: save and publish a course and its quiz questions (the course is Active once
+     * saved).
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -44,6 +45,16 @@ public inherited sharing class PW_TrainingCoursesServiceStub implements PW_ITrai
     }
 
     /**
+     * Not built yet: give people whose quiz closed after Quiz Tries another set of tries (Attempts
+     * back to 0, Status Enrolled).
+     * @param enrollmentIds Enrollment ids. At most 200 items.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_RecordResultDto> grantQuizTries(List<Id> enrollmentIds) {
+        throw PW_ContractSupport.notImplemented('Training.grantQuizTries');
+    }
+
+    /**
      * Not built yet: the signed-in volunteer's courses.
      * @param identity the resolved portal identity; limit every read and write to it
      * @return never returns; throws PW_Error_Not_Implemented
@@ -64,7 +75,7 @@ public inherited sharing class PW_TrainingCoursesServiceStub implements PW_ITrai
 
     /**
      * Not built yet: score the signed-in volunteer's quiz; a pass creates a credential with its
-     * expiry.
+     * expiry. After Quiz Tries failed attempts the quiz is closed (PW_Error_Trn_Quiz_Closed).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented

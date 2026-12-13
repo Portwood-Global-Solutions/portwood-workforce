@@ -335,11 +335,11 @@ private class PW_TestDataFactoryTest {
     }
 
     @IsTest
-    static void userGetsPermissionSets() {
-        User coordinator = PW_TestDataFactory.user().withPermissionSet('PW_Coordinator').withPermissionSet('PW_Demographics').insertOne();
+    static void userGetsGroupAndPermissionSet() {
+        User coordinator = PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').withPermissionSet('PW_Demographics').insertOne();
         Integer assigned = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :coordinator.Id AND PermissionSet.Name LIKE 'PW_%'];
         System.runAs(coordinator) {
-            Assert.areEqual(2, assigned, 'Both Portwood permission sets should be assigned');
+            Assert.areEqual(2, assigned, 'The Portwood group and the add-on set should both be assigned');
             Assert.isTrue(Schema.SObjectType.PW_Shift__c.isCreateable(), 'A coordinator should be able to create shifts');
             Assert.isTrue(Schema.SObjectType.Contact.fields.PW_Age_Range__c.isUpdateable(), 'PW_Demographics should open the demographic fields');
         }
@@ -384,7 +384,7 @@ private class PW_TestDataFactoryTest {
     }
 
     private static User adminUser() {
-        return PW_TestDataFactory.user().withPermissionSet('PW_Admin').insertOne();
+        return PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
     }
 
     private static Integer unsaved(List<SObject> records) {

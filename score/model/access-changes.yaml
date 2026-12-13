@@ -1,0 +1,62 @@
+# The access changes Movement 0's reconcile made on purpose, with the reason for each. Splitting the
+# personas into permission set groups changed nothing else: every other grant is the same as before.
+# Check it with:
+#   node tools/generators/model/parity.ts --base origin/m0/console-transport --allow score/model/access-changes.yaml
+# (the base is the last commit before the reconcile). Grants on new fields, objects, and classes,
+# and grants on the Background Check fields that were deleted, are listed by the check separately.
+changes:
+  - personas: [PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Chapter_Coordinator, PW_Safety_Officer]
+    change: added
+    grants: [userPermission|ApexRestServices]
+    why: The Console calls Apex through Apex REST (docs/decisions/0002-console-apex-transport.md), which needs Apex REST Services on a minimal profile. Never the guest user.
+  - personas: [PW_Shift_Lead, PW_Event_Staff, PW_Safety_Officer]
+    change: added
+    grants: [object|PW_Program__c|V]
+    why: Programs are now Private so chapter coordinators see only their chapter's programs. View All keeps exactly what these personas saw while programs were Public Read Only (coordinators and admins already had it).
+  - personas: [PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Chapter_Coordinator, PW_Volunteer_Portal]
+    change: removed
+    grants:
+      - field|PW_Incident__c.PW_Description__c|read
+      - field|PW_Incident__c.PW_Action_Taken__c|read
+      - field|PW_Incident__c.PW_Medical_Care__c|read
+    why: Only the safety officer (and admins) see an incident's private details (INC-003, INC-006). Others still report incidents and see their status.
+  - personas: [PW_Coordinator]
+    change: removed
+    grants: [object|PW_Impact_Metric__c|D]
+    why: Metrics are retired, never deleted (IMP-003); deleting one would delete its entries.
+  - personas: [PW_Admin, PW_Coordinator, PW_Event_Staff, PW_Chapter_Coordinator]
+    change: added
+    grants: [field|PW_Kiosk_Device__c.PW_Location__c|read, field|PW_Kiosk_Device__c.PW_Location__c|edit]
+    why: Location became optional (event kiosks have none). A required field needs no field permission, so these personas already read and set it; an optional one must be granted. No change in what they can do.
+  - personas: [PW_Volunteer_Portal]
+    change: added
+    grants:
+      - class|PW_GuestAssignmentResource
+      - class|PW_GuestChaptersResource
+      - class|PW_GuestDataRequestsResource
+      - class|PW_GuestEligibilityResource
+      - class|PW_GuestEventRegistrationResource
+      - class|PW_GuestGroupsResource
+      - class|PW_GuestHoursResource
+      - class|PW_GuestImpactResource
+      - class|PW_GuestIncidentsResource
+      - class|PW_GuestInsightsResource
+      - class|PW_GuestIntakeResource
+      - class|PW_GuestKioskResource
+      - class|PW_GuestMatchingResource
+      - class|PW_GuestMessagingResource
+      - class|PW_GuestPlacementsResource
+      - class|PW_GuestPortalIdentityResource
+      - class|PW_GuestProviderSlotsResource
+      - class|PW_GuestRecognitionResource
+      - class|PW_GuestScreeningResource
+      - class|PW_GuestSetupResource
+      - class|PW_GuestSwapsResource
+      - class|PW_GuestTrainingResource
+      - class|PW_GuestWaitlistResource
+      - class|PW_GuestWaiverResource
+    why: In large org mode a portal login must call the portal REST classes. The PW_Volunteer_Portal group now includes PW_Guest, which grants them (only Apex class access, no data).
+  - personas: [PW_Volunteer_Portal]
+    change: added
+    grants: [userPermission|ApexRestServices]
+    why: A logged-in portal user calls those classes through Apex REST, which answers 403 without Apex REST Services (docs/decisions/0001-portal-framework.md, Results). Not API Enabled; the guest set still gets neither.

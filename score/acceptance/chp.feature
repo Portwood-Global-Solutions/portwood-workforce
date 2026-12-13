@@ -12,7 +12,7 @@ Feature: Chapters
   Scenario: Save a chapter and its coordinators, and keep its sharing group in step
     Given an admin
     And Portwood Settings has Chapters On checked
-    And an active Salesforce user "Casey Nguyen" with the ChapterCoordinator permission set
+    And an active Salesforce user "Casey Nguyen" with the ChapterCoordinator permission set group
     When the admin saves a chapter "River City Chapter" in region "East" with Casey as coordinator
       """
       draft = { name: "River City Chapter", region: "East", coordinatorUserId: <Casey> }
@@ -36,14 +36,14 @@ Feature: Chapters
   @card:CHP-001 @api @op:Chapters.saveChapter @negative
   Scenario: Save chapter is refused when the chapter has no name
     Given an admin
-    And an active user "Casey Nguyen" with the ChapterCoordinator permission set
+    And an active user "Casey Nguyen" with the ChapterCoordinator permission set group
     When the admin saves a chapter with a blank name and Casey as coordinator
     Then the call is refused with "PW_Error_Validation"
     And no Chapter is created
 
   @card:CHP-001 @api @op:Chapters.saveChapter @negative @security
   Scenario: A user with no Portwood permission set cannot save a chapter
-    Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
+    Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission set groups
     And an active user "Casey Nguyen"
     When that user saves a chapter "Valley Chapter" with Casey as coordinator
     Then the call is refused with "PW_Error_Not_Authorized" before the service runs
@@ -132,7 +132,7 @@ Feature: Chapters
   Scenario: Share records in a chapter with the chapter's group, and take back old shares
     Given Chapters "River City Chapter" coordinated by "Casey Nguyen" and "North Chapter" coordinated by "Dana Brooks", each with its public group
     And a Program "Youth Tutoring", a volunteer "Ana Ruiz", and a Time Entry for Ana, all with Chapter "River City Chapter"
-    And a PW_Chapter_Member share of "Youth Tutoring" with North Chapter's group, left from before
+    And a PW_Chapter_Member__c share of "Youth Tutoring" with North Chapter's group, left from before
     When the chapter records are shared for those three records
       """
       Program share = PW_Program__Share (ParentId, UserOrGroupId, AccessLevel Edit, RowCause PW_Chapter_Member__c)
@@ -252,7 +252,7 @@ Feature: Chapters
   Scenario: An admin adds a chapter and assigns two programs
     Given an admin in the Console
     And Portwood Settings has Chapters On checked
-    And an active user "Casey Nguyen" with the ChapterCoordinator permission set
+    And an active user "Casey Nguyen" with the ChapterCoordinator permission set group
     And Programs "Youth Tutoring" and "Food Bank" in no chapter
     When the admin opens Chapters, clicks New Chapter, names it "River City Chapter", picks Casey as coordinator, assigns both programs, and clicks Publish on the review step
     Then a Chapter "River City Chapter" with Chapter Coordinator Casey exists
@@ -262,7 +262,7 @@ Feature: Chapters
   @card:CHP-002 @api @ui @op:Chapters.listChapters @security
   Scenario: A chapter coordinator sees only their chapter
     Given Chapters "River City Chapter", coordinated by "Casey Nguyen", and "North Chapter", coordinated by someone else
-    And Casey is a Console user with the ChapterCoordinator permission set only
+    And Casey is a Console user with the ChapterCoordinator permission set group only
     And the org's Contact org-wide default is Private, as the Chapters step of Set up Portwood asks
     And each chapter has 3 volunteers
     When Casey opens Chapters
@@ -359,7 +359,7 @@ Feature: Chapters
 
   @card:CHP-004 @api @ui @op:Chapters.assignToChapter @security
   Scenario: A chapter coordinator then sees it
-    Given a Chapter "River City Chapter" coordinated by "Casey Nguyen", a user with the ChapterCoordinator permission set only
+    Given a Chapter "River City Chapter" coordinated by "Casey Nguyen", a user with the ChapterCoordinator permission set group only
     And the org's Contact org-wide default is Private, as the Chapters step of Set up Portwood asks
     And a volunteer "Ana Ruiz" in "North Chapter", whom Casey cannot open
     When a coordinator opens Ana's Contact, clicks Move to chapter, and picks "River City Chapter"

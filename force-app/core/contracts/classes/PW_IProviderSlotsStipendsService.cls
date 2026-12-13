@@ -32,19 +32,24 @@ public interface PW_IProviderSlotsStipendsService {
     List<PW_ExpenseClaimViewDto> listExpenseClaims(List<String> statuses);
 
     /**
-     * Approve or reject claims.
+     * Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the
+     * person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails
+     * with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected.
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Prv_Needs_Note.
      * @param claimIds Claim ids. At most 200 items.
      * @param outcome Outcome. One of: Approved, Declined.
+     * @param note Note. At most 255 characters. Optional.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.
      */
-    List<PW_RecordResultDto> decideExpenseClaims(List<Id> claimIds, String outcome);
+    List<PW_RecordResultDto> decideExpenseClaims(List<Id> claimIds, String outcome, String note);
 
     /**
-     * Gather approved stipends and claims for a period into payouts, checking year-to-date
-     * thresholds.
+     * Gather approved stipends and claims for a period into payouts, checking each person's
+     * year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over
+     * Yearly Limit on any payout that goes over.
      *
      * Callers: staff. Budget: 5 SOQL, 3 DML, 6000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Prv_Slot_Not_Ready.
@@ -63,7 +68,8 @@ public interface PW_IProviderSlotsStipendsService {
     PW_FileLinkDto exportPayoutCsv(Id batchId);
 
     /**
-     * Store payout results from the org's payment tool.
+     * Store payout results from the org's payment tool, through the invocable action only. Paid
+     * sends PW_Payout_Paid.
      *
      * Callers: system. Budget: 2 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result.

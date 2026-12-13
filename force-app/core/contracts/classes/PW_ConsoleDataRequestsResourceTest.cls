@@ -53,7 +53,7 @@ private class PW_ConsoleDataRequestsResourceTest {
     static void listDataRequestsTakesABulkList() {
         useDoubles();
         System.runAs(runner()) {
-            RestResponse response = post('listDataRequests', new Map<String, Object>{ 'statuses' => PW_RestTestSupport.many('Requested', 200) });
+            RestResponse response = post('listDataRequests', new Map<String, Object>{ 'statuses' => PW_RestTestSupport.many('Received', 200) });
             Assert.areEqual(200, response.statusCode, 'listDataRequests should take 200 items in one call');
             Assert.areEqual(200, ((List<Object>) RECORDER.args[0]).size(), 'listDataRequests should hand every item to its part');
         }
@@ -124,27 +124,29 @@ private class PW_ConsoleDataRequestsResourceTest {
         /**
          * Records DataRequests.requestMyDataAction and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
-         * @param kind Kind. One of: Export, Delete.
+         * @param request Request.
          * @return the same answer for every caller, so a public form never reveals whether an email
          *     address is known.
          */
-        public PW_SubmitResultDto requestMyDataAction(PW_Identity identity, String kind) {
-            return (PW_SubmitResultDto) RECORDER.answer('requestMyDataAction', new List<Object>{ identity, kind }, new PW_SubmitResultDto());
+        public PW_SubmitResultDto requestMyDataAction(PW_Identity identity, PW_DataRequestInputDto request) {
+            return (PW_SubmitResultDto) RECORDER.answer('requestMyDataAction', new List<Object>{ identity, request }, new PW_SubmitResultDto());
         }
 
         /**
          * Records DataRequests.downloadMyData and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
-         * @return a file the caller may download.
+         * @return the signed-in person's data as one JSON document, built on demand and returned in
+         *     the answer. The portal saves it with the browser; the answer is sent with Cache-Control
+         *     no-store.
          */
-        public PW_FileLinkDto downloadMyData(PW_Identity identity) {
-            return (PW_FileLinkDto) RECORDER.answer('downloadMyData', new List<Object>{ identity }, new PW_FileLinkDto());
+        public PW_MyDataFileDto downloadMyData(PW_Identity identity) {
+            return (PW_MyDataFileDto) RECORDER.answer('downloadMyData', new List<Object>{ identity }, new PW_MyDataFileDto());
         }
 
         /**
          * Records DataRequests.listDataRequests and answers with a sample.
-         * @param statuses Statuses. Each one of: Requested, Approved, Completed, Declined. At most
-         *     200 items.
+         * @param statuses Statuses. Each one of: Received, Verifying, In Progress, Completed,
+         *     Declined. At most 200 items.
          * @return one entry per item: a volunteer's request about their data.
          */
         public List<PW_DataRequestViewDto> listDataRequests(List<String> statuses) {

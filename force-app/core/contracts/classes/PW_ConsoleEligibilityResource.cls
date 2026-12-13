@@ -32,7 +32,7 @@ global with sharing class PW_ConsoleEligibilityResource {
      * The JSON body of Eligibility.checkEligibility: check whether each person may take each shift,
      * and list every reason when not.
      *
-     * Callers: staff, system. Budget: 10 SOQL, 0 DML, 2000 ms CPU, 20000 rows. Errors:
+     * Callers: staff, system, lwc. Budget: 10 SOQL, 0 DML, 2000 ms CPU, 20000 rows. Errors:
      * PW_Error_Validation, PW_Error_Too_Many, PW_Error_Elg_Unknown_Shift, PW_Error_Elg_Rule_Failed.
      */
     public class CheckEligibilityCall implements PW_ContractSupport.Call {
@@ -52,7 +52,7 @@ global with sharing class PW_ConsoleEligibilityResource {
      * The JSON body of Eligibility.checkRoleClearance: check whether each person is cleared for
      * each role (screening, training, checks), ignoring dates and capacity.
      *
-     * Callers: staff, system. Budget: 8 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, system, lwc. Budget: 8 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many.
      */
     public class CheckRoleClearanceCall implements PW_ContractSupport.Call {
@@ -72,7 +72,7 @@ global with sharing class PW_ConsoleEligibilityResource {
      * The JSON body of Eligibility.getComplianceSummary: give the compliance badge and requirement
      * list for each person (Volunteer 360, the volunteer summary card).
      *
-     * Callers: staff. Budget: 6 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 6 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many.
      */
     public class GetComplianceSummaryCall implements PW_ContractSupport.Call {

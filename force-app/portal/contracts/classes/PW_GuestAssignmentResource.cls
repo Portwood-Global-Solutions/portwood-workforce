@@ -35,8 +35,8 @@ global without sharing class PW_GuestAssignmentResource {
     }
 
     /**
-     * The JSON body of Assignment.claimShift: the signed-in person claims an open shift; a full
-     * shift puts them on the waitlist.
+     * The JSON body of Assignment.claimShift: the signed-in person claims an open shift and gets
+     * PW_Shift_Confirmation; a full shift puts them on the waitlist and sends PW_Waitlist_Joined.
      *
      * Callers: guestToken. Budget: 12 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap.
@@ -56,7 +56,8 @@ global without sharing class PW_GuestAssignmentResource {
 
     /**
      * The JSON body of Assignment.claimShiftForMembers: a group leader or household manager books
-     * members of their own group or family onto one shift.
+     * members of their own group or family onto one shift; each member gets PW_Shift_Confirmation
+     * or PW_Waitlist_Joined.
      *
      * Callers: guestToken. Budget: 14 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Not_Your_Member, PW_Error_Asg_Not_Eligible.
@@ -77,7 +78,9 @@ global without sharing class PW_GuestAssignmentResource {
 
     /**
      * The JSON body of Assignment.cancelMyAssignment: the signed-in person cancels one of their own
-     * shifts.
+     * shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start);
+     * later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot
+     * to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
      *
      * Callers: guestToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found, PW_Error_Asg_Too_Late_To_Cancel.

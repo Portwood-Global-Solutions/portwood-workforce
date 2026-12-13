@@ -69,7 +69,7 @@ public inherited sharing class PW_ShiftViewDto {
     public String status;
 
     /**
-     * Visibility. One of: Public, Volunteers Only, Invite Only.
+     * Visibility. One of: Same as Role, Public, Volunteers Only, Invite Only.
      */
     @AuraEnabled
     public String visibility;

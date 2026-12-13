@@ -4,19 +4,19 @@
     <label>Payment - Manual</label>
     <protected>false</protected>
     <values>
-        <field>PW_Active__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>PW_Slot__c</field>
+        <value xsi:type="xsd:string">Payment</value>
     </values>
     <values>
         <field>PW_Adapter_Name__c</field>
         <value xsi:type="xsd:string">Manual</value>
     </values>
     <values>
-        <field>PW_Description__c</field>
-        <value xsi:type="xsd:string">Staff record payments taken at the door or by check.</value>
+        <field>PW_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
-        <field>PW_Slot__c</field>
-        <value xsi:type="xsd:string">Payment</value>
+        <field>PW_Description__c</field>
+        <value xsi:type="xsd:string">Staff record payments taken at the door or by check.</value>
     </values>
 </CustomMetadata>

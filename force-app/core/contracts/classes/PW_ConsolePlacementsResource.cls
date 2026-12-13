@@ -64,21 +64,25 @@ global with sharing class PW_ConsolePlacementsResource {
     }
 
     /**
-     * The JSON body of Placements.endPlacement: end a placement on a date.
+     * The JSON body of Placements.endPlacement: end a placement on a date, with a reason. Term
+     * Complete marks it Completed; any other reason marks it Ended. The person gets a thank-you
+     * email (template PW_Placement_Thank_You) once; Thanked On records it. An end date before the
+     * start date, or a placement already Completed or Ended, is refused.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Validation.
+     * Callers: staff, lwc. Budget: 3 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Validation, PW_Error_Plc_Ended.
      */
     public class EndPlacementCall implements PW_ContractSupport.Call {
         public Id placementId;
         public Date endDate;
+        public String reason;
 
         /**
          * Calls Placements.endPlacement.
          * @return the operation result
          */
         public Object call() {
-            return PW_PlacementsServices.core().endPlacement(placementId, endDate);
+            return PW_PlacementsServices.core().endPlacement(placementId, endDate, reason);
         }
     }
 }

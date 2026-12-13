@@ -4,7 +4,15 @@
  *
  * Hands out the parts of the Waitlist service. Keeps the line for full shifts. When a spot opens,
  * the first eligible person in line is confirmed and emailed within a minute; anyone no longer
- * eligible is skipped and told why.
+ * eligible is skipped and told why. Rules: lines exist only while Waitlists On
+ * (PW_Waitlist_Enabled__c) is on. Spots fill from the line by themselves only while Fill From
+ * Waitlist Automatically (PW_Waitlist_Auto_Promote__c) is on; when it is off, staff pick with
+ * promoteManually. Assignment calls promoteNext after a booking is cancelled, and ShiftGeneration
+ * calls it after a shift's People Needed goes up. A skipped person (Eligibility.checkEligibility
+ * says no, or they are now booked on an overlapping shift) keeps their place, is tried again at the
+ * next opening, and gets PW_Waitlist_Skipped once per shift saying what to fix. A promoted person
+ * gets PW_Waitlist_Promoted. Every promotion publishes PW_Assignment_Changed__e with Change
+ * "Promoted", Old Status "Waitlisted", and New Status "Confirmed".
  *
  * Each part is built by one task card as a class in force-app/core/waitlist/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -15,7 +23,15 @@ public inherited sharing class PW_WaitlistServices {
     /**
      * The Core part: keeps the line for full shifts. When a spot opens, the first eligible person
      * in line is confirmed and emailed within a minute; anyone no longer eligible is skipped and
-     * told why.
+     * told why. Rules: lines exist only while Waitlists On (PW_Waitlist_Enabled__c) is on. Spots
+     * fill from the line by themselves only while Fill From Waitlist Automatically
+     * (PW_Waitlist_Auto_Promote__c) is on; when it is off, staff pick with promoteManually.
+     * Assignment calls promoteNext after a booking is cancelled, and ShiftGeneration calls it after
+     * a shift's People Needed goes up. A skipped person (Eligibility.checkEligibility says no, or
+     * they are now booked on an overlapping shift) keeps their place, is tried again at the next
+     * opening, and gets PW_Waitlist_Skipped once per shift saying what to fix. A promoted person
+     * gets PW_Waitlist_Promoted. Every promotion publishes PW_Assignment_Changed__e with Change
+     * "Promoted", Old Status "Waitlisted", and New Status "Confirmed".
      * @return PW_WaitlistCoreService once it is built, else its generated stub
      */
     public static PW_IWaitlistCoreService core() {

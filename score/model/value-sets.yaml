@@ -1,0 +1,36 @@
+# Global value sets: picklist values that several fields share, kept in one place so the fields
+# never drift apart (and so the field files do not repeat the same list). A field uses one with
+# `valueSet: <name>` in place of `values:`; its `default`, if given, must be the set's default.
+valueSets:
+  PW_Color:
+    label: Portwood Color
+    description: The colors badges and tags can have. Each always shows its name too, so color is never the only signal.
+    values: [Blue, Green, Amber, Red, Purple, Gray]
+    default: Blue
+  PW_Shift_Visibility:
+    label: Portwood Shift Visibility
+    description: Who can see a shift, or the shifts a pattern makes. Same as Role follows the role.
+    values: [Same as Role, Public, Volunteers Only, Invite Only]
+    default: Same as Role
+  PW_Visibility:
+    label: Portwood Visibility
+    description: Who can see a program or an event. Invite Only never appears in public lists.
+    values: [Public, Volunteers Only, Invite Only]
+    default: Public
+  PW_Hours_Status:
+    label: Portwood Hours Status
+    description: Where hours stand. Pending hours wait for approval; only Approved hours count.
+    values: [Pending, Approved, Rejected]
+    default: Pending
+  PW_Language:
+    label: Portwood Language
+    description: The languages Portwood speaks, for people and for waiver versions.
+    values:
+      - { value: en_US, label: English }
+      - { value: es, label: Spanish }
+    default: en_US
+  PW_Worker_Type:
+    label: Portwood Worker Type
+    description: Who fills a role. Volunteer for now; Staff is a hook for paid workers later.
+    values: [Volunteer, Staff]
+    default: Volunteer

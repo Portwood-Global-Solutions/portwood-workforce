@@ -79,6 +79,19 @@ private class PW_WaiverContractTest {
     }
 
     @IsTest
+    static void listWaiverRosterReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_WaiverServices.signing().listWaiverRoster(null);
+                Assert.fail('listWaiverRoster should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Waiver.listWaiverRoster', PW_ContractSupport.lastNotImplemented, 'The Signing part should answer listWaiverRoster');
+            }
+        }
+    }
+
+    @IsTest
     static void sendWaiverRequestsReachesItsPart() {
         useStub();
         System.runAs(runner()) {

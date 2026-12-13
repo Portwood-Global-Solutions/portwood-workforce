@@ -72,7 +72,7 @@ objects:
       coordinator: CRED
       chapterCoordinator: R
       portal: CRED
-    sample: { count: 30, fixtures: 3 }
+    sample: { count: 30, fixtures: 3, unique: [PW_Chapter__c, PW_Contact__c] }
     fields:
       PW_Chapter__c:
         type: MasterDetail(PW_Chapter__c)
@@ -96,7 +96,7 @@ objects:
     description: A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring. Private, so chapter coordinators see only their chapter's programs (and with them their roles, shifts, events, and sign-ups); other staff keep seeing all through View All.
     name: { type: Text, label: Program Name }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -115,7 +115,11 @@ objects:
       PW_Status__c:
         type: Picklist
         label: Status
-        values: [Draft, Active, Paused, Closed]
+        values:
+          - { value: Draft, description: Being set up. Not on the portal yet. }
+          - { value: Active, description: On the portal and taking bookings. }
+          - { value: Paused, description: Hidden for now. Existing bookings stay. }
+          - { value: Closed, description: Finished. Kept for history and reports. }
         default: Draft
         required: true
         history: true
@@ -162,7 +166,7 @@ objects:
       PW_Visibility__c:
         type: Picklist
         label: Who Can See It
-        values: [Public, Volunteers Only, Invite Only]
+        valueSet: PW_Visibility
         default: Public
         help: Public shows to everyone, Volunteers Only to signed-in people, Invite Only to people with the private link or an invite.
         sample: { kind: pick, weights: [80, 15, 5] }
@@ -349,7 +353,7 @@ objects:
       PW_Worker_Type__c:
         type: Picklist
         label: Worker Type
-        values: [Volunteer, Staff]
+        valueSet: PW_Worker_Type
         default: Volunteer
         help: Who fills this role. Volunteer for now; Staff is a hook for paid workers later.
         sample: { kind: const, value: Volunteer }
@@ -421,7 +425,7 @@ objects:
       shiftLead: R
       eventStaff: R
       portal: R
-    sample: { count: 20, fixtures: 3 }
+    sample: { count: 20, fixtures: 3, unique: [PW_Role__c, PW_Skill__c] }
     fields:
       PW_Role__c:
         type: MasterDetail(PW_Role__c)

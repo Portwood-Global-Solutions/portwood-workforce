@@ -29,11 +29,11 @@ global with sharing class PW_ConsoleChaptersResource {
     }
 
     /**
-     * The JSON body of Chapters.saveChapter: save a chapter and its coordinators, and keep its
+     * The JSON body of Chapters.saveChapter: save a chapter and its coordinator, and keep its
      * sharing group in step.
      *
      * Callers: staff. Budget: 4 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Chp_Not_Coordinator_User.
+     * PW_Error_Chp_Not_Coordinator_User, PW_Error_Feature_Off.
      */
     public class SaveChapterCall implements PW_ContractSupport.Call {
         public PW_ChapterDraftDto draft;
@@ -48,9 +48,11 @@ global with sharing class PW_ConsoleChaptersResource {
     }
 
     /**
-     * The JSON body of Chapters.listChapters: chapters with their scorecards.
+     * The JSON body of Chapters.listChapters: chapters with their scorecards; a chapter coordinator
+     * sees only the chapters shared with them.
      *
-     * Callers: staff. Budget: 5 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 5 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
+     * PW_Error_Feature_Off.
      */
     public class ListChaptersCall implements PW_ContractSupport.Call {
         public PW_DateRangeDto range;
@@ -65,11 +67,12 @@ global with sharing class PW_ConsoleChaptersResource {
     }
 
     /**
-     * The JSON body of Chapters.assignToChapter: put programs, events, or volunteers into a
-     * chapter.
+     * The JSON body of Chapters.assignToChapter: put programs or volunteers into a chapter, then
+     * call shareChapterRecords so the new chapter's coordinator sees them and the old one no longer
+     * does.
      *
-     * Callers: staff. Budget: 1 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Chp_Wrong_Object.
+     * Callers: staff, lwc. Budget: 5 SOQL, 6 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Chp_Wrong_Object, PW_Error_Feature_Off.
      */
     public class AssignToChapterCall implements PW_ContractSupport.Call {
         public PW_ChapterAssignmentDto request;

@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_SwapsCoverageServiceStub implements PW_ISwapsCoverageService {
     /**
-     * Not built yet: staff flag a gap; the first wave goes to the best-fit eligible volunteers.
+     * Not built yet: staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit
+     * eligible volunteers.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -17,7 +18,8 @@ public inherited sharing class PW_SwapsCoverageServiceStub implements PW_ISwapsC
     }
 
     /**
-     * Not built yet: a shift lead flags a gap on a shift they lead.
+     * Not built yet: a shift lead flags a gap on a shift they lead. A shift they do not lead
+     * answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -27,7 +29,8 @@ public inherited sharing class PW_SwapsCoverageServiceStub implements PW_ISwapsC
     }
 
     /**
-     * Not built yet: coverage requests and their waves.
+     * Not built yet: coverage requests and their waves. A range, when given, may span at most 366
+     * days and may not end before it starts (PW_Error_Validation).
      * @param filter Filter.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -36,7 +39,8 @@ public inherited sharing class PW_SwapsCoverageServiceStub implements PW_ISwapsC
     }
 
     /**
-     * Not built yet: send the next wave for open coverage requests whose wait has passed.
+     * Not built yet: send the next wave for open coverage requests whose wait has passed. Answers
+     * the number of waves sent.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -46,7 +50,7 @@ public inherited sharing class PW_SwapsCoverageServiceStub implements PW_ISwapsC
 
     /**
      * Not built yet: nightly, offer open shifts in the next hours to the best-fit volunteers in
-     * ranked waves.
+     * ranked waves (PW_Open_Shift_Offer). Answers the number of emails queued.
      * @param windowHours Window hours.
      * @return never returns; throws PW_Error_Not_Implemented
      */

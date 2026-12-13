@@ -131,7 +131,8 @@ global without sharing class PW_GuestMessagingResource {
 
     /**
      * The JSON body of Messaging.applyOneClick: confirm, cancel, or unsubscribe from a single-use
-     * link in an email.
+     * link in an email. The link is stored only as the Message's Link Digest, expires at Link
+     * Expires On, and works once (Link Used On).
      *
      * Callers: public. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Msg_Link_Used,
      * PW_Error_Rate_Limited.

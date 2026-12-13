@@ -17,7 +17,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -39,7 +39,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -53,7 +53,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -67,12 +67,12 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
       """
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Import.stageFile with "people.csv"
     Then the call is refused
     And no Import Batch is saved
@@ -82,7 +82,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -112,7 +112,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -127,7 +127,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -140,7 +140,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -160,7 +160,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -173,7 +173,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -194,7 +194,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -209,7 +209,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -222,7 +222,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -239,7 +239,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -254,7 +254,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -269,7 +269,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -284,7 +284,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -308,7 +308,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -323,7 +323,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -340,7 +340,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -355,7 +355,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -369,12 +369,12 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
       """
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Import.detectV4s
     Then the call is refused
 
@@ -383,7 +383,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -397,7 +397,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -414,7 +414,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -433,7 +433,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -449,7 +449,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -465,7 +465,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -481,7 +481,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -495,7 +495,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -510,7 +510,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -531,7 +531,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -549,7 +549,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -564,7 +564,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -580,7 +580,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -596,7 +596,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -610,7 +610,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -624,7 +624,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills
@@ -638,7 +638,7 @@ Feature: Import from a spreadsheet and move from Volunteers for Salesforce
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Ada Admin" with the "Portwood Admin" permission set
+    And a staff user "Ada Admin" with the "Portwood Admin" permission set group
     And a CSV file "people.csv" with these columns and 25 rows:
       """
       First Name,Last Name,Email Address,Mobile,Skills

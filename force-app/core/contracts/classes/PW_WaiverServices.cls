@@ -6,7 +6,18 @@
  * full text shown, scroll to the end, consent, typed name, and a drawn mark. Stores the ink image,
  * IP address, user agent, time, and a SHA-256 digest of the exact text, renders a signed PDF,
  * handles guardians for minors, and expires old acceptances. DocGen signing plugs in through
- * PW_DocumentProvider.
+ * PW_DocumentProvider. Rules: publishing a waiver makes one Requirement (Type Waiver) for it and a
+ * Role Requirement for each role picked in the wizard and each current role of each program picked;
+ * publishing a new version moves those Requirements to the new version, so roles never need to be
+ * picked again. An acceptance lasts Valid For (Months) on its waiver (no end date when blank). The
+ * nightly pass marks acceptances past their end date Expired and emails PW_Waiver_Expiring to
+ * people whose acceptance ends in Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30); a
+ * view shows expiresSoon in that window. A kiosk may sign only for people booked today on a shift
+ * at the kiosk's location, or walk-ins checked in there today; anyone else answers
+ * PW_Error_Not_Authorized. An outside acceptance names its channel (Console or Paper for staff
+ * entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a list call, one
+ * bad row fails alone: its RecordResult says why and the other rows still save. Waiver requests
+ * send PW_Waiver_Request.
  *
  * Each part is built by one task card as a class in force-app/core/waivers/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

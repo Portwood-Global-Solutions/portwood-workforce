@@ -583,11 +583,6 @@ objects:
         label: Completed On
         help: When the request was finished.
         sample: { kind: blank }
-      PW_Export_File_Id__c:
-        type: Text(18)
-        label: Export File ID
-        help: ContentVersion ID of the exported data file.
-        sample: { kind: blank }
       PW_Handled_By__c:
         type: Lookup(User)
         label: Handled By

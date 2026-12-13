@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_IncidentsServices, ApexClass:PW_IncidentsSafetyServiceStub, ApexClass:PW_IncidentsSurveysServiceStub')
+@IsTest(testFor='ApexClass:PW_IncidentsController, ApexClass:PW_IncidentsServices, ApexClass:PW_IncidentsSafetyServiceStub, ApexClass:PW_IncidentsSurveysServiceStub')
 private class PW_IncidentsContractTest {
 
     private static User runner() {
@@ -23,6 +23,19 @@ private class PW_IncidentsContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_IncidentsServices.safety(), PW_IIncidentsSafetyService.class, 'The registry should hand out the Safety part');
             Assert.isInstanceOfType(PW_IncidentsServices.surveys(), PW_IIncidentsSurveysService.class, 'The registry should hand out the Surveys part');
+        }
+    }
+
+    @IsTest
+    static void updateIncidentReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_IncidentsController.updateIncident(null);
+                Assert.fail('updateIncident should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Incidents.updateIncident', PW_ContractSupport.lastNotImplemented, 'The controller should call updateIncident on the service');
+            }
         }
     }
 
@@ -61,19 +74,6 @@ private class PW_IncidentsContractTest {
                 Assert.fail('listIncidents should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Incidents.listIncidents', PW_ContractSupport.lastNotImplemented, 'The Safety part should answer listIncidents');
-            }
-        }
-    }
-
-    @IsTest
-    static void updateIncidentReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_IncidentsServices.safety().updateIncident(null);
-                Assert.fail('updateIncident should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Incidents.updateIncident', PW_ContractSupport.lastNotImplemented, 'The Safety part should answer updateIncident');
             }
         }
     }

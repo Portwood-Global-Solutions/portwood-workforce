@@ -4,7 +4,12 @@
  *
  * Hands out the parts of the Hours service. Day-of operations and hours: check in, check out,
  * no-shows, walk-ins, QR self check-in, closing out a shift, time entries, hours approval in the
- * org's chosen mode, and the nightly rollup of hours to the Contact.
+ * org's chosen mode, and the nightly rollup of hours to the Contact. Who approves hours: the
+ * program's Who Approves Hours wins; Org Default (or no program) means the setting
+ * hoursApprovalMode. Automatic approves hours as soon as they are recorded (check-out, close-out,
+ * or a submitted entry); Coordinator leaves them for staff; Shift Lead also lets the shift's lead
+ * decide them in the portal. Staff-logged hours are always Approved. One person's hours on one day
+ * may not pass the setting dailyHoursLimit (default 12).
  *
  * Each part is built by one task card as a class in force-app/core/hours/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

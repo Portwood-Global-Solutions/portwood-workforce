@@ -50,16 +50,6 @@ private class PW_ConsoleChaptersResourceTest {
     }
 
     @IsTest
-    static void saveChapterTakesABulkList() {
-        useDoubles();
-        System.runAs(runner()) {
-            RestResponse response = post('saveChapter', new Map<String, Object>{ 'draft' => new Map<String, Object>{ 'coordinatorUserIds' => PW_RestTestSupport.ids(200) } });
-            Assert.areEqual(200, response.statusCode, 'saveChapter should take 200 items in one call');
-            Assert.areEqual(200, ((PW_ChapterDraftDto) RECORDER.args[0]).coordinatorUserIds.size(), 'saveChapter should hand every item to its part');
-        }
-    }
-
-    @IsTest
     static void listChaptersAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -97,6 +87,7 @@ private class PW_ConsoleChaptersResourceTest {
         Map<String, Integer> statusOf = new Map<String, Integer>{
             'PW_Error_Chp_Not_Coordinator_User' => 400,
             'PW_Error_Chp_Wrong_Object' => 400,
+            'PW_Error_Feature_Off' => 400,
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Too_Many' => 400,
             'PW_Error_Validation' => 400
@@ -138,15 +129,6 @@ private class PW_ConsoleChaptersResourceTest {
          */
         public List<PW_RecordResultDto> assignToChapter(PW_ChapterAssignmentDto request) {
             return (List<PW_RecordResultDto>) RECORDER.answer('assignToChapter', new List<Object>{ request }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
-        }
-
-        /**
-         * Records Chapters.recalculateSharing and answers with a sample.
-         * @param chapterIds Chapter ids. At most 200 items.
-         * @return the integer result
-         */
-        public Integer recalculateSharing(List<Id> chapterIds) {
-            return (Integer) RECORDER.answer('recalculateSharing', new List<Object>{ chapterIds }, 1);
         }
 
         /**

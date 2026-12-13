@@ -42,16 +42,21 @@ export interface Picklist {
 export function loadPicklists(root: string): Map<string, Picklist> {
     const dir = join(root, 'score', 'model');
     const result = new Map<string, Picklist>();
+    const valueSetDoc = readYaml(join(dir, 'value-sets.yaml'));
+    const valueSets = isRecord(valueSetDoc) && isRecord(valueSetDoc.valueSets) ? valueSetDoc.valueSets : {};
     for (const name of yamlFiles(dir)) {
         const doc = readYaml(join(dir, name));
         const objects = isRecord(doc) && isRecord(doc.objects) ? doc.objects : {};
         for (const [object, body] of Object.entries(objects)) {
             const fields = isRecord(body) && isRecord(body.fields) ? body.fields : {};
             for (const [field, spec] of Object.entries(fields)) {
-                if (!isRecord(spec) || !Array.isArray(spec.values)) {
+                const shared =
+                    isRecord(spec) && typeof spec.valueSet === 'string' ? valueSets[spec.valueSet] : undefined;
+                const list = isRecord(shared) ? shared.values : isRecord(spec) ? spec.values : undefined;
+                if (!Array.isArray(list)) {
                     continue;
                 }
-                const values = spec.values.map((item: unknown) => (isRecord(item) ? String(item.value) : String(item)));
+                const values = list.map((item: unknown) => (isRecord(item) ? String(item.value) : String(item)));
                 result.set(`${object}.${field}`, { key: `${object}.${field}`, object, field, values });
             }
         }
@@ -107,6 +112,8 @@ export function loadTemplates(root: string): { templates: Template[]; problems: 
 export interface LabelEntry {
     key: string;
     en: string;
+    /** Spanish, both plural forms joined. */
+    es: string;
     customLabel?: string;
 }
 
@@ -124,12 +131,13 @@ export function loadLabels(root: string): Map<string, LabelEntry> {
                 continue;
             }
             const plural = isRecord(spec.plural) ? spec.plural : undefined;
-            const en = plural
-                ? Object.values(plural)
-                      .map((form) => (isRecord(form) ? String(form.en ?? '') : ''))
-                      .join(' ')
-                : String(spec.en ?? '');
-            const entry: LabelEntry = { key, en };
+            const text = (lang: 'en' | 'es'): string =>
+                plural
+                    ? Object.values(plural)
+                          .map((form) => (isRecord(form) ? String(form[lang] ?? '') : ''))
+                          .join(' ')
+                    : String(spec[lang] ?? '');
+            const entry: LabelEntry = { key, en: text('en'), es: text('es') };
             if (typeof spec.customLabel === 'string') {
                 entry.customLabel = spec.customLabel;
             }
@@ -323,6 +331,14 @@ export function checkScore(
                 problems.push({
                     file: template.file,
                     message: `${where}.${part}: ${template[part]} needs a customLabel (Apex reads it)`
+                });
+            }
+            // One paragraph: Messaging lays out the email, and a line break in a catalog string
+            // leaves part of the built Console bundle without a source map (the uibundle scan).
+            if (/[\r\n]/.test(label.en + label.es)) {
+                problems.push({
+                    file: template.file,
+                    message: `${where}.${part}: ${template[part]} has a line break; write one paragraph`
                 });
             }
             for (const name of placeholders(label.en)) {

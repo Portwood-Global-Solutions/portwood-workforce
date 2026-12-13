@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_EligibilityServices, ApexClass:PW_EligibilityChecksServiceStub, ApexClass:PW_EligibilityComplianceServiceStub')
+@IsTest(testFor='ApexClass:PW_EligibilityController, ApexClass:PW_EligibilityServices, ApexClass:PW_EligibilityChecksServiceStub, ApexClass:PW_EligibilityComplianceServiceStub')
 private class PW_EligibilityContractTest {
 
     private static User runner() {
@@ -27,27 +27,40 @@ private class PW_EligibilityContractTest {
     }
 
     @IsTest
-    static void checkEligibilityReachesItsPart() {
+    static void checkEligibilityReachesTheService() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_EligibilityServices.checks().checkEligibility(null, null);
-                Assert.fail('checkEligibility should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Eligibility.checkEligibility', PW_ContractSupport.lastNotImplemented, 'The Checks part should answer checkEligibility');
+                PW_EligibilityController.checkEligibility(null, null);
+                Assert.fail('checkEligibility should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Eligibility.checkEligibility', PW_ContractSupport.lastNotImplemented, 'The controller should call checkEligibility on the service');
             }
         }
     }
 
     @IsTest
-    static void checkRoleClearanceReachesItsPart() {
+    static void checkRoleClearanceReachesTheService() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_EligibilityServices.checks().checkRoleClearance(null, null);
-                Assert.fail('checkRoleClearance should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Eligibility.checkRoleClearance', PW_ContractSupport.lastNotImplemented, 'The Checks part should answer checkRoleClearance');
+                PW_EligibilityController.checkRoleClearance(null, null);
+                Assert.fail('checkRoleClearance should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Eligibility.checkRoleClearance', PW_ContractSupport.lastNotImplemented, 'The controller should call checkRoleClearance on the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void getComplianceSummaryReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_EligibilityController.getComplianceSummary(null);
+                Assert.fail('getComplianceSummary should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Eligibility.getComplianceSummary', PW_ContractSupport.lastNotImplemented, 'The controller should call getComplianceSummary on the service');
             }
         }
     }
@@ -61,19 +74,6 @@ private class PW_EligibilityContractTest {
                 Assert.fail('checkMyEligibility should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Eligibility.checkMyEligibility', PW_ContractSupport.lastNotImplemented, 'The Checks part should answer checkMyEligibility');
-            }
-        }
-    }
-
-    @IsTest
-    static void getComplianceSummaryReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_EligibilityServices.compliance().getComplianceSummary(null);
-                Assert.fail('getComplianceSummary should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Eligibility.getComplianceSummary', PW_ContractSupport.lastNotImplemented, 'The Compliance part should answer getComplianceSummary');
             }
         }
     }

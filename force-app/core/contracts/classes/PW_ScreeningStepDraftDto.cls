@@ -37,4 +37,22 @@ public inherited sharing class PW_ScreeningStepDraftDto {
      */
     @AuraEnabled
     public Boolean required;
+
+    /**
+     * For a Reference step. Optional.
+     */
+    @AuraEnabled
+    public Integer referencesNeeded;
+
+    /**
+     * For a Training step. Optional.
+     */
+    @AuraEnabled
+    public Id courseId;
+
+    /**
+     * Instructions. At most 4000 characters. Optional.
+     */
+    @AuraEnabled
+    public String instructions;
 }

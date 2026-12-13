@@ -26,10 +26,10 @@ public inherited sharing class PW_ChapterViewDto {
     public String region;
 
     /**
-     * Coordinator names. At most 200 items.
+     * Coordinator name. Optional.
      */
     @AuraEnabled
-    public List<String> coordinatorNames;
+    public String coordinatorName;
 
     /**
      * Volunteers.
@@ -50,7 +50,8 @@ public inherited sharing class PW_ChapterViewDto {
     public Decimal hoursThisYear;
 
     /**
-     * Fill rate.
+     * Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the
+     * range.
      */
     @AuraEnabled
     public Decimal fillRate;

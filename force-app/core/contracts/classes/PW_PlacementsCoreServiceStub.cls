@@ -26,12 +26,17 @@ public inherited sharing class PW_PlacementsCoreServiceStub implements PW_IPlace
     }
 
     /**
-     * Not built yet: end a placement on a date.
+     * Not built yet: end a placement on a date, with a reason. Term Complete marks it Completed;
+     * any other reason marks it Ended. The person gets a thank-you email (template
+     * PW_Placement_Thank_You) once; Thanked On records it. An end date before the start date, or a
+     * placement already Completed or Ended, is refused.
      * @param placementId Placement id.
      * @param endDate End date.
+     * @param reason Reason. One of: Term Complete, Moved Away, Schedule Changed, Personal Reasons,
+     *     Not a Good Fit, Other.
      * @return never returns; throws PW_Error_Not_Implemented
      */
-    public PW_PlacementViewDto endPlacement(Id placementId, Date endDate) {
+    public PW_PlacementViewDto endPlacement(Id placementId, Date endDate, String reason) {
         throw PW_ContractSupport.notImplemented('Placements.endPlacement');
     }
 
@@ -56,7 +61,9 @@ public inherited sharing class PW_PlacementsCoreServiceStub implements PW_IPlace
     }
 
     /**
-     * Not built yet: weekly, tell coordinators about placements ending in the next 30 days.
+     * Not built yet: weekly, email each Active placement's staff supervisor (or its owner when it
+     * has none) about it when it ends in the next 30 days (template PW_Placement_Ending), one email
+     * per placement.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */

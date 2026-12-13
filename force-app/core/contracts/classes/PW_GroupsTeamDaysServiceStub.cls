@@ -8,7 +8,9 @@
  */
 public inherited sharing class PW_GroupsTeamDaysServiceStub implements PW_IGroupsTeamDaysService {
     /**
-     * Not built yet: a company asks for a team day from the public form.
+     * Not built yet: a company asks for a team day from the public form. Sends PW_Team_Day_Received
+     * to the requester and PW_Team_Day_New to the org's Help Email (setting supportEmail) when one
+     * is set.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -17,9 +19,10 @@ public inherited sharing class PW_GroupsTeamDaysServiceStub implements PW_IGroup
     }
 
     /**
-     * Not built yet: team day requests for staff.
-     * @param statuses Statuses. Each one of: New, Scheduled, Declined, Completed. At most 200
-     *     items.
+     * Not built yet: team day requests for staff, each flagged with the closed dates inside its
+     * dates.
+     * @param statuses Statuses. Each one of: New, In Review, Scheduled, Declined, Completed. At
+     *     most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_TeamDayViewDto> listTeamDayRequests(List<String> statuses) {
@@ -27,7 +30,9 @@ public inherited sharing class PW_GroupsTeamDaysServiceStub implements PW_IGroup
     }
 
     /**
-     * Not built yet: turn a team day request into an event with a reserved block of spots.
+     * Not built yet: turn a team day request into an event with a reserved block of spots, a
+     * Company Team group for the company's Account, and one shift for the event through
+     * ShiftGeneration.createShift (capacity = reservedSpots).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

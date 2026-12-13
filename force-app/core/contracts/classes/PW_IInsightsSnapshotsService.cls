@@ -20,9 +20,12 @@ public interface PW_IInsightsSnapshotsService {
     PW_SnapshotResultDto takeSnapshots(Date snapshotDate);
 
     /**
-     * Rebuild snapshots for a past range, after an import or a merge.
+     * An admin rebuilds snapshots for a past range, after an import or a merge: it queues
+     * PW_MetricSnapshotJob for each day in the range and returns the number of days queued. Only a
+     * set that may edit Metric Snapshots (Portwood Admin) may call it; others get Not Authorized.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 1000 ms CPU. Errors: PW_Error_Ins_Range_Too_Long.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Ins_Range_Too_Long,
+     * PW_Error_Not_Authorized.
      * @param range Range.
      * @return the integer result
      */

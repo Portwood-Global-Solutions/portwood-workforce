@@ -4,8 +4,10 @@
  *
  * Hands out the parts of the Kiosk service. A tablet locked to one place by a registered Kiosk
  * Device and an unlock code: volunteers find themselves by name or QR, sign missing waivers, check
- * in and out, take equipment, and walk-ups register. A lead's roster caches offline and syncs
- * check-ins when the signal returns.
+ * in and out, take equipment, and walk-ups register. A lead's roster, or a kiosk's roster for its
+ * place, caches offline and syncs check-ins when the signal returns. The kiosk runs as the site
+ * guest user through PW_KioskCheckInSystem, so every kiosk action, walk-ins included, is a Kiosk
+ * operation scoped to the kiosk's place and day; it never calls a staff operation.
  *
  * Each part is built by one task card as a class in force-app/core/kiosk/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

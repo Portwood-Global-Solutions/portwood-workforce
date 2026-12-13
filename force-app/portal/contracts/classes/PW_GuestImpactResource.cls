@@ -31,10 +31,14 @@ global without sharing class PW_GuestImpactResource {
     }
 
     /**
-     * The JSON body of Impact.logLedImpact: a shift lead logs outcomes for a shift they lead.
+     * The JSON body of Impact.logLedImpact: a shift lead logs outcomes for a shift they lead, at
+     * most 20 at once (more answers PW_Error_Too_Many). Every entry needs a shiftId the lead leads,
+     * or the whole call answers PW_Error_Hrs_Not_Your_Shift; data problems fail only their own
+     * entry.
      *
      * Callers: leadToken. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value.
+     * PW_Error_Too_Many, PW_Error_Hrs_Not_Your_Shift, PW_Error_Imp_Metric_Inactive,
+     * PW_Error_Imp_Negative_Value.
      */
     public class LogLedImpactCall implements PW_ContractSupport.Call {
         public String session;

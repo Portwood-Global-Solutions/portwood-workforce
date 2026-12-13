@@ -408,7 +408,8 @@ public class PW_TestDataFactoryOperations {
 
     /**
      * @description Builds Impact Metric records (PW_Impact_Metric__c). Something you count, such as
-     * meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal.
+     * meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal. Retired
+     * (Active cleared), never deleted, so past entries stay; only an admin can delete one.
      */
     public class ImpactMetricBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Impact_Metric__c.SObjectType)
@@ -486,6 +487,7 @@ public class PW_TestDataFactoryOperations {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Import_Batch__c.SObjectType)
             .byPattern('Name', 'Import Batch {n}')
             .byDefault('PW_Source__c', 'Spreadsheet')
+            .byDefault('PW_Kind__c', 'Volunteers')
             .byDefault('PW_Status__c', 'Draft');
 
         /**
@@ -635,7 +637,8 @@ public class PW_TestDataFactoryOperations {
 
     /**
      * @description Builds Incident records (PW_Incident__c). A safety incident or near miss on a
-     * shift or at an event. Safety officers see all incidents; others see only what they reported.
+     * shift or at an event. Safety officers see all incidents and follow them up; others see only
+     * what they reported, without the private details.
      */
     public class IncidentBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Incident__c.SObjectType)
@@ -735,18 +738,7 @@ public class PW_TestDataFactoryOperations {
      */
     public class KioskDeviceBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Kiosk_Device__c.SObjectType)
-            .byPattern('Name', 'Kiosk Device {n}')
-            .byParent('PW_Location__c', 'PW_TestDataFactoryPrograms.LocationBuilder');
-
-        /**
-         * @description Sets PW_Location__c (Location).
-         * @param value The value to set.
-         * @return This builder.
-         */
-        public KioskDeviceBuilder withLocation(Id value) {
-            factory.setField('PW_Location__c', value);
-            return this;
-        }
+            .byPattern('Name', 'Kiosk Device {n}');
 
         /**
          * @description Sets any field by API name.

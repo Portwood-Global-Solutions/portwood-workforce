@@ -8,8 +8,9 @@
  */
 public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_IIntakeApplicationsService {
     /**
-     * Not built yet: take a public application; match or create the Contact; the answer is the same
-     * for known and unknown emails.
+     * Not built yet: take a public application; match or create the Contact (a new one gets
+     * Volunteer Status Applicant); the answer is the same for known and unknown emails, and for
+     * spam caught by the honeypot or the Fastest Human Form setting.
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -46,8 +47,11 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
     }
 
     /**
-     * Not built yet: approve, waitlist, or decline applications; approval queues the welcome email
-     * with a magic link.
+     * Not built yet: approve, waitlist, or decline applications. Approval sets Volunteer Status
+     * Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and
+     * sends the welcome email (template PW_Application_Approved) with a sign-in link from
+     * PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined;
+     * waitlisting sends PW_Application_Waitlisted.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */

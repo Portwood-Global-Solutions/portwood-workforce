@@ -91,6 +91,11 @@ const SETTING_TYPES = new Set<string>([
 ]);
 export const SAMPLE_KINDS = new Set<string>([
     'ageBelow',
+    'byAge',
+    'copy',
+    'guardian',
+    'household',
+    'sampleKey',
     'blank',
     'bool',
     'city',
@@ -354,6 +359,14 @@ function checkObjectRules(model: Model, object: ObjectDef, problems: Problems): 
     if (object.kind === 'object' && masters.length > 0 !== (object.sharing === 'ControlledByParent')) {
         problems.add(where, 'objects with a master-detail field must use ControlledByParent sharing, and only they');
     }
+    for (const reason of object.sharingReasons) {
+        if (!/^PW_[A-Za-z0-9_]+__c$/.test(reason.name)) {
+            problems.add(where, `sharing reason ${reason.name} must be an API name like PW_Chapter_Member__c`);
+        }
+        if (object.sharing !== 'Private' && object.sharing !== 'Read') {
+            problems.add(where, `sharing reason ${reason.name} needs Private or Read sharing`);
+        }
+    }
     if (object.kind === 'object' && object.sharing === undefined) {
         problems.add(where, 'needs a sharing model');
     }
@@ -364,6 +377,12 @@ function checkObjectRules(model: Model, object: ObjectDef, problems: Problems): 
         }
     }
     const apiNames = new Set(allFields(object).map((field) => field.apiName));
+    for (const name of object.sampleUnique) {
+        const field = allFields(object).find((candidate) => candidate.apiName === name);
+        if (field?.referenceTo === undefined) {
+            problems.add(where, `sample.unique names ${name}, which is not a lookup or master-detail field here`);
+        }
+    }
     for (const name of object.factoryWith) {
         if (!apiNames.has(name)) {
             problems.add(where, `factory.with names ${name}, which is not a field here`);
@@ -538,6 +557,15 @@ export function builderWithFields(object: ObjectDef): readonly FieldDef[] {
 export function validate(model: Model): string[] {
     const problems = new Problems();
     const sets = new Map(model.permissionSets.map((set) => [set.alias, set]));
+    for (const set of model.permissionSets) {
+        // Salesforce caps permission set and group descriptions at 255 characters and labels at 80.
+        if (set.description.length > 255) {
+            problems.add(`permission-sets.yaml ${set.alias}`, 'description is longer than 255 characters');
+        }
+        if (set.label.length > 80) {
+            problems.add(`permission-sets.yaml ${set.alias}`, 'label is longer than 80 characters');
+        }
+    }
     for (const object of model.objects) {
         checkObjectNames(object, problems);
         checkObjectRules(model, object, problems);

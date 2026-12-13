@@ -107,7 +107,8 @@ global with sharing class PW_ConsoleImportResource {
 
     /**
      * The JSON body of Import.undoImport: remove every record one batch created and restore what it
-     * updated.
+     * updated, from each Import Row's What It Did and Values Before. Works for 7 days after the
+     * import.
      *
      * Callers: staff. Budget: 4 SOQL, 6 DML, 6000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Mig_Undo_Expired.

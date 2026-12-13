@@ -8,7 +8,9 @@
  */
 public inherited sharing class PW_HoursEntryServiceStub implements PW_IHoursEntryService {
     /**
-     * Not built yet: staff log hours for one person.
+     * Not built yet: staff log hours for one or more people. Staff-logged hours are saved Approved
+     * (Approved By and Approved On set), and the people's totals are brought up to date through
+     * recalculateTotals. A date in the future answers PW_Error_Validation.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

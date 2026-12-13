@@ -10,9 +10,10 @@
  */
 public interface PW_IGroupsTeamDaysService {
     /**
-     * A company asks for a team day from the public form.
+     * A company asks for a team day from the public form. Sends PW_Team_Day_Received to the
+     * requester and PW_Team_Day_New to the org's Help Email (setting supportEmail) when one is set.
      *
-     * Callers: public. Budget: 2 SOQL, 3 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: public. Budget: 4 SOQL, 3 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Rate_Limited.
      * @param request Request.
      * @return the same answer for every caller, so a public form never reveals whether an email
@@ -21,29 +22,33 @@ public interface PW_IGroupsTeamDaysService {
     PW_SubmitResultDto requestTeamDay(PW_TeamDayRequestInputDto request);
 
     /**
-     * Team day requests for staff.
+     * Team day requests for staff, each flagged with the closed dates inside its dates.
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
-     * @param statuses Statuses. Each one of: New, Scheduled, Declined, Completed. At most 200
-     *     items.
-     * @return one entry per item: a team day request.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
+     * @param statuses Statuses. Each one of: New, In Review, Scheduled, Declined, Completed. At
+     *     most 200 items.
+     * @return one entry per item: a team day request, flagged with the closed dates that fall
+     *     inside its dates.
      */
     List<PW_TeamDayViewDto> listTeamDayRequests(List<String> statuses);
 
     /**
-     * Turn a team day request into an event with a reserved block of spots.
+     * Turn a team day request into an event with a reserved block of spots, a Company Team group
+     * for the company's Account, and one shift for the event through ShiftGeneration.createShift
+     * (capacity = reservedSpots).
      *
-     * Callers: staff. Budget: 3 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Validation.
+     * Callers: staff. Budget: 8 SOQL, 6 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Validation, PW_Error_Shf_Ends_Before_Start.
      * @param request Request.
-     * @return a team day request.
+     * @return a team day request, flagged with the closed dates that fall inside its dates.
      */
     PW_TeamDayViewDto convertTeamDay(PW_ConvertTeamDayDto request);
 
     /**
      * Hours by company and the matching amount each owes.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors:
+     * PW_Error_Validation.
      * @param range Range.
      * @return one entry per item: hours by company and the matching grant each company owes.
      */

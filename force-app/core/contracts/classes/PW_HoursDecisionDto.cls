@@ -26,7 +26,8 @@ public inherited sharing class PW_HoursDecisionDto {
     public Decimal adjustedHours;
 
     /**
-     * Note. At most 1000 characters. Optional.
+     * Required when the outcome is Rejected; saved as Why Not Approved and shown to the person. At
+     * most 255 characters. Optional.
      */
     @AuraEnabled
     public String note;

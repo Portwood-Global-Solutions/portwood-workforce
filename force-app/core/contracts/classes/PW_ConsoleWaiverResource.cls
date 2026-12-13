@@ -19,6 +19,7 @@ global with sharing class PW_ConsoleWaiverResource {
         'activateTemplate' => ActivateTemplateCall.class,
         'listTemplates' => ListTemplatesCall.class,
         'listSignedWaivers' => ListSignedWaiversCall.class,
+        'listWaiverRoster' => ListWaiverRosterCall.class,
         'sendWaiverRequests' => SendWaiverRequestsCall.class
     };
 
@@ -51,9 +52,10 @@ global with sharing class PW_ConsoleWaiverResource {
 
     /**
      * The JSON body of Waiver.activateTemplate: publish a waiver version; the old version retires
-     * and its acceptances keep pointing at it.
+     * and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement
+     * per picked role, or moves them from the old version.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 600 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 4 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Wvr_Empty_Body.
      */
     public class ActivateTemplateCall implements PW_ContractSupport.Call {
@@ -102,8 +104,28 @@ global with sharing class PW_ConsoleWaiverResource {
     }
 
     /**
-     * The JSON body of Waiver.sendWaiverRequests: email volunteers a link to sign a waiver (the
-     * Send Waiver Request quick action).
+     * The JSON body of Waiver.listWaiverRoster: who must sign which waiver, from their roles'
+     * Requirements and their Confirmed Assignments, with whether each has signed (the Signed tab's
+     * Not signed filter). At most 2000 rows, sorted by next shift.
+     *
+     * Callers: staff. Budget: 6 SOQL, 0 DML, 2000 ms CPU, 10000 rows. Errors: PW_Error_Validation,
+     * PW_Error_Not_Found.
+     */
+    public class ListWaiverRosterCall implements PW_ContractSupport.Call {
+        public PW_WaiverRosterQueryDto query;
+
+        /**
+         * Calls Waiver.listWaiverRoster.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_WaiverServices.signing().listWaiverRoster(query);
+        }
+    }
+
+    /**
+     * The JSON body of Waiver.sendWaiverRequests: email volunteers a link to sign a waiver
+     * (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab).
      *
      * Callers: staff. Budget: 4 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Wvr_Not_Active.

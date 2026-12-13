@@ -73,6 +73,17 @@ private class PW_ConsoleRecognitionResourceTest {
     }
 
     @IsTest
+    static void listReachedMilestonesAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listReachedMilestones', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listReachedMilestones should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_ReachedMilestoneDto>{ new PW_ReachedMilestoneDto() }), response.responseBody.toString(), 'listReachedMilestones should answer with the JSON of its result');
+            Assert.areEqual('listReachedMilestones', RECORDER.operation, 'The resource should hand listReachedMilestones to its part');
+        }
+    }
+
+    @IsTest
     static void listRecentAwardsAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -202,6 +213,16 @@ private class PW_ConsoleRecognitionResourceTest {
          */
         public PW_RecognitionSummaryDto getRecognition(Id contactId) {
             return (PW_RecognitionSummaryDto) RECORDER.answer('getRecognition', new List<Object>{ contactId }, new PW_RecognitionSummaryDto());
+        }
+
+        /**
+         * Records Recognition.listReachedMilestones and answers with a sample.
+         * @param query Query.
+         * @return one entry per item: one milestone one volunteer reached, with its certificate
+         *     when there is one.
+         */
+        public List<PW_ReachedMilestoneDto> listReachedMilestones(PW_ReachedMilestoneQueryDto query) {
+            return (List<PW_ReachedMilestoneDto>) RECORDER.answer('listReachedMilestones', new List<Object>{ query }, new List<PW_ReachedMilestoneDto>{ new PW_ReachedMilestoneDto() });
         }
 
         /**

@@ -15,6 +15,7 @@
     "help:sync": "node force-app/core/main/default/uiBundles/PW_Console/scripts/sync-help-index.ts",
     "contracts:validate": "node tools/generators/contracts/validate.ts",
     "acceptance:check": "node tools/acceptance/check.ts",
+    "access:parity": "node tools/generators/model/parity.ts --allow score/model/access-changes.yaml",
     "lint": "eslint --config tools/lint/eslint.config.ts .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

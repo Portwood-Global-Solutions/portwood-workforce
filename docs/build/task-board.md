@@ -2,14 +2,14 @@
 
 # Movement 1 task board
 
-155 task cards in 29 modules, in 4 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+157 task cards in 29 modules, in 4 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
 | Module | Contract | Cards | Service | Screen | Portal | LWC | Report | Data |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ASG | Assignment | 8 | 2 | 1 | 2 | 3 | 0 | 0 |
-| CHP | Chapters | 4 | 1 | 1 | 1 | 1 | 0 | 0 |
+| ASG | Assignment | 9 | 2 | 2 | 2 | 3 | 0 | 0 |
+| CHP | Chapters | 5 | 2 | 1 | 1 | 1 | 0 | 0 |
 | CON | - | 1 | 0 | 1 | 0 | 0 | 0 | 0 |
 | DRQ | DataRequests | 4 | 1 | 1 | 1 | 0 | 0 | 1 |
 | ELG | Eligibility | 3 | 2 | 0 | 0 | 1 | 0 | 0 |
@@ -37,14 +37,14 @@
 | TRN | Training | 5 | 2 | 2 | 1 | 0 | 0 | 0 |
 | WTL | Waitlist | 3 | 1 | 1 | 0 | 1 | 0 | 0 |
 | WVR | Waiver | 6 | 2 | 2 | 1 | 0 | 1 | 0 |
-| **Total** |  | **155** | **59** | **46** | **28** | **14** | **6** | **2** |
+| **Total** |  | **157** | **60** | **47** | **28** | **14** | **6** | **2** |
 
 ## Dependency waves
 
 | Wave | Cards | Card IDs |
 | ---: | ---: | --- |
-| 1 | 43 | CHP-001, CON-001, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, HRS-002, HRS-003, HRS-012, IDN-001, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, POR-001, PRV-001, PRV-002, PRV-003, PRV-004, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, TRN-001, WVR-002, WVR-006 |
-| 2 | 97 | ASG-001, ASG-003, ASG-004, ASG-005, CHP-002, CHP-003, CHP-004, DRQ-001, DRQ-003, DRQ-004, ELG-003, EVT-003, EVT-004, EVT-005, EVT-006, GRP-004, GRP-005, GRP-006, GRP-007, GRP-008, HRS-004, HRS-005, HRS-006, HRS-007, HRS-008, HRS-009, HRS-010, HRS-011, IDN-002, IDN-003, IDN-004, IDN-005, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INC-005, INS-004, INS-005, INS-006, INT-003, INT-004, INT-005, KSK-004, KSK-005, KSK-006, MAT-001, MAT-003, MAT-004, MAT-005, MIG-003, MIG-004, MSG-004, MSG-005, MSG-006, PLC-001, PLC-002, PLC-003, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, REC-001, REC-003, REC-004, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, SWP-004, TRN-002, TRN-003, TRN-004, TRN-005, WTL-001, WTL-002, WVR-001, WVR-003, WVR-004, WVR-005 |
+| 1 | 42 | CHP-001, CHP-005, CON-001, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, HRS-002, HRS-003, HRS-012, IDN-001, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, POR-001, PRV-001, PRV-002, PRV-003, PRV-004, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, WVR-006 |
+| 2 | 100 | ASG-001, ASG-003, ASG-004, ASG-005, ASG-009, CHP-002, CHP-003, CHP-004, DRQ-001, DRQ-003, DRQ-004, ELG-003, EVT-003, EVT-004, EVT-005, EVT-006, GRP-004, GRP-005, GRP-006, GRP-007, GRP-008, HRS-004, HRS-005, HRS-006, HRS-007, HRS-008, HRS-009, HRS-010, HRS-011, IDN-002, IDN-003, IDN-004, IDN-005, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INC-005, INS-004, INS-005, INS-006, INT-003, INT-004, INT-005, KSK-004, KSK-005, KSK-006, MAT-001, MAT-003, MAT-004, MAT-005, MIG-003, MIG-004, MSG-004, MSG-005, MSG-006, PLC-001, PLC-002, PLC-003, PRV-005, PRV-006, PRV-007, PRV-008, PRV-009, REC-001, REC-003, REC-004, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SCR-005, SCR-006, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, SWP-004, TRN-001, TRN-002, TRN-003, TRN-004, TRN-005, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004, WVR-005 |
 | 3 | 11 | ASG-002, ASG-006, ASG-007, ASG-008, GRP-002, HRS-001, INC-006, INT-002, PLC-004, SWP-002, WTL-003 |
 | 4 | 4 | GRP-009, INS-001, INT-006, KSK-002 |
 
@@ -62,6 +62,7 @@
 | ASG-006 | Fill a shift from its record page | lwc | 3 | ASG-001 |
 | ASG-007 | See a person schedule on their record | lwc | 3 | ASG-001 |
 | ASG-008 | Assign someone with a guided flow | lwc | 3 | ASG-001, ELG-001 |
+| ASG-009 | See a person schedule in the Console | screen | 2 | CON-001 |
 
 ### CHP
 
@@ -71,6 +72,7 @@
 | CHP-002 | Set up chapters | screen | 2 | CON-001 |
 | CHP-003 | Follow chapters near you | portal | 2 | POR-001 |
 | CHP-004 | Move a record to a chapter | lwc | 2 | CHP-001 |
+| CHP-005 | Chapters service: sharing | service | 1 | - |
 
 ### CON
 
@@ -284,7 +286,7 @@
 
 | Card | Title | Section | Wave | Depends on |
 | --- | --- | --- | ---: | --- |
-| SCR-001 | Screening service: pipeline | service | 2 | PRV-002 |
+| SCR-001 | Screening service: pipeline | service | 2 | MSG-001 |
 | SCR-002 | Screening service: references | service | 2 | MSG-001 |
 | SCR-003 | Set up screening steps | screen | 2 | CON-001 |
 | SCR-004 | Move people through screening | screen | 2 | CON-001 |
@@ -325,7 +327,7 @@
 
 | Card | Title | Section | Wave | Depends on |
 | --- | --- | --- | ---: | --- |
-| TRN-001 | Training service: courses | service | 1 | - |
+| TRN-001 | Training service: courses | service | 2 | MSG-001 |
 | TRN-002 | Training service: credentials | service | 2 | MSG-001 |
 | TRN-003 | Build a training course | screen | 2 | CON-001 |
 | TRN-004 | Check uploaded credentials | screen | 2 | CON-001 |
@@ -344,7 +346,7 @@
 | Card | Title | Section | Wave | Depends on |
 | --- | --- | --- | ---: | --- |
 | WVR-001 | Waiver service: templates | service | 2 | MSG-001 |
-| WVR-002 | Waiver service: signing | service | 1 | - |
+| WVR-002 | Waiver service: signing | service | 2 | MSG-001 |
 | WVR-003 | Create a waiver | screen | 2 | CON-001 |
 | WVR-004 | See who signed a waiver | screen | 2 | CON-001 |
 | WVR-005 | Sign a waiver | portal | 2 | POR-001 |

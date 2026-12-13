@@ -154,6 +154,7 @@ private class PW_ConsoleGroupsResourceTest {
             'PW_Error_Grp_Minor_Needs_Guardian' => 400,
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
+            'PW_Error_Shf_Ends_Before_Start' => 400,
             'PW_Error_Too_Many' => 400,
             'PW_Error_Validation' => 400
         };
@@ -230,9 +231,10 @@ private class PW_ConsoleGroupsResourceTest {
 
         /**
          * Records Groups.listTeamDayRequests and answers with a sample.
-         * @param statuses Statuses. Each one of: New, Scheduled, Declined, Completed. At most 200
-         *     items.
-         * @return one entry per item: a team day request.
+         * @param statuses Statuses. Each one of: New, In Review, Scheduled, Declined, Completed. At
+         *     most 200 items.
+         * @return one entry per item: a team day request, flagged with the closed dates that fall
+         *     inside its dates.
          */
         public List<PW_TeamDayViewDto> listTeamDayRequests(List<String> statuses) {
             return (List<PW_TeamDayViewDto>) RECORDER.answer('listTeamDayRequests', new List<Object>{ statuses }, new List<PW_TeamDayViewDto>{ new PW_TeamDayViewDto() });
@@ -241,7 +243,7 @@ private class PW_ConsoleGroupsResourceTest {
         /**
          * Records Groups.convertTeamDay and answers with a sample.
          * @param request Request.
-         * @return a team day request.
+         * @return a team day request, flagged with the closed dates that fall inside its dates.
          */
         public PW_TeamDayViewDto convertTeamDay(PW_ConvertTeamDayDto request) {
             return (PW_TeamDayViewDto) RECORDER.answer('convertTeamDay', new List<Object>{ request }, new PW_TeamDayViewDto());
@@ -289,10 +291,10 @@ private class PW_ConsoleGroupsResourceTest {
          * Records Groups.requestVerificationLetter and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
          * @param requirementId Requirement id.
-         * @return progress toward a service requirement.
+         * @return the requirement and its letter.
          */
-        public PW_ServiceRequirementViewDto requestVerificationLetter(PW_Identity identity, Id requirementId) {
-            return (PW_ServiceRequirementViewDto) RECORDER.answer('requestVerificationLetter', new List<Object>{ identity, requirementId }, new PW_ServiceRequirementViewDto());
+        public PW_LetterResultDto requestVerificationLetter(PW_Identity identity, Id requirementId) {
+            return (PW_LetterResultDto) RECORDER.answer('requestVerificationLetter', new List<Object>{ identity, requirementId }, new PW_LetterResultDto());
         }
     }
 }

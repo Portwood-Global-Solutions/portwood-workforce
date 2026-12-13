@@ -159,6 +159,19 @@ private class PW_KioskContractTest {
     }
 
     @IsTest
+    static void getKioskOfflineRosterReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_KioskServices.offline().getKioskOfflineRoster(null);
+                Assert.fail('getKioskOfflineRoster should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Kiosk.getKioskOfflineRoster', PW_ContractSupport.lastNotImplemented, 'The Offline part should answer getKioskOfflineRoster');
+            }
+        }
+    }
+
+    @IsTest
     static void syncOfflineActionsReachesItsPart() {
         useStub();
         System.runAs(runner()) {

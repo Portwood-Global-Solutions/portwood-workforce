@@ -5,7 +5,5 @@
     <defaultValue>false</defaultValue>
     <inlineHelpText>Checked for work done off site.</inlineHelpText>
     <label>Remote</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

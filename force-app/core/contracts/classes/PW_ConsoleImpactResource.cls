@@ -32,9 +32,10 @@ global with sharing class PW_ConsoleImpactResource {
     }
 
     /**
-     * The JSON body of Impact.saveMetric: save an outcome the org counts.
+     * The JSON body of Impact.saveMetric: save an outcome the org counts. Retire one by saving it
+     * with active false.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
      */
     public class SaveMetricCall implements PW_ContractSupport.Call {
         public PW_ImpactMetricDraftDto draft;
@@ -49,7 +50,8 @@ global with sharing class PW_ConsoleImpactResource {
     }
 
     /**
-     * The JSON body of Impact.listMetrics: the org's outcomes with totals this year.
+     * The JSON body of Impact.listMetrics: the org's outcomes with totals this year and how many
+     * entries each has.
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
      */
@@ -64,9 +66,9 @@ global with sharing class PW_ConsoleImpactResource {
     }
 
     /**
-     * The JSON body of Impact.logImpact: staff log outcomes.
+     * The JSON body of Impact.logImpact: staff log outcomes, one RecordResult per entry.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value.
      */
     public class LogImpactCall implements PW_ContractSupport.Call {
@@ -120,9 +122,10 @@ global with sharing class PW_ConsoleImpactResource {
 
     /**
      * The JSON body of Impact.generateFunderDocument: print the impact report through the document
-     * provider (PDF natively, branded with DocGen).
+     * provider (PDF natively, branded with DocGen), with the org logo from the setting logoFile
+     * when one is set.
      *
-     * Callers: staff. Budget: 7 SOQL, 1 DML, 9000 ms CPU, 10000 KB heap. Errors:
+     * Callers: staff. Budget: 8 SOQL, 1 DML, 9000 ms CPU, 10000 KB heap. Errors:
      * PW_Error_Validation, PW_Error_Rec_No_Document_Provider.
      */
     public class GenerateFunderDocumentCall implements PW_ContractSupport.Call {

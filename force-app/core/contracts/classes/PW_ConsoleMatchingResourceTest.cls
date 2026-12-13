@@ -147,11 +147,12 @@ private class PW_ConsoleMatchingResourceTest {
          * Records Matching.recommendShifts and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
          * @param limitCount Limit count.
+         * @param chapters Chapters. One of: All, Followed.
          * @return one entry per item: a shift suggested to a volunteer, with the reason in plain
          *     words.
          */
-        public List<PW_RecommendedShiftDto> recommendShifts(PW_Identity identity, Integer limitCount) {
-            return (List<PW_RecommendedShiftDto>) RECORDER.answer('recommendShifts', new List<Object>{ identity, limitCount }, new List<PW_RecommendedShiftDto>{ new PW_RecommendedShiftDto() });
+        public List<PW_RecommendedShiftDto> recommendShifts(PW_Identity identity, Integer limitCount, String chapters) {
+            return (List<PW_RecommendedShiftDto>) RECORDER.answer('recommendShifts', new List<Object>{ identity, limitCount, chapters }, new List<PW_RecommendedShiftDto>{ new PW_RecommendedShiftDto() });
         }
     }
 

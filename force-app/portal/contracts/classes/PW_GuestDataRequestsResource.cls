@@ -32,29 +32,32 @@ global without sharing class PW_GuestDataRequestsResource {
 
     /**
      * The JSON body of DataRequests.requestMyDataAction: the signed-in volunteer asks for a copy of
-     * their data or for deletion.
+     * their data, a correction, or deletion. The request is Received, due in 30 days, and
+     * PW_Data_Request_Received is sent. One open request of each kind at a time.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 2 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Drq_Already_Requested.
+     * Callers: guestToken. Budget: 3 SOQL, 2 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation, PW_Error_Drq_Already_Requested, PW_Error_Drq_Details_Needed.
      */
     public class RequestMyDataActionCall implements PW_ContractSupport.Call {
         public String session;
-        public String kind;
+        public PW_DataRequestInputDto request;
 
         /**
          * Calls DataRequests.requestMyDataAction.
          * @return the operation result
          */
         public Object call() {
-            return PW_DataRequestsServices.requests().requestMyDataAction(PW_ContractSupport.resolve(session, SELF), kind);
+            return PW_DataRequestsServices.requests().requestMyDataAction(PW_ContractSupport.resolve(session, SELF), request);
         }
     }
 
     /**
      * The JSON body of DataRequests.downloadMyData: everything Portwood holds about the signed-in
-     * volunteer, as a JSON file.
+     * volunteer, as one JSON document in the answer (no digests, session fields, or staff-only
+     * fields). Nothing is stored. An open Copy of My Data request for the person is marked
+     * Completed. Limited per person and address (setting formsPerHour).
      *
-     * Callers: guestToken. Budget: 9 SOQL, 1 DML, 5000 ms CPU, 8000 KB heap. Errors:
+     * Callers: guestToken. Budget: 12 SOQL, 2 DML, 5000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Rate_Limited.
      */
     public class DownloadMyDataCall implements PW_ContractSupport.Call {

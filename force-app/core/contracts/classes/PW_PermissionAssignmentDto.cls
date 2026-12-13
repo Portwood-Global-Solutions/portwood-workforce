@@ -14,7 +14,8 @@ public inherited sharing class PW_PermissionAssignmentDto {
     public Id userId;
 
     /**
-     * Group name. At most 80 characters.
+     * Group name. One of: PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff,
+     * PW_Chapter_Coordinator, PW_Safety_Officer.
      */
     @AuraEnabled
     public String groupName;

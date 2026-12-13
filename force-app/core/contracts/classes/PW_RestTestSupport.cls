@@ -69,9 +69,19 @@ public class PW_RestTestSupport {
      * @return true when the platform lets the user call it
      */
     public static Boolean canCall(Id userId, String className) {
+        Set<Id> setIds = new Set<Id>();
+        Set<Id> groupIds = new Set<Id>();
+        for (PermissionSetAssignment assignment : [SELECT PermissionSetId, PermissionSetGroupId FROM PermissionSetAssignment WHERE AssigneeId = :userId WITH SYSTEM_MODE]) {
+            setIds.add(assignment.PermissionSetId);
+            groupIds.add(assignment.PermissionSetGroupId);
+        }
+        // A permission set group grants what its permission sets grant.
+        for (PermissionSetGroupComponent part : [SELECT PermissionSetId FROM PermissionSetGroupComponent WHERE PermissionSetGroupId IN :groupIds WITH SYSTEM_MODE]) {
+            setIds.add(part.PermissionSetId);
+        }
         return ![
             SELECT Parent.Name FROM SetupEntityAccess WHERE SetupEntityId IN (SELECT Id FROM ApexClass WHERE Name = :className AND NamespacePrefix = NULL)
-            AND ParentId IN (SELECT PermissionSetId FROM PermissionSetAssignment WHERE AssigneeId = :userId)
+            AND ParentId IN :setIds
             WITH SYSTEM_MODE
         ]
             .isEmpty();
@@ -100,19 +110,34 @@ public class PW_RestTestSupport {
     }
 
     /**
-     * Lists the Portwood permission sets (not profiles) that grant the Apex class.
+     * Lists the Portwood permission set groups, and the permission sets outside any group, that
+     * grant the Apex class (not profiles). A permission set inside a group counts as its groups.
      * @param className the class
-     * @return the permission set API names
+     * @return the group and permission set API names
      */
     public static Set<String> setsGranting(String className) {
-        Set<String> names = new Set<String>();
+        Map<Id, String> granting = new Map<Id, String>();
         for (SetupEntityAccess grant : [
-            SELECT Parent.Name FROM SetupEntityAccess WHERE SetupEntityId IN (SELECT Id FROM ApexClass WHERE Name = :className AND NamespacePrefix = NULL)
-            AND Parent.IsOwnedByProfile = FALSE
+            SELECT ParentId, Parent.Name FROM SetupEntityAccess WHERE SetupEntityId IN (SELECT Id FROM ApexClass WHERE Name = :className AND NamespacePrefix = NULL)
+            AND Parent.IsOwnedByProfile = FALSE AND Parent.PermissionSetGroupId = NULL
             WITH SYSTEM_MODE
         ]) {
             if (grant.Parent.Name.startsWith('PW_')) {
-                names.add(grant.Parent.Name);
+                granting.put(grant.ParentId, grant.Parent.Name);
+            }
+        }
+        Set<String> names = new Set<String>();
+        Set<Id> inGroups = new Set<Id>();
+        for (PermissionSetGroupComponent part : [
+            SELECT PermissionSetId, PermissionSetGroup.DeveloperName FROM PermissionSetGroupComponent WHERE PermissionSetId IN :granting.keySet()
+            WITH SYSTEM_MODE
+        ]) {
+            names.add(part.PermissionSetGroup.DeveloperName);
+            inGroups.add(part.PermissionSetId);
+        }
+        for (Id setId : granting.keySet()) {
+            if (!inGroups.contains(setId)) {
+                names.add(granting.get(setId));
             }
         }
         return names;

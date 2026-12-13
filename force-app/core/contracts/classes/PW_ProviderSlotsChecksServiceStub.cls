@@ -8,7 +8,9 @@
  */
 public inherited sharing class PW_ProviderSlotsChecksServiceStub implements PW_IProviderSlotsChecksService {
     /**
-     * Not built yet: start checks; volunteers without consent get the consent form first.
+     * Not built yet: start checks; volunteers without consent get the consent form first (template
+     * PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety
+     * officers and admins; Screening calls it as the system for onboarding steps.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -17,7 +19,9 @@ public inherited sharing class PW_ProviderSlotsChecksServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: store background check results from Flow, an adapter, or the signed endpoint.
+     * Not built yet: store background check results from a Flow or an adapter, through the
+     * invocable action only: status, dates, and the provider's reference. A Needs Review result
+     * tells the safety officers (template PW_Check_Needs_Review).
      * @param results Results. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -26,9 +30,10 @@ public inherited sharing class PW_ProviderSlotsChecksServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: checks for the Safety Officer, the ones needing review first.
-     * @param statuses Statuses. Each one of: Requested, Consent Pending, In Progress, Needs Review,
-     *     Clear, Consider, Expired. At most 200 items.
+     * Not built yet: checks for the Safety Officer, the ones needing review first. Safety officers
+     * and admins only.
+     * @param statuses Statuses. Each one of: Consent Needed, Requested, In Progress, Clear, Needs
+     *     Review, Not Eligible, Cancelled, Expired. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_BackgroundCheckViewDto> listBackgroundChecks(List<String> statuses) {
@@ -36,8 +41,10 @@ public inherited sharing class PW_ProviderSlotsChecksServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: the Safety Officer clears a check or starts the adverse-action steps with
-     * their waiting period.
+     * Not built yet: the Safety Officer clears a check or starts the adverse-action steps:
+     * Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice
+     * Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the
+     * final notice (PW_Check_Adverse_Action).
      * @param review Review.
      * @return never returns; throws PW_Error_Not_Implemented
      */

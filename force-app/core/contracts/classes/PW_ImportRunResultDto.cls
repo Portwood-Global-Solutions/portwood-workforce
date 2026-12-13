@@ -14,7 +14,7 @@ public inherited sharing class PW_ImportRunResultDto {
     public Id batchId;
 
     /**
-     * Status. One of: Staged, Mapped, Trial Done, Running, Done, Undone, Failed.
+     * Status. One of: Draft, Mapped, Checked, Importing, Completed, Failed, Undone.
      */
     @AuraEnabled
     public String status;

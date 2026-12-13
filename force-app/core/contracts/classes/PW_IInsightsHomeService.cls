@@ -10,9 +10,10 @@
  */
 public interface PW_IInsightsHomeService {
     /**
-     * What needs doing today, each with the wizard that does it.
+     * What needs doing today, each with the wizard that does it, counted in user mode so each
+     * person sees only their own work (a coordinator gets no ChecksToReview).
      *
-     * Callers: staff. Budget: 9 SOQL, 0 DML, 2000 ms CPU.
+     * Callers: staff. Budget: 10 SOQL, 0 DML, 2000 ms CPU.
      * @return one entry per item: one line on the Console Home to-do list, with the wizard its blue
      *     button starts.
      */

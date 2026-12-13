@@ -10,14 +10,8 @@ email.courseEnrollment.subject:
 
 email.courseEnrollment.body:
   customLabel: PW_Email_Course_Enrollment_Body
-  en: |-
-    You are signed up for {courseName}.
-
-    Start it here when you are ready: {courseLink}
-  es: |-
-    Estás inscrito en {courseName}.
-
-    Empieza aquí cuando quieras: {courseLink}
+  en: 'You are signed up for {courseName}. Start it here when you are ready: {courseLink}'
+  es: 'Estás inscrito en {courseName}. Empieza aquí cuando quieras: {courseLink}'
   es_review: true
   description: Body of the email sent when a person was enrolled in a course.
 
@@ -30,10 +24,8 @@ email.proofApproved.subject:
 
 email.proofApproved.body:
   customLabel: PW_Email_Proof_Approved_Body
-  en: |-
-    We checked your {credentialName} and it is approved. It is good until {expiresOn}.
-  es: |-
-    Revisamos tu {credentialName} y está aprobado. Vale hasta el {expiresOn}.
+  en: 'We checked your {credentialName} and it is approved. It is good until {expiresOn}.'
+  es: 'Revisamos tu {credentialName} y está aprobado. Vale hasta el {expiresOn}.'
   es_review: true
   description: Body of the email sent when an uploaded credential was approved.
 
@@ -46,14 +38,8 @@ email.proofDeclined.subject:
 
 email.proofDeclined.body:
   customLabel: PW_Email_Proof_Declined_Body
-  en: |-
-    We could not approve your {credentialName}. {note}
-
-    You can upload it again here: {uploadLink}
-  es: |-
-    No pudimos aprobar tu {credentialName}. {note}
-
-    Puedes subirlo de nuevo aquí: {uploadLink}
+  en: 'We could not approve your {credentialName}. {note} You can upload it again here: {uploadLink}'
+  es: 'No pudimos aprobar tu {credentialName}. {note} Puedes subirlo de nuevo aquí: {uploadLink}'
   es_review: true
   description: Body of the email sent when an uploaded credential was not approved.
 
@@ -66,14 +52,8 @@ email.proofExpiring.subject:
 
 email.proofExpiring.body:
   customLabel: PW_Email_Proof_Expiring_Body
-  en: |-
-    Your {credentialName} ends on {expiresOn}. After that, you cannot sign up for shifts that need it.
-
-    Renew it here: {renewLink}
-  es: |-
-    Tu {credentialName} vence el {expiresOn}. Después de eso, no podrás anotarte en turnos que lo piden.
-
-    Renuévalo aquí: {renewLink}
+  en: 'Your {credentialName} ends on {expiresOn}. After that, you cannot sign up for shifts that need it. Renew it here: {renewLink}'
+  es: 'Tu {credentialName} vence el {expiresOn}. Después de eso, no podrás anotarte en turnos que lo piden. Renuévalo aquí: {renewLink}'
   es_review: true
   description: Body of the email sent when a credential will expire soon.
 
@@ -86,13 +66,7 @@ email.proofExpired.subject:
 
 email.proofExpired.body:
   customLabel: PW_Email_Proof_Expired_Body
-  en: |-
-    Your {credentialName} has ended, so shifts that need it are closed to you for now.
-
-    Renew it here: {renewLink}
-  es: |-
-    Tu {credentialName} venció, así que por ahora no puedes tomar turnos que lo piden.
-
-    Renuévalo aquí: {renewLink}
+  en: 'Your {credentialName} has ended, so shifts that need it are closed to you for now. Renew it here: {renewLink}'
+  es: 'Tu {credentialName} venció, así que por ahora no puedes tomar turnos que lo piden. Renuévalo aquí: {renewLink}'
   es_review: true
   description: Body of the email sent when a credential expired.

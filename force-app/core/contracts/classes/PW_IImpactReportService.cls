@@ -30,9 +30,10 @@ public interface PW_IImpactReportService {
     PW_FileLinkDto exportHoursCsv(PW_ImpactReportQueryDto query);
 
     /**
-     * Print the impact report through the document provider (PDF natively, branded with DocGen).
+     * Print the impact report through the document provider (PDF natively, branded with DocGen),
+     * with the org logo from the setting logoFile when one is set.
      *
-     * Callers: staff. Budget: 7 SOQL, 1 DML, 9000 ms CPU, 10000 KB heap. Errors:
+     * Callers: staff. Budget: 8 SOQL, 1 DML, 9000 ms CPU, 10000 KB heap. Errors:
      * PW_Error_Validation, PW_Error_Rec_No_Document_Provider.
      * @param query Query.
      * @param format Format. One of: Csv, Pdf, Word.

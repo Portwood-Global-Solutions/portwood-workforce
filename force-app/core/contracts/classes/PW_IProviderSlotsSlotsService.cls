@@ -20,7 +20,8 @@ public interface PW_IProviderSlotsSlotsService {
     List<PW_SlotStatusDto> getSlotStatuses();
 
     /**
-     * Pick a slot's adapter; saving checks that the Flow or class exists.
+     * Pick a slot's adapter; saving checks that the Flow or class exists and deploys the Provider
+     * Adapter record (custom metadata, with no callout). Admins only.
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Prv_Bad_Adapter.
@@ -33,13 +34,14 @@ public interface PW_IProviderSlotsSlotsService {
      * Send a test request through a slot and report whether a result came back.
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Prv_Slot_Not_Ready.
-     * @param slot Slot. One of: Background Checks, Payments, Donations, Stipends.
+     * @param slot Slot. One of: Background Check, Payment, Donation, Stipend.
      * @return whether a slot is ready, and the reason in plain words when it isn't.
      */
     PW_SlotStatusDto sendTestRequest(String slot);
 
     /**
-     * Store gifts from the donation slot.
+     * Store gifts from the donation slot, through the invocable action only. A repeated
+     * providerReference is refused.
      *
      * Callers: system. Budget: 2 SOQL, 1 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Replayed_Result.
@@ -50,7 +52,8 @@ public interface PW_IProviderSlotsSlotsService {
     List<PW_RecordResultDto> recordGifts(List<PW_GiftInputDto> gifts);
 
     /**
-     * The org's donation link for the Give button, or none when the slot is off.
+     * The org's donation link (the active Donation adapter's Give Link) for the Give button, or
+     * none when it is blank.
      *
      * Callers: public. Budget: 1 SOQL, 0 DML, 200 ms CPU.
      * @return the string result

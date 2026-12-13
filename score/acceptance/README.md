@@ -58,12 +58,13 @@ Feature: Assignment
 | `@public`                   | No session at all (`public` callers)                                                                              | Published lists, the apply form, sign-in                                                                                           |
 | `@system`                   | Another service, a job, a trigger, or a Flow calls it                                                             | `system` callers with no person in the loop                                                                                        |
 | `@negative`                 | The call is refused or the answer is an error                                                                     | Error cases from the card's test plan                                                                                              |
-| `@security`                 | Session, scope, sharing, or user-mode checks                                                                      | Missing, expired, revoked, or forged sessions; another person's Id; a user without the permission set                              |
+| `@security`                 | Session, scope, sharing, or user-mode checks                                                                      | Missing, expired, revoked, or forged sessions; another person's Id; a user without the permission set group                              |
 | `@bulk`                     | 200 records (or the operation's `maxItems`) in one call, inside the contract's budget                             | At least one per service card                                                                                                      |
 | `@a11y`                     | Keyboard-only and axe checks                                                                                      | Screen, portal, and LWC cards                                                                                                      |
+| `@rehearsal`                | Needs a packaged install beside another product (such as NPSP), so it runs in the nightly rehearsal orgs           | Scenarios that read or write another package's fields through describe-guarded queries                                            |
 
 Tags go on one line above the scenario, in this order: cards, `@api`/`@ui`, `@op:`, caller,
-then `@negative`, `@security`, `@bulk`, `@a11y`.
+then `@negative`, `@security`, `@bulk`, `@a11y`, `@rehearsal`.
 
 ## Writing the steps
 

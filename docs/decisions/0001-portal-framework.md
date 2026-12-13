@@ -92,7 +92,7 @@ So a website can link to the portal or use a script embed, but it cannot put the
 8. Pick the external profile:
    - Either Setup > Digital Experiences > **Settings** > check **Allow using standard external profiles for self-registration, user creation, and login** > Save,
    - or clone the Customer Community User profile and use the clone.
-9. For each volunteer: open the Contact > **Enable Customer User** > choose the license and profile from step 8 > Save. Then on the new user: **Permission Set Assignments** > add the portal user permission set > Save. Do **not** add members under Workspaces > Administration > Members; see Upgrade risks.
+9. For each volunteer: open the Contact > **Enable Customer User** > choose the license and profile from step 8 > Save. Then on the new user: **Permission Set Group Assignments** > add **Portwood Volunteer (Portal)** (`PW_Volunteer_Portal`) > Save. Do **not** add members under Workspaces > Administration > Members; see Upgrade risks.
 
 **Optional**
 
@@ -105,7 +105,7 @@ Apex can do these, so the setup assistant should do them instead of the admin:
 - **Assign `PW_Guest` to the site guest user** (a `PermissionSetAssignment` insert; step 3 above).
 - **Check the site is active** and show step 4 if it is not.
 - **Check portal account owners have a role**, and list the accounts that fail (step 7).
-- **Assign the portal user permission set** when a volunteer gets a site login (step 9).
+- **Assign the `PW_Volunteer_Portal` permission set group** when a volunteer gets a site login (step 9).
 
 Apex cannot do these, so the assistant must guide the admin through the clicks:
 

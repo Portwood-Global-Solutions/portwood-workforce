@@ -8,13 +8,13 @@
  */
 public inherited sharing class PW_CredentialUploadDto {
     /**
-     * Credential type. At most 80 characters.
+     * Credential type. One of: Certification, License, Other.
      */
     @AuraEnabled
     public String credentialType;
 
     /**
-     * Name. At most 120 characters.
+     * Saved as Credential Name. At most 80 characters.
      */
     @AuraEnabled
     public String name;

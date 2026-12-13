@@ -109,7 +109,7 @@ private class PW_ConsoleProviderSlotsResourceTest {
     static void listBackgroundChecksTakesABulkList() {
         useDoubles();
         System.runAs(runner()) {
-            RestResponse response = post('listBackgroundChecks', new Map<String, Object>{ 'statuses' => PW_RestTestSupport.many('Requested', 200) });
+            RestResponse response = post('listBackgroundChecks', new Map<String, Object>{ 'statuses' => PW_RestTestSupport.many('Consent Needed', 200) });
             Assert.areEqual(200, response.statusCode, 'listBackgroundChecks should take 200 items in one call');
             Assert.areEqual(200, ((List<Object>) RECORDER.args[0]).size(), 'listBackgroundChecks should hand every item to its part');
         }
@@ -197,6 +197,7 @@ private class PW_ConsoleProviderSlotsResourceTest {
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
             'PW_Error_Prv_Bad_Adapter' => 400,
+            'PW_Error_Prv_Needs_Note' => 400,
             'PW_Error_Prv_Slot_Not_Ready' => 400,
             'PW_Error_Prv_Waiting_Period' => 400,
             'PW_Error_Too_Many' => 400,
@@ -233,7 +234,7 @@ private class PW_ConsoleProviderSlotsResourceTest {
 
         /**
          * Records ProviderSlots.sendTestRequest and answers with a sample.
-         * @param slot Slot. One of: Background Checks, Payments, Donations, Stipends.
+         * @param slot Slot. One of: Background Check, Payment, Donation, Stipend.
          * @return whether a slot is ready, and the reason in plain words when it isn't.
          */
         public PW_SlotStatusDto sendTestRequest(String slot) {
@@ -263,7 +264,8 @@ private class PW_ConsoleProviderSlotsResourceTest {
         /**
          * Records ProviderSlots.requestBackgroundChecks and answers with a sample.
          * @param request Request.
-         * @return one entry per item: a published request and its id for matching the result.
+         * @return one entry per item: a published request and its Correlation ID, which the result
+         *     must bring back.
          */
         public List<PW_ProviderRequestResultDto> requestBackgroundChecks(PW_BackgroundCheckRequestDto request) {
             return (List<PW_ProviderRequestResultDto>) RECORDER.answer('requestBackgroundChecks', new List<Object>{ request }, new List<PW_ProviderRequestResultDto>{ new PW_ProviderRequestResultDto() });
@@ -281,8 +283,8 @@ private class PW_ConsoleProviderSlotsResourceTest {
 
         /**
          * Records ProviderSlots.listBackgroundChecks and answers with a sample.
-         * @param statuses Statuses. Each one of: Requested, Consent Pending, In Progress, Needs
-         *     Review, Clear, Consider, Expired. At most 200 items.
+         * @param statuses Statuses. Each one of: Consent Needed, Requested, In Progress, Clear,
+         *     Needs Review, Not Eligible, Cancelled, Expired. At most 200 items.
          * @return one entry per item: a check for the Safety Officer.
          */
         public List<PW_BackgroundCheckViewDto> listBackgroundChecks(List<String> statuses) {
@@ -324,11 +326,12 @@ private class PW_ConsoleProviderSlotsResourceTest {
          * Records ProviderSlots.decideExpenseClaims and answers with a sample.
          * @param claimIds Claim ids. At most 200 items.
          * @param outcome Outcome. One of: Approved, Declined.
+         * @param note Note. At most 255 characters. Optional.
          * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never
          *     fail as a whole for one bad record.
          */
-        public List<PW_RecordResultDto> decideExpenseClaims(List<Id> claimIds, String outcome) {
-            return (List<PW_RecordResultDto>) RECORDER.answer('decideExpenseClaims', new List<Object>{ claimIds, outcome }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
+        public List<PW_RecordResultDto> decideExpenseClaims(List<Id> claimIds, String outcome, String note) {
+            return (List<PW_RecordResultDto>) RECORDER.answer('decideExpenseClaims', new List<Object>{ claimIds, outcome, note }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
         }
 
         /**

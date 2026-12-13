@@ -14,7 +14,7 @@ public inherited sharing class PW_OrgProfileInputDto {
     public String organizationName;
 
     /**
-     * Logo. Optional.
+     * Saved as a file; its Id goes in Logo File (PW_Logo_File__c). Optional.
      */
     @AuraEnabled
     public PW_FileInputDto logo;
@@ -26,13 +26,14 @@ public inherited sharing class PW_OrgProfileInputDto {
     public String identityMode;
 
     /**
-     * Sender address id. Optional.
+     * A verified OrgWideEmailAddress; its address goes in Sender Address (PW_Sender_Email__c).
+     * Optional.
      */
     @AuraEnabled
     public Id senderAddressId;
 
     /**
-     * Time zone. At most 40 characters.
+     * Saved as Default Time Zone (PW_Default_Time_Zone__c). At most 40 characters.
      */
     @AuraEnabled
     public String timeZone;

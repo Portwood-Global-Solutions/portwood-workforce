@@ -5,7 +5,5 @@
     <defaultValue>false</defaultValue>
     <inlineHelpText>Checked to email a printable certificate when someone reaches it.</inlineHelpText>
     <label>Email Certificate</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

@@ -5,7 +5,7 @@
  * Progress toward a service requirement.
  *
  * Used by Groups.saveServiceRequirement, Groups.listServiceRequirements,
- * Groups.listMyServiceRequirements, Groups.requestVerificationLetter.
+ * Groups.listMyServiceRequirements.
  */
 public inherited sharing class PW_ServiceRequirementViewDto {
     /**
@@ -27,7 +27,7 @@ public inherited sharing class PW_ServiceRequirementViewDto {
     public String contactName;
 
     /**
-     * Kind. One of: Court, School, Scholarship, Employer, Other.
+     * Kind. One of: Court Ordered, School, Scholarship, Employer, Other.
      */
     @AuraEnabled
     public String kind;
@@ -45,19 +45,31 @@ public inherited sharing class PW_ServiceRequirementViewDto {
     public Decimal hoursDone;
 
     /**
-     * Due date.
+     * Due date. Optional.
      */
     @AuraEnabled
     public Date dueDate;
 
     /**
-     * Status. One of: Open, On Track, Behind, Met, Overdue.
+     * Status. One of: Active, Met, Overdue, Closed.
      */
     @AuraEnabled
     public String status;
 
     /**
-     * Letter. Optional.
+     * Pace. One of: On Track, Behind. Optional.
+     */
+    @AuraEnabled
+    public String pace;
+
+    /**
+     * Letter ready.
+     */
+    @AuraEnabled
+    public Boolean letterReady;
+
+    /**
+     * Staff only; blank in portal answers. Optional.
      */
     @AuraEnabled
     public PW_FileLinkDto letter;

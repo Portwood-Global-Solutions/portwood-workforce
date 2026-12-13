@@ -435,17 +435,17 @@ objects:
         label: Check Class
         required: true
         help: The Apex class that runs the check.
-      PW_Order__c:
-        type: Number(3,0)
-        label: Order
-        required: true
-        help: Checks run from low to high.
       PW_Applies_To__c:
         type: Picklist
         label: Applies To
         values: [All, Volunteer, Staff]
         default: All
         help: Which worker type the check runs for.
+      PW_Order__c:
+        type: Number(3,0)
+        label: Order
+        required: true
+        help: Checks run from low to high.
       PW_Blocking__c:
         type: Checkbox
         label: Blocking

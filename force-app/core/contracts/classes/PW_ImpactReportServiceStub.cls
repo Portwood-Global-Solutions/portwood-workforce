@@ -27,7 +27,7 @@ public inherited sharing class PW_ImpactReportServiceStub implements PW_IImpactR
 
     /**
      * Not built yet: print the impact report through the document provider (PDF natively, branded
-     * with DocGen).
+     * with DocGen), with the org logo from the setting logoFile when one is set.
      * @param query Query.
      * @param format Format. One of: Csv, Pdf, Word.
      * @return never returns; throws PW_Error_Not_Implemented

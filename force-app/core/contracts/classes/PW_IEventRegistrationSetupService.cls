@@ -21,10 +21,13 @@ public interface PW_IEventRegistrationSetupService {
     PW_EventViewDto saveEventDraft(PW_EventDraftDto draft);
 
     /**
-     * Publish an event and its public page.
+     * Publish an event and its public page. A ticket type with a price needs the payments slot
+     * ready (ProviderSlots.getSlotStatuses), or the call answers PW_Error_Prv_Slot_Not_Ready. When
+     * the event has a Campaign, its Campaign Member Statuses are set to the registration statuses
+     * (Registered, Waitlisted, Attended as responded, No Show, Cancelled).
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Evt_No_Tickets.
+     * Callers: staff. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Evt_No_Tickets, PW_Error_Prv_Slot_Not_Ready.
      * @param eventId Event id.
      * @return an event for staff.
      */
@@ -40,7 +43,9 @@ public interface PW_IEventRegistrationSetupService {
     List<PW_EventViewDto> listEvents(PW_EventQueryDto query);
 
     /**
-     * Mirror registrations to Campaign Members when the event has a Campaign.
+     * Mirror registrations to Campaign Members when the event has a Campaign: one member per
+     * registrant, Status the Registration Status (Registered, Waitlisted, Attended, No Show,
+     * Cancelled), so running it again changes nothing.
      *
      * Callers: system. Budget: 3 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many.
      * @param registrationIds Registration ids. At most 200 items.

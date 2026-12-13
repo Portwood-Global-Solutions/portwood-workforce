@@ -8,8 +8,11 @@
  */
 public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_IPortalIdentitySignInService {
     /**
-     * Not built yet: email a one-time link and 6-digit code; identical answer and timing for every
-     * email; rate-limited by email and IP.
+     * Not built yet: email a one-time link and 6-digit code (PW_Login_Link); identical answer and
+     * timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing,
+     * both cases do the same work: one rate-limit write, one Login Challenge insert, and one
+     * Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a
+     * session, and the Queueable sends nothing.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -82,5 +85,16 @@ public inherited sharing class PW_PortalIdentitySignInServiceStub implements PW_
      */
     public Integer revokeSessions(List<Id> contactIds) {
         throw PW_ContractSupport.notImplemented('PortalIdentity.revokeSessions');
+    }
+
+    /**
+     * Not built yet: make one Login Challenge per person, so a welcome email can carry a link that
+     * signs them in once. The link works for welcomeLinkDays (default 7). People with no email, or
+     * not Active, get no link and are left out of the answer.
+     * @param contactIds Contact ids. At most 200 items.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_WelcomeLinkDto> issueWelcomeLinks(List<Id> contactIds) {
+        throw PW_ContractSupport.notImplemented('PortalIdentity.issueWelcomeLinks');
     }
 }

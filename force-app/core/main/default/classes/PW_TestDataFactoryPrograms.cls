@@ -449,7 +449,9 @@ public class PW_TestDataFactoryPrograms {
 
     /**
      * @description Builds Program records (PW_Program__c). A program or campaign that groups roles,
-     * shifts, and events, such as Food Pantry or Youth Mentoring.
+     * shifts, and events, such as Food Pantry or Youth Mentoring. Private, so chapter coordinators
+     * see only their chapter's programs (and with them their roles, shifts, events, and sign-ups);
+     * other staff keep seeing all through View All.
      */
     public class ProgramBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Program__c.SObjectType)

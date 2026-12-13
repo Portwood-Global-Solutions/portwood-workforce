@@ -19,7 +19,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Sort" has Confirmed Assignments for these volunteers:
       | name       | Email            | Email Opt Out (HasOptedOutOfEmail) |
       | Ava Reed   | ava@example.org  | false                              |
@@ -40,7 +40,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Messaging.previewAudience with kind "Shift" and no recordId
     Then the call is refused with "PW_Error_Validation"
 
@@ -50,7 +50,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     And Shift "Saturday Sort" has 3 Confirmed Assignments
     When "Una Unlisted" calls Messaging.previewAudience for Shift "Saturday Sort"
@@ -62,7 +62,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the Portwood Settings Bulk Send Wait (Minutes) is 5
     And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", and "Cy Lane", and "Cy Lane" has Email Opt Out checked
     When "Casey Coordinator" calls Messaging.sendMessage with:
@@ -92,7 +92,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Sort" has Confirmed Assignments only for "Cy Lane", who has Email Opt Out checked, and "Ned Nomail", who has no email
     When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with subject "Hello" and a body
     Then the call is refused with "PW_Error_Msg_No_Recipients"
@@ -104,7 +104,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
     And these cases, each tried on its own:
       | subject | body          |
@@ -121,7 +121,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
     When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with sendAt yesterday
     Then the call is refused with "PW_Error_Validation"
@@ -132,7 +132,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Casey Coordinator" queued a Bulk Send "Parking has moved" to 2 people 1 minute ago
     When "Casey Coordinator" calls Messaging.stopSend with:
       """json
@@ -149,7 +149,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Bulk Send "Parking has moved" with Status "Sent" whose Messages have Status "Sent"
     When "Casey Coordinator" calls Messaging.stopSend for Bulk Send "Parking has moved"
     Then the call is refused with "PW_Error_Msg_Too_Late_To_Stop"
@@ -160,7 +160,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Messaging.stopSend with the Id of a deleted Bulk Send
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -170,7 +170,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Bulk Send "Parking has moved" queued 1 minute ago to 2 people by "Casey Coordinator"
     And a Bulk Send "Old news" with Status "Sent"
     And a Bulk Send "Never mind" with Status "Stopped"
@@ -183,7 +183,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the Portwood Settings Quiet Hours Start is 21 and Quiet Hours End is 8
     And the time in the org's Default Time Zone is 22:30
     And these volunteers:
@@ -213,7 +213,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Cy Lane" with Email Opt Out checked
     When the system calls Messaging.sendTemplated with one send to "Cy Lane" for template "PW_Shift_Confirmation"
     Then the call returns one RecordResult with success false and an errorKey
@@ -225,7 +225,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Salesforce's daily single-email limit for the org is used up
     When the system calls Messaging.sendTemplated with one send to "Ava Reed" for template "PW_Shift_Confirmation"
     Then the call is refused with "PW_Error_Msg_Daily_Limit"
@@ -237,7 +237,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 201 volunteers with email addresses
     When the system calls Messaging.sendTemplated with one send to each of the 201 volunteers
     Then the call is refused with "PW_Error_Too_Many"
@@ -249,7 +249,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 volunteers with email addresses
     When the system calls Messaging.sendTemplated with one send to each of the 200 volunteers
     Then the call returns 200 RecordResults with success true
@@ -261,7 +261,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Bulk Send "Parking has moved" queued 6 minutes ago to "Ava Reed" and "Ben Ortiz"
     And a Bulk Send "Still held" queued 1 minute ago to "Ava Reed"
     When the system calls Messaging.releaseHeldSends with asOf now
@@ -275,7 +275,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Bulk Send queued 6 minutes ago to 200 volunteers with email addresses
     When PW_HeldSendJob runs one batch of 200
     Then the batch stays within 3 SOQL queries, 2 DML statements, and 8000 ms of CPU
@@ -287,7 +287,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the Portwood Settings First Reminder (Hours Before) is 24 and Second Reminder (Hours Before) is 2
     And a Shift "Tomorrow Sort" for Role "Sorter" that starts 23 hours from now
     And "Ava Reed" has a Confirmed Assignment on "Tomorrow Sort" with Shift Reminders checked
@@ -305,7 +305,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the Portwood Settings First Reminder (Hours Before) is 24 and Second Reminder (Hours Before) is 2
     And "Ava Reed" has a Confirmed Assignment on a Shift that starts 23 hours from now
     And the system already called Messaging.sendReminders with asOf now
@@ -319,7 +319,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 Confirmed Assignments on Shifts that start 23 hours from now, each person with Shift Reminders checked
     When PW_ReminderJob runs one batch of 200
     Then the batch stays within 5 SOQL queries, 2 DML statements, and 8000 ms of CPU
@@ -335,7 +335,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" sent an Inbound Message "Can I bring my son?" 1 hour ago that nobody has read
     And "Ben Ortiz" sent an Inbound Message "Thanks!" 2 days ago that "Casey Coordinator" has read
     When "Casey Coordinator" calls Messaging.listThreads with:
@@ -350,7 +350,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has an unread Inbound Message and "Ben Ortiz" has only read Messages
     When "Casey Coordinator" calls Messaging.listThreads with unreadOnly true and limitCount 50
     Then the call returns only the thread for "Ava Reed"
@@ -361,7 +361,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Messaging.listThreads with unreadOnly false and limitCount 0
     Then the call is refused with "PW_Error_Validation"
 
@@ -371,7 +371,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     And "Ava Reed" has an unread Inbound Message
     When "Una Unlisted" calls Messaging.listThreads with unreadOnly false and limitCount 50
@@ -383,7 +383,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 volunteers who each sent an Inbound Message
     When "Casey Coordinator" calls Messaging.listThreads with unreadOnly false and limitCount 200
     Then the call returns 200 ThreadViews
@@ -395,7 +395,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" sent an Inbound Message "Can I bring my son?" with Thread Key "T-1"
     When "Casey Coordinator" calls Messaging.replyToVolunteer with:
       """json
@@ -410,7 +410,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Salesforce's daily single-email limit for the org is used up
     And "Ava Reed" sent an Inbound Message "Can I bring my son?"
     When "Casey Coordinator" calls Messaging.replyToVolunteer for "Ava Reed" with bodyText "Yes."
@@ -422,7 +422,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Messaging.replyToVolunteer for "Ava Reed" with a blank bodyText
     Then the call is refused with "PW_Error_Validation"
     And no Message is logged
@@ -433,7 +433,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" sent an Inbound Message "Can I bring my son?" and "Casey Coordinator" answered "Yes."
     And "Ben Ortiz" has his own Messages with the org
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -447,7 +447,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with:
       """json
@@ -462,7 +462,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ben Ortiz" has a Message "Private note to Ben"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with bodyText "Hi" and inReplyToId the Id of "Private note to Ben"
@@ -475,7 +475,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with a blank bodyText
     Then the answer is HTTP 400 with label key "PW_Error_Validation"
@@ -486,7 +486,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     And "Ava Reed" already sent messages up to the limit from one IP address in this window
     When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with bodyText "One more"
@@ -499,7 +499,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed"
     And these cases, each tried on its own:
       | operation        | session                                                                   |
@@ -527,7 +527,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with News Email Opt-In checked and Preferred Language "es"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/getMyPreferences
@@ -539,7 +539,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 other volunteers with Messages and preferences
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/getMyPreferences
@@ -552,7 +552,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with News Email Opt-In checked and Preferred Language "en_US"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with:
@@ -579,7 +579,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     And these cases, each tried on its own:
       | bad answer                         |
@@ -597,7 +597,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And volunteers "Ava Reed" and "Ben Ortiz", both with News Email Opt-In checked
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with emailOptIn false and an extra field "contactId" set to "Ben Ortiz"
@@ -609,7 +609,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with a blank Calendar Feed Digest
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed twice
@@ -622,7 +622,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a Requested Assignment on Shift "Saturday Sort"
     And a reminder email to "Ava Reed" carries one-click Confirm, Cancel, and Unsubscribe links
     When the Confirm link's key is posted to portwood/v1/messaging/applyOneClick with no session:
@@ -639,7 +639,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a Confirmed Assignment on Shift "Saturday Sort"
     And a reminder email to "Ava Reed" carries one-click links
     And these cases, each tried on its own:
@@ -656,7 +656,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" already used the Cancel link from her reminder email
     When the same Cancel link's key is posted to portwood/v1/messaging/applyOneClick again
     Then the answer is HTTP 400 with label key "PW_Error_Msg_Link_Used"
@@ -668,7 +668,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When a random 64-character key is posted to portwood/v1/messaging/applyOneClick with no session
     Then the answer is HTTP 400 with label key "PW_Error_Msg_Link_Used"
     And no Assignment, Registration, or Contact changed
@@ -679,7 +679,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And one-click links from one IP address were already tried up to the limit in this window
     When a one-click key is posted to portwood/v1/messaging/applyOneClick from that IP address
     Then the answer is HTTP 429 with label key "PW_Error_Rate_Limited"
@@ -690,7 +690,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a Confirmed Assignment on Shift "Saturday Sort" and a Cancelled Assignment on another Shift
     And "Ben Ortiz" has a Confirmed Assignment on a third Shift
     And "Ava Reed" has a private calendar link
@@ -704,7 +704,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When a calendar app requests a feed from PW_GuestCalendarFeedResource with a random feed key
     Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
 
@@ -714,7 +714,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed"
     And these cases, each tried on its own:
       | operation         | session                                                                   |
@@ -743,7 +743,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shifts "Saturday Sort" and "Saturday Pack" next Saturday with 12 Confirmed Assignments between them, each person with an email address
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/send-message", picks the people on Saturday shifts, writes the subject "Parking has moved" and a message, and clicks the blue Send button on the review step
@@ -756,7 +756,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Sort" has Confirmed Assignments for 5 people, and 2 of them have Email Opt Out checked
     When "Casey Coordinator" picks Shift "Saturday Sort" as the audience in the wizard at "#/send-message" and goes on to the review step
     Then the review step says 3 people will get it and 2 opted out
@@ -768,7 +768,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Casey Coordinator" sent "Parking has moved" through the wizard 1 minute ago
     When "Casey Coordinator" clicks the red Stop sending button for "Parking has moved"
     Then the screen says the send was stopped and it leaves the list of held sends
@@ -780,7 +780,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/send-message", answers only the required steps, and clicks only the blue button
     Then the wizard reaches Send and Messaging.sendMessage was called
@@ -791,7 +791,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" picks an audience at "#/send-message", writes a subject, clicks the red Stop button, and opens the wizard again
     Then the wizard resumes with the audience and subject kept
     And Back is a plain link, not a button
@@ -802,7 +802,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | operation       | labelKey                      | message                                                 |
       | previewAudience | PW_Error_Validation           | Something needs a fix. Check the answers marked in red. |
@@ -820,7 +820,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And listPendingSends returns 200 PendingSends
     When "Casey Coordinator" opens the held sends list at "#/send-message"
     Then the list is paged, sorted by send time, and every row is reachable by keyboard
@@ -831,7 +831,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" opens the Console at "#/send-message" and uses only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
@@ -846,7 +846,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" sent an Inbound Message "Can I bring my son?" that nobody has read
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/inbox", opens the thread with "Ava Reed", types "Yes, if he is 12 or older.", and clicks the blue Send button
@@ -860,7 +860,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Cy Lane" has Email Opt Out checked and sent an Inbound Message "Please call me"
     When "Casey Coordinator" replies "I will call you today." to "Cy Lane" at "#/inbox"
     Then the reply is sent and an Outbound Message to "Cy Lane" is logged
@@ -871,7 +871,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ben Ortiz" wrote 2 days ago, "Ava Reed" wrote 1 hour ago, and "Cy Lane" wrote yesterday
     When "Casey Coordinator" opens the Console at "#/inbox"
     Then the threads are listed as "Ava Reed", "Cy Lane", "Ben Ortiz"
@@ -882,7 +882,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | operation        | labelKey                 | message                                                                  |
       | listThreads      | PW_Error_Validation      | Something needs a fix. Check the answers marked in red.                  |
@@ -897,7 +897,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And listThreads returns 200 ThreadViews
     When "Casey Coordinator" opens the Console at "#/inbox"
     Then the list is paged, newest first, and every thread is reachable by keyboard
@@ -908,7 +908,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" opens the Console at "#/inbox" and uses only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
@@ -923,7 +923,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Casey Coordinator" sent "Ava Reed" the message "Can you lead next week?"
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/my-messages", types "Yes, I can." under the coordinator's message, and clicks the blue Send button
@@ -936,7 +936,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has News Email Opt-In checked
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the preferences on "#/my-messages", chooses to hear from the org in the portal only, and clicks the blue Save button
@@ -949,7 +949,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has News Email Opt-In checked and got a news email with a one-click Unsubscribe link
     When "Ava Reed" opens the Unsubscribe link in the portal with no session, and then opens it again
     Then the first visit says she will get no more of these emails and Contact "Ava Reed" has News Email Opt-In unchecked
@@ -961,7 +961,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     And these cases, each tried on its own:
       | operation         | labelKey                | message                                                            |
@@ -979,7 +979,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And nobody is signed in to the portal
     When the visitor opens the portal at "#/my-messages"
     Then the page shows Sign in
@@ -991,7 +991,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     And her Portal Session is revoked
     When "Ava Reed" opens the portal at "#/my-messages"
@@ -1004,7 +1004,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens a one-click Confirm link from her email
     Then the request to applyOneClick holds only the actionKey and no session field
@@ -1015,7 +1015,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens "#/my-messages" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
     Then every control is reachable with visible focus and nothing is cut off
@@ -1027,7 +1027,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And listMyMessages returns 200 MessageViews
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/my-messages"

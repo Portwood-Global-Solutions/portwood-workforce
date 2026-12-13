@@ -17,7 +17,11 @@ public inherited sharing class PW_EventRegistrationSetupServiceStub implements P
     }
 
     /**
-     * Not built yet: publish an event and its public page.
+     * Not built yet: publish an event and its public page. A ticket type with a price needs the
+     * payments slot ready (ProviderSlots.getSlotStatuses), or the call answers
+     * PW_Error_Prv_Slot_Not_Ready. When the event has a Campaign, its Campaign Member Statuses are
+     * set to the registration statuses (Registered, Waitlisted, Attended as responded, No Show,
+     * Cancelled).
      * @param eventId Event id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -35,7 +39,9 @@ public inherited sharing class PW_EventRegistrationSetupServiceStub implements P
     }
 
     /**
-     * Not built yet: mirror registrations to Campaign Members when the event has a Campaign.
+     * Not built yet: mirror registrations to Campaign Members when the event has a Campaign: one
+     * member per registrant, Status the Registration Status (Registered, Waitlisted, Attended, No
+     * Show, Cancelled), so running it again changes nothing.
      * @param registrationIds Registration ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

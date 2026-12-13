@@ -2,13 +2,15 @@
 
 The files in this folder define every object, field, picklist, relationship, sharing setting, field
 permission, and sample-data rule in Portwood Workforce. Nothing under
-`force-app/core/main/default/{objects,permissionsets,customMetadata}` or the `PW_TestDataFactory*`
-classes is written by hand: the model generator builds them from this score.
+`force-app/core/main/default/{objects,permissionsets,permissionsetgroups,globalValueSets,customMetadata}`
+or the `PW_TestDataFactory*` classes is written by hand: the model generator builds them from this score.
 
 | File | Holds |
 | --- | --- |
 | `<area>.yaml` | One area (people, programs, scheduling, ...): its objects and fields |
-| `permission-sets.yaml` | The Portwood permission sets and the alias each area file uses for them |
+| `permission-sets.yaml` | The Portwood personas (permission set groups and sets) and the alias each area file uses for them |
+| `value-sets.yaml` | Global value sets: picklist values several fields share |
+| `access-changes.yaml` | Every deliberate change to a persona's access, with its reason (checked by `npm run access:parity`) |
 | `generated/` | Generator output kept next to the score: the sample-data plan and per-area permission fragments |
 
 ## Running the generator
@@ -32,6 +34,9 @@ its source, and files the generator wrote before but no longer writes are remove
 | Objects, fields, platform events, custom metadata types, custom settings | `force-app/core/main/default/objects/**` |
 | Custom metadata records | `force-app/core/main/default/customMetadata/**` |
 | Permission sets, assembled from model access plus `score/permissions/*.yaml` | `force-app/core/main/default/permissionsets/**` |
+| Permission set groups, one per staff persona | `force-app/core/main/default/permissionsetgroups/**` |
+| The portal persona's group and the guest set | `force-app/portal/main/default/{permissionsetgroups,permissionsets}/**` |
+| Global value sets | `force-app/core/main/default/globalValueSets/**` |
 | Apex test data factory and its test | `force-app/core/main/default/classes/PW_TestDataFactory*` |
 | TypeScript record types and picklist unions | `force-app/core/main/default/uiBundles/PW_Console/src/api/generated/records.ts` |
 | React test fixtures | `force-app/core/main/default/uiBundles/PW_Console/src/test/fixtures/index.ts` |
@@ -136,15 +141,46 @@ grants:
     classes: [PW_GuestShiftResource]   # guest may list only classes and pages
 ```
 
-The generator merges every fragment with the model's object and field access into one file per
-permission set, so no two tracks edit the same permission set file.
+The generator merges every fragment with the model's object and field access into each persona's
+access, so no two tracks edit the same permission set file.
+
+### Personas are permission set groups
+
+A persona marked `group: true` in `permission-sets.yaml` (admin, coordinator, shift lead, event
+staff, chapter coordinator, safety officer, portal) ships as a **permission set group** with that
+persona's API name (`PW_Admin`, `PW_Coordinator`, ...). Assign the group, never its parts. The
+generator splits all the personas' grants into small `PW_Grants_*` permission sets: each grant (one
+object letter, one field read or edit, one class, app, or user permission) lives in exactly one
+set, named for the personas that hold it (`PW_Grants_All_Staff`, `PW_Grants_Admin_Coord`, ...), and
+each group lists the sets that add up to exactly its persona's access. So a shared grant is written
+once, and the generator checks that every group's sets add up to its persona and no more.
+
+`PW_Guest` and the `PW_Demographics` add-on stay plain permission sets. The portal group includes
+`PW_Guest` (`includes: [guest]`), so a large org mode portal login can call the portal REST classes.
+
+Tests assign groups through the factory: `PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator')`,
+or `createUser(profile, new List<String>{ 'PW_Coordinator', 'PW_Demographics' })`, which takes group
+or set names and recalculates each group (`Test.calculatePermissionSetGroup`) before assigning it.
+
+To prove a change to how access is assembled gives every persona the same access, run
+`npm run access:parity -- --base <ref>`. It compares each persona's effective access (a group's is
+the union of its sets) at the ref with the working tree, and fails on any added or removed grant not
+listed with its reason in `access-changes.yaml`. Grants on new fields and objects are reported
+separately.
 
 The contracts generator writes its own fragment, `score/permissions/contracts.yaml` (generated; do
 not edit): each staff set a contract lists under `access` gets that contract's staff controller, and
-the guest set gets every `PW_Guest*Resource` and `PW_GuestRestSupport`. A set marked
+the guest set gets every `PW_Guest*Resource` and `PW_RestSupport`. A set marked
 `package: portal` in `permission-sets.yaml` (today `PW_Guest`) is written to
 `force-app/portal/main/default/permissionsets/`, because it grants classes that ship in the portal
 package.
+
+## Global value sets
+
+A picklist that several fields share (colors, visibility, hours status, language, worker type)
+lives once in `value-sets.yaml` and each field names it with `valueSet: PW_Color` in place of
+`values:`. A field's `default`, if it has one, must be the set's default. Contract enums linked to a
+field (`picklists:` in `score/contracts`) are checked against the set's values.
 
 ## Setting keys and feature keys
 
@@ -156,7 +192,7 @@ any other with `PW_Error_Set_Unknown_Setting`.
 
 A **feature key** names one part of Portwood that can be switched off: the `PW_<Feature>_Enabled__c`
 checkbox fields, without `PW_` and `_Enabled__c`, in lower camel case: `chapters`, `events`,
-`screening`, `training`, `stipends`, `kiosk`, `leaderboard`. `FeatureToggle.featureKey` takes these
+`screening`, `training`, `stipends`, `kiosk`, `leaderboard`, `waitlist`, `autoFill`. `FeatureToggle.featureKey` takes these
 keys. An operation of a part that is off raises `PW_Error_Feature_Off`.
 
 Rules that an organization may want to tune are settings with a sensible default and help text, never
@@ -252,20 +288,24 @@ Every name that differs from the names used in planning, with the label it keeps
   volunteers, through sharing, never through field rules. Programs are Private (their roles, shifts,
   events, assignments, and registrations are Controlled by Parent, so they follow), and so are Time
   Entries, Applications, Placements, and Team Day Requests. Each of these objects declares the Apex
-  sharing reason `PW_Chapter_Member` ("Chapter Member"). Every chapter has one public group
+  sharing reason `PW_Chapter_Member__c` ("Chapter Member"). Every chapter has one public group
   (`PW_Chapter__c.PW_Sharing_Group_Id__c`) whose only member is its Chapter Coordinator;
   `Chapters.shareChapterRecords` shares each record whose Chapter field names the chapter with that
   group (Read/Edit) and removes the share when the record leaves the chapter, and the nightly
   `PW_ChapterSharingJob` repairs any drift. Coordinators, shift leads, event staff, safety officers,
-  and admins keep seeing everything through View All on these objects and on Contact, which the
-  chapter coordinator set does not have.
+  and admins keep seeing everything through View All on these objects, which the chapter
+  coordinator group does not have.
 - **Contact and chapters**: Contact is a standard object, so it has no custom sharing reasons and its
   org-wide default belongs to the org. When Chapters is on, the Chapters step of Set up Portwood checks
   that the Contact org-wide default is Private and shows the admin how to set it; Portwood then shares
   each volunteer Contact with its chapter's group through a `ContactShare` with row cause `Manual`
   (Read/Edit), written and removed by `Chapters.shareChapterRecords`. A manual share survives an
   owner change only until Portwood's nightly job writes it again. With a Public Contact default the
-  chapter coordinator still sees every volunteer, and the setup check says so.
+  chapter coordinator still sees every volunteer, and the setup check says so. Portwood never grants
+  View All on Contact: it would open every Contact in the org, not only volunteers. With a Private
+  Contact default, org-wide staff see volunteers through the org's own sharing; the setup check
+  suggests a criteria-based sharing rule that shares Contacts with a Volunteer Status with the org's
+  staff group.
 - **Demographics**: the self-reported demographic fields on Contact are in the `demographics` field
   group, so only `PW_Demographics` (assigned on top of another Portwood set) can see them.
 - **History on Contact**: a package cannot turn on history for Contact, so no Contact field tracks

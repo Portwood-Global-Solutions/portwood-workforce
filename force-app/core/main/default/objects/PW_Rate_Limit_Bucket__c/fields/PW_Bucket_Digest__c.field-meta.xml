@@ -8,8 +8,6 @@
     <label>Key Digest</label>
     <length>64</length>
     <required>true</required>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Text</type>
     <unique>true</unique>
 </CustomField>

@@ -92,7 +92,7 @@ operations:
   checkEligibility:
     part: Checks
     summary: Check whether each person may take each shift, and list every reason when not.
-    callers: [staff, system]
+    callers: [staff, system, lwc]
     exposure: [aura, invocable]
     invocable: PW_CheckEligibilityAction
     cacheable: true
@@ -121,7 +121,7 @@ operations:
   checkRoleClearance:
     part: Checks
     summary: Check whether each person is cleared for each role (screening, training, checks), ignoring dates and capacity.
-    callers: [staff, system]
+    callers: [staff, system, lwc]
     exposure: [aura, internal]
     cacheable: true
     inputs:
@@ -171,7 +171,7 @@ operations:
   getComplianceSummary:
     part: Compliance
     summary: Give the compliance badge and requirement list for each person (Volunteer 360, the volunteer summary card).
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:

@@ -128,7 +128,7 @@ private class PW_ConsoleSwapsResourceTest {
          * Records Swaps.offerMyShift and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
          * @param assignmentId Assignment id.
-         * @param note Note. At most 500 characters. Optional.
+         * @param note Saved on the Shift Swap (PW_Note__c). At most 255 characters. Optional.
          * @return a shift someone is giving away.
          */
         public PW_SwapOfferDto offerMyShift(PW_Identity identity, Id assignmentId, String note) {

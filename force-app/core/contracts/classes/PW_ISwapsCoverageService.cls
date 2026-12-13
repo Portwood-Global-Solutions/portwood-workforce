@@ -10,7 +10,7 @@
  */
 public interface PW_ISwapsCoverageService {
     /**
-     * Staff flag a gap; the first wave goes to the best-fit eligible volunteers.
+     * Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers.
      *
      * Callers: staff. Budget: 10 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
@@ -20,7 +20,8 @@ public interface PW_ISwapsCoverageService {
     PW_CoverageViewDto requestCoverage(PW_CoverageRequestInputDto request);
 
     /**
-     * A shift lead flags a gap on a shift they lead.
+     * A shift lead flags a gap on a shift they lead. A shift they do not lead answers
+     * PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed.
      *
      * Callers: leadToken. Budget: 11 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
@@ -31,7 +32,8 @@ public interface PW_ISwapsCoverageService {
     PW_CoverageViewDto requestLedCoverage(PW_Identity identity, PW_CoverageRequestInputDto request);
 
     /**
-     * Coverage requests and their waves.
+     * Coverage requests and their waves. A range, when given, may span at most 366 days and may not
+     * end before it starts (PW_Error_Validation).
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param filter Filter.
@@ -40,7 +42,8 @@ public interface PW_ISwapsCoverageService {
     List<PW_CoverageViewDto> listCoverage(PW_CoverageFilterDto filter);
 
     /**
-     * Send the next wave for open coverage requests whose wait has passed.
+     * Send the next wave for open coverage requests whose wait has passed. Answers the number of
+     * waves sent.
      *
      * Callers: system. Budget: 12 SOQL, 2 DML, 8000 ms CPU.
      * @param asOf As of.
@@ -49,7 +52,8 @@ public interface PW_ISwapsCoverageService {
     Integer sendCoverageWaves(Datetime asOf);
 
     /**
-     * Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves.
+     * Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves
+     * (PW_Open_Shift_Offer). Answers the number of emails queued.
      *
      * Callers: system. Budget: 12 SOQL, 2 DML, 9000 ms CPU. Errors: PW_Error_Feature_Off.
      * @param windowHours Window hours.

@@ -37,7 +37,7 @@ Feature: Console shell
   @card:CON-001 @api @ui @op:Insights.getHomeTodos
   Scenario: Home shows what needs doing today
     Given 3 Submitted Applications, 4 Pending Time Entries, and a Shift tomorrow with 2 Open Spots
-    And a coordinator with the PW_Coordinator permission set
+    And a coordinator with the PW_Coordinator permission set group
     When the coordinator opens Home in the Console
     Then Home lists a to-do for each kind with its count, in priority order
     And each to-do's blue button goes to the route the answer gives

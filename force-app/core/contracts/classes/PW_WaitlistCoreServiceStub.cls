@@ -18,7 +18,7 @@ public inherited sharing class PW_WaitlistCoreServiceStub implements PW_IWaitlis
 
     /**
      * Not built yet: fill open spots on these shifts from their waitlists, skipping anyone no
-     * longer eligible.
+     * longer eligible. Does nothing while Fill From Waitlist Automatically is off.
      * @param shiftIds Shift ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -47,7 +47,9 @@ public inherited sharing class PW_WaitlistCoreServiceStub implements PW_IWaitlis
     }
 
     /**
-     * Not built yet: tell the signed-in person their place in line for a shift.
+     * Not built yet: tell the signed-in person their place in line for a shift. Any shift Id may be
+     * asked about; the answer is only ever about the signed-in person's own Assignment, and a shift
+     * they are not in line for answers PW_Error_Wtl_Not_Waitlisted.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param shiftId Shift id.
      * @return never returns; throws PW_Error_Not_Implemented

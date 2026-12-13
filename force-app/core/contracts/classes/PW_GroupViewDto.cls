@@ -20,7 +20,7 @@ public inherited sharing class PW_GroupViewDto {
     public String name;
 
     /**
-     * Kind. One of: Family, Company, School, Community.
+     * Kind. One of: Family, Company Team, School, Faith Group, Community Group, Other.
      */
     @AuraEnabled
     public String kind;

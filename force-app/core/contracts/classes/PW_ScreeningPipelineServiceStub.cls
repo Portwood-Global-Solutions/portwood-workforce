@@ -17,6 +17,15 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
     }
 
     /**
+     * Not built yet: every screening plan with its program or role and how many people are in
+     * progress (plan list, board picker, role pages). Inactive plans come last.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_ScreeningPlanViewDto> listPlans() {
+        throw PW_ContractSupport.notImplemented('Screening.listPlans');
+    }
+
+    /**
      * Not built yet: the Screening Board for one plan, volunteers grouped by step.
      * @param planId Plan id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -26,7 +35,8 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
     }
 
     /**
-     * Not built yet: put volunteers on a plan (by hand, or on application approval).
+     * Not built yet: put volunteers on a plan (by hand, or on application approval): one Not
+     * Started Screening Progress per step. It never starts a background check.
      * @param planId Plan id.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -36,7 +46,10 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
     }
 
     /**
-     * Not built yet: pass, fail, or waive volunteers on a step.
+     * Not built yet: pass, fail, or waive volunteers on a step. A Failed status needs a note. A
+     * Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety
+     * Officer or an admin. A person who has now passed every required step for a role gets
+     * PW_Screening_Cleared.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -45,7 +58,9 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
     }
 
     /**
-     * Not built yet: book an interview and email the volunteer with a calendar file.
+     * Not built yet: book an interview and email the volunteer with a calendar file
+     * (PW_Interview_Booked). Saves Interview At, Interview Length (Minutes), and Interview Place on
+     * the Screening Progress and moves it to In Progress.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -65,7 +80,8 @@ public inherited sharing class PW_ScreeningPipelineServiceStub implements PW_ISc
     }
 
     /**
-     * Not built yet: the signed-in volunteer's progress through screening.
+     * Not built yet: the signed-in volunteer's progress through screening. It takes no record Id;
+     * it reads only their own Screening Progress.
      * @param identity the resolved portal identity; limit every read and write to it
      * @return never returns; throws PW_Error_Not_Implemented
      */

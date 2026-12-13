@@ -12,7 +12,5 @@
     </summaryFilterItems>
     <summaryForeignKey>PW_Assignment__c.PW_Shift__c</summaryForeignKey>
     <summaryOperation>sum</summaryOperation>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Summary</type>
 </CustomField>

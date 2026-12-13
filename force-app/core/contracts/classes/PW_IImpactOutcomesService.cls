@@ -10,16 +10,16 @@
  */
 public interface PW_IImpactOutcomesService {
     /**
-     * Save an outcome the org counts.
+     * Save an outcome the org counts. Retire one by saving it with active false.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.
      * @return an outcome and its total so far.
      */
     PW_ImpactMetricViewDto saveMetric(PW_ImpactMetricDraftDto draft);
 
     /**
-     * The org's outcomes with totals this year.
+     * The org's outcomes with totals this year and how many entries each has.
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
      * @return one entry per item: an outcome and its total so far.
@@ -27,9 +27,9 @@ public interface PW_IImpactOutcomesService {
     List<PW_ImpactMetricViewDto> listMetrics();
 
     /**
-     * Staff log outcomes.
+     * Staff log outcomes, one RecordResult per entry.
      *
-     * Callers: staff. Budget: 2 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value.
      * @param entries Entries. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
@@ -38,10 +38,13 @@ public interface PW_IImpactOutcomesService {
     List<PW_RecordResultDto> logImpact(List<PW_ImpactEntryInputDto> entries);
 
     /**
-     * A shift lead logs outcomes for a shift they lead.
+     * A shift lead logs outcomes for a shift they lead, at most 20 at once (more answers
+     * PW_Error_Too_Many). Every entry needs a shiftId the lead leads, or the whole call answers
+     * PW_Error_Hrs_Not_Your_Shift; data problems fail only their own entry.
      *
      * Callers: leadToken. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value.
+     * PW_Error_Too_Many, PW_Error_Hrs_Not_Your_Shift, PW_Error_Imp_Metric_Inactive,
+     * PW_Error_Imp_Negative_Value.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param entries Entries. At most 20 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail

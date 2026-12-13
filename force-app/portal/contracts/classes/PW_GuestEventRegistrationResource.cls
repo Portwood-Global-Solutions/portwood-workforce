@@ -71,7 +71,9 @@ global without sharing class PW_GuestEventRegistrationResource {
 
     /**
      * The JSON body of EventRegistration.registerPublic: book an event with only an email address;
-     * the ticket arrives by email, and the answer is the same for known and unknown emails.
+     * the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest
+     * joined the waitlist), and the answer is the same for known and unknown emails. Limited per
+     * email and per internet address (setting formsPerHour).
      *
      * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
      * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Validation.
@@ -90,11 +92,13 @@ global without sharing class PW_GuestEventRegistrationResource {
 
     /**
      * The JSON body of EventRegistration.registerMe: the signed-in volunteer books an event for
-     * themselves and their party.
+     * themselves and their party and gets PW_Event_Ticket. When it is full, joinWaitlist decides:
+     * join the waitlist (PW_Event_Waitlist_Joined) or answer PW_Error_Evt_Sold_Out. Limited per
+     * person (setting registrationsPerHour, default 10).
      *
-     * Callers: guestToken. Budget: 8 SOQL, 4 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Evt_Sold_Out, PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young,
-     * PW_Error_Evt_Session_Full.
+     * Callers: guestToken. Budget: 9 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Evt_Sold_Out,
+     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Session_Full.
      */
     public class RegisterMeCall implements PW_ContractSupport.Call {
         public String session;
@@ -111,7 +115,8 @@ global without sharing class PW_GuestEventRegistrationResource {
 
     /**
      * The JSON body of EventRegistration.cancelMyRegistration: the signed-in volunteer cancels a
-     * booking; the event's waitlist moves up.
+     * booking and gets PW_Registration_Cancelled; the event's waitlist moves up, and each person
+     * promoted gets PW_Event_Ticket.
      *
      * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found.

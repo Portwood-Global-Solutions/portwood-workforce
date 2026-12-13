@@ -14,7 +14,7 @@ public inherited sharing class PW_SettingsViewDto {
     public String identityMode;
 
     /**
-     * Hours approval mode. One of: Auto, Coordinator, Shift Lead.
+     * Hours approval mode. One of: Automatic, Coordinator, Shift Lead.
      */
     @AuraEnabled
     public String hoursApprovalMode;
@@ -38,20 +38,44 @@ public inherited sharing class PW_SettingsViewDto {
     public Decimal volunteerHourValue;
 
     /**
-     * Reminder lead hours. At most 200 items.
+     * First reminder hours.
      */
     @AuraEnabled
-    public List<Integer> reminderLeadHours;
+    public Integer firstReminderHours;
 
     /**
-     * Inactive after months.
+     * Second reminder hours.
      */
     @AuraEnabled
-    public Integer inactiveAfterMonths;
+    public Integer secondReminderHours;
+
+    /**
+     * Lapse days.
+     */
+    @AuraEnabled
+    public Integer lapseDays;
+
+    /**
+     * Default time zone.
+     */
+    @AuraEnabled
+    public String defaultTimeZone;
+
+    /**
+     * Organization name. Optional.
+     */
+    @AuraEnabled
+    public String organizationName;
 
     /**
      * Features. At most 200 items.
      */
     @AuraEnabled
     public List<PW_FeatureToggleDto> features;
+
+    /**
+     * Every setting by setting key. At most 200 items.
+     */
+    @AuraEnabled
+    public List<PW_SettingValueDto> values;
 }

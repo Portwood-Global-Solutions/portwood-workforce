@@ -6,6 +6,5 @@
     <inlineHelpText>Check to sign this session out right away.</inlineHelpText>
     <label>Revoked</label>
     <trackHistory>true</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

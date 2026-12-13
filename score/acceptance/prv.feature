@@ -23,9 +23,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Each slot's adapter and whether it is ready
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
@@ -41,9 +41,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Get slot statuses runs in user mode
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And a staff user "Una Unlisted" with no Portwood permission set
@@ -54,9 +54,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Pick a slot's adapter; saving checks that the Flow or class exists
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And an active autolaunched Flow "Demo_Background_Check_Adapter" is in the org
@@ -71,9 +71,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Configure slot is refused: Portwood can't find that Flow or Apex class. Check the name
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Adrian Admin" calls ProviderSlots.configureSlot with:
@@ -87,9 +87,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Configure slot is refused when an answer is missing
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And these cases, each tried on its own:
@@ -106,9 +106,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Send a test request through a slot and report whether a result came back
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
@@ -125,9 +125,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Send test request is refused: This provider isn't set up yet. Finish the Plug in a provider steps
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Payments slot uses the "Apex" adapter with a class name that no longer exists
@@ -139,9 +139,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Store gifts from the donation slot
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When the system calls ProviderSlots.recordGifts through the Record Gift Flow action (PW_RecordGiftAction) with:
@@ -161,9 +161,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record gifts is refused for a gift already recorded
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And a Gift for "Ava Reed" with Provider Reference "DEMO-GIFT-0001"
@@ -175,9 +175,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record gifts is refused for more than 200 gifts
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When the system calls ProviderSlots.recordGifts with 201 gifts
@@ -188,9 +188,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Store 200 gifts in one call
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And 200 volunteers
@@ -203,9 +203,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The org's donation link for the Give button, or none when the slot is off
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Donations slot uses the "Demo" adapter with the donation link "https://give.example.org/riverside"
@@ -217,9 +217,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The Give link is empty when the donation slot is off
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Donations slot has no active adapter
@@ -234,9 +234,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Start checks; volunteers without consent get the consent form first
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
@@ -256,9 +256,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Request background checks is refused for more than 200 people
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Sam Safety" calls ProviderSlots.requestBackgroundChecks with 201 contactIds and packageName "Standard County"
@@ -269,9 +269,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Request background checks is refused when the slot is not ready
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Flow" adapter with a Flow name that no longer exists
@@ -283,9 +283,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Request background checks runs in user mode
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And a staff user "Una Unlisted" with no Portwood permission set
@@ -297,9 +297,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Store background check results from Flow or an adapter
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
@@ -321,9 +321,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: There is no web endpoint for provider results
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Requested" and requestKey "{request key 1}"
@@ -336,9 +336,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record background check results is refused: That result doesn't match any request Portwood sent
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Requested" and requestKey "{request key 1}"
@@ -350,9 +350,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record background check results is refused: That result was already recorded
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with requestKey "{request key 1}" whose Clear result with Provider Reference "DEMO-BC-0001" was already recorded
@@ -364,9 +364,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record background check results is refused when consent is missing
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ava Reed" has a Background Check "BC-2" with Status "Consent Needed" and requestKey "{request key 2}"
@@ -378,9 +378,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: One bad result does not stop the others
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And 3 Background Checks with Status "Requested" and known requestKeys
@@ -392,9 +392,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record background check results is refused for more than 200 results
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When the system calls ProviderSlots.recordBackgroundCheckResults with 201 results
@@ -404,9 +404,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Store 200 background check results in one call
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And 200 Background Checks with Status "Requested" and known requestKeys
@@ -418,9 +418,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Checks for the Safety Officer, the ones needing review first
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And these Background Checks:
@@ -439,9 +439,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: List 200 background checks in one call
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And 200 Background Checks with mixed Status
@@ -453,9 +453,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The Safety Officer clears a check or starts the adverse-action steps with their waiting period
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"
@@ -471,9 +471,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The Safety Officer clears a check that needed review
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"
@@ -484,9 +484,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Adverse action is refused before the waiting period ends
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" whose pre-adverse notice was sent today
@@ -498,9 +498,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Review background check is refused for an Id that is not a check
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Sam Safety" calls ProviderSlots.reviewBackgroundCheck with the Id of a deleted Background Check and outcome "Clear"
@@ -514,9 +514,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Publish a checkout request for paid registrations
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Payments slot uses the "Demo" adapter
@@ -534,9 +534,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Request checkout is refused when the slot is not ready
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Payments slot uses the "Apex" adapter with a class name that no longer exists
@@ -548,9 +548,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Request checkout is refused for more than 200 registrations
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When the system calls ProviderSlots.requestCheckout with 201 registrationIds
@@ -560,9 +560,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Publish 200 checkout requests in one call
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Payments slot uses the "Demo" adapter
@@ -575,9 +575,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Store payment results and confirm or release the registrations
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ava Reed" has a Registration "R-1" with Payment Status "Pending" and a Payment with requestKey "{request key 1}"
@@ -599,9 +599,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record payment results refuses unknown and repeated results
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And these cases, each tried on its own:
@@ -617,9 +617,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Store 200 payment results in one call
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And 200 Registrations each with a Pending Payment and a known requestKey
@@ -635,9 +635,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The signed-in volunteer claims mileage or an expense with a receipt photo
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And Portwood Settings Stipends On is checked
@@ -662,9 +662,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Submit my expense claim is refused when an answer is missing or wrong
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And Portwood Settings Stipends On is checked
@@ -685,9 +685,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Submit my expense claim is refused when stipends are turned off
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And Portwood Settings Stipends On is not checked
@@ -700,9 +700,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: ProviderSlots stipends refuses a missing, expired, or forged session
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And Portwood Settings Stipends On is checked
@@ -724,9 +724,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A volunteer cannot claim against someone else's assignment
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And Portwood Settings Stipends On is checked
@@ -740,9 +740,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Claims waiting for approval
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And these Expense Claims:
@@ -760,9 +760,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: List expense claims runs in user mode
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And a staff user "Una Unlisted" with no Portwood permission set
@@ -774,9 +774,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: List 200 expense claims in one call
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And 200 Expense Claims with Status "Submitted"
@@ -788,9 +788,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Approve or reject claims
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And an Expense Claim "EC-1" for "Ava Reed" with Status "Submitted"
@@ -807,9 +807,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Decide expense claims is refused for more than 200 claims
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Casey Coordinator" calls ProviderSlots.decideExpenseClaims with 201 claimIds and outcome "Rejected"
@@ -819,9 +819,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Approving a claim over the yearly limit needs a note
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Portwood Settings Yearly Stipend Limit is 600.00
@@ -835,9 +835,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Decide 200 expense claims in one call
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And 200 Expense Claims with Status "Submitted"
@@ -849,9 +849,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Gather approved stipends and claims for a period into payouts, checking year-to-date thresholds
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Stipends slot uses the "Demo" adapter
@@ -872,9 +872,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Build payout batch is refused
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And these cases, each tried on its own:
@@ -890,9 +890,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A CSV of a payout batch for the org's accounts payable tool
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And a Payout Batch "PB-1" with a Payout of 30.00 for "Ava Reed" and a Payout of 30.00 for "Ben Ortiz"
@@ -905,9 +905,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Export payout CSV is refused for an Id that is not a batch
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Adrian Admin" calls ProviderSlots.exportPayoutCsv with the Id of a deleted Payout Batch
@@ -917,9 +917,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Store payout results from the org's payment tool
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And a Payout Batch "PB-1" with Status "Sent" and Payouts for "Ava Reed" and "Ben Ortiz" with known requestKeys
@@ -933,9 +933,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record payout results refuses unknown and repeated results
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And these cases, each tried on its own:
@@ -951,9 +951,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Record payout results is refused for more than 200 results
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When the system calls ProviderSlots.recordPayoutResults with 201 results
@@ -963,9 +963,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Store 200 payout results in one call
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And a Payout Batch with 200 Payouts with Status "Sent" and known requestKeys
@@ -981,9 +981,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: An admin picks an adapter and the test request is answered
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Adrian Admin" is signed in to the Console
@@ -996,9 +996,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A slot with no adapter stays off
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Payments slot has no active adapter
@@ -1010,9 +1010,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: No slot makes an outside call from Portwood
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And every slot uses the "Demo" adapter
@@ -1025,9 +1025,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The provider slots screen shows refusals in plain words
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Adrian Admin" is signed in to the Console
@@ -1044,9 +1044,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The provider slots list stays usable with 200 rows
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And getSlotStatuses returns 200 SlotStatuses
@@ -1057,9 +1057,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The provider slots screen works by keyboard only
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Adrian Admin" opens the Console at "#/provider-slots" and uses only the keyboard
@@ -1074,9 +1074,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A safety officer requests checks for two people with consent
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
@@ -1091,9 +1091,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A person without consent is refused
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Background Checks slot uses the "Demo" adapter
@@ -1108,9 +1108,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A result to review is cleared or not cleared
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"
@@ -1125,9 +1125,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The background checks screen shows refusals in plain words
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Sam Safety" is signed in to the Console
@@ -1145,9 +1145,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The background checks list stays usable with 200 rows
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And listBackgroundChecks returns 200 BackgroundCheckViews
@@ -1158,9 +1158,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The background checks screen works by keyboard only
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Sam Safety" opens the Console at "#/background-checks" and uses only the keyboard
@@ -1175,9 +1175,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: An admin approves claims and builds a batch
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Stipends slot uses the "Demo" adapter
@@ -1191,9 +1191,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A claim over the limit needs a note
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Portwood Settings Yearly Stipend Limit is 600.00
@@ -1208,9 +1208,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The CSV totals match the batch
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And a Payout Batch "PB-1" with 3 Payouts totaling 75.50
@@ -1223,9 +1223,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The stipends screen shows refusals in plain words
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Adrian Admin" is signed in to the Console
@@ -1243,9 +1243,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The expense claims list stays usable with 200 claims
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And listExpenseClaims returns 200 ExpenseClaimViews
@@ -1256,9 +1256,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The stipends screen works by keyboard only
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Adrian Admin" opens the Console at "#/stipends" and uses only the keyboard
@@ -1273,9 +1273,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A volunteer opens the Give link
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Donations slot uses the "Demo" adapter with the donation link "https://give.example.org/riverside"
@@ -1288,9 +1288,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A volunteer claims mileage with a receipt
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And Portwood Settings Stipends On is checked
@@ -1303,9 +1303,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A claim without a receipt is refused
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And Portwood Settings Stipends On is checked
@@ -1318,9 +1318,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The Give button is hidden when the donation slot is off
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And the Donations slot has no active adapter
@@ -1331,9 +1331,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The claim form sends a signed-out person to Sign in
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And nobody is signed in to the portal
@@ -1345,9 +1345,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A 401 answer on the claims page clears the session
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ava Reed" is signed in to the portal by magic link
@@ -1360,9 +1360,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The claims page shows refusals in plain words
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ava Reed" is signed in to the portal by magic link
@@ -1379,9 +1379,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The give and claims page works on a small screen and by keyboard
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ava Reed" is signed in to the portal by magic link
@@ -1397,9 +1397,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: A reviewer clears a result
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"
@@ -1412,9 +1412,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Not cleared needs a reason
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"
@@ -1427,9 +1427,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: Only the safety officer can review
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And "Ben Ortiz" has a Background Check "BC-1" with Status "Needs Review"
@@ -1442,9 +1442,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The review card shows refusals in plain words
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     And these cases, each tried on its own:
@@ -1459,9 +1459,9 @@ Feature: Provider slots for background checks, payments, donations, and stipends
   Scenario: The review card links to the Console and passes accessibility checks
     Given the default Portwood Settings
     And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-    And a staff user "Adrian Admin" with the "Portwood Admin" permission set
-    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+    And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And no request in this feature makes an HTTP callout
     When "Sam Safety" opens Background Check "BC-1"

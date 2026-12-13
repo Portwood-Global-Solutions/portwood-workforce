@@ -4,7 +4,9 @@
       "contactId": "003PW0002665644819",
       "anonymized": true,
       "hoursKept": 12.5,
-      "sessionsRevoked": 3
+      "sessionsRevoked": 3,
+      "waiversKept": 3,
+      "errorKey": "sample.key"
     },
     "AnswerInput": {
       "questionId": "a0PPW0000789518404",
@@ -15,12 +17,12 @@
       }
     },
     "AnswerResult": {
-      "questionKey": "sample.key",
+      "questionKey": "how-many-active-people",
       "value": 12.5,
       "unit": "Count",
       "points": [
         {
-          "metricKey": "sample.key",
+          "metricKey": "Active People",
           "periodStart": "2027-03-06",
           "value": 12.5,
           "suppressed": true
@@ -181,10 +183,11 @@
       "contactId": "003PW0003102030685",
       "contactName": "Sample contact name",
       "packageName": "Sample package name",
-      "status": "Requested",
+      "status": "Consent Needed",
       "requestedOn": "2027-03-06",
       "completedOn": "2027-03-06",
       "expiresOn": "2027-03-31",
+      "noticeSentOn": "2027-03-06",
       "nextStepDue": "2027-03-31"
     },
     "BadgeView": {
@@ -232,13 +235,13 @@
       "chapterId": "a0PPW0003630398423",
       "name": "Sample name",
       "region": "Sample region",
-      "coordinatorUserIds": ["005PW0002587161368"]
+      "coordinatorUserId": "005PW0002302775291"
     },
     "ChapterView": {
       "chapterId": "a0PPW0002167689365",
       "name": "Sample name",
       "region": "Sample region",
-      "coordinatorNames": ["Sample coordinator names"],
+      "coordinatorName": "Sample coordinator name",
       "volunteers": 3,
       "programs": 3,
       "hoursThisYear": 12.5,
@@ -274,6 +277,10 @@
       "hoursRecorded": 12.5,
       "thankYousQueued": 3
     },
+    "ClosedDayFlag": {
+      "closedOn": "2027-03-06",
+      "reason": "Sample reason"
+    },
     "ColumnMapping": {
       "column": "Sample column",
       "targetField": "Sample target field",
@@ -299,6 +306,8 @@
       "requestId": "a0PPW0001083945967",
       "eventName": "Sample event name",
       "programId": "a0PPW0002421085750",
+      "roleId": "a0PPW0000557912876",
+      "locationId": "a0PPW0002187854283",
       "startsAt": "2027-03-06T15:00:00.000Z",
       "endsAt": "2027-03-06T18:00:00.000Z",
       "reservedSpots": 3
@@ -340,7 +349,8 @@
       "validForMonths": 3,
       "questionCount": 3,
       "enrolled": 3,
-      "passed": 3
+      "passed": 3,
+      "active": true
     },
     "CoverageFilter": {
       "statuses": ["Open"],
@@ -367,13 +377,14 @@
     "CredentialDecision": {
       "credentialIds": ["a0PPW0001160554037"],
       "status": "Pending",
+      "expiresOn": "2027-03-31",
       "note": "Sample note"
     },
     "CredentialView": {
       "credentialId": "a0PPW0003113517813",
       "contactId": "003PW0000135440734",
       "contactName": "Sample contact name",
-      "credentialType": "Sample credential type",
+      "credentialType": "Training",
       "name": "Sample name",
       "status": "Pending",
       "issuedOn": "2027-03-06",
@@ -393,10 +404,12 @@
       "requestId": "a0PPW0003263089677",
       "contactId": "003PW0003330618428",
       "contactName": "Sample contact name",
-      "kind": "Export",
-      "status": "Requested",
+      "kind": "Copy of My Data",
+      "status": "Received",
+      "details": "Sample details",
       "requestedOn": "2027-03-06T15:00:00.000Z",
-      "completedOn": "2027-03-06T15:00:00.000Z"
+      "dueOn": "2027-03-31",
+      "completedOn": "2027-03-06"
     },
     "DateRange": {
       "startDate": "2027-03-06",
@@ -531,7 +544,7 @@
       "required": true,
       "sortOrder": 3,
       "options": ["Sample options"],
-      "mapsToField": "Sample maps to field"
+      "mapsToField": "Email"
     },
     "GenerationResult": {
       "patternId": "a0PPW0001874108343",
@@ -613,19 +626,28 @@
       "eventId": "a0PPW0003224105180",
       "programId": "a0PPW0002750714776",
       "value": 12.5,
-      "entryDate": "2027-03-06"
+      "entryDate": "2027-03-06",
+      "note": "Sample note"
     },
     "ImpactMetricDraft": {
       "metricId": "a0PPW0002542436929",
       "name": "Sample name",
       "unit": "Sample unit",
+      "programId": "a0PPW0003267060313",
+      "description": "Sample description",
+      "showOnPortal": true,
       "active": true
     },
     "ImpactMetricView": {
       "metricId": "a0PPW0002753471145",
       "name": "Sample name",
       "unit": "Sample unit",
+      "programId": "a0PPW0002225443505",
+      "programName": "Sample program name",
+      "description": "Sample description",
+      "showOnPortal": true,
       "active": true,
+      "entryCount": 3,
       "totalThisYear": 12.5
     },
     "ImpactReport": {
@@ -674,7 +696,7 @@
     "ImportPreview": {
       "batchId": "a0PPW0002627531995",
       "kind": "Volunteers",
-      "status": "Staged",
+      "status": "Draft",
       "rowCount": 3,
       "columns": [
         {
@@ -699,7 +721,7 @@
     },
     "ImportRunResult": {
       "batchId": "a0PPW0000032605387",
-      "status": "Staged",
+      "status": "Draft",
       "created": 3,
       "updated": 3,
       "skipped": 3,
@@ -714,8 +736,8 @@
       "severity": "Low",
       "anyoneHurt": "Yes",
       "description": "Sample description",
-      "involvedContactIds": ["003PW0003495810557"],
-      "nextSteps": "Sample next steps"
+      "involvedContactId": "003PW0003704865884",
+      "whatWasDone": "Sample what was done"
     },
     "IncidentFilter": {
       "statuses": ["Open"],
@@ -729,7 +751,9 @@
       "incidentId": "a0PPW0000345908235",
       "status": "Open",
       "followUpNote": "Sample follow up note",
-      "followUpDue": "2027-03-31"
+      "followUpDue": "2027-03-31",
+      "outcome": "Resolved",
+      "neededMedicalCare": true
     },
     "IncidentView": {
       "incidentId": "a0PPW0002042968199",
@@ -741,7 +765,12 @@
       "shiftName": "Sample shift name",
       "eventName": "Sample event name",
       "reportedByName": "Sample reported by name",
-      "followUpDue": "2027-03-31"
+      "followUpDue": "2027-03-31",
+      "whatHappened": "Sample what happened",
+      "whatWasDone": "Sample what was done",
+      "neededMedicalCare": true,
+      "followUpNotes": "Sample follow up notes",
+      "outcome": "Resolved"
     },
     "InsightsQuery": {
       "range": {
@@ -750,13 +779,13 @@
       },
       "programIds": ["a0PPW0003086808808"],
       "chapterId": "a0PPW0003885768906",
-      "metricKeys": ["Sample metric keys"],
+      "metricKeys": ["Active People"],
       "granularity": "Day"
     },
     "InsightsResult": {
       "tiles": [
         {
-          "metricKey": "sample.key",
+          "metricKey": "Active People",
           "labelKey": "sample.key",
           "value": 12.5,
           "previousValue": 12.5,
@@ -767,7 +796,7 @@
       ],
       "trend": [
         {
-          "metricKey": "sample.key",
+          "metricKey": "Active People",
           "periodStart": "2027-03-06",
           "value": 12.5,
           "suppressed": true
@@ -791,7 +820,7 @@
           "required": true,
           "sortOrder": 3,
           "options": ["Sample options"],
-          "mapsToField": "Sample maps to field"
+          "mapsToField": "Email"
         }
       ]
     },
@@ -811,7 +840,7 @@
           "required": true,
           "sortOrder": 3,
           "options": ["Sample options"],
-          "mapsToField": "Sample maps to field"
+          "mapsToField": "Email"
         }
       ]
     },
@@ -831,14 +860,14 @@
       "name": "Sample name",
       "locationId": "a0PPW0003006763459",
       "eventId": "a0PPW0001141736202",
-      "modes": ["Check-in"]
+      "modes": ["Check-In"]
     },
     "KioskDeviceView": {
       "deviceId": "a0PPW0003961435136",
       "name": "Sample name",
       "locationName": "Sample location name",
       "eventName": "Sample event name",
-      "modes": ["Check-in"],
+      "modes": ["Check-In"],
       "status": "Active",
       "lastUsedAt": "2027-03-06T15:00:00.000Z"
     },
@@ -848,7 +877,7 @@
       "unlockCode": "Sample unlock code"
     },
     "LogHoursRequest": {
-      "contactId": "003PW0001545370542",
+      "contactIds": ["003PW0003721854183"],
       "entries": [
         {
           "programId": "a0PPW0003788160379",
@@ -909,7 +938,7 @@
       "messageId": "a0PPW0002333602749",
       "contactId": "003PW0002990599314",
       "contactName": "Sample contact name",
-      "direction": "Inbound",
+      "direction": "Outbound",
       "subject": "Sample subject",
       "preview": "Sample preview",
       "status": "Queued",
@@ -917,7 +946,7 @@
       "relatedRecordId": "a0PPW0002541596332"
     },
     "MetricTile": {
-      "metricKey": "sample.key",
+      "metricKey": "Active People",
       "labelKey": "sample.key",
       "value": 12.5,
       "previousValue": 12.5,
@@ -930,6 +959,7 @@
       "name": "Sample name",
       "thresholdHours": 12.5,
       "thresholdShifts": 3,
+      "thresholdYears": 3,
       "emailCertificate": true
     },
     "MilestoneView": {
@@ -937,6 +967,7 @@
       "name": "Sample name",
       "thresholdHours": 12.5,
       "thresholdShifts": 3,
+      "thresholdYears": 3,
       "reachedOn": "2027-03-06"
     },
     "NudgeRequest": {
@@ -970,6 +1001,7 @@
       },
       "payouts": 3,
       "total": 12.5,
+      "overYearLimit": 3,
       "status": "Draft"
     },
     "PendingSend": {
@@ -981,7 +1013,7 @@
     },
     "PermissionAssignment": {
       "userId": "005PW0003820479661",
-      "groupName": "Sample group name"
+      "groupName": "PW_Admin"
     },
     "PlacementDraft": {
       "placementId": "a0PPW0001873839643",
@@ -991,7 +1023,7 @@
       "scheduleText": "Sample schedule text",
       "startDate": "2027-03-06",
       "endDate": "2027-03-31",
-      "expectedHoursPerMonth": 12.5
+      "hoursPerWeek": 12.5
     },
     "PlacementFilter": {
       "statuses": ["Proposed"],
@@ -1008,6 +1040,7 @@
       "startDate": "2027-03-06",
       "endDate": "2027-03-31",
       "status": "Proposed",
+      "endReason": "Term Complete",
       "hoursThisTerm": 12.5
     },
     "ProgramDraft": {
@@ -1017,7 +1050,7 @@
       "chapterId": "a0PPW0001609273432",
       "startDate": "2027-03-06",
       "endDate": "2027-03-31",
-      "hoursApprover": "Auto",
+      "hoursApprover": "Org Default",
       "roles": [
         {
           "roleId": "a0PPW0001040022263",
@@ -1025,7 +1058,7 @@
           "description": "Sample description",
           "locationId": "a0PPW0003144789676",
           "minimumAge": 3,
-          "visibility": "Public",
+          "visibility": "Same as Program",
           "requirementIds": ["a0PPW0003734100929"],
           "skillIds": ["a0PPW0002099773711"]
         }
@@ -1048,15 +1081,15 @@
     },
     "ProviderRequestResult": {
       "requestKey": "sample.key",
-      "slot": "Background Checks",
+      "slot": "Background Check",
       "recordId": "a0PPW0002525488262",
       "action": "Sample action",
       "published": true
     },
     "QuestionItem": {
-      "questionKey": "sample.key",
+      "questionKey": "how-many-active-people",
       "labelKey": "sample.key",
-      "metricKeys": ["Sample metric keys"],
+      "metricKeys": ["Active People"],
       "defaultDays": 3
     },
     "QuizQuestionDraft": {
@@ -1064,6 +1097,22 @@
       "prompt": "Sample prompt",
       "options": ["Sample options"],
       "correctIndex": 3
+    },
+    "ReachedMilestone": {
+      "volunteerMilestoneId": "a0PPW0002778224484",
+      "contactId": "003PW0001867765350",
+      "contactName": "Sample contact name",
+      "milestoneName": "Sample milestone name",
+      "reachedOn": "2027-03-06",
+      "certificate": {
+        "contentVersionId": "068PW0000841015485",
+        "fileName": "Sample file name",
+        "downloadUrl": "/sample"
+      }
+    },
+    "ReachedMilestoneQuery": {
+      "year": 3,
+      "withoutCertificateOnly": true
     },
     "RecentAward": {
       "contactId": "003PW0002361241596",
@@ -1084,6 +1133,7 @@
           "name": "Sample name",
           "thresholdHours": 12.5,
           "thresholdShifts": 3,
+          "thresholdYears": 3,
           "reachedOn": "2027-03-06"
         }
       ],
@@ -1132,7 +1182,8 @@
       ],
       "email": "pat.lee@example.org",
       "firstName": "Sample first name",
-      "lastName": "Sample last name"
+      "lastName": "Sample last name",
+      "joinWaitlist": true
     },
     "RegistrationResult": {
       "registrationId": "a0PPW0001141887149",
@@ -1174,7 +1225,7 @@
       "description": "Sample description",
       "locationId": "a0PPW0003144789676",
       "minimumAge": 3,
-      "visibility": "Public",
+      "visibility": "Same as Program",
       "requirementIds": ["a0PPW0003734100929"],
       "skillIds": ["a0PPW0002099773711"]
     },
@@ -1203,7 +1254,15 @@
       "groupName": "Sample group name",
       "responses": 3,
       "averageRating": 12.5,
-      "suppressed": true
+      "suppressed": true,
+      "comments": [
+        {
+          "comment": "Sample comment",
+          "rating": 3,
+          "servedOn": "2027-03-06",
+          "volunteerName": "Sample volunteer name"
+        }
+      ]
     },
     "ScanResult": {
       "outcome": "Admitted",
@@ -1249,16 +1308,33 @@
           "name": "Sample name",
           "stepType": "Interview",
           "sortOrder": 3,
-          "required": true
+          "required": true,
+          "referencesNeeded": 3,
+          "courseId": "a0PPW0000526107054",
+          "instructions": "Sample instructions"
         }
       ]
+    },
+    "ScreeningPlanView": {
+      "planId": "a0PPW0004204717439",
+      "name": "Sample name",
+      "programId": "a0PPW0002346561702",
+      "programName": "Sample program name",
+      "roleId": "a0PPW0003691227452",
+      "roleName": "Sample role name",
+      "stepCount": 3,
+      "inProgress": 3,
+      "active": true
     },
     "ScreeningStepDraft": {
       "stepId": "a0PPW0002003541361",
       "name": "Sample name",
       "stepType": "Interview",
       "sortOrder": 3,
-      "required": true
+      "required": true,
+      "referencesNeeded": 3,
+      "courseId": "a0PPW0000526107054",
+      "instructions": "Sample instructions"
     },
     "SendResult": {
       "batchId": "a0PPW0002547493597",
@@ -1269,7 +1345,7 @@
     "ServiceRequirementDraft": {
       "requirementId": "a0PPW0001616908458",
       "contactId": "003PW0002459677101",
-      "kind": "Court",
+      "kind": "Court Ordered",
       "targetHours": 12.5,
       "dueDate": "2027-03-31",
       "supervisorName": "Sample supervisor name",
@@ -1279,11 +1355,13 @@
       "requirementId": "a0PPW0002627141482",
       "contactId": "003PW0000999710573",
       "contactName": "Sample contact name",
-      "kind": "Court",
+      "kind": "Court Ordered",
       "targetHours": 12.5,
       "hoursDone": 12.5,
       "dueDate": "2027-03-31",
-      "status": "Open",
+      "status": "Active",
+      "pace": "On Track",
+      "letterReady": true,
       "letter": {
         "contentVersionId": "068PW0000841015485",
         "fileName": "Sample file name",
@@ -1303,22 +1381,35 @@
       "settingKey": "sample.key",
       "value": "Sample value"
     },
+    "SettingValue": {
+      "settingKey": "sample.key",
+      "value": "Sample value"
+    },
     "SettingsSaveResult": {
       "deploymentId": "Sample deployment id",
       "pending": true
     },
     "SettingsView": {
       "identityMode": "Small",
-      "hoursApprovalMode": "Auto",
+      "hoursApprovalMode": "Automatic",
       "waitlistEnabled": true,
       "smallGroupThreshold": 3,
       "volunteerHourValue": 12.5,
-      "reminderLeadHours": [3],
-      "inactiveAfterMonths": 3,
+      "firstReminderHours": 3,
+      "secondReminderHours": 3,
+      "lapseDays": 3,
+      "defaultTimeZone": "Sample default time zone",
+      "organizationName": "Sample organization name",
       "features": [
         {
           "featureKey": "sample.key",
           "enabled": true
+        }
+      ],
+      "values": [
+        {
+          "settingKey": "sample.key",
+          "value": "Sample value"
         }
       ]
     },
@@ -1355,7 +1446,7 @@
       "capacity": 3,
       "locationId": "a0PPW0000138802333",
       "roleId": "a0PPW0000354361390",
-      "visibility": "Public"
+      "visibility": "Same as Role"
     },
     "ShiftDraft": {
       "roleId": "a0PPW0002813363585",
@@ -1364,7 +1455,7 @@
       "endsAt": "2027-03-06T18:00:00.000Z",
       "capacity": 3,
       "locationId": "a0PPW0001226741950",
-      "visibility": "Public",
+      "visibility": "Same as Role",
       "leadContactId": "003PW0001435099719"
     },
     "ShiftPatternDraft": {
@@ -1379,7 +1470,7 @@
       "endsOn": "2027-03-31",
       "weeksAhead": 3,
       "skipDates": ["2027-03-06"],
-      "visibility": "Public"
+      "visibility": "Same as Role"
     },
     "ShiftPreview": {
       "startsAt": "2027-03-06T15:00:00.000Z",
@@ -1399,7 +1490,7 @@
       "filled": 3,
       "openSpots": 3,
       "status": "Open",
-      "visibility": "Public",
+      "visibility": "Same as Role",
       "locationName": "Sample location name",
       "leadName": "Sample lead name"
     },
@@ -1410,8 +1501,9 @@
       "signedOn": "2027-03-06T15:00:00.000Z",
       "signedByName": "Sample signed by name",
       "forContactName": "Sample for contact name",
-      "status": "Valid",
+      "status": "Pending",
       "expiresOn": "2027-03-31",
+      "expiresSoon": true,
       "signedPdf": {
         "contentVersionId": "068PW0000841015485",
         "fileName": "Sample file name",
@@ -1437,12 +1529,13 @@
       "maxDistanceKm": 3
     },
     "SlotConfigInput": {
-      "slot": "Background Checks",
+      "slot": "Background Check",
       "adapterKind": "Manual",
-      "adapterName": "Sample adapter name"
+      "adapterName": "Sample adapter name",
+      "giveUrl": "/sample"
     },
     "SlotStatus": {
-      "slot": "Background Checks",
+      "slot": "Background Check",
       "adapterKind": "Manual",
       "adapterName": "Sample adapter name",
       "ready": true,
@@ -1468,6 +1561,12 @@
       "volunteerScreeningIds": ["a0PPW0003051919619"],
       "status": "Not Started",
       "note": "Sample note"
+    },
+    "SurveyComment": {
+      "comment": "Sample comment",
+      "rating": 3,
+      "servedOn": "2027-03-06",
+      "volunteerName": "Sample volunteer name"
     },
     "SwapDecision": {
       "swapIds": ["a0PPW0003080908797"],
@@ -1498,10 +1597,19 @@
       "requestId": "a0PPW0004075901385",
       "companyName": "Sample company name",
       "contactName": "Sample contact name",
+      "contactEmail": "pat.lee@example.org",
       "headcount": 3,
-      "preferredDates": ["2027-03-06"],
+      "earliestDate": "2027-03-06",
+      "latestDate": "2027-03-06",
+      "interests": "Sample interests",
       "status": "New",
-      "eventId": "a0PPW0000294930604"
+      "eventId": "a0PPW0000294930604",
+      "closedDays": [
+        {
+          "closedOn": "2027-03-06",
+          "reason": "Sample reason"
+        }
+      ]
     },
     "ThreadQuery": {
       "unreadOnly": true,
@@ -1517,7 +1625,7 @@
           "messageId": "a0PPW0002333602749",
           "contactId": "003PW0002990599314",
           "contactName": "Sample contact name",
-          "direction": "Inbound",
+          "direction": "Outbound",
           "subject": "Sample subject",
           "preview": "Sample preview",
           "status": "Queued",
@@ -1555,7 +1663,7 @@
       "status": "Pending"
     },
     "TrendPoint": {
-      "metricKey": "sample.key",
+      "metricKey": "Active People",
       "periodStart": "2027-03-06",
       "value": 12.5,
       "suppressed": true
@@ -1571,8 +1679,10 @@
       "contactId": "003PW0002691784729",
       "name": "Sample name",
       "reliabilityScore": 3,
+      "reliabilityTier": "Reliable",
       "lapseRisk": "Low",
       "lastServedOn": "2027-03-06",
+      "lastNudgedOn": "2027-03-06",
       "noShows": 3,
       "cancellations": 3,
       "suggestedNudgeKey": "sample.key"
@@ -1594,7 +1704,29 @@
       "name": "Sample name",
       "bodyHtml": "Sample body html",
       "validityMonths": 3,
-      "guardianForMinors": true
+      "guardianForMinors": true,
+      "programIds": ["a0PPW0003455529908"],
+      "roleIds": ["a0PPW0002581334196"]
+    },
+    "WaiverRosterQuery": {
+      "templateId": "a0PPW0000861511147",
+      "shiftId": "a0PPW0000914160757",
+      "range": {
+        "startDate": "2027-03-06",
+        "endDate": "2027-03-31"
+      },
+      "notSignedOnly": true
+    },
+    "WaiverRosterRow": {
+      "contactId": "003PW0002982322525",
+      "contactName": "Sample contact name",
+      "templateId": "a0PPW0001052827675",
+      "templateName": "Sample template name",
+      "signed": true,
+      "status": "Pending",
+      "expiresOn": "2027-03-31",
+      "expiresSoon": true,
+      "nextShiftStart": "2027-03-06T15:00:00.000Z"
     },
     "WaiverTemplateView": {
       "templateId": "a0PPW0000097059587",
@@ -1605,7 +1737,8 @@
       "validityMonths": 3,
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
-      "acceptedCount": 3
+      "acceptedCount": 3,
+      "roleIds": ["a0PPW0003027683110"]
     },
     "WalkInRequest": {
       "shiftId": "a0PPW0002814938575",
@@ -1727,7 +1860,7 @@
       "chapterId": "a0PPW0002167689365",
       "name": "Sample name",
       "region": "Sample region",
-      "coordinatorNames": ["Sample coordinator names"],
+      "coordinatorName": "Sample coordinator name",
       "volunteers": 3,
       "programs": 3,
       "hoursThisYear": 12.5,
@@ -1738,7 +1871,7 @@
         "chapterId": "a0PPW0002167689365",
         "name": "Sample name",
         "region": "Sample region",
-        "coordinatorNames": ["Sample coordinator names"],
+        "coordinatorName": "Sample coordinator name",
         "volunteers": 3,
         "programs": 3,
         "hoursThisYear": 12.5,
@@ -1757,10 +1890,12 @@
         "requestId": "a0PPW0003263089677",
         "contactId": "003PW0003330618428",
         "contactName": "Sample contact name",
-        "kind": "Export",
-        "status": "Requested",
+        "kind": "Copy of My Data",
+        "status": "Received",
+        "details": "Sample details",
         "requestedOn": "2027-03-06T15:00:00.000Z",
-        "completedOn": "2027-03-06T15:00:00.000Z"
+        "dueOn": "2027-03-31",
+        "completedOn": "2027-03-06"
       }
     ],
     "DataRequests.decideDataRequests": [
@@ -1775,7 +1910,9 @@
         "contactId": "003PW0002665644819",
         "anonymized": true,
         "hoursKept": 12.5,
-        "sessionsRevoked": 3
+        "sessionsRevoked": 3,
+        "waiversKept": 3,
+        "errorKey": "sample.key"
       }
     ],
     "Eligibility.checkEligibility": [
@@ -1914,20 +2051,38 @@
         "requestId": "a0PPW0004075901385",
         "companyName": "Sample company name",
         "contactName": "Sample contact name",
+        "contactEmail": "pat.lee@example.org",
         "headcount": 3,
-        "preferredDates": ["2027-03-06"],
+        "earliestDate": "2027-03-06",
+        "latestDate": "2027-03-06",
+        "interests": "Sample interests",
         "status": "New",
-        "eventId": "a0PPW0000294930604"
+        "eventId": "a0PPW0000294930604",
+        "closedDays": [
+          {
+            "closedOn": "2027-03-06",
+            "reason": "Sample reason"
+          }
+        ]
       }
     ],
     "Groups.convertTeamDay": {
       "requestId": "a0PPW0004075901385",
       "companyName": "Sample company name",
       "contactName": "Sample contact name",
+      "contactEmail": "pat.lee@example.org",
       "headcount": 3,
-      "preferredDates": ["2027-03-06"],
+      "earliestDate": "2027-03-06",
+      "latestDate": "2027-03-06",
+      "interests": "Sample interests",
       "status": "New",
-      "eventId": "a0PPW0000294930604"
+      "eventId": "a0PPW0000294930604",
+      "closedDays": [
+        {
+          "closedOn": "2027-03-06",
+          "reason": "Sample reason"
+        }
+      ]
     },
     "Groups.getPartnerReport": [
       {
@@ -1943,11 +2098,13 @@
       "requirementId": "a0PPW0002627141482",
       "contactId": "003PW0000999710573",
       "contactName": "Sample contact name",
-      "kind": "Court",
+      "kind": "Court Ordered",
       "targetHours": 12.5,
       "hoursDone": 12.5,
       "dueDate": "2027-03-31",
-      "status": "Open",
+      "status": "Active",
+      "pace": "On Track",
+      "letterReady": true,
       "letter": {
         "contentVersionId": "068PW0000841015485",
         "fileName": "Sample file name",
@@ -1959,11 +2116,13 @@
         "requirementId": "a0PPW0002627141482",
         "contactId": "003PW0000999710573",
         "contactName": "Sample contact name",
-        "kind": "Court",
+        "kind": "Court Ordered",
         "targetHours": 12.5,
         "hoursDone": 12.5,
         "dueDate": "2027-03-31",
-        "status": "Open",
+        "status": "Active",
+        "pace": "On Track",
+        "letterReady": true,
         "letter": {
           "contentVersionId": "068PW0000841015485",
           "fileName": "Sample file name",
@@ -2044,7 +2203,12 @@
       "metricId": "a0PPW0002753471145",
       "name": "Sample name",
       "unit": "Sample unit",
+      "programId": "a0PPW0002225443505",
+      "programName": "Sample program name",
+      "description": "Sample description",
+      "showOnPortal": true,
       "active": true,
+      "entryCount": 3,
       "totalThisYear": 12.5
     },
     "Impact.listMetrics": [
@@ -2052,7 +2216,12 @@
         "metricId": "a0PPW0002753471145",
         "name": "Sample name",
         "unit": "Sample unit",
+        "programId": "a0PPW0002225443505",
+        "programName": "Sample program name",
+        "description": "Sample description",
+        "showOnPortal": true,
         "active": true,
+        "entryCount": 3,
         "totalThisYear": 12.5
       }
     ],
@@ -2096,7 +2265,7 @@
     "Import.stageFile": {
       "batchId": "a0PPW0002627531995",
       "kind": "Volunteers",
-      "status": "Staged",
+      "status": "Draft",
       "rowCount": 3,
       "columns": [
         {
@@ -2117,7 +2286,7 @@
     "Import.saveMapping": {
       "batchId": "a0PPW0002627531995",
       "kind": "Volunteers",
-      "status": "Staged",
+      "status": "Draft",
       "rowCount": 3,
       "columns": [
         {
@@ -2137,7 +2306,7 @@
     },
     "Import.runTrial": {
       "batchId": "a0PPW0000032605387",
-      "status": "Staged",
+      "status": "Draft",
       "created": 3,
       "updated": 3,
       "skipped": 3,
@@ -2146,7 +2315,7 @@
     },
     "Import.runImport": {
       "batchId": "a0PPW0000032605387",
-      "status": "Staged",
+      "status": "Draft",
       "created": 3,
       "updated": 3,
       "skipped": 3,
@@ -2155,7 +2324,7 @@
     },
     "Import.undoImport": {
       "batchId": "a0PPW0000032605387",
-      "status": "Staged",
+      "status": "Draft",
       "created": 3,
       "updated": 3,
       "skipped": 3,
@@ -2172,7 +2341,7 @@
     "Import.stageV4sMigration": {
       "batchId": "a0PPW0002627531995",
       "kind": "Volunteers",
-      "status": "Staged",
+      "status": "Draft",
       "rowCount": 3,
       "columns": [
         {
@@ -2200,7 +2369,12 @@
       "shiftName": "Sample shift name",
       "eventName": "Sample event name",
       "reportedByName": "Sample reported by name",
-      "followUpDue": "2027-03-31"
+      "followUpDue": "2027-03-31",
+      "whatHappened": "Sample what happened",
+      "whatWasDone": "Sample what was done",
+      "neededMedicalCare": true,
+      "followUpNotes": "Sample follow up notes",
+      "outcome": "Resolved"
     },
     "Incidents.listIncidents": [
       {
@@ -2213,7 +2387,12 @@
         "shiftName": "Sample shift name",
         "eventName": "Sample event name",
         "reportedByName": "Sample reported by name",
-        "followUpDue": "2027-03-31"
+        "followUpDue": "2027-03-31",
+        "whatHappened": "Sample what happened",
+        "whatWasDone": "Sample what was done",
+        "neededMedicalCare": true,
+        "followUpNotes": "Sample follow up notes",
+        "outcome": "Resolved"
       }
     ],
     "Incidents.updateIncident": {
@@ -2226,14 +2405,27 @@
       "shiftName": "Sample shift name",
       "eventName": "Sample event name",
       "reportedByName": "Sample reported by name",
-      "followUpDue": "2027-03-31"
+      "followUpDue": "2027-03-31",
+      "whatHappened": "Sample what happened",
+      "whatWasDone": "Sample what was done",
+      "neededMedicalCare": true,
+      "followUpNotes": "Sample follow up notes",
+      "outcome": "Resolved"
     },
     "Incidents.getSatisfaction": [
       {
         "groupName": "Sample group name",
         "responses": 3,
         "averageRating": 12.5,
-        "suppressed": true
+        "suppressed": true,
+        "comments": [
+          {
+            "comment": "Sample comment",
+            "rating": 3,
+            "servedOn": "2027-03-06",
+            "volunteerName": "Sample volunteer name"
+          }
+        ]
       }
     ],
     "Insights.getHomeTodos": [
@@ -2248,7 +2440,7 @@
     "Insights.getInsights": {
       "tiles": [
         {
-          "metricKey": "sample.key",
+          "metricKey": "Active People",
           "labelKey": "sample.key",
           "value": 12.5,
           "previousValue": 12.5,
@@ -2259,7 +2451,7 @@
       ],
       "trend": [
         {
-          "metricKey": "sample.key",
+          "metricKey": "Active People",
           "periodStart": "2027-03-06",
           "value": 12.5,
           "suppressed": true
@@ -2275,19 +2467,19 @@
     },
     "Insights.listQuestions": [
       {
-        "questionKey": "sample.key",
+        "questionKey": "how-many-active-people",
         "labelKey": "sample.key",
-        "metricKeys": ["Sample metric keys"],
+        "metricKeys": ["Active People"],
         "defaultDays": 3
       }
     ],
     "Insights.answerQuestion": {
-      "questionKey": "sample.key",
+      "questionKey": "how-many-active-people",
       "value": 12.5,
       "unit": "Count",
       "points": [
         {
-          "metricKey": "sample.key",
+          "metricKey": "Active People",
           "periodStart": "2027-03-06",
           "value": 12.5,
           "suppressed": true
@@ -2346,7 +2538,7 @@
             "required": true,
             "sortOrder": 3,
             "options": ["Sample options"],
-            "mapsToField": "Sample maps to field"
+            "mapsToField": "Email"
           }
         ]
       }
@@ -2367,7 +2559,7 @@
           "required": true,
           "sortOrder": 3,
           "options": ["Sample options"],
-          "mapsToField": "Sample maps to field"
+          "mapsToField": "Email"
         }
       ]
     },
@@ -2387,7 +2579,7 @@
           "required": true,
           "sortOrder": 3,
           "options": ["Sample options"],
-          "mapsToField": "Sample maps to field"
+          "mapsToField": "Email"
         }
       ]
     },
@@ -2453,7 +2645,7 @@
         "name": "Sample name",
         "locationName": "Sample location name",
         "eventName": "Sample event name",
-        "modes": ["Check-in"],
+        "modes": ["Check-In"],
         "status": "Active",
         "lastUsedAt": "2027-03-06T15:00:00.000Z"
       }
@@ -2463,7 +2655,7 @@
       "name": "Sample name",
       "locationName": "Sample location name",
       "eventName": "Sample event name",
-      "modes": ["Check-in"],
+      "modes": ["Check-In"],
       "status": "Active",
       "lastUsedAt": "2027-03-06T15:00:00.000Z"
     },
@@ -2538,7 +2730,7 @@
             "messageId": "a0PPW0002333602749",
             "contactId": "003PW0002990599314",
             "contactName": "Sample contact name",
-            "direction": "Inbound",
+            "direction": "Outbound",
             "subject": "Sample subject",
             "preview": "Sample preview",
             "status": "Queued",
@@ -2552,7 +2744,7 @@
       "messageId": "a0PPW0002333602749",
       "contactId": "003PW0002990599314",
       "contactName": "Sample contact name",
-      "direction": "Inbound",
+      "direction": "Outbound",
       "subject": "Sample subject",
       "preview": "Sample preview",
       "status": "Queued",
@@ -2569,6 +2761,7 @@
       "startDate": "2027-03-06",
       "endDate": "2027-03-31",
       "status": "Proposed",
+      "endReason": "Term Complete",
       "hoursThisTerm": 12.5
     },
     "Placements.listPlacements": [
@@ -2582,6 +2775,7 @@
         "startDate": "2027-03-06",
         "endDate": "2027-03-31",
         "status": "Proposed",
+        "endReason": "Term Complete",
         "hoursThisTerm": 12.5
       }
     ],
@@ -2595,6 +2789,7 @@
       "startDate": "2027-03-06",
       "endDate": "2027-03-31",
       "status": "Proposed",
+      "endReason": "Term Complete",
       "hoursThisTerm": 12.5
     },
     "PortalIdentity.revokeSessions": 3,
@@ -2607,7 +2802,7 @@
     ],
     "ProviderSlots.getSlotStatuses": [
       {
-        "slot": "Background Checks",
+        "slot": "Background Check",
         "adapterKind": "Manual",
         "adapterName": "Sample adapter name",
         "ready": true,
@@ -2616,7 +2811,7 @@
       }
     ],
     "ProviderSlots.configureSlot": {
-      "slot": "Background Checks",
+      "slot": "Background Check",
       "adapterKind": "Manual",
       "adapterName": "Sample adapter name",
       "ready": true,
@@ -2624,7 +2819,7 @@
       "lastTestAt": "2027-03-06T15:00:00.000Z"
     },
     "ProviderSlots.sendTestRequest": {
-      "slot": "Background Checks",
+      "slot": "Background Check",
       "adapterKind": "Manual",
       "adapterName": "Sample adapter name",
       "ready": true,
@@ -2634,7 +2829,7 @@
     "ProviderSlots.requestBackgroundChecks": [
       {
         "requestKey": "sample.key",
-        "slot": "Background Checks",
+        "slot": "Background Check",
         "recordId": "a0PPW0002525488262",
         "action": "Sample action",
         "published": true
@@ -2646,10 +2841,11 @@
         "contactId": "003PW0003102030685",
         "contactName": "Sample contact name",
         "packageName": "Sample package name",
-        "status": "Requested",
+        "status": "Consent Needed",
         "requestedOn": "2027-03-06",
         "completedOn": "2027-03-06",
         "expiresOn": "2027-03-31",
+        "noticeSentOn": "2027-03-06",
         "nextStepDue": "2027-03-31"
       }
     ],
@@ -2658,10 +2854,11 @@
       "contactId": "003PW0003102030685",
       "contactName": "Sample contact name",
       "packageName": "Sample package name",
-      "status": "Requested",
+      "status": "Consent Needed",
       "requestedOn": "2027-03-06",
       "completedOn": "2027-03-06",
       "expiresOn": "2027-03-31",
+      "noticeSentOn": "2027-03-06",
       "nextStepDue": "2027-03-31"
     },
     "ProviderSlots.listExpenseClaims": [
@@ -2689,6 +2886,7 @@
       },
       "payouts": 3,
       "total": 12.5,
+      "overYearLimit": 3,
       "status": "Draft"
     },
     "ProviderSlots.exportPayoutCsv": {
@@ -2701,6 +2899,7 @@
       "name": "Sample name",
       "thresholdHours": 12.5,
       "thresholdShifts": 3,
+      "thresholdYears": 3,
       "reachedOn": "2027-03-06"
     },
     "Recognition.listMilestones": [
@@ -2709,6 +2908,7 @@
         "name": "Sample name",
         "thresholdHours": 12.5,
         "thresholdShifts": 3,
+        "thresholdYears": 3,
         "reachedOn": "2027-03-06"
       }
     ],
@@ -2720,6 +2920,7 @@
           "name": "Sample name",
           "thresholdHours": 12.5,
           "thresholdShifts": 3,
+          "thresholdYears": 3,
           "reachedOn": "2027-03-06"
         }
       ],
@@ -2735,6 +2936,20 @@
       "nextMilestoneName": "Sample next milestone name",
       "hoursToNext": 12.5
     },
+    "Recognition.listReachedMilestones": [
+      {
+        "volunteerMilestoneId": "a0PPW0002778224484",
+        "contactId": "003PW0001867765350",
+        "contactName": "Sample contact name",
+        "milestoneName": "Sample milestone name",
+        "reachedOn": "2027-03-06",
+        "certificate": {
+          "contentVersionId": "068PW0000841015485",
+          "fileName": "Sample file name",
+          "downloadUrl": "/sample"
+        }
+      }
+    ],
     "Recognition.listRecentAwards": [
       {
         "contactId": "003PW0002361241596",
@@ -2767,8 +2982,10 @@
         "contactId": "003PW0002691784729",
         "name": "Sample name",
         "reliabilityScore": 3,
+        "reliabilityTier": "Reliable",
         "lapseRisk": "Low",
         "lastServedOn": "2027-03-06",
+        "lastNudgedOn": "2027-03-06",
         "noShows": 3,
         "cancellations": 3,
         "suggestedNudgeKey": "sample.key"
@@ -2820,10 +3037,26 @@
           "name": "Sample name",
           "stepType": "Interview",
           "sortOrder": 3,
-          "required": true
+          "required": true,
+          "referencesNeeded": 3,
+          "courseId": "a0PPW0000526107054",
+          "instructions": "Sample instructions"
         }
       ]
     },
+    "Screening.listPlans": [
+      {
+        "planId": "a0PPW0004204717439",
+        "name": "Sample name",
+        "programId": "a0PPW0002346561702",
+        "programName": "Sample program name",
+        "roleId": "a0PPW0003691227452",
+        "roleName": "Sample role name",
+        "stepCount": 3,
+        "inProgress": 3,
+        "active": true
+      }
+    ],
     "Screening.getBoard": [
       {
         "stepId": "a0PPW0001907747300",
@@ -2905,16 +3138,25 @@
     },
     "Setup.getSettings": {
       "identityMode": "Small",
-      "hoursApprovalMode": "Auto",
+      "hoursApprovalMode": "Automatic",
       "waitlistEnabled": true,
       "smallGroupThreshold": 3,
       "volunteerHourValue": 12.5,
-      "reminderLeadHours": [3],
-      "inactiveAfterMonths": 3,
+      "firstReminderHours": 3,
+      "secondReminderHours": 3,
+      "lapseDays": 3,
+      "defaultTimeZone": "Sample default time zone",
+      "organizationName": "Sample organization name",
       "features": [
         {
           "featureKey": "sample.key",
           "enabled": true
+        }
+      ],
+      "values": [
+        {
+          "settingKey": "sample.key",
+          "value": "Sample value"
         }
       ]
     },
@@ -3026,7 +3268,7 @@
       "filled": 3,
       "openSpots": 3,
       "status": "Open",
-      "visibility": "Public",
+      "visibility": "Same as Role",
       "locationName": "Sample location name",
       "leadName": "Sample lead name"
     },
@@ -3042,7 +3284,7 @@
         "filled": 3,
         "openSpots": 3,
         "status": "Open",
-        "visibility": "Public",
+        "visibility": "Same as Role",
         "locationName": "Sample location name",
         "leadName": "Sample lead name"
       }
@@ -3059,7 +3301,7 @@
         "filled": 3,
         "openSpots": 3,
         "status": "Open",
-        "visibility": "Public",
+        "visibility": "Same as Role",
         "locationName": "Sample location name",
         "leadName": "Sample lead name"
       }
@@ -3076,7 +3318,7 @@
         "filled": 3,
         "openSpots": 3,
         "status": "Open",
-        "visibility": "Public",
+        "visibility": "Same as Role",
         "locationName": "Sample location name",
         "leadName": "Sample lead name"
       }
@@ -3144,7 +3386,8 @@
       "validForMonths": 3,
       "questionCount": 3,
       "enrolled": 3,
-      "passed": 3
+      "passed": 3,
+      "active": true
     },
     "Training.listCourses": [
       {
@@ -3156,7 +3399,8 @@
         "validForMonths": 3,
         "questionCount": 3,
         "enrolled": 3,
-        "passed": 3
+        "passed": 3,
+        "active": true
       }
     ],
     "Training.enrollInCourse": [
@@ -3178,7 +3422,7 @@
         "credentialId": "a0PPW0003113517813",
         "contactId": "003PW0000135440734",
         "contactName": "Sample contact name",
-        "credentialType": "Sample credential type",
+        "credentialType": "Training",
         "name": "Sample name",
         "status": "Pending",
         "issuedOn": "2027-03-06",
@@ -3191,6 +3435,13 @@
       }
     ],
     "Training.decideCredentials": [
+      {
+        "recordId": "a0PPW0004272797149",
+        "success": true,
+        "errorKey": "sample.key"
+      }
+    ],
+    "Training.grantQuizTries": [
       {
         "recordId": "a0PPW0004272797149",
         "success": true,
@@ -3234,7 +3485,8 @@
       "validityMonths": 3,
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
-      "acceptedCount": 3
+      "acceptedCount": 3,
+      "roleIds": ["a0PPW0003027683110"]
     },
     "Waiver.activateTemplate": {
       "templateId": "a0PPW0000097059587",
@@ -3245,7 +3497,8 @@
       "validityMonths": 3,
       "guardianForMinors": true,
       "activeSince": "2027-03-06",
-      "acceptedCount": 3
+      "acceptedCount": 3,
+      "roleIds": ["a0PPW0003027683110"]
     },
     "Waiver.listTemplates": [
       {
@@ -3257,7 +3510,8 @@
         "validityMonths": 3,
         "guardianForMinors": true,
         "activeSince": "2027-03-06",
-        "acceptedCount": 3
+        "acceptedCount": 3,
+        "roleIds": ["a0PPW0003027683110"]
       }
     ],
     "Waiver.listSignedWaivers": [
@@ -3268,13 +3522,27 @@
         "signedOn": "2027-03-06T15:00:00.000Z",
         "signedByName": "Sample signed by name",
         "forContactName": "Sample for contact name",
-        "status": "Valid",
+        "status": "Pending",
         "expiresOn": "2027-03-31",
+        "expiresSoon": true,
         "signedPdf": {
           "contentVersionId": "068PW0000841015485",
           "fileName": "Sample file name",
           "downloadUrl": "/sample"
         }
+      }
+    ],
+    "Waiver.listWaiverRoster": [
+      {
+        "contactId": "003PW0002982322525",
+        "contactName": "Sample contact name",
+        "templateId": "a0PPW0001052827675",
+        "templateName": "Sample template name",
+        "signed": true,
+        "status": "Pending",
+        "expiresOn": "2027-03-31",
+        "expiresSoon": true,
+        "nextShiftStart": "2027-03-06T15:00:00.000Z"
       }
     ],
     "Waiver.sendWaiverRequests": [

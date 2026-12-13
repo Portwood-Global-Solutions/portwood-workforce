@@ -20,7 +20,7 @@ public inherited sharing class PW_CourseViewDto {
     public String name;
 
     /**
-     * Delivery. One of: Video, Reading, In Person, Quiz.
+     * Delivery. One of: Video, Reading, In Person, Quiz Only.
      */
     @AuraEnabled
     public String delivery;
@@ -60,4 +60,10 @@ public inherited sharing class PW_CourseViewDto {
      */
     @AuraEnabled
     public Integer passed;
+
+    /**
+     * Active.
+     */
+    @AuraEnabled
+    public Boolean active;
 }

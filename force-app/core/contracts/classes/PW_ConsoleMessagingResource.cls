@@ -50,8 +50,9 @@ global with sharing class PW_ConsoleMessagingResource {
     }
 
     /**
-     * The JSON body of Messaging.sendMessage: queue a bulk message, held five minutes so it can be
-     * stopped.
+     * The JSON body of Messaging.sendMessage: queue a bulk message, held for Bulk Send Wait (five
+     * minutes by default) so it can be stopped. The coordinator's own subject and words go inside
+     * template PW_Bulk_Message.
      *
      * Callers: staff. Budget: 5 SOQL, 2 DML, 4000 ms CPU. Errors: PW_Error_Msg_No_Recipients,
      * PW_Error_Msg_Empty_Message, PW_Error_Validation.
@@ -120,8 +121,8 @@ global with sharing class PW_ConsoleMessagingResource {
     }
 
     /**
-     * The JSON body of Messaging.replyToVolunteer: a coordinator answers a volunteer; the reply is
-     * logged on the thread.
+     * The JSON body of Messaging.replyToVolunteer: a coordinator answers a volunteer by email
+     * (template PW_Staff_Reply); the reply is logged on the thread.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.

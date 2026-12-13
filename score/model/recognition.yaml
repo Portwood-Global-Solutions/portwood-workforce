@@ -70,7 +70,7 @@ objects:
       shiftLead: RV
       eventStaff: RV
       portal: R
-    sample: { count: 90, fixtures: 3 }
+    sample: { count: 90, fixtures: 3, unique: [PW_Contact__c, PW_Milestone__c] }
     fields:
       PW_Contact__c:
         type: Lookup(Contact)
@@ -129,7 +129,7 @@ objects:
       PW_Color__c:
         type: Picklist
         label: Color
-        values: [Blue, Green, Amber, Red, Purple, Gray]
+        valueSet: PW_Color
         default: Blue
         help: The badge color. Badges always show their name too.
         sample: { kind: pick }
@@ -163,7 +163,7 @@ objects:
       shiftLead: CRV
       eventStaff: CRV
       portal: R
-    sample: { count: 60, fixtures: 3 }
+    sample: { count: 60, fixtures: 3, unique: [PW_Contact__c, PW_Badge__c] }
     fields:
       PW_Contact__c:
         type: Lookup(Contact)

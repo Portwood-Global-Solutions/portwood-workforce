@@ -5,7 +5,5 @@
     <defaultValue>false</defaultValue>
     <inlineHelpText>When checked, people who submit this form become Active right away, with no review step.</inlineHelpText>
     <label>Auto-Approve</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

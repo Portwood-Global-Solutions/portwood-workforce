@@ -9,7 +9,7 @@
 public inherited sharing class PW_ShiftGenerationPatternsServiceStub implements PW_IShiftGenerationPatternsService {
     /**
      * Not built yet: show the shifts a schedule would make, with skipped closed dates, before
-     * Publish.
+     * Publish (up to the shift limit).
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -28,7 +28,7 @@ public inherited sharing class PW_ShiftGenerationPatternsServiceStub implements 
 
     /**
      * Not built yet: nightly, extend each active pattern so it always has shifts the set number of
-     * weeks ahead.
+     * weeks ahead. The job hands it 50 patterns at a time; one call takes up to 200.
      * @param patternIds Pattern ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

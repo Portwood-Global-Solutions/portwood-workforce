@@ -22,7 +22,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these active volunteers:
       | name      | Volunteer Skill (PW_Volunteer_Skill__c) | Availability (PW_Availability__c) | Shifts Completed | Last Shift Date |
       | Ava Reed  | Forklift, Expert                        | Saturday 08:00 to 13:00           | 20               | 14 days ago     |
@@ -52,7 +52,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 5 active volunteers with Skill "Forklift" and Saturday morning Availability
     When "Casey Coordinator" calls Matching.rankCandidates for Shift "Saturday Delivery" with limitCount 5 three times
     Then all three answers list the same people in the same order with the same scores
@@ -66,7 +66,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Matching.rankCandidates with the Id of a deleted Shift and limitCount 10
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -79,7 +79,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | limit |
       | 0     |
@@ -97,7 +97,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     And 5 active volunteers with Skill "Forklift"
     When "Una Unlisted" calls Matching.rankCandidates for Shift "Saturday Delivery" with limitCount 10
@@ -113,7 +113,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And active volunteers "Ava Reed" with Skill "Forklift" and "Cy Lane" with no skills
     When the system calls Matching.scoreForShift with:
       """json
@@ -131,7 +131,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 201 active volunteers
     When the system calls Matching.scoreForShift for Shift "Saturday Delivery" with all 201 Contact Ids
     Then the call is refused with "PW_Error_Too_Many"
@@ -145,7 +145,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When the system calls Matching.scoreForShift with the Id of a deleted Shift and one Contact Id
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -158,7 +158,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 active volunteers, each with Skill "Forklift" and 2 Availability rows
     When the system calls Matching.scoreForShift for Shift "Saturday Delivery" with all 200 Contact Ids
     Then the call returns 200 MatchCandidates
@@ -173,7 +173,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And active volunteers "Ava Reed", "Ben Ortiz", and "Cy Lane", each with an email address
     When "Casey Coordinator" calls Matching.inviteCandidates with:
       """json
@@ -198,7 +198,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with an email address
     And an active volunteer "Ned Nomail" with no email address
     When "Casey Coordinator" calls Matching.inviteCandidates for Shift "Saturday Delivery" with "Ava Reed" and "Ned Nomail"
@@ -214,7 +214,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Delivery" has 3 Confirmed Assignments and People Needed 3
     When "Casey Coordinator" calls Matching.inviteCandidates for Shift "Saturday Delivery" with one active volunteer
     Then the call is refused with "PW_Error_Asg_Shift_Full"
@@ -229,7 +229,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Matching.inviteCandidates with the Id of a deleted Shift and one active volunteer
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -242,7 +242,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 201 active volunteers
     When "Casey Coordinator" calls Matching.inviteCandidates for Shift "Saturday Delivery" with all 201 Contact Ids
     Then the call is refused with "PW_Error_Too_Many"
@@ -256,7 +256,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Delivery" has 2 Confirmed Assignments and People Needed 3
     And "Ava Reed" and "Ben Ortiz" were invited to Shift "Saturday Delivery" and each got an invite link
     And "Ava Reed" is eligible for Shift "Saturday Delivery"
@@ -278,7 +278,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Delivery" has 2 Confirmed Assignments and People Needed 3
     And "Ava Reed" and "Ben Ortiz" were invited to Shift "Saturday Delivery" and each got an invite link
     And "Ava Reed" already took the last spot from her invite link
@@ -296,7 +296,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" was invited to Shift "Saturday Delivery" and her invite has expired
     When "Ava Reed"'s invite key is posted to portwood/v1/matching/acceptInvite with no session
     Then the answer is HTTP 400 with label key "PW_Error_Mat_Invite_Expired"
@@ -311,7 +311,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" was invited to Shift "Saturday Delivery"
     And since then "Ava Reed" took a Confirmed Assignment on another Shift at the same time
     When "Ava Reed"'s invite key is posted to portwood/v1/matching/acceptInvite with no session
@@ -327,7 +327,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When a random 64-character key is posted to portwood/v1/matching/acceptInvite with no session
     Then the answer is HTTP 400 with label key "PW_Error_Mat_Invite_Expired"
     And no Assignment is created
@@ -341,7 +341,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" was invited to Shift "Saturday Delivery"
     And the invite links from one IP address have already been tried up to the limit in this window
     When "Ava Reed"'s invite key is posted to portwood/v1/matching/acceptInvite from that IP address
@@ -357,7 +357,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with Skill "Forklift" and Saturday 08:00 to 13:00 Availability
     And a Role "Greeter" in Program "Food Bank" with a Shift "Monday Greeting" next Monday from 18:00 to 20:00
     And a Shift "Past Delivery" for Role "Driver" that ended yesterday
@@ -380,7 +380,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/matching/recommendShifts with limitCount 0
@@ -395,7 +395,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with Skill "Forklift"
     And a Shift "Private Delivery" for Role "Driver" with Who Can See It "Invite Only" and no Invite for "Ava Reed"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -422,7 +422,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed"
     And these cases, each tried on its own:
       | session                                                                    |
@@ -450,7 +450,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Skill "Old Skill" with Active unchecked
     When a visitor with no session posts to portwood/v1/matching/listSkills
     Then the answer is HTTP 200 with SkillViews for "Forklift" and "Spanish"
@@ -466,7 +466,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 active Skills
     When a visitor with no session posts to portwood/v1/matching/listSkills
     Then the answer holds 202 SkillViews
@@ -481,7 +481,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with Volunteer Skill "Forklift" at Level "Expert"
     And "Ava Reed" has Availability on Saturday from 08:00 to 13:00
     And another volunteer "Ben Ortiz" with Volunteer Skill "Spanish"
@@ -502,7 +502,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with Volunteer Skill "Forklift" and Availability on Monday from 18:00 to 21:00
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/matching/saveMySkillsAndAvailability with:
@@ -529,7 +529,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/matching/saveMySkillsAndAvailability with one availability slot on Saturday from "12:00" to "08:00"
@@ -545,7 +545,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     And these cases, each tried on its own:
@@ -567,7 +567,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed"
     And another volunteer "Ben Ortiz"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -584,7 +584,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed"
     And these cases, each tried on its own:
       | operation                   | session                                                                   |
@@ -611,7 +611,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with Volunteer Skill "Forklift" at Level "Expert" and Availability on Saturday from 08:00 to 13:00
     When "Casey Coordinator" calls Matching.getSkillsAndAvailability with:
       """json
@@ -628,7 +628,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Matching.getSkillsAndAvailability with the Id of a deleted Contact
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -641,7 +641,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     And an active volunteer "Ava Reed" with Volunteer Skill "Forklift"
     When "Una Unlisted" calls Matching.getSkillsAndAvailability for "Ava Reed"
@@ -660,7 +660,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 8 active volunteers with Skill "Forklift", Saturday morning Availability, and email addresses
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/find-people" for Shift "Saturday Delivery", picks the top five people, and clicks the blue button to invite them
@@ -677,7 +677,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And active volunteers "Ava Reed" with Skill "Forklift" and "Ben Ortiz" with no skills, both free Saturday morning
     When "Casey Coordinator" opens the Console at "#/find-people" for Shift "Saturday Delivery"
     Then each row shows its skills, availability, distance, reliability, and recent service parts of the score in words
@@ -692,7 +692,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Dee Park" with a Confirmed Assignment on another Shift at the same time as "Saturday Delivery"
     And a volunteer "Ivy Inactive" with Volunteer Status "Inactive"
     And an active volunteer "Ava Reed" free on Saturday morning
@@ -709,7 +709,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | operation        | labelKey                | message                                                    |
       | rankCandidates   | PW_Error_Not_Found      | We couldn't find that. It may have been removed.           |
@@ -729,7 +729,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And rankCandidates returns 200 MatchCandidates
     When "Casey Coordinator" opens the Console at "#/find-people" for Shift "Saturday Delivery"
     Then the list is paged, sorted by score with the highest first, and every row is reachable by keyboard
@@ -743,7 +743,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" opens the Console at "#/find-people" for Shift "Saturday Delivery" and uses only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
@@ -761,7 +761,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with no skills and no Availability
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/my-skills", picks "Forklift" and "Spanish", picks Saturday and Sunday from 08:00 to 12:00, and clicks the blue button
@@ -778,7 +778,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with no skills and Availability only on Monday from 18:00 to 21:00
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" adds Skill "Forklift" and Saturday 08:00 to 13:00 on "#/my-skills", saves, and opens her suggested shifts
@@ -794,7 +794,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Shift "Saturday Delivery" has 2 Confirmed Assignments and People Needed 3
     And "Ava Reed" was invited to Shift "Saturday Delivery" and is eligible
     When "Ava Reed" opens the invite link from her email in the portal with no session
@@ -811,7 +811,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | labelKey                    | message                                                                          |
       | PW_Error_Mat_Invite_Taken   | Thanks! Someone else took this spot first. Here are other shifts that need you. |
@@ -829,7 +829,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     And these cases, each tried on its own:
       | labelKey                | message                                                            |
@@ -849,7 +849,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And nobody is signed in to the portal
     When the visitor opens the portal at "#/my-skills"
     Then the page shows Sign in
@@ -864,7 +864,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     And her Portal Session is revoked
     When "Ava Reed" opens the portal at "#/my-skills"
@@ -880,7 +880,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens "#/my-skills" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
     Then every control is reachable with visible focus and nothing is cut off
@@ -895,7 +895,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And listSkills returns 200 SkillViews
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens the portal at "#/my-skills"
@@ -914,7 +914,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with Volunteer Skill "Forklift" at Level "Expert" and "Spanish" at Level "Beginner"
     And "Casey Coordinator" is signed in to Salesforce
     When "Casey Coordinator" opens Contact "Ava Reed" from the Contacts list view
@@ -929,7 +929,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Ava Reed" with Availability on Saturday from 08:00 to 13:00 and on Monday from 18:00 to 21:00
     When "Casey Coordinator" opens Contact "Ava Reed"
     Then the card shows a Monday to Sunday grid with Saturday morning and Monday evening marked free, in words as well as color
@@ -943,7 +943,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an active volunteer "Cy Lane" with no Volunteer Skills and no Availability
     When "Casey Coordinator" opens Contact "Cy Lane"
     Then the card says no skills or free times are saved yet
@@ -957,7 +957,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Matching.getSkillsAndAvailability is set to fail with "PW_Error_Not_Found"
     When "Casey Coordinator" opens Contact "Ava Reed"
     Then the card shows "We couldn't find that. It may have been removed."
@@ -971,7 +971,7 @@ Feature: Matching people to shifts, and skills and availability
     And a Role "Driver" in Program "Food Bank" that needs Skill "Forklift" with Importance "Important"
     And a Location "North Warehouse" with Time Zone "America/Chicago" and a Map Point
     And a Shift "Saturday Delivery" for Role "Driver" at Location "North Warehouse" next Saturday from 09:00 to 12:00 with People Needed 3
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" opens Contact "Ava Reed"
     Then the "Open in Console" link points at the Console route for "Ava Reed"'s skills and availability
     And the card is usable by keyboard only and the sa11y check finds no violations

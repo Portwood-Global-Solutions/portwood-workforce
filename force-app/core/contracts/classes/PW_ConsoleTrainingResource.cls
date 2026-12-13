@@ -20,7 +20,8 @@ global with sharing class PW_ConsoleTrainingResource {
         'enrollInCourse' => EnrollInCourseCall.class,
         'recordCourseResults' => RecordCourseResultsCall.class,
         'listCredentialsToVerify' => ListCredentialsToVerifyCall.class,
-        'decideCredentials' => DecideCredentialsCall.class
+        'decideCredentials' => DecideCredentialsCall.class,
+        'grantQuizTries' => GrantQuizTriesCall.class
     };
 
     /**
@@ -32,10 +33,11 @@ global with sharing class PW_ConsoleTrainingResource {
     }
 
     /**
-     * The JSON body of Training.saveCourse: save a course and its quiz questions.
+     * The JSON body of Training.saveCourse: save and publish a course and its quiz questions (the
+     * course is Active once saved).
      *
      * Callers: staff. Budget: 3 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Trn_No_Questions.
+     * PW_Error_Trn_No_Questions, PW_Error_Trn_No_Min_Score.
      */
     public class SaveCourseCall implements PW_ContractSupport.Call {
         public PW_CourseDraftDto draft;
@@ -119,7 +121,10 @@ global with sharing class PW_ConsoleTrainingResource {
     }
 
     /**
-     * The JSON body of Training.decideCredentials: verify or fail uploaded credentials.
+     * The JSON body of Training.decideCredentials: approve (Valid) or decline (Failed) uploaded
+     * credentials. Declining needs a note. Approval may set Expires On, and the person gets
+     * PW_Proof_Approved; a decline sends PW_Proof_Declined with the note. Eligibility sees the new
+     * status at once.
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation.
@@ -133,6 +138,24 @@ global with sharing class PW_ConsoleTrainingResource {
          */
         public Object call() {
             return PW_TrainingServices.credentials().decideCredentials(decision);
+        }
+    }
+
+    /**
+     * The JSON body of Training.grantQuizTries: give people whose quiz closed after Quiz Tries
+     * another set of tries (Attempts back to 0, Status Enrolled).
+     *
+     * Callers: staff. Budget: 1 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Too_Many.
+     */
+    public class GrantQuizTriesCall implements PW_ContractSupport.Call {
+        public List<Id> enrollmentIds;
+
+        /**
+         * Calls Training.grantQuizTries.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_TrainingServices.courses().grantQuizTries(enrollmentIds);
         }
     }
 }

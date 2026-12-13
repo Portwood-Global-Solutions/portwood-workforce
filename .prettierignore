@@ -29,6 +29,9 @@ force-app/core/main/default/objects/
 force-app/core/main/default/customMetadata/
 force-app/core/main/default/permissionsets/
 force-app/portal/main/default/permissionsets/
+force-app/core/main/default/permissionsetgroups/
+force-app/portal/main/default/permissionsetgroups/
+force-app/core/main/default/globalValueSets/
 force-app/core/main/default/classes/PW_TestDataFactory*.cls
 score/model/generated/
 # Tokens generator (tools/generators/tokens)

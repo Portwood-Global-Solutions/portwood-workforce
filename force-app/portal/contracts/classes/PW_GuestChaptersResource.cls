@@ -32,7 +32,8 @@ global without sharing class PW_GuestChaptersResource {
     }
 
     /**
-     * The JSON body of Chapters.listPublicChapters: chapters anyone can see and follow.
+     * The JSON body of Chapters.listPublicChapters: chapters anyone can see and follow; an empty
+     * list while the chapters feature is off.
      *
      * Callers: public. Budget: 1 SOQL, 0 DML, 200 ms CPU.
      */
@@ -49,7 +50,8 @@ global without sharing class PW_GuestChaptersResource {
     /**
      * The JSON body of Chapters.listMyChapters: the chapters the signed-in volunteer follows.
      *
-     * Callers: guestToken. Budget: 1 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
+     * Callers: guestToken. Budget: 1 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Feature_Off.
      */
     public class ListMyChaptersCall implements PW_ContractSupport.Call {
         public String session;
@@ -68,7 +70,7 @@ global without sharing class PW_GuestChaptersResource {
      * follows.
      *
      * Callers: guestToken. Budget: 2 SOQL, 2 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation.
+     * PW_Error_Validation, PW_Error_Feature_Off.
      */
     public class FollowChaptersCall implements PW_ContractSupport.Call {
         public String session;

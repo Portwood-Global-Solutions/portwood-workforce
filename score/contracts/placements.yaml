@@ -95,7 +95,7 @@ operations:
       End a placement on a date, with a reason. Term Complete marks it Completed; any other reason marks
       it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once; Thanked On
       records it. An end date before the start date, or a placement already Completed or Ended, is refused.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       placementId: Id

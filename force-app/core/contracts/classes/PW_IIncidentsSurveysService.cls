@@ -36,14 +36,16 @@ public interface PW_IIncidentsSurveysService {
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation.
      * @param query Query.
-     * @return one entry per item: the average rating for one program or lead.
+     * @return one entry per item: the average rating for one program or lead. A suppressed row
+     *     (fewer answers than Small Group Size) has no average and no comments.
      */
     List<PW_SatisfactionRowDto> getSatisfaction(PW_SatisfactionQueryDto query);
 
     /**
-     * After shifts and events end, email the survey link to people who came.
+     * After shifts and events end, email the survey link (template PW_Survey_Invite) to people who
+     * came, once: it stamps Survey Sent On on the Assignment or Registration.
      *
-     * Callers: system. Budget: 4 SOQL, 1 DML, 5000 ms CPU.
+     * Callers: system. Budget: 4 SOQL, 3 DML, 5000 ms CPU.
      * @param asOf As of.
      * @return the integer result
      */

@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_IntakeServices, ApexClass:PW_IntakeFormsServiceStub, ApexClass:PW_IntakeApplicationsServiceStub')
+@IsTest(testFor='ApexClass:PW_IntakeController, ApexClass:PW_IntakeServices, ApexClass:PW_IntakeFormsServiceStub, ApexClass:PW_IntakeApplicationsServiceStub')
 private class PW_IntakeContractTest {
 
     private static User runner() {
@@ -23,6 +23,32 @@ private class PW_IntakeContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_IntakeServices.forms(), PW_IIntakeFormsService.class, 'The registry should hand out the Forms part');
             Assert.isInstanceOfType(PW_IntakeServices.applications(), PW_IIntakeApplicationsService.class, 'The registry should hand out the Applications part');
+        }
+    }
+
+    @IsTest
+    static void getApplicationDetailReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_IntakeController.getApplicationDetail(null);
+                Assert.fail('getApplicationDetail should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Intake.getApplicationDetail', PW_ContractSupport.lastNotImplemented, 'The controller should call getApplicationDetail on the service');
+            }
+        }
+    }
+
+    @IsTest
+    static void decideApplicationsReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_IntakeController.decideApplications(null);
+                Assert.fail('decideApplications should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Intake.decideApplications', PW_ContractSupport.lastNotImplemented, 'The controller should call decideApplications on the service');
+            }
         }
     }
 
@@ -87,32 +113,6 @@ private class PW_IntakeContractTest {
                 Assert.fail('listReviewQueue should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Intake.listReviewQueue', PW_ContractSupport.lastNotImplemented, 'The Applications part should answer listReviewQueue');
-            }
-        }
-    }
-
-    @IsTest
-    static void getApplicationDetailReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_IntakeServices.applications().getApplicationDetail(null);
-                Assert.fail('getApplicationDetail should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Intake.getApplicationDetail', PW_ContractSupport.lastNotImplemented, 'The Applications part should answer getApplicationDetail');
-            }
-        }
-    }
-
-    @IsTest
-    static void decideApplicationsReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_IntakeServices.applications().decideApplications(null);
-                Assert.fail('decideApplications should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Intake.decideApplications', PW_ContractSupport.lastNotImplemented, 'The Applications part should answer decideApplications');
             }
         }
     }

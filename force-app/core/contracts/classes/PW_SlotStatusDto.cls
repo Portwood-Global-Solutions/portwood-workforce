@@ -9,7 +9,7 @@
  */
 public inherited sharing class PW_SlotStatusDto {
     /**
-     * Slot. One of: Background Checks, Payments, Donations, Stipends.
+     * Slot. One of: Background Check, Payment, Donation, Stipend.
      */
     @AuraEnabled
     public String slot;

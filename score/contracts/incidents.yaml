@@ -191,7 +191,7 @@ operations:
   updateIncident:
     part: Safety
     summary: The safety officer records follow-up and moves an incident toward closed.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       followUp: IncidentUpdate

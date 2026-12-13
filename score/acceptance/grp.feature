@@ -33,7 +33,7 @@ Feature: Groups
 
   @card:GRP-001 @api @op:Groups.saveGroup @negative @security
   Scenario: A user with no Portwood permission set cannot save or see groups
-    Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
+    Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission set groups
     And a Volunteer Group "Chen Family" made by the factory
     When that user saves a group named "Oak Street Neighbors" of kind "Community Group"
     Then the call is refused with "PW_Error_Not_Authorized" before the service runs
@@ -237,7 +237,7 @@ Feature: Groups
 
   @card:GRP-002 @api @op:Groups.listTeamDayRequests @negative @security
   Scenario: A user with no Portwood permission set sees no team day requests
-    Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
+    Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission set groups
     And a Team Day Request "Acme Logistics" with Status "New"
     When that user lists team day requests with status "New"
     Then the call is refused with "PW_Error_Not_Authorized" before the service runs
@@ -343,7 +343,7 @@ Feature: Groups
 
   @card:GRP-003 @api @op:Groups.saveServiceRequirement @negative @security
   Scenario: A user with no Portwood permission set cannot save a service requirement
-    Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission sets
+    Given a user with none of the Admin, Coordinator, or ChapterCoordinator permission set groups
     And a volunteer "Jordan Lee"
     When that user saves a "School" requirement for Jordan of 40 hours
     Then the call is refused with "PW_Error_Not_Authorized" before the service runs

@@ -16,12 +16,14 @@ public interface PW_IProviderSlotsPaymentsService {
      * Callers: system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready.
      * @param registrationIds Registration ids. At most 200 items.
-     * @return one entry per item: a published request and its id for matching the result.
+     * @return one entry per item: a published request and its Correlation ID, which the result must
+     *     bring back.
      */
     List<PW_ProviderRequestResultDto> requestCheckout(List<Id> registrationIds);
 
     /**
-     * Store payment results and confirm or release the registrations.
+     * Store payment results and confirm or release the registrations, through the invocable action
+     * only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed.
      *
      * Callers: system. Budget: 3 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result.

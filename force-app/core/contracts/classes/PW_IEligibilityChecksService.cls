@@ -13,7 +13,7 @@ public interface PW_IEligibilityChecksService {
     /**
      * Check whether each person may take each shift, and list every reason when not.
      *
-     * Callers: staff, system. Budget: 10 SOQL, 0 DML, 2000 ms CPU, 20000 rows. Errors:
+     * Callers: staff, system, lwc. Budget: 10 SOQL, 0 DML, 2000 ms CPU, 20000 rows. Errors:
      * PW_Error_Validation, PW_Error_Too_Many, PW_Error_Elg_Unknown_Shift, PW_Error_Elg_Rule_Failed.
      * @param contactIds Contact ids. At most 200 items.
      * @param shiftIds Shift ids. At most 50 items.
@@ -25,7 +25,7 @@ public interface PW_IEligibilityChecksService {
      * Check whether each person is cleared for each role (screening, training, checks), ignoring
      * dates and capacity.
      *
-     * Callers: staff, system. Budget: 8 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, system, lwc. Budget: 8 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many.
      * @param contactIds Contact ids. At most 200 items.
      * @param roleIds Role ids. At most 50 items.

@@ -10,7 +10,8 @@
  */
 public interface PW_IShiftGenerationProgramsService {
     /**
-     * Save the New program wizard's answers as a draft program with its roles and requirements.
+     * Save the New program wizard's answers as a draft program with its roles, requirements, and
+     * skills.
      *
      * Callers: staff. Budget: 5 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation.
      * @param draft Draft.

@@ -20,7 +20,7 @@ public inherited sharing class PW_ExpenseClaimViewDto {
     public String contactName;
 
     /**
-     * Kind. One of: Mileage, Expense.
+     * Kind. One of: Mileage, Supplies, Meals, Other.
      */
     @AuraEnabled
     public String kind;

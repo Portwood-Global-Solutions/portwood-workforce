@@ -6,7 +6,14 @@
  * (organization, sign-in mode, which parts are on, sender address, first program and waiver,
  * portal), Portwood Settings, feature switches, checks that confirm a Salesforce click worked,
  * permission set assignment, wizard drafts that Stop saves, sample data, the website embed snippet,
- * and portal branding.
+ * and portal branding. Settings are named by setting key and parts of Portwood by feature key
+ * (score/model/README.md): the feature keys are chapters, events, screening, training, stipends,
+ * kiosk, leaderboard, waitlist, and autoFill. Permission set groups are named by API name:
+ * PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, PW_Chapter_Coordinator,
+ * PW_Safety_Officer. The organization profile saves Organization Name (PW_Org_Display_Name__c),
+ * Sign-In Mode (PW_Identity_Mode__c), Sender Address (PW_Sender_Email__c, the chosen verified
+ * org-wide address), Default Time Zone (PW_Default_Time_Zone__c), and the logo as a file whose Id
+ * goes in Logo File (PW_Logo_File__c).
  *
  * Each part is built by one task card as a class in force-app/core/setup/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

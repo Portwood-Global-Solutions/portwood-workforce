@@ -38,7 +38,7 @@ public inherited sharing class PW_RoleDraftDto {
     public Integer minimumAge;
 
     /**
-     * Visibility. One of: Public, Volunteers Only, Invite Only.
+     * Visibility. One of: Same as Program, Public, Volunteers Only, Invite Only.
      */
     @AuraEnabled
     public String visibility;
@@ -50,7 +50,7 @@ public inherited sharing class PW_RoleDraftDto {
     public List<Id> requirementIds;
 
     /**
-     * Skill ids. At most 200 items.
+     * Skills the role asks for; saved as Role Skills. At most 20 items.
      */
     @AuraEnabled
     public List<Id> skillIds;

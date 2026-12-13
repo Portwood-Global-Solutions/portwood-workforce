@@ -9,12 +9,12 @@ export type { Audience, OperationInfo } from '../../../../../../../contracts/typ
 
 /** Input and output types per console operation. */
 export type OperationMap = {
-  /** Staff assign people to a shift; ineligible people come back with reasons, and a full shift waitlists them. */
+  /** Staff assign people to a shift; ineligible people come back with reasons, and a full shift waitlists them. With notify Email, each person gets PW_Shift_Confirmation or PW_Waitlist_Joined. */
   'Assignment.assignPeople': {
     input: { request: T.AssignRequest; };
     output: T.AssignmentResult[];
   };
-  /** Cancel assignments, tell the people if asked, and hand the open spots to the waitlist. */
+  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
   'Assignment.cancelAssignments': {
     input: { request: T.CancelRequest; };
     output: T.AssignmentResult[];
@@ -34,17 +34,17 @@ export type OperationMap = {
     input: { ratings: T.AssignmentRating[]; };
     output: T.RecordResult[];
   };
-  /** Save a chapter and its coordinators, and keep its sharing group in step. */
+  /** Save a chapter and its coordinator, and keep its sharing group in step. */
   'Chapters.saveChapter': {
     input: { draft: T.ChapterDraft; };
     output: T.ChapterView;
   };
-  /** Chapters with their scorecards. */
+  /** Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. */
   'Chapters.listChapters': {
     input: { range: T.DateRange; };
     output: T.ChapterView[];
   };
-  /** Put programs, events, or volunteers into a chapter. */
+  /** Put programs or volunteers into a chapter, then call shareChapterRecords so the new chapter's coordinator sees them and the old one no longer does. */
   'Chapters.assignToChapter': {
     input: { request: T.ChapterAssignment; };
     output: T.RecordResult[];
@@ -54,12 +54,12 @@ export type OperationMap = {
     input: { statuses: T.DataRequestStatus[]; };
     output: T.DataRequestView[];
   };
-  /** Approve or decline data requests; approved deletions anonymize the person. */
+  /** Approve or decline data requests. Approving sets Completed, Completed On, and Handled By: a copy sends PW_Data_Ready (sign in and download from My data; the email holds no data); a correction means staff already fixed the details and sends PW_Data_Corrected; a deletion anonymizes the person through anonymizeContacts and sends nothing, because the email address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined. */
   'DataRequests.decideDataRequests': {
     input: { decision: T.DataRequestDecision; };
     output: T.RecordResult[];
   };
-  /** Replace personal details with placeholders and revoke sessions; hours totals stay for reporting. */
+  /** Replace personal details with placeholders and revoke sessions; hours totals stay for reporting. Waiver signatures that ended less than waiverRetentionYears ago are kept as they are, and the row says PW_Error_Drq_Waiver_Hold. */
   'DataRequests.anonymizeContacts': {
     input: { contactIds: T.RecordId[]; };
     output: T.AnonymizeResult[];
@@ -84,7 +84,7 @@ export type OperationMap = {
     input: { draft: T.EventDraft; };
     output: T.EventView;
   };
-  /** Publish an event and its public page. */
+  /** Publish an event and its public page. A ticket type with a price needs the payments slot ready (ProviderSlots.getSlotStatuses), or the call answers PW_Error_Prv_Slot_Not_Ready. When the event has a Campaign, its Campaign Member Statuses are set to the registration statuses (Registered, Waitlisted, Attended as responded, No Show, Cancelled). */
   'EventRegistration.publishEvent': {
     input: { eventId: T.RecordId; };
     output: T.EventView;
@@ -94,7 +94,7 @@ export type OperationMap = {
     input: { query: T.EventQuery; };
     output: T.EventView[];
   };
-  /** Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). */
+  /** Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). Admitting marks the Registration Attended and stamps each Attendee's check-in time. */
   'EventRegistration.scanTicket': {
     input: { eventId: T.RecordId; ticketCode: string; };
     output: T.ScanResult;
@@ -114,12 +114,12 @@ export type OperationMap = {
     input: { groupId: T.RecordId; members: T.MemberInput[]; };
     output: T.GroupMemberView[];
   };
-  /** Team day requests for staff. */
+  /** Team day requests for staff, each flagged with the closed dates inside its dates. */
   'Groups.listTeamDayRequests': {
     input: { statuses: T.TeamDayStatus[]; };
     output: T.TeamDayView[];
   };
-  /** Turn a team day request into an event with a reserved block of spots. */
+  /** Turn a team day request into an event with a reserved block of spots, a Company Team group for the company's Account, and one shift for the event through ShiftGeneration.createShift (capacity = reservedSpots). */
   'Groups.convertTeamDay': {
     input: { request: T.ConvertTeamDay; };
     output: T.TeamDayView;
@@ -139,7 +139,7 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; };
     output: T.ServiceRequirementView[];
   };
-  /** Staff check people in, out, or mark no-shows on a roster. */
+  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit. */
   'Hours.applyRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
@@ -149,12 +149,12 @@ export type OperationMap = {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** Staff close out a shift - who came, who left early, no-shows - and queue thank-you emails. */
+  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. */
   'Hours.closeOutShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
   };
-  /** Staff log hours for one person. */
+  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. */
   'Hours.logHours': {
     input: { request: T.LogHoursRequest; };
     output: T.TimeEntryView[];
@@ -169,22 +169,22 @@ export type OperationMap = {
     input: { filter: T.HoursQueueFilter; };
     output: T.HoursApprovalItem[];
   };
-  /** Approve or reject hours (staff or Flow); approval updates totals and may earn milestones. */
+  /** Approve or reject hours (staff or Flow); approval updates totals and may earn milestones. A rejection needs a note, saved as Why Not Approved. Approved and rejected lines bring the people's totals up to date through recalculateTotals, then Recognition.evaluateAwards checks for new awards. */
   'Hours.decideHours': {
     input: { decision: T.HoursDecision; };
     output: T.RecordResult[];
   };
-  /** Save an outcome the org counts. */
+  /** Save an outcome the org counts. Retire one by saving it with active false. */
   'Impact.saveMetric': {
     input: { draft: T.ImpactMetricDraft; };
     output: T.ImpactMetricView;
   };
-  /** The org's outcomes with totals this year. */
+  /** The org's outcomes with totals this year and how many entries each has. */
   'Impact.listMetrics': {
     input: Record<string, never>;
     output: T.ImpactMetricView[];
   };
-  /** Staff log outcomes. */
+  /** Staff log outcomes, one RecordResult per entry. */
   'Impact.logImpact': {
     input: { entries: T.ImpactEntryInput[]; };
     output: T.RecordResult[];
@@ -199,7 +199,7 @@ export type OperationMap = {
     input: { query: T.ImpactReportQuery; };
     output: T.FileLink;
   };
-  /** Print the impact report through the document provider (PDF natively, branded with DocGen). */
+  /** Print the impact report through the document provider (PDF natively, branded with DocGen), with the org logo from the setting logoFile when one is set. */
   'Impact.generateFunderDocument': {
     input: { query: T.ImpactReportQuery; format: T.ExportFormat; };
     output: T.FileLink;
@@ -224,7 +224,7 @@ export type OperationMap = {
     input: { batchId: T.RecordId; };
     output: T.ImportRunResult;
   };
-  /** Remove every record one batch created and restore what it updated. */
+  /** Remove every record one batch created and restore what it updated, from each Import Row's What It Did and Values Before. Works for 7 days after the import. */
   'Import.undoImport': {
     input: { batchId: T.RecordId; };
     output: T.ImportRunResult;
@@ -239,17 +239,17 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ImportPreview;
   };
-  /** File an incident from the Console and tell the safety contact. */
+  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. */
   'Incidents.reportIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
   };
-  /** Incidents for staff and the safety officer. */
+  /** Incidents for staff and the safety officer; others see the ones they reported, without private details. */
   'Incidents.listIncidents': {
     input: { filter: T.IncidentFilter; };
     output: T.IncidentView[];
   };
-  /** Record follow-up and move an incident toward closed. */
+  /** The safety officer records follow-up and moves an incident toward closed. */
   'Incidents.updateIncident': {
     input: { followUp: T.IncidentUpdate; };
     output: T.IncidentView;
@@ -259,7 +259,7 @@ export type OperationMap = {
     input: { query: T.SatisfactionQuery; };
     output: T.SatisfactionRow[];
   };
-  /** What needs doing today, each with the wizard that does it. */
+  /** What needs doing today, each with the wizard that does it, counted in user mode so each person sees only their own work (a coordinator gets no ChecksToReview). */
   'Insights.getHomeTodos': {
     input: Record<string, never>;
     output: T.HomeTodo[];
@@ -281,10 +281,10 @@ export type OperationMap = {
   };
   /** Answer one question for a range and programs. */
   'Insights.answerQuestion': {
-    input: { questionKey: string; query: T.InsightsQuery; };
+    input: { questionKey: T.QuestionKey; query: T.InsightsQuery; };
     output: T.AnswerResult;
   };
-  /** Rebuild snapshots for a past range, after an import or a merge. */
+  /** An admin rebuilds snapshots for a past range, after an import or a merge: it queues PW_MetricSnapshotJob for each day in the range and returns the number of days queued. Only a set that may edit Metric Snapshots (Portwood Admin) may call it; others get Not Authorized. */
   'Insights.rebuildSnapshots': {
     input: { range: T.DateRange; };
     output: number;
@@ -319,7 +319,7 @@ export type OperationMap = {
     input: { applicationId: T.RecordId; };
     output: T.ApplicationDetail;
   };
-  /** Approve, waitlist, or decline applications; approval queues the welcome email with a magic link. */
+  /** Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls the person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted. */
   'Intake.decideApplications': {
     input: { decision: T.ReviewDecision; };
     output: T.RecordResult[];
@@ -344,7 +344,7 @@ export type OperationMap = {
     input: { shiftId: T.RecordId; limitCount: number; };
     output: T.MatchCandidate[];
   };
-  /** Email chosen volunteers a one-click invite; the first yes takes the spot. */
+  /** Email chosen volunteers a one-click invite (template PW_Shift_Invite); the first yes takes the spot. */
   'Matching.inviteCandidates': {
     input: { invite: T.FillShiftInvite; };
     output: T.InviteResult;
@@ -359,7 +359,7 @@ export type OperationMap = {
     input: { query: T.AudienceQuery; };
     output: T.AudiencePreview;
   };
-  /** Queue a bulk message, held five minutes so it can be stopped. */
+  /** Queue a bulk message, held for Bulk Send Wait (five minutes by default) so it can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message. */
   'Messaging.sendMessage': {
     input: { draft: T.MessageDraft; };
     output: T.SendResult;
@@ -379,7 +379,7 @@ export type OperationMap = {
     input: { query: T.ThreadQuery; };
     output: T.ThreadView[];
   };
-  /** A coordinator answers a volunteer; the reply is logged on the thread. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. */
   'Messaging.replyToVolunteer': {
     input: { reply: T.StaffReply; };
     output: T.MessageView;
@@ -394,9 +394,9 @@ export type OperationMap = {
     input: { filter: T.PlacementFilter; };
     output: T.PlacementView[];
   };
-  /** End a placement on a date. */
+  /** End a placement on a date, with a reason. Term Complete marks it Completed; any other reason marks it Ended. The person gets a thank-you email (template PW_Placement_Thank_You) once; Thanked On records it. An end date before the start date, or a placement already Completed or Ended, is refused. */
   'Placements.endPlacement': {
-    input: { placementId: T.RecordId; endDate: T.IsoDate; };
+    input: { placementId: T.RecordId; endDate: T.IsoDate; reason: T.PlacementEndReason; };
     output: T.PlacementView;
   };
   /** Staff sign volunteers out of every device. */
@@ -404,7 +404,7 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; };
     output: number;
   };
-  /** In large org mode, make Experience Cloud users for approved volunteers with the profile the org picked. */
+  /** In large org mode, make Experience Cloud users for approved volunteers with the profile named in the setting portalProfile (blank means the site's default). Sign-In Mode Small answers PW_Error_Feature_Off. */
   'PortalIdentity.createPortalUsers': {
     input: { contactIds: T.RecordId[]; };
     output: T.RecordResult[];
@@ -414,7 +414,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.SlotStatus[];
   };
-  /** Pick a slot's adapter; saving checks that the Flow or class exists. */
+  /** Pick a slot's adapter; saving checks that the Flow or class exists and deploys the Provider Adapter record (custom metadata, with no callout). Admins only. */
   'ProviderSlots.configureSlot': {
     input: { input: T.SlotConfigInput; };
     output: T.SlotStatus;
@@ -424,17 +424,17 @@ export type OperationMap = {
     input: { slot: T.ProviderSlot; };
     output: T.SlotStatus;
   };
-  /** Start checks; volunteers without consent get the consent form first. */
+  /** Start checks; volunteers without consent get the consent form first (template PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety officers and admins; Screening calls it as the system for onboarding steps. */
   'ProviderSlots.requestBackgroundChecks': {
     input: { request: T.BackgroundCheckRequest; };
     output: T.ProviderRequestResult[];
   };
-  /** Checks for the Safety Officer, the ones needing review first. */
+  /** Checks for the Safety Officer, the ones needing review first. Safety officers and admins only. */
   'ProviderSlots.listBackgroundChecks': {
     input: { statuses: T.BackgroundCheckStatus[]; };
     output: T.BackgroundCheckView[];
   };
-  /** The Safety Officer clears a check or starts the adverse-action steps with their waiting period. */
+  /** The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action). */
   'ProviderSlots.reviewBackgroundCheck': {
     input: { review: T.CheckReview; };
     output: T.BackgroundCheckView;
@@ -444,12 +444,12 @@ export type OperationMap = {
     input: { statuses: T.ClaimStatus[]; };
     output: T.ExpenseClaimView[];
   };
-  /** Approve or reject claims. */
+  /** Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. */
   'ProviderSlots.decideExpenseClaims': {
-    input: { claimIds: T.RecordId[]; outcome: T.Decision; };
+    input: { claimIds: T.RecordId[]; outcome: T.Decision; note?: string | null; };
     output: T.RecordResult[];
   };
-  /** Gather approved stipends and claims for a period into payouts, checking year-to-date thresholds. */
+  /** Gather approved stipends and claims for a period into payouts, checking each person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over Yearly Limit on any payout that goes over. */
   'ProviderSlots.buildPayoutBatch': {
     input: { range: T.DateRange; };
     output: T.PayoutBatchView;
@@ -474,7 +474,12 @@ export type OperationMap = {
     input: { contactId: T.RecordId; };
     output: T.RecognitionSummary;
   };
-  /** Milestones and badges given in the last few days. */
+  /** Milestones volunteers reached in one calendar year, newest first, for the Certificates step. */
+  'Recognition.listReachedMilestones': {
+    input: { query: T.ReachedMilestoneQuery; };
+    output: T.ReachedMilestone[];
+  };
+  /** Milestones and badges given in the last few days (days is 1 to 90; anything else is PW_Error_Validation). */
   'Recognition.listRecentAwards': {
     input: { days: number; };
     output: T.RecentAward[];
@@ -494,7 +499,7 @@ export type OperationMap = {
     input: { filter: T.RiskFilter; };
     output: T.VolunteerRisk[];
   };
-  /** Send a personal nudge or a template to lapsed volunteers. */
+  /** Send a nudge template, with an optional personal note, to lapsed volunteers. People who have not opted in to news email are skipped (their RecordResult says why), and each person reached gets Last Nudged On set to now. Any other template key answers PW_Error_Validation. */
   'Retention.sendNudges': {
     input: { request: T.NudgeRequest; };
     output: T.RecordResult[];
@@ -524,27 +529,32 @@ export type OperationMap = {
     input: { draft: T.ScreeningPlanDraft; };
     output: T.ScreeningPlanDraft;
   };
+  /** Every screening plan with its program or role and how many people are in progress (plan list, board picker, role pages). Inactive plans come last. */
+  'Screening.listPlans': {
+    input: Record<string, never>;
+    output: T.ScreeningPlanView[];
+  };
   /** The Screening Board for one plan, volunteers grouped by step. */
   'Screening.getBoard': {
     input: { planId: T.RecordId; };
     output: T.ScreeningBoardColumn[];
   };
-  /** Put volunteers on a plan (by hand, or on application approval). */
+  /** Put volunteers on a plan (by hand, or on application approval): one Not Started Screening Progress per step. It never starts a background check. */
   'Screening.enrollVolunteers': {
     input: { planId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.RecordResult[];
   };
-  /** Pass, fail, or waive volunteers on a step. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety Officer or an admin. A person who has now passed every required step for a role gets PW_Screening_Cleared. */
   'Screening.decideSteps': {
     input: { decision: T.StepDecision; };
     output: T.ScreeningCard[];
   };
-  /** Email referees a single-use link to the reference form. */
+  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). */
   'Screening.requestReferences': {
     input: { requests: T.ReferenceRequest[]; };
     output: T.RecordResult[];
   };
-  /** Book an interview and email the volunteer with a calendar file. */
+  /** Book an interview and email the volunteer with a calendar file (PW_Interview_Booked). Saves Interview At, Interview Length (Minutes), and Interview Place on the Screening Progress and moves it to In Progress. */
   'Screening.scheduleInterview': {
     input: { request: T.InterviewRequest; };
     output: T.ScreeningCard;
@@ -574,7 +584,7 @@ export type OperationMap = {
     input: { changes: T.SettingChange[]; };
     output: T.SettingsSaveResult;
   };
-  /** Switch parts of Portwood on or off; menus show only what is on. */
+  /** Switch parts of Portwood on or off; menus show only what is on. The last toggle for a feature key wins. */
   'Setup.setFeatures': {
     input: { toggles: T.FeatureToggle[]; };
     output: T.SettingsSaveResult;
@@ -584,7 +594,7 @@ export type OperationMap = {
     input: { stepKey: T.SetupStepKey; };
     output: T.SetupCheckResult;
   };
-  /** Give users Portwood permission set groups. */
+  /** Give users Portwood permission set groups. A user who is inactive or cannot be found fails alone (PW_Error_Not_Found in its RecordResult); the other rows still save. */
   'Setup.assignPermissions': {
     input: { assignments: T.PermissionAssignment[]; };
     output: T.RecordResult[];
@@ -604,7 +614,7 @@ export type OperationMap = {
     input: { draftId: T.RecordId; };
     output: T.WizardDraftView[];
   };
-  /** Load realistic sample programs, shifts, volunteers, and hours through the sample data generator. */
+  /** Load realistic sample programs, shifts, volunteers, and hours through the sample data generator. The call queues PW_SampleDataJob, which inserts the records in steps in the background, and answers how many records it will load (Small about 500, Medium about 2,000, Large about 10,000). */
   'Setup.loadSampleData': {
     input: { size: T.SampleSize; };
     output: number;
@@ -614,7 +624,7 @@ export type OperationMap = {
     input: { kind: T.EmbedKind; };
     output: string;
   };
-  /** Save the New program wizard's answers as a draft program with its roles and requirements. */
+  /** Save the New program wizard's answers as a draft program with its roles, requirements, and skills. */
   'ShiftGeneration.saveProgramDraft': {
     input: { draft: T.ProgramDraft; };
     output: T.ProgramView;
@@ -629,7 +639,7 @@ export type OperationMap = {
     input: { chapterId?: T.RecordId | null; };
     output: T.ProgramView[];
   };
-  /** Show the shifts a schedule would make, with skipped closed dates, before Publish. */
+  /** Show the shifts a schedule would make, with skipped closed dates, before Publish (up to the shift limit). */
   'ShiftGeneration.previewPattern': {
     input: { draft: T.ShiftPatternDraft; };
     output: T.ShiftPreview[];
@@ -644,12 +654,12 @@ export type OperationMap = {
     input: { draft: T.ShiftDraft; };
     output: T.ShiftView;
   };
-  /** Shifts for the calendar, colored by fill rate on the screen. */
+  /** Shifts for the calendar, colored by fill rate on the screen. The range may span at most 92 days and may not end before it starts (PW_Error_Validation). */
   'ShiftGeneration.listCalendar': {
     input: { query: T.CalendarQuery; };
     output: T.ShiftView[];
   };
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext for that shift. */
   'ShiftGeneration.updateShifts': {
     input: { change: T.ShiftChange; };
     output: T.ShiftView[];
@@ -659,12 +669,12 @@ export type OperationMap = {
     input: { request: T.CopyShiftsRequest; };
     output: T.ShiftView[];
   };
-  /** Cancel shifts, tell everyone on them, and offer open shifts in the same role. */
+  /** Cancel shifts, tell everyone on them (PW_Shift_Cancelled), and offer open shifts in the same role when offerAlternatives is true. */
   'ShiftGeneration.cancelShifts': {
     input: { request: T.CancelShiftsRequest; };
     output: T.CancelOutcome;
   };
-  /** Cancel every shift and event at a location for one day and notify everyone affected. */
+  /** Cancel every shift and event at a location for one day and tell everyone affected: people booked on the shifts and everyone registered for the events get PW_Location_Closed. */
   'ShiftGeneration.cancelLocationDay': {
     input: { request: T.CancelDayRequest; };
     output: T.CancelOutcome;
@@ -674,22 +684,22 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.SwapOffer[];
   };
-  /** Approve or decline claimed swaps; approval moves the assignment and tells both people. */
+  /** Approve or decline claimed swaps. Approval cancels the offered Assignment and confirms a new one for the claimant with Source Swap, and both get PW_Swap_Approved; a decline leaves the shift with the person who offered it and the claimant gets PW_Swap_Declined. */
   'Swaps.decideSwaps': {
     input: { decision: T.SwapDecision; };
     output: T.RecordResult[];
   };
-  /** Staff flag a gap; the first wave goes to the best-fit eligible volunteers. */
+  /** Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. */
   'Swaps.requestCoverage': {
     input: { request: T.CoverageRequestInput; };
     output: T.CoverageView;
   };
-  /** Coverage requests and their waves. */
+  /** Coverage requests and their waves. A range, when given, may span at most 366 days and may not end before it starts (PW_Error_Validation). */
   'Swaps.listCoverage': {
     input: { filter: T.CoverageFilter; };
     output: T.CoverageView[];
   };
-  /** Save a course and its quiz questions. */
+  /** Save and publish a course and its quiz questions (the course is Active once saved). */
   'Training.saveCourse': {
     input: { draft: T.CourseDraft; };
     output: T.CourseView;
@@ -714,9 +724,14 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CredentialView[];
   };
-  /** Verify or fail uploaded credentials. */
+  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note. Eligibility sees the new status at once. */
   'Training.decideCredentials': {
     input: { decision: T.CredentialDecision; };
+    output: T.RecordResult[];
+  };
+  /** Give people whose quiz closed after Quiz Tries another set of tries (Attempts back to 0, Status Enrolled). */
+  'Training.grantQuizTries': {
+    input: { enrollmentIds: T.RecordId[]; };
     output: T.RecordResult[];
   };
   /** List the line for a shift in order. */
@@ -739,7 +754,7 @@ export type OperationMap = {
     input: { draft: T.WaiverDraft; };
     output: T.WaiverTemplateView;
   };
-  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. */
+  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. */
   'Waiver.activateTemplate': {
     input: { templateId: T.RecordId; };
     output: T.WaiverTemplateView;
@@ -754,7 +769,12 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; };
     output: T.SignedWaiverView[];
   };
-  /** Email volunteers a link to sign a waiver (the Send Waiver Request quick action). */
+  /** Who must sign which waiver, from their roles' Requirements and their Confirmed Assignments, with whether each has signed (the Signed tab's Not signed filter). At most 2000 rows, sorted by next shift. */
+  'Waiver.listWaiverRoster': {
+    input: { query: T.WaiverRosterQuery; };
+    output: T.WaiverRosterRow[];
+  };
+  /** Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). */
   'Waiver.sendWaiverRequests': {
     input: { contactIds: T.RecordId[]; templateId: T.RecordId; };
     output: T.RecordResult[];

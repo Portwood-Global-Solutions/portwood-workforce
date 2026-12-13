@@ -46,11 +46,15 @@ global with sharing class PW_ConsoleDataRequestsResource {
     }
 
     /**
-     * The JSON body of DataRequests.decideDataRequests: approve or decline data requests; approved
-     * deletions anonymize the person.
+     * The JSON body of DataRequests.decideDataRequests: approve or decline data requests. Approving
+     * sets Completed, Completed On, and Handled By: a copy sends PW_Data_Ready (sign in and
+     * download from My data; the email holds no data); a correction means staff already fixed the
+     * details and sends PW_Data_Corrected; a deletion anonymizes the person through
+     * anonymizeContacts and sends nothing, because the email address is gone. Declining needs a
+     * note, saved to Notes, and sends PW_Data_Request_Declined.
      *
-     * Callers: staff. Budget: 3 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Drq_Waiver_Hold.
+     * Callers: staff. Budget: 9 SOQL, 7 DML, 6000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Validation, PW_Error_Drq_Waiver_Hold.
      */
     public class DecideDataRequestsCall implements PW_ContractSupport.Call {
         public PW_DataRequestDecisionDto decision;
@@ -66,7 +70,8 @@ global with sharing class PW_ConsoleDataRequestsResource {
 
     /**
      * The JSON body of DataRequests.anonymizeContacts: replace personal details with placeholders
-     * and revoke sessions; hours totals stay for reporting.
+     * and revoke sessions; hours totals stay for reporting. Waiver signatures that ended less than
+     * waiverRetentionYears ago are kept as they are, and the row says PW_Error_Drq_Waiver_Hold.
      *
      * Callers: staff, system. Budget: 6 SOQL, 5 DML, 6000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Drq_Waiver_Hold.

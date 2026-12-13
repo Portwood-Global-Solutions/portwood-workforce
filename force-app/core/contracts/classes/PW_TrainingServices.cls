@@ -5,7 +5,13 @@
  * Hands out the parts of the Training service. Courses (video, reading, in person, quiz),
  * enrollments, quizzes taken in the portal, credentials with expiry created by a pass, outside
  * certifications uploaded by volunteers and verified by staff, and nightly expiry that blocks
- * sign-ups when a credential lapses.
+ * sign-ups when a credential lapses. Rules: Save on the course wizard is Publish: saveCourse saves
+ * the course Active. A course with quiz questions needs a passing score; a Quiz Only course needs
+ * at least one question. A volunteer gets Quiz Tries (PW_Quiz_Attempts__c, 3) attempts per
+ * enrollment; after that the quiz is closed until a coordinator gives more tries (grantQuizTries).
+ * Expiry reminders go out Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30) ahead.
+ * Declining an uploaded credential needs a note, which goes in the email to the volunteer. Emails:
+ * PW_Course_Enrollment, PW_Proof_Approved, PW_Proof_Declined, PW_Proof_Expiring, PW_Proof_Expired.
  *
  * Each part is built by one task card as a class in force-app/core/training/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

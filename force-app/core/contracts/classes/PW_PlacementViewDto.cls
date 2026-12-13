@@ -57,10 +57,17 @@ public inherited sharing class PW_PlacementViewDto {
     public Date endDate;
 
     /**
-     * Status. One of: Proposed, Active, Paused, Ended.
+     * Status. One of: Proposed, Active, Paused, Completed, Ended.
      */
     @AuraEnabled
     public String status;
+
+    /**
+     * End reason. One of: Term Complete, Moved Away, Schedule Changed, Personal Reasons, Not a Good
+     * Fit, Other. Optional.
+     */
+    @AuraEnabled
+    public String endReason;
 
     /**
      * Hours this term.

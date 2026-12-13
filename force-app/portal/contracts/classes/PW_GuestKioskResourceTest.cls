@@ -121,6 +121,18 @@ private class PW_GuestKioskResourceTest {
     }
 
     @IsTest
+    static void getKioskOfflineRosterFailsClosed() {
+        useStub();
+        System.runAs(runner()) {
+            for (String sessionKey : SESSION_KEYS) {
+                RestResponse response = post('getKioskOfflineRoster', new Map<String, Object>{ 'session' => sessionKey });
+                Assert.areEqual(401, response.statusCode, 'getKioskOfflineRoster must refuse a request without a valid session');
+                Assert.isNull(PW_ContractSupport.lastNotImplemented, 'A refused getKioskOfflineRoster request must never reach the service');
+            }
+        }
+    }
+
+    @IsTest
     static void syncOfflineActionsFailsClosed() {
         useStub();
         System.runAs(runner()) {

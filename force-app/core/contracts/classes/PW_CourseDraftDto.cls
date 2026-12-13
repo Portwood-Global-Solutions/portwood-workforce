@@ -26,7 +26,7 @@ public inherited sharing class PW_CourseDraftDto {
     public String description;
 
     /**
-     * Delivery. One of: Video, Reading, In Person, Quiz.
+     * Delivery. One of: Video, Reading, In Person, Quiz Only.
      */
     @AuraEnabled
     public String delivery;

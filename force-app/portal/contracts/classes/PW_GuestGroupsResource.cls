@@ -94,8 +94,10 @@ global without sharing class PW_GuestGroupsResource {
 
     /**
      * The JSON body of Groups.requestTeamDay: a company asks for a team day from the public form.
+     * Sends PW_Team_Day_Received to the requester and PW_Team_Day_New to the org's Help Email
+     * (setting supportEmail) when one is set.
      *
-     * Callers: public. Budget: 2 SOQL, 3 DML, 500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: public. Budget: 4 SOQL, 3 DML, 500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Rate_Limited.
      */
     public class RequestTeamDayCall implements PW_ContractSupport.Call {
@@ -130,9 +132,11 @@ global without sharing class PW_GuestGroupsResource {
 
     /**
      * The JSON body of Groups.requestVerificationLetter: make the signed verification letter
-     * through the document provider once the hours are met.
+     * through the document provider (setting documentProvider) once the hours are met, or return
+     * the letter already made. The letter comes back in the answer; the file is stored on the
+     * requirement for staff only.
      *
-     * Callers: guestToken. Budget: 4 SOQL, 2 DML, 6000 ms CPU, 6000 KB heap. Errors:
+     * Callers: guestToken. Budget: 5 SOQL, 2 DML, 6000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Grp_No_Letter_Yet,
      * PW_Error_Rec_No_Document_Provider.
      */

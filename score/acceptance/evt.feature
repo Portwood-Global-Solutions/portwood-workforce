@@ -64,7 +64,7 @@ Feature: Event registration
   @card:EVT-001 @api @op:EventRegistration.saveEventDraft @negative @security
   Scenario: Save event draft runs in user mode for a user with no Portwood permission set
     Given a Program "Community Meals"
-    And a user with none of the Coordinator, EventStaff, or ChapterCoordinator permission sets
+    And a user with none of the Coordinator, EventStaff, or ChapterCoordinator permission set groups
     And a valid event draft "Spring Fun Run" with one free ticket type
     When that user saves the draft
     Then the call is refused with "PW_Error_Not_Authorized" before the service runs
@@ -175,7 +175,7 @@ Feature: Event registration
       Registration = PW_Registration__c (PW_Check_In_Ref__c = K7Q2M9XA, PW_Party_Size__c = 2)
       Attendee = PW_Attendee__c (PW_Checked_In_At__c blank)
       """
-    And a user with the EventStaff permission set
+    And a user with the EventStaff permission set group
     When the event staff member scans ticket code "K7Q2M9XA" for the event
     Then the answer has outcome "Admitted", messageKey "events.scan.admitted", partyName "Ana Ruiz", partySize 2, and the Registration's Id
     And the Registration has Status "Attended"
@@ -187,7 +187,7 @@ Feature: Event registration
     Given Published Events "Spring Fun Run" and "Book Swap" happening today
     And a Registration on "Book Swap" with QR Code "BOOK0001" and Status "Registered"
     And a Registration on "Spring Fun Run" with QR Code "RUN00002" and Status "Cancelled"
-    And a user with the EventStaff permission set
+    And a user with the EventStaff permission set group
     When the event staff member scans "BOOK0001", "RUN00002", and "NOPE9999" for "Spring Fun Run"
     Then the outcomes are "WrongEvent", "Cancelled", and "NotFound" in that order
     And their messageKeys are "events.scan.wrongEvent", "events.scan.cancelled", and "events.scan.notFound"
@@ -196,14 +196,14 @@ Feature: Event registration
   @card:EVT-002 @api @op:EventRegistration.scanTicket @negative
   Scenario: Scan ticket is refused when the code is blank or too long
     Given a Published Event "Spring Fun Run" happening today
-    And a user with the EventStaff permission set
+    And a user with the EventStaff permission set group
     When the event staff member scans a ticket code that is blank and then one 65 characters long
     Then both calls are refused with "PW_Error_Validation"
 
   @card:EVT-002 @api @op:EventRegistration.scanTicket @negative @security
   Scenario: Scan ticket runs in user mode for a user with no Portwood permission set
     Given a Published Event "Spring Fun Run" happening today with a Registration whose QR Code is "K7Q2M9XA"
-    And a user with none of the Coordinator, EventStaff, or ChapterCoordinator permission sets
+    And a user with none of the Coordinator, EventStaff, or ChapterCoordinator permission set groups
     When that user scans "K7Q2M9XA" for the event
     Then the call is refused with "PW_Error_Not_Authorized" before the service runs
     And the Registration still has Status "Registered" and no Attendee is checked in
@@ -212,7 +212,7 @@ Feature: Event registration
   Scenario: Scan a ticket on an event with 200 registrations
     Given a Published Event "Spring Fun Run" happening today
     And 200 Registrations on the Event, each with its own QR Code and one Attendee
-    And a user with the EventStaff permission set
+    And a user with the EventStaff permission set group
     When the event staff member scans the QR Code of the 137th Registration
     Then the answer has outcome "Admitted" for that Registration
     And only that Registration changes to Status "Attended"
@@ -222,7 +222,7 @@ Feature: Event registration
   Scenario: Staff register someone at the door
     Given a Published Event "Spring Fun Run" happening today with Ticket Type "Adult" at price 0 and 10 spots left
     And no Contact with email "maya.lopez@example.org"
-    And a user with the EventStaff permission set
+    And a user with the EventStaff permission set group
     When the event staff member registers a walk-up for Maya Lopez, email "maya.lopez@example.org", one "Adult" attendee
     Then a Contact "Maya Lopez" with email "maya.lopez@example.org" exists
     And a Registration on the Event for Maya has Source "Walk-Up", Status "Registered", and Party Size 1
@@ -234,7 +234,7 @@ Feature: Event registration
   Scenario: A walk-up with a known email uses the existing contact
     Given a Published Event "Spring Fun Run" happening today with Ticket Type "Adult" at price 0
     And a Contact "Ana Ruiz" with email "ana.ruiz@example.org"
-    And a user with the EventStaff permission set
+    And a user with the EventStaff permission set group
     When the event staff member registers a walk-up for Ana Ruiz, email "ana.ruiz@example.org", one "Adult" attendee
     Then no new Contact is created
     And the new Registration's Registrant is the existing Contact "Ana Ruiz"
@@ -243,7 +243,7 @@ Feature: Event registration
   Scenario: Register walk up is refused: This ticket is sold out. You can join the waitlist
     Given a Published Event "Spring Fun Run" happening today with Ticket Type "Adult" with Capacity 2
     And 2 Registrations with Status "Registered" on Ticket Type "Adult"
-    And a user with the EventStaff permission set
+    And a user with the EventStaff permission set group
     When the event staff member registers a walk-up for Maya Lopez with one "Adult" attendee
     Then the call is refused with "PW_Error_Evt_Sold_Out"
     And no Contact, Registration, or Attendee is created
@@ -251,7 +251,7 @@ Feature: Event registration
   @card:EVT-002 @api @op:EventRegistration.registerWalkUp @negative
   Scenario: Register walk up is refused when no name is given
     Given a Published Event "Spring Fun Run" happening today with Ticket Type "Adult" at price 0
-    And a user with the EventStaff permission set
+    And a user with the EventStaff permission set group
     When the event staff member registers a walk-up with no attendees and no last name
     Then the call is refused with "PW_Error_Validation"
     And no Registration is created
@@ -600,7 +600,7 @@ Feature: Event registration
   Scenario: A scanned ticket checks the person in
     Given a Published Event "Spring Fun Run" happening today
     And a Registration for "Ana Ruiz" with Party Size 2 and QR Code "K7Q2M9XA"
-    And a user with the EventStaff permission set on the Door screen for the event
+    And a user with the EventStaff permission set group on the Door screen for the event
     When the event staff member scans the ticket "K7Q2M9XA"
     Then the scan box shows a green check with "Ana Ruiz" and a party of 2
     And the checked-in count goes up by 2
@@ -610,7 +610,7 @@ Feature: Event registration
   Scenario: A ticket scanned twice says it was already used
     Given a Published Event "Spring Fun Run" happening today
     And a Registration for "Ana Ruiz" with QR Code "K7Q2M9XA" that was scanned 10 minutes ago
-    And a user with the EventStaff permission set on the Door screen for the event
+    And a user with the EventStaff permission set group on the Door screen for the event
     When the event staff member scans the ticket "K7Q2M9XA" again
     Then the answer has outcome "AlreadyAdmitted"
     And the screen says the ticket was already used, in words and with an icon, not color alone
@@ -620,7 +620,7 @@ Feature: Event registration
   @card:EVT-005 @api @ui @op:EventRegistration.registerWalkUp
   Scenario: A walk-up is registered at the door
     Given a Published Event "Spring Fun Run" happening today with Ticket Type "Adult" at price 0 and spots left
-    And a user with the EventStaff permission set on the Door screen for the event
+    And a user with the EventStaff permission set group on the Door screen for the event
     When the event staff member clicks Add walk-up and enters "Maya Lopez", "maya.lopez@example.org", one "Adult" ticket
     Then a Registration for Maya with Source "Walk-Up" exists on the Event
     And the screen shows Maya as registered
@@ -629,20 +629,20 @@ Feature: Event registration
   @card:EVT-005 @ui @op:EventRegistration.registerWalkUp @negative
   Scenario: The door screen explains a sold-out ticket
     Given a Published Event "Spring Fun Run" happening today whose only Ticket Type "Adult" is sold out
-    And a user with the EventStaff permission set on the Door screen for the event
+    And a user with the EventStaff permission set group on the Door screen for the event
     When the event staff member tries to add a walk-up with an "Adult" ticket
     Then the Add walk-up box shows the message for "PW_Error_Evt_Sold_Out" in plain words
 
   @card:EVT-005 @ui @op:EventRegistration.scanTicket @negative
   Scenario: The door screen explains a blank ticket code
-    Given a user with the EventStaff permission set on the Door screen for an event happening today
+    Given a user with the EventStaff permission set group on the Door screen for an event happening today
     When the event staff member submits the scan box empty
     Then the scan box shows the message for "PW_Error_Validation" in plain words
 
   @card:EVT-005 @ui @op:EventRegistration.listEvents @a11y
   Scenario: The door screen works by keyboard alone
     Given 200 Events in the fixtures
-    And a user with the EventStaff permission set on the Door screen
+    And a user with the EventStaff permission set group on the Door screen
     When the user picks an event, types a ticket code, and opens Add walk-up using only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations

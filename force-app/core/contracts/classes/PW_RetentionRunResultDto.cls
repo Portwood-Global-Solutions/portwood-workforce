@@ -24,4 +24,10 @@ public inherited sharing class PW_RetentionRunResultDto {
      */
     @AuraEnabled
     public Integer registrationsPurged;
+
+    /**
+     * Error logs purged.
+     */
+    @AuraEnabled
+    public Integer errorLogsPurged;
 }

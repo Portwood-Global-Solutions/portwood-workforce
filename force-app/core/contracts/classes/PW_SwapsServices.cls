@@ -5,7 +5,19 @@
  * Hands out the parts of the Swaps service. Self-service scheduling: a volunteer offers a shift, an
  * eligible volunteer claims it, and the coordinator approves (or it auto-approves by setting);
  * leads and coordinators flag coverage gaps that email the best-fit volunteers in waves until
- * filled; and a nightly auto-fill offers open shifts within 72 hours in ranked waves.
+ * filled; and a nightly auto-fill offers open shifts within 72 hours in ranked waves. Rules (each a
+ * Portwood Setting): a shift can be offered or claimed until Swap Cutoff (Hours Before)
+ * (PW_Swap_Cutoff_Hours__c, 12 by default) before it starts. Approving a swap, by a coordinator or
+ * automatically when Approve Swaps Automatically is on, cancels the offered Assignment (Cancel
+ * Reason "Swapped") and makes a Confirmed Assignment for the claimant with Source Swap, so the
+ * shift's filled count does not change. Declining leaves the shift with the person who offered it;
+ * they may offer it again. Coverage waves email People per Coverage Round
+ * (PW_Coverage_Wave_Size__c, 10) of the best-fit eligible volunteers (Matching.scoreForShift), and
+ * the next wave goes out after Minutes Between Coverage Rounds (PW_Coverage_Wave_Minutes__c, 60)
+ * while spots stay open. When Fill Coverage Automatically (PW_Coverage_Auto_Fill__c) is on, the
+ * first person who says yes gets the spot; when off, a coordinator confirms. The nightly auto-fill
+ * runs only when Nightly Auto-Fill On (PW_Auto_Fill_Enabled__c, feature key autoFill) is on, for
+ * shifts in the next Auto-Fill Window (Hours) (PW_Auto_Fill_Hours__c, 72).
  *
  * Each part is built by one task card as a class in force-app/core/swaps/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

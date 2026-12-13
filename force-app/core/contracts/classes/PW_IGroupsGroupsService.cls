@@ -21,7 +21,7 @@ public interface PW_IGroupsGroupsService {
     /**
      * Staff add people to a group (the Add to Group quick action).
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Grp_Minor_Needs_Guardian.
      * @param groupId Group id.
      * @param members Members. At most 100 items.

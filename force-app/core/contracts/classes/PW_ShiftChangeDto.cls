@@ -44,7 +44,7 @@ public inherited sharing class PW_ShiftChangeDto {
     public Id roleId;
 
     /**
-     * Visibility. One of: Public, Volunteers Only, Invite Only. Optional.
+     * Visibility. One of: Same as Role, Public, Volunteers Only, Invite Only. Optional.
      */
     @AuraEnabled
     public String visibility;

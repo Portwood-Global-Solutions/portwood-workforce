@@ -285,7 +285,7 @@ operations:
       The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice emails the
       person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse Action waits Days to
       Wait After Notice in Portwood Settings, then emails the final notice (PW_Check_Adverse_Action).
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       review: CheckReview

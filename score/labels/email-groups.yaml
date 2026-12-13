@@ -10,14 +10,8 @@ email.teamDayReceived.subject:
 
 email.teamDayReceived.body:
   customLabel: PW_Email_Team_Day_Received_Body
-  en: |-
-    Thanks for asking about a team day for {companyName}. You want to bring {headcount} people. Any day from {earliestDate} to {latestDate} works for you.
-
-    We will write to you soon to pick a day.
-  es: |-
-    Gracias por pedir un día de equipo para {companyName}. Quieres traer a {headcount} personas. Te sirve cualquier día del {earliestDate} al {latestDate}.
-
-    Te escribiremos pronto para elegir un día.
+  en: 'Thanks for asking about a team day for {companyName}. You want to bring {headcount} people. Any day from {earliestDate} to {latestDate} works for you. We will write to you soon to pick a day.'
+  es: 'Gracias por pedir un día de equipo para {companyName}. Quieres traer a {headcount} personas. Te sirve cualquier día del {earliestDate} al {latestDate}. Te escribiremos pronto para elegir un día.'
   es_review: true
   description: 'Body of the email that confirms a team day request'
 
@@ -30,13 +24,7 @@ email.teamDayNew.subject:
 
 email.teamDayNew.body:
   customLabel: PW_Email_Team_Day_New_Body
-  en: |-
-    {companyName} wants a team day for {headcount} people. Any day from {earliestDate} to {latestDate} works for them.
-
-    See it in Team days: {teamDaysLink}
-  es: |-
-    {companyName} quiere un día de equipo para {headcount} personas. Le sirve cualquier día del {earliestDate} al {latestDate}.
-
-    Míralo en Días de equipo: {teamDaysLink}
+  en: '{companyName} wants a team day for {headcount} people. Any day from {earliestDate} to {latestDate} works for them. See it in Team days: {teamDaysLink}'
+  es: '{companyName} quiere un día de equipo para {headcount} personas. Le sirve cualquier día del {earliestDate} al {latestDate}. Míralo en Días de equipo: {teamDaysLink}'
   es_review: true
   description: 'Body of the staff alert about a new team day request'

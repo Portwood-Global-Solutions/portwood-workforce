@@ -26,7 +26,7 @@ public inherited sharing class PW_MessageViewDto {
     public String contactName;
 
     /**
-     * Direction. One of: Inbound, Outbound.
+     * Direction. One of: Outbound, Inbound.
      */
     @AuraEnabled
     public String direction;
@@ -44,7 +44,7 @@ public inherited sharing class PW_MessageViewDto {
     public String preview;
 
     /**
-     * Status. One of: Queued, Held, Sent, Failed, Bounced, Cancelled, Received.
+     * Status. One of: Queued, Sent, Delivered, Bounced, Failed, Received, Stopped, Read.
      */
     @AuraEnabled
     public String status;

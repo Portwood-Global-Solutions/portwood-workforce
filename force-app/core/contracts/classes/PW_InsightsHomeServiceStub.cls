@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_InsightsHomeServiceStub implements PW_IInsightsHomeService {
     /**
-     * Not built yet: what needs doing today, each with the wizard that does it.
+     * Not built yet: what needs doing today, each with the wizard that does it, counted in user
+     * mode so each person sees only their own work (a coordinator gets no ChecksToReview).
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_HomeTodoDto> getHomeTodos() {

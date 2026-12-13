@@ -37,6 +37,11 @@
           "editable": true
         },
         {
+          "field": "Account.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "Account.Phone",
           "readable": true,
           "editable": true
@@ -88,6 +93,16 @@
         },
         {
           "field": "PW_Team_Day_Request__c.PW_Requester_Email__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Team_Day_Request__c.PW_Requester_Name__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Team_Day_Request__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         }
@@ -199,6 +214,11 @@
         },
         {
           "field": "PW_Team_Day_Request__c.PW_Requester_Email__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Team_Day_Request__c.PW_Requester_Name__c",
           "readable": true,
           "editable": true
         }
@@ -369,6 +389,11 @@
           "field": "PW_Team_Day_Request__c.PW_Requester_Email__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Team_Day_Request__c.PW_Requester_Name__c",
+          "readable": true,
+          "editable": true
         }
       ],
       "objectPermissions": [
@@ -478,6 +503,11 @@
         },
         {
           "field": "PW_Team_Day_Request__c.PW_Requester_Email__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Team_Day_Request__c.PW_Requester_Name__c",
           "readable": true,
           "editable": true
         }
@@ -646,6 +676,11 @@
         },
         {
           "field": "PW_Team_Day_Request__c.PW_Requester_Email__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Team_Day_Request__c.PW_Requester_Name__c",
           "readable": true,
           "editable": false
         }

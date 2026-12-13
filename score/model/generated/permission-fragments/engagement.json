@@ -27,6 +27,11 @@
           "editable": false
         },
         {
+          "field": "PW_Broadcast__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Broadcast__c.PW_Send_At__c",
           "readable": true,
           "editable": true
@@ -62,6 +67,16 @@
           "editable": true
         },
         {
+          "field": "PW_Message__c.PW_Link_Expires_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_Link_Used_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Message__c.PW_Provider_Message_Ref__c",
           "readable": true,
           "editable": true
@@ -78,6 +93,11 @@
         },
         {
           "field": "PW_Message__c.PW_Related_Record_Id__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Message__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -107,12 +127,27 @@
           "editable": true
         },
         {
+          "field": "PW_Message__c.PW_User__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Staff_Note__c.PW_Body__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Staff_Note__c.PW_Category__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Staff_Note__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Survey_Response__c.PW_Anonymous__c",
           "readable": true,
           "editable": true
         },
@@ -152,6 +187,11 @@
           "editable": true
         },
         {
+          "field": "PW_Survey_Response__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Survey_Response__c.PW_Submitted_On__c",
           "readable": true,
           "editable": true
@@ -182,6 +222,11 @@
           "editable": true
         },
         {
+          "field": "PW_Tag_Link__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Tag_Link__c.PW_Shift__c",
           "readable": true,
           "editable": true
@@ -193,6 +238,11 @@
         },
         {
           "field": "PW_Tag__c.PW_Color__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Tag__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         }
@@ -314,6 +364,16 @@
           "editable": true
         },
         {
+          "field": "PW_Message__c.PW_Link_Expires_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_Link_Used_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Message__c.PW_Provider_Message_Ref__c",
           "readable": true,
           "editable": true
@@ -359,12 +419,22 @@
           "editable": true
         },
         {
+          "field": "PW_Message__c.PW_User__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Staff_Note__c.PW_Body__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Staff_Note__c.PW_Category__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Survey_Response__c.PW_Anonymous__c",
           "readable": true,
           "editable": true
         },
@@ -566,6 +636,16 @@
           "editable": false
         },
         {
+          "field": "PW_Message__c.PW_Link_Expires_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_Link_Used_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Message__c.PW_Provider_Message_Ref__c",
           "readable": true,
           "editable": false
@@ -607,6 +687,11 @@
         },
         {
           "field": "PW_Message__c.PW_Thread_Ref__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_User__c",
           "readable": true,
           "editable": false
         },
@@ -745,6 +830,16 @@
           "editable": false
         },
         {
+          "field": "PW_Message__c.PW_Link_Expires_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_Link_Used_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Message__c.PW_Provider_Message_Ref__c",
           "readable": true,
           "editable": false
@@ -786,6 +881,16 @@
         },
         {
           "field": "PW_Message__c.PW_Thread_Ref__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_User__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Survey_Response__c.PW_Anonymous__c",
           "readable": true,
           "editable": false
         },
@@ -978,6 +1083,16 @@
           "editable": true
         },
         {
+          "field": "PW_Message__c.PW_Link_Expires_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_Link_Used_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Message__c.PW_Provider_Message_Ref__c",
           "readable": true,
           "editable": true
@@ -1023,12 +1138,22 @@
           "editable": true
         },
         {
+          "field": "PW_Message__c.PW_User__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Staff_Note__c.PW_Body__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Staff_Note__c.PW_Category__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Survey_Response__c.PW_Anonymous__c",
           "readable": true,
           "editable": true
         },
@@ -1200,6 +1325,16 @@
           "editable": false
         },
         {
+          "field": "PW_Message__c.PW_Link_Expires_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_Link_Used_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Message__c.PW_Provider_Message_Ref__c",
           "readable": true,
           "editable": false
@@ -1245,12 +1380,22 @@
           "editable": false
         },
         {
+          "field": "PW_Message__c.PW_User__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Staff_Note__c.PW_Body__c",
           "readable": true,
           "editable": false
         },
         {
           "field": "PW_Staff_Note__c.PW_Category__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Survey_Response__c.PW_Anonymous__c",
           "readable": true,
           "editable": false
         },
@@ -1355,6 +1500,16 @@
           "editable": false
         },
         {
+          "field": "PW_Message__c.PW_Link_Expires_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_Link_Used_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Message__c.PW_Provider__c",
           "readable": true,
           "editable": false
@@ -1391,6 +1546,16 @@
         },
         {
           "field": "PW_Message__c.PW_Thread_Ref__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Message__c.PW_User__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Survey_Response__c.PW_Anonymous__c",
           "readable": true,
           "editable": false
         },

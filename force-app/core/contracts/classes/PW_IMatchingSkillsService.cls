@@ -40,7 +40,7 @@ public interface PW_IMatchingSkillsService {
     /**
      * One volunteer's skills and availability (Volunteer 360 Skills and Availability tab).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
      * @param contactId Contact id.
      * @return a volunteer's skills and weekly availability.
      */

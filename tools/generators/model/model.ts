@@ -1,5 +1,5 @@
 // Reads score/model/*.yaml and turns it into one typed, normalized model that every writer uses.
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
@@ -41,6 +41,8 @@ export interface SampleRule {
 export interface PicklistValue {
     readonly value: string;
     readonly label: string;
+    /** What the value means, for admins in Setup. */
+    readonly description?: string;
 }
 
 export interface Sensitivity {
@@ -71,6 +73,8 @@ export interface FieldDef {
     readonly required: boolean;
     readonly defaultValue?: ScalarValue;
     readonly values: readonly PicklistValue[];
+    /** The global value set the picklist uses (score/model/value-sets.yaml), when its values are shared. */
+    readonly valueSetName?: string;
     readonly unique: boolean;
     readonly externalId: boolean;
     readonly history: boolean;
@@ -122,10 +126,16 @@ export interface ObjectDef {
     readonly description: string;
     readonly nameField?: NameField;
     readonly sharing?: SharingModel;
+    /** Apex sharing reasons, such as PW_Chapter_Member__c; only on Private or Read objects. */
+    readonly sharingReasons: readonly SharingReason[];
     readonly reparentable: boolean;
     readonly access: ReadonlyMap<string, ReadonlySet<AccessLetter>>;
     readonly sampleCount: number;
     readonly fixtureCount: number;
+    /** Lookup fields whose values together are unique per sample record (a join object's pair). */
+    readonly sampleUnique: readonly string[];
+    /** True when the sample count stays the same at every sample data size. */
+    readonly sampleFixed: boolean;
     readonly nameSample?: SampleRule;
     readonly factoryWith: readonly string[];
     readonly helpers: readonly FactoryHelper[];
@@ -135,6 +145,20 @@ export interface ObjectDef {
     readonly settingType?: 'Hierarchy' | 'List';
     readonly publishBehavior?: 'PublishImmediately' | 'PublishAfterCommit';
     readonly records: readonly MetadataRecord[];
+}
+
+export interface SharingReason {
+    readonly name: string;
+    readonly label: string;
+}
+
+/** A global value set: picklist values several fields share (score/model/value-sets.yaml). */
+export interface ValueSetDef {
+    readonly name: string;
+    readonly label: string;
+    readonly description: string;
+    readonly values: readonly PicklistValue[];
+    readonly defaultValue?: string;
 }
 
 export interface AreaDef {
@@ -154,17 +178,33 @@ export interface PermissionSetDef {
     readonly fieldGroups: readonly string[];
     /** The package folder the set ships in: `core` (default) or `portal` (it grants portal classes). */
     readonly package: 'core' | 'portal';
+    /**
+     * True for a persona that ships as a permission set group: its access is split into small
+     * permission sets by who shares each grant, and the group combines them (permissions.ts).
+     */
+    readonly group: boolean;
+    /** The persona's short word in the names of the shared sets, such as Coord. */
+    readonly short: string;
+    /** Other aliases (plain permission sets) the group also includes, such as guest for portal. */
+    readonly includes: readonly string[];
 }
 
 export interface Model {
     readonly areas: readonly AreaDef[];
     readonly objects: readonly ObjectDef[];
     readonly permissionSets: readonly PermissionSetDef[];
+    readonly valueSets: readonly ValueSetDef[];
     readonly byName: ReadonlyMap<string, ObjectDef>;
 }
 
 export const SCORE_DIR = 'score/model';
 const PERMISSION_SET_FILE = 'permission-sets.yaml';
+const VALUE_SET_FILE = 'value-sets.yaml';
+/** Read by the access parity check (parity.ts), not by the generator. */
+const ACCESS_CHANGES_FILE = 'access-changes.yaml';
+/** The sample data loader's upsert key, added to every data object except the identity objects. */
+export const SAMPLE_KEY_FIELD = 'PW_Seed_Ref__c';
+const NO_SAMPLE_KEY = new Set<string>(['PW_Portal_Session__c', 'PW_Login_Challenge__c', 'PW_Rate_Limit_Bucket__c']);
 const ADMIN_DEFAULT: readonly AccessLetter[] = ['C', 'R', 'E', 'D', 'V', 'M'];
 const ACCESS_LETTERS = new Set<string>(['C', 'R', 'E', 'D', 'V', 'M']);
 const FIELD_ACCESS_LEVELS = new Set<string>(['none', 'read', 'edit']);
@@ -320,7 +360,12 @@ function picklistValues(value: unknown, where: string): PicklistValue[] {
         }
         const raw = record(item, `${where}[${index}]`);
         const itemValue = str(raw['value'], `${where}[${index}].value`);
-        return { value: itemValue, label: optStr(raw['label'], `${where}[${index}].label`) ?? itemValue };
+        const description = optStr(raw['description'], `${where}[${index}].description`);
+        return {
+            value: itemValue,
+            label: optStr(raw['label'], `${where}[${index}].label`) ?? itemValue,
+            ...(description === undefined ? {} : { description })
+        };
     });
 }
 
@@ -437,6 +482,7 @@ function readField(objectApiName: string, apiName: string, value: unknown, stand
         help: str(raw['help'], `${where}.help`),
         required: optBool(raw['required'], `${where}.required`),
         values: picklistValues(raw['values'], `${where}.values`),
+        ...(raw['valueSet'] === undefined ? {} : { valueSetName: str(raw['valueSet'], `${where}.valueSet`) }),
         unique: optBool(raw['unique'], `${where}.unique`),
         externalId: optBool(raw['externalId'], `${where}.externalId`),
         history: optBool(raw['history'], `${where}.history`),
@@ -540,6 +586,9 @@ function readObject(apiName: string, value: unknown, area: string, sourceFile: s
                   ...(nameFormat === undefined ? {} : { format: nameFormat })
               };
     const sharing = optStr(raw['sharing'], `${where}.sharing`);
+    const sharingReasons = Object.entries(optRecord(raw['sharingReasons'], `${where}.sharingReasons`)).map(
+        ([name, reasonLabel]) => ({ name, label: str(reasonLabel, `${where}.sharingReasons.${name}`) })
+    );
     const visibility = optStr(raw['visibility'], `${where}.visibility`);
     const settingType = optStr(raw['settingType'], `${where}.settingType`);
     const publishBehavior = optStr(raw['publishBehavior'], `${where}.publishBehavior`);
@@ -554,9 +603,12 @@ function readObject(apiName: string, value: unknown, area: string, sourceFile: s
         plural: optStr(raw['plural'], `${where}.plural`) ?? label,
         description: str(raw['description'], `${where}.description`),
         reparentable: optBool(raw['reparentable'], `${where}.reparentable`),
+        sharingReasons,
         access: objectAccess(raw['access'], kind, `${where}.access`),
         sampleCount: optNum(sample['count'], `${where}.sample.count`) ?? 0,
         fixtureCount: optNum(sample['fixtures'], `${where}.sample.fixtures`) ?? 0,
+        sampleUnique: strList(sample['unique'], `${where}.sample.unique`),
+        sampleFixed: optBool(sample['fixed'], `${where}.sample.fixed`),
         factoryWith: strList(factory['with'], `${where}.factory.with`),
         helpers: helpers(factory['helpers'], `${where}.factory.helpers`),
         fields,
@@ -596,7 +648,10 @@ function readPermissionSets(root: string): PermissionSetDef[] {
             description: str(item['description'], `${where}.description`),
             noDataAccess: optBool(item['noDataAccess'], `${where}.noDataAccess`),
             fieldGroups: strList(item['fieldGroups'], `${where}.fieldGroups`),
-            package: packageOf(item['package'], `${where}.package`)
+            package: packageOf(item['package'], `${where}.package`),
+            group: optBool(item['group'], `${where}.group`),
+            short: optStr(item['short'], `${where}.short`) ?? alias,
+            includes: strList(item['includes'], `${where}.includes`)
         };
     });
 }
@@ -604,7 +659,13 @@ function readPermissionSets(root: string): PermissionSetDef[] {
 /** Reads every area file under score/model and returns the model, objects sorted by API name. */
 export function loadModel(root: string): Model {
     const files = readdirSync(join(root, SCORE_DIR))
-        .filter((name) => name.endsWith('.yaml') && name !== PERMISSION_SET_FILE)
+        .filter(
+            (name) =>
+                name.endsWith('.yaml') &&
+                name !== PERMISSION_SET_FILE &&
+                name !== VALUE_SET_FILE &&
+                name !== ACCESS_CHANGES_FILE
+        )
         .sort();
     const areas: AreaDef[] = files.map((name) => {
         const sourceFile = `${SCORE_DIR}/${name}`;
@@ -621,6 +682,12 @@ export function loadModel(root: string): Model {
             objects
         };
     });
+    const valueSets = readValueSets(root);
+    const areasWithKeys = areas.map((area) => ({
+        ...area,
+        objects: area.objects.map((object) => withValueSets(withSampleKey(object), valueSets))
+    }));
+    areas.splice(0, areas.length, ...areasWithKeys);
     const objects = areas.flatMap((area) => area.objects).sort((a, b) => compare(a.apiName, b.apiName));
     const byName = new Map<string, ObjectDef>();
     for (const object of objects) {
@@ -629,7 +696,99 @@ export function loadModel(root: string): Model {
         }
         byName.set(object.apiName, object);
     }
-    return { areas, objects, permissionSets: readPermissionSets(root), byName };
+    return { areas, objects, permissionSets: readPermissionSets(root), valueSets, byName };
+}
+
+function readValueSets(root: string): ValueSetDef[] {
+    const file = `${SCORE_DIR}/${VALUE_SET_FILE}`;
+    if (!existsSync(join(root, file))) {
+        return [];
+    }
+    const raw = record(parse(readFileSync(join(root, file), 'utf8')), file);
+    return Object.entries(record(raw['valueSets'], `${file}: valueSets`)).map(([name, value]) => {
+        const where = `${file}: valueSets.${name}`;
+        const item = record(value, where);
+        return {
+            name,
+            label: str(item['label'], `${where}.label`),
+            description: str(item['description'], `${where}.description`),
+            values: picklistValues(item['values'], `${where}.values`),
+            ...(item['default'] === undefined ? {} : { defaultValue: str(item['default'], `${where}.default`) })
+        };
+    });
+}
+
+/** A field that names a global value set takes its values from it. */
+function withValueSets(object: ObjectDef, valueSets: readonly ValueSetDef[]): ObjectDef {
+    if (!object.fields.some((field) => field.valueSetName !== undefined)) {
+        return object;
+    }
+    const fields = object.fields.map((field) => {
+        if (field.valueSetName === undefined) {
+            return field;
+        }
+        const valueSet = valueSets.find((candidate) => candidate.name === field.valueSetName);
+        if (valueSet === undefined) {
+            throw new ScoreError(
+                `${object.sourceFile}: ${object.apiName}.${field.apiName}.valueSet: no value set ${field.valueSetName} in ${SCORE_DIR}/${VALUE_SET_FILE}`
+            );
+        }
+        if (field.values.length > 0) {
+            throw new ScoreError(
+                `${object.sourceFile}: ${object.apiName}.${field.apiName}: use values or valueSet, not both`
+            );
+        }
+        if (field.defaultValue !== undefined && field.defaultValue !== valueSet.defaultValue) {
+            throw new ScoreError(
+                `${object.sourceFile}: ${object.apiName}.${field.apiName}.default: must be ${String(valueSet.defaultValue)}, the default of ${valueSet.name}`
+            );
+        }
+        return {
+            ...field,
+            values: valueSet.values,
+            ...(valueSet.defaultValue === undefined ? {} : { defaultValue: valueSet.defaultValue })
+        };
+    });
+    return { ...object, fields };
+}
+
+/**
+ * Every data object gets the sample data key: the sample data tool's upsert key (Bulk API 2.0) and
+ * how it finds the records it made, with no local manifest. Only the admin access can edit it.
+ */
+function withSampleKey(object: ObjectDef): ObjectDef {
+    if (!isDataObject(object) || NO_SAMPLE_KEY.has(object.apiName)) {
+        return object;
+    }
+    if (object.fields.some((field) => field.apiName === SAMPLE_KEY_FIELD)) {
+        throw new ScoreError(`${object.sourceFile}: ${object.apiName}.${SAMPLE_KEY_FIELD} is added by the generator`);
+    }
+    const field: FieldDef = {
+        apiName: SAMPLE_KEY_FIELD,
+        objectApiName: object.apiName,
+        standard: false,
+        type: 'Text',
+        length: 40,
+        label: 'Sample Data Key',
+        help: 'Set by the sample data tool. Blank on real records.',
+        description: `Marks a sample ${object.label} record so the sample data tool can update or remove it.`,
+        required: false,
+        values: [],
+        unique: true,
+        externalId: true,
+        history: false,
+        access: new Map<string, FieldAccessLevel>([
+            ['admin', 'edit'],
+            ['*', 'none']
+        ]),
+        systemManaged: false,
+        staffOnly: true,
+        staffOnlyEdit: true,
+        apexOnly: false,
+        factoryCreate: false,
+        sample: { kind: 'sampleKey' }
+    };
+    return { ...object, fields: [...object.fields, field] };
 }
 
 /** Plain code-point comparison, so output order never depends on the machine's locale. */

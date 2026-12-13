@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_BackgroundCheckResultDto {
     /**
-     * Request key. At most 64 characters.
+     * The Correlation ID from the request event. At most 64 characters.
      */
     @AuraEnabled
     public String requestKey;
@@ -20,8 +20,8 @@ public inherited sharing class PW_BackgroundCheckResultDto {
     public Id checkId;
 
     /**
-     * Status. One of: Requested, Consent Pending, In Progress, Needs Review, Clear, Consider,
-     * Expired.
+     * Status. One of: Consent Needed, Requested, In Progress, Clear, Needs Review, Not Eligible,
+     * Cancelled, Expired.
      */
     @AuraEnabled
     public String status;

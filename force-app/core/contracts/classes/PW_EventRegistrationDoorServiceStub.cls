@@ -9,6 +9,7 @@
 public inherited sharing class PW_EventRegistrationDoorServiceStub implements PW_IEventRegistrationDoorService {
     /**
      * Not built yet: staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app).
+     * Admitting marks the Registration Attended and stamps each Attendee's check-in time.
      * @param eventId Event id.
      * @param ticketCode Ticket code. At most 64 characters.
      * @return never returns; throws PW_Error_Not_Implemented

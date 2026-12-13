@@ -10,12 +10,12 @@ objects:
     plural: Contacts
     description: The volunteer. Portwood adds packaged fields so reports, email, DocGen, and other apps all see the same person.
     access:
-      admin: CREDV
-      coordinator: CREV
-      shiftLead: CREV
-      eventStaff: CREV
+      admin: CRED
+      coordinator: CRE
+      shiftLead: CRE
+      eventStaff: CRE
       chapterCoordinator: CRE
-      safetyOfficer: RV
+      safetyOfficer: R
       portal: RE
       demographics: RE
     sample: { count: 120, fixtures: 6 }
@@ -74,7 +74,13 @@ objects:
         type: Lookup(Account)
         label: Account ID
         help: The household or company account.
-        sample: { kind: blank }
+        sample:
+          kind: household
+          share: 0.1
+          size: [2, 4]
+          accountName: '{LastName} Household'
+          accountFlag: PW_Is_Household__c
+          managerFlag: PW_Manages_Household__c
       HasOptedOutOfEmail:
         type: Checkbox
         label: Email Opt Out
@@ -179,7 +185,7 @@ objects:
         relationshipLabel: Minors in Their Care
         help: The parent or guardian who signs for this volunteer while they are under 18.
         sensitive: { level: Confidential, compliance: [PII, COPPA] }
-        sample: { kind: parent, blank: 0.9 }
+        sample: { kind: guardian, birthdate: Birthdate, minorBelow: 18 }
       PW_Manages_Household__c:
         type: Checkbox
         label: Manages Household
@@ -248,9 +254,7 @@ objects:
       PW_Preferred_Language__c:
         type: Picklist
         label: Preferred Language
-        values:
-          - { value: en_US, label: English }
-          - { value: es, label: Spanish }
+        valueSet: PW_Language
         default: en_US
         help: The language for the portal and volunteer emails.
         sample: { kind: pick, weights: [85, 15] }
@@ -442,7 +446,7 @@ objects:
       shiftLead: R
       eventStaff: R
       portal: CRED
-    sample: { count: 60, fixtures: 4 }
+    sample: { count: 60, fixtures: 4, unique: [PW_Volunteer_Group__c, PW_Contact__c] }
     fields:
       PW_Volunteer_Group__c:
         type: MasterDetail(PW_Volunteer_Group__c)
@@ -465,7 +469,12 @@ objects:
         values: [Leader, Member, Minor]
         default: Member
         help: Leader books for the group. A guardian signs waivers for each Minor.
-        sample: { kind: pick, weights: [10, 70, 20] }
+        sample:
+          kind: byAge
+          contact: PW_Contact__c
+          minorBelow: 18
+          minor: { kind: const, value: Minor }
+          adult: { kind: pick, values: [Leader, Member], weights: [12, 88] }
       PW_Joined_On__c:
         type: Date
         label: Joined On
@@ -541,7 +550,7 @@ objects:
       chapterCoordinator: CRED
       shiftLead: RV
       portal: CRED
-    sample: { count: 240, fixtures: 6 }
+    sample: { count: 240, fixtures: 6, unique: [PW_Contact__c, PW_Skill__c] }
     fields:
       PW_Contact__c:
         type: Lookup(Contact)

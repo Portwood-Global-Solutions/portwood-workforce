@@ -13,14 +13,25 @@ public interface PW_IRecognitionViewsService {
     /**
      * One volunteer's milestones and badges (Volunteer 360).
      *
-     * Callers: staff. Budget: 4 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
      * @param contactId Contact id.
      * @return a volunteer's milestones and badges, and how far to the next one.
      */
     PW_RecognitionSummaryDto getRecognition(Id contactId);
 
     /**
-     * Milestones and badges given in the last few days.
+     * Milestones volunteers reached in one calendar year, newest first, for the Certificates step.
+     *
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU, 2000 rows. Errors: PW_Error_Validation.
+     * @param query Query.
+     * @return one entry per item: one milestone one volunteer reached, with its certificate when
+     *     there is one.
+     */
+    List<PW_ReachedMilestoneDto> listReachedMilestones(PW_ReachedMilestoneQueryDto query);
+
+    /**
+     * Milestones and badges given in the last few days (days is 1 to 90; anything else is
+     * PW_Error_Validation).
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param days Days.
@@ -38,7 +49,8 @@ public interface PW_IRecognitionViewsService {
     PW_RecognitionSummaryDto getMyRecognition(PW_Identity identity);
 
     /**
-     * The opt-in leaderboard; volunteers who chose Hidden never appear.
+     * The opt-in leaderboard; volunteers who chose Hidden never appear. It takes no record Id: it
+     * is worked out for the signed-in person (isMe) from Contacts with Show on Leaderboard checked.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Feature_Off.
@@ -50,7 +62,8 @@ public interface PW_IRecognitionViewsService {
     List<PW_LeaderboardEntryDto> getLeaderboard(PW_Identity identity, String scope);
 
     /**
-     * The signed-in volunteer chooses to be shown on or hidden from the leaderboard.
+     * The signed-in volunteer chooses to be shown on or hidden from the leaderboard (Show on
+     * Leaderboard on their own Contact; never anyone else's).
      *
      * Callers: guestToken. Budget: 1 SOQL, 1 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it

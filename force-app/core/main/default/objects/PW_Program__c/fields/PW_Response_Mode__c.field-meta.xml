@@ -6,6 +6,5 @@
     <inlineHelpText>For disasters and drop-in crowds. Opens a short sign-up with no approval and lets people check in at the kiosk.</inlineHelpText>
     <label>Response Mode</label>
     <trackHistory>true</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

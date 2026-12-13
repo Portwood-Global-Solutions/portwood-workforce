@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_RecognitionServices, ApexClass:PW_RecognitionAwardsServiceStub, ApexClass:PW_RecognitionViewsServiceStub')
+@IsTest(testFor='ApexClass:PW_RecognitionController, ApexClass:PW_RecognitionServices, ApexClass:PW_RecognitionAwardsServiceStub, ApexClass:PW_RecognitionViewsServiceStub')
 private class PW_RecognitionContractTest {
 
     private static User runner() {
@@ -23,6 +23,19 @@ private class PW_RecognitionContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_RecognitionServices.awards(), PW_IRecognitionAwardsService.class, 'The registry should hand out the Awards part');
             Assert.isInstanceOfType(PW_RecognitionServices.views(), PW_IRecognitionViewsService.class, 'The registry should hand out the Views part');
+        }
+    }
+
+    @IsTest
+    static void getRecognitionReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_RecognitionController.getRecognition(null);
+                Assert.fail('getRecognition should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Recognition.getRecognition', PW_ContractSupport.lastNotImplemented, 'The controller should call getRecognition on the service');
+            }
         }
     }
 
@@ -66,14 +79,14 @@ private class PW_RecognitionContractTest {
     }
 
     @IsTest
-    static void getRecognitionReachesItsPart() {
+    static void listReachedMilestonesReachesItsPart() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_RecognitionServices.views().getRecognition(null);
-                Assert.fail('getRecognition should answer with the not-built-yet error from its part stub');
+                PW_RecognitionServices.views().listReachedMilestones(null);
+                Assert.fail('listReachedMilestones should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('Recognition.getRecognition', PW_ContractSupport.lastNotImplemented, 'The Views part should answer getRecognition');
+                Assert.areEqual('Recognition.listReachedMilestones', PW_ContractSupport.lastNotImplemented, 'The Views part should answer listReachedMilestones');
             }
         }
     }

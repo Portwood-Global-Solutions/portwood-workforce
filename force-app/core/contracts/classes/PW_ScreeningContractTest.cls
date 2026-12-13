@@ -40,6 +40,19 @@ private class PW_ScreeningContractTest {
     }
 
     @IsTest
+    static void listPlansReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ScreeningServices.pipeline().listPlans();
+                Assert.fail('listPlans should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Screening.listPlans', PW_ContractSupport.lastNotImplemented, 'The Pipeline part should answer listPlans');
+            }
+        }
+    }
+
+    @IsTest
     static void getBoardReachesItsPart() {
         useStub();
         System.runAs(runner()) {

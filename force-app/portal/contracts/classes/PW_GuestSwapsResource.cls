@@ -36,7 +36,8 @@ global without sharing class PW_GuestSwapsResource {
 
     /**
      * The JSON body of Swaps.offerMyShift: the signed-in volunteer offers one of their shifts to
-     * others.
+     * others. An Assignment that is not theirs answers PW_Error_Swp_Not_Yours;
+     * PW_Error_Not_Authorized means the session itself failed.
      *
      * Callers: guestToken. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Swp_Not_Yours, PW_Error_Swp_Too_Late.
@@ -75,11 +76,12 @@ global without sharing class PW_GuestSwapsResource {
 
     /**
      * The JSON body of Swaps.claimSwap: the signed-in volunteer claims an offered shift; it waits
-     * for approval unless the org auto-approves.
+     * for approval unless the org auto-approves. The person who offered it gets PW_Swap_Claimed, or
+     * both get PW_Swap_Approved.
      *
      * Callers: guestToken. Budget: 14 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Swp_Already_Claimed, PW_Error_Swp_Own_Offer, PW_Error_Asg_Not_Eligible,
-     * PW_Error_Asg_Overlap.
+     * PW_Error_Swp_Already_Claimed, PW_Error_Swp_Own_Offer, PW_Error_Swp_Too_Late,
+     * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap.
      */
     public class ClaimSwapCall implements PW_ContractSupport.Call {
         public String session;
@@ -96,7 +98,7 @@ global without sharing class PW_GuestSwapsResource {
 
     /**
      * The JSON body of Swaps.withdrawMyOffer: the signed-in volunteer takes back an offer nobody
-     * has claimed.
+     * has claimed. A swap that is not theirs answers PW_Error_Swp_Not_Yours.
      *
      * Callers: guestToken. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Swp_Not_Yours, PW_Error_Swp_Already_Claimed.
@@ -115,7 +117,9 @@ global without sharing class PW_GuestSwapsResource {
     }
 
     /**
-     * The JSON body of Swaps.requestLedCoverage: a shift lead flags a gap on a shift they lead.
+     * The JSON body of Swaps.requestLedCoverage: a shift lead flags a gap on a shift they lead. A
+     * shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the
+     * session itself failed.
      *
      * Callers: leadToken. Budget: 11 SOQL, 2 DML, 5000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.

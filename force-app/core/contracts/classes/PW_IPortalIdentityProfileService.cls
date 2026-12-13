@@ -31,7 +31,9 @@ public interface PW_IPortalIdentityProfileService {
     PW_MyProfileDto saveMyProfile(PW_Identity identity, PW_MyProfileDto profile);
 
     /**
-     * Send a friend an invitation to volunteer; rate-limited.
+     * Send a friend an invitation to volunteer (PW_Friend_Invite, to the friend's email address);
+     * the same answer whether or not the friend already volunteers. Limited to referralsPerDay per
+     * person (default 10).
      *
      * Callers: guestToken. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Rate_Limited.
@@ -43,8 +45,9 @@ public interface PW_IPortalIdentityProfileService {
     PW_SubmitResultDto referFriend(PW_Identity identity, PW_ReferralInputDto referral);
 
     /**
-     * In large org mode, make Experience Cloud users for approved volunteers with the profile the
-     * org picked.
+     * In large org mode, make Experience Cloud users for approved volunteers with the profile named
+     * in the setting portalProfile (blank means the site's default). Sign-In Mode Small answers
+     * PW_Error_Feature_Off.
      *
      * Callers: staff, system. Budget: 3 SOQL, 1 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Feature_Off.

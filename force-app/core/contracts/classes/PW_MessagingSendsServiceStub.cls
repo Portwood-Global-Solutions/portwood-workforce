@@ -17,7 +17,8 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
     }
 
     /**
-     * Not built yet: queue a bulk message, held five minutes so it can be stopped.
+     * Not built yet: queue a bulk message, held for Bulk Send Wait (five minutes by default) so it
+     * can be stopped. The coordinator's own subject and words go inside template PW_Bulk_Message.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -44,7 +45,9 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
 
     /**
      * Not built yet: send templated emails for other services, honoring opt-in, quiet hours,
-     * language, and the daily limit.
+     * language, and the daily limit. Each send names exactly one recipient (Contact, User, or email
+     * address) or its row fails with PW_Error_Validation; a Message is logged with the Contact or
+     * the staff User it went to.
      * @param sends Sends. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -62,8 +65,11 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
     }
 
     /**
-     * Not built yet: send shift and event reminders whose lead time (24 hours and 2 hours by
-     * default) has come.
+     * Not built yet: send shift and event reminders whose lead time has come: First Reminder (48
+     * hours by default, or the volunteer's own lead time) and Second Reminder (3 hours by default)
+     * in Portwood Settings, with templates PW_Shift_Reminder and PW_Event_Reminder. Reminders Sent
+     * on each Assignment and Registration keeps each reminder to once; volunteers with Shift
+     * Reminders off get none.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */

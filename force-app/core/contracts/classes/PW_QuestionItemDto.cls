@@ -8,7 +8,9 @@
  */
 public inherited sharing class PW_QuestionItemDto {
     /**
-     * Question key.
+     * Question key. One of: how-many-active-people, how-many-hours, how-many-shifts-filled,
+     * how-full-are-shifts, how-many-no-shows, how-many-new-volunteers, how-many-lapsed,
+     * how-many-come-back.
      */
     @AuraEnabled
     public String questionKey;
@@ -20,7 +22,8 @@ public inherited sharing class PW_QuestionItemDto {
     public String labelKey;
 
     /**
-     * Metric keys. At most 200 items.
+     * Metric keys. Each one of: Active People, Hours, Shifts Filled, Fill Rate, No-Show Rate, New
+     * People, Lapsed People, Retention Rate. At most 200 items.
      */
     @AuraEnabled
     public List<String> metricKeys;

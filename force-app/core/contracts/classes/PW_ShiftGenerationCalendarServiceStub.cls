@@ -17,7 +17,8 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
     }
 
     /**
-     * Not built yet: shifts for the calendar, colored by fill rate on the screen.
+     * Not built yet: shifts for the calendar, colored by fill rate on the screen. The range may
+     * span at most 92 days and may not end before it starts (PW_Error_Validation).
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -27,7 +28,8 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
 
     /**
      * Not built yet: change time, place, capacity, role, or visibility for many shifts at once
-     * (also drag to reschedule).
+     * (also drag to reschedule). People booked on a shift whose time or place changed get
+     * PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext for that shift.
      * @param change Change.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -45,7 +47,8 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
     }
 
     /**
-     * Not built yet: cancel shifts, tell everyone on them, and offer open shifts in the same role.
+     * Not built yet: cancel shifts, tell everyone on them (PW_Shift_Cancelled), and offer open
+     * shifts in the same role when offerAlternatives is true.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -54,8 +57,9 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
     }
 
     /**
-     * Not built yet: cancel every shift and event at a location for one day and notify everyone
-     * affected.
+     * Not built yet: cancel every shift and event at a location for one day and tell everyone
+     * affected: people booked on the shifts and everyone registered for the events get
+     * PW_Location_Closed.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

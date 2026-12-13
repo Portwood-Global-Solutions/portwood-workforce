@@ -12,8 +12,8 @@ new object or field in the score shows up in the sample data with no change here
 ## Quick start
 
 You need the Salesforce CLI, Node 22.18 or later, an org with `force-app/core` deployed, and the
-`PW_Admin` permission set assigned to the user you load as. Assign `PW_Demographics` as well if you
-want the demographic fields filled in.
+`PW_Admin` permission set group assigned to the user you load as. Assign the `PW_Demographics`
+permission set as well if you want the demographic fields filled in.
 
 ```sh
 npm run seed -- --target-org my-scratch                       # demo size
@@ -129,7 +129,7 @@ or the org already has this tool's data.
 ## Measured times
 
 Scratch org (Enterprise, from `config/project-scratch-def.json`), `force-app/core` objects and
-permission sets deployed, loading as the admin with `PW_Admin` and `PW_Demographics`.
+permission set groups deployed, loading as the admin with `PW_Admin` and `PW_Demographics`.
 
 | Run                              | Records | Generate    | Load                        | Check | Remove        |
 | -------------------------------- | ------- | ----------- | --------------------------- | ----- | ------------- |

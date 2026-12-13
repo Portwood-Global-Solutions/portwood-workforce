@@ -8,8 +8,11 @@
  */
 public inherited sharing class PW_DataRequestsCareServiceStub implements PW_IDataRequestsCareService {
     /**
-     * Not built yet: nightly, purge what the org's retention settings say to (declined
-     * applications, old logs, old registrations).
+     * Not built yet: nightly, purge what the org's retention settings say to: Declined applications
+     * reviewed more than declinedRetentionDays ago (default 365), messages older than
+     * messageRetentionDays (730), registrations on events that ended more than
+     * registrationRetentionDays ago (730), and error logs older than errorLogRetentionDays (30).
+     * Nothing else is purged.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */

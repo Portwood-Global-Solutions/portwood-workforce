@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_ChaptersServices, ApexClass:PW_ChaptersCoreServiceStub')
+@IsTest(testFor='ApexClass:PW_ChaptersController, ApexClass:PW_ChaptersServices, ApexClass:PW_ChaptersCoreServiceStub, ApexClass:PW_ChaptersSharingServiceStub')
 private class PW_ChaptersContractTest {
 
     private static User runner() {
@@ -15,12 +15,27 @@ private class PW_ChaptersContractTest {
 
     private static void useStub() {
         PW_ServiceRegistry.setOverride('PW_ChaptersCoreService', new PW_ChaptersCoreServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new PW_ChaptersSharingServiceStub());
     }
 
     @IsTest
     static void registryHandsOutEveryPart() {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_ChaptersServices.core(), PW_IChaptersCoreService.class, 'The registry should hand out the Core part');
+            Assert.isInstanceOfType(PW_ChaptersServices.sharing(), PW_IChaptersSharingService.class, 'The registry should hand out the Sharing part');
+        }
+    }
+
+    @IsTest
+    static void assignToChapterReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ChaptersController.assignToChapter(null);
+                Assert.fail('assignToChapter should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Chapters.assignToChapter', PW_ContractSupport.lastNotImplemented, 'The controller should call assignToChapter on the service');
+            }
         }
     }
 
@@ -51,27 +66,27 @@ private class PW_ChaptersContractTest {
     }
 
     @IsTest
-    static void assignToChapterReachesItsPart() {
+    static void recalculateSharingReachesItsPart() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_ChaptersServices.core().assignToChapter(null);
-                Assert.fail('assignToChapter should answer with the not-built-yet error from its part stub');
+                PW_ChaptersServices.sharing().recalculateSharing(null);
+                Assert.fail('recalculateSharing should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('Chapters.assignToChapter', PW_ContractSupport.lastNotImplemented, 'The Core part should answer assignToChapter');
+                Assert.areEqual('Chapters.recalculateSharing', PW_ContractSupport.lastNotImplemented, 'The Sharing part should answer recalculateSharing');
             }
         }
     }
 
     @IsTest
-    static void recalculateSharingReachesItsPart() {
+    static void shareChapterRecordsReachesItsPart() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_ChaptersServices.core().recalculateSharing(null);
-                Assert.fail('recalculateSharing should answer with the not-built-yet error from its part stub');
+                PW_ChaptersServices.sharing().shareChapterRecords(null);
+                Assert.fail('shareChapterRecords should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('Chapters.recalculateSharing', PW_ContractSupport.lastNotImplemented, 'The Core part should answer recalculateSharing');
+                Assert.areEqual('Chapters.shareChapterRecords', PW_ContractSupport.lastNotImplemented, 'The Sharing part should answer shareChapterRecords');
             }
         }
     }

@@ -26,7 +26,7 @@ public inherited sharing class PW_CredentialViewDto {
     public String contactName;
 
     /**
-     * Credential type.
+     * Credential type. One of: Training, Certification, Background Check, License, Other.
      */
     @AuraEnabled
     public String credentialType;

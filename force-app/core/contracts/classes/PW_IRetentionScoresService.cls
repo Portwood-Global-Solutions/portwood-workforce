@@ -39,10 +39,12 @@ public interface PW_IRetentionScoresService {
     PW_LifecycleResultDto runLifecycle(Date asOf);
 
     /**
-     * Send a personal nudge or a template to lapsed volunteers.
+     * Send a nudge template, with an optional personal note, to lapsed volunteers. People who have
+     * not opted in to news email are skipped (their RecordResult says why), and each person reached
+     * gets Last Nudged On set to now. Any other template key answers PW_Error_Validation.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Msg_No_Recipients.
+     * PW_Error_Msg_No_Recipients, PW_Error_Validation.
      * @param request Request.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

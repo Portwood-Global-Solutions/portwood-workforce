@@ -5,7 +5,5 @@
     <defaultValue>true</defaultValue>
     <inlineHelpText>When the event is full, new people join a waitlist and move up when someone cancels.</inlineHelpText>
     <label>Waitlist</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

@@ -36,7 +36,9 @@ public inherited sharing class PW_MessagingPreferencesServiceStub implements PW_
     }
 
     /**
-     * Not built yet: confirm, cancel, or unsubscribe from a single-use link in an email.
+     * Not built yet: confirm, cancel, or unsubscribe from a single-use link in an email. The link
+     * is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link
+     * Used On).
      * @param actionKey Action key. At most 64 characters.
      * @return never returns; throws PW_Error_Not_Implemented
      */

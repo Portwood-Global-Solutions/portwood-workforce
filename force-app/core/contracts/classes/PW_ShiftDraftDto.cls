@@ -44,7 +44,7 @@ public inherited sharing class PW_ShiftDraftDto {
     public Id locationId;
 
     /**
-     * Visibility. One of: Public, Volunteers Only, Invite Only.
+     * Visibility. One of: Same as Role, Public, Volunteers Only, Invite Only.
      */
     @AuraEnabled
     public String visibility;

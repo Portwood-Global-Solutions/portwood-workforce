@@ -56,7 +56,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["draft"],
-    "errors": ["PW_Error_Validation", "PW_Error_Chp_Not_Coordinator_User"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Chp_Not_Coordinator_User",
+      "PW_Error_Feature_Off"
+    ]
   },
   "Chapters.listChapters": {
     "service": "Chapters",
@@ -65,7 +69,7 @@
     "audience": "staff",
     "cacheable": true,
     "inputs": ["range"],
-    "errors": ["PW_Error_Validation"]
+    "errors": ["PW_Error_Validation", "PW_Error_Feature_Off"]
   },
   "Chapters.assignToChapter": {
     "service": "Chapters",
@@ -74,7 +78,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["request"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Chp_Wrong_Object"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Chp_Wrong_Object",
+      "PW_Error_Feature_Off"
+    ]
   },
   "DataRequests.listDataRequests": {
     "service": "DataRequests",
@@ -92,7 +100,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["decision"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Drq_Waiver_Hold"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Validation",
+      "PW_Error_Drq_Waiver_Hold"
+    ]
   },
   "DataRequests.anonymizeContacts": {
     "service": "DataRequests",
@@ -151,7 +163,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["eventId"],
-    "errors": ["PW_Error_Not_Found", "PW_Error_Evt_No_Tickets"]
+    "errors": [
+      "PW_Error_Not_Found",
+      "PW_Error_Evt_No_Tickets",
+      "PW_Error_Prv_Slot_Not_Ready"
+    ]
   },
   "EventRegistration.listEvents": {
     "service": "EventRegistration",
@@ -214,7 +230,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["request"],
-    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+    "errors": [
+      "PW_Error_Not_Found",
+      "PW_Error_Validation",
+      "PW_Error_Shf_Ends_Before_Start"
+    ]
   },
   "Groups.getPartnerReport": {
     "service": "Groups",
@@ -281,7 +301,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["request"],
-    "errors": ["PW_Error_Validation", "PW_Error_Hrs_Hours_Too_High"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Too_Many",
+      "PW_Error_Hrs_Hours_Too_High"
+    ]
   },
   "Hours.getHoursTotals": {
     "service": "Hours",
@@ -308,7 +332,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["decision"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Hrs_Already_Decided"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Hrs_Already_Decided",
+      "PW_Error_Hrs_Reason_Needed"
+    ]
   },
   "Impact.saveMetric": {
     "service": "Impact",
@@ -438,7 +466,7 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["draft"],
-    "errors": ["PW_Error_Validation"]
+    "errors": ["PW_Error_Validation", "PW_Error_Not_Authorized"]
   },
   "Incidents.listIncidents": {
     "service": "Incidents",
@@ -456,7 +484,12 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["followUp"],
-    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+    "errors": [
+      "PW_Error_Not_Found",
+      "PW_Error_Validation",
+      "PW_Error_Not_Authorized",
+      "PW_Error_Inc_Needs_Outcome"
+    ]
   },
   "Incidents.getSatisfaction": {
     "service": "Incidents",
@@ -523,7 +556,7 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["range"],
-    "errors": ["PW_Error_Ins_Range_Too_Long"]
+    "errors": ["PW_Error_Ins_Range_Too_Long", "PW_Error_Not_Authorized"]
   },
   "Intake.submitPaperApplication": {
     "service": "Intake",
@@ -590,7 +623,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["decision"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Int_Already_Decided"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Int_Already_Decided",
+      "PW_Error_Int_Needs_Reason"
+    ]
   },
   "Kiosk.registerDevice": {
     "service": "Kiosk",
@@ -732,8 +769,12 @@
     "path": "/portwood/v1/console/placements/endPlacement",
     "audience": "staff",
     "cacheable": false,
-    "inputs": ["placementId", "endDate"],
-    "errors": ["PW_Error_Not_Found", "PW_Error_Validation"]
+    "inputs": ["placementId", "endDate", "reason"],
+    "errors": [
+      "PW_Error_Not_Found",
+      "PW_Error_Validation",
+      "PW_Error_Plc_Ended"
+    ]
   },
   "PortalIdentity.revokeSessions": {
     "service": "PortalIdentity",
@@ -787,7 +828,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["request"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Prv_Slot_Not_Ready"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Prv_Slot_Not_Ready",
+      "PW_Error_Not_Authorized"
+    ]
   },
   "ProviderSlots.listBackgroundChecks": {
     "service": "ProviderSlots",
@@ -805,7 +850,12 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["review"],
-    "errors": ["PW_Error_Not_Found", "PW_Error_Prv_Waiting_Period"]
+    "errors": [
+      "PW_Error_Not_Found",
+      "PW_Error_Prv_Waiting_Period",
+      "PW_Error_Validation",
+      "PW_Error_Not_Authorized"
+    ]
   },
   "ProviderSlots.listExpenseClaims": {
     "service": "ProviderSlots",
@@ -822,8 +872,8 @@
     "path": "/portwood/v1/console/provider-slots/decideExpenseClaims",
     "audience": "staff",
     "cacheable": false,
-    "inputs": ["claimIds", "outcome"],
-    "errors": ["PW_Error_Too_Many"]
+    "inputs": ["claimIds", "outcome", "note"],
+    "errors": ["PW_Error_Too_Many", "PW_Error_Prv_Needs_Note"]
   },
   "ProviderSlots.buildPayoutBatch": {
     "service": "ProviderSlots",
@@ -870,6 +920,15 @@
     "inputs": ["contactId"],
     "errors": ["PW_Error_Not_Found"]
   },
+  "Recognition.listReachedMilestones": {
+    "service": "Recognition",
+    "operation": "listReachedMilestones",
+    "path": "/portwood/v1/console/recognition/listReachedMilestones",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation"]
+  },
   "Recognition.listRecentAwards": {
     "service": "Recognition",
     "operation": "listRecentAwards",
@@ -913,7 +972,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["request"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Msg_No_Recipients"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Msg_No_Recipients",
+      "PW_Error_Validation"
+    ]
   },
   "Retention.addStaffNote": {
     "service": "Retention",
@@ -964,6 +1027,15 @@
     "inputs": ["draft"],
     "errors": ["PW_Error_Validation", "PW_Error_Scr_Plan_Has_No_Steps"]
   },
+  "Screening.listPlans": {
+    "service": "Screening",
+    "operation": "listPlans",
+    "path": "/portwood/v1/console/screening/listPlans",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": [],
+    "errors": []
+  },
   "Screening.getBoard": {
     "service": "Screening",
     "operation": "getBoard",
@@ -989,7 +1061,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["decision"],
-    "errors": ["PW_Error_Too_Many", "PW_Error_Validation"]
+    "errors": [
+      "PW_Error_Too_Many",
+      "PW_Error_Validation",
+      "PW_Error_Scr_Check_Step_Locked"
+    ]
   },
   "Screening.requestReferences": {
     "service": "Screening",
@@ -1083,7 +1159,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["assignments"],
-    "errors": ["PW_Error_Set_Not_Admin", "PW_Error_Too_Many"]
+    "errors": [
+      "PW_Error_Set_Not_Admin",
+      "PW_Error_Too_Many",
+      "PW_Error_Not_Found"
+    ]
   },
   "Setup.saveWizardDraft": {
     "service": "Setup",
@@ -1284,7 +1364,11 @@
     "audience": "staff",
     "cacheable": false,
     "inputs": ["draft"],
-    "errors": ["PW_Error_Validation", "PW_Error_Trn_No_Questions"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Trn_No_Questions",
+      "PW_Error_Trn_No_Min_Score"
+    ]
   },
   "Training.listCourses": {
     "service": "Training",
@@ -1330,6 +1414,15 @@
     "cacheable": false,
     "inputs": ["decision"],
     "errors": ["PW_Error_Too_Many", "PW_Error_Validation"]
+  },
+  "Training.grantQuizTries": {
+    "service": "Training",
+    "operation": "grantQuizTries",
+    "path": "/portwood/v1/console/training/grantQuizTries",
+    "audience": "staff",
+    "cacheable": false,
+    "inputs": ["enrollmentIds"],
+    "errors": ["PW_Error_Too_Many"]
   },
   "Waitlist.listWaitlist": {
     "service": "Waitlist",
@@ -1397,6 +1490,15 @@
     "cacheable": true,
     "inputs": ["contactIds"],
     "errors": ["PW_Error_Too_Many"]
+  },
+  "Waiver.listWaiverRoster": {
+    "service": "Waiver",
+    "operation": "listWaiverRoster",
+    "path": "/portwood/v1/console/waiver/listWaiverRoster",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["query"],
+    "errors": ["PW_Error_Validation", "PW_Error_Not_Found"]
   },
   "Waiver.sendWaiverRequests": {
     "service": "Waiver",

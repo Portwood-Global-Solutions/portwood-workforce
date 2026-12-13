@@ -34,7 +34,8 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.applyRosterActions: staff check people in, out, or mark no-shows on a
-     * roster.
+     * roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable
+     * after the actions commit.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today.
@@ -72,7 +73,7 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.closeOutShift: staff close out a shift - who came, who left early,
-     * no-shows - and queue thank-you emails.
+     * no-shows - and queue PW_Thank_You emails to the people who came.
      *
      * Callers: staff. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found.
@@ -90,10 +91,12 @@ global with sharing class PW_ConsoleHoursResource {
     }
 
     /**
-     * The JSON body of Hours.logHours: staff log hours for one person.
+     * The JSON body of Hours.logHours: staff log hours for one or more people. Staff-logged hours
+     * are saved Approved (Approved By and Approved On set), and the people's totals are brought up
+     * to date through recalculateTotals. A date in the future answers PW_Error_Validation.
      *
-     * Callers: staff. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Hrs_Hours_Too_High.
+     * Callers: staff. Budget: 8 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High.
      */
     public class LogHoursCall implements PW_ContractSupport.Call {
         public PW_LogHoursRequestDto request;
@@ -111,7 +114,7 @@ global with sharing class PW_ConsoleHoursResource {
      * The JSON body of Hours.getHoursTotals: totals for people (Volunteer 360 header, volunteer
      * summary card).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
      */
     public class GetHoursTotalsCall implements PW_ContractSupport.Call {
         public List<Id> contactIds;
@@ -145,10 +148,12 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.decideHours: approve or reject hours (staff or Flow); approval updates
-     * totals and may earn milestones.
+     * totals and may earn milestones. A rejection needs a note, saved as Why Not Approved. Approved
+     * and rejected lines bring the people's totals up to date through recalculateTotals, then
+     * Recognition.evaluateAwards checks for new awards.
      *
-     * Callers: staff, system. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Hrs_Already_Decided.
+     * Callers: staff, system. Budget: 10 SOQL, 4 DML, 4000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Hrs_Already_Decided, PW_Error_Hrs_Reason_Needed.
      */
     public class DecideHoursCall implements PW_ContractSupport.Call {
         public PW_HoursDecisionDto decision;

@@ -20,7 +20,7 @@ public inherited sharing class PW_SwapDecisionDto {
     public String outcome;
 
     /**
-     * Note. At most 1000 characters. Optional.
+     * Goes in the email to both people; not stored. At most 1000 characters. Optional.
      */
     @AuraEnabled
     public String note;

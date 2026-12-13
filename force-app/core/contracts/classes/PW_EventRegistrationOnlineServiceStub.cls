@@ -26,8 +26,10 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
     }
 
     /**
-     * Not built yet: book an event with only an email address; the ticket arrives by email, and the
-     * answer is the same for known and unknown emails.
+     * Not built yet: book an event with only an email address; the ticket arrives by email
+     * (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the
+     * answer is the same for known and unknown emails. Limited per email and per internet address
+     * (setting formsPerHour).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -36,7 +38,10 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
     }
 
     /**
-     * Not built yet: the signed-in volunteer books an event for themselves and their party.
+     * Not built yet: the signed-in volunteer books an event for themselves and their party and gets
+     * PW_Event_Ticket. When it is full, joinWaitlist decides: join the waitlist
+     * (PW_Event_Waitlist_Joined) or answer PW_Error_Evt_Sold_Out. Limited per person (setting
+     * registrationsPerHour, default 10).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -46,7 +51,8 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
     }
 
     /**
-     * Not built yet: the signed-in volunteer cancels a booking; the event's waitlist moves up.
+     * Not built yet: the signed-in volunteer cancels a booking and gets PW_Registration_Cancelled;
+     * the event's waitlist moves up, and each person promoted gets PW_Event_Ticket.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param registrationId Registration id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -65,7 +71,8 @@ public inherited sharing class PW_EventRegistrationOnlineServiceStub implements 
     }
 
     /**
-     * Not built yet: fill freed spots on events from their waitlists.
+     * Not built yet: fill freed spots on events from their waitlists; each person promoted gets
+     * PW_Event_Ticket.
      * @param eventIds Event ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

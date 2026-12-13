@@ -4,7 +4,7 @@
     <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>A safety incident or near miss on a shift or at an event. Safety officers see all incidents; others see only what they reported.</description>
+    <description>A safety incident or near miss on a shift or at an event. Safety officers see all incidents and follow them up; others see only what they reported, without the private details.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>

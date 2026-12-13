@@ -133,6 +133,7 @@ private class PW_ConsoleEventRegistrationResourceTest {
             'PW_Error_Evt_Sold_Out' => 400,
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
+            'PW_Error_Prv_Slot_Not_Ready' => 400,
             'PW_Error_Shf_Ends_Before_Start' => 400,
             'PW_Error_Validation' => 400
         };

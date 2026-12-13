@@ -4,7 +4,7 @@
     <allowInChatterGroups>false</allowInChatterGroups>
     <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
     <deploymentStatus>Deployed</deploymentStatus>
-    <description>A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring.</description>
+    <description>A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring. Private, so chapter coordinators see only their chapter&apos;s programs (and with them their roles, shifts, events, and sign-ups); other staff keep seeing all through View All.</description>
     <enableActivities>false</enableActivities>
     <enableBulkApi>true</enableBulkApi>
     <enableFeeds>false</enableFeeds>
@@ -22,7 +22,7 @@
         <type>Text</type>
     </nameField>
     <pluralLabel>Programs</pluralLabel>
-    <sharingModel>Read</sharingModel>
+    <sharingModel>Private</sharingModel>
     <startsWith>Consonant</startsWith>
     <visibility>Public</visibility>
 </CustomObject>

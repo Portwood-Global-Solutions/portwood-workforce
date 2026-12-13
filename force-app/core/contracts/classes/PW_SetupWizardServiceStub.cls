@@ -36,7 +36,8 @@ public inherited sharing class PW_SetupWizardServiceStub implements PW_ISetupWiz
     }
 
     /**
-     * Not built yet: give users Portwood permission set groups.
+     * Not built yet: give users Portwood permission set groups. A user who is inactive or cannot be
+     * found fails alone (PW_Error_Not_Found in its RecordResult); the other rows still save.
      * @param assignments Assignments. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -46,7 +47,9 @@ public inherited sharing class PW_SetupWizardServiceStub implements PW_ISetupWiz
 
     /**
      * Not built yet: load realistic sample programs, shifts, volunteers, and hours through the
-     * sample data generator.
+     * sample data generator. The call queues PW_SampleDataJob, which inserts the records in steps
+     * in the background, and answers how many records it will load (Small about 500, Medium about
+     * 2,000, Large about 10,000).
      * @param size Size. One of: Small, Medium, Large.
      * @return never returns; throws PW_Error_Not_Implemented
      */

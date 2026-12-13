@@ -1,34 +1,58 @@
-# Portwood permission sets. The model generator assembles one permission set per entry from
-# the field and object access in every score/model/*.yaml file plus the hand-written fragments
-# other tracks add under score/permissions/*.yaml (class access, tabs, custom permissions).
-# The alias is the key used in the `access` blocks of the area files. `package: portal` puts a set
-# in the portal package (force-app/portal) instead of core, for sets that grant portal classes.
+# Portwood access. Each persona with `group: true` ships as a permission set group (PSG) with the
+# persona's name (PW_Admin, PW_Coordinator, ...): people get a group, never the small sets inside it.
+# The model generator works out each persona's access from the field and object access in every
+# score/model/*.yaml file plus the fragments other tracks add under score/permissions/*.yaml (class
+# access, apps, tabs, custom and user permissions). Then it puts every grant in exactly one small
+# permission set, named for the personas that share it (PW_Grants_All_Staff,
+# PW_Grants_Admin_Coord_Chapter, PW_Grants_Admin), and each group combines the sets its persona
+# needs. A grant several personas share lives in one set, not in a copy per persona.
+# The alias is the key used in the `access` blocks of the area files; `short` is the persona's word
+# in the shared sets' names. A persona without `group` stays one plain permission set (PW_Guest,
+# and PW_Demographics, which is assigned on top of a group). `package: portal` puts a set or group
+# in the portal package (force-app/portal) instead of core; `includes` adds plain sets to a group.
 permissionSets:
   admin:
+    group: true
+    short: Admin
     apiName: PW_Admin
     label: Portwood Admin
     description: Org admins. Every Portwood object, the setup page, settings, and waiver template activation. Demographic fields stay with Portwood Demographics.
   coordinator:
+    group: true
+    short: Coord
     apiName: PW_Coordinator
     label: Portwood Coordinator
-    description: Staff who run programs. Create and edit programs, roles, and shifts; approve applications and hours; view waivers and background check status.
+    description: Staff who run programs. Create and edit programs, roles, and shifts; approve applications and hours; view waivers. Background checks belong to the safety officer; eligibility shows only whether a check is clear.
   shiftLead:
+    group: true
+    short: Lead
     apiName: PW_Shift_Lead
     label: Portwood Shift Lead
     description: Licensed site leads. Read shifts and rosters, check people in and out, edit assignment status and hours, report incidents.
   eventStaff:
+    group: true
+    short: Event
     apiName: PW_Event_Staff
     label: Portwood Event Staff
     description: Event staff. Events, sessions, ticket types, registrations, attendees, and door check-in.
   chapterCoordinator:
+    group: true
+    short: Chapter
     apiName: PW_Chapter_Coordinator
     label: Portwood Chapter Coordinator
-    description: Coordinator rights within one chapter. No View All; chapter sharing rules on the Chapter field decide which records they see. No waiver or background check access.
+    description: Coordinator rights within one chapter. No View All; Portwood's chapter sharing decides which records they see. No waiver or background check access.
   safetyOfficer:
+    group: true
+    short: Safety
     apiName: PW_Safety_Officer
     label: Portwood Safety Officer
     description: Incidents, background check review, and read access to waivers and credentials.
   portal:
+    group: true
+    short: Portal
+    # The portal REST classes come from PW_Guest, so a portal login can call them too.
+    includes: [guest]
+    package: portal
     apiName: PW_Volunteer_Portal
     label: Portwood Volunteer (Portal)
     description: Experience Cloud users in large org mode. Read and create their own records through Portwood Apex in user mode. Small org mode needs none of this.
@@ -42,5 +66,5 @@ permissionSets:
   demographics:
     apiName: PW_Demographics
     label: Portwood Demographics
-    description: Staff allowed to read and edit the optional, self-reported demographic fields on Contact. Assign on top of another Portwood permission set.
+    description: Staff allowed to read and edit the optional, self-reported demographic fields on Contact. Assign on top of a Portwood permission set group.
     fieldGroups: [demographics]

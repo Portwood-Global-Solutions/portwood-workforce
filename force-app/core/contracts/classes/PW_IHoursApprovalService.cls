@@ -19,10 +19,13 @@ public interface PW_IHoursApprovalService {
     List<PW_HoursApprovalItemDto> listHoursForApproval(PW_HoursQueueFilterDto filter);
 
     /**
-     * Approve or reject hours (staff or Flow); approval updates totals and may earn milestones.
+     * Approve or reject hours (staff or Flow); approval updates totals and may earn milestones. A
+     * rejection needs a note, saved as Why Not Approved. Approved and rejected lines bring the
+     * people's totals up to date through recalculateTotals, then Recognition.evaluateAwards checks
+     * for new awards.
      *
-     * Callers: staff, system. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Hrs_Already_Decided.
+     * Callers: staff, system. Budget: 10 SOQL, 4 DML, 4000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Hrs_Already_Decided, PW_Error_Hrs_Reason_Needed.
      * @param decision Decision.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.
@@ -30,7 +33,8 @@ public interface PW_IHoursApprovalService {
     List<PW_RecordResultDto> decideHours(PW_HoursDecisionDto decision);
 
     /**
-     * Hours waiting on shifts the signed-in lead leads, when the org lets leads approve.
+     * Hours waiting on shifts the signed-in lead leads, when Who Approves Hours (the program's, or
+     * the setting when the program says Org Default) is Shift Lead; otherwise PW_Error_Feature_Off.
      *
      * Callers: leadToken. Budget: 4 SOQL, 0 DML, 600 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Feature_Off.
@@ -41,10 +45,12 @@ public interface PW_IHoursApprovalService {
     List<PW_HoursApprovalItemDto> listLedHoursForApproval(PW_Identity identity, Id shiftId);
 
     /**
-     * A lead approves or rejects hours on a shift they lead, when the org lets leads approve.
+     * A lead approves or rejects hours on a shift they lead, when Who Approves Hours is Shift Lead.
+     * A rejection needs a note. Totals and awards follow as in decideHours.
      *
-     * Callers: leadToken. Budget: 5 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Feature_Off, PW_Error_Hrs_Already_Decided.
+     * Callers: leadToken. Budget: 10 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Feature_Off, PW_Error_Hrs_Already_Decided,
+     * PW_Error_Hrs_Reason_Needed.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param decision Decision.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail

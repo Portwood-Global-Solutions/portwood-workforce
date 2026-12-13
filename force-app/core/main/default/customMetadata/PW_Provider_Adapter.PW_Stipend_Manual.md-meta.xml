@@ -4,19 +4,19 @@
     <label>Stipend - Manual</label>
     <protected>false</protected>
     <values>
-        <field>PW_Active__c</field>
-        <value xsi:type="xsd:boolean">true</value>
+        <field>PW_Slot__c</field>
+        <value xsi:type="xsd:string">Stipend</value>
     </values>
     <values>
         <field>PW_Adapter_Name__c</field>
         <value xsi:type="xsd:string">Manual</value>
     </values>
     <values>
-        <field>PW_Description__c</field>
-        <value xsi:type="xsd:string">Staff pay approved payouts outside Portwood and mark them Paid.</value>
+        <field>PW_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
     <values>
-        <field>PW_Slot__c</field>
-        <value xsi:type="xsd:string">Stipend</value>
+        <field>PW_Description__c</field>
+        <value xsi:type="xsd:string">Staff pay approved payouts outside Portwood and mark them Paid.</value>
     </values>
 </CustomMetadata>

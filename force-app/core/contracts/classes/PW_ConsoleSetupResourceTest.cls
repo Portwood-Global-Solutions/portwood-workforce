@@ -109,9 +109,9 @@ private class PW_ConsoleSetupResourceTest {
     static void setFeaturesTakesABulkList() {
         useDoubles();
         System.runAs(runner()) {
-            RestResponse response = post('setFeatures', new Map<String, Object>{ 'toggles' => PW_RestTestSupport.many(new Map<String, Object>(), 200) });
-            Assert.areEqual(200, response.statusCode, 'setFeatures should take 200 items in one call');
-            Assert.areEqual(200, ((List<Object>) RECORDER.args[0]).size(), 'setFeatures should hand every item to its part');
+            RestResponse response = post('setFeatures', new Map<String, Object>{ 'toggles' => PW_RestTestSupport.many(new Map<String, Object>(), 20) });
+            Assert.areEqual(200, response.statusCode, 'setFeatures should take 20 items in one call');
+            Assert.areEqual(20, ((List<Object>) RECORDER.args[0]).size(), 'setFeatures should hand every item to its part');
         }
     }
 
@@ -207,6 +207,7 @@ private class PW_ConsoleSetupResourceTest {
         useDoubles();
         Map<String, Integer> statusOf = new Map<String, Integer>{
             'PW_Error_Not_Authorized' => 401,
+            'PW_Error_Not_Found' => 404,
             'PW_Error_Set_Bad_Value' => 400,
             'PW_Error_Set_Draft_Gone' => 400,
             'PW_Error_Set_Not_Admin' => 400,
@@ -293,7 +294,7 @@ private class PW_ConsoleSetupResourceTest {
 
         /**
          * Records Setup.setFeatures and answers with a sample.
-         * @param toggles Toggles. At most 200 items.
+         * @param toggles Toggles. At most 20 items.
          * @return settings are custom metadata, so saving is a short background deployment.
          */
         public PW_SettingsSaveResultDto setFeatures(List<PW_FeatureToggleDto> toggles) {

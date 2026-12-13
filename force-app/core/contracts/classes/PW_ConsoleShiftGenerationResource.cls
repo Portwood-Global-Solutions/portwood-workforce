@@ -38,7 +38,7 @@ global with sharing class PW_ConsoleShiftGenerationResource {
 
     /**
      * The JSON body of ShiftGeneration.saveProgramDraft: save the New program wizard's answers as a
-     * draft program with its roles and requirements.
+     * draft program with its roles, requirements, and skills.
      *
      * Callers: staff. Budget: 5 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Validation.
      */
@@ -92,7 +92,7 @@ global with sharing class PW_ConsoleShiftGenerationResource {
 
     /**
      * The JSON body of ShiftGeneration.previewPattern: show the shifts a schedule would make, with
-     * skipped closed dates, before Publish.
+     * skipped closed dates, before Publish (up to the shift limit).
      *
      * Callers: staff. Budget: 3 SOQL, 0 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Shf_Bad_Rule, PW_Error_Shf_Too_Many_Shifts.
@@ -148,7 +148,8 @@ global with sharing class PW_ConsoleShiftGenerationResource {
 
     /**
      * The JSON body of ShiftGeneration.listCalendar: shifts for the calendar, colored by fill rate
-     * on the screen.
+     * on the screen. The range may span at most 92 days and may not end before it starts
+     * (PW_Error_Validation).
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU, 5000 rows. Errors: PW_Error_Validation.
      */
@@ -166,7 +167,9 @@ global with sharing class PW_ConsoleShiftGenerationResource {
 
     /**
      * The JSON body of ShiftGeneration.updateShifts: change time, place, capacity, role, or
-     * visibility for many shifts at once (also drag to reschedule).
+     * visibility for many shifts at once (also drag to reschedule). People booked on a shift whose
+     * time or place changed get PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext
+     * for that shift.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Shf_Ends_Before_Start, PW_Error_Shf_Capacity_Below_Filled.
@@ -202,8 +205,8 @@ global with sharing class PW_ConsoleShiftGenerationResource {
     }
 
     /**
-     * The JSON body of ShiftGeneration.cancelShifts: cancel shifts, tell everyone on them, and
-     * offer open shifts in the same role.
+     * The JSON body of ShiftGeneration.cancelShifts: cancel shifts, tell everyone on them
+     * (PW_Shift_Cancelled), and offer open shifts in the same role when offerAlternatives is true.
      *
      * Callers: staff. Budget: 6 SOQL, 3 DML, 4000 ms CPU. Errors: PW_Error_Too_Many.
      */
@@ -221,7 +224,8 @@ global with sharing class PW_ConsoleShiftGenerationResource {
 
     /**
      * The JSON body of ShiftGeneration.cancelLocationDay: cancel every shift and event at a
-     * location for one day and notify everyone affected.
+     * location for one day and tell everyone affected: people booked on the shifts and everyone
+     * registered for the events get PW_Location_Closed.
      *
      * Callers: staff. Budget: 8 SOQL, 4 DML, 6000 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.

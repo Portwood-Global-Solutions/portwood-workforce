@@ -36,4 +36,16 @@ public inherited sharing class PW_WaiverDraftDto {
      */
     @AuraEnabled
     public Boolean guardianForMinors;
+
+    /**
+     * Every current role in these programs needs this waiver. At most 50 items.
+     */
+    @AuraEnabled
+    public List<Id> programIds;
+
+    /**
+     * These roles need this waiver too; saved as Role Requirements on Publish. At most 100 items.
+     */
+    @AuraEnabled
+    public List<Id> roleIds;
 }

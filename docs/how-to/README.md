@@ -14,7 +14,7 @@ Copy [`_TEMPLATE.md`](_TEMPLATE.md) to `<slug>.md`. The slug is the file name: l
 
 1. **Front matter** at the top: `slug`, `title`, `audience`, `module`, `cards` (task card IDs), `prerequisites`, `next`, and `deep_links` (every org screen a step opens).
 2. **Why you'd do this**: what the reader gets, in one or two sentences.
-3. **Before you start**: permission sets, settings, and articles to read first.
+3. **Before you start**: permission set groups, settings, and articles to read first.
 4. **Steps**: one `### Step N: Title` per step. Each step has, in this order:
     - one sentence that says what to do;
     - a code block, only if the reader types a command;

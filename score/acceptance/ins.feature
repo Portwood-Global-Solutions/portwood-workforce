@@ -18,7 +18,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 3 Applications with Status "Submitted"
     And 4 Assignments with Status "Completed" and Hours Status "Pending"
     And a Shift "Monday Sort" that starts tomorrow with People Needed 10 and 2 Assignments with Status "Confirmed"
@@ -44,7 +44,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And no Application, Time Entry, Shift Swap, or Incident is waiting
     When "Casey Coordinator" calls Insights.getHomeTodos
     Then the call succeeds and returns an empty list
@@ -55,7 +55,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     And 3 Applications with Status "Submitted"
     When "Una Unlisted" calls Insights.getHomeTodos
@@ -67,7 +67,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 Applications with Status "Submitted"
     And 200 Assignments with Status "Completed" and Hours Status "Pending"
     And 200 Shifts starting in the next 3 days that each need more people
@@ -85,7 +85,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these Metric Snapshots for Program "Food Bank" with Period "Month":
       | Metric (PW_Metric__c) | Period Start (PW_Period_Start__c) | Value (PW_Value__c) |
       | Active People         | first day of last month           | 40                  |
@@ -111,7 +111,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Metric Snapshot "Active People" for Program "Food Bank" this month with Value 4
     When "Casey Coordinator" calls Insights.getInsights for this month, Program "Food Bank", and metric "Active People"
     Then the MetricTile "Active People" has suppressed true and shows no value
@@ -123,7 +123,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Insights.getInsights with metricKeys ["Volunteer Shoe Size"] for this month
     Then the call is refused with "PW_Error_Ins_Unknown_Metric"
 
@@ -133,7 +133,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Insights.getInsights with a range from 6 years ago to today and metric "Hours"
     Then the call is refused with "PW_Error_Ins_Range_Too_Long"
 
@@ -143,7 +143,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Insights.getInsights with a range from today to 30 days ago and metric "Hours"
     Then the call is refused with "PW_Error_Validation"
 
@@ -153,7 +153,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     And a Metric Snapshot "Hours" for Program "Food Bank" this month with Value 300
     When "Una Unlisted" calls Insights.getInsights for this month and metric "Hours"
@@ -165,7 +165,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 Metric Snapshots across 8 metrics and 25 months for Program "Food Bank"
     And 200 Assignments with Status "Completed" today
     When "Casey Coordinator" calls Insights.getInsights for the last 24 months with all 8 metrics and granularity "Month"
@@ -177,7 +177,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with an Assignment with Status "Completed" in Program "Food Bank" this month
     And Metric Snapshots "Active People" and "Hours" for Program "Food Bank" this month with Values 52 and 310
     When "Casey Coordinator" calls Insights.exportInsightsCsv for this month, Program "Food Bank", and metrics "Active People" and "Hours"
@@ -192,7 +192,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Insights.exportInsightsCsv with metricKeys ["Volunteer Shoe Size"] for this month
     Then the call is refused with "PW_Error_Ins_Unknown_Metric"
     And no ContentVersion is saved
@@ -203,7 +203,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Insights.listQuestions
     Then the call succeeds and returns at least one QuestionItem
     And every QuestionItem has a unique questionKey, a labelKey, at least one metricKey from the Metric Snapshot Metric values, and a defaultDays above 0
@@ -214,7 +214,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Metric Snapshots "New People" for Program "Food Bank" for each of the last 3 months with Values 12, 15, and 20
     And "how-many-new-volunteers" is a questionKey that Insights.listQuestions returns with metric "New People"
     When "Casey Coordinator" calls Insights.answerQuestion with:
@@ -238,7 +238,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Insights.answerQuestion with questionKey "what-is-the-weather" for this month
     Then the call is refused with "PW_Error_Ins_Unknown_Question"
 
@@ -248,7 +248,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And "Leo Lead" is Lead Volunteer on 2 Shifts this month, each with People Needed 5
     And those Shifts have 8 Assignments with Status "Completed" totaling 24 Hours and 1 Assignment with Status "No Show"
@@ -272,7 +272,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
     When "Leo Lead" posts to portwood/v1/insights/getLedTeamSummary with a range whose startDate is "not-a-date"
@@ -284,7 +284,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And these cases, each tried on its own:
       | session                                                             |
@@ -309,7 +309,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Chapter "North"
     And Program "Food Bank" has Chapter "North"
     And 3 volunteers each with an Assignment with Status "Completed" and Hours 2 on a Shift in Program "Food Bank" yesterday
@@ -331,7 +331,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the system already called Insights.takeSnapshots with snapshotDate yesterday
     When the system calls Insights.takeSnapshots with snapshotDate yesterday again
     Then there is still exactly one Metric Snapshot per Snapshot Key for yesterday
@@ -342,10 +342,10 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Metric Snapshots "Hours" for Program "Food Bank" for each day of last week with Value 0
     And 5 Time Entries with Status "Approved" and Hours 4 in Program "Food Bank" dated last Tuesday were imported afterward
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Andy Admin" calls Insights.rebuildSnapshots with a range from last Monday to last Sunday
     Then the call returns 7
     And after the queued work finishes, the "Hours" Metric Snapshot for Program "Food Bank" last Tuesday has Value 20
@@ -356,8 +356,8 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     When "Andy Admin" calls Insights.rebuildSnapshots with a range from 6 years ago to today
     Then the call is refused with "PW_Error_Ins_Range_Too_Long"
     And no Metric Snapshot changes
@@ -368,7 +368,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Insights.rebuildSnapshots for last week
     Then the call is refused with "PW_Error_Not_Authorized"
     And no snapshot job is queued
@@ -379,7 +379,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     When "Una Unlisted" calls Insights.rebuildSnapshots for last week
     Then the call is refused
@@ -391,7 +391,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 Assignments with Status "Completed" yesterday across 10 Programs
     When PW_MetricSnapshotJob runs one batch of 200 for yesterday
     Then the batch uses at most 12 SOQL queries, 2 DML statements, 9000 ms of CPU, and 45000 rows
@@ -407,7 +407,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 3 Applications with Status "Submitted"
     And 4 Assignments with Status "Completed" and Hours Status "Pending"
     And "Casey Coordinator" is signed in to the Console
@@ -421,7 +421,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 3 Applications with Status "Submitted"
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/" and clicks the blue button on "Applications to review"
@@ -434,7 +434,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Insights.getHomeTodos returns an empty list
     When "Casey Coordinator" opens the Console at "#/"
     Then the home page says you are all caught up
@@ -446,7 +446,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Insights.getHomeTodos returns 200 HomeTodos
     When "Casey Coordinator" opens the Console at "#/"
     Then the list is paged, sorted by priority, and every row is reachable by keyboard
@@ -457,7 +457,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" opens the Console at "#/" and uses only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
@@ -472,7 +472,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Metric Snapshots "Active People" with Period "Month" for each of the last 12 months, each with Value 20 or more
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/insights" and picks "Active People" for the last 12 months
@@ -486,7 +486,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Metric Snapshots "New People" for each of the last 3 months with Values 12, 15, and 20
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/insights", opens Ask a question, and picks the question about new volunteers
@@ -499,7 +499,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Metric Snapshots "Hours" for each of the last 6 months
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/insights", picks "Hours" for the last 6 months, and clicks Download CSV
@@ -512,8 +512,8 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And "Andy Admin" is signed in to the Console
     When "Andy Admin" opens the Console at "#/insights", starts Rebuild past days, picks last week, and clicks the blue button on the review step
     Then the page says 7 days will be rebuilt
@@ -526,7 +526,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | operation         | labelKey                      | message                                                  |
       | getInsights       | PW_Error_Validation           | Something needs a fix. Check the answers marked in red.  |
@@ -543,7 +543,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Insights.listQuestions returns 200 QuestionItems
     When "Casey Coordinator" opens Ask a question on "#/insights"
     Then the list is paged, sorted, and every row is reachable by keyboard
@@ -554,7 +554,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" opens the Console at "#/insights" and uses only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
@@ -569,7 +569,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Metric Snapshots "Active People" with Period "Month" for each of the last 6 months with Values 30, 32, 35, 33, 40, and 41
     And "Casey Coordinator" is signed in to Salesforce
     When "Casey Coordinator" runs the Portwood report of active volunteers by month
@@ -582,7 +582,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Metric Snapshots "New People" and "Lapsed People" with Period "Month" for each month of the last 2 quarters
     When "Casey Coordinator" runs the Portwood report of new versus lapsed volunteers
     Then the report groups by quarter and shows the "New People" and "Lapsed People" totals side by side
@@ -594,10 +594,10 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Chapter "North" and a Chapter "South"
     And Metric Snapshots "Active People" for both Chapters this month
-    And a staff user "Nora North" with the "Portwood Chapter Coordinator" permission set who sees only Chapter "North"
+    And a staff user "Nora North" with the "Portwood Chapter Coordinator" permission set group who sees only Chapter "North"
     When "Nora North" opens the Portwood Engagement dashboard
     Then the dashboard runs as "Nora North" and shows only Chapter "North" numbers
     And each dashboard component shows the same number as the report behind it
@@ -608,7 +608,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     When "Una Unlisted" opens Reports and Dashboards
     Then the Portwood engagement report folder and dashboard folder are not listed
@@ -619,7 +619,7 @@ Feature: Console home, insights, and metric snapshots
     And the Portwood Settings Small Group Size is 10
     And a Program "Food Bank" with Status "Active"
     And a Role "Sorter" in Program "Food Bank"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 2000 Metric Snapshots across every Metric value
     When "Casey Coordinator" runs each Portwood engagement report
     Then each report finishes inside the standard report limits with no error

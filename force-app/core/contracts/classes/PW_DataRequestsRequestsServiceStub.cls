@@ -8,28 +8,33 @@
  */
 public inherited sharing class PW_DataRequestsRequestsServiceStub implements PW_IDataRequestsRequestsService {
     /**
-     * Not built yet: the signed-in volunteer asks for a copy of their data or for deletion.
+     * Not built yet: the signed-in volunteer asks for a copy of their data, a correction, or
+     * deletion. The request is Received, due in 30 days, and PW_Data_Request_Received is sent. One
+     * open request of each kind at a time.
      * @param identity the resolved portal identity; limit every read and write to it
-     * @param kind Kind. One of: Export, Delete.
+     * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
-    public PW_SubmitResultDto requestMyDataAction(PW_Identity identity, String kind) {
+    public PW_SubmitResultDto requestMyDataAction(PW_Identity identity, PW_DataRequestInputDto request) {
         throw PW_ContractSupport.notImplemented('DataRequests.requestMyDataAction');
     }
 
     /**
-     * Not built yet: everything Portwood holds about the signed-in volunteer, as a JSON file.
+     * Not built yet: everything Portwood holds about the signed-in volunteer, as one JSON document
+     * in the answer (no digests, session fields, or staff-only fields). Nothing is stored. An open
+     * Copy of My Data request for the person is marked Completed. Limited per person and address
+     * (setting formsPerHour).
      * @param identity the resolved portal identity; limit every read and write to it
      * @return never returns; throws PW_Error_Not_Implemented
      */
-    public PW_FileLinkDto downloadMyData(PW_Identity identity) {
+    public PW_MyDataFileDto downloadMyData(PW_Identity identity) {
         throw PW_ContractSupport.notImplemented('DataRequests.downloadMyData');
     }
 
     /**
      * Not built yet: data requests for an admin.
-     * @param statuses Statuses. Each one of: Requested, Approved, Completed, Declined. At most 200
-     *     items.
+     * @param statuses Statuses. Each one of: Received, Verifying, In Progress, Completed, Declined.
+     *     At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_DataRequestViewDto> listDataRequests(List<String> statuses) {
@@ -37,7 +42,11 @@ public inherited sharing class PW_DataRequestsRequestsServiceStub implements PW_
     }
 
     /**
-     * Not built yet: approve or decline data requests; approved deletions anonymize the person.
+     * Not built yet: approve or decline data requests. Approving sets Completed, Completed On, and
+     * Handled By: a copy sends PW_Data_Ready (sign in and download from My data; the email holds no
+     * data); a correction means staff already fixed the details and sends PW_Data_Corrected; a
+     * deletion anonymizes the person through anonymizeContacts and sends nothing, because the email
+     * address is gone. Declining needs a note, saved to Notes, and sends PW_Data_Request_Declined.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -47,7 +56,8 @@ public inherited sharing class PW_DataRequestsRequestsServiceStub implements PW_
 
     /**
      * Not built yet: replace personal details with placeholders and revoke sessions; hours totals
-     * stay for reporting.
+     * stay for reporting. Waiver signatures that ended less than waiverRetentionYears ago are kept
+     * as they are, and the row says PW_Error_Drq_Waiver_Hold.
      * @param contactIds Contact ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

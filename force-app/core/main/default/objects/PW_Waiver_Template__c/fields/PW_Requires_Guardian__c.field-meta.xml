@@ -5,7 +5,5 @@
     <defaultValue>true</defaultValue>
     <inlineHelpText>When checked, a parent or guardian must sign for anyone under 18.</inlineHelpText>
     <label>Guardian Signs for Minors</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

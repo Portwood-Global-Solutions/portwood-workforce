@@ -8,10 +8,12 @@
  */
 public inherited sharing class PW_SwapsSwapsServiceStub implements PW_ISwapsSwapsService {
     /**
-     * Not built yet: the signed-in volunteer offers one of their shifts to others.
+     * Not built yet: the signed-in volunteer offers one of their shifts to others. An Assignment
+     * that is not theirs answers PW_Error_Swp_Not_Yours; PW_Error_Not_Authorized means the session
+     * itself failed.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param assignmentId Assignment id.
-     * @param note Note. At most 500 characters. Optional.
+     * @param note Saved on the Shift Swap (PW_Note__c). At most 255 characters. Optional.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public PW_SwapOfferDto offerMyShift(PW_Identity identity, Id assignmentId, String note) {
@@ -29,7 +31,8 @@ public inherited sharing class PW_SwapsSwapsServiceStub implements PW_ISwapsSwap
 
     /**
      * Not built yet: the signed-in volunteer claims an offered shift; it waits for approval unless
-     * the org auto-approves.
+     * the org auto-approves. The person who offered it gets PW_Swap_Claimed, or both get
+     * PW_Swap_Approved.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param swapId Swap id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -39,7 +42,8 @@ public inherited sharing class PW_SwapsSwapsServiceStub implements PW_ISwapsSwap
     }
 
     /**
-     * Not built yet: the signed-in volunteer takes back an offer nobody has claimed.
+     * Not built yet: the signed-in volunteer takes back an offer nobody has claimed. A swap that is
+     * not theirs answers PW_Error_Swp_Not_Yours.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param swapId Swap id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -57,8 +61,10 @@ public inherited sharing class PW_SwapsSwapsServiceStub implements PW_ISwapsSwap
     }
 
     /**
-     * Not built yet: approve or decline claimed swaps; approval moves the assignment and tells both
-     * people.
+     * Not built yet: approve or decline claimed swaps. Approval cancels the offered Assignment and
+     * confirms a new one for the claimant with Source Swap, and both get PW_Swap_Approved; a
+     * decline leaves the shift with the person who offered it and the claimant gets
+     * PW_Swap_Declined.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -67,7 +73,8 @@ public inherited sharing class PW_SwapsSwapsServiceStub implements PW_ISwapsSwap
     }
 
     /**
-     * Not built yet: expire offers and claims for shifts that have started.
+     * Not built yet: expire offers and claims for shifts that have started. Answers the number of
+     * swaps expired.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */

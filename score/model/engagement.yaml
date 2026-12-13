@@ -385,7 +385,7 @@ objects:
       PW_Color__c:
         type: Picklist
         label: Color
-        values: [Blue, Green, Amber, Red, Purple, Gray]
+        valueSet: PW_Color
         default: Blue
         help: The tag's color in the Console. Tags always show their name too.
         sample: { kind: pick }

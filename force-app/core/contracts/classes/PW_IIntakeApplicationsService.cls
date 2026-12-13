@@ -10,8 +10,9 @@
  */
 public interface PW_IIntakeApplicationsService {
     /**
-     * Take a public application; match or create the Contact; the answer is the same for known and
-     * unknown emails.
+     * Take a public application; match or create the Contact (a new one gets Volunteer Status
+     * Applicant); the answer is the same for known and unknown emails, and for spam caught by the
+     * honeypot or the Fastest Human Form setting.
      *
      * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,
@@ -44,18 +45,21 @@ public interface PW_IIntakeApplicationsService {
     /**
      * Read one application with its answers and possible duplicate Contacts.
      *
-     * Callers: staff. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      * @param applicationId Application id.
      * @return everything a reviewer sees on the right side of Application Review.
      */
     PW_ApplicationDetailDto getApplicationDetail(Id applicationId);
 
     /**
-     * Approve, waitlist, or decline applications; approval queues the welcome email with a magic
-     * link.
+     * Approve, waitlist, or decline applications. Approval sets Volunteer Status Active, enrolls
+     * the person in the program's screening plan (Screening.enrollVolunteers), and sends the
+     * welcome email (template PW_Application_Approved) with a sign-in link from
+     * PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined;
+     * waitlisting sends PW_Application_Waitlisted.
      *
-     * Callers: staff. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Int_Already_Decided.
+     * Callers: staff, lwc. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason.
      * @param decision Decision.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

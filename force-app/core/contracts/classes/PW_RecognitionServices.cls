@@ -4,7 +4,10 @@
  *
  * Hands out the parts of the Recognition service. Hour and service-count milestones, badges (first
  * shift, ten events, 1, 5, and 10 year anniversaries), certificates through PW_DocumentProvider,
- * the volunteer's recognition page, and an opt-in leaderboard.
+ * the volunteer's recognition page, and an opt-in leaderboard. A newly reached milestone sends
+ * PW_Milestone_Reached; a certificate goes out as PW_Milestone_Award_Pdf. Certificates need
+ * Document Provider (PW_Document_Provider__c) in Portwood Settings; the leaderboard needs
+ * Leaderboard On (feature key leaderboard).
  *
  * Each part is built by one task card as a class in force-app/core/recognition/classes with a
  * public no-argument constructor that touches no data. Until a part is built, its generated stub

@@ -359,7 +359,7 @@ cards:
       score/contracts/chapters.yaml: each chapter's public group (its only member is the Chapter
       Coordinator; its Id is on PW_Chapter__c.PW_Sharing_Group_Id__c) and the Apex-managed shares that give
       the group the chapter's Programs, Time Entries, Applications, Placements, and Team Day Requests
-      (reason PW_Chapter_Member) and volunteer Contacts (ContactShare, row cause Manual), and the nightly
+      (reason PW_Chapter_Member__c) and volunteer Contacts (ContactShare, row cause Manual), and the nightly
       PW_ChapterSharingJob. Writes shares and groups through PW_ChaptersSharingSystem (without sharing, with a
       header comment: a coordinator who moves a record cannot share it with another chapter's group in user
       mode). Queries go in PW_ChaptersSharingSelector with bind variables. Setup objects (Group,
@@ -421,7 +421,7 @@ cards:
         - recalculateSharing refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
         - shareChapterRecords refuses with PW_Error_Chp_Wrong_Object for a record with no Chapter field
-        - shares written by people or other apps (row causes other than PW_Chapter_Member, and Manual
+        - shares written by people or other apps (row causes other than PW_Chapter_Member__c, and Manual
           ContactShares to other groups) are never removed
       guest: []
       blue_button: []

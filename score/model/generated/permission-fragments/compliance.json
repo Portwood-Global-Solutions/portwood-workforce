@@ -42,6 +42,11 @@
           "editable": true
         },
         {
+          "field": "PW_Qualification__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Qualification__c.PW_Verified_By__c",
           "readable": true,
           "editable": true
@@ -82,12 +87,22 @@
           "editable": true
         },
         {
+          "field": "PW_Requirement__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Requirement__c.PW_Skill__c",
           "readable": true,
           "editable": true
         },
         {
           "field": "PW_Requirement__c.PW_Waiver_Template__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Role_Requirement__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -152,6 +167,11 @@
           "editable": true
         },
         {
+          "field": "PW_Waiver_Acceptance__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Waiver_Acceptance__c.PW_Template_Version__c",
           "readable": true,
           "editable": true
@@ -193,6 +213,11 @@
         },
         {
           "field": "PW_Waiver_Template__c.PW_Requires_Guardian__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Waiver_Template__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },

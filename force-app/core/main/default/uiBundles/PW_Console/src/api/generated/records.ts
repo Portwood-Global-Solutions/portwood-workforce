@@ -33,6 +33,8 @@ export interface AccountRecord {
   PW_Partner_Contact__c: SalesforceId | null;
   /** Portwood Household. Checked when Portwood made this account to group a family. */
   PW_Is_Household__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Volunteer Status values on Contact (Contact.PW_Volunteer_Status__c). */
@@ -50,6 +52,14 @@ export type ContactVolunteerStatus = (typeof CONTACT_VOLUNTEER_STATUS_VALUES)[nu
 export const CONTACT_LAPSE_RISK_VALUES = ["Low", "Medium", "High"] as const;
 /** One Lapse Risk value on Contact. */
 export type ContactLapseRisk = (typeof CONTACT_LAPSE_RISK_VALUES)[number];
+
+/** Preferred Channel values on Contact (Contact.PW_Preferred_Channel__c). */
+export const CONTACT_PREFERRED_CHANNEL_VALUES = [
+  "Email",
+  "Portal Only",
+] as const;
+/** One Preferred Channel value on Contact. */
+export type ContactPreferredChannel = (typeof CONTACT_PREFERRED_CHANNEL_VALUES)[number];
 
 /** Preferred Language values on Contact (Contact.PW_Preferred_Language__c). */
 export const CONTACT_PREFERRED_LANGUAGE_VALUES = ["en_US", "es"] as const;
@@ -162,6 +172,8 @@ export interface ContactRecord {
   PW_Reliability_Score__c: number | null;
   /** Lapse Risk. How likely this volunteer is to stop coming, from recent activity. Worked out each night. */
   PW_Lapse_Risk__c: ContactLapseRisk | null;
+  /** Last Nudged On. When staff last sent this person a nudge to come back. Set by Send nudge. */
+  PW_Last_Nudged_On__c: string | null;
   /** Is Minor. Checked when the volunteer is under 18 today, worked out from Birthdate. Minors need a guardian on file. */
   PW_Is_Minor__c: boolean;
   /** Guardian. The parent or guardian who signs for this volunteer while they are under 18. */
@@ -180,6 +192,14 @@ export interface ContactRecord {
   PW_Email_Opt_In__c: boolean;
   /** Shift Reminders. Send shift reminder emails. Volunteers can turn this off in the portal. */
   PW_Reminders_Enabled__c: boolean;
+  /** Preferred Channel. Email, or Portal Only to read news in the portal instead. Shift emails always go out. There is no text messaging. */
+  PW_Preferred_Channel__c: ContactPreferredChannel | null;
+  /** Quiet Hours Start. The hour (0 to 23) after which this person's non-urgent email waits. Blank uses Portwood Settings. */
+  PW_Quiet_Start_Hour__c: number | null;
+  /** Quiet Hours End. The hour (0 to 23) when this person's waiting email goes out. Blank uses Portwood Settings. */
+  PW_Quiet_End_Hour__c: number | null;
+  /** First Reminder (Hours Before). Hours before a shift for this person's first reminder. Blank uses Portwood Settings. */
+  PW_Reminder_Lead_Hours__c: number | null;
   /** Preferred Language. The language for the portal and volunteer emails. */
   PW_Preferred_Language__c: ContactPreferredLanguage | null;
   /** Referred By. The volunteer who brought this person in. */
@@ -208,6 +228,8 @@ export interface ContactRecord {
   PW_Veteran_Status__c: ContactVeteranStatus | null;
   /** Disability. Optional, self-reported. Never required, never shown on volunteer pages, reported only in groups of 5 or more. */
   PW_Disability_Status__c: ContactDisabilityStatus | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Application Answer (PW_Application_Answer__c). One answer on an application. Keeps a copy of the question so old answers still read right after the form changes. */
@@ -226,6 +248,8 @@ export interface ApplicationAnswerRecord {
   PW_Answer_Text__c: string | null;
   /** File ID. For file questions, the ContentDocument ID of the upload. */
   PW_File_Id__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Application Submitted (PW_Application_Submitted__e). Published after an application comes in, so screening and notices start without polling. */
@@ -289,6 +313,8 @@ export interface ApplicationRecord {
   PW_Decision_Note__c: string | null;
   /** Possible Duplicate. Checked when the applicant looks like someone already in Salesforce. Review before approving. */
   PW_Possible_Duplicate__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Assignment Changed (PW_Assignment_Changed__e). Published after an assignment is booked, moved, cancelled, checked in, or completed, so the Console and waitlist logic react without polling. */
@@ -383,6 +409,8 @@ export interface AssignmentRecord {
   PW_Hours_Approved_By__c: SalesforceId | null;
   /** Hours Approved On. When the hours were approved. */
   PW_Hours_Approved_On__c: string | null;
+  /** Why Hours Not Approved. Why staff or the shift lead did not approve the hours for this shift. The person sees it with their hours. */
+  PW_Hours_Rejection_Reason__c: string | null;
   /** First Shift. Checked on a person's first shift so the lead can greet them. */
   PW_First_Shift__c: boolean;
   /** Staff Rating. A private 1 to 5 rating staff can give after the shift. Never shown on the portal. */
@@ -391,6 +419,14 @@ export interface AssignmentRecord {
   PW_Cancelled_On__c: string | null;
   /** Cancel Reason. Why the booking was cancelled. */
   PW_Cancel_Reason__c: string | null;
+  /** Reminders Sent. How many shift reminders went out (0, 1, or 2), so each is sent only once. */
+  PW_Reminders_Sent__c: number | null;
+  /** Survey Sent On. When the after-shift survey email went out, so it is sent only once. */
+  PW_Survey_Sent_On__c: string | null;
+  /** Offline Actions Applied. The keys of check-ins and check-outs made offline that were already applied, so a replay never applies twice. */
+  PW_Offline_Refs__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Attendee (PW_Attendee__c). One person in a registration, with their ticket, session choices, and check-in. */
@@ -413,6 +449,8 @@ export interface AttendeeRecord {
   PW_Checked_In_At__c: string | null;
   /** Badge Printed. Checked once a name badge was printed. */
   PW_Badge_Printed__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Day of Week values on Availability (PW_Availability__c.PW_Day_Of_Week__c). */
@@ -448,6 +486,8 @@ export interface AvailabilityRecord {
   PW_Effective_From__c: string | null;
   /** Effective To. Last day this window applies. Leave blank for no end. */
   PW_Effective_To__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Background Check (PW_Background_Check__c.PW_Status__c). */
@@ -492,14 +532,16 @@ export interface BackgroundCheckRecord {
   PW_Completed_On__c: string | null;
   /** Expires On. When the check must be run again. */
   PW_Expires_On__c: string | null;
-  /** Result Summary. The provider's summary. Safety officers only. */
-  PW_Result_Summary__c: string | null;
-  /** Report Link. A link to the full report on the provider's own site. */
-  PW_Report_Url__c: string | null;
+  /** Request ID. The Correlation ID Portwood sent in the Provider Request. A result must bring it back, and is stored once. */
+  PW_Request_Id__c: string | null;
+  /** Pre-Adverse Notice Sent On. When the person was sent the pre-adverse notice. A final decision waits Days to Wait After Notice in Portwood Settings. */
+  PW_Notice_Sent_On__c: string | null;
   /** Reviewed By. The safety officer who reviewed the result. */
   PW_Reviewed_By__c: SalesforceId | null;
   /** Decision Note. Why the safety officer decided as they did. */
   PW_Decision_Note__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Color values on Badge (PW_Badge__c.PW_Color__c). */
@@ -532,6 +574,8 @@ export interface BadgeRecord {
   PW_Show_On_Portal__c: boolean;
   /** Active. Clear this to retire the badge. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Bulk Send (PW_Broadcast__c.PW_Status__c). */
@@ -571,6 +615,8 @@ export interface BroadcastRecord {
   PW_Shift__c: SalesforceId | null;
   /** Event. The event this send is about, if any. */
   PW_Event__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Chapter Follow (PW_Chapter_Follow__c). A person following a chapter besides their home chapter, so they see its opportunities. */
@@ -583,6 +629,8 @@ export interface ChapterFollowRecord {
   PW_Chapter__c: SalesforceId;
   /** Person. The person following the chapter. */
   PW_Contact__c: SalesforceId;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Chapter (PW_Chapter__c). A branch, site, or affiliate. Programs, people, and records carry a Chapter field so chapter sharing rules can follow it. */
@@ -597,14 +645,18 @@ export interface ChapterRecord {
   PW_Parent_Chapter__c: SalesforceId | null;
   /** Region. A region name for grouping chapters in reports. */
   PW_Region__c: string | null;
-  /** Chapter Coordinator. The staff member who runs this chapter. */
+  /** Chapter Coordinator. The staff member who runs this chapter. Portwood shares the chapter's programs, volunteers, and hours with this person. */
   PW_Coordinator__c: SalesforceId | null;
+  /** Sharing Group ID. The public group Portwood keeps for this chapter. Records in the chapter are shared with it, and its only member is the Chapter Coordinator. */
+  PW_Sharing_Group_Id__c: string | null;
   /** Chapter Email. Where chapter questions should go. */
   PW_Email__c: string | null;
   /** Chapter Phone. The chapter's phone number. */
   PW_Phone__c: string | null;
   /** Active. Clear this when the chapter closes. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Closed Date (PW_Closed_Date__c). A holiday or closure for a location or program. Repeating shifts skip these dates. */
@@ -623,6 +675,8 @@ export interface ClosedDateRecord {
   PW_Program__c: SalesforceId | null;
   /** Reason. Why it is closed, in plain words. */
   PW_Reason__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Course Enrollment (PW_Course_Enrollment__c.PW_Status__c). */
@@ -660,6 +714,8 @@ export interface CourseEnrollmentRecord {
   PW_Expires_On__c: string | null;
   /** Credential. The credential created when this enrollment passed. */
   PW_Qualification__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Delivery values on Course (PW_Course__c.PW_Delivery__c). */
@@ -694,6 +750,8 @@ export interface CourseRecord {
   PW_Description__c: string | null;
   /** Active. Clear this to stop offering the course. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Coverage Request (PW_Coverage_Request__c.PW_Status__c). */
@@ -728,6 +786,8 @@ export interface CoverageRequestRecord {
   PW_Requested_By__c: SalesforceId | null;
   /** Filled By. The person who took the last open spot. */
   PW_Filled_By__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Type values on Data Request (PW_Data_Request__c.PW_Request_Type__c). */
@@ -772,12 +832,12 @@ export interface DataRequestRecord {
   PW_Due_On__c: string | null;
   /** Completed On. When the request was finished. */
   PW_Completed_On__c: string | null;
-  /** Export File ID. ContentVersion ID of the exported data file. */
-  PW_Export_File_Id__c: string | null;
   /** Handled By. The staff member handling the request. */
   PW_Handled_By__c: SalesforceId | null;
   /** Notes. How the person's identity was checked and what was done. */
   PW_Notes__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Applies To values on Eligibility Check (PW_Eligibility_Check__mdt.PW_Applies_To__c). */
@@ -797,10 +857,10 @@ export interface EligibilityCheckMetadata {
   MasterLabel: string;
   /** Check Class. The Apex class that runs the check. */
   PW_Check_Class__c: string;
-  /** Order. Checks run from low to high. */
-  PW_Order__c: number;
   /** Applies To. Which worker type the check runs for. */
   PW_Applies_To__c: EligibilityCheckAppliesTo | null;
+  /** Order. Checks run from low to high. */
+  PW_Order__c: number;
   /** Blocking. When checked, a failed check stops the booking. When cleared, it only warns. */
   PW_Blocking__c: boolean;
   /** Active. Clear this to skip the check. */
@@ -843,6 +903,8 @@ export interface EquipmentLoanRecord {
   PW_Status__c: EquipmentLoanStatus;
   /** Return Note. Anything wrong when it came back. */
   PW_Return_Note__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Category values on Equipment (PW_Equipment__c.PW_Category__c). */
@@ -884,6 +946,8 @@ export interface EquipmentRecord {
   PW_Tag_Number__c: string | null;
   /** Condition. The item's condition. */
   PW_Condition__c: EquipmentCondition | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Portwood Error Log Event (PW_Error_Log_Event__e). Published by PW_ErrorLog.log the moment an error happens, so the log survives a rollback. A subscriber writes PW_Error_Log__c. */
@@ -920,6 +984,8 @@ export interface ErrorLogRecord {
   PW_Severity__c: string | null;
   /** Occurred At. When the error happened. */
   PW_Occurred_At__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Event Session (PW_Event_Session__c). One block of a multi-part agenda that attendees can choose. */
@@ -942,6 +1008,8 @@ export interface EventSessionRecord {
   PW_Speaker__c: string | null;
   /** Description. What happens in the session. */
   PW_Description__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Type values on Event (PW_Event__c.PW_Event_Type__c). */
@@ -1025,6 +1093,8 @@ export interface EventRecord {
   PW_Reserved_Spots__c: number | null;
   /** Invite Link Digest. SHA-256 fingerprint of the event's private invite link. The link itself is never stored. */
   PW_Invite_Link_Digest__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Category values on Expense Claim (PW_Expense_Claim__c.PW_Category__c). */
@@ -1075,8 +1145,12 @@ export interface ExpenseClaimRecord {
   PW_Status__c: ExpenseClaimStatus;
   /** Approved By. The staff member who approved the claim. */
   PW_Approved_By__c: SalesforceId | null;
+  /** Decision Note. Why the claim was rejected, or approved when it puts the person over the Yearly Stipend Limit. */
+  PW_Decision_Note__c: string | null;
   /** Payout. The payout that repaid this claim. */
   PW_Payout__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Answer Type values on Form Question (PW_Form_Question__c.PW_Answer_Type__c). */
@@ -1119,6 +1193,8 @@ export interface FormQuestionRecord {
   PW_Maps_To_Field__c: string | null;
   /** Demographic Question. Checked for optional demographic questions. Answers go only to staff with the Demographics permission. */
   PW_Is_Demographic__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Gift (PW_Gift__c.PW_Status__c). */
@@ -1154,6 +1230,8 @@ export interface GiftRecord {
   PW_Provider_Ref__c: string | null;
   /** Opportunity ID. The Opportunity this gift was copied to when NPSP is installed. */
   PW_Opportunity_Id__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Member Type values on Group Member (PW_Group_Member__c.PW_Member_Type__c). */
@@ -1179,6 +1257,8 @@ export interface GroupMemberRecord {
   PW_Member_Type__c: GroupMemberMemberType | null;
   /** Joined On. When this person joined the group. */
   PW_Joined_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Impact Entry (PW_Impact_Entry__c). An amount counted for an impact metric on a shift, event, or day. */
@@ -1197,11 +1277,15 @@ export interface ImpactEntryRecord {
   PW_Shift__c: SalesforceId | null;
   /** Event. The event that did the work, if any. */
   PW_Event__c: SalesforceId | null;
+  /** Program. The program the work was for. Filled from the metric, the shift, or the event when left blank. */
+  PW_Program__c: SalesforceId | null;
   /** Note. Anything to know about this count. */
   PW_Note__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
-/** Impact Metric (PW_Impact_Metric__c). Something you count, such as meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal. */
+/** Impact Metric (PW_Impact_Metric__c). Something you count, such as meals served or pounds sorted. Shown on dashboards and, if allowed, on the portal. Retired (Active cleared), never deleted, so past entries stay; only an admin can delete one. */
 export interface ImpactMetricRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1219,6 +1303,8 @@ export interface ImpactMetricRecord {
   PW_Description__c: string | null;
   /** Active. Clear this to stop counting. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Source values on Import Batch (PW_Import_Batch__c.PW_Source__c). */
@@ -1229,6 +1315,16 @@ export const IMPORT_BATCH_SOURCE_VALUES = [
 ] as const;
 /** One Source value on Import Batch. */
 export type ImportBatchSource = (typeof IMPORT_BATCH_SOURCE_VALUES)[number];
+
+/** What Is Imported values on Import Batch (PW_Import_Batch__c.PW_Kind__c). */
+export const IMPORT_BATCH_KIND_VALUES = [
+  "Volunteers",
+  "Hours",
+  "Shifts",
+  "Volunteers for Salesforce",
+] as const;
+/** One What Is Imported value on Import Batch. */
+export type ImportBatchKind = (typeof IMPORT_BATCH_KIND_VALUES)[number];
 
 /** Status values on Import Batch (PW_Import_Batch__c.PW_Status__c). */
 export const IMPORT_BATCH_STATUS_VALUES = [
@@ -1253,6 +1349,8 @@ export interface ImportBatchRecord {
   OwnerId: SalesforceId;
   /** Source. Where the data comes from. */
   PW_Source__c: ImportBatchSource;
+  /** What Is Imported. Volunteers, hours, or shifts from a spreadsheet, or a move from Volunteers for Salesforce. */
+  PW_Kind__c: ImportBatchKind;
   /** Import Into. The API name of the object being filled, such as Contact. */
   PW_Target_Object__c: string | null;
   /** Status. Where the import is. Completed imports can be undone for 7 days. */
@@ -1269,6 +1367,8 @@ export interface ImportBatchRecord {
   PW_Started_At__c: string | null;
   /** Completed At. When the import finished. */
   PW_Completed_At__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Import Row (PW_Import_Row__c.PW_Status__c). */
@@ -1281,6 +1381,11 @@ export const IMPORT_ROW_STATUS_VALUES = [
 ] as const;
 /** One Status value on Import Row. */
 export type ImportRowStatus = (typeof IMPORT_ROW_STATUS_VALUES)[number];
+
+/** What It Did values on Import Row (PW_Import_Row__c.PW_Change__c). */
+export const IMPORT_ROW_CHANGE_VALUES = ["Created", "Updated"] as const;
+/** One What It Did value on Import Row. */
+export type ImportRowChange = (typeof IMPORT_ROW_CHANGE_VALUES)[number];
 
 /** Import Row (PW_Import_Row__c). One row of an import, with its raw values, what it matched, and any problem. */
 export interface ImportRowRecord {
@@ -1300,8 +1405,14 @@ export interface ImportRowRecord {
   PW_Problem__c: string | null;
   /** Record ID. The record this row created or updated. Used to undo the import. */
   PW_Record_Id__c: string | null;
+  /** What It Did. Whether the row made a new record or changed one. Undo deletes what it made and puts back what it changed. */
+  PW_Change__c: ImportRowChange | null;
+  /** Values Before. The fields this row changed on an existing record, as they were before, so Undo can put them back. */
+  PW_Before_Json__c: string | null;
   /** Matched Person. The existing person this row matched, if any. */
   PW_Matched_Contact__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Type values on Incident (PW_Incident__c.PW_Incident_Type__c). */
@@ -1335,7 +1446,23 @@ export const INCIDENT_STATUS_VALUES = [
 /** One Status value on Incident. */
 export type IncidentStatus = (typeof INCIDENT_STATUS_VALUES)[number];
 
-/** Incident (PW_Incident__c). A safety incident or near miss on a shift or at an event. Safety officers see all incidents; others see only what they reported. */
+/** Anyone Hurt values on Incident (PW_Incident__c.PW_Anyone_Hurt__c). */
+export const INCIDENT_ANYONE_HURT_VALUES = ["Yes", "No", "Unsure"] as const;
+/** One Anyone Hurt value on Incident. */
+export type IncidentAnyoneHurt = (typeof INCIDENT_ANYONE_HURT_VALUES)[number];
+
+/** Outcome values on Incident (PW_Incident__c.PW_Outcome__c). */
+export const INCIDENT_OUTCOME_VALUES = [
+  "Resolved",
+  "Hazard Fixed",
+  "Coaching Given",
+  "Reported to Authorities",
+  "No Action Needed",
+] as const;
+/** One Outcome value on Incident. */
+export type IncidentOutcome = (typeof INCIDENT_OUTCOME_VALUES)[number];
+
+/** Incident (PW_Incident__c). A safety incident or near miss on a shift or at an event. Safety officers see all incidents and follow them up; others see only what they reported, without the private details. */
 export interface IncidentRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1359,18 +1486,26 @@ export interface IncidentRecord {
   PW_Event__c: SalesforceId | null;
   /** Location. Where it happened. */
   PW_Location__c: SalesforceId | null;
-  /** What Happened. What happened, in plain words. */
+  /** What Happened. What happened, in plain words. Only safety officers can read it after it is reported. */
   PW_Description__c: string | null;
-  /** What Was Done. First aid given, who was called, what was fixed. */
+  /** What Was Done. First aid given, who was called, what was fixed. Only safety officers can read it. */
   PW_Action_Taken__c: string | null;
-  /** Needed Medical Care. Checked when someone needed care beyond first aid. */
+  /** Needed Medical Care. Checked when someone needed care beyond first aid. Only safety officers can see it. */
   PW_Medical_Care__c: boolean;
   /** Reported By. The lead or volunteer who reported it. */
   PW_Reported_By__c: SalesforceId | null;
   /** Follow Up On. When the safety officer should check back. */
   PW_Follow_Up_On__c: string | null;
+  /** Anyone Hurt. Whether anyone was hurt, as the person reporting it saw it. */
+  PW_Anyone_Hurt__c: IncidentAnyoneHurt | null;
+  /** Follow-Up Notes. Each follow-up note, newest first, with its date and who wrote it. Portwood adds notes; it never changes old ones. */
+  PW_Follow_Up_Notes__c: string | null;
+  /** Outcome. What came of it. Needed before the incident can be closed. */
+  PW_Outcome__c: IncidentOutcome | null;
   /** Chapter. The chapter where it happened, for chapter reports. */
   PW_Chapter__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Purpose values on Intake Form (PW_Intake_Form__c.PW_Purpose__c). */
@@ -1407,6 +1542,8 @@ export interface IntakeFormRecord {
   PW_Description__c: string | null;
   /** Confirmation Message. What people see after they submit. */
   PW_Confirmation_Message__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Invite (PW_Invite__c). Names a person or group invited to an Invite Only program, role, shift, or event. */
@@ -1429,16 +1566,17 @@ export interface InviteRecord {
   PW_Contact__c: SalesforceId | null;
   /** Group. The group invited. Everyone in the group can see the invite. */
   PW_Volunteer_Group__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
-/** Mode values on Kiosk Device (PW_Kiosk_Device__c.PW_Kiosk_Mode__c). */
+/** Modes values on Kiosk Device (PW_Kiosk_Device__c.PW_Kiosk_Mode__c). */
 export const KIOSK_DEVICE_KIOSK_MODE_VALUES = [
   "Check-In",
-  "Sign-Up",
-  "Both",
+  "Waivers",
+  "Walk-Ins",
+  "Tickets",
 ] as const;
-/** One Mode value on Kiosk Device. */
-export type KioskDeviceKioskMode = (typeof KIOSK_DEVICE_KIOSK_MODE_VALUES)[number];
 
 /** Kiosk Device (PW_Kiosk_Device__c). A shared tablet paired to a location for check-in and walk-up sign-up. The device and its unlock code are stored only as digests. */
 export interface KioskDeviceRecord {
@@ -1448,24 +1586,28 @@ export interface KioskDeviceRecord {
   Name: string;
   /** Owner. */
   OwnerId: SalesforceId;
-  /** Location. Where the tablet sits. It shows that location's shifts. */
-  PW_Location__c: SalesforceId;
+  /** Location. Where the tablet sits. It shows that location's shifts. Leave blank for an event kiosk, and pick the Event instead. */
+  PW_Location__c: SalesforceId | null;
   /** Event. An event to show instead of shifts, for event check-in. */
   PW_Event__c: SalesforceId | null;
-  /** Mode. Check-In only, walk-up Sign-Up only, or both. */
-  PW_Kiosk_Mode__c: KioskDeviceKioskMode | null;
+  /** Modes. What the tablet does. Check-In for booked people, Waivers to sign missing waivers, Walk-Ins for walk-up sign-up, Tickets to scan event tickets. */
+  PW_Kiosk_Mode__c: string | null;
   /** Device Token Digest. SHA-256 fingerprint of the device's pairing value. The value itself is never stored. */
   PW_Device_Digest__c: string | null;
   /** Kiosk PIN Digest. SHA-256 fingerprint of the staff code that leaves kiosk mode. */
   PW_Unlock_Digest__c: string | null;
   /** Paired On. When the tablet was paired. */
   PW_Paired_On__c: string | null;
+  /** Unlocked On. When the one-time unlock code was used. A used code never works again; set the kiosk up again for a new one. */
+  PW_Unlocked_On__c: string | null;
   /** Paired By. The staff member who paired it. */
   PW_Paired_By__c: SalesforceId | null;
   /** Last Seen At. The last time the tablet checked in. */
   PW_Last_Seen_At__c: string | null;
   /** Active. Clear this to lock the tablet out right away. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Location (PW_Location__c). Where work happens. Every location carries a time zone so shifts and reminders show local time. */
@@ -1502,6 +1644,8 @@ export interface LocationRecord {
   PW_Chapter__c: SalesforceId | null;
   /** Active. Clear this when the location closes. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Login Challenge (PW_Login_Challenge__c). One magic-link or code sign-in attempt. Only digests are stored; each challenge works once and expires. */
@@ -1601,8 +1745,18 @@ export interface MessageRecord {
   PW_Read_At__c: string | null;
   /** Sent By. The staff member who sent it. Blank for automatic messages. */
   PW_Sent_By__c: SalesforceId | null;
+  /** Staff Recipient. The staff user it went to, such as a safety officer told about an incident. Blank for messages to volunteers. */
+  PW_User__c: SalesforceId | null;
+  /** Link Digest. SHA-256 fingerprint of the one-click or Fill a shift invite link in this email. The link itself is never stored. */
+  PW_Link_Digest__c: string | null;
+  /** Link Expires On. When the link in this email stops working, such as when the shift starts. */
+  PW_Link_Expires_On__c: string | null;
+  /** Link Used On. When the link was used. A link works once. */
+  PW_Link_Used_On__c: string | null;
   /** Error Detail. Why the message bounced or failed. */
   PW_Error_Detail__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Metric values on Metric Snapshot (PW_Metric_Snapshot__c.PW_Metric__c). */
@@ -1651,6 +1805,8 @@ export interface MetricSnapshotRecord {
   PW_Chapter__c: SalesforceId | null;
   /** Snapshot Key. Metric, period, program, and chapter joined, so the nightly job updates instead of adding a copy. */
   PW_Unique_Ref__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Type values on Milestone (PW_Milestone__c.PW_Milestone_Type__c). */
@@ -1683,6 +1839,8 @@ export interface MilestoneRecord {
   PW_Email_Award__c: boolean;
   /** Active. Clear this to stop awarding the milestone. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** For values on Payment (PW_Payment__c.PW_Purpose__c). */
@@ -1729,8 +1887,12 @@ export interface PaymentRecord {
   PW_Provider__c: string | null;
   /** Provider Reference. The provider's ID for this payment. */
   PW_Provider_Ref__c: string | null;
+  /** Request ID. The Correlation ID Portwood sent in the checkout request. A result must bring it back, and is stored once. */
+  PW_Request_Id__c: string | null;
   /** Paid On. When the payment went through. */
   PW_Paid_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Payout Batch (PW_Payout_Batch__c.PW_Status__c). */
@@ -1770,6 +1932,8 @@ export interface PayoutBatchRecord {
   PW_Provider__c: string | null;
   /** Provider Reference. The provider's ID for this batch. */
   PW_Provider_Ref__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Payout (PW_Payout__c.PW_Status__c). */
@@ -1800,8 +1964,14 @@ export interface PayoutRecord {
   PW_Status__c: PayoutStatus;
   /** Provider Reference. The provider's ID for this payout. */
   PW_Provider_Ref__c: string | null;
+  /** Request ID. The Correlation ID Portwood sent in the payout request. A result must bring it back, and is stored once. */
+  PW_Request_Id__c: string | null;
+  /** Over Yearly Limit. Checked when this payout puts the person over the Yearly Stipend Limit in Portwood Settings. */
+  PW_Over_Year_Limit__c: boolean;
   /** Paid On. When the money went out. */
   PW_Paid_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Placement (PW_Placement__c.PW_Status__c). */
@@ -1814,6 +1984,18 @@ export const PLACEMENT_STATUS_VALUES = [
 ] as const;
 /** One Status value on Placement. */
 export type PlacementStatus = (typeof PLACEMENT_STATUS_VALUES)[number];
+
+/** End Reason values on Placement (PW_Placement__c.PW_End_Reason__c). */
+export const PLACEMENT_END_REASON_VALUES = [
+  "Term Complete",
+  "Moved Away",
+  "Schedule Changed",
+  "Personal Reasons",
+  "Not a Good Fit",
+  "Other",
+] as const;
+/** One End Reason value on Placement. */
+export type PlacementEndReason = (typeof PLACEMENT_END_REASON_VALUES)[number];
 
 /** Placement (PW_Placement__c). An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term. */
 export interface PlacementRecord {
@@ -1833,6 +2015,10 @@ export interface PlacementRecord {
   PW_Start_Date__c: string;
   /** End Date. The planned last day. Leave blank if open-ended. */
   PW_End_Date__c: string | null;
+  /** End Reason. Why the placement ended. Term Complete marks it Completed; any other reason marks it Ended. */
+  PW_End_Reason__c: PlacementEndReason | null;
+  /** Thanked On. When Portwood sent the thank-you email for this placement, so it is sent only once. */
+  PW_Thanked_On__c: string | null;
   /** Schedule. When the person serves, in plain words, such as Tuesdays 3 to 5 p.m. */
   PW_Schedule__c: string | null;
   /** Hours per Week. About how many hours a week. */
@@ -1843,6 +2029,8 @@ export interface PlacementRecord {
   PW_Supervisor_User__c: SalesforceId | null;
   /** Chapter. The chapter that runs the placement. */
   PW_Chapter__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Sign-In Type values on Portal Session (PW_Portal_Session__c.PW_Mode__c). */
@@ -1909,7 +2097,7 @@ export const PROGRAM_HOURS_APPROVAL_MODE_VALUES = [
 /** One Who Approves Hours value on Program. */
 export type ProgramHoursApprovalMode = (typeof PROGRAM_HOURS_APPROVAL_MODE_VALUES)[number];
 
-/** Program (PW_Program__c). A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring. */
+/** Program (PW_Program__c). A program or campaign that groups roles, shifts, and events, such as Food Pantry or Youth Mentoring. Private, so chapter coordinators see only their chapter's programs (and with them their roles, shifts, events, and sign-ups); other staff keep seeing all through View All. */
 export interface ProgramRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1943,6 +2131,8 @@ export interface ProgramRecord {
   PW_Response_Mode__c: boolean;
   /** Invite Link Digest. SHA-256 fingerprint of the private invite link. The link itself is never stored. */
   PW_Invite_Link_Digest__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Slot values on Provider Adapter (PW_Provider_Adapter__mdt.PW_Slot__c). */
@@ -1955,6 +2145,17 @@ export const PROVIDER_ADAPTER_SLOT_VALUES = [
 /** One Slot value on Provider Adapter. */
 export type ProviderAdapterSlot = (typeof PROVIDER_ADAPTER_SLOT_VALUES)[number];
 
+/** Adapter Kind values on Provider Adapter (PW_Provider_Adapter__mdt.PW_Kind__c). */
+export const PROVIDER_ADAPTER_KIND_VALUES = [
+  "Manual",
+  "Flow",
+  "Apex",
+  "Event Only",
+  "Demo",
+] as const;
+/** One Adapter Kind value on Provider Adapter. */
+export type ProviderAdapterKind = (typeof PROVIDER_ADAPTER_KIND_VALUES)[number];
+
 /** Provider Adapter (PW_Provider_Adapter__mdt). Which adapter fills each provider slot. Manual adapters ship with Portwood; an outside package adds its own row. */
 export interface ProviderAdapterMetadata {
   /** Record name. */
@@ -1965,8 +2166,12 @@ export interface ProviderAdapterMetadata {
   PW_Slot__c: ProviderAdapterSlot;
   /** Adapter Name. The name written to the Provider field on records, such as Manual. */
   PW_Adapter_Name__c: string;
-  /** Handler Class. The Apex class that takes results back from this adapter. Blank for Manual. */
+  /** Adapter Kind. Manual (staff type results), a Flow, an Apex class, Event Only (an outside package listens), or Demo (a pretend provider for testing). */
+  PW_Kind__c: ProviderAdapterKind;
+  /** Handler Class. The Flow API name or Apex class that answers requests for this adapter. Blank for Manual, Event Only, and Demo. */
   PW_Handler_Class__c: string | null;
+  /** Give Link. For the Donation slot, the org's own donation page that the portal's Give button opens. Blank hides the button. */
+  PW_Give_Url__c: string | null;
   /** Active. Only one adapter per slot should be active. */
   PW_Active__c: boolean;
   /** Description. What the adapter does, in plain words. */
@@ -2042,6 +2247,8 @@ export interface QualificationRecord {
   PW_Verified_By__c: SalesforceId | null;
   /** Verified On. When staff checked the proof. */
   PW_Verified_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Quiz Question (PW_Quiz_Question__c). One multiple-choice question in a course quiz. The right answer never leaves Apex. */
@@ -2060,6 +2267,8 @@ export interface QuizQuestionRecord {
   PW_Right_Choice__c: number;
   /** Order. Where the question appears. Lower numbers come first. */
   PW_Order__c: number | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Rate Limit Bucket (PW_Rate_Limit_Bucket__c). Counts requests per email or IP address in a time window so the portal can slow down abuse. */
@@ -2131,6 +2340,8 @@ export interface ReferenceRecord {
   PW_Form_Link_Digest__c: string | null;
   /** Link Expires At. When the reference form link stops working. */
   PW_Link_Expires_At__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Registration (PW_Registration__c.PW_Status__c). */
@@ -2195,6 +2406,12 @@ export interface RegistrationRecord {
   PW_Payment_Status__c: RegistrationPaymentStatus | null;
   /** Payment Reference. The payment provider's reference for this booking. */
   PW_Payment_Ref__c: string | null;
+  /** Reminders Sent. How many event reminders went out (0, 1, or 2), so each is sent only once. */
+  PW_Reminders_Sent__c: number | null;
+  /** Survey Sent On. When the after-event survey email went out, so it is sent only once. */
+  PW_Survey_Sent_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Type values on Requirement (PW_Requirement__c.PW_Requirement_Type__c). */
@@ -2235,6 +2452,8 @@ export interface RequirementRecord {
   PW_Instructions__c: string | null;
   /** Active. Clear this to stop checking the requirement without deleting it. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Role Requirement (PW_Role_Requirement__c). Links a requirement to a role. Every blocking requirement must be met before a booking is made. */
@@ -2247,6 +2466,8 @@ export interface RoleRequirementRecord {
   PW_Role__c: SalesforceId;
   /** Requirement. The requirement the role needs. */
   PW_Requirement__c: SalesforceId;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Importance values on Role Skill (PW_Role_Skill__c.PW_Importance__c). */
@@ -2269,6 +2490,8 @@ export interface RoleSkillRecord {
   PW_Skill__c: SalesforceId;
   /** Importance. Important skills count more when ranking people for a shift. */
   PW_Importance__c: RoleSkillImportance | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Role (PW_Role__c.PW_Status__c). */
@@ -2333,6 +2556,8 @@ export interface RoleRecord {
   PW_Alt_Description__c: string | null;
   /** Invite Link Digest. SHA-256 fingerprint of the role's private invite link. The link itself is never stored. */
   PW_Invite_Link_Digest__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Scheduled Job (PW_Scheduled_Job__mdt). The job catalog. The Setup Assistant schedules every active job here; each class is a PW_*Job. */
@@ -2369,6 +2594,8 @@ export interface ScreeningPlanRecord {
   PW_Description__c: string | null;
   /** Active. Clear this to stop using the plan for new people. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Type values on Screening Step (PW_Screening_Step__c.PW_Step_Type__c). */
@@ -2403,6 +2630,8 @@ export interface ScreeningStepRecord {
   PW_References_Needed__c: number | null;
   /** Instructions. What the person or staff should do for this step, in plain words. */
   PW_Instructions__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Type values on Service Requirement (PW_Service_Requirement__c.PW_Requirement_Type__c). */
@@ -2454,6 +2683,8 @@ export interface ServiceRequirementRecord {
   PW_Case_Number__c: string | null;
   /** Letter File ID. ContentVersion ID of the latest verification letter. */
   PW_Letter_File_Id__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Sign-In Mode values on Portwood Settings (PW_Settings__mdt.PW_Identity_Mode__c). */
@@ -2546,7 +2777,87 @@ export interface SettingsMetadata {
   PW_Kiosk_Enabled__c: boolean;
   /** Leaderboard On. Shows a leaderboard of people who opted in. */
   PW_Leaderboard_Enabled__c: boolean;
+  /** Cancel Cutoff (Hours Before). Volunteers can cancel their own booking until this many hours before the shift. After that, they ask a coordinator. */
+  PW_Cancel_Cutoff_Hours__c: number | null;
+  /** Most Hours in a Day. Hours for one person on one day above this are refused as a likely mistake. */
+  PW_Daily_Hours_Limit__c: number | null;
+  /** Self Check-In Tries per Hour. How many self check-in tries one person or one device gets in an hour. */
+  PW_Check_Ins_Per_Hour__c: number | null;
+  /** Swap Cutoff (Hours Before). Volunteers can offer or take a swap until this many hours before the shift. */
+  PW_Swap_Cutoff_Hours__c: number | null;
+  /** Fill From Waitlist Automatically. When a spot opens, the next person on the waitlist who can still come gets it and an email. When off, a coordinator picks. */
+  PW_Waitlist_Auto_Promote__c: boolean;
+  /** People per Coverage Round. How many matching volunteers each round of a coverage request emails. */
+  PW_Coverage_Wave_Size__c: number | null;
+  /** Minutes Between Coverage Rounds. How long to wait for a yes before the next round of a coverage request goes out. */
+  PW_Coverage_Wave_Minutes__c: number | null;
+  /** Fill Coverage Automatically. The first person who says yes to a coverage request gets the spot. When off, a coordinator confirms. */
+  PW_Coverage_Auto_Fill__c: boolean;
+  /** Reliability Window (Days). Reliability counts the shifts people came to, and missed, in this many past days. */
+  PW_Reliability_Window_Days__c: number | null;
+  /** Reliable At (Percent). People who come to at least this share of the shifts they booked are Reliable. */
+  PW_Reliable_Percent__c: number | null;
+  /** At Risk Below (Percent). People who come to less than this share are At Risk. Everyone between is Steady. */
+  PW_At_Risk_Percent__c: number | null;
+  /** Quiz Tries. How many times a volunteer can take a course quiz. After that, a coordinator can give more tries. */
+  PW_Quiz_Attempts__c: number | null;
+  /** Expiry Reminder (Days Before). Days before a credential, course, or check runs out to remind the volunteer. */
+  PW_Expiry_Reminder_Days__c: number | null;
+  /** Reference Link Lifetime (Days). Days a reference has to answer before the link stops working. */
+  PW_Reference_Link_Days__c: number | null;
+  /** Fastest Human Form (Seconds). A public form sent faster than this is spam. The sender sees the usual thank-you, and nothing is saved. */
+  PW_Form_Min_Seconds__c: number | null;
+  /** Public Forms per Hour (One Address). How many public forms (applications, team day requests, sign-ups) one internet address can send in an hour. */
+  PW_Forms_Per_Hour__c: number | null;
+  /** Applications per Email per Day. How many applications one email address can send in a day. */
+  PW_Applications_Per_Day__c: number | null;
+  /** Event Sign-Ups per Hour. How many event sign-ups one person can make in an hour. */
+  PW_Registrations_Per_Hour__c: number | null;
+  /** Team Day Requests per Day. How many team day requests one email address can send in a day. */
+  PW_Team_Day_Requests_Per_Day__c: number | null;
+  /** Friend Invites per Day. How many friends one volunteer can invite in a day. */
+  PW_Referrals_Per_Day__c: number | null;
+  /** Kiosk Unlock Tries per Hour. How many unlock tries one kiosk or internet address gets in an hour. */
+  PW_Unlock_Tries_Per_Hour__c: number | null;
+  /** Keep Signed Waivers (Years). Signed waivers are kept this many years after they end, even when a person asks to be forgotten. */
+  PW_Waiver_Retention_Years__c: number | null;
+  /** Keep Declined Applications (Days). Declined applications are removed this many days after the decision. */
+  PW_Declined_Retention_Days__c: number | null;
+  /** Keep Past Event Sign-Ups (Days). Event sign-ups are removed this many days after the event ends. */
+  PW_Registration_Retention_Days__c: number | null;
+  /** Safety Inbox. Incident alerts also go to this address. People with the Safety Officer permission group always get them. */
+  PW_Safety_Email__c: string | null;
+  /** Logo File. The Salesforce File that holds the logo for the portal and emails. Set it in Set up Portwood. */
+  PW_Logo_File__c: string | null;
+  /** Portal User Profile. In large org mode, the profile new portal logins get. Blank means the site's default. */
+  PW_Portal_Profile__c: string | null;
+  /** Document Provider. The Apex class that makes documents, such as group agreements. Blank means documents are off. */
+  PW_Document_Provider__c: string | null;
+  /** Most Shifts per Pattern Run. A shift pattern makes at most this many shifts at once. */
+  PW_Shift_Limit__c: number | null;
+  /** Welcome Link Days. Days the portal link in a welcome email works. It works once. */
+  PW_Welcome_Link_Days__c: number | null;
+  /** Yearly Stipend Limit. The most one person should be paid in stipends and claims in a year. Going over needs a note. Blank means no limit. */
+  PW_Stipend_Year_Limit__c: number | null;
+  /** Days to Wait After Notice. Days between a pre-adverse notice and a final background check decision. Check your local rules. */
+  PW_Adverse_Wait_Days__c: number | null;
+  /** Nightly Auto-Fill On. Each night, emails the best-fit volunteers about open shifts that start soon. */
+  PW_Auto_Fill_Enabled__c: boolean;
+  /** Auto-Fill Window (Hours). The nightly auto-fill looks at open shifts that start within this many hours. */
+  PW_Auto_Fill_Hours__c: number | null;
+  /** Sender Address. The verified organization-wide email address Portwood sends from. Blank means the Salesforce default. */
+  PW_Sender_Email__c: string | null;
 }
+
+/** Who Can See It values on Shift Pattern (PW_Shift_Pattern__c.PW_Visibility__c). */
+export const SHIFT_PATTERN_VISIBILITY_VALUES = [
+  "Same as Role",
+  "Public",
+  "Volunteers Only",
+  "Invite Only",
+] as const;
+/** One Who Can See It value on Shift Pattern. */
+export type ShiftPatternVisibility = (typeof SHIFT_PATTERN_VISIBILITY_VALUES)[number];
 
 /** Shift Pattern (PW_Shift_Pattern__c). A repeating schedule on a role. A nightly job makes its shifts a set number of weeks ahead and skips closed dates. */
 export interface ShiftPatternRecord {
@@ -2580,6 +2891,10 @@ export interface ShiftPatternRecord {
   PW_Generated_Through__c: string | null;
   /** Active. Clear this to stop making new shifts. Shifts already made stay. */
   PW_Active__c: boolean;
+  /** Who Can See It. Who can see the shifts this pattern makes. Each new shift gets this value. */
+  PW_Visibility__c: ShiftPatternVisibility | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Shift Swap (PW_Shift_Swap__c.PW_Status__c). */
@@ -2616,6 +2931,8 @@ export interface ShiftSwapRecord {
   PW_Approved_By__c: SalesforceId | null;
   /** Note. A note from the person offering the spot. */
   PW_Note__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Shift (PW_Shift__c.PW_Status__c). */
@@ -2682,6 +2999,8 @@ export interface ShiftRecord {
   PW_Notes__c: string | null;
   /** Cancel Reason. Why the shift was cancelled. Sent to everyone who was booked. */
   PW_Cancel_Reason__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Category values on Skill (PW_Skill__c.PW_Category__c). */
@@ -2703,6 +3022,8 @@ export interface SkillRecord {
   PW_Active__c: boolean;
   /** Description. A short note shown when volunteers pick skills. */
   PW_Description__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Category values on Staff Note (PW_Staff_Note__c.PW_Category__c). */
@@ -2729,6 +3050,8 @@ export interface StaffNoteRecord {
   PW_Category__c: StaffNoteCategory | null;
   /** Note. The note. Staff only. */
   PW_Body__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Paid By values on Stipend Rule (PW_Stipend_Rule__c.PW_Rate_Type__c). */
@@ -2763,6 +3086,8 @@ export interface StipendRuleRecord {
   PW_Effective_To__c: string | null;
   /** Active. Clear this to stop paying by this rule. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Survey Response (PW_Survey_Response__c). A rating and comment after a shift or event. Feeds satisfaction by program and by lead. */
@@ -2791,8 +3116,12 @@ export interface SurveyResponseRecord {
   PW_Would_Return__c: boolean;
   /** Comments. Anything else the person wrote. */
   PW_Comments__c: string | null;
+  /** Keep Name Hidden. Checked when the person asked staff to see the comment without their name. */
+  PW_Anonymous__c: boolean;
   /** Submitted On. When the survey was answered. */
   PW_Submitted_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Tag Link (PW_Tag_Link__c). Puts a tag on one person, program, role, shift, or event. */
@@ -2813,6 +3142,8 @@ export interface TagLinkRecord {
   PW_Shift__c: SalesforceId | null;
   /** Event. The tagged event. */
   PW_Event__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Color values on Tag (PW_Tag__c.PW_Color__c). */
@@ -2839,6 +3170,8 @@ export interface TagRecord {
   PW_Color__c: TagColor | null;
   /** Active. Clear this to retire the tag. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Team Day Request (PW_Team_Day_Request__c.PW_Status__c). */
@@ -2868,6 +3201,8 @@ export interface TeamDayRequestRecord {
   PW_Contact__c: SalesforceId | null;
   /** Requester Email. Where to reply. */
   PW_Requester_Email__c: string | null;
+  /** Requester Name. The name the person typed on the team day form. The form never makes a Contact. */
+  PW_Requester_Name__c: string | null;
   /** Headcount. How many people the company wants to bring. */
   PW_Headcount__c: number;
   /** Earliest Date. The first day that works for the company. */
@@ -2884,6 +3219,8 @@ export interface TeamDayRequestRecord {
   PW_Status__c: TeamDayRequestStatus;
   /** Chapter. The chapter that will host the team. */
   PW_Chapter__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Ticket Type (PW_Ticket_Type__c). A kind of registration with its price, capacity, sales window, and age and waiver rules. */
@@ -2910,6 +3247,8 @@ export interface TicketTypeRecord {
   PW_Minimum_Age__c: number | null;
   /** Active. Clear this to stop selling the ticket. */
   PW_Active__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Worker Type values on Time Entry (PW_Time_Entry__c.PW_Worker_Type__c). */
@@ -2958,8 +3297,12 @@ export interface TimeEntryRecord {
   PW_Approved_By__c: SalesforceId | null;
   /** Approved On. When the entry was approved. */
   PW_Approved_On__c: string | null;
-  /** Chapter. The chapter of the program, copied here so chapter sharing rules can use it. */
+  /** Why Not Approved. Why staff or the shift lead did not approve these hours. The person sees it beside the entry. */
+  PW_Rejection_Reason__c: string | null;
+  /** Chapter. The chapter of the program, copied here so chapter sharing gives it to the chapter's coordinator. */
   PW_Chapter__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Portwood Trigger Setting (PW_Trigger_Setting__c). Turns Portwood trigger logic off for the org, a profile, or a user, for data loads and repairs. Protected so only Portwood code reads it. */
@@ -2992,6 +3335,8 @@ export interface VolunteerBadgeRecord {
   PW_Given_By__c: SalesforceId | null;
   /** Reason. Why it was given. */
   PW_Reason__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Group Type values on Volunteer Group (PW_Volunteer_Group__c.PW_Group_Type__c). */
@@ -3028,6 +3373,8 @@ export interface VolunteerGroupRecord {
   PW_Active__c: boolean;
   /** Description. Anything staff should know about the group. */
   PW_Description__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Volunteer Milestone (PW_Volunteer_Milestone__c). A milestone a person has reached. */
@@ -3048,6 +3395,8 @@ export interface VolunteerMilestoneRecord {
   PW_Notified__c: boolean;
   /** Certificate File ID. ContentVersion ID of the certificate PDF, if one was made. */
   PW_Award_File_Id__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Screening Progress (PW_Volunteer_Screening__c.PW_Status__c). */
@@ -3083,6 +3432,14 @@ export interface VolunteerScreeningRecord {
   PW_Reviewer__c: SalesforceId | null;
   /** Staff Notes. Notes from the interview or review. Staff only. */
   PW_Notes__c: string | null;
+  /** Interview At. When the interview starts, for an Interview step. Set when staff book it. */
+  PW_Interview_At__c: string | null;
+  /** Interview Length (Minutes). How long the interview lasts. */
+  PW_Interview_Minutes__c: number | null;
+  /** Interview Place. Where the interview happens, or how to join it. */
+  PW_Interview_Place__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Level values on Volunteer Skill (PW_Volunteer_Skill__c.PW_Level__c). */
@@ -3111,6 +3468,8 @@ export interface VolunteerSkillRecord {
   PW_Level__c: VolunteerSkillLevel | null;
   /** Verified. Checked when staff confirmed the skill, for example by seeing a license. */
   PW_Verified__c: boolean;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Status values on Waiver Signature (PW_Waiver_Acceptance__c.PW_Status__c). */
@@ -3192,6 +3551,8 @@ export interface WaiverAcceptanceRecord {
   PW_Provider_Ref__c: string | null;
   /** Registration. The event registration that asked for this waiver, if any. */
   PW_Registration__c: SalesforceId | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Waiver Signed (PW_Waiver_Accepted__e). Published after a waiver is signed, so the PDF copy and eligibility refresh run after the save. */
@@ -3244,6 +3605,8 @@ export interface WaiverTemplateRecord {
   PW_Language__c: WaiverTemplateLanguage | null;
   /** Activated On. When this version became Active. */
   PW_Activated_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** Wizard Draft (PW_Wizard_Draft__c). Saved answers when someone presses Stop in a wizard, so they can pick up where they left off. */
@@ -3258,8 +3621,8 @@ export interface WizardDraftRecord {
   PW_Wizard_Name__c: string;
   /** Title. A short name for the draft shown in the drafts list. */
   PW_Title__c: string | null;
-  /** Step. The step the person stopped on. */
-  PW_Step__c: number | null;
+  /** Step. The key of the step the person stopped on, such as schedule or review. The wizard reopens there. */
+  PW_Step__c: string | null;
   /** Answers. The answers so far, as JSON. */
   PW_State_Json__c: string | null;
   /** Record ID. The record being edited, if the wizard edits an existing record. */
@@ -3268,6 +3631,8 @@ export interface WizardDraftRecord {
   PW_Contact__c: SalesforceId | null;
   /** Expires On. When the draft is cleaned up. */
   PW_Expires_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
 }
 
 /** API name of every object in the model, by short name. */

@@ -5,7 +5,5 @@
     <defaultValue>false</defaultValue>
     <inlineHelpText>Checked for volunteers who lead shifts. Turns on the lead tools in the portal. No Salesforce license needed.</inlineHelpText>
     <label>Lead Volunteer</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

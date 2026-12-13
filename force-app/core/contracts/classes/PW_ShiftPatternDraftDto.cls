@@ -75,7 +75,8 @@ public inherited sharing class PW_ShiftPatternDraftDto {
     public List<Date> skipDates;
 
     /**
-     * Visibility. One of: Public, Volunteers Only, Invite Only.
+     * Saved on the pattern and copied to every shift it makes. One of: Same as Role, Public,
+     * Volunteers Only, Invite Only.
      */
     @AuraEnabled
     public String visibility;

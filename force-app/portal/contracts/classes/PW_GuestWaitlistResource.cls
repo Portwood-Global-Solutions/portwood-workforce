@@ -31,7 +31,9 @@ global without sharing class PW_GuestWaitlistResource {
 
     /**
      * The JSON body of Waitlist.getMyWaitlistPlace: tell the signed-in person their place in line
-     * for a shift.
+     * for a shift. Any shift Id may be asked about; the answer is only ever about the signed-in
+     * person's own Assignment, and a shift they are not in line for answers
+     * PW_Error_Wtl_Not_Waitlisted.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Wtl_Not_Waitlisted.

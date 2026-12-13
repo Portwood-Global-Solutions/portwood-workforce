@@ -4,23 +4,23 @@
     <label>Mark No-Shows</label>
     <protected>false</protected>
     <values>
-        <field>PW_Active__c</field>
-        <value xsi:type="xsd:boolean">true</value>
-    </values>
-    <values>
-        <field>PW_Batch_Size__c</field>
-        <value xsi:type="xsd:double">200</value>
+        <field>PW_Job_Class__c</field>
+        <value xsi:type="xsd:string">PW_NoShowJob</value>
     </values>
     <values>
         <field>PW_Cron__c</field>
         <value xsi:type="xsd:string">0 15 * * * ?</value>
     </values>
     <values>
+        <field>PW_Batch_Size__c</field>
+        <value xsi:type="xsd:double">200</value>
+    </values>
+    <values>
         <field>PW_Description__c</field>
         <value xsi:type="xsd:string">Marks people No Show when they never checked in.</value>
     </values>
     <values>
-        <field>PW_Job_Class__c</field>
-        <value xsi:type="xsd:string">PW_NoShowJob</value>
+        <field>PW_Active__c</field>
+        <value xsi:type="xsd:boolean">true</value>
     </values>
 </CustomMetadata>

@@ -99,27 +99,28 @@ public class PW_TestDataFactory {
     }
 
     /**
-     * @description Saves a user with a profile and Portwood permission sets. Call it before
-     * System.runAs, as the test's own user: a user with only Portwood permission sets cannot create
-     * users.
+     * @description Saves a user with a profile and Portwood access. Call it before System.runAs, as
+     * the test's own user: a user with only Portwood access cannot create users.
      * @param profileName The profile name, such as Minimum Access - Salesforce.
-     * @param permissionSetNames Permission set API names, such as PW_Coordinator.
+     * @param accessNames Permission set group names, such as PW_Coordinator, or permission set names, such as PW_Demographics.
      * @return The saved user.
      */
-    public static User createUser(String profileName, List<String> permissionSetNames) {
+    public static User createUser(String profileName, List<String> accessNames) {
         UserBuilder builder = user().withProfile(profileName);
-        for (String name : permissionSetNames) {
-            builder.withPermissionSet(name);
+        for (String name : accessNames) {
+            builder.withAccess(name);
         }
         return builder.insertOne();
     }
 
     /**
-     * @description Builds test users with a profile and Portwood permission sets.
+     * @description Builds test users with a profile and Portwood access: permission set groups
+     * (PW_Admin, PW_Coordinator, and the other personas) and add-on permission sets
+     * (PW_Demographics).
      */
     public class UserBuilder {
         private String profileName = 'Minimum Access - Salesforce';
-        private final List<String> permissionSetNames = new List<String>();
+        private final List<String> accessNames = new List<String>();
 
         /**
          * @description Uses another profile.
@@ -132,12 +133,31 @@ public class PW_TestDataFactory {
         }
 
         /**
-         * @description Assigns a permission set, such as PW_Coordinator.
+         * @description Assigns a Portwood permission set group, such as PW_Coordinator.
+         * @param name The permission set group API name.
+         * @return This builder.
+         */
+        public UserBuilder withPermissionSetGroup(String name) {
+            return withAccess(name);
+        }
+
+        /**
+         * @description Assigns a permission set, such as the PW_Demographics add-on.
          * @param name The permission set API name.
          * @return This builder.
          */
         public UserBuilder withPermissionSet(String name) {
-            permissionSetNames.add(name);
+            return withAccess(name);
+        }
+
+        /**
+         * @description Assigns a permission set group or a permission set by API name; groups are
+         * checked first.
+         * @param name The group or set API name.
+         * @return This builder.
+         */
+        public UserBuilder withAccess(String name) {
+            accessNames.add(name);
             return this;
         }
 
@@ -162,25 +182,41 @@ public class PW_TestDataFactory {
         }
 
         /**
-         * @description Saves the user and assigns its permission sets. Call it before System.runAs,
-         * as the test's own user. Runs in its own runAs block so tests can mix user and record
-         * inserts.
+         * @description Saves the user and assigns its groups and permission sets. Call it before
+         * System.runAs, as the test's own user. Runs in its own runAs block so tests can mix user
+         * and record inserts. A group's permissions are recalculated first, because a test sees a
+         * group only after Salesforce works out its combined access.
          * @return The saved user.
          */
         public User insertOne() {
             User record = buildOne();
             System.runAs(new User(Id = UserInfo.getUserId())) {
                 Database.insert(record, AccessLevel.SYSTEM_MODE);
-                List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();
-                for (PermissionSet permissionSet : [SELECT Id FROM PermissionSet WHERE Name IN :permissionSetNames WITH SYSTEM_MODE]) {
-                    assignments.add(new PermissionSetAssignment(AssigneeId = record.Id, PermissionSetId = permissionSet.Id));
-                }
-                if (assignments.size() != new Set<String>(permissionSetNames).size()) {
-                    throw new IllegalArgumentException('Unknown permission set in ' + String.join(permissionSetNames, ', '));
-                }
-                Database.insert(assignments, AccessLevel.SYSTEM_MODE);
+                Database.insert(assignmentsFor(record.Id), AccessLevel.SYSTEM_MODE);
             }
             return record;
+        }
+
+        private List<PermissionSetAssignment> assignmentsFor(Id userId) {
+            List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();
+            Set<String> found = new Set<String>();
+            List<Id> groupIds = new List<Id>();
+            for (PermissionSetGroup permissionGroup : [SELECT Id, DeveloperName FROM PermissionSetGroup WHERE DeveloperName IN :accessNames WITH SYSTEM_MODE]) {
+                groupIds.add(permissionGroup.Id);
+                found.add(permissionGroup.DeveloperName);
+                assignments.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetGroupId = permissionGroup.Id));
+            }
+            if (!groupIds.isEmpty()) {
+                Test.calculatePermissionSetGroup(groupIds);
+            }
+            for (PermissionSet permissionSet : [SELECT Id, Name FROM PermissionSet WHERE Name IN :accessNames AND Name NOT IN :found AND IsOwnedByProfile = false AND PermissionSetGroupId = null WITH SYSTEM_MODE]) {
+                found.add(permissionSet.Name);
+                assignments.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = permissionSet.Id));
+            }
+            if (!found.containsAll(accessNames)) {
+                throw new IllegalArgumentException('Unknown permission set group or permission set in ' + String.join(accessNames, ', '));
+            }
+            return assignments;
         }
     }
 }

@@ -9,17 +9,17 @@ export type { Audience, OperationInfo } from '../../../../../../../../core/contr
 
 /** Input and output types per portal operation. */
 export type OperationMap = {
-  /** The signed-in person claims an open shift; a full shift puts them on the waitlist. */
+  /** The signed-in person claims an open shift and gets PW_Shift_Confirmation; a full shift puts them on the waitlist and sends PW_Waitlist_Joined. */
   'Assignment.claimShift': {
     input: { shiftId: T.RecordId; };
     output: T.AssignmentResult;
   };
-  /** A group leader or household manager books members of their own group or family onto one shift. */
+  /** A group leader or household manager books members of their own group or family onto one shift; each member gets PW_Shift_Confirmation or PW_Waitlist_Joined. */
   'Assignment.claimShiftForMembers': {
     input: { shiftId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.AssignmentResult[];
   };
-  /** The signed-in person cancels one of their own shifts. */
+  /** The signed-in person cancels one of their own shifts until the cancel cutoff (setting cancelCutoffHours, default 2 hours before the start); later answers PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
   'Assignment.cancelMyAssignment': {
     input: { assignmentId: T.RecordId; reason?: string | null; };
     output: T.AssignmentResult;
@@ -34,7 +34,7 @@ export type OperationMap = {
     input: { shiftId: T.RecordId; };
     output: T.AssignmentView[];
   };
-  /** Chapters anyone can see and follow. */
+  /** Chapters anyone can see and follow; an empty list while the chapters feature is off. */
   'Chapters.listPublicChapters': {
     input: Record<string, never>;
     output: T.PublicChapter[];
@@ -49,15 +49,15 @@ export type OperationMap = {
     input: { chapterIds: T.RecordId[]; };
     output: T.PublicChapter[];
   };
-  /** The signed-in volunteer asks for a copy of their data or for deletion. */
+  /** The signed-in volunteer asks for a copy of their data, a correction, or deletion. The request is Received, due in 30 days, and PW_Data_Request_Received is sent. One open request of each kind at a time. */
   'DataRequests.requestMyDataAction': {
-    input: { kind: T.DataRequestKind; };
+    input: { request: T.DataRequestInput; };
     output: T.SubmitResult;
   };
-  /** Everything Portwood holds about the signed-in volunteer, as a JSON file. */
+  /** Everything Portwood holds about the signed-in volunteer, as one JSON document in the answer (no digests, session fields, or staff-only fields). Nothing is stored. An open Copy of My Data request for the person is marked Completed. Limited per person and address (setting formsPerHour). */
   'DataRequests.downloadMyData': {
     input: Record<string, never>;
-    output: T.FileLink;
+    output: T.MyDataFile;
   };
   /** Tell the signed-in person which of these shifts they can take, and what to do about the rest. */
   'Eligibility.checkMyEligibility': {
@@ -79,17 +79,17 @@ export type OperationMap = {
     input: { eventId: T.RecordId; };
     output: T.PublicEventView;
   };
-  /** Book an event with only an email address; the ticket arrives by email, and the answer is the same for known and unknown emails. */
+  /** Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and unknown emails. Limited per email and per internet address (setting formsPerHour). */
   'EventRegistration.registerPublic': {
     input: { request: T.RegistrationRequest; };
     output: T.SubmitResult;
   };
-  /** The signed-in volunteer books an event for themselves and their party. */
+  /** The signed-in volunteer books an event for themselves and their party and gets PW_Event_Ticket. When it is full, joinWaitlist decides: join the waitlist (PW_Event_Waitlist_Joined) or answer PW_Error_Evt_Sold_Out. Limited per person (setting registrationsPerHour, default 10). */
   'EventRegistration.registerMe': {
     input: { request: T.RegistrationRequest; };
     output: T.RegistrationResult;
   };
-  /** The signed-in volunteer cancels a booking; the event's waitlist moves up. */
+  /** The signed-in volunteer cancels a booking and gets PW_Registration_Cancelled; the event's waitlist moves up, and each person promoted gets PW_Event_Ticket. */
   'EventRegistration.cancelMyRegistration': {
     input: { registrationId: T.RecordId; };
     output: T.RegistrationResult;
@@ -114,7 +114,7 @@ export type OperationMap = {
     input: { memberId: T.RecordId; };
     output: T.MyGroup;
   };
-  /** A company asks for a team day from the public form. */
+  /** A company asks for a team day from the public form. Sends PW_Team_Day_Received to the requester and PW_Team_Day_New to the org's Help Email (setting supportEmail) when one is set. */
   'Groups.requestTeamDay': {
     input: { request: T.TeamDayRequestInput; };
     output: T.SubmitResult;
@@ -124,12 +124,12 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ServiceRequirementView[];
   };
-  /** Make the signed verification letter through the document provider once the hours are met. */
+  /** Make the signed verification letter through the document provider (setting documentProvider) once the hours are met, or return the letter already made. The letter comes back in the answer; the file is stored on the requirement for staff only. */
   'Groups.requestVerificationLetter': {
     input: { requirementId: T.RecordId; };
-    output: T.ServiceRequirementView;
+    output: T.LetterResult;
   };
-  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. */
+  /** A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized. */
   'Hours.applyLedRosterActions': {
     input: { actions: T.RosterAction[]; };
     output: T.RosterActionResult[];
@@ -139,12 +139,12 @@ export type OperationMap = {
     input: { request: T.WalkInRequest; };
     output: T.WalkInResult;
   };
-  /** A shift lead closes out a shift they lead. */
+  /** A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who came. */
   'Hours.closeOutLedShift': {
     input: { request: T.CloseOutRequest; };
     output: T.CloseOutResult;
   };
-  /** The signed-in person checks in by scanning the shift's QR code, inside the geofence when one is set. */
+  /** The signed-in person checks in by scanning the shift's QR code, inside the geofence when one is set. Tries are limited per person and per internet address (setting checkInsPerHour, default 10). A latitude without a longitude, or values out of range, answer PW_Error_Validation. */
   'Hours.selfCheckIn': {
     input: { request: T.SelfCheckInRequest; };
     output: T.RosterActionResult;
@@ -164,17 +164,17 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.HoursTotals;
   };
-  /** Hours waiting on shifts the signed-in lead leads, when the org lets leads approve. */
+  /** Hours waiting on shifts the signed-in lead leads, when Who Approves Hours (the program's, or the setting when the program says Org Default) is Shift Lead; otherwise PW_Error_Feature_Off. */
   'Hours.listLedHoursForApproval': {
     input: { shiftId: T.RecordId; };
     output: T.HoursApprovalItem[];
   };
-  /** A lead approves or rejects hours on a shift they lead, when the org lets leads approve. */
+  /** A lead approves or rejects hours on a shift they lead, when Who Approves Hours is Shift Lead. A rejection needs a note. Totals and awards follow as in decideHours. */
   'Hours.decideLedHours': {
     input: { decision: T.HoursDecision; };
     output: T.RecordResult[];
   };
-  /** A shift lead logs outcomes for a shift they lead. */
+  /** A shift lead logs outcomes for a shift they lead, at most 20 at once (more answers PW_Error_Too_Many). Every entry needs a shiftId the lead leads, or the whole call answers PW_Error_Hrs_Not_Your_Shift; data problems fail only their own entry. */
   'Impact.logLedImpact': {
     input: { entries: T.ImpactEntryInput[]; };
     output: T.RecordResult[];
@@ -209,12 +209,12 @@ export type OperationMap = {
     input: { slug: string; };
     output: T.IntakeFormView;
   };
-  /** Take a public application; match or create the Contact; the answer is the same for known and unknown emails. */
+  /** Take a public application; match or create the Contact (a new one gets Volunteer Status Applicant); the answer is the same for known and unknown emails, and for spam caught by the honeypot or the Fastest Human Form setting. */
   'Intake.submitApplication': {
     input: { submission: T.ApplicationSubmission; };
     output: T.SubmitResult;
   };
-  /** Turn a tablet into a kiosk with its device key and unlock code; rate-limited. */
+  /** Turn a tablet into a kiosk with its device key and one-time unlock code. A used code, a wrong code, or an unknown device answers Locked the same way. Limited to Kiosk Unlock Tries per Hour per device key and per internet address. */
   'Kiosk.unlockKiosk': {
     input: { request: T.KioskUnlockRequest; };
     output: T.KioskSessionInfo;
@@ -224,7 +224,7 @@ export type OperationMap = {
     input: { searchText: string; };
     output: T.KioskSearchResult[];
   };
-  /** Check someone in at the kiosk and list any waivers they must sign first. */
+  /** Check someone in at the kiosk and list any waivers they must sign first. A real Assignment on another place's or another day's roster answers Not Here; an Id that is not an Assignment answers Not Authorized. */
   'Kiosk.kioskCheckIn': {
     input: { assignmentId: T.RecordId; };
     output: T.KioskCheckInResult;
@@ -234,12 +234,12 @@ export type OperationMap = {
     input: { assignmentId: T.RecordId; };
     output: T.KioskCheckInResult;
   };
-  /** Register a walk-up at the kiosk; they sign the waiver next. */
+  /** Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. */
   'Kiosk.kioskWalkIn': {
     input: { request: T.WalkInRequest; };
     output: T.KioskCheckInResult;
   };
-  /** Scan an event ticket at a kiosk in Tickets mode. */
+  /** Scan an event ticket at a kiosk in Tickets mode, for the kiosk's event only. Checks in the Registration and its Attendee, as the staff scan does. */
   'Kiosk.kioskScanTicket': {
     input: { ticketCode: string; };
     output: T.ScanResult;
@@ -249,24 +249,29 @@ export type OperationMap = {
     input: { request: T.EquipmentRequest; };
     output: T.EquipmentView[];
   };
-  /** Today's roster for a lead's device to cache, with emergency contacts. */
+  /** Today's roster for a lead's device to cache, with emergency contacts, until the end of the day. */
   'Kiosk.getOfflineRoster': {
     input: { shiftId: T.RecordId; };
     output: T.OfflineRoster;
   };
-  /** Replay check-ins made without signal, once each, in the order they happened. */
+  /** Today's rosters at the kiosk's place, for the kiosk to cache until the end of the day. No emergency contacts. */
+  'Kiosk.getKioskOfflineRoster': {
+    input: Record<string, never>;
+    output: T.OfflineRoster[];
+  };
+  /** Replay check-ins made without signal, once each, in the order they happened. A lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the Assignment's Offline Actions Applied is skipped and reported as done. */
   'Kiosk.syncOfflineActions': {
     input: { actions: T.OfflineRosterAction[]; };
     output: T.RosterActionResult[];
   };
-  /** Take the spot from an invite link; later yeses get a thank-you and other shifts. */
+  /** Take the spot from an invite link (the winner gets PW_Shift_Confirmation); later yeses get a thank-you with other shifts (PW_Shift_Invite_Taken). The link is stored only as the Message's Link Digest and works until Link Expires On (the shift's start); Link Used On makes it work once. */
   'Matching.acceptInvite': {
     input: { inviteKey: string; };
     output: T.AssignmentResult;
   };
-  /** Shifts suggested to the signed-in volunteer from the same scoring. */
+  /** Shifts suggested to the signed-in volunteer from the same scoring. With chapters Followed, only shifts in programs of the chapters the volunteer follows (all chapters when they follow none). */
   'Matching.recommendShifts': {
-    input: { limitCount: number; };
+    input: { limitCount: number; chapters: T.ChapterScope; };
     output: T.RecommendedShift[];
   };
   /** The skill catalog, for filters on public pages and the profile. */
@@ -309,7 +314,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CalendarFeedLink;
   };
-  /** Confirm, cancel, or unsubscribe from a single-use link in an email. */
+  /** Confirm, cancel, or unsubscribe from a single-use link in an email. The link is stored only as the Message's Link Digest, expires at Link Expires On, and works once (Link Used On). */
   'Messaging.applyOneClick': {
     input: { actionKey: string; };
     output: T.OneClickResult;
@@ -324,7 +329,7 @@ export type OperationMap = {
     input: { entry: T.PlacementHoursInput; };
     output: T.TimeEntryView;
   };
-  /** Email a one-time link and 6-digit code; identical answer and timing for every email; rate-limited by email and IP. */
+  /** Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
   'PortalIdentity.requestSignIn': {
     input: { request: T.SignInRequest; };
     output: T.SignInAck;
@@ -369,12 +374,12 @@ export type OperationMap = {
     input: { profile: T.MyProfile; };
     output: T.MyProfile;
   };
-  /** Send a friend an invitation to volunteer; rate-limited. */
+  /** Send a friend an invitation to volunteer (PW_Friend_Invite, to the friend's email address); the same answer whether or not the friend already volunteers. Limited to referralsPerDay per person (default 10). */
   'PortalIdentity.referFriend': {
     input: { referral: T.ReferralInput; };
     output: T.SubmitResult;
   };
-  /** The org's donation link for the Give button, or none when the slot is off. */
+  /** The org's donation link (the active Donation adapter's Give Link) for the Give button, or none when it is blank. */
   'ProviderSlots.getGiveLink': {
     input: Record<string, never>;
     output: string;
@@ -389,12 +394,12 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.RecognitionSummary;
   };
-  /** The opt-in leaderboard; volunteers who chose Hidden never appear. */
+  /** The opt-in leaderboard; volunteers who chose Hidden never appear. It takes no record Id: it is worked out for the signed-in person (isMe) from Contacts with Show on Leaderboard checked. */
   'Recognition.getLeaderboard': {
     input: { scope: T.LeaderboardScope; };
     output: T.LeaderboardEntry[];
   };
-  /** The signed-in volunteer chooses to be shown on or hidden from the leaderboard. */
+  /** The signed-in volunteer chooses to be shown on or hidden from the leaderboard (Show on Leaderboard on their own Contact; never anyone else's). */
   'Recognition.setLeaderboardChoice': {
     input: { choice: T.LeaderboardChoice; };
     output: T.LeaderboardChoice;
@@ -409,7 +414,7 @@ export type OperationMap = {
     input: { response: T.ReferenceResponse; };
     output: T.SubmitResult;
   };
-  /** The signed-in volunteer's progress through screening. */
+  /** The signed-in volunteer's progress through screening. It takes no record Id; it reads only their own Screening Progress. */
   'Screening.listMyScreeningSteps': {
     input: Record<string, never>;
     output: T.MyScreeningStep[];
@@ -419,7 +424,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.PortalBranding;
   };
-  /** The signed-in volunteer offers one of their shifts to others. */
+  /** The signed-in volunteer offers one of their shifts to others. An Assignment that is not theirs answers PW_Error_Swp_Not_Yours; PW_Error_Not_Authorized means the session itself failed. */
   'Swaps.offerMyShift': {
     input: { assignmentId: T.RecordId; note?: string | null; };
     output: T.SwapOffer;
@@ -429,17 +434,17 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.SwapOffer[];
   };
-  /** The signed-in volunteer claims an offered shift; it waits for approval unless the org auto-approves. */
+  /** The signed-in volunteer claims an offered shift; it waits for approval unless the org auto-approves. The person who offered it gets PW_Swap_Claimed, or both get PW_Swap_Approved. */
   'Swaps.claimSwap': {
     input: { swapId: T.RecordId; };
     output: T.SwapOffer;
   };
-  /** The signed-in volunteer takes back an offer nobody has claimed. */
+  /** The signed-in volunteer takes back an offer nobody has claimed. A swap that is not theirs answers PW_Error_Swp_Not_Yours. */
   'Swaps.withdrawMyOffer': {
     input: { swapId: T.RecordId; };
     output: T.SwapOffer;
   };
-  /** A shift lead flags a gap on a shift they lead. */
+  /** A shift lead flags a gap on a shift they lead. A shift they do not lead answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed. */
   'Swaps.requestLedCoverage': {
     input: { request: T.CoverageRequestInput; };
     output: T.CoverageView;
@@ -454,12 +459,12 @@ export type OperationMap = {
     input: { enrollmentId: T.RecordId; };
     output: T.PortalQuizQuestion[];
   };
-  /** Score the signed-in volunteer's quiz; a pass creates a credential with its expiry. */
+  /** Score the signed-in volunteer's quiz; a pass creates a credential with its expiry. After Quiz Tries failed attempts the quiz is closed (PW_Error_Trn_Quiz_Closed). */
   'Training.submitQuiz': {
     input: { submission: T.QuizSubmission; };
     output: T.QuizResult;
   };
-  /** The signed-in volunteer uploads an outside certificate for staff to verify. */
+  /** The signed-in volunteer uploads an outside certificate for staff to verify. It takes no record Id: the Credential is always made for the signed-in Contact, Pending. */
   'Training.uploadCredential': {
     input: { upload: T.CredentialUpload; };
     output: T.CredentialView;
@@ -469,7 +474,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.CredentialView[];
   };
-  /** Tell the signed-in person their place in line for a shift. */
+  /** Tell the signed-in person their place in line for a shift. Any shift Id may be asked about; the answer is only ever about the signed-in person's own Assignment, and a shift they are not in line for answers PW_Error_Wtl_Not_Waitlisted. */
   'Waitlist.getMyWaitlistPlace': {
     input: { shiftId: T.RecordId; };
     output: T.MyWaitlistPlace;
@@ -479,7 +484,7 @@ export type OperationMap = {
     input: { forContactId?: T.RecordId | null; };
     output: T.WaiverToSign[];
   };
-  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the volunteer at the counter. */
+  /** Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the counter who is booked today at its location or checked in there as a walk-in. */
   'Waiver.signWaiver': {
     input: { request: T.SignWaiverRequest; };
     output: T.SignWaiverResult;

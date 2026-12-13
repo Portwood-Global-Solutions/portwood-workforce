@@ -32,7 +32,7 @@ public inherited sharing class PW_KioskDeviceViewDto {
     public String eventName;
 
     /**
-     * Modes. Each one of: Check-in, Waivers, Walk-ins, Tickets. At most 200 items.
+     * Modes. Each one of: Check-In, Waivers, Walk-Ins, Tickets. At most 200 items.
      */
     @AuraEnabled
     public List<String> modes;

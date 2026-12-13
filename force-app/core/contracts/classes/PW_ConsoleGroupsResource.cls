@@ -53,7 +53,7 @@ global with sharing class PW_ConsoleGroupsResource {
      * The JSON body of Groups.addMembers: staff add people to a group (the Add to Group quick
      * action).
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, lwc. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Grp_Minor_Needs_Guardian.
      */
     public class AddMembersCall implements PW_ContractSupport.Call {
@@ -70,9 +70,10 @@ global with sharing class PW_ConsoleGroupsResource {
     }
 
     /**
-     * The JSON body of Groups.listTeamDayRequests: team day requests for staff.
+     * The JSON body of Groups.listTeamDayRequests: team day requests for staff, each flagged with
+     * the closed dates inside its dates.
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
      */
     public class ListTeamDayRequestsCall implements PW_ContractSupport.Call {
         public List<String> statuses;
@@ -88,10 +89,11 @@ global with sharing class PW_ConsoleGroupsResource {
 
     /**
      * The JSON body of Groups.convertTeamDay: turn a team day request into an event with a reserved
-     * block of spots.
+     * block of spots, a Company Team group for the company's Account, and one shift for the event
+     * through ShiftGeneration.createShift (capacity = reservedSpots).
      *
-     * Callers: staff. Budget: 3 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Validation.
+     * Callers: staff. Budget: 8 SOQL, 6 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Validation, PW_Error_Shf_Ends_Before_Start.
      */
     public class ConvertTeamDayCall implements PW_ContractSupport.Call {
         public PW_ConvertTeamDayDto request;
@@ -108,7 +110,8 @@ global with sharing class PW_ConsoleGroupsResource {
     /**
      * The JSON body of Groups.getPartnerReport: hours by company and the matching amount each owes.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors: PW_Error_Validation.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors:
+     * PW_Error_Validation.
      */
     public class GetPartnerReportCall implements PW_ContractSupport.Call {
         public PW_DateRangeDto range;

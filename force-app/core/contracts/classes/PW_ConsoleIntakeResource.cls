@@ -123,7 +123,7 @@ global with sharing class PW_ConsoleIntakeResource {
      * The JSON body of Intake.getApplicationDetail: read one application with its answers and
      * possible duplicate Contacts.
      *
-     * Callers: staff. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 5 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class GetApplicationDetailCall implements PW_ContractSupport.Call {
         public Id applicationId;
@@ -138,11 +138,14 @@ global with sharing class PW_ConsoleIntakeResource {
     }
 
     /**
-     * The JSON body of Intake.decideApplications: approve, waitlist, or decline applications;
-     * approval queues the welcome email with a magic link.
+     * The JSON body of Intake.decideApplications: approve, waitlist, or decline applications.
+     * Approval sets Volunteer Status Active, enrolls the person in the program's screening plan
+     * (Screening.enrollVolunteers), and sends the welcome email (template PW_Application_Approved)
+     * with a sign-in link from PortalIdentity.issueWelcomeLinks. A decline needs a note and sends
+     * PW_Application_Declined; waitlisting sends PW_Application_Waitlisted.
      *
-     * Callers: staff. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Int_Already_Decided.
+     * Callers: staff, lwc. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason.
      */
     public class DecideApplicationsCall implements PW_ContractSupport.Call {
         public PW_ReviewDecisionDto decision;

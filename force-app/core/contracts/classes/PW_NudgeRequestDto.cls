@@ -14,7 +14,8 @@ public inherited sharing class PW_NudgeRequestDto {
     public List<Id> contactIds;
 
     /**
-     * Template key. At most 80 characters.
+     * A template that Retention.sendNudges sends: PW_We_Miss_You or PW_New_Shifts_Nudge. At most 80
+     * characters.
      */
     @AuraEnabled
     public String templateKey;

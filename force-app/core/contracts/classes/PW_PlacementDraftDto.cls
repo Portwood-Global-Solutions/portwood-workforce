@@ -50,8 +50,8 @@ public inherited sharing class PW_PlacementDraftDto {
     public Date endDate;
 
     /**
-     * Expected hours per month. Optional.
+     * Hours per week. Optional.
      */
     @AuraEnabled
-    public Decimal expectedHoursPerMonth;
+    public Decimal hoursPerWeek;
 }

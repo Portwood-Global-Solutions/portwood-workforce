@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_KioskOfflineServiceStub implements PW_IKioskOfflineService {
     /**
-     * Not built yet: today's roster for a lead's device to cache, with emergency contacts.
+     * Not built yet: today's roster for a lead's device to cache, with emergency contacts, until
+     * the end of the day.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param shiftId Shift id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -18,7 +19,19 @@ public inherited sharing class PW_KioskOfflineServiceStub implements PW_IKioskOf
     }
 
     /**
-     * Not built yet: replay check-ins made without signal, once each, in the order they happened.
+     * Not built yet: today's rosters at the kiosk's place, for the kiosk to cache until the end of
+     * the day. No emergency contacts.
+     * @param identity the resolved portal identity; limit every read and write to it
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_OfflineRosterDto> getKioskOfflineRoster(PW_Identity identity) {
+        throw PW_ContractSupport.notImplemented('Kiosk.getKioskOfflineRoster');
+    }
+
+    /**
+     * Not built yet: replay check-ins made without signal, once each, in the order they happened. A
+     * lead replays for shifts they lead; a kiosk for its place and day. An action whose clientRef
+     * is already in the Assignment's Offline Actions Applied is skipped and reported as done.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param actions Actions. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented

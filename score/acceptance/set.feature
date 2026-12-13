@@ -13,7 +13,7 @@ Feature: Setup
   Scenario: Where Set up Portwood stands
     Given an admin
       """
-      User with the PW_Admin permission set
+      User with the PW_Admin permission set group
       """
     And Portwood Settings has Organization Name "Riverside Food Bank" and Sign-In Mode "Small"
       """
@@ -35,7 +35,7 @@ Feature: Setup
   Scenario: Get setup status is refused: Only a Portwood admin can change setup
     Given a coordinator
       """
-      User with the PW_Coordinator permission set and not PW_Admin
+      User with the PW_Coordinator permission set group and not PW_Admin
       """
     When the coordinator opens Set up Portwood
     Then the call is refused with "PW_Error_Set_Not_Admin"

@@ -146,12 +146,34 @@ private class PW_ConsoleTrainingResourceTest {
     }
 
     @IsTest
+    static void grantQuizTriesAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('grantQuizTries', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'grantQuizTries should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_RecordResultDto>{ new PW_RecordResultDto() }), response.responseBody.toString(), 'grantQuizTries should answer with the JSON of its result');
+            Assert.areEqual('grantQuizTries', RECORDER.operation, 'The resource should hand grantQuizTries to its part');
+        }
+    }
+
+    @IsTest
+    static void grantQuizTriesTakesABulkList() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('grantQuizTries', new Map<String, Object>{ 'enrollmentIds' => PW_RestTestSupport.ids(200) });
+            Assert.areEqual(200, response.statusCode, 'grantQuizTries should take 200 items in one call');
+            Assert.areEqual(200, ((List<Object>) RECORDER.args[0]).size(), 'grantQuizTries should hand every item to its part');
+        }
+    }
+
+    @IsTest
     static void saveCourseKeepsEachErrorStatus() {
         useDoubles();
         Map<String, Integer> statusOf = new Map<String, Integer>{
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
             'PW_Error_Too_Many' => 400,
+            'PW_Error_Trn_No_Min_Score' => 400,
             'PW_Error_Trn_No_Questions' => 400,
             'PW_Error_Validation' => 400
         };
@@ -202,6 +224,16 @@ private class PW_ConsoleTrainingResourceTest {
          */
         public List<PW_RecordResultDto> recordCourseResults(List<PW_CourseResultInputDto> results) {
             return (List<PW_RecordResultDto>) RECORDER.answer('recordCourseResults', new List<Object>{ results }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
+        }
+
+        /**
+         * Records Training.grantQuizTries and answers with a sample.
+         * @param enrollmentIds Enrollment ids. At most 200 items.
+         * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never
+         *     fail as a whole for one bad record.
+         */
+        public List<PW_RecordResultDto> grantQuizTries(List<Id> enrollmentIds) {
+            return (List<PW_RecordResultDto>) RECORDER.answer('grantQuizTries', new List<Object>{ enrollmentIds }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
         }
 
         /**

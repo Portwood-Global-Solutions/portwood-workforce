@@ -39,10 +39,11 @@ public interface PW_ISetupWizardService {
     PW_SetupCheckResultDto verifySetupStep(String stepKey);
 
     /**
-     * Give users Portwood permission set groups.
+     * Give users Portwood permission set groups. A user who is inactive or cannot be found fails
+     * alone (PW_Error_Not_Found in its RecordResult); the other rows still save.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Set_Not_Admin,
-     * PW_Error_Too_Many.
+     * PW_Error_Too_Many, PW_Error_Not_Found.
      * @param assignments Assignments. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.
@@ -51,7 +52,9 @@ public interface PW_ISetupWizardService {
 
     /**
      * Load realistic sample programs, shifts, volunteers, and hours through the sample data
-     * generator.
+     * generator. The call queues PW_SampleDataJob, which inserts the records in steps in the
+     * background, and answers how many records it will load (Small about 500, Medium about 2,000,
+     * Large about 10,000).
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
      * @param size Size. One of: Small, Medium, Large.

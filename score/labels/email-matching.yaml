@@ -10,18 +10,8 @@ email.shiftInvite.subject:
 
 email.shiftInvite.body:
   customLabel: PW_Email_Shift_Invite_Body
-  en: |-
-    We need one more person for {shift} on {when} at {place}.
-
-    {note}
-
-    Can you come? The first yes gets the spot: {link}
-  es: |-
-    Nos falta una persona para {shift} el {when} en {place}.
-
-    {note}
-
-    ¿Puedes venir? El primer sí se queda con el lugar: {link}
+  en: 'We need one more person for {shift} on {when} at {place}. {note} Can you come? The first yes gets the spot: {link}'
+  es: 'Nos falta una persona para {shift} el {when} en {place}. {note} ¿Puedes venir? El primer sí se queda con el lugar: {link}'
   es_review: true
   description: Body of the Fill a shift invite email. The note is the coordinator's own words.
 
@@ -34,13 +24,7 @@ email.shiftInviteTaken.subject:
 
 email.shiftInviteTaken.body:
   customLabel: PW_Email_Shift_Invite_Taken_Body
-  en: |-
-    Thank you for saying yes. Someone else took the spot first.
-
-    These shifts still need you: {link}
-  es: |-
-    Gracias por decir que sí. Otra persona tomó el lugar primero.
-
-    Estos turnos todavía te necesitan: {link}
+  en: 'Thank you for saying yes. Someone else took the spot first. These shifts still need you: {link}'
+  es: 'Gracias por decir que sí. Otra persona tomó el lugar primero. Estos turnos todavía te necesitan: {link}'
   es_review: true
   description: Body of the thank-you sent when an invite spot was already taken.

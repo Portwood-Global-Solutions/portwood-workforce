@@ -45,7 +45,9 @@ public inherited sharing class PW_ImportSheetsServiceStub implements PW_IImportS
     }
 
     /**
-     * Not built yet: import one chunk of rows (the batch job's work).
+     * Not built yet: import one chunk of rows (the batch job's work). Before updating an existing
+     * record, it saves the fields it changes in the row's Values Before; one bad row is marked
+     * Problem and the rest go on.
      * @param batchId Batch id.
      * @param rowIds Row ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -55,7 +57,8 @@ public inherited sharing class PW_ImportSheetsServiceStub implements PW_IImportS
     }
 
     /**
-     * Not built yet: remove every record one batch created and restore what it updated.
+     * Not built yet: remove every record one batch created and restore what it updated, from each
+     * Import Row's What It Did and Values Before. Works for 7 days after the import.
      * @param batchId Batch id.
      * @return never returns; throws PW_Error_Not_Implemented
      */

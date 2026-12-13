@@ -37,7 +37,10 @@ public inherited sharing class PW_RetentionScoresServiceStub implements PW_IRete
     }
 
     /**
-     * Not built yet: send a personal nudge or a template to lapsed volunteers.
+     * Not built yet: send a nudge template, with an optional personal note, to lapsed volunteers.
+     * People who have not opted in to news email are skipped (their RecordResult says why), and
+     * each person reached gets Last Nudged On set to now. Any other template key answers
+     * PW_Error_Validation.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

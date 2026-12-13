@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_ImportFileDto {
     /**
-     * Kind. One of: Volunteers, Hours, Shifts, V4S.
+     * Kind. One of: Volunteers, Hours, Shifts, Volunteers for Salesforce.
      */
     @AuraEnabled
     public String kind;

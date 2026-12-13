@@ -16,7 +16,9 @@ public inherited sharing class PW_TrainingCredentialsServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: verify or fail uploaded credentials.
+     * Not built yet: approve (Valid) or decline (Failed) uploaded credentials. Declining needs a
+     * note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends
+     * PW_Proof_Declined with the note. Eligibility sees the new status at once.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -25,7 +27,8 @@ public inherited sharing class PW_TrainingCredentialsServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: the signed-in volunteer uploads an outside certificate for staff to verify.
+     * Not built yet: the signed-in volunteer uploads an outside certificate for staff to verify. It
+     * takes no record Id: the Credential is always made for the signed-in Contact, Pending.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param upload Upload.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -44,8 +47,9 @@ public inherited sharing class PW_TrainingCredentialsServiceStub implements PW_I
     }
 
     /**
-     * Not built yet: nightly, expire lapsed credentials and enrollments and send reminders ahead of
-     * expiry.
+     * Not built yet: nightly, expire lapsed credentials and enrollments (PW_Proof_Expired) and
+     * remind people Expiry Reminder (Days Before) ahead (PW_Proof_Expiring). Answers the number
+     * expired.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */

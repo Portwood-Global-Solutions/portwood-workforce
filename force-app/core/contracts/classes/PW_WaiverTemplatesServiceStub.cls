@@ -18,7 +18,8 @@ public inherited sharing class PW_WaiverTemplatesServiceStub implements PW_IWaiv
 
     /**
      * Not built yet: publish a waiver version; the old version retires and its acceptances keep
-     * pointing at it.
+     * pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or
+     * moves them from the old version.
      * @param templateId Template id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -35,8 +36,8 @@ public inherited sharing class PW_WaiverTemplatesServiceStub implements PW_IWaiv
     }
 
     /**
-     * Not built yet: email volunteers a link to sign a waiver (the Send Waiver Request quick
-     * action).
+     * Not built yet: email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver
+     * Request quick action and the Signed tab).
      * @param contactIds Contact ids. At most 200 items.
      * @param templateId Template id.
      * @return never returns; throws PW_Error_Not_Implemented

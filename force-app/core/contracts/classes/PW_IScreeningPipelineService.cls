@@ -16,9 +16,18 @@ public interface PW_IScreeningPipelineService {
      * Callers: staff. Budget: 3 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Scr_Plan_Has_No_Steps.
      * @param draft Draft.
-     * @return a plan for a program or a role.
+     * @return a plan for one program or one role (set one of programId and roleId, not both).
      */
     PW_ScreeningPlanDraftDto savePlan(PW_ScreeningPlanDraftDto draft);
+
+    /**
+     * Every screening plan with its program or role and how many people are in progress (plan list,
+     * board picker, role pages). Inactive plans come last.
+     *
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU.
+     * @return one entry per item: a plan in the list of plans.
+     */
+    List<PW_ScreeningPlanViewDto> listPlans();
 
     /**
      * The Screening Board for one plan, volunteers grouped by step.
@@ -30,7 +39,8 @@ public interface PW_IScreeningPipelineService {
     List<PW_ScreeningBoardColumnDto> getBoard(Id planId);
 
     /**
-     * Put volunteers on a plan (by hand, or on application approval).
+     * Put volunteers on a plan (by hand, or on application approval): one Not Started Screening
+     * Progress per step. It never starts a background check.
      *
      * Callers: staff, system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Scr_Already_Enrolled.
@@ -42,17 +52,21 @@ public interface PW_IScreeningPipelineService {
     List<PW_RecordResultDto> enrollVolunteers(Id planId, List<Id> contactIds);
 
     /**
-     * Pass, fail, or waive volunteers on a step.
+     * Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check
+     * step answers PW_Error_Scr_Check_Step_Locked unless the caller is a Safety Officer or an
+     * admin. A person who has now passed every required step for a role gets PW_Screening_Cleared.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Validation.
+     * PW_Error_Validation, PW_Error_Scr_Check_Step_Locked.
      * @param decision Decision.
      * @return one entry per item: one volunteer on one step of the board.
      */
     List<PW_ScreeningCardDto> decideSteps(PW_StepDecisionDto decision);
 
     /**
-     * Book an interview and email the volunteer with a calendar file.
+     * Book an interview and email the volunteer with a calendar file (PW_Interview_Booked). Saves
+     * Interview At, Interview Length (Minutes), and Interview Place on the Screening Progress and
+     * moves it to In Progress.
      *
      * Callers: staff. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
@@ -72,7 +86,8 @@ public interface PW_IScreeningPipelineService {
     List<PW_ClearanceViewDto> getClearance(List<Id> contactIds, List<Id> roleIds);
 
     /**
-     * The signed-in volunteer's progress through screening.
+     * The signed-in volunteer's progress through screening. It takes no record Id; it reads only
+     * their own Screening Progress.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
      * @param identity the resolved portal identity; limit every read and write to it

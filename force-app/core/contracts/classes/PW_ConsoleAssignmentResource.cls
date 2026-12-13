@@ -32,10 +32,11 @@ global with sharing class PW_ConsoleAssignmentResource {
 
     /**
      * The JSON body of Assignment.assignPeople: staff assign people to a shift; ineligible people
-     * come back with reasons, and a full shift waitlists them.
+     * come back with reasons, and a full shift waitlists them. With notify Email, each person gets
+     * PW_Shift_Confirmation or PW_Waitlist_Joined.
      *
-     * Callers: staff, system. Budget: 14 SOQL, 3 DML, 4000 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Too_Many, PW_Error_Not_Found, PW_Error_Asg_Shift_Full.
+     * Callers: staff, system, lwc. Budget: 14 SOQL, 3 DML, 4000 ms CPU. Errors:
+     * PW_Error_Validation, PW_Error_Too_Many, PW_Error_Not_Found, PW_Error_Asg_Shift_Full.
      */
     public class AssignPeopleCall implements PW_ContractSupport.Call {
         public PW_AssignRequestDto request;
@@ -50,10 +51,11 @@ global with sharing class PW_ConsoleAssignmentResource {
     }
 
     /**
-     * The JSON body of Assignment.cancelAssignments: cancel assignments, tell the people if asked,
-     * and hand the open spots to the waitlist.
+     * The JSON body of Assignment.cancelAssignments: cancel assignments, send PW_Booking_Cancelled
+     * when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext,
+     * in a Queueable after the cancel commits.
      *
-     * Callers: staff, system. Budget: 8 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff, system, lwc. Budget: 8 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Not_Found.
      */
     public class CancelAssignmentsCall implements PW_ContractSupport.Call {
@@ -72,7 +74,7 @@ global with sharing class PW_ConsoleAssignmentResource {
      * The JSON body of Assignment.listShiftRoster: list everyone on a shift, first-timers flagged
      * (roster card, Shift page).
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class ListShiftRosterCall implements PW_ContractSupport.Call {
         public Id shiftId;
@@ -90,7 +92,7 @@ global with sharing class PW_ConsoleAssignmentResource {
      * The JSON body of Assignment.listPersonSchedule: list one person's assignments in a date range
      * (Volunteer 360 Upcoming and History tabs).
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.
      */
     public class ListPersonScheduleCall implements PW_ContractSupport.Call {

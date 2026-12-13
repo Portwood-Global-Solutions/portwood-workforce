@@ -18,7 +18,9 @@ public inherited sharing class PW_HoursApprovalServiceStub implements PW_IHoursA
 
     /**
      * Not built yet: approve or reject hours (staff or Flow); approval updates totals and may earn
-     * milestones.
+     * milestones. A rejection needs a note, saved as Why Not Approved. Approved and rejected lines
+     * bring the people's totals up to date through recalculateTotals, then
+     * Recognition.evaluateAwards checks for new awards.
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -27,8 +29,9 @@ public inherited sharing class PW_HoursApprovalServiceStub implements PW_IHoursA
     }
 
     /**
-     * Not built yet: hours waiting on shifts the signed-in lead leads, when the org lets leads
-     * approve.
+     * Not built yet: hours waiting on shifts the signed-in lead leads, when Who Approves Hours (the
+     * program's, or the setting when the program says Org Default) is Shift Lead; otherwise
+     * PW_Error_Feature_Off.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param shiftId Shift id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -38,8 +41,8 @@ public inherited sharing class PW_HoursApprovalServiceStub implements PW_IHoursA
     }
 
     /**
-     * Not built yet: a lead approves or rejects hours on a shift they lead, when the org lets leads
-     * approve.
+     * Not built yet: a lead approves or rejects hours on a shift they lead, when Who Approves Hours
+     * is Shift Lead. A rejection needs a note. Totals and awards follow as in decideHours.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param decision Decision.
      * @return never returns; throws PW_Error_Not_Implemented

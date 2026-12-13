@@ -11,7 +11,8 @@
  */
 public interface PW_IEventRegistrationDoorService {
     /**
-     * Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app).
+     * Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app). Admitting marks
+     * the Registration Attended and stamps each Attendee's check-in time.
      *
      * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param eventId Event id.

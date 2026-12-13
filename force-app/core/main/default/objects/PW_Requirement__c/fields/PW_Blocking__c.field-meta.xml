@@ -5,7 +5,5 @@
     <defaultValue>true</defaultValue>
     <inlineHelpText>When checked, nobody can book until this is met. When cleared, it only shows as a reminder.</inlineHelpText>
     <label>Blocking</label>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Checkbox</type>
 </CustomField>

@@ -176,6 +176,17 @@ private class PW_ConsolePortalIdentityResourceTest {
         public Integer revokeSessions(List<Id> contactIds) {
             return (Integer) RECORDER.answer('revokeSessions', new List<Object>{ contactIds }, 1);
         }
+
+        /**
+         * Records PortalIdentity.issueWelcomeLinks and answers with a sample.
+         * @param contactIds Contact ids. At most 200 items.
+         * @return one entry per item: a one-time portal link for a newly approved volunteer. The
+         *     link key is in loginLink once, after the "#"; the org stores only its digest. Callers
+         *     pass it straight into the welcome email and keep no copy.
+         */
+        public List<PW_WelcomeLinkDto> issueWelcomeLinks(List<Id> contactIds) {
+            return (List<PW_WelcomeLinkDto>) RECORDER.answer('issueWelcomeLinks', new List<Object>{ contactIds }, new List<PW_WelcomeLinkDto>{ new PW_WelcomeLinkDto() });
+        }
     }
 
     private class ProfileDouble implements PW_IPortalIdentityProfileService {

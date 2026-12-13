@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_SettingChangeDto {
     /**
-     * Setting key. At most 60 characters.
+     * A setting key (score/model/README.md). At most 60 characters.
      */
     @AuraEnabled
     public String settingKey;

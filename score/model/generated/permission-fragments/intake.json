@@ -27,6 +27,11 @@
           "editable": true
         },
         {
+          "field": "PW_Application_Answer__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Application__c.PW_Chapter__c",
           "readable": true,
           "editable": true
@@ -53,6 +58,11 @@
         },
         {
           "field": "PW_Application__c.PW_Reviewer__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Application__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -92,6 +102,11 @@
           "editable": true
         },
         {
+          "field": "PW_Form_Question__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Intake_Form__c.PW_Active__c",
           "readable": true,
           "editable": true
@@ -118,6 +133,11 @@
         },
         {
           "field": "PW_Intake_Form__c.PW_Program__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Intake_Form__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },

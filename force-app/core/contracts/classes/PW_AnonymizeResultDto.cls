@@ -30,4 +30,16 @@ public inherited sharing class PW_AnonymizeResultDto {
      */
     @AuraEnabled
     public Integer sessionsRevoked;
+
+    /**
+     * Waivers kept.
+     */
+    @AuraEnabled
+    public Integer waiversKept;
+
+    /**
+     * PW_Error_Drq_Waiver_Hold when waivers were kept. Optional.
+     */
+    @AuraEnabled
+    public String errorKey;
 }

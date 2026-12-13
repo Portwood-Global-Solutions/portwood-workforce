@@ -121,7 +121,7 @@ objects:
       PW_Visibility__c:
         type: Picklist
         label: Who Can See It
-        values: [Public, Volunteers Only, Invite Only]
+        valueSet: PW_Visibility
         default: Public
         help: Invite Only events never appear in public lists.
         sample: { kind: pick, weights: [85, 10, 5] }
@@ -354,7 +354,11 @@ objects:
       PW_Source__c:
         type: Picklist
         label: Source
-        values: [Portal, Console, Kiosk, Walk-Up]
+        values:
+          - { value: Portal, description: Signed up on the portal. }
+          - { value: Console, description: Signed up by staff in the Console. }
+          - { value: Kiosk, description: Signed up at a kiosk. }
+          - { value: Walk-Up, description: Signed up at the door. }
         default: Portal
         help: Where the registration came in.
         sample: { kind: pick, weights: [80, 10, 5, 5] }

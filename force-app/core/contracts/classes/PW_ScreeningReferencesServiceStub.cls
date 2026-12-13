@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_ScreeningReferencesServiceStub implements PW_IScreeningReferencesService {
     /**
-     * Not built yet: email referees a single-use link to the reference form.
+     * Not built yet: email referees a single-use link to the reference form (PW_Reference_Request,
+     * sent to the referee's address). The link expires after Reference Link Lifetime (Days).
      * @param requests Requests. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

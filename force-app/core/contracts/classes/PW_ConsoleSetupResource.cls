@@ -107,7 +107,7 @@ global with sharing class PW_ConsoleSetupResource {
 
     /**
      * The JSON body of Setup.setFeatures: switch parts of Portwood on or off; menus show only what
-     * is on.
+     * is on. The last toggle for a feature key wins.
      *
      * Callers: staff. Budget: 1 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin,
      * PW_Error_Set_Unknown_Setting.
@@ -143,10 +143,12 @@ global with sharing class PW_ConsoleSetupResource {
     }
 
     /**
-     * The JSON body of Setup.assignPermissions: give users Portwood permission set groups.
+     * The JSON body of Setup.assignPermissions: give users Portwood permission set groups. A user
+     * who is inactive or cannot be found fails alone (PW_Error_Not_Found in its RecordResult); the
+     * other rows still save.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Set_Not_Admin,
-     * PW_Error_Too_Many.
+     * PW_Error_Too_Many, PW_Error_Not_Found.
      */
     public class AssignPermissionsCall implements PW_ContractSupport.Call {
         public List<PW_PermissionAssignmentDto> assignments;
@@ -212,7 +214,9 @@ global with sharing class PW_ConsoleSetupResource {
 
     /**
      * The JSON body of Setup.loadSampleData: load realistic sample programs, shifts, volunteers,
-     * and hours through the sample data generator.
+     * and hours through the sample data generator. The call queues PW_SampleDataJob, which inserts
+     * the records in steps in the background, and answers how many records it will load (Small
+     * about 500, Medium about 2,000, Large about 10,000).
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
      */

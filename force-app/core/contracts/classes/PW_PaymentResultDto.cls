@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_PaymentResultDto {
     /**
-     * Request key. At most 64 characters.
+     * The Correlation ID from the checkout request. At most 64 characters.
      */
     @AuraEnabled
     public String requestKey;
@@ -20,7 +20,7 @@ public inherited sharing class PW_PaymentResultDto {
     public Id registrationId;
 
     /**
-     * Status. One of: Pending, Paid, Failed, Refunded.
+     * Status. One of: Pending, Paid, Refunded, Failed, Cancelled.
      */
     @AuraEnabled
     public String status;

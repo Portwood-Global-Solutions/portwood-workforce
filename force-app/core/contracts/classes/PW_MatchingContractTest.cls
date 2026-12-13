@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_MatchingServices, ApexClass:PW_MatchingRankingServiceStub, ApexClass:PW_MatchingSkillsServiceStub')
+@IsTest(testFor='ApexClass:PW_MatchingController, ApexClass:PW_MatchingServices, ApexClass:PW_MatchingRankingServiceStub, ApexClass:PW_MatchingSkillsServiceStub')
 private class PW_MatchingContractTest {
 
     private static User runner() {
@@ -23,6 +23,19 @@ private class PW_MatchingContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_MatchingServices.ranking(), PW_IMatchingRankingService.class, 'The registry should hand out the Ranking part');
             Assert.isInstanceOfType(PW_MatchingServices.skills(), PW_IMatchingSkillsService.class, 'The registry should hand out the Skills part');
+        }
+    }
+
+    @IsTest
+    static void getSkillsAndAvailabilityReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_MatchingController.getSkillsAndAvailability(null);
+                Assert.fail('getSkillsAndAvailability should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Matching.getSkillsAndAvailability', PW_ContractSupport.lastNotImplemented, 'The controller should call getSkillsAndAvailability on the service');
+            }
         }
     }
 
@@ -70,7 +83,7 @@ private class PW_MatchingContractTest {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_MatchingServices.ranking().recommendShifts(null, null);
+                PW_MatchingServices.ranking().recommendShifts(null, null, null);
                 Assert.fail('recommendShifts should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Matching.recommendShifts', PW_ContractSupport.lastNotImplemented, 'The Ranking part should answer recommendShifts');
@@ -100,19 +113,6 @@ private class PW_MatchingContractTest {
                 Assert.fail('saveMySkillsAndAvailability should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Matching.saveMySkillsAndAvailability', PW_ContractSupport.lastNotImplemented, 'The Skills part should answer saveMySkillsAndAvailability');
-            }
-        }
-    }
-
-    @IsTest
-    static void getSkillsAndAvailabilityReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_MatchingServices.skills().getSkillsAndAvailability(null);
-                Assert.fail('getSkillsAndAvailability should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Matching.getSkillsAndAvailability', PW_ContractSupport.lastNotImplemented, 'The Skills part should answer getSkillsAndAvailability');
             }
         }
     }

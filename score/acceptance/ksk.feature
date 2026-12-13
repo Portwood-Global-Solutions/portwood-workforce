@@ -23,7 +23,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Kiosk.registerDevice with:
       """json
       {
@@ -56,7 +56,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | problem                                  |
       | the name is blank                        |
@@ -76,7 +76,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a staff user "Una Unlisted" with no Portwood permission set
     When "Una Unlisted" calls Kiosk.registerDevice for "Back Door Tablet" at Location "North Warehouse"
     Then the call is refused
@@ -91,7 +91,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 Kiosk Devices at Location "North Warehouse"
     When "Casey Coordinator" calls Kiosk.registerDevice for "Tablet 201" at Location "North Warehouse"
     Then the call uses at most 2 SOQL queries, 1 DML statement, and 500 ms of CPU
@@ -105,7 +105,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Last Seen At 10 minutes ago
     And a Kiosk Device "Old Tablet" at Location "South Pantry" with Active false
     When "Casey Coordinator" calls Kiosk.listDevices
@@ -124,7 +124,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" that is unlocked with 2 open Portal Sessions with Sign-In Type "Kiosk"
     When "Casey Coordinator" calls Kiosk.retireDevice with the Id of Kiosk Device "Front Desk Tablet"
     Then the call succeeds and returns a KioskDeviceView with status "Retired"
@@ -140,7 +140,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     When "Casey Coordinator" calls Kiosk.retireDevice with the Id of a deleted Kiosk Device
     Then the call is refused with "PW_Error_Not_Found"
 
@@ -153,7 +153,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Casey Coordinator" registered Kiosk Device "Front Desk Tablet" at Location "North Warehouse" and got its device key and unlock code
     And nobody is signed in to the portal
     When the tablet posts to portwood/v1/kiosk/unlockKiosk with:
@@ -174,7 +174,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a registered Kiosk Device "Front Desk Tablet" with its device key and unlock code
     When the tablet posts to portwood/v1/kiosk/unlockKiosk with the right device key and the unlock code "000000"
     Then the answer is HTTP 400 with label key "PW_Error_Ksk_Locked"
@@ -189,7 +189,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a registered Kiosk Device "Front Desk Tablet" that was already unlocked once with its unlock code
     And Kiosk Device "Front Desk Tablet" has Unlocked On set
     When a second tablet posts to portwood/v1/kiosk/unlockKiosk with the same device key and unlock code
@@ -204,7 +204,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a registered Kiosk Device "Front Desk Tablet" with its device key and unlock code
     And "Casey Coordinator" retired Kiosk Device "Front Desk Tablet"
     When the tablet posts to portwood/v1/kiosk/unlockKiosk with that device key and unlock code
@@ -220,7 +220,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a registered Kiosk Device "Front Desk Tablet" with its device key and unlock code
     And the Portwood Settings Kiosk Unlock Tries per Hour is 5
     And the tablet already sent 5 wrong unlock codes for that device key from the same IP this hour
@@ -242,7 +242,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Avery Rhodes" with an Assignment on a Shift "South Sort" today at Location "South Pantry"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/searchRoster with:
@@ -263,7 +263,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/searchRoster with searchText set to the QR code of "Ava Reed"'s Assignment
     Then the answer is HTTP 200 with one KioskSearchResult for "Ava R."
@@ -277,7 +277,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/searchRoster with searchText ""
     Then the answer is HTTP 400 with label key "PW_Error_Validation"
@@ -291,7 +291,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 volunteers named "Sam Test 1" to "Sam Test 200" with Assignments on Shift "Today Sort"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/searchRoster with searchText "Sam"
@@ -306,7 +306,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Waiver Template "Warehouse Waiver" required for Role "Sorter"
     And "Ava Reed" has no Waiver Signature for "Warehouse Waiver"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
@@ -325,7 +325,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Avery Rhodes" with an Assignment on a Shift "South Sort" today at Location "South Pantry"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskCheckIn with the Id of "Avery Rhodes"'s Assignment
@@ -341,7 +341,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskCheckIn with the Contact Id of "Ava Reed" as the assignmentId
     Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
@@ -355,7 +355,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed"'s Assignment on Shift "Today Sort" has Status "Checked In" and Check-In Time 3 hours ago
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskCheckOut with the Id of "Ava Reed"'s Assignment
@@ -372,7 +372,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed"'s Assignment on Shift "Today Sort" has Status "Checked In"
     And "Ava Reed" has an Equipment Loan for Equipment "Safety Vest" with Status "Out" on that Assignment
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
@@ -388,7 +388,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed"'s Assignment on Shift "Today Sort" has Status "Confirmed"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskCheckOut with the Id of "Ava Reed"'s Assignment
@@ -404,7 +404,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Waiver Template "Warehouse Waiver" required for Role "Sorter"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Modes "Walk-Ins" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskWalkIn with:
@@ -434,7 +434,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Contact "Wes Walker" with Email "wes.walker@example.org"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskWalkIn for "Wes Walker" with email "wes.walker@example.org" on Shift "Today Sort"
@@ -450,7 +450,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Shift "South Sort" today at Location "South Pantry"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     And these cases, each tried on its own:
@@ -472,7 +472,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an Event "Spring Gala" at Location "North Warehouse" that starts in 1 hour with Status "Published"
     And a Registration for "Ava Reed" on Event "Spring Gala" with Status "Registered", Party Size 3, and QR Code "GALA-0001"
     And a Kiosk Device "Gala Door" for Event "Spring Gala" with Modes "Tickets" is unlocked with a kiosk session
@@ -493,7 +493,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an Event "Spring Gala" with Status "Published" and an Event "Fall Fair" with Status "Published"
     And a Kiosk Device "Gala Door" for Event "Spring Gala" with Modes "Tickets" is unlocked with a kiosk session
     And these cases, each tried on its own:
@@ -515,7 +515,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Gala Door" with Modes "Tickets" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskScanTicket with ticketCode ""
     Then the answer is HTTP 400 with label key "PW_Error_Validation"
@@ -529,7 +529,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an Equipment "Safety Vest" kept at Location "North Warehouse" with How Many 1
     And "Ava Reed"'s Assignment on Shift "Today Sort" has Status "Checked In"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
@@ -549,7 +549,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has an Equipment Loan for Equipment "Safety Vest" with Status "Out" on her Assignment on Shift "Today Sort"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskEquipment with action "Return" for "Safety Vest" and "Ava Reed"'s Assignment
@@ -565,7 +565,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an Equipment "Safety Vest" kept at Location "North Warehouse" with How Many 1
     And a volunteer "Ben Ortiz" has an Equipment Loan for "Safety Vest" with Status "Out"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
@@ -582,7 +582,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And an Equipment "Pantry Cart" kept at Location "South Pantry"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/kioskEquipment with action "CheckOut" for "Pantry Cart" and "Ava Reed"'s Assignment
@@ -598,7 +598,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse"
     And these cases, each tried on its own:
       | operation       | session                                                                  |
@@ -638,7 +638,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And Shift "Today Sort" has Lead Volunteer "Leo Lead"
     And "Ava Reed" has Emergency Contact Name "Al Reed" and Emergency Contact Phone "555-0110"
@@ -678,7 +678,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And a Shift "South Sort" today at Location "South Pantry" with Lead Volunteer "Rita Other"
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -695,7 +695,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And Shift "Today Sort" has Lead Volunteer "Leo Lead"
     And a volunteer "Ben Ortiz" with an Assignment on Shift "Today Sort" with Status "Confirmed"
@@ -725,7 +725,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     When the kiosk posts to portwood/v1/kiosk/syncOfflineActions with one CheckIn for "Ava Reed"'s Assignment at 10 minutes ago with clientRef "kiosk-0001"
     Then the answer is HTTP 200 with 1 RosterActionResult whose status is "Checked In"
@@ -740,7 +740,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And Shift "Today Sort" has Lead Volunteer "Leo Lead"
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -759,7 +759,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And Shift "Today Sort" has Lead Volunteer "Leo Lead"
     And a volunteer "Avery Rhodes" with an Assignment on a Shift "South Sort" today led by "Rita Other"
@@ -778,7 +778,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
     When "Leo Lead" posts to portwood/v1/kiosk/syncOfflineActions with 201 actions
@@ -794,7 +794,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And "Leo Lead" leads a Shift "Big Sort" today with 200 Assignments with Status "Confirmed"
     And "Leo Lead" has a portal session with Sign-In Type "Lead"
@@ -811,7 +811,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked
     And Shift "Today Sort" has Lead Volunteer "Leo Lead"
     And these cases, each tried on its own:
@@ -844,8 +844,8 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Andy Admin" with the "Portwood Admin" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Andy Admin" with the "Portwood Admin" permission set group
     And "Andy Admin" is signed in to the Console
     When "Andy Admin" opens the Console at "#/kiosks", starts Set up a kiosk, names it "Front Desk Tablet", picks Location "North Warehouse", clicks the blue button through Publish, closes the code, and reopens "Front Desk Tablet"
     Then the setup showed the kiosk link and the unlock code once
@@ -861,7 +861,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked with a kiosk session
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/kiosks", picks "Front Desk Tablet", clicks Turn off, and confirms
@@ -877,7 +877,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" with Last Seen At 10 minutes ago
     And a Kiosk Device "Back Door Tablet" that was never unlocked
     When "Casey Coordinator" opens the Console at "#/kiosks"
@@ -893,7 +893,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | operation      | labelKey            | message                                                  |
       | registerDevice | PW_Error_Validation | Something needs a fix. Check the answers marked in red.  |
@@ -911,7 +911,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Kiosk.listDevices returns 200 kiosks
     When "Casey Coordinator" opens the Console at "#/kiosks"
     Then the list is paged, sorted, and every row is reachable by keyboard
@@ -930,7 +930,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" is unlocked on the tablet at "#/kiosk"
     When "Ava Reed" types "Ava" on the kiosk, taps "Ava R." for "Today Sort", and taps the blue button
     Then the kiosk says "Ava R." is checked in
@@ -946,7 +946,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Waiver Template "Warehouse Waiver" required for Role "Sorter"
     And a Kiosk Device "Front Desk Tablet" at Location "North Warehouse" with Modes "Walk-Ins" is unlocked on the tablet at "#/kiosk"
     When a walk-up taps I'm new, enters "Wes Walker" for "Today Sort", signs "Warehouse Waiver" on the next step, and taps the blue button
@@ -963,7 +963,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" that "Casey Coordinator" retired
     When someone opens the kiosk link for "Front Desk Tablet" at "#/kiosk" and enters its unlock code
     Then the kiosk shows "This kiosk was turned off. Ask a coordinator to set it up again."
@@ -978,7 +978,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | operation    | labelKey                | message                                                             |
       | unlockKiosk  | PW_Error_Ksk_Locked     | This kiosk is locked. Enter the unlock code.                        |
@@ -998,7 +998,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the tablet has no kiosk session
     When someone opens the portal at "#/kiosk"
     Then the page shows the unlock screen
@@ -1014,7 +1014,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" is unlocked on the tablet at "#/kiosk"
     And its Portal Session is revoked
     When someone searches for "Ava" on the kiosk
@@ -1030,7 +1030,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Kiosk Device "Front Desk Tablet" is unlocked on the tablet at "#/kiosk"
     When someone uses the kiosk at 320 px wide with the browser zoomed to 200% using only the keyboard
     Then every control is reachable with visible focus and nothing is cut off
@@ -1045,7 +1045,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Kiosk.searchRoster returns 200 results
     When someone searches on the kiosk at "#/kiosk"
     Then the list is paged, sorted by name, and every row is reachable by keyboard
@@ -1063,7 +1063,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Leo Lead" with Lead Volunteer checked who leads Shift "Today Sort"
     And "Leo Lead" is signed in to the portal lead tools and opened "#/lead/offline" for "Today Sort" while online
     When the device goes offline, "Leo Lead" checks in "Ava Reed", and the device comes back online
@@ -1080,7 +1080,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Leo Lead" checked in "Ava Reed" offline at "#/lead/offline"
     When the device reconnects and the same offline check-in is sent twice
     Then "Ava Reed"'s Assignment has one Check-In Time
@@ -1095,7 +1095,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Leo Lead" cached the roster for "Today Sort" at "#/lead/offline" today
     When "Leo Lead" opens "#/lead/offline" after midnight in Location "North Warehouse"'s time zone with the device offline
     Then the page says the saved roster is out of date and shows no names or emergency contacts
@@ -1110,7 +1110,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And these cases, each tried on its own:
       | operation          | labelKey                    | message                                                             |
       | getOfflineRoster   | PW_Error_Not_Authorized     | You can't do that. Sign in again, or ask a coordinator for access.  |
@@ -1129,7 +1129,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And nobody is signed in to the portal
     When the visitor opens the portal at "#/lead/offline"
     Then the page shows Sign in
@@ -1144,7 +1144,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Leo Lead" is signed in to the portal lead tools
     And his Portal Session is revoked
     When "Leo Lead" opens the portal at "#/lead/offline"
@@ -1160,7 +1160,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Leo Lead" is signed in to the portal lead tools
     When "Leo Lead" opens "#/lead/offline" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
     Then every control is reachable with visible focus and nothing is cut off
@@ -1175,7 +1175,7 @@ Feature: Check-in kiosks and offline check-in
     And a Location "South Pantry" with Time Zone "America/Chicago"
     And a Shift "Today Sort" for Role "Sorter" at Location "North Warehouse" that starts in 30 minutes and ends in 4 hours
     And a volunteer "Ava Reed" with an Assignment on Shift "Today Sort" with Status "Confirmed"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And Kiosk.syncOfflineActions returns 200 RosterActionResults
     When "Leo Lead" reconnects at "#/lead/offline"
     Then the results list is paged and every row is reachable by keyboard

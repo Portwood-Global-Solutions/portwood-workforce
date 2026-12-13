@@ -10,18 +10,35 @@
  */
 public interface PW_IKioskOfflineService {
     /**
-     * Today's roster for a lead's device to cache, with emergency contacts.
+     * Today's roster for a lead's device to cache, with emergency contacts, until the end of the
+     * day.
      *
      * Callers: leadToken. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param shiftId Shift id.
-     * @return today's roster for the device to cache, with emergency contacts for leads only.
+     * @return today's roster for one shift, for the device to cache until expiresAt (the end of the
+     *     shift's day at its location). Emergency contacts are filled for leads only; a kiosk gets
+     *     none.
      */
     PW_OfflineRosterDto getOfflineRoster(PW_Identity identity, Id shiftId);
 
     /**
-     * Replay check-ins made without signal, once each, in the order they happened.
+     * Today's rosters at the kiosk's place, for the kiosk to cache until the end of the day. No
+     * emergency contacts.
+     *
+     * Callers: kioskToken. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized.
+     * @param identity the resolved portal identity; limit every read and write to it
+     * @return one entry per item: today's roster for one shift, for the device to cache until
+     *     expiresAt (the end of the shift's day at its location). Emergency contacts are filled for
+     *     leads only; a kiosk gets none.
+     */
+    List<PW_OfflineRosterDto> getKioskOfflineRoster(PW_Identity identity);
+
+    /**
+     * Replay check-ins made without signal, once each, in the order they happened. A lead replays
+     * for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in
+     * the Assignment's Offline Actions Applied is skipped and reported as done.
      *
      * Callers: leadToken, kioskToken. Budget: 4 SOQL, 2 DML, 3000 ms CPU. Errors:
      * PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Too_Many.

@@ -46,7 +46,10 @@ objects:
       PW_Status__c:
         type: Picklist
         label: Status
-        values: [Draft, Active, Retired]
+        values:
+          - { value: Draft, description: A version being written. Nobody signs it yet. }
+          - { value: Active, description: The version people sign now. }
+          - { value: Retired, description: An older version. Past signatures still count until they expire. }
         default: Draft
         required: true
         history: true
@@ -78,9 +81,7 @@ objects:
       PW_Language__c:
         type: Picklist
         label: Language
-        values:
-          - { value: en_US, label: English }
-          - { value: es, label: Spanish }
+        valueSet: PW_Language
         default: en_US
         help: The language this version is written in.
         sample: { kind: pick, weights: [85, 15] }
@@ -128,7 +129,11 @@ objects:
       PW_Status__c:
         type: Picklist
         label: Status
-        values: [Pending, Valid, Expired, Revoked]
+        values:
+          - { value: Pending, description: Waiting for the signature to be confirmed. }
+          - { value: Valid, description: Signed and current. Counts for eligibility. }
+          - { value: Expired, description: The signature is older than the waiver allows. }
+          - { value: Revoked, description: Withdrawn by staff or replaced by a new version. }
         default: Pending
         required: true
         history: true
@@ -140,7 +145,12 @@ objects:
         values: [Self, Guardian]
         default: Self
         help: Self when the person signed for themselves, Guardian when a parent or guardian signed for a minor.
-        sample: { kind: pick, weights: [85, 15] }
+        sample:
+          kind: byAge
+          contact: PW_Contact__c
+          minorBelow: 18
+          minor: { kind: const, value: Guardian }
+          adult: { kind: const, value: Self }
       PW_Guardian__c:
         type: Lookup(Contact)
         label: Guardian
@@ -148,7 +158,12 @@ objects:
         relationshipLabel: Waivers Signed as Guardian
         help: The parent or guardian who signed for a minor.
         sensitive: { level: Confidential, compliance: [PII, COPPA] }
-        sample: { kind: parent, blank: 0.85 }
+        sample:
+          kind: byAge
+          contact: PW_Contact__c
+          minorBelow: 18
+          minor: { kind: copy, from: PW_Contact__c, field: PW_Guardian__c }
+          adult: { kind: blank }
       PW_Accepted_On__c:
         type: DateTime
         label: Signed On
@@ -329,7 +344,7 @@ objects:
       eventStaff: R
       safetyOfficer: R
       portal: R
-    sample: { count: 20, fixtures: 4 }
+    sample: { count: 20, fixtures: 4, unique: [PW_Role__c, PW_Requirement__c] }
     fields:
       PW_Role__c:
         type: MasterDetail(PW_Role__c)
@@ -384,7 +399,11 @@ objects:
       PW_Status__c:
         type: Picklist
         label: Status
-        values: [Pending, Valid, Expired, Failed]
+        values:
+          - { value: Pending, description: Sent in; staff have not checked it yet. }
+          - { value: Valid, description: Checked and current. Counts for eligibility. }
+          - { value: Expired, description: Past its expiry date. }
+          - { value: Failed, description: Staff checked it and could not accept it. }
         default: Pending
         required: true
         history: true

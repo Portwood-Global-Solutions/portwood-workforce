@@ -14,13 +14,19 @@ public inherited sharing class PW_CredentialDecisionDto {
     public List<Id> credentialIds;
 
     /**
-     * Status. One of: Pending, Valid, Expired, Failed.
+     * Valid to approve. One of: Pending, Valid, Expired, Failed.
      */
     @AuraEnabled
     public String status;
 
     /**
-     * Note. At most 1000 characters. Optional.
+     * Sets or corrects Expires On when approving. Optional.
+     */
+    @AuraEnabled
+    public Date expiresOn;
+
+    /**
+     * Required to decline; goes in the email. At most 1000 characters. Optional.
      */
     @AuraEnabled
     public String note;

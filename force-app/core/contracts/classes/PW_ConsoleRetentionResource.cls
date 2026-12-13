@@ -50,11 +50,13 @@ global with sharing class PW_ConsoleRetentionResource {
     }
 
     /**
-     * The JSON body of Retention.sendNudges: send a personal nudge or a template to lapsed
-     * volunteers.
+     * The JSON body of Retention.sendNudges: send a nudge template, with an optional personal note,
+     * to lapsed volunteers. People who have not opted in to news email are skipped (their
+     * RecordResult says why), and each person reached gets Last Nudged On set to now. Any other
+     * template key answers PW_Error_Validation.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Msg_No_Recipients.
+     * PW_Error_Msg_No_Recipients, PW_Error_Validation.
      */
     public class SendNudgesCall implements PW_ContractSupport.Call {
         public PW_NudgeRequestDto request;
@@ -71,7 +73,7 @@ global with sharing class PW_ConsoleRetentionResource {
     /**
      * The JSON body of Retention.addStaffNote: add a private staff note to a volunteer.
      *
-     * Callers: staff. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff, lwc. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Validation.
      */
     public class AddStaffNoteCall implements PW_ContractSupport.Call {
         public PW_StaffNoteInputDto input;
@@ -88,7 +90,7 @@ global with sharing class PW_ConsoleRetentionResource {
     /**
      * The JSON body of Retention.listStaffNotes: a volunteer's private staff notes, newest first.
      *
-     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 1 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class ListStaffNotesCall implements PW_ContractSupport.Call {
         public Id contactId;
@@ -106,7 +108,7 @@ global with sharing class PW_ConsoleRetentionResource {
      * The JSON body of Retention.tagRecords: put tags on volunteers, programs, roles, or shifts;
      * new tags are made as needed.
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff, lwc. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Ret_Tag_Too_Long, PW_Error_Ret_Untaggable_Record.
      */
     public class TagRecordsCall implements PW_ContractSupport.Call {
@@ -124,7 +126,7 @@ global with sharing class PW_ConsoleRetentionResource {
     /**
      * The JSON body of Retention.listTags: tags with how often each is used.
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 300 ms CPU.
+     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 300 ms CPU.
      */
     public class ListTagsCall implements PW_ContractSupport.Call {
         /**

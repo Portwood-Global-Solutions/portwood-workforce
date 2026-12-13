@@ -211,7 +211,7 @@ operations:
   getSkillsAndAvailability:
     part: Skills
     summary: One volunteer's skills and availability (Volunteer 360 Skills and Availability tab).
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:

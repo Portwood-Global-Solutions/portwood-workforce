@@ -32,7 +32,9 @@ public inherited sharing class PW_ScanResultDto {
     public Integer partySize;
 
     /**
-     * Message key.
+     * The label key for the outcome, in score/labels/errors-event-registration.yaml:
+     * events.scan.admitted, events.scan.alreadyAdmitted, events.scan.wrongEvent,
+     * events.scan.cancelled, or events.scan.notFound.
      */
     @AuraEnabled
     public String messageKey;

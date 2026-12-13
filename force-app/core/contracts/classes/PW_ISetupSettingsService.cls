@@ -29,11 +29,12 @@ public interface PW_ISetupSettingsService {
     PW_SettingsSaveResultDto saveSettings(List<PW_SettingChangeDto> changes);
 
     /**
-     * Switch parts of Portwood on or off; menus show only what is on.
+     * Switch parts of Portwood on or off; menus show only what is on. The last toggle for a feature
+     * key wins.
      *
      * Callers: staff. Budget: 1 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin,
      * PW_Error_Set_Unknown_Setting.
-     * @param toggles Toggles. At most 200 items.
+     * @param toggles Toggles. At most 20 items.
      * @return settings are custom metadata, so saving is a short background deployment.
      */
     PW_SettingsSaveResultDto setFeatures(List<PW_FeatureToggleDto> toggles);

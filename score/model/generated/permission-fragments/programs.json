@@ -7,6 +7,11 @@
       "customSettings": [],
       "fieldPermissions": [
         {
+          "field": "PW_Chapter_Follow__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Chapter__c.PW_Active__c",
           "readable": true,
           "editable": true
@@ -37,6 +42,16 @@
           "editable": true
         },
         {
+          "field": "PW_Chapter__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Chapter__c.PW_Sharing_Group_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Closed_Date__c.PW_Location__c",
           "readable": true,
           "editable": true
@@ -48,6 +63,11 @@
         },
         {
           "field": "PW_Closed_Date__c.PW_Reason__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Closed_Date__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -68,6 +88,11 @@
         },
         {
           "field": "PW_Invite__c.PW_Role__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Invite__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -118,6 +143,11 @@
         },
         {
           "field": "PW_Location__c.PW_Is_Virtual__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Location__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -182,6 +212,11 @@
           "editable": true
         },
         {
+          "field": "PW_Program__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": true
+        },
+        {
           "field": "PW_Program__c.PW_Show_On_Portal__c",
           "readable": true,
           "editable": true
@@ -198,6 +233,11 @@
         },
         {
           "field": "PW_Role_Skill__c.PW_Importance__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Role_Skill__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -233,6 +273,11 @@
         },
         {
           "field": "PW_Role__c.PW_Minimum_Age__c",
+          "readable": true,
+          "editable": true
+        },
+        {
+          "field": "PW_Role__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
@@ -365,6 +410,11 @@
           "field": "PW_Chapter__c.PW_Region__c",
           "readable": true,
           "editable": true
+        },
+        {
+          "field": "PW_Chapter__c.PW_Sharing_Group_Id__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Closed_Date__c.PW_Location__c",
@@ -697,6 +747,11 @@
           "editable": false
         },
         {
+          "field": "PW_Chapter__c.PW_Sharing_Group_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Closed_Date__c.PW_Location__c",
           "readable": true,
           "editable": false
@@ -921,7 +976,7 @@
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
-          "viewAllRecords": false,
+          "viewAllRecords": true,
           "modifyAllRecords": false
         },
         {
@@ -975,6 +1030,11 @@
         },
         {
           "field": "PW_Chapter__c.PW_Region__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Chapter__c.PW_Sharing_Group_Id__c",
           "readable": true,
           "editable": false
         },
@@ -1242,7 +1302,7 @@
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
-          "viewAllRecords": false,
+          "viewAllRecords": true,
           "modifyAllRecords": false
         },
         {
@@ -1296,6 +1356,11 @@
         },
         {
           "field": "PW_Chapter__c.PW_Region__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Chapter__c.PW_Sharing_Group_Id__c",
           "readable": true,
           "editable": false
         },
@@ -1630,6 +1695,11 @@
           "editable": false
         },
         {
+          "field": "PW_Chapter__c.PW_Sharing_Group_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Location__c.PW_Active__c",
           "readable": true,
           "editable": false
@@ -1825,7 +1895,7 @@
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
-          "viewAllRecords": false,
+          "viewAllRecords": true,
           "modifyAllRecords": false
         },
         {
@@ -1870,6 +1940,11 @@
         },
         {
           "field": "PW_Chapter__c.PW_Region__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Chapter__c.PW_Sharing_Group_Id__c",
           "readable": true,
           "editable": false
         },

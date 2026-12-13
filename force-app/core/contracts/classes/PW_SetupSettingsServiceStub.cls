@@ -25,8 +25,9 @@ public inherited sharing class PW_SetupSettingsServiceStub implements PW_ISetupS
     }
 
     /**
-     * Not built yet: switch parts of Portwood on or off; menus show only what is on.
-     * @param toggles Toggles. At most 200 items.
+     * Not built yet: switch parts of Portwood on or off; menus show only what is on. The last
+     * toggle for a feature key wins.
+     * @param toggles Toggles. At most 20 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public PW_SettingsSaveResultDto setFeatures(List<PW_FeatureToggleDto> toggles) {

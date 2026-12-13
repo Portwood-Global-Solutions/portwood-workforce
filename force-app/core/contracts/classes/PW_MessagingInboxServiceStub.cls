@@ -17,7 +17,8 @@ public inherited sharing class PW_MessagingInboxServiceStub implements PW_IMessa
     }
 
     /**
-     * Not built yet: a coordinator answers a volunteer; the reply is logged on the thread.
+     * Not built yet: a coordinator answers a volunteer by email (template PW_Staff_Reply); the
+     * reply is logged on the thread.
      * @param reply Reply.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -28,18 +28,23 @@ public inherited sharing class PW_ProviderSlotsStipendsServiceStub implements PW
     }
 
     /**
-     * Not built yet: approve or reject claims.
+     * Not built yet: approve or reject claims, saving the note as Decision Note. Approving a claim
+     * that puts the person over the Yearly Stipend Limit in Portwood Settings needs a note, or that
+     * row fails with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or
+     * PW_Claim_Rejected.
      * @param claimIds Claim ids. At most 200 items.
      * @param outcome Outcome. One of: Approved, Declined.
+     * @param note Note. At most 255 characters. Optional.
      * @return never returns; throws PW_Error_Not_Implemented
      */
-    public List<PW_RecordResultDto> decideExpenseClaims(List<Id> claimIds, String outcome) {
+    public List<PW_RecordResultDto> decideExpenseClaims(List<Id> claimIds, String outcome, String note) {
         throw PW_ContractSupport.notImplemented('ProviderSlots.decideExpenseClaims');
     }
 
     /**
-     * Not built yet: gather approved stipends and claims for a period into payouts, checking
-     * year-to-date thresholds.
+     * Not built yet: gather approved stipends and claims for a period into payouts, checking each
+     * person's year-to-date total against the Yearly Stipend Limit in Portwood Settings and
+     * checking Over Yearly Limit on any payout that goes over.
      * @param range Range.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -57,7 +62,8 @@ public inherited sharing class PW_ProviderSlotsStipendsServiceStub implements PW
     }
 
     /**
-     * Not built yet: store payout results from the org's payment tool.
+     * Not built yet: store payout results from the org's payment tool, through the invocable action
+     * only. Paid sends PW_Payout_Paid.
      * @param results Results. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

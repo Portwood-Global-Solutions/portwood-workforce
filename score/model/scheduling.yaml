@@ -109,7 +109,7 @@ objects:
       PW_Visibility__c:
         type: Picklist
         label: Who Can See It
-        values: [Same as Role, Public, Volunteers Only, Invite Only]
+        valueSet: PW_Shift_Visibility
         default: Same as Role
         help: Who can see the shifts this pattern makes. Each new shift gets this value.
         sample: { kind: pick, weights: [90, 5, 3, 2] }
@@ -240,7 +240,7 @@ objects:
       PW_Visibility__c:
         type: Picklist
         label: Who Can See It
-        values: [Same as Role, Public, Volunteers Only, Invite Only]
+        valueSet: PW_Shift_Visibility
         default: Same as Role
         help: Who can see this shift on the portal. Invite Only shifts never appear in public lists.
         sample: { kind: pick, weights: [90, 5, 3, 2] }
@@ -311,7 +311,7 @@ objects:
       PW_Worker_Type__c:
         type: Picklist
         label: Worker Type
-        values: [Volunteer, Staff]
+        valueSet: PW_Worker_Type
         default: Volunteer
         help: Volunteer for now. Staff is a hook so paid workers can be booked later.
         sample: { kind: const, value: Volunteer }
@@ -327,7 +327,14 @@ objects:
       PW_Source__c:
         type: Picklist
         label: Source
-        values: [Portal, Console, Kiosk, Walk-In, Auto-Fill, Swap, Import]
+        values:
+          - { value: Portal, description: Booked by the volunteer on the portal. }
+          - { value: Console, description: Booked by staff in the Console. }
+          - { value: Kiosk, description: Booked at a kiosk. }
+          - { value: Walk-In, description: Added at the door on the day. }
+          - { value: Auto-Fill, description: Filled by a coverage request or the waitlist. }
+          - { value: Swap, description: Taken over from another volunteer. }
+          - { value: Import, description: Brought in by an import. }
         default: Portal
         help: How the booking was made.
         sample: { kind: pick, weights: [60, 20, 5, 5, 5, 3, 2] }
@@ -363,7 +370,7 @@ objects:
       PW_Hours_Status__c:
         type: Picklist
         label: Hours Status
-        values: [Pending, Approved, Rejected]
+        valueSet: PW_Hours_Status
         default: Pending
         history: true
         staffOnlyEdit: true
@@ -436,7 +443,7 @@ objects:
     description: Hours not tied to a shift, such as remote work or a placement. Approved entries count toward a person's totals.
     name: { type: AutoNumber, label: Time Entry Number, format: 'TE-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -477,7 +484,7 @@ objects:
       PW_Worker_Type__c:
         type: Picklist
         label: Worker Type
-        values: [Volunteer, Staff]
+        valueSet: PW_Worker_Type
         default: Volunteer
         help: Volunteer for now. Staff is a hook so paid workers can log time later.
         sample: { kind: const, value: Volunteer }
@@ -509,7 +516,7 @@ objects:
       PW_Status__c:
         type: Picklist
         label: Status
-        values: [Pending, Approved, Rejected]
+        valueSet: PW_Hours_Status
         default: Pending
         required: true
         history: true
@@ -677,7 +684,7 @@ objects:
     description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
     name: { type: AutoNumber, label: Placement Number, format: 'PLC-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

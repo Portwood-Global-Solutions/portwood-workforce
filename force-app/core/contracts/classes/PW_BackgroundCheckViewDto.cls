@@ -32,8 +32,8 @@ public inherited sharing class PW_BackgroundCheckViewDto {
     public String packageName;
 
     /**
-     * Status. One of: Requested, Consent Pending, In Progress, Needs Review, Clear, Consider,
-     * Expired.
+     * Status. One of: Consent Needed, Requested, In Progress, Clear, Needs Review, Not Eligible,
+     * Cancelled, Expired.
      */
     @AuraEnabled
     public String status;
@@ -57,7 +57,13 @@ public inherited sharing class PW_BackgroundCheckViewDto {
     public Date expiresOn;
 
     /**
-     * Next step due. Optional.
+     * Notice sent on. Optional.
+     */
+    @AuraEnabled
+    public Date noticeSentOn;
+
+    /**
+     * Pre-Adverse Notice Sent On plus Days to Wait After Notice. Optional.
      */
     @AuraEnabled
     public Date nextStepDue;

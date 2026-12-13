@@ -3,10 +3,17 @@
  * change the contract and run the generator.
  *
  * Hands out the parts of the DataRequests service. Privacy and data care: volunteers download all
- * their data from the portal and ask for deletion; staff approve; Portwood anonymizes rather than
- * deletes where hours must be kept. Also the nightly retention purge (declined applications, old
- * message logs, old registrations) and the follow-up after a Contact merge that re-parents Portwood
- * records and rebuilds hours.
+ * their data from the portal and ask for a copy, a correction, or deletion; an admin decides;
+ * Portwood anonymizes rather than deletes where hours must be kept. The portal copy is built on
+ * demand for the signed-in person and sent back in the answer, so no copy of personal data is
+ * stored as a file and there is no link to share. Signed waivers are kept for the setting
+ * waiverRetentionYears (default 7) after they end, even when a person is anonymized. Also the
+ * nightly retention purge (declined applications after declinedRetentionDays, messages after
+ * messageRetentionDays, registrations of past events after registrationRetentionDays, error logs
+ * after errorLogRetentionDays) and the follow-up after a Contact merge that re-parents Portwood
+ * records and rebuilds hours. Request statuses: the portal files a request as Received; Verifying
+ * and In Progress are for requests staff take by email or phone and set by hand while they check
+ * who is asking.
  *
  * Each part is built by one task card as a class in force-app/core/datarequests/classes with a
  * public no-argument constructor that touches no data. Until a part is built, its generated stub

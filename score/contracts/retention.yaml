@@ -194,7 +194,7 @@ operations:
   addStaffNote:
     part: Notes
     summary: Add a private staff note to a volunteer.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       input: StaffNoteInput
@@ -206,7 +206,7 @@ operations:
   listStaffNotes:
     part: Notes
     summary: A volunteer's private staff notes, newest first.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs:
@@ -219,7 +219,7 @@ operations:
   tagRecords:
     part: Notes
     summary: Put tags on volunteers, programs, roles, or shifts; new tags are made as needed.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     inputs:
       request: TagRequest
@@ -231,7 +231,7 @@ operations:
   listTags:
     part: Notes
     summary: Tags with how often each is used.
-    callers: [staff]
+    callers: [staff, lwc]
     exposure: [aura]
     cacheable: true
     inputs: {}

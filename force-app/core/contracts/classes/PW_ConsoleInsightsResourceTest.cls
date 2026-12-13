@@ -196,9 +196,12 @@ private class PW_ConsoleInsightsResourceTest {
 
         /**
          * Records Insights.answerQuestion and answers with a sample.
-         * @param questionKey Question key. At most 80 characters.
+         * @param questionKey Question key. One of: how-many-active-people, how-many-hours,
+         *     how-many-shifts-filled, how-full-are-shifts, how-many-no-shows, how-many-new-volunteers,
+         *     how-many-lapsed, how-many-come-back.
          * @param query Query.
-         * @return the answer as a number and a chart, with the report behind it.
+         * @return the answer as a number and a chart, with the report behind it. A suppressed
+         *     answer has no value.
          */
         public PW_AnswerResultDto answerQuestion(String questionKey, PW_InsightsQueryDto query) {
             return (PW_AnswerResultDto) RECORDER.answer('answerQuestion', new List<Object>{ questionKey, query }, new PW_AnswerResultDto());

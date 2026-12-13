@@ -32,7 +32,13 @@ public inherited sharing class PW_PayoutBatchViewDto {
     public Decimal total;
 
     /**
-     * Status. One of: Draft, Sent, Paid, Failed.
+     * How many payouts put a person over the Yearly Stipend Limit.
+     */
+    @AuraEnabled
+    public Integer overYearLimit;
+
+    /**
+     * Status. One of: Draft, Approved, Sent, Completed, Failed.
      */
     @AuraEnabled
     public String status;

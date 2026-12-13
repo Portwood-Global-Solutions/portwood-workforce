@@ -8,8 +8,8 @@
  */
 public inherited sharing class PW_AssignmentPortalServiceStub implements PW_IAssignmentPortalService {
     /**
-     * Not built yet: the signed-in person claims an open shift; a full shift puts them on the
-     * waitlist.
+     * Not built yet: the signed-in person claims an open shift and gets PW_Shift_Confirmation; a
+     * full shift puts them on the waitlist and sends PW_Waitlist_Joined.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param shiftId Shift id.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -20,7 +20,7 @@ public inherited sharing class PW_AssignmentPortalServiceStub implements PW_IAss
 
     /**
      * Not built yet: a group leader or household manager books members of their own group or family
-     * onto one shift.
+     * onto one shift; each member gets PW_Shift_Confirmation or PW_Waitlist_Joined.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param shiftId Shift id.
      * @param contactIds Contact ids. At most 50 items.
@@ -31,7 +31,10 @@ public inherited sharing class PW_AssignmentPortalServiceStub implements PW_IAss
     }
 
     /**
-     * Not built yet: the signed-in person cancels one of their own shifts.
+     * Not built yet: the signed-in person cancels one of their own shifts until the cancel cutoff
+     * (setting cancelCutoffHours, default 2 hours before the start); later answers
+     * PW_Error_Asg_Too_Late_To_Cancel. Sends PW_Booking_Cancelled and hands the spot to the
+     * waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param assignmentId Assignment id.
      * @param reason Reason. At most 255 characters. Optional.

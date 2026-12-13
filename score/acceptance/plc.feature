@@ -18,8 +18,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     When "Casey Coordinator" calls Placements.savePlacement with:
       """json
@@ -51,8 +51,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Schedule "Tuesdays 4 to 6 pm"
     When "Casey Coordinator" calls Placements.savePlacement with placementId of "P-1" and scheduleText "Thursdays 3 to 5 pm"
@@ -64,8 +64,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And these cases, each tried on its own:
       | problem                                   |
@@ -83,8 +83,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement for "Ava Reed" in Role "Mentor" with Status "Active" from 1 month ago to 5 months from today
     When "Casey Coordinator" calls Placements.savePlacement with a new draft for "Ava Reed" in Role "Mentor" from today to 6 months from today
@@ -96,8 +96,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a staff user "Una Unlisted" with no Portwood permission set
     When "Una Unlisted" calls Placements.savePlacement with a complete draft for "Ava Reed" in Role "Mentor"
@@ -109,8 +109,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And these Placements in Role "Mentor":
       | Person   | Status    | Staff Supervisor  |
@@ -130,8 +130,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     When "Casey Coordinator" calls Placements.listPlacements with statuses ["Someday"]
     Then the call is refused with "PW_Error_Validation"
@@ -141,8 +141,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And 200 Placements with Status "Active" in Role "Mentor", each with 2 Time Entries
     When "Casey Coordinator" calls Placements.listPlacements with statuses ["Active"]
@@ -154,8 +154,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active" and no End Date
     When "Casey Coordinator" calls Placements.endPlacement with:
@@ -170,8 +170,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     When "Casey Coordinator" calls Placements.endPlacement with the Id of a deleted Placement and endDate today
     Then the call is refused with "PW_Error_Not_Found"
@@ -181,8 +181,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" with Start Date 1 month ago
     When "Casey Coordinator" calls Placements.endPlacement for "P-1" with endDate 2 months ago
@@ -194,8 +194,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement for "Ava Reed" in Role "Mentor" with Status "Active" and Schedule "Tuesdays 4 to 6 pm"
     And a volunteer "Ben Ortiz" with an Active Placement in Role "Mentor"
@@ -210,8 +210,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active" and Staff Supervisor "Morgan Supervisor"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -234,8 +234,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Ended" and End Date 10 days ago
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -248,8 +248,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -262,8 +262,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a volunteer "Ben Ortiz" with an Active Placement "P-2" in Role "Mentor"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
@@ -276,8 +276,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And these cases, each tried on its own:
@@ -304,8 +304,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement for "Ava Reed" in Role "Mentor" with Status "Active", Staff Supervisor "Morgan Supervisor", and End Date 20 days from today
     And a Placement for "Ben Ortiz" in Role "Mentor" with Status "Active" and End Date 45 days from today
@@ -320,8 +320,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And 200 Placements with Status "Active" and End Dates in the next 30 days
     When PW_PlacementReminderJob runs one batch of 200
@@ -337,8 +337,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And "Casey Coordinator" is signed in to the Console
     When "Casey Coordinator" opens the Console at "#/placements", starts a new placement, picks "Ava Reed", Role "Mentor", supervisor "Morgan Supervisor", schedule "Tuesdays 4 to 6 pm", a start of today and an end 6 months from today, and clicks the blue button on the review step
@@ -350,8 +350,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And "Casey Coordinator" is signed in to the Console
@@ -364,8 +364,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement for "Ava Reed" in Role "Mentor" with Status "Active" and End Date 20 days from today
     And a Placement for "Ben Ortiz" in Role "Mentor" with Status "Active" and End Date 90 days from today
@@ -378,8 +378,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And "Casey Coordinator" is signed in to the Console
     And these cases, each tried on its own:
@@ -396,8 +396,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And listPlacements returns 200 PlacementViews
     When "Casey Coordinator" opens the Console at "#/placements"
@@ -408,8 +408,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     When "Casey Coordinator" opens the Console at "#/placements" and uses only the keyboard
     Then every control is reachable with visible focus
@@ -424,8 +424,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And "Ava Reed" is signed in to the portal by magic link
@@ -438,8 +438,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Ended" and End Date 10 days ago
     And "Ava Reed" is signed in to the portal by magic link
@@ -452,8 +452,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And "Ava Reed" logged 3 hours for yesterday against "P-1" on "#/my-commitments"
@@ -465,8 +465,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And nobody is signed in to the portal
     When the visitor opens the portal at "#/my-commitments"
@@ -478,8 +478,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And "Ava Reed" is signed in to the portal by magic link
     And her Portal Session is revoked
@@ -492,8 +492,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And "Ava Reed" is signed in to the portal by magic link
     And these cases, each tried on its own:
@@ -510,8 +510,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And "Ava Reed" is signed in to the portal by magic link
     When "Ava Reed" opens "#/my-commitments" at 320 px wide with the browser zoomed to 200% and uses only the keyboard
@@ -523,8 +523,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And listMyCommitments returns 200 PlacementViews
     When "Ava Reed" opens the portal at "#/my-commitments"
@@ -539,8 +539,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And "Casey Coordinator" is signed in to Salesforce
@@ -553,8 +553,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Ended" and End Date 10 days ago
     And "Casey Coordinator" is signed in to Salesforce
@@ -567,8 +567,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And a Placement "P-1" for "Ava Reed" in Role "Mentor" with Status "Active"
     And "Casey Coordinator" is signed in to Salesforce
@@ -582,8 +582,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     And these cases, each tried on its own:
       | labelKey            | message                                                 |
@@ -598,8 +598,8 @@ Feature: Ongoing placements
     Given the default Portwood Settings
     And a Program "Youth Mentoring" with Status "Active"
     And a Role "Mentor" in Program "Youth Mentoring" with Kind of Role "Ongoing"
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set
-    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a staff user "Morgan Supervisor" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with Volunteer Status "Active"
     When "Casey Coordinator" opens the End Placement action on Placement "P-1"
     Then the "Open in Console" link points at "#/placements" for Placement "P-1"

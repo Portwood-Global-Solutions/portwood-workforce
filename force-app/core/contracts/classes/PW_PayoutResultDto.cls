@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_PayoutResultDto {
     /**
-     * Request key. At most 64 characters.
+     * The Correlation ID from the payout request. At most 64 characters.
      */
     @AuraEnabled
     public String requestKey;
@@ -20,7 +20,7 @@ public inherited sharing class PW_PayoutResultDto {
     public Id payoutId;
 
     /**
-     * Status. One of: Draft, Sent, Paid, Failed.
+     * Status. One of: Pending, Sent, Paid, Failed.
      */
     @AuraEnabled
     public String status;

@@ -595,17 +595,17 @@ function shortcutMethods(model: Model): string[] {
         '',
         ...doc(
             i1,
-            "Saves a user with a profile and Portwood permission sets. Call it before System.runAs, as the test's own user: a user with only Portwood permission sets cannot create users.",
+            "Saves a user with a profile and Portwood access. Call it before System.runAs, as the test's own user: a user with only Portwood access cannot create users.",
             [
                 'profileName The profile name, such as Minimum Access - Salesforce.',
-                'permissionSetNames Permission set API names, such as PW_Coordinator.'
+                'accessNames Permission set group names, such as PW_Coordinator, or permission set names, such as PW_Demographics.'
             ],
             'The saved user.'
         ),
-        `${i1}public static User createUser(String profileName, List<String> permissionSetNames) {`,
+        `${i1}public static User createUser(String profileName, List<String> accessNames) {`,
         `${i2}UserBuilder builder = user().withProfile(profileName);`,
-        `${i2}for (String name : permissionSetNames) {`,
-        `${i2}    builder.withPermissionSet(name);`,
+        `${i2}for (String name : accessNames) {`,
+        `${i2}    builder.withAccess(name);`,
         `${i2}}`,
         `${i2}return builder.insertOne();`,
         `${i1}}`
@@ -647,10 +647,13 @@ function entryFile(model: Model): string {
     lines.push(...shortcutMethods(model));
     lines.push(
         '',
-        ...doc(i1, 'Builds test users with a profile and Portwood permission sets.'),
+        ...doc(
+            i1,
+            'Builds test users with a profile and Portwood access: permission set groups (PW_Admin, PW_Coordinator, and the other personas) and add-on permission sets (PW_Demographics).'
+        ),
         `${i1}public class UserBuilder {`,
         `${i2}private String profileName = 'Minimum Access - Salesforce';`,
-        `${i2}private final List<String> permissionSetNames = new List<String>();`,
+        `${i2}private final List<String> accessNames = new List<String>();`,
         '',
         ...doc(i2, 'Uses another profile.', ['name The profile name.'], 'This builder.'),
         `${i2}public UserBuilder withProfile(String name) {`,
@@ -660,12 +663,32 @@ function entryFile(model: Model): string {
         '',
         ...doc(
             i2,
-            'Assigns a permission set, such as PW_Coordinator.',
+            'Assigns a Portwood permission set group, such as PW_Coordinator.',
+            ['name The permission set group API name.'],
+            'This builder.'
+        ),
+        `${i2}public UserBuilder withPermissionSetGroup(String name) {`,
+        `${i3}return withAccess(name);`,
+        `${i2}}`,
+        '',
+        ...doc(
+            i2,
+            'Assigns a permission set, such as the PW_Demographics add-on.',
             ['name The permission set API name.'],
             'This builder.'
         ),
         `${i2}public UserBuilder withPermissionSet(String name) {`,
-        `${i3}permissionSetNames.add(name);`,
+        `${i3}return withAccess(name);`,
+        `${i2}}`,
+        '',
+        ...doc(
+            i2,
+            'Assigns a permission set group or a permission set by API name; groups are checked first.',
+            ['name The group or set API name.'],
+            'This builder.'
+        ),
+        `${i2}public UserBuilder withAccess(String name) {`,
+        `${i3}accessNames.add(name);`,
         `${i3}return this;`,
         `${i2}}`,
         '',
@@ -688,7 +711,7 @@ function entryFile(model: Model): string {
         '',
         ...doc(
             i2,
-            "Saves the user and assigns its permission sets. Call it before System.runAs, as the test's own user. Runs in its own runAs block so tests can mix user and record inserts.",
+            "Saves the user and assigns its groups and permission sets. Call it before System.runAs, as the test's own user. Runs in its own runAs block so tests can mix user and record inserts. A group's permissions are recalculated first, because a test sees a group only after Salesforce works out its combined access.",
             [],
             'The saved user.'
         ),
@@ -696,16 +719,31 @@ function entryFile(model: Model): string {
         `${i3}User record = buildOne();`,
         `${i3}System.runAs(new User(Id = UserInfo.getUserId())) {`,
         `${i3}    Database.insert(record, AccessLevel.SYSTEM_MODE);`,
-        `${i3}    List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();`,
-        `${i3}    for (PermissionSet permissionSet : [SELECT Id FROM PermissionSet WHERE Name IN :permissionSetNames WITH SYSTEM_MODE]) {`,
-        `${i3}        assignments.add(new PermissionSetAssignment(AssigneeId = record.Id, PermissionSetId = permissionSet.Id));`,
-        `${i3}    }`,
-        `${i3}    if (assignments.size() != new Set<String>(permissionSetNames).size()) {`,
-        `${i3}        throw new IllegalArgumentException('Unknown permission set in ' + String.join(permissionSetNames, ', '));`,
-        `${i3}    }`,
-        `${i3}    Database.insert(assignments, AccessLevel.SYSTEM_MODE);`,
+        `${i3}    Database.insert(assignmentsFor(record.Id), AccessLevel.SYSTEM_MODE);`,
         `${i3}}`,
         `${i3}return record;`,
+        `${i2}}`,
+        '',
+        `${i2}private List<PermissionSetAssignment> assignmentsFor(Id userId) {`,
+        `${i3}List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();`,
+        `${i3}Set<String> found = new Set<String>();`,
+        `${i3}List<Id> groupIds = new List<Id>();`,
+        `${i3}for (PermissionSetGroup permissionGroup : [SELECT Id, DeveloperName FROM PermissionSetGroup WHERE DeveloperName IN :accessNames WITH SYSTEM_MODE]) {`,
+        `${i3}    groupIds.add(permissionGroup.Id);`,
+        `${i3}    found.add(permissionGroup.DeveloperName);`,
+        `${i3}    assignments.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetGroupId = permissionGroup.Id));`,
+        `${i3}}`,
+        `${i3}if (!groupIds.isEmpty()) {`,
+        `${i3}    Test.calculatePermissionSetGroup(groupIds);`,
+        `${i3}}`,
+        `${i3}for (PermissionSet permissionSet : [SELECT Id, Name FROM PermissionSet WHERE Name IN :accessNames AND Name NOT IN :found AND IsOwnedByProfile = false AND PermissionSetGroupId = null WITH SYSTEM_MODE]) {`,
+        `${i3}    found.add(permissionSet.Name);`,
+        `${i3}    assignments.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = permissionSet.Id));`,
+        `${i3}}`,
+        `${i3}if (!found.containsAll(accessNames)) {`,
+        `${i3}    throw new IllegalArgumentException('Unknown permission set group or permission set in ' + String.join(accessNames, ', '));`,
+        `${i3}}`,
+        `${i3}return assignments;`,
         `${i2}}`,
         `${i1}}`,
         '}'
@@ -757,15 +795,15 @@ function fixedTests(): string[] {
             "Assert.areEqual(2, saved.PW_Open_Spots__c.intValue(), 'Open spots should be capacity minus filled');"
         ]),
         ...testMethod(
-            'userGetsPermissionSets',
+            'userGetsGroupAndPermissionSet',
             [
-                "Assert.areEqual(2, assigned, 'Both Portwood permission sets should be assigned');",
+                "Assert.areEqual(2, assigned, 'The Portwood group and the add-on set should both be assigned');",
                 "Assert.isTrue(Schema.SObjectType.PW_Shift__c.isCreateable(), 'A coordinator should be able to create shifts');",
                 "Assert.isTrue(Schema.SObjectType.Contact.fields.PW_Age_Range__c.isUpdateable(), 'PW_Demographics should open the demographic fields');"
             ],
             'coordinator',
             [
-                `User coordinator = ${ENTRY}.user().withPermissionSet('PW_Coordinator').withPermissionSet('PW_Demographics').insertOne();`,
+                `User coordinator = ${ENTRY}.user().withPermissionSetGroup('PW_Coordinator').withPermissionSet('PW_Demographics').insertOne();`,
                 "Integer assigned = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :coordinator.Id AND PermissionSet.Name LIKE 'PW_%'];"
             ]
         ),
@@ -856,7 +894,7 @@ function testFile(model: Model): string {
         ...fixedTests(),
         '',
         '    private static User adminUser() {',
-        `        return ${ENTRY}.user().withPermissionSet('PW_Admin').insertOne();`,
+        `        return ${ENTRY}.user().withPermissionSetGroup('PW_Admin').insertOne();`,
         '    }',
         '',
         '    private static Integer unsaved(List<SObject> records) {',

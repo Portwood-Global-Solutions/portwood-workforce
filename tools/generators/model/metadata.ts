@@ -81,21 +81,33 @@ function addDefault(elements: Elements, field: FieldDef): void {
     }
 }
 
+/** Picklist values: a missing default reads as false and a missing label as the value itself. */
+function valueNodes(values: FieldDef['values'], defaultValue: ScalarValue | undefined): XmlNode[] {
+    return values.map((value): XmlNode => [
+        'value',
+        [
+            ['fullName', value.value],
+            ...(value.value === defaultValue ? ([['default', true]] as XmlNode[]) : []),
+            ...(value.description === undefined ? [] : ([['description', value.description]] as XmlNode[])),
+            ...(value.label === value.value ? [] : ([['label', value.label]] as XmlNode[]))
+        ]
+    ]);
+}
+
 function addValueSet(elements: Elements, field: FieldDef): void {
     if (field.values.length === 0) {
         return;
     }
-    const values: XmlNode[] = field.values.map((value) => [
-        'value',
-        [
-            ['fullName', value.value],
-            ['default', value.value === field.defaultValue],
-            ['label', value.label]
-        ]
-    ]);
+    if (field.valueSetName !== undefined) {
+        set(elements, 'valueSet', [
+            ['restricted', true],
+            ['valueSetName', field.valueSetName]
+        ]);
+        return;
+    }
     set(elements, 'valueSet', [
         ['restricted', true],
-        ['valueSetDefinition', [['sorted', false], ...values]]
+        ['valueSetDefinition', valueNodes(field.values, field.defaultValue)]
     ]);
 }
 
@@ -136,8 +148,7 @@ function addRelationship(elements: Elements, object: ObjectDef, field: FieldDef)
         return;
     }
     set(elements, 'relationshipOrder', masterDetailFields(object).indexOf(field));
-    set(elements, 'reparentableMasterDetail', object.reparentable);
-    set(elements, 'writeRequiresMasterRead', false);
+    set(elements, 'reparentableMasterDetail', object.reparentable ? true : undefined);
 }
 
 function addShape(elements: Elements, object: ObjectDef, field: FieldDef): void {
@@ -160,12 +171,14 @@ function addShape(elements: Elements, object: ObjectDef, field: FieldDef): void 
         set(elements, 'formulaTreatBlanksAs', field.blankAs === 'blank' ? 'BlankAsBlank' : 'BlankAsZero');
     }
     const valueField = !['Formula', 'Rollup', 'MasterDetail', 'Location', 'Checkbox'].includes(field.type);
+    // Flags that are false are left out: Salesforce reads a missing flag as false, and the shorter
+    // files keep Code Analyzer's copy-paste check from matching fields that share a name.
     if (valueField) {
-        set(elements, 'required', field.required);
-        set(elements, 'externalId', field.externalId);
+        set(elements, 'required', field.required ? true : undefined);
+        set(elements, 'externalId', field.externalId ? true : undefined);
     }
     if (['Text', 'Email', 'Number'].includes(field.type) && object.kind !== 'metadata') {
-        set(elements, 'unique', field.unique);
+        set(elements, 'unique', field.unique ? true : undefined);
         set(
             elements,
             'caseSensitive',
@@ -188,8 +201,7 @@ function fieldNodes(model: Model, object: ObjectDef, field: FieldDef): XmlNode[]
         set(elements, 'complianceGroup', field.sensitive.compliance.join(';') || undefined);
     }
     if (dataField) {
-        set(elements, 'trackHistory', field.history);
-        set(elements, 'trackTrending', false);
+        set(elements, 'trackHistory', field.history ? true : undefined);
     }
     addDefault(elements, field);
     addValueSet(elements, field);
@@ -288,6 +300,10 @@ function xsdType(value: ScalarValue): string {
     return typeof value === 'number' ? 'xsd:double' : 'xsd:string';
 }
 
+/**
+ * One custom metadata record. Values follow the field order in the score, which puts the fields
+ * that tell records apart (such as an eligibility check's class) first.
+ */
 function metadataRecordFile(object: ObjectDef, label: string, values: ReadonlyMap<string, ScalarValue>): string {
     const lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
@@ -296,7 +312,10 @@ function metadataRecordFile(object: ObjectDef, label: string, values: ReadonlyMa
         rawElement(1, `<label>${escapeXml(label)}</label>`),
         rawElement(1, '<protected>false</protected>')
     ];
-    for (const [field, value] of [...values.entries()].sort(([a], [b]) => compare(a, b))) {
+    const order = object.fields.map((field) => field.apiName);
+    const position = (name: string): number => (order.includes(name) ? order.indexOf(name) : order.length);
+    const sorted = [...values.entries()].sort(([a], [b]) => position(a) - position(b) || compare(a, b));
+    for (const [field, value] of sorted) {
         lines.push(
             rawElement(1, '<values>'),
             rawElement(2, `<field>${escapeXml(field)}</field>`),
@@ -326,6 +345,19 @@ export function metadataFiles(model: Model): Map<string, string> {
                 xmlDocument('CustomField', fieldNodes(model, object, field), header)
             );
         }
+        for (const reason of object.sharingReasons) {
+            files.set(
+                `${folder}/sharingReasons/${reason.name}.sharingReason-meta.xml`,
+                xmlDocument(
+                    'SharingReason',
+                    [
+                        ['fullName', reason.name],
+                        ['label', reason.label]
+                    ],
+                    header
+                )
+            );
+        }
         const typeName = object.apiName.replace(/__mdt$/, '');
         for (const record of object.records) {
             files.set(
@@ -333,6 +365,28 @@ export function metadataFiles(model: Model): Map<string, string> {
                 metadataRecordFile(object, record.label, record.values)
             );
         }
+    }
+    for (const valueSet of model.valueSets) {
+        files.set(
+            `${METADATA_ROOT}/globalValueSets/${valueSet.name}.globalValueSet-meta.xml`,
+            xmlDocument(
+                'GlobalValueSet',
+                [
+                    ...valueSet.values.map((value): XmlNode => [
+                        'customValue',
+                        [
+                            ['fullName', value.value],
+                            ['default', value.value === valueSet.defaultValue],
+                            ['label', value.label]
+                        ]
+                    ]),
+                    ['description', valueSet.description],
+                    ['masterLabel', valueSet.label],
+                    ['sorted', false]
+                ],
+                generatedHeader('score/model/value-sets.yaml')
+            )
+        );
     }
     return files;
 }

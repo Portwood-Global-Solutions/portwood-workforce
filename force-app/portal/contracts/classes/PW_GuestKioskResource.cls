@@ -28,6 +28,7 @@ global without sharing class PW_GuestKioskResource {
         'kioskScanTicket' => KioskScanTicketCall.class,
         'kioskEquipment' => KioskEquipmentCall.class,
         'getOfflineRoster' => GetOfflineRosterCall.class,
+        'getKioskOfflineRoster' => GetKioskOfflineRosterCall.class,
         'syncOfflineActions' => SyncOfflineActionsCall.class
     };
 
@@ -40,8 +41,9 @@ global without sharing class PW_GuestKioskResource {
     }
 
     /**
-     * The JSON body of Kiosk.unlockKiosk: turn a tablet into a kiosk with its device key and unlock
-     * code; rate-limited.
+     * The JSON body of Kiosk.unlockKiosk: turn a tablet into a kiosk with its device key and
+     * one-time unlock code. A used code, a wrong code, or an unknown device answers Locked the same
+     * way. Limited to Kiosk Unlock Tries per Hour per device key and per internet address.
      *
      * Callers: public. Budget: 3 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Ksk_Locked,
      * PW_Error_Ksk_Retired, PW_Error_Rate_Limited.
@@ -80,7 +82,8 @@ global without sharing class PW_GuestKioskResource {
 
     /**
      * The JSON body of Kiosk.kioskCheckIn: check someone in at the kiosk and list any waivers they
-     * must sign first.
+     * must sign first. A real Assignment on another place's or another day's roster answers Not
+     * Here; an Id that is not an Assignment answers Not Authorized.
      *
      * Callers: kioskToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here.
@@ -119,11 +122,13 @@ global without sharing class PW_GuestKioskResource {
     }
 
     /**
-     * The JSON body of Kiosk.kioskWalkIn: register a walk-up at the kiosk; they sign the waiver
-     * next.
+     * The JSON body of Kiosk.kioskWalkIn: register a walk-up at the kiosk, only for a shift today
+     * at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver
+     * next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff
+     * Hours.addWalkIn.
      *
      * Callers: kioskToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Ksk_Not_Here.
+     * PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited.
      */
     public class KioskWalkInCall implements PW_ContractSupport.Call {
         public String session;
@@ -139,9 +144,10 @@ global without sharing class PW_GuestKioskResource {
     }
 
     /**
-     * The JSON body of Kiosk.kioskScanTicket: scan an event ticket at a kiosk in Tickets mode.
+     * The JSON body of Kiosk.kioskScanTicket: scan an event ticket at a kiosk in Tickets mode, for
+     * the kiosk's event only. Checks in the Registration and its Attendee, as the staff scan does.
      *
-     * Callers: kioskToken. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation.
      */
     public class KioskScanTicketCall implements PW_ContractSupport.Call {
@@ -178,7 +184,7 @@ global without sharing class PW_GuestKioskResource {
 
     /**
      * The JSON body of Kiosk.getOfflineRoster: today's roster for a lead's device to cache, with
-     * emergency contacts.
+     * emergency contacts, until the end of the day.
      *
      * Callers: leadToken. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift.
@@ -197,8 +203,28 @@ global without sharing class PW_GuestKioskResource {
     }
 
     /**
+     * The JSON body of Kiosk.getKioskOfflineRoster: today's rosters at the kiosk's place, for the
+     * kiosk to cache until the end of the day. No emergency contacts.
+     *
+     * Callers: kioskToken. Budget: 3 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized.
+     */
+    public class GetKioskOfflineRosterCall implements PW_ContractSupport.Call {
+        public String session;
+
+        /**
+         * Calls Kiosk.getKioskOfflineRoster.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_KioskServices.offline().getKioskOfflineRoster(PW_ContractSupport.resolve(session, KIOSK));
+        }
+    }
+
+    /**
      * The JSON body of Kiosk.syncOfflineActions: replay check-ins made without signal, once each,
-     * in the order they happened.
+     * in the order they happened. A lead replays for shifts they lead; a kiosk for its place and
+     * day. An action whose clientRef is already in the Assignment's Offline Actions Applied is
+     * skipped and reported as done.
      *
      * Callers: leadToken, kioskToken. Budget: 4 SOQL, 2 DML, 3000 ms CPU. Errors:
      * PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Too_Many.

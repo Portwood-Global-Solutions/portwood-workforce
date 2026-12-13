@@ -44,7 +44,7 @@ public inherited sharing class PW_SignedWaiverViewDto {
     public String forContactName;
 
     /**
-     * Status. One of: Valid, Expiring, Expired, Pending.
+     * Status. One of: Pending, Valid, Expired, Revoked.
      */
     @AuraEnabled
     public String status;
@@ -54,6 +54,12 @@ public inherited sharing class PW_SignedWaiverViewDto {
      */
     @AuraEnabled
     public Date expiresOn;
+
+    /**
+     * Valid, and ends within Expiry Reminder (Days Before).
+     */
+    @AuraEnabled
+    public Boolean expiresSoon;
 
     /**
      * Signed pdf. Optional.

@@ -87,6 +87,7 @@ private class PW_ConsolePlacementsResourceTest {
         Map<String, Integer> statusOf = new Map<String, Integer>{
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
+            'PW_Error_Plc_Ended' => 400,
             'PW_Error_Plc_Overlap' => 400,
             'PW_Error_Validation' => 400
         };
@@ -123,10 +124,12 @@ private class PW_ConsolePlacementsResourceTest {
          * Records Placements.endPlacement and answers with a sample.
          * @param placementId Placement id.
          * @param endDate End date.
+         * @param reason Reason. One of: Term Complete, Moved Away, Schedule Changed, Personal
+         *     Reasons, Not a Good Fit, Other.
          * @return a placement at a glance.
          */
-        public PW_PlacementViewDto endPlacement(Id placementId, Date endDate) {
-            return (PW_PlacementViewDto) RECORDER.answer('endPlacement', new List<Object>{ placementId, endDate }, new PW_PlacementViewDto());
+        public PW_PlacementViewDto endPlacement(Id placementId, Date endDate, String reason) {
+            return (PW_PlacementViewDto) RECORDER.answer('endPlacement', new List<Object>{ placementId, endDate, reason }, new PW_PlacementViewDto());
         }
 
         /**

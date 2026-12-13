@@ -19,7 +19,8 @@ public interface PW_IMessagingInboxService {
     List<PW_ThreadViewDto> listThreads(PW_ThreadQueryDto query);
 
     /**
-     * A coordinator answers a volunteer; the reply is logged on the thread.
+     * A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on
+     * the thread.
      *
      * Callers: staff. Budget: 3 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.

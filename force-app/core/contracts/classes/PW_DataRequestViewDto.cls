@@ -26,16 +26,22 @@ public inherited sharing class PW_DataRequestViewDto {
     public String contactName;
 
     /**
-     * Kind. One of: Export, Delete.
+     * Kind. One of: Copy of My Data, Correct My Data, Delete My Data.
      */
     @AuraEnabled
     public String kind;
 
     /**
-     * Status. One of: Requested, Approved, Completed, Declined.
+     * Status. One of: Received, Verifying, In Progress, Completed, Declined.
      */
     @AuraEnabled
     public String status;
+
+    /**
+     * What the person asked to have fixed (Notes). Optional.
+     */
+    @AuraEnabled
+    public String details;
 
     /**
      * Requested on.
@@ -44,8 +50,14 @@ public inherited sharing class PW_DataRequestViewDto {
     public Datetime requestedOn;
 
     /**
+     * Due on.
+     */
+    @AuraEnabled
+    public Date dueOn;
+
+    /**
      * Completed on. Optional.
      */
     @AuraEnabled
-    public Datetime completedOn;
+    public Date completedOn;
 }

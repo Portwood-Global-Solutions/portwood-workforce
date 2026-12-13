@@ -44,7 +44,8 @@ public inherited sharing class PW_ProgramDraftDto {
     public Date endDate;
 
     /**
-     * Hours approver. One of: Auto, Coordinator, Shift Lead.
+     * Org Default follows Portwood Settings; any other value wins for this program. One of: Org
+     * Default, Automatic, Coordinator, Shift Lead.
      */
     @AuraEnabled
     public String hoursApprover;

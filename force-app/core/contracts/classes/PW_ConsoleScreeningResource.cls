@@ -16,6 +16,7 @@
 global with sharing class PW_ConsoleScreeningResource {
     private static final Map<String, Type> OPERATIONS = new Map<String, Type>{
         'savePlan' => SavePlanCall.class,
+        'listPlans' => ListPlansCall.class,
         'getBoard' => GetBoardCall.class,
         'enrollVolunteers' => EnrollVolunteersCall.class,
         'decideSteps' => DecideStepsCall.class,
@@ -51,6 +52,22 @@ global with sharing class PW_ConsoleScreeningResource {
     }
 
     /**
+     * The JSON body of Screening.listPlans: every screening plan with its program or role and how
+     * many people are in progress (plan list, board picker, role pages). Inactive plans come last.
+     *
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU.
+     */
+    public class ListPlansCall implements PW_ContractSupport.Call {
+        /**
+         * Calls Screening.listPlans.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_ScreeningServices.pipeline().listPlans();
+        }
+    }
+
+    /**
      * The JSON body of Screening.getBoard: the Screening Board for one plan, volunteers grouped by
      * step.
      *
@@ -70,7 +87,8 @@ global with sharing class PW_ConsoleScreeningResource {
 
     /**
      * The JSON body of Screening.enrollVolunteers: put volunteers on a plan (by hand, or on
-     * application approval).
+     * application approval): one Not Started Screening Progress per step. It never starts a
+     * background check.
      *
      * Callers: staff, system. Budget: 3 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Scr_Already_Enrolled.
@@ -89,10 +107,13 @@ global with sharing class PW_ConsoleScreeningResource {
     }
 
     /**
-     * The JSON body of Screening.decideSteps: pass, fail, or waive volunteers on a step.
+     * The JSON body of Screening.decideSteps: pass, fail, or waive volunteers on a step. A Failed
+     * status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless
+     * the caller is a Safety Officer or an admin. A person who has now passed every required step
+     * for a role gets PW_Screening_Cleared.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Validation.
+     * PW_Error_Validation, PW_Error_Scr_Check_Step_Locked.
      */
     public class DecideStepsCall implements PW_ContractSupport.Call {
         public PW_StepDecisionDto decision;
@@ -108,7 +129,8 @@ global with sharing class PW_ConsoleScreeningResource {
 
     /**
      * The JSON body of Screening.requestReferences: email referees a single-use link to the
-     * reference form.
+     * reference form (PW_Reference_Request, sent to the referee's address). The link expires after
+     * Reference Link Lifetime (Days).
      *
      * Callers: staff. Budget: 2 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Validation.
@@ -127,7 +149,8 @@ global with sharing class PW_ConsoleScreeningResource {
 
     /**
      * The JSON body of Screening.scheduleInterview: book an interview and email the volunteer with
-     * a calendar file.
+     * a calendar file (PW_Interview_Booked). Saves Interview At, Interview Length (Minutes), and
+     * Interview Place on the Screening Progress and moves it to In Progress.
      *
      * Callers: staff. Budget: 3 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation.

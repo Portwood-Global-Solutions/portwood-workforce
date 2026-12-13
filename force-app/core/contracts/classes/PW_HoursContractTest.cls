@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_HoursServices, ApexClass:PW_HoursRosterServiceStub, ApexClass:PW_HoursEntryServiceStub, ApexClass:PW_HoursApprovalServiceStub')
+@IsTest(testFor='ApexClass:PW_HoursController, ApexClass:PW_HoursServices, ApexClass:PW_HoursRosterServiceStub, ApexClass:PW_HoursEntryServiceStub, ApexClass:PW_HoursApprovalServiceStub')
 private class PW_HoursContractTest {
 
     private static User runner() {
@@ -25,6 +25,19 @@ private class PW_HoursContractTest {
             Assert.isInstanceOfType(PW_HoursServices.roster(), PW_IHoursRosterService.class, 'The registry should hand out the Roster part');
             Assert.isInstanceOfType(PW_HoursServices.entry(), PW_IHoursEntryService.class, 'The registry should hand out the Entry part');
             Assert.isInstanceOfType(PW_HoursServices.approval(), PW_IHoursApprovalService.class, 'The registry should hand out the Approval part');
+        }
+    }
+
+    @IsTest
+    static void getHoursTotalsReachesTheService() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_HoursController.getHoursTotals(null);
+                Assert.fail('getHoursTotals should answer with a labeled error from the stub');
+            } catch (AuraHandledException error) {
+                Assert.areEqual('Hours.getHoursTotals', PW_ContractSupport.lastNotImplemented, 'The controller should call getHoursTotals on the service');
+            }
         }
     }
 
@@ -167,19 +180,6 @@ private class PW_HoursContractTest {
                 Assert.fail('getMyHoursTotals should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Hours.getMyHoursTotals', PW_ContractSupport.lastNotImplemented, 'The Entry part should answer getMyHoursTotals');
-            }
-        }
-    }
-
-    @IsTest
-    static void getHoursTotalsReachesItsPart() {
-        useStub();
-        System.runAs(runner()) {
-            try {
-                PW_HoursServices.entry().getHoursTotals(null);
-                Assert.fail('getHoursTotals should answer with the not-built-yet error from its part stub');
-            } catch (PW_Exception error) {
-                Assert.areEqual('Hours.getHoursTotals', PW_ContractSupport.lastNotImplemented, 'The Entry part should answer getHoursTotals');
             }
         }
     }

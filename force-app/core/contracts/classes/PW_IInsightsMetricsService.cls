@@ -43,9 +43,12 @@ public interface PW_IInsightsMetricsService {
      *
      * Callers: staff. Budget: 6 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors:
      * PW_Error_Ins_Unknown_Question, PW_Error_Validation.
-     * @param questionKey Question key. At most 80 characters.
+     * @param questionKey Question key. One of: how-many-active-people, how-many-hours,
+     *     how-many-shifts-filled, how-full-are-shifts, how-many-no-shows, how-many-new-volunteers,
+     *     how-many-lapsed, how-many-come-back.
      * @param query Query.
-     * @return the answer as a number and a chart, with the report behind it.
+     * @return the answer as a number and a chart, with the report behind it. A suppressed answer
+     *     has no value.
      */
     PW_AnswerResultDto answerQuestion(String questionKey, PW_InsightsQueryDto query);
 

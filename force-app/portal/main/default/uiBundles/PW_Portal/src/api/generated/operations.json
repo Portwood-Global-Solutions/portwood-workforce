@@ -74,7 +74,7 @@
     "audience": "portal",
     "cacheable": false,
     "inputs": [],
-    "errors": ["PW_Error_Not_Authorized"]
+    "errors": ["PW_Error_Not_Authorized", "PW_Error_Feature_Off"]
   },
   "Chapters.followChapters": {
     "service": "Chapters",
@@ -83,7 +83,11 @@
     "audience": "portal",
     "cacheable": false,
     "inputs": ["chapterIds"],
-    "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Feature_Off"
+    ]
   },
   "DataRequests.requestMyDataAction": {
     "service": "DataRequests",
@@ -91,8 +95,13 @@
     "path": "/portwood/v1/data-requests/requestMyDataAction",
     "audience": "portal",
     "cacheable": false,
-    "inputs": ["kind"],
-    "errors": ["PW_Error_Not_Authorized", "PW_Error_Drq_Already_Requested"]
+    "inputs": ["request"],
+    "errors": [
+      "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Drq_Already_Requested",
+      "PW_Error_Drq_Details_Needed"
+    ]
   },
   "DataRequests.downloadMyData": {
     "service": "DataRequests",
@@ -166,6 +175,8 @@
     "inputs": ["request"],
     "errors": [
       "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
+      "PW_Error_Rate_Limited",
       "PW_Error_Evt_Sold_Out",
       "PW_Error_Evt_Registration_Closed",
       "PW_Error_Evt_Too_Young",
@@ -282,7 +293,8 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Hrs_Not_Your_Shift",
-      "PW_Error_Validation"
+      "PW_Error_Validation",
+      "PW_Error_Hrs_Shift_Not_Today"
     ]
   },
   "Hours.closeOutLedShift": {
@@ -307,9 +319,11 @@
     "inputs": ["request"],
     "errors": [
       "PW_Error_Not_Authorized",
+      "PW_Error_Validation",
       "PW_Error_Hrs_Bad_Code",
       "PW_Error_Hrs_Too_Far",
       "PW_Error_Hrs_Shift_Not_Today",
+      "PW_Error_Hrs_Already_Checked_In",
       "PW_Error_Rate_Limited"
     ]
   },
@@ -368,7 +382,8 @@
       "PW_Error_Not_Authorized",
       "PW_Error_Hrs_Not_Your_Shift",
       "PW_Error_Feature_Off",
-      "PW_Error_Hrs_Already_Decided"
+      "PW_Error_Hrs_Already_Decided",
+      "PW_Error_Hrs_Reason_Needed"
     ]
   },
   "Impact.logLedImpact": {
@@ -380,6 +395,7 @@
     "inputs": ["entries"],
     "errors": [
       "PW_Error_Not_Authorized",
+      "PW_Error_Too_Many",
       "PW_Error_Hrs_Not_Your_Shift",
       "PW_Error_Imp_Metric_Inactive",
       "PW_Error_Imp_Negative_Value"
@@ -515,7 +531,8 @@
     "errors": [
       "PW_Error_Not_Authorized",
       "PW_Error_Validation",
-      "PW_Error_Ksk_Not_Here"
+      "PW_Error_Ksk_Not_Here",
+      "PW_Error_Rate_Limited"
     ]
   },
   "Kiosk.kioskScanTicket": {
@@ -548,6 +565,15 @@
     "cacheable": false,
     "inputs": ["shiftId"],
     "errors": ["PW_Error_Not_Authorized", "PW_Error_Hrs_Not_Your_Shift"]
+  },
+  "Kiosk.getKioskOfflineRoster": {
+    "service": "Kiosk",
+    "operation": "getKioskOfflineRoster",
+    "path": "/portwood/v1/kiosk/getKioskOfflineRoster",
+    "audience": "portal",
+    "cacheable": false,
+    "inputs": [],
+    "errors": ["PW_Error_Not_Authorized"]
   },
   "Kiosk.syncOfflineActions": {
     "service": "Kiosk",
@@ -582,7 +608,7 @@
     "path": "/portwood/v1/matching/recommendShifts",
     "audience": "portal",
     "cacheable": false,
-    "inputs": ["limitCount"],
+    "inputs": ["limitCount", "chapters"],
     "errors": ["PW_Error_Not_Authorized", "PW_Error_Validation"]
   },
   "Matching.listSkills": {
@@ -712,7 +738,11 @@
     "audience": "public",
     "cacheable": false,
     "inputs": ["linkKey", "deviceLabel"],
-    "errors": ["PW_Error_Idn_Link_Expired", "PW_Error_Rate_Limited"]
+    "errors": [
+      "PW_Error_Validation",
+      "PW_Error_Idn_Link_Expired",
+      "PW_Error_Rate_Limited"
+    ]
   },
   "PortalIdentity.exchangeCode": {
     "service": "PortalIdentity",
@@ -722,6 +752,7 @@
     "cacheable": false,
     "inputs": ["exchange", "deviceLabel"],
     "errors": [
+      "PW_Error_Validation",
       "PW_Error_Idn_Code_Wrong",
       "PW_Error_Idn_Link_Expired",
       "PW_Error_Rate_Limited"
@@ -920,6 +951,7 @@
       "PW_Error_Not_Authorized",
       "PW_Error_Swp_Already_Claimed",
       "PW_Error_Swp_Own_Offer",
+      "PW_Error_Swp_Too_Late",
       "PW_Error_Asg_Not_Eligible",
       "PW_Error_Asg_Overlap"
     ]

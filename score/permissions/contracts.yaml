@@ -4,6 +4,8 @@
 grants:
   admin:
     classes:
+      - PW_AssignmentController
+      - PW_ChaptersController
       - PW_ConsoleAssignmentResource
       - PW_ConsoleChaptersResource
       - PW_ConsoleDataRequestsResource
@@ -31,8 +33,21 @@ grants:
       - PW_ConsoleTrainingResource
       - PW_ConsoleWaitlistResource
       - PW_ConsoleWaiverResource
+      - PW_EligibilityController
+      - PW_GroupsController
+      - PW_HoursController
+      - PW_IncidentsController
+      - PW_IntakeController
+      - PW_MatchingController
+      - PW_PlacementsController
+      - PW_ProviderSlotsController
+      - PW_RecognitionController
+      - PW_RetentionController
+      - PW_WaitlistController
   chapterCoordinator:
     classes:
+      - PW_AssignmentController
+      - PW_ChaptersController
       - PW_ConsoleAssignmentResource
       - PW_ConsoleChaptersResource
       - PW_ConsoleEligibilityResource
@@ -53,8 +68,20 @@ grants:
       - PW_ConsoleSwapsResource
       - PW_ConsoleTrainingResource
       - PW_ConsoleWaitlistResource
+      - PW_EligibilityController
+      - PW_GroupsController
+      - PW_HoursController
+      - PW_IncidentsController
+      - PW_IntakeController
+      - PW_MatchingController
+      - PW_PlacementsController
+      - PW_RecognitionController
+      - PW_RetentionController
+      - PW_WaitlistController
   coordinator:
     classes:
+      - PW_AssignmentController
+      - PW_ChaptersController
       - PW_ConsoleAssignmentResource
       - PW_ConsoleChaptersResource
       - PW_ConsoleEligibilityResource
@@ -79,8 +106,20 @@ grants:
       - PW_ConsoleTrainingResource
       - PW_ConsoleWaitlistResource
       - PW_ConsoleWaiverResource
+      - PW_EligibilityController
+      - PW_GroupsController
+      - PW_HoursController
+      - PW_IncidentsController
+      - PW_IntakeController
+      - PW_MatchingController
+      - PW_PlacementsController
+      - PW_ProviderSlotsController
+      - PW_RecognitionController
+      - PW_RetentionController
+      - PW_WaitlistController
   eventStaff:
     classes:
+      - PW_AssignmentController
       - PW_ConsoleAssignmentResource
       - PW_ConsoleEligibilityResource
       - PW_ConsoleEventRegistrationResource
@@ -90,6 +129,10 @@ grants:
       - PW_ConsoleKioskResource
       - PW_ConsoleMessagingResource
       - PW_ConsoleProviderSlotsResource
+      - PW_EligibilityController
+      - PW_HoursController
+      - PW_IncidentsController
+      - PW_ProviderSlotsController
   guest:
     classes:
       - PW_GuestAssignmentResource
@@ -124,8 +167,11 @@ grants:
       - PW_ConsoleScreeningResource
       - PW_ConsoleTrainingResource
       - PW_ConsoleWaiverResource
+      - PW_IncidentsController
+      - PW_ProviderSlotsController
   shiftLead:
     classes:
+      - PW_AssignmentController
       - PW_ConsoleAssignmentResource
       - PW_ConsoleEligibilityResource
       - PW_ConsoleHoursResource
@@ -134,3 +180,8 @@ grants:
       - PW_ConsoleMessagingResource
       - PW_ConsoleSwapsResource
       - PW_ConsoleWaitlistResource
+      - PW_EligibilityController
+      - PW_HoursController
+      - PW_IncidentsController
+      - PW_MatchingController
+      - PW_WaitlistController

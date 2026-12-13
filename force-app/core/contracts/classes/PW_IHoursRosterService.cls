@@ -11,7 +11,8 @@
  */
 public interface PW_IHoursRosterService {
     /**
-     * Staff check people in, out, or mark no-shows on a roster.
+     * Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the
+     * waitlist through Waitlist.promoteNext, in a Queueable after the actions commit.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today.
@@ -21,7 +22,9 @@ public interface PW_IHoursRosterService {
     List<PW_RosterActionResultDto> applyRosterActions(List<PW_RosterActionDto> actions);
 
     /**
-     * A shift lead checks people in, out, or marks no-shows on a shift they lead.
+     * A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on
+     * a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session without the
+     * lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized.
      *
      * Callers: leadToken. Budget: 5 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today.
@@ -45,7 +48,7 @@ public interface PW_IHoursRosterService {
      * A shift lead adds a walk-in to a shift they lead.
      *
      * Callers: leadToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
+     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Hrs_Shift_Not_Today.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return the walk-in's assignment and whether a waiver is still needed.
@@ -53,7 +56,8 @@ public interface PW_IHoursRosterService {
     PW_WalkInResultDto addLedWalkIn(PW_Identity identity, PW_WalkInRequestDto request);
 
     /**
-     * Staff close out a shift - who came, who left early, no-shows - and queue thank-you emails.
+     * Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails
+     * to the people who came.
      *
      * Callers: staff. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Found.
@@ -63,7 +67,8 @@ public interface PW_IHoursRosterService {
     PW_CloseOutResultDto closeOutShift(PW_CloseOutRequestDto request);
 
     /**
-     * A shift lead closes out a shift they lead.
+     * A shift lead closes out a shift they lead, queueing PW_Thank_You emails to the people who
+     * came.
      *
      * Callers: leadToken. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
@@ -75,11 +80,13 @@ public interface PW_IHoursRosterService {
 
     /**
      * The signed-in person checks in by scanning the shift's QR code, inside the geofence when one
-     * is set.
+     * is set. Tries are limited per person and per internet address (setting checkInsPerHour,
+     * default 10). A latitude without a longitude, or values out of range, answer
+     * PW_Error_Validation.
      *
-     * Callers: guestToken. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Bad_Code, PW_Error_Hrs_Too_Far, PW_Error_Hrs_Shift_Not_Today,
-     * PW_Error_Rate_Limited.
+     * Callers: guestToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation, PW_Error_Hrs_Bad_Code, PW_Error_Hrs_Too_Far,
+     * PW_Error_Hrs_Shift_Not_Today, PW_Error_Hrs_Already_Checked_In, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return the assignment after a roster action.

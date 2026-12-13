@@ -8,7 +8,7 @@
  */
 public inherited sharing class PW_PlacementFilterDto {
     /**
-     * Statuses. Each one of: Proposed, Active, Paused, Ended. At most 200 items.
+     * Statuses. Each one of: Proposed, Active, Paused, Completed, Ended. At most 200 items.
      */
     @AuraEnabled
     public List<String> statuses;

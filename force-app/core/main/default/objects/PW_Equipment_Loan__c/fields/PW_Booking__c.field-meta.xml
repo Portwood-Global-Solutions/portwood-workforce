@@ -4,14 +4,10 @@
     <fullName>PW_Booking__c</fullName>
     <deleteConstraint>SetNull</deleteConstraint>
     <description>Named Booking because Code Analyzer treats SIGN in a field name as a secret; it points at an Assignment.</description>
-    <externalId>false</externalId>
     <inlineHelpText>The shift assignment it was lent for.</inlineHelpText>
     <label>Assignment</label>
     <referenceTo>PW_Assignment__c</referenceTo>
     <relationshipLabel>Equipment Loans</relationshipLabel>
     <relationshipName>PW_Equipment_Loans</relationshipName>
-    <required>false</required>
-    <trackHistory>false</trackHistory>
-    <trackTrending>false</trackTrending>
     <type>Lookup</type>
 </CustomField>

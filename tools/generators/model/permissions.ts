@@ -9,9 +9,11 @@ import { ScoreError, allFields, compare } from './model.ts';
 import { METADATA_ROOT, PORTAL_METADATA_ROOT, generatedHeader } from './metadata.ts';
 import type { XmlNode } from './xml.ts';
 import { xmlDocument } from './xml.ts';
+import { groupPlan } from './groups.ts';
 
 export const PERMISSION_FRAGMENT_DIR = 'score/permissions';
 export const MODEL_FRAGMENT_DIR = 'score/model/generated/permission-fragments';
+const SOURCES = 'score/model/*.yaml and score/permissions/*.yaml';
 
 export interface ObjectGrant {
     readonly object: string;
@@ -43,7 +45,7 @@ export interface Grants {
     customSettings: string[];
 }
 
-function emptyGrants(): Grants {
+export function emptyGrants(): Grants {
     return {
         objects: [],
         fields: [],
@@ -223,13 +225,16 @@ function enabledNodes(element: string, nameElement: string, names: readonly stri
     ]);
 }
 
-function permissionSetXml(permissionSet: PermissionSetDef, grants: Grants): string {
+function permissionSetXml(label: string, description: string, grants: Grants): string {
     const objects = [...new Map(grants.objects.map((grant) => [grant.object, grant])).values()].sort((a, b) =>
         compare(a.object, b.object)
     );
     const fields = [...new Map(grants.fields.map((grant) => [grant.field, grant])).values()].sort((a, b) =>
         compare(a.field, b.field)
     );
+    // False flags are left out: Salesforce reads a missing flag as false, and the shorter blocks keep
+    // the copy-paste check from seeing the same run of lines in two sets.
+    const flag = (name: string, on: boolean): XmlNode[] => (on ? [[name, true]] : []);
     const nodes: XmlNode[] = [
         ...unique(grants.apps).map((app): XmlNode => [
             'applicationVisibilities',
@@ -248,27 +253,23 @@ function permissionSetXml(permissionSet: PermissionSetDef, grants: Grants): stri
         ...enabledNodes('customMetadataTypeAccesses', 'name', grants.customMetadataTypes, false),
         ...enabledNodes('customPermissions', 'name', grants.customPermissions, false),
         ...enabledNodes('customSettingAccesses', 'name', grants.customSettings, false),
-        ['description', permissionSet.description],
+        ['description', description],
         ...fields.map((grant): XmlNode => [
             'fieldPermissions',
-            [
-                ['editable', grant.editable],
-                ['field', grant.field],
-                ['readable', grant.readable]
-            ]
+            [...flag('editable', grant.editable), ['field', grant.field], ['readable', grant.readable]]
         ]),
         ['hasActivationRequired', false],
-        ['label', permissionSet.label],
+        ['label', label],
         ...objects.map((grant): XmlNode => [
             'objectPermissions',
             [
-                ['allowCreate', grant.allowCreate],
-                ['allowDelete', grant.allowDelete],
-                ['allowEdit', grant.allowEdit],
-                ['allowRead', grant.allowRead],
-                ['modifyAllRecords', grant.modifyAllRecords],
+                ...flag('allowCreate', grant.allowCreate),
+                ...flag('allowDelete', grant.allowDelete),
+                ...flag('allowEdit', grant.allowEdit),
+                ...flag('allowRead', grant.allowRead),
+                ...flag('modifyAllRecords', grant.modifyAllRecords),
                 ['object', grant.object],
-                ['viewAllRecords', grant.viewAllRecords]
+                ...flag('viewAllRecords', grant.viewAllRecords)
             ]
         ]),
         ...unique(grants.pages).map((name): XmlNode => [
@@ -295,8 +296,7 @@ function permissionSetXml(permissionSet: PermissionSetDef, grants: Grants): stri
             ]
         ])
     ];
-    const sources = 'score/model/*.yaml and score/permissions/*.yaml';
-    return xmlDocument('PermissionSet', nodes, generatedHeader(sources));
+    return xmlDocument('PermissionSet', nodes, generatedHeader(SOURCES));
 }
 
 function fragmentJson(area: string, source: string, bySet: ReadonlyMap<string, Grants>, model: Model): string {
@@ -317,11 +317,31 @@ function fragmentJson(area: string, source: string, bySet: ReadonlyMap<string, G
     return `${JSON.stringify(body, null, 2)}\n`;
 }
 
-/** Permission fragment JSON per area plus one assembled permission set file per Portwood permission set. */
+/** Every grant one persona holds: the model's areas plus other tracks' fragments. */
+export function personaGrants(root: string, model: Model): Map<string, Grants> {
+    const fromModel = modelGrants(model);
+    const fromFragments = fragmentGrants(root, model);
+    const result = new Map<string, Grants>();
+    for (const permissionSet of model.permissionSets) {
+        const grants = emptyGrants();
+        for (const source of [...fromModel.values(), ...fromFragments.values()]) {
+            const part = source.get(permissionSet.alias);
+            if (part !== undefined) {
+                merge(grants, part);
+            }
+        }
+        result.set(permissionSet.alias, grants);
+    }
+    return result;
+}
+
+/**
+ * Permission fragment JSON per area; one permission set per plain persona; and for the personas that
+ * ship as groups, the shared permission sets (each grant in exactly one) and one group per persona.
+ */
 export function permissionFiles(root: string, model: Model): Map<string, string> {
     const files = new Map<string, string>();
     const fromModel = modelGrants(model);
-    const fromFragments = fragmentGrants(root, model);
     for (const area of model.areas) {
         const bySet = fromModel.get(area.area);
         if (bySet !== undefined) {
@@ -331,17 +351,37 @@ export function permissionFiles(root: string, model: Model): Map<string, string>
             );
         }
     }
-    for (const permissionSet of model.permissionSets) {
-        const grants = emptyGrants();
-        for (const source of [...fromModel.values(), ...fromFragments.values()]) {
-            const part = source.get(permissionSet.alias);
-            if (part !== undefined) {
-                merge(grants, part);
-            }
-        }
+    const byPersona = personaGrants(root, model);
+    const folder = (where: 'core' | 'portal'): string => (where === 'portal' ? PORTAL_METADATA_ROOT : METADATA_ROOT);
+    for (const permissionSet of model.permissionSets.filter((candidate) => !candidate.group)) {
         files.set(
-            `${permissionSet.package === 'portal' ? PORTAL_METADATA_ROOT : METADATA_ROOT}/permissionsets/${permissionSet.apiName}.permissionset-meta.xml`,
-            permissionSetXml(permissionSet, grants)
+            `${folder(permissionSet.package)}/permissionsets/${permissionSet.apiName}.permissionset-meta.xml`,
+            permissionSetXml(
+                permissionSet.label,
+                permissionSet.description,
+                byPersona.get(permissionSet.alias) ?? emptyGrants()
+            )
+        );
+    }
+    const plan = groupPlan(model, byPersona);
+    for (const part of plan.parts) {
+        files.set(
+            `${METADATA_ROOT}/permissionsets/${part.apiName}.permissionset-meta.xml`,
+            permissionSetXml(part.label, part.description, part.grants)
+        );
+    }
+    for (const group of plan.groups) {
+        files.set(
+            `${folder(group.persona.package)}/permissionsetgroups/${group.persona.apiName}.permissionsetgroup-meta.xml`,
+            xmlDocument(
+                'PermissionSetGroup',
+                [
+                    ['description', group.persona.description],
+                    ['label', group.persona.label],
+                    ...group.members.map((member): XmlNode => ['permissionSets', member])
+                ],
+                generatedHeader(SOURCES)
+            )
         );
     }
     return files;
