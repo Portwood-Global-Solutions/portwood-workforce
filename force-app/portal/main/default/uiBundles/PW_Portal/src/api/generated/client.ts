@@ -529,7 +529,7 @@ export class PortalIdentityClient {
   }
 }
 
-/** ProviderSlots: The wiring for outside services with no callout: background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back through one invocable action per slot or an inbound REST endpoint that is off by default and checks a signed timestamp. Each slot ships a demo adapter so the whole flow runs with no outside service. */
+/** ProviderSlots: The wiring, with no callouts, for outside services such as background checks, payments for paid tickets, donations, and stipends. Each slot names its adapter (Manual by default, Flow, Apex, or Event Only), publishes PW_Provider_Request__e when work is needed, and takes results back through one invocable action per slot or an inbound REST endpoint that is off by default and checks a signed timestamp. Each slot ships a demo adapter so the whole flow runs with no outside service. */
 export class ProviderSlotsClient {
   private readonly transport: PwTransport;
 
