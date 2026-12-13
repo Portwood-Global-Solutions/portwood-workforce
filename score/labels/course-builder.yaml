@@ -398,3 +398,313 @@ courses.wizard.right.hint:
   es: 'La gente debe elegir esta para acertar la pregunta.'
   es_review: true
   description: 'Hint of a right answer step.'
+
+courses.list.open:
+  en: 'Open'
+  es: 'Abrir'
+  es_review: true
+  description: 'Column with the button that opens a course page.'
+
+courses.list.openCourse:
+  en: 'Open {name}'
+  es: 'Abrir {name}'
+  es_review: true
+  description: 'Button that opens one course page with its roster.'
+
+courses.roster.title:
+  en: 'Course'
+  es: 'Curso'
+  es_review: true
+  description: 'Heading of a course page when its name is not known yet.'
+
+courses.roster.intro:
+  en: 'Who takes this course, and how they did.'
+  es: 'Quién toma este curso y cómo le fue.'
+  es_review: true
+  description: 'Line under the course page heading.'
+
+courses.roster.counts:
+  en: '{enrolled} enrolled, {passed} passed'
+  es: '{enrolled} inscritos, {passed} aprobados'
+  es_review: true
+  description: 'Counts on the course page.'
+
+courses.roster.back:
+  en: 'All courses'
+  es: 'Todos los cursos'
+  es_review: true
+  description: 'Link back to the Training list.'
+
+courses.roster.caption:
+  en: 'People in this course, by name'
+  es: 'Personas en este curso, por nombre'
+  es_review: true
+  description: 'Caption of the roster table.'
+
+courses.roster.empty:
+  en: 'Nobody is in this course yet. Click Enroll people to add some.'
+  es: 'Aún no hay nadie en este curso. Haz clic en Inscribir personas para agregar.'
+  es_review: true
+  description: 'Shown when the course has no enrollments.'
+
+courses.roster.pick:
+  en: 'Pick'
+  es: 'Elegir'
+  es_review: true
+  description: 'Header of the column of check boxes.'
+
+courses.roster.pickOne:
+  en: 'Pick {name}'
+  es: 'Elegir a {name}'
+  es_review: true
+  description: 'Check box that picks one person on the roster.'
+
+courses.roster.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Column: the person.'
+
+courses.roster.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column: where the person is in the course.'
+
+courses.roster.score:
+  en: 'Score'
+  es: 'Puntaje'
+  es_review: true
+  description: 'Column: the quiz or class score.'
+
+courses.roster.tries:
+  en: 'Tries used'
+  es: 'Intentos usados'
+  es_review: true
+  description: 'Column: how many quiz tries the person used.'
+
+courses.roster.passedOn:
+  en: 'Passed on'
+  es: 'Aprobó el'
+  es_review: true
+  description: 'Column: the day the person passed.'
+
+courses.roster.none:
+  en: 'None'
+  es: 'Ninguno'
+  es_review: true
+  description: 'Shown in a column with no value.'
+
+courses.roster.picked:
+  plural:
+    one: { en: '1 picked', es: '1 elegido' }
+    other: { en: '{count} picked', es: '{count} elegidos' }
+  es_review: true
+  description: 'How many people on the roster are picked.'
+
+courses.roster.enroll:
+  en: 'Enroll people'
+  es: 'Inscribir personas'
+  es_review: true
+  description: 'Blue button that opens the Enroll people box.'
+
+courses.roster.record:
+  en: 'Record results'
+  es: 'Registrar resultados'
+  es_review: true
+  description: 'Button that opens the Record results box for the picked people.'
+
+courses.roster.moreTries:
+  en: 'Give more tries'
+  es: 'Dar más intentos'
+  es_review: true
+  description: 'Button that resets quiz tries for the picked people.'
+
+courses.roster.working:
+  en: 'Saving'
+  es: 'Guardando'
+  es_review: true
+  description: 'A button while it works.'
+
+courses.roster.pager:
+  en: 'Pages of people'
+  es: 'Páginas de personas'
+  es_review: true
+  description: 'Name of the page buttons under the roster.'
+
+courses.roster.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page of the roster is showing.'
+
+courses.roster.enrolled:
+  plural:
+    one: { en: '1 person enrolled. We emailed them the link.', es: '1 persona inscrita. Le enviamos el enlace.' }
+    other:
+      {
+        en: '{count} people enrolled. We emailed them the link.',
+        es: '{count} personas inscritas. Les enviamos el enlace.'
+      }
+  es_review: true
+  description: 'Message after enrolling people.'
+
+courses.roster.recorded:
+  plural:
+    one: { en: '1 result saved.', es: '1 resultado guardado.' }
+    other: { en: '{count} results saved.', es: '{count} resultados guardados.' }
+  es_review: true
+  description: 'Message after recording results.'
+
+courses.roster.triesGiven:
+  plural:
+    one: { en: '{name} can take the quiz again.', es: '{name} puede hacer la prueba de nuevo.' }
+    other: { en: '{count} people can take the quiz again.', es: '{count} personas pueden hacer la prueba de nuevo.' }
+  es_review: true
+  description: 'Message after giving more quiz tries.'
+
+courses.roster.notChanged:
+  plural:
+    one: { en: '1 was not changed: {reason}', es: '1 no cambió: {reason}' }
+    other: { en: '{count} were not changed: {reason}', es: '{count} no cambiaron: {reason}' }
+  es_review: true
+  description: 'Message when some people could not be saved.'
+
+courses.enroll.title:
+  en: 'Enroll people'
+  es: 'Inscribir personas'
+  es_review: true
+  description: 'Title of the Enroll people box.'
+
+courses.enroll.hint:
+  en: 'Find people by name or email. Pick each one, then click Enroll.'
+  es: 'Busca personas por nombre o correo. Elige a cada una y haz clic en Inscribir.'
+  es_review: true
+  description: 'Line under the Enroll people title.'
+
+courses.enroll.search:
+  en: 'Name or email'
+  es: 'Nombre o correo'
+  es_review: true
+  description: 'Text box: who to look for.'
+
+courses.enroll.searchHint:
+  en: 'Type at least 2 letters.'
+  es: 'Escribe al menos 2 letras.'
+  es_review: true
+  description: 'Help under the search box.'
+
+courses.enroll.find:
+  en: 'Find'
+  es: 'Buscar'
+  es_review: true
+  description: 'Button that searches for people.'
+
+courses.enroll.found:
+  en: 'People found'
+  es: 'Personas encontradas'
+  es_review: true
+  description: 'Name of the list of search results.'
+
+courses.enroll.noneFound:
+  en: 'Nobody found. Try other letters.'
+  es: 'No encontramos a nadie. Prueba otras letras.'
+  es_review: true
+  description: 'Shown when the search finds nobody.'
+
+courses.enroll.pickPerson:
+  en: 'Pick {name}'
+  es: 'Elegir a {name}'
+  es_review: true
+  description: 'Check box that picks one person to enroll.'
+
+courses.enroll.picked:
+  plural:
+    one: { en: '1 person picked', es: '1 persona elegida' }
+    other: { en: '{count} people picked', es: '{count} personas elegidas' }
+  es_review: true
+  description: 'How many people are picked to enroll.'
+
+courses.enroll.go:
+  en: 'Enroll'
+  es: 'Inscribir'
+  es_review: true
+  description: 'Blue button that enrolls the picked people.'
+
+courses.results.title:
+  en: 'Record results'
+  es: 'Registrar resultados'
+  es_review: true
+  description: 'Title of the Record results box.'
+
+courses.results.hint:
+  en: 'Mark who passed the class. A pass gives them the credential.'
+  es: 'Marca quién aprobó la clase. Al aprobar recibe la credencial.'
+  es_review: true
+  description: 'Line under the Record results title.'
+
+courses.results.date:
+  en: 'Date of the class'
+  es: 'Fecha de la clase'
+  es_review: true
+  description: 'Date box: when the class took place.'
+
+courses.results.result:
+  en: 'Result for {name}'
+  es: 'Resultado de {name}'
+  es_review: true
+  description: 'Choice: one person passed or failed.'
+
+courses.results.passed:
+  en: 'Passed'
+  es: 'Aprobó'
+  es_review: true
+  description: 'Result choice.'
+
+courses.results.failed:
+  en: 'Did not pass'
+  es: 'No aprobó'
+  es_review: true
+  description: 'Result choice.'
+
+courses.results.score:
+  en: 'Score for {name}'
+  es: 'Puntaje de {name}'
+  es_review: true
+  description: 'Number box: the score, 0 to 100, or blank.'
+
+courses.results.save:
+  en: 'Save results'
+  es: 'Guardar resultados'
+  es_review: true
+  description: 'Blue button that saves the results.'
+
+courses.status.enrolled:
+  en: 'Enrolled'
+  es: 'Inscrito'
+  es_review: true
+  description: 'Enrollment status.'
+
+courses.status.inProgress:
+  en: 'In progress'
+  es: 'En curso'
+  es_review: true
+  description: 'Enrollment status.'
+
+courses.status.passed:
+  en: 'Passed'
+  es: 'Aprobado'
+  es_review: true
+  description: 'Enrollment status.'
+
+courses.status.failed:
+  en: 'Failed'
+  es: 'No aprobado'
+  es_review: true
+  description: 'Enrollment status.'
+
+courses.status.expired:
+  en: 'Expired'
+  es: 'Vencido'
+  es_review: true
+  description: 'Enrollment status.'

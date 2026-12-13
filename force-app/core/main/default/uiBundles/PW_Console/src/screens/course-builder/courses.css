@@ -4,3 +4,29 @@
   gap: var(--pw-space-3);
   margin-block-start: var(--pw-space-4);
 }
+
+.pw-course-roster__dialog,
+.pw-course-roster__result {
+  display: grid;
+  gap: var(--pw-space-4);
+}
+
+.pw-course-roster__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--pw-space-3);
+}
+
+.pw-course-roster__found {
+  display: grid;
+  gap: var(--pw-space-2);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  padding: var(--pw-space-3);
+}
+
+.pw-course-roster__person {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+}

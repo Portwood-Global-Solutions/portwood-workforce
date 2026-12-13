@@ -1,4 +1,5 @@
-# Screen: Training (the course list) and the New course wizard (card TRN-003).
+# Screen: Training (the course list), the New course wizard (card TRN-003), and a course page
+# with its roster (card TRN-008).
 # Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/course-builder/
 key: course-builder
 card: TRN-003
@@ -10,7 +11,7 @@ routes:
     kind: list
     menu: { section: people, label: courses.menu.list, icon: list }
     calls: [Training.listCourses]
-    shows: Every course by name, 25 a page, with how it is taught, quiz questions, enrolled, and passed.
+    shows: Every course by name, 25 a page, with how it is taught, quiz questions, enrolled, passed, and Open.
   - path: /training/new
     title: courses.wizard.title
     kind: wizard
@@ -31,3 +32,33 @@ routes:
       PW_Error_Trn_No_Questions: quiz
       PW_Error_Validation: review
     whats_next: [/training, /training/new]
+  - path: /training/courses/:courseId
+    title: the course name (Training.listCourses), else courses.roster.title
+    kind: page
+    card: TRN-008
+    article: manage-who-takes-a-course
+    calls: [Training.listCourseRoster, Training.listCourses]
+    shows: >-
+      Who takes the course, by name, 25 a page (up to 2,000), with status, score, tries used, and
+      passed on; enrolled and passed counts. A check box picks people for Record results and Give
+      more tries.
+    dialogs:
+      - id: enroll
+        opens_from: Enroll people (the blue button)
+        calls: [People.listPeople, Training.enrollInCourse]
+        fields:
+          - { field: search, checks: [at least 2 letters] }
+          - { field: picked, checks: [at most 200] }
+      - id: results
+        opens_from: Record results
+        calls: [Training.recordCourseResults]
+        fields:
+          - { field: completedOn, default: today, required: true }
+          - { field: passed, per person, default: Passed }
+          - { field: score, per person, checks: [whole number 0 to 100 or blank] }
+    actions:
+      - { id: moreTries, calls: [Training.grantQuizTries], says: courses.roster.triesGiven }
+    errors:
+      PW_Error_Not_Found: page and enroll
+      PW_Error_Too_Many: page
+      PW_Error_Validation: enroll and results

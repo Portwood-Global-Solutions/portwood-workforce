@@ -10,6 +10,7 @@ import {
   type TableColumn,
   type TableState,
 } from '@/ui';
+import { coursePath } from './courseRoster';
 import {
   COURSE_WIZARD_HELP,
   DELIVERIES,
@@ -91,6 +92,18 @@ export function CoursesScreen({ client }: { client: ConsoleClient }) {
       header: t('courses.list.passed'),
       cell: c => formatNumber(c.passed),
       align: 'end',
+    },
+    {
+      id: 'open',
+      header: t('courses.list.open'),
+      cell: c => (
+        <ButtonLink
+          to={coursePath(c.courseId)}
+          icon="chevron"
+          iconPosition="end"
+          label={t('courses.list.openCourse', { name: c.name })}
+        />
+      ),
     },
   ];
   const newCourse = (
