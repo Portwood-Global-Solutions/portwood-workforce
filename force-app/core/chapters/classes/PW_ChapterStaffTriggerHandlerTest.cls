@@ -94,7 +94,7 @@ private class PW_ChapterStaffTriggerHandlerTest {
             delete saved[0];
             undelete saved[0];
             update saved[1];
-            Assert.areEqual(1, Limits.getQueueableJobs(), 'Later changes join the same sync');
+            Assert.areEqual(1, Limits.getQueueableJobs(), 'Later changes queue no second sync');
             Test.stopTest();
             Assert.areEqual(200, [SELECT COUNT() FROM PW_Chapter_Staff__c], 'Every staff record is saved');
         }

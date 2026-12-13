@@ -4,7 +4,7 @@
  * save or already saved (PW_Error_Chp_Staff_Duplicate); the field cannot be required in metadata, so
  * the handler enforces it. After any change it queues PW_ChapterStaffSyncJob once per transaction
  * for the chapters touched, because group members are setup records that change in their own
- * transaction.
+ * transaction; later saves in the same transaction wait for the nightly run.
  */
 public with sharing class PW_ChapterStaffTriggerHandler extends PW_TriggerHandler {
     /**

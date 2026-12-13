@@ -1,30 +1,30 @@
 /**
- * Brings chapter groups in step after Chapter Staff changes. PW_ChapterStaffTriggerHandler adds the
- * changed chapters to this transaction's one queued job; the job runs Chapters.syncMembers for them,
- * 200 at a time, in its own transaction, because group members are setup records. A failure is
+ * Brings chapter groups in step after Chapter Staff changes. The first Chapter Staff save of a
+ * transaction queues its one job with the changed chapters; the job runs Chapters.syncMembers for them,
+ * 200 at a time, in its own transaction, because group members are setup records. A queued job keeps
+ * the state it had when queued, so later saves in the same transaction cannot join it; the nightly run
+ * brings their chapters in step. A failure is
  * logged to PW_ErrorLog and the nightly PW_ChapterSharingJob repairs it.
  */
 public with sharing class PW_ChapterStaffSyncJob implements Queueable {
     private static final Integer PER_CALL = 200;
-    private static PW_ChapterStaffSyncJob pending;
+    private static Boolean queued = false;
     private final Set<Id> chapterIds = new Set<Id>();
 
     /**
-     * Adds chapters to this transaction's queued job, queuing it the first time.
+     * Queues this transaction's one sync with the given chapters.
      * @param chapterIds the chapters whose staff changed
-     * @return how many chapters were added; none when no job may be queued, and the nightly run repairs them
+     * @return how many chapters were queued; none when this transaction already queued its sync or no job
+     * may be queued, and the nightly run repairs them
      */
     public static Integer queue(Set<Id> chapterIds) {
-        if (pending == null && Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
+        if (queued || Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
             return 0;
         }
-        if (pending == null) {
-            pending = new PW_ChapterStaffSyncJob();
-            pending.chapterIds.addAll(chapterIds);
-            System.enqueueJob(pending);
-        } else {
-            pending.chapterIds.addAll(chapterIds);
-        }
+        PW_ChapterStaffSyncJob sync = new PW_ChapterStaffSyncJob();
+        sync.chapterIds.addAll(chapterIds);
+        System.enqueueJob(sync);
+        queued = true;
         return chapterIds.size();
     }
 
