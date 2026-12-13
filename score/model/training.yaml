@@ -1,0 +1,180 @@
+# Training: courses, their quiz questions, and enrollments. A pass creates a Credential.
+area: training
+label: Training
+description: Courses with video, reading, or in-person delivery and optional portal quizzes, and each person's enrollment.
+
+objects:
+  PW_Course__c:
+    label: Course
+    plural: Courses
+    description: A training module. Passing it creates a Credential that can expire.
+    name: { type: Text, label: Course Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRE
+      shiftLead: R
+      eventStaff: R
+      safetyOfficer: R
+      portal: R
+    sample: { count: 5, fixtures: 2 }
+    nameSample: { kind: list, unique: true, values: [Warehouse Safety, Food Handling Basics, Youth Protection, New Volunteer Orientation, Driver Safety] }
+    fields:
+      PW_Delivery__c:
+        type: Picklist
+        label: Delivery
+        values: [Video, Reading, In Person, Quiz Only]
+        default: Video
+        required: true
+        help: How the course is taken. Video and Reading courses can end with a quiz in the portal.
+        sample: { kind: pick, weights: [40, 20, 30, 10] }
+      PW_Content_Link__c:
+        type: Url
+        label: Content Link
+        help: Where the video or reading lives. Use a file or page in your own org or site.
+        sample: { kind: blank }
+      PW_Minimum_Score__c:
+        type: Number(3,0)
+        label: Passing Score
+        help: The quiz score, out of 100, needed to finish the course. Leave blank for no quiz.
+        sample: { kind: list, values: ["70", "80", "100"], blank: 0.4 }
+      PW_Valid_For_Months__c:
+        type: Number(3,0)
+        label: Valid For (Months)
+        help: How long the credential lasts after finishing. Leave blank for no end date.
+        sample: { kind: list, values: ["12", "24"], blank: 0.3 }
+      PW_Duration_Minutes__c:
+        type: Number(4,0)
+        label: Length (Minutes)
+        help: About how long the course takes.
+        sample: { kind: list, values: ["15", "30", "60", "120"] }
+      PW_Description__c:
+        type: LongText(4000)
+        label: Description
+        help: What the course covers, in plain words.
+        sample: { kind: sentence }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to stop offering the course.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Quiz_Question__c:
+    label: Quiz Question
+    plural: Quiz Questions
+    description: One multiple-choice question in a course quiz. The right answer never leaves Apex.
+    name: { type: AutoNumber, label: Quiz Question Number, format: "QQ-{000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRE
+      portal: R
+    sample: { count: 20, fixtures: 3 }
+    fields:
+      PW_Course__c:
+        type: MasterDetail(PW_Course__c)
+        label: Course
+        relationshipName: PW_Quiz_Questions
+        relationshipLabel: Quiz Questions
+        help: The course this question belongs to.
+        sample: { kind: parent, strategy: spread }
+      PW_Prompt__c:
+        type: Text(255)
+        label: Question
+        required: true
+        help: The question, in plain words.
+        sample: { kind: list, values: ["Where do you put a spill sign?", "How long can cold food sit out?", "Who do you tell if someone gets hurt?"] }
+        factory: "'Quiz question {n}?'"
+      PW_Choices__c:
+        type: LongText(2000)
+        label: Choices
+        required: false
+        help: The answer choices, one per line.
+        sample: { kind: const, value: "Choice A\nChoice B\nChoice C" }
+        factory: "'Yes\\nNo'"
+      PW_Right_Choice__c:
+        type: Number(2,0)
+        label: Right Choice
+        required: true
+        staffOnly: true
+        help: The line number of the right answer in Choices, starting at 1. Never sent to the portal.
+        sample: { kind: number, min: 1, max: 3 }
+        factory: "1"
+      PW_Order__c:
+        type: Number(3,0)
+        label: Order
+        help: Where the question appears. Lower numbers come first.
+        sample: { kind: sequence }
+
+  PW_Course_Enrollment__c:
+    label: Course Enrollment
+    plural: Course Enrollments
+    description: A person taking a course, with their score and completion date.
+    name: { type: AutoNumber, label: Enrollment Number, format: "ENR-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      safetyOfficer: RV
+      shiftLead: RV
+      portal: CRE
+    sample: { count: 150, fixtures: 4 }
+    factory: { with: [PW_Status__c, PW_Score__c] }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Course_Enrollments
+        relationshipLabel: Course Enrollments
+        help: The person taking the course.
+        sample: { kind: parent }
+      PW_Course__c:
+        type: Lookup(PW_Course__c)
+        label: Course
+        required: true
+        relationshipName: PW_Enrollments
+        relationshipLabel: Enrollments
+        help: The course.
+        sample: { kind: parent }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Enrolled, In Progress, Passed, Failed, Expired]
+        default: Enrolled
+        required: true
+        history: true
+        staffOnlyEdit: true
+        help: Passed creates a Credential. Expired means it needs taking again.
+        sample: { kind: pick, weights: [15, 15, 60, 5, 5] }
+      PW_Score__c:
+        type: Number(3,0)
+        label: Score
+        staffOnlyEdit: true
+        help: The quiz score out of 100.
+        sample: { kind: number, min: 60, max: 100, blank: 0.3 }
+      PW_Attempts__c:
+        type: Number(2,0)
+        label: Attempts
+        systemManaged: true
+        help: How many times the quiz was taken.
+        sample: { kind: number, min: 1, max: 2 }
+      PW_Completed_On__c:
+        type: Date
+        label: Completed On
+        history: true
+        help: When the course was passed.
+        sample: { kind: date, days: [-300, 0], blank: 0.3 }
+      PW_Expires_On__c:
+        type: Date
+        label: Expires On
+        help: When the course must be taken again.
+        sample: { kind: date, days: [30, 600], blank: 0.4 }
+      PW_Qualification__c:
+        type: Lookup(PW_Qualification__c)
+        label: Credential
+        relationshipName: PW_Enrollments
+        relationshipLabel: Enrollments
+        help: The credential created when this enrollment passed.
+        sample: { kind: blank }

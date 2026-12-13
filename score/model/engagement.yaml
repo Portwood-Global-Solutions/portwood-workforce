@@ -1,0 +1,396 @@
+# Engagement: the message log, bulk sends, surveys, staff notes, and tags.
+area: engagement
+label: Engagement
+description: Every email and notice sent or received, bulk sends with a five-minute stop window, survey answers, private staff notes, and staff tags.
+
+objects:
+  PW_Message__c:
+    label: Message
+    plural: Messages
+    description: A log of every email and in-app notice Portwood sends or receives, with channel, status, and the related record. Purged on a schedule.
+    name: { type: AutoNumber, label: Message Number, format: "MSG-{0000000}" }
+    sharing: Private
+    access:
+      coordinator: CREV
+      chapterCoordinator: CRE
+      shiftLead: CR
+      eventStaff: CR
+      safetyOfficer: R
+      portal: CR
+    sample: { count: 400, fixtures: 5 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Messages
+        relationshipLabel: Messages
+        help: The person the message went to or came from.
+        sample: { kind: parent }
+        factoryCreate: true
+      PW_Direction__c:
+        type: Picklist
+        label: Direction
+        values: [Outbound, Inbound]
+        default: Outbound
+        required: true
+        help: Outbound for messages Portwood sent, Inbound for replies.
+        sample: { kind: pick, weights: [90, 10] }
+      PW_Channel__c:
+        type: Picklist
+        label: Channel
+        values: [Email, In-App, Portal]
+        default: Email
+        required: true
+        help: How the message traveled. There is no text messaging.
+        sample: { kind: pick, weights: [80, 10, 10] }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Queued, Sent, Delivered, Bounced, Failed, Received, Stopped, Read]
+        default: Queued
+        required: true
+        help: Where the message is. Stopped means staff pressed Stop sending in time.
+        sample: { kind: pick, weights: [5, 70, 5, 3, 2, 10, 1, 4] }
+      PW_Subject__c:
+        type: Text(255)
+        label: Subject
+        help: The subject line.
+        sample: { kind: list, values: ["You're booked for Saturday", "Reminder: your shift is tomorrow", "Thank you for helping!", "A new shift you might like", "Your waiver needs renewing"] }
+      PW_Body__c:
+        type: LongText(32768)
+        label: Body
+        help: The message text.
+        sample: { kind: paragraph }
+      PW_Email_Address__c:
+        type: Email
+        label: Email Address
+        help: The address it went to or came from.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: email }
+      PW_Template_Name__c:
+        type: Text(80)
+        label: Template
+        help: The developer name of the email template used, if any.
+        sample: { kind: list, values: [PW_Shift_Confirmation, PW_Shift_Reminder, PW_Thank_You, PW_Waiver_Expiring] }
+      PW_Related_Record_Id__c:
+        type: Text(18)
+        label: Related Record ID
+        help: The shift, event, or other record the message is about.
+        sample: { kind: blank }
+      PW_Thread_Ref__c:
+        type: Text(80)
+        label: Thread Key
+        help: Groups a message and its replies into one conversation.
+        sample: { kind: code, length: 12 }
+      PW_Broadcast__c:
+        type: Lookup(PW_Broadcast__c)
+        label: Bulk Send
+        relationshipName: PW_Messages
+        relationshipLabel: Messages
+        help: The bulk send this message was part of, if any.
+        sample: { kind: parent, blank: 0.7 }
+      PW_Provider__c:
+        type: Picklist
+        label: Provider
+        values: [Salesforce, SendGrid, Resend]
+        default: Salesforce
+        help: Which email service sent it. SendGrid and Resend come only with the optional Email Connectors package.
+        sample: { kind: const, value: Salesforce }
+      PW_Provider_Message_Ref__c:
+        type: Text(255)
+        label: Provider Message Reference
+        staffOnly: true
+        help: The email service's own ID for the message.
+        sample: { kind: blank }
+      PW_Sent_At__c:
+        type: DateTime
+        label: Sent At
+        help: When it was sent or received.
+        sample: { kind: datetime, days: [-90, 0], hours: [6, 21] }
+      PW_Read_At__c:
+        type: DateTime
+        label: Read At
+        help: When it was opened in the portal, if known.
+        sample: { kind: blank }
+      PW_Sent_By__c:
+        type: Lookup(User)
+        label: Sent By
+        relationshipName: PW_Sent_Messages
+        help: The staff member who sent it. Blank for automatic messages.
+        sample: { kind: currentUser, blank: 0.7 }
+      PW_Error_Detail__c:
+        type: Text(255)
+        label: Error Detail
+        staffOnly: true
+        help: Why the message bounced or failed.
+        sample: { kind: blank }
+
+  PW_Broadcast__c:
+    label: Bulk Send
+    plural: Bulk Sends
+    description: A message to many people. It waits five minutes after Send so a mistake can be stopped before anyone reads it.
+    name: { type: Text, label: Bulk Send Name }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      shiftLead: CR
+      eventStaff: CR
+    sample: { count: 8, fixtures: 2 }
+    nameSample: { kind: list, values: [Saturday crew update, Spring 5K volunteer call, Holiday hours, We miss you] }
+    fields:
+      PW_Subject__c:
+        type: Text(255)
+        label: Subject
+        required: true
+        help: The subject line everyone sees.
+        sample: { kind: sentence }
+        factory: "'Test bulk send {n}'"
+      PW_Body__c:
+        type: LongText(32768)
+        label: Message
+        help: The message text.
+        sample: { kind: paragraph }
+      PW_Audience__c:
+        type: Text(255)
+        label: Who Gets It
+        help: The audience in plain words, such as Everyone on Saturday's shift.
+        sample: { kind: list, values: ["Everyone on Saturday's shift", "No shift in 90 days", "Spring 5K registrants"] }
+      PW_Audience_Json__c:
+        type: LongText(32768)
+        label: Audience Rules
+        apexOnly: true
+        help: The saved audience rules, written by the Message wizard.
+        sample: { kind: blank }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Draft, Scheduled, Sending, Sent, Stopped]
+        default: Draft
+        required: true
+        history: true
+        help: Scheduled sends wait for Send At. Stopped means staff pressed Stop sending.
+        sample: { kind: pick, weights: [10, 10, 5, 70, 5] }
+      PW_Send_At__c:
+        type: DateTime
+        label: Send At
+        help: When sending starts. At least five minutes after Send is pressed.
+        sample: { kind: datetime, days: [-60, 5], hours: [8, 18] }
+      PW_Recipient_Count__c:
+        type: Number(7,0)
+        label: Recipients
+        systemManaged: true
+        help: How many people it went to.
+        sample: { kind: number, min: 5, max: 120 }
+      PW_Shift__c:
+        type: Lookup(PW_Shift__c)
+        label: Shift
+        relationshipName: PW_Broadcasts
+        relationshipLabel: Bulk Sends
+        help: The shift this send is about, if any.
+        sample: { kind: blank }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Broadcasts
+        relationshipLabel: Bulk Sends
+        help: The event this send is about, if any.
+        sample: { kind: blank }
+
+  PW_Survey_Response__c:
+    label: Survey Response
+    plural: Survey Responses
+    description: A rating and comment after a shift or event. Feeds satisfaction by program and by lead.
+    name: { type: AutoNumber, label: Response Number, format: "SRV-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      eventStaff: RV
+      safetyOfficer: RV
+      portal: CR
+    sample: { count: 120, fixtures: 3 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Survey_Responses
+        relationshipLabel: Survey Responses
+        help: The person who answered.
+        sample: { kind: parent }
+      PW_Booking__c:
+        type: Lookup(PW_Assignment__c)
+        label: Assignment
+        relationshipName: PW_Survey_Responses
+        relationshipLabel: Survey Responses
+        help: The shift assignment the survey is about.
+        description: Named Booking because Code Analyzer treats SIGN in a field name as a secret; it points at an Assignment.
+        sample: { kind: blank }
+      PW_Registration__c:
+        type: Lookup(PW_Registration__c)
+        label: Registration
+        relationshipName: PW_Survey_Responses
+        relationshipLabel: Survey Responses
+        help: The event registration the survey is about.
+        sample: { kind: blank }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Survey_Responses
+        relationshipLabel: Survey Responses
+        help: The program, for reports.
+        sample: { kind: parent }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Survey_Responses
+        relationshipLabel: Survey Responses
+        help: The event, for reports.
+        sample: { kind: parent, blank: 0.7 }
+      PW_Lead_Contact__c:
+        type: Lookup(Contact)
+        label: Lead Volunteer
+        relationshipName: PW_Lead_Survey_Responses
+        relationshipLabel: Surveys About Their Shifts
+        help: The lead of the shift, for satisfaction by lead.
+        sample: { kind: blank }
+      PW_Rating__c:
+        type: Number(1,0)
+        label: Rating
+        required: true
+        help: 1 to 5, where 5 is best.
+        sample: { kind: number, min: 3, max: 5 }
+        factory: "5"
+      PW_Would_Return__c:
+        type: Checkbox
+        label: Would Come Back
+        help: Checked when the person said they would come again.
+        sample: { kind: bool, p: 0.85 }
+      PW_Comments__c:
+        type: LongText(4000)
+        label: Comments
+        help: Anything else the person wrote.
+        sample: { kind: sentence, blank: 0.5 }
+      PW_Submitted_On__c:
+        type: DateTime
+        label: Submitted On
+        help: When the survey was answered.
+        sample: { kind: datetime, days: [-90, 0], hours: [8, 22] }
+
+  PW_Staff_Note__c:
+    label: Staff Note
+    plural: Staff Notes
+    description: A private note staff keep about a person. Never shown in the portal.
+    name: { type: AutoNumber, label: Note Number, format: "NOTE-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREDV
+      chapterCoordinator: CRE
+      safetyOfficer: RV
+    sample: { count: 60, fixtures: 3 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Staff_Notes
+        relationshipLabel: Staff Notes
+        help: The person the note is about.
+        sample: { kind: parent }
+      PW_Category__c:
+        type: Picklist
+        label: Category
+        values: [General, Follow-Up, Concern, Praise]
+        default: General
+        help: What kind of note this is.
+        sample: { kind: pick, weights: [50, 20, 10, 20] }
+      PW_Body__c:
+        type: LongText(32768)
+        label: Note
+        help: The note. Staff only.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: sentence }
+
+  PW_Tag__c:
+    label: Tag
+    plural: Tags
+    description: A staff label such as Spanish speaker or board member. Tags filter lists, pick who gets a message, and group reports.
+    name: { type: Text, label: Tag Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRE
+      shiftLead: R
+      eventStaff: R
+    sample: { count: 8, fixtures: 3 }
+    nameSample: { kind: list, unique: true, values: [Spanish speaker, Board member, Court-ordered, Corporate team, Youth, Weekend regular, Needs follow-up, Driver] }
+    fields:
+      PW_Color__c:
+        type: Picklist
+        label: Color
+        values: [Blue, Green, Amber, Red, Purple, Gray]
+        default: Blue
+        help: The tag's color in the Console. Tags always show their name too.
+        sample: { kind: pick }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to retire the tag.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Tag_Link__c:
+    label: Tag Link
+    plural: Tag Links
+    description: Puts a tag on one person, program, role, shift, or event.
+    name: { type: AutoNumber, label: Tag Link Number, format: "TL-{000000}" }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      shiftLead: R
+      eventStaff: R
+    sample: { count: 60, fixtures: 3 }
+    fields:
+      PW_Tag__c:
+        type: MasterDetail(PW_Tag__c)
+        label: Tag
+        relationshipName: PW_Links
+        relationshipLabel: Tagged Records
+        help: The tag.
+        sample: { kind: parent }
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        relationshipName: PW_Tag_Links
+        relationshipLabel: Tags
+        help: The tagged person.
+        sample: { kind: parent }
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Tag_Links
+        relationshipLabel: Tags
+        help: The tagged program.
+        sample: { kind: blank }
+      PW_Role__c:
+        type: Lookup(PW_Role__c)
+        label: Role
+        relationshipName: PW_Tag_Links
+        relationshipLabel: Tags
+        help: The tagged role.
+        sample: { kind: blank }
+      PW_Shift__c:
+        type: Lookup(PW_Shift__c)
+        label: Shift
+        relationshipName: PW_Tag_Links
+        relationshipLabel: Tags
+        help: The tagged shift.
+        sample: { kind: blank }
+      PW_Event__c:
+        type: Lookup(PW_Event__c)
+        label: Event
+        relationshipName: PW_Tag_Links
+        relationshipLabel: Tags
+        help: The tagged event.
+        sample: { kind: blank }

@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
-    <fullName>PW_Bypassed_Objects__c</fullName>
-    <description>Comma-separated object API names whose Portwood trigger handlers are skipped.</description>
-    <externalId>false</externalId>
-    <label>Bypassed Objects</label>
-    <required>false</required>
-    <type>TextArea</type>
-</CustomField>

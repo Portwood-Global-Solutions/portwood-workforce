@@ -1,0 +1,272 @@
+# Screening: ordered onboarding steps per program or role, each person's progress, and reference checks.
+area: screening
+label: Screening
+description: Screening plans with ordered steps, each person's progress through them, and reference checks answered on a portal form.
+
+objects:
+  PW_Screening_Plan__c:
+    label: Screening Plan
+    plural: Screening Plans
+    description: The ordered steps a program or role needs before someone is cleared, like a hiring pipeline.
+    name: { type: Text, label: Plan Name }
+    sharing: Read
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRE
+      safetyOfficer: R
+      shiftLead: R
+      portal: R
+    sample: { count: 3, fixtures: 1 }
+    nameSample: { kind: list, unique: true, values: [Youth Mentor Screening, Driver Screening, General Onboarding] }
+    fields:
+      PW_Program__c:
+        type: Lookup(PW_Program__c)
+        label: Program
+        relationshipName: PW_Screening_Plans
+        relationshipLabel: Screening Plans
+        help: The program that uses this plan. Fill in Program or Role.
+        sample: { kind: parent }
+      PW_Role__c:
+        type: Lookup(PW_Role__c)
+        label: Role
+        relationshipName: PW_Screening_Plans
+        relationshipLabel: Screening Plans
+        help: The role that uses this plan, when only one role needs it.
+        sample: { kind: parent, blank: 0.6 }
+      PW_Description__c:
+        type: LongText(4000)
+        label: Description
+        help: What the plan is for.
+        sample: { kind: sentence }
+      PW_Active__c:
+        type: Checkbox
+        label: Active
+        default: true
+        help: Clear this to stop using the plan for new people.
+        sample: { kind: bool, p: 0.95 }
+
+  PW_Screening_Step__c:
+    label: Screening Step
+    plural: Screening Steps
+    description: One step in a screening plan, such as an interview or a reference check.
+    name: { type: Text, label: Step Name }
+    sharing: ControlledByParent
+    access:
+      coordinator: CRED
+      chapterCoordinator: CRED
+      safetyOfficer: R
+      shiftLead: R
+      portal: R
+    sample: { count: 12, fixtures: 3 }
+    nameSample: { kind: list, values: [Phone interview, Two references, Background check, Orientation, Safety training, Upload driver card] }
+    fields:
+      PW_Screening_Plan__c:
+        type: MasterDetail(PW_Screening_Plan__c)
+        label: Screening Plan
+        relationshipName: PW_Steps
+        relationshipLabel: Steps
+        help: The plan this step belongs to.
+        sample: { kind: parent, strategy: spread }
+      PW_Step_Type__c:
+        type: Picklist
+        label: Type
+        values: [Interview, Reference, Background Check, Training, Orientation, Document Upload]
+        default: Interview
+        required: true
+        help: What kind of step this is.
+        sample: { kind: pick }
+      PW_Order__c:
+        type: Number(3,0)
+        label: Order
+        required: true
+        help: Where the step falls in the plan. Lower numbers come first.
+        sample: { kind: sequence }
+        factory: "{n}"
+      PW_Required__c:
+        type: Checkbox
+        label: Required
+        default: true
+        help: When checked, the step must be Passed or Waived before the person is cleared.
+        sample: { kind: bool, p: 0.85 }
+      PW_Course__c:
+        type: Lookup(PW_Course__c)
+        label: Course
+        relationshipName: PW_Screening_Steps
+        relationshipLabel: Screening Steps
+        help: For Training steps, the course to pass.
+        sample: { kind: parent, blank: 0.7 }
+      PW_References_Needed__c:
+        type: Number(2,0)
+        label: References Needed
+        help: For Reference steps, how many references must come back.
+        sample: { kind: list, values: ["1", "2"], blank: 0.7 }
+      PW_Instructions__c:
+        type: LongText(4000)
+        label: Instructions
+        help: What the person or staff should do for this step, in plain words.
+        sample: { kind: sentence }
+
+  PW_Volunteer_Screening__c:
+    label: Screening Progress
+    plural: Screening Progress
+    description: One person's progress on one screening step.
+    name: { type: AutoNumber, label: Progress Number, format: "SCR-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREV
+      chapterCoordinator: CRE
+      safetyOfficer: CREV
+      portal: R
+    sample: { count: 120, fixtures: 4 }
+    factory: { with: [PW_Status__c] }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_Screening_Progress
+        relationshipLabel: Screening Progress
+        help: The person being screened.
+        sample: { kind: parent }
+      PW_Screening_Step__c:
+        type: Lookup(PW_Screening_Step__c)
+        label: Step
+        required: true
+        relationshipName: PW_Progress
+        relationshipLabel: People on This Step
+        help: The step.
+        sample: { kind: parent }
+      PW_Application__c:
+        type: Lookup(PW_Application__c)
+        label: Application
+        relationshipName: PW_Screening_Progress
+        relationshipLabel: Screening Progress
+        help: The application that started screening, if any.
+        sample: { kind: parent, blank: 0.5 }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Not Started, In Progress, Passed, Failed, Waived]
+        default: Not Started
+        required: true
+        history: true
+        staffOnlyEdit: true
+        help: Passed or Waived counts toward being cleared. Failed blocks the role.
+        sample: { kind: pick, weights: [20, 20, 50, 5, 5] }
+      PW_Completed_On__c:
+        type: Date
+        label: Completed On
+        history: true
+        help: When the step was passed, failed, or waived.
+        sample: { kind: date, days: [-200, 0], blank: 0.4 }
+      PW_Reviewer__c:
+        type: Lookup(User)
+        label: Reviewer
+        relationshipName: PW_Reviewed_Screenings
+        staffOnly: true
+        help: The staff member who decided the step.
+        sample: { kind: currentUser, blank: 0.4 }
+      PW_Notes__c:
+        type: LongText(4000)
+        label: Staff Notes
+        staffOnly: true
+        help: Notes from the interview or review. Staff only.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: sentence, blank: 0.6 }
+
+  PW_Reference__c:
+    label: Reference
+    plural: References
+    description: A reference check. The referee answers on a single-use portal form link.
+    name: { type: AutoNumber, label: Reference Number, format: "REF-{000000}" }
+    sharing: Private
+    access:
+      coordinator: CREV
+      chapterCoordinator: CRE
+      safetyOfficer: RV
+    sample: { count: 40, fixtures: 2 }
+    fields:
+      PW_Contact__c:
+        type: Lookup(Contact)
+        label: Person
+        required: true
+        relationshipName: PW_References
+        relationshipLabel: References
+        help: The person the reference is about.
+        sample: { kind: parent }
+      PW_Volunteer_Screening__c:
+        type: Lookup(PW_Volunteer_Screening__c)
+        label: Screening Progress
+        relationshipName: PW_References
+        relationshipLabel: References
+        help: The screening step this reference counts toward.
+        sample: { kind: parent, blank: 0.4 }
+      PW_Referee_Name__c:
+        type: Text(120)
+        label: Referee Name
+        required: true
+        help: The person giving the reference.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: fullName }
+        factory: "'Referee {n}'"
+      PW_Referee_Email__c:
+        type: Email
+        label: Referee Email
+        help: Where the reference form link is sent.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: email }
+      PW_Referee_Phone__c:
+        type: Phone
+        label: Referee Phone
+        help: The referee's phone number.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: phone, blank: 0.5 }
+      PW_Relationship__c:
+        type: Text(80)
+        label: Relationship
+        help: How the referee knows the person, such as Teacher or Manager.
+        sample: { kind: list, values: [Teacher, Manager, Coach, Neighbor, Pastor, Coworker] }
+      PW_Status__c:
+        type: Picklist
+        label: Status
+        values: [Requested, Received, Declined, Expired]
+        default: Requested
+        required: true
+        history: true
+        help: Requested until the referee answers; Expired when the link runs out.
+        sample: { kind: pick, weights: [30, 60, 5, 5] }
+      PW_Requested_On__c:
+        type: DateTime
+        label: Requested On
+        help: When the form link was sent.
+        sample: { kind: datetime, days: [-60, 0], hours: [9, 17] }
+      PW_Received_On__c:
+        type: DateTime
+        label: Received On
+        help: When the referee answered.
+        sample: { kind: offset, from: PW_Requested_On__c, days: [1, 6], blank: 0.4 }
+      PW_Response__c:
+        type: LongText(32768)
+        label: Response
+        help: What the referee said. Staff only.
+        sensitive: { level: Confidential, compliance: [PII] }
+        sample: { kind: paragraph, blank: 0.4 }
+      PW_Recommends__c:
+        type: Picklist
+        label: Would Recommend
+        values: [Yes, With Reservations, No]
+        help: The referee's overall answer.
+        sample: { kind: pick, weights: [85, 10, 5], blank: 0.4 }
+      PW_Form_Link_Digest__c:
+        type: Text(64)
+        label: Form Link Digest
+        unique: true
+        externalId: true
+        apexOnly: true
+        help: SHA-256 fingerprint of the single-use reference form link. The link itself is never stored.
+        sample: { kind: digest }
+      PW_Link_Expires_At__c:
+        type: DateTime
+        label: Link Expires At
+        help: When the reference form link stops working.
+        sample: { kind: datetime, days: [1, 14], hours: [0, 23] }
