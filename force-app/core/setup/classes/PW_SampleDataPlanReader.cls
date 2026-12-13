@@ -51,6 +51,7 @@ public with sharing class PW_SampleDataPlanReader {
         'digest'
     };
 
+    @TestVisible
     private static Plan cached;
 
     /** The whole plan: objects parents first, and the word lists the rules draw from. */
