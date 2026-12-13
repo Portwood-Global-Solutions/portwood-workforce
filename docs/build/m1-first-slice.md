@@ -129,6 +129,7 @@ builders, 9 with 16, plus one `--full` run per round.
 | A18 | Builder gaps from SHF-001 and SHF-002: a coordinator could not edit a program another coordinator made that day, because the chapter or all-staff share was written only at night; generated shifts left the Check-In Code blank; `publishPattern` 3 DML and `generateShifts` 2 DML with writes Shift and Shift Pattern | **In the contract and on cards**: option A already covers the rest (PLT-002 and CHP-007 share Programs Read/Edit with the chapter group or `PW_All_Staff`; Roles, Shifts, and Role Requirements follow the Program; Role Requirement is master-detail on the Role side and needs only Read on the Requirement, through `writeRequiresMasterRead`). New `Chapters.queueSharing` (system, a Queueable `PW_ChapterSharingQueue`, one per transaction) on **CHP-008**; new **SHF-012** (follows SHF-001) calls it after a program save, so others can edit it in seconds. New **PLT-007**: a Shift trigger gives every new shift an 8-character Check-In Code, whoever made it. The two budgets were already in the contract (A5, A6) |
 | A19 | Security (RT-18): identity mail would log its codes and links in the Message staff can read, and address-change mail could wait for quiet hours or be skipped for an opt-out | **In the score and tooling**: `secret: true` merge values (`loginLink`, `loginDigits`, `joinLink`, `approveLink`, `verifyLink`, `myDataLink`, `manageLink`, `actionKey`) reach only the sent email, with `email.hiddenValue` in the Message and logs, and a send that carries one is never held; a new `urgent` class for `PW_Login_Link` and the three address-change templates; `TemplatedSend.language` for mail to a plain address; the template validator checks both. MSG-001 builds it; IDN-008 sends the address-change mail this way and changes `score/screens/my-profile.yaml` so a save keeps the session |
 | A20 | Builder gaps from IMP-001, IMP-005, MIG-001, MIG-002, HRS-001, SET-004, and HRS-009 | **In the contract, model, and on cards**: Impact Metrics get the sharing reasons `PW_All_Staff__c` and `PW_Chapter_Member__c`, and new **CHP-009** shares them Read/Edit like Programs (and calls `queueSharing` from `saveMetric`), so any coordinator can log entries; new **IMP-007**, the twin of WVR-008, shares the Impact report and dashboard folders View with `PW_All_Staff`. The import refusal for coordinators is class access: only Portwood Admin's set has `PW_ConsoleImportResource` (checked in `score/permissions/contracts.yaml`; the scenarios now say so). `stageV4sMigration` refuses more than 3,000 records of one kind with `PW_Error_Too_Many`. `closeOutShift` adds `PW_Error_Hrs_Shift_Not_Today`. Coordinators and Chapter Coordinators read `Contact.MobilePhone` (Mobile) for walk-in matching. MIG-001 and HRS-001 list their split classes. New `Setup.listStaffUsers` (new **SET-011**, follows SET-001 and SET-010; SET-004 consumes it). New `Assignment.listMyLedShifts(fromDate, toDate)` (`from` is an Apex reserved word; new **ASG-014**, follows ASG-002 and ASG-013; HRS-009 consumes it) |
+| A21 | Builder gaps from TRN, IDN, WTL, SET, HRS, MSG, WVR, SHF, PRV, PPL, and SHF-008, plus three security fixes | **In the contract, model, and on cards**: new **PLT-008** shares the hours, event, insights, and retention report folders with staff only, and `score/reports/` names every folder, report type, report, and dashboard (Hours by Program reads metric snapshots; `PW_Time_Entries` replaces `PW_Time_Entries_With_Shifts`). New **TRN-007** (`listCourseRoster`) and **TRN-008** (Manage who takes a course) take the roster work out of TRN-003. Uploads are capped at 2 MB (heap), `decideCredentials` is 3 SOQL, and `Hrs_Shift_Not_Today` reads "This shift isn't today." IDN-001 sends through the core's `PW_MagicLinkEmailJob` (6 DML; 5 per 15 minutes and 10 a day per address, 30 per 15 minutes per network). `promoteNext` takes at most 50 shifts, so its callers chunk. Setup: the embed is a frame only, the logo is shared with the site, and `getSettingsSaveStatus` reads the deploy result from the error log. **The not-yours rule**: a portal op refuses a record outside the person's scope with Not_Found, Hrs_Not_Your_Shift, Ksk_Not_Here, or Validation, and keeps Not_Authorized for a failed session. Messaging: one-click Confirm, Cancel, and Unsubscribe links (a Cancel promotes the waitlist), conversation templates, `threadRef`, and new **MSG-011** for reminder links. Waiver templates store their scope in a staff-only field. `PW_Shift__c.PW_Role__c` is reparentable; HRS-003 flags long lines with `PW_Hrs_Flag_Longer_Than_Shift`; drop-in shifts answer `spotsLeft` null; ASG-008 ships the Contact quick action and a Portwood Contact layout. Households: the trigger runs inline, so ops that insert volunteer Contacts gain 4 SOQL and 2 DML, and new **PPL-004** removes household Accounts left empty. `PW_Scheduled_Job__mdt` is gone: `PW_JobCatalog` finds jobs through its interface. **In tooling**: `rest:` guest classes reach the guest permission set, public guest calls accept and ignore a `session` field, and conversation templates are checked. Only the conductor deploys generated permission sets. |
 
 | # | Decision |
 | --- | --- |
@@ -367,6 +368,11 @@ after each merge round.**
 
 1. Each card's `--fast` run deploys only what it changed, under the lock, and runs its own tests
    there. It does not reload sample data.
+   **Generated permission sets are the conductor's to deploy (A21).** The model generator writes every
+   file under `permissionsets/` and `permissionsetgroups/`, and one branch's copy replaces the grants
+   other branches deployed. Only the conductor deploys them, and only from `m0/slice-plan` or
+   `m1/preview` after a merge round. A card's fast-lane deploy leaves them out; a card that needs a new
+   grant in the org asks the conductor.
 2. After a round's `--full` run passes and the round merges, the integrator syncs the preview org with
    main: `npm run ci:local -- --fast --org pwv-preview --deploy-all`. After POR-002, the first portal
    deploy also needs the site activated once (D7, step 4).
@@ -449,7 +455,8 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   ASG-002); PLT-004 (the LWC test harness, which the 14 LWC cards depend on); EVT-009 to EVT-011 and
   PLT-006 (A12); IDN-008, IDN-009, IDN-010, and PLT-005 (A13); PRV-011 and PRV-012 (A14); MSG-009 (the
   email greeting and footer labels, after MSG-001); PPL-003 and CHP-008 (A15); WVR-008 and MAT-007 (A17);
-  SHF-012 and PLT-007 (A18); CHP-009, IMP-007, SET-011, and ASG-014 (A20); 31 catch-up cards; and CON-005, which restores the full rules.
+  SHF-012 and PLT-007 (A18); CHP-009, IMP-007, SET-011, and ASG-014 (A20); PLT-008, TRN-007, TRN-008,
+  MSG-011, and PPL-004 (A21); 31 catch-up cards; and CON-005, which restores the full rules.
 - **Changed cards**: CON-001, EVT-004, EVT-006, HRS-004 (the first commit on this branch); ASG-001
   (also owns the shared classes `PW_AssignmentBooking`, `PW_AssignmentChecks`, `PW_AssignmentNotices`,
   and `PW_AssignmentViews`, with their tests); ASG-002 (depends on ASG-001 and reads those classes;
@@ -485,7 +492,9 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   MSG-001 (RT-18: secret merge values, urgent sends, the plain-address language); IDN-008 (RT-18, and
   owns `score/screens/my-profile.yaml` for the session line); MIG-001 and HRS-001 (their split classes, A20);
   MIG-002 (the 3,000 limit); SET-004 and HRS-009 (consume the A20 operations); CHP-006, IMP-006, SET-006, and
-  ASG-010 (cover the new cards).
+  ASG-010 (cover the new cards); in A21, TRN-002, TRN-003, IDN-001, WTL-001, SET-001, SET-002, SET-005,
+  HRS-002, HRS-003, HRS-012, MSG-001, MSG-006, MSG-007, WVR-001, SHF-003, ASG-008, PPL-003, the cards
+  whose ops refuse not-yours records, and PLT-003, TRN-006, MSG-008, and PPL-002 (cover the new cards).
 - **Tooling** also gains a `platform` section (shared code no contract describes, with at least one
   regression script), and a card that is not done may take over a path of a `done` card; that card's
   regression scripts still run when the path changes. PLT-001 takes the identity classes from PLAT-000
@@ -494,7 +503,7 @@ whose services are not merged yet waits in its tier; its builder moves on to the
   `test.todo` scripts are tagged `@card:IDN-006` (they were tagged POR-001).
 - Regression skeletons of the changed and new cards were regenerated (none had been started).
 
-Movement 1 now has **231 cards: 199 build cards, 31 catch-up cards, and CON-005** (233 with the two
+Movement 1 now has **236 cards: 204 build cards, 31 catch-up cards, and CON-005** (238 with the two
 Movement 0 example cards).
 
 ## Not made here
