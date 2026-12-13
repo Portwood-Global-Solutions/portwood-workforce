@@ -5,11 +5,15 @@
  */
 @IsTest(testFor='ApexClass:PW_ShiftGenerationProgramsService, ApexClass:PW_ShiftGenerationProgramsSelector')
 private class PW_ShiftGenerationProgramsServiceTest {
+    // Records what the service queues for sharing, whether or not Chapters is deployed.
+    private static final SharingDouble SHARING = new SharingDouble();
+
     private static PW_IShiftGenerationProgramsService service() {
         return PW_ShiftGenerationServices.programs();
     }
 
     private static User coordinator() {
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', SHARING);
         return PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne();
     }
 
@@ -294,6 +298,7 @@ private class PW_ShiftGenerationProgramsServiceTest {
                 PW_Exception.LABEL_VALIDATION
             );
             Assert.areEqual(0, programCount(), 'The program rolls back with its role');
+            Assert.isTrue(SHARING.queued.isEmpty(), 'A failed save queues nothing');
         }
     }
 
@@ -486,6 +491,100 @@ private class PW_ShiftGenerationProgramsServiceTest {
 
             Assert.areEqual(1, views.size(), 'One program in the chapter');
             Assert.areEqual('North Pantry', views[0].name, 'The North program');
+        }
+    }
+
+    @IsTest
+    static void aNewProgramIsQueuedForSharingOnce() {
+        System.runAs(coordinator()) {
+            Test.startTest();
+            PW_ProgramViewDto view = service()
+                .saveProgramDraft(programDraft('Book Drive', new List<PW_RoleDraftDto>{ roleDraft('Sorter') }));
+            Integer statements = Limits.getDmlStatements();
+            Test.stopTest();
+
+            Assert.areEqual(new List<List<Id>>{ new List<Id>{ view.programId } }, SHARING.queued, 'Queued once');
+            Assert.isTrue(statements <= 4, 'Within 4 DML: ' + statements);
+        }
+    }
+
+    @IsTest
+    static void aSaveThatMovesTheProgramToAnotherChapterQueuesIt() {
+        System.runAs(coordinator()) {
+            PW_Chapter__c north = PW_TestDataFactoryPrograms.chapter().insertOne();
+            PW_Program__c program = draftProgram('Book Drive');
+            PW_ProgramDraftDto draft = programDraft('Book Drive', new List<PW_RoleDraftDto>{ roleDraft('Sorter') });
+            draft.programId = program.Id;
+
+            service().saveProgramDraft(draft);
+            Assert.isTrue(SHARING.queued.isEmpty(), 'A save that keeps the chapter queues nothing');
+            service().publishProgram(program.Id);
+            Assert.isTrue(SHARING.queued.isEmpty(), 'Publishing queues nothing');
+            draft.chapterId = north.Id;
+            service().saveProgramDraft(draft);
+
+            Assert.areEqual(new List<List<Id>>{ new List<Id>{ program.Id } }, SHARING.queued, 'The move is queued');
+        }
+    }
+
+    @IsTest
+    static void aSharingFailureIsLoggedAndTheSaveStands() {
+        System.runAs(coordinator()) {
+            SHARING.fails = true;
+
+            Test.startTest();
+            PW_ProgramViewDto view = service()
+                .saveProgramDraft(programDraft('Book Drive', new List<PW_RoleDraftDto>{ roleDraft('Sorter') }));
+            Test.stopTest();
+
+            Assert.areEqual(1, programCount(), 'The program is saved');
+            List<PW_Error_Log__c> logs = [
+                SELECT PW_Context_Id__c
+                FROM PW_Error_Log__c
+                WHERE PW_Source__c LIKE 'PW_ShiftGenerationProgramsService%'
+                WITH SYSTEM_MODE
+            ];
+            Assert.areEqual(1, logs.size(), 'The failure is logged');
+            Assert.areEqual(String.valueOf(view.programId), logs[0].PW_Context_Id__c, 'For the program');
+        }
+    }
+
+    /**
+     * Stands in for the Chapters sharing service: records what is queued, or fails.
+     */
+    private class SharingDouble implements PW_IChaptersSharingService {
+        private final List<List<Id>> queued = new List<List<Id>>();
+        private Boolean fails = false;
+
+        /**
+         * Stands in for Chapters.recalculateSharing.
+         * @param chapterIds the Ids
+         * @return how many
+         */
+        public Integer recalculateSharing(List<Id> chapterIds) {
+            return 0;
+        }
+
+        /**
+         * Stands in for Chapters.shareChapterRecords.
+         * @param recordIds the Ids
+         * @return how many
+         */
+        public Integer shareChapterRecords(List<Id> recordIds) {
+            return 0;
+        }
+
+        /**
+         * Stands in for Chapters.queueSharing.
+         * @param recordIds the Ids
+         * @return how many
+         */
+        public Integer queueSharing(List<Id> recordIds) {
+            if (fails) {
+                throw new PW_Exception('Sharing is not available');
+            }
+            queued.add(recordIds);
+            return recordIds.size();
         }
     }
 

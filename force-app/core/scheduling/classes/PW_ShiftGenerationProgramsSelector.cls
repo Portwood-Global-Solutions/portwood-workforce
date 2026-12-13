@@ -24,6 +24,7 @@ public inherited sharing class PW_ShiftGenerationProgramsSelector {
                 Id,
                 Name,
                 PW_Status__c,
+                PW_Chapter__c,
                 (SELECT Id, Name, PW_Visibility__c FROM PW_Roles__r ORDER BY Name ASC, Id ASC)
             FROM PW_Program__c
             WHERE Id IN :programIds

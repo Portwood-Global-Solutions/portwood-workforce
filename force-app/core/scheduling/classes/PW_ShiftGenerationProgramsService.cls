@@ -3,6 +3,10 @@
  * program wizard saves a draft program with its roles, requirements, and skills, publishes it, and
  * lists programs with their roles and staffing at a glance. Runs in user mode, so a user sees and
  * changes only what their Portwood permission sets and sharing allow.
+ *
+ * Programs are Private. A program that was just made or moved to another chapter is queued for
+ * sharing (Chapters.queueSharing), so its chapter group, or all staff, can edit it within seconds
+ * rather than after the nightly sharing run.
  */
 public with sharing class PW_ShiftGenerationProgramsService implements PW_IShiftGenerationProgramsService {
     /** Label key for a program that does not exist or cannot be seen. */
@@ -10,6 +14,7 @@ public with sharing class PW_ShiftGenerationProgramsService implements PW_IShift
     /** Label key for publishing a program with no roles. */
     public static final String LABEL_NO_ROLES = 'PW_Error_Shf_No_Roles';
 
+    private static final String SOURCE = 'PW_ShiftGenerationProgramsService.saveProgramDraft';
     private static final String STATUS_DRAFT = 'Draft';
     private static final String STATUS_ACTIVE = 'Active';
     private static final String ROLE_CLOSED = 'Closed';
@@ -33,12 +38,13 @@ public with sharing class PW_ShiftGenerationProgramsService implements PW_IShift
         rules.requireActive(draft.roles, selector);
         if (draft.programId == null) {
             rules.requireOwnRoles(draft.roles, new List<PW_Role__c>());
-            return saveNew(draft);
+            return shared(saveNew(draft));
         }
         PW_Program__c existing = findProgram(draft.programId);
         List<PW_Role__c> existingRoles = selector.selectRolesWithLinks(existing.Id);
         rules.requireOwnRoles(draft.roles, existingRoles);
-        return saveExisting(draft, existing, existingRoles);
+        PW_ProgramViewDto view = saveExisting(draft, existing, existingRoles);
+        return existing.PW_Chapter__c == draft.chapterId ? view : shared(view);
     }
 
     /**
@@ -108,6 +114,18 @@ public with sharing class PW_ShiftGenerationProgramsService implements PW_IShift
         List<PW_Role__c> roles = new RoleWriter(program, existingRoles).save(drafts);
         roles.sort();
         return toViews(new List<ProgramRow>{ new ProgramRow(program, roles) })[0];
+    }
+
+    // Shares a program that was just made or moved to another chapter within seconds, instead of at
+    // the nightly run. A failure to queue never undoes the save: it is logged, and the nightly run
+    // still shares the program.
+    private static PW_ProgramViewDto shared(PW_ProgramViewDto view) {
+        try {
+            PW_ChaptersServices.sharing().queueSharing(new List<Id>{ view.programId });
+        } catch (PW_Exception error) {
+            PW_ErrorLog.log(SOURCE, error, view.programId);
+        }
+        return view;
     }
 
     private PW_Program__c findProgram(Id programId) {
