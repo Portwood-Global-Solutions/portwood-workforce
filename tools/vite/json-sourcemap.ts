@@ -26,24 +26,34 @@ export function vlq(value: number): string {
     return out;
 }
 
-/** The column where each JSON token on one line starts. JSON strings never span lines. */
-export function tokenStarts(line: string): number[] {
-    const starts: number[] = [];
+/** A key the minifier writes without quotes ({"path": 1} becomes {path:1}). */
+const BARE_KEY = /^(?:[A-Za-z_$][\w$]*|0|[1-9]\d*)$/;
+
+/**
+ * The column where each JSON token on one line starts, and the column it maps to. JSON strings
+ * never span lines. A key the minifier unquotes maps to its first letter, so the shipped `path`
+ * points at `path`, not at a quote (the uibundle engine checks that tokens match their source).
+ */
+export function tokenStarts(line: string): [number, number][] {
+    const starts: [number, number][] = [];
     let col = 0;
     while (col < line.length) {
         const ch = line[col] ?? '';
         if (/\s/.test(ch)) {
             col += 1;
         } else if (ch === '"') {
-            starts.push(col);
+            const start = col;
             col += 1;
             while (col < line.length && line[col] !== '"') col += line[col] === '\\' ? 2 : 1;
             col += 1;
+            const isKey = /^\s*:/.test(line.slice(col));
+            const bare = isKey && BARE_KEY.test(line.slice(start + 1, col - 1));
+            starts.push([start, bare ? start + 1 : start]);
         } else if ('{}[],:'.includes(ch)) {
-            starts.push(col);
+            starts.push([col, col]);
             col += 1;
         } else {
-            starts.push(col);
+            starts.push([col, col]);
             while (col < line.length && !/[\s{}[\],:"]/.test(line[col] ?? '')) col += 1;
         }
     }
@@ -68,11 +78,11 @@ export function jsonModule(file: string, json: string): { code: string; map: Sou
     let sourceCol = 0;
     json.split('\n').forEach((text, line) => {
         let generatedCol = 0;
-        const segments = tokenStarts(text).map((col) => {
-            const segment = vlq(col - generatedCol) + vlq(0) + vlq(line - sourceLine) + vlq(col - sourceCol);
+        const segments = tokenStarts(text).map(([col, mapsTo]) => {
+            const segment = vlq(col - generatedCol) + vlq(0) + vlq(line - sourceLine) + vlq(mapsTo - sourceCol);
             generatedCol = col;
             sourceLine = line;
-            sourceCol = col;
+            sourceCol = mapsTo;
             return segment;
         });
         mapLines.push(segments.join(','));
