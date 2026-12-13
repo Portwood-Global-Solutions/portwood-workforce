@@ -69,6 +69,15 @@ private class PW_SetupWizardServiceTest {
         public Integer shareChapterRecords(List<Id> recordIds) {
             return null;
         }
+
+        /**
+         * Not used here.
+         * @param recordIds the records
+         * @return nothing
+         */
+        public Integer queueSharing(List<Id> recordIds) {
+            return null;
+        }
     }
 
     /**
