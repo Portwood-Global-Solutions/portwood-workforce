@@ -1,0 +1,33 @@
+# Screen: the shift Calendar (card SHF-006).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/calendar/
+key: calendar
+card: SHF-006
+labels: score/labels/calendar.yaml
+article: manage-shifts-on-the-calendar
+routes:
+  - path: /calendar
+    title: calendar.title
+    kind: list
+    menu: { section: shifts, label: calendar.menu, icon: calendar }
+    calls:
+      [
+        ShiftGeneration.listCalendar,
+        ShiftGeneration.listPrograms,
+        ShiftGeneration.createShift,
+        ShiftGeneration.updateShifts,
+        ShiftGeneration.copyShifts,
+        ShiftGeneration.cancelShifts
+      ]
+    list: { rows: 'one week, Monday to Sunday, by start time', page: 50, status: in words and color }
+    actions:
+      - { id: add, dialog: role (ProgramView.roles, A1), day, start, end, people needed; calls: createShift }
+      - { id: change, dialog: start, end, people needed for one shift; calls: updateShifts, sends only what changed }
+      - { id: copy, dialog: weeks ahead for the picked shifts; calls: copyShifts }
+      - { id: cancel, dialog: reason and offer other shifts for the picked shifts; calls: cancelShifts }
+      - { id: closeDay, waits: 'a staff operation that lists locations with their ids; ShiftView has no locationId' }
+    errors:
+      PW_Error_Shf_Ends_Before_Start: change or add dialog
+      PW_Error_Shf_Capacity_Below_Filled: change dialog
+      PW_Error_Shf_Too_Many_Shifts: copy dialog
+      PW_Error_Too_Many: copy, cancel, or change dialog
+      PW_Error_Validation: the dialog that sent it
