@@ -83,6 +83,7 @@ step "Security script check tests" npm run --silent test:security-todo
 step "Regression scripts cover every scenario" node tools/generators/regression/index.ts --check
 step "Docs lint" npm run --silent docs:lint
 step "Console: install, Vitest, and build" bash -c 'cd force-app/core/main/default/uiBundles/PW_Console && npm ci --no-audit --no-fund >/dev/null && npm test && npm run build'
+step "Portal: install, Vitest, and build" bash -c 'cd force-app/portal/main/default/uiBundles/PW_Portal && npm ci --no-audit --no-fund >/dev/null && npm test && npm run build'
 step "Code Analyzer" npm run --silent scan
 step "Code Analyzer custom rules" npm run --silent scan:test-rules
 
