@@ -706,3 +706,62 @@ Feature: Assignment
     When the coordinator moves between Upcoming and Past using only the keyboard
     Then every control is reachable with visible focus
     And axe finds no WCAG 2.1 AA violations
+
+  # ---------------------------------------------------------------------------------------------
+  # ASG-011 Sign up your group for a shift (portal)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:ASG-011 @api @ui @op:Groups.getMyGroup @op:Assignment.claimShiftForMembers @guest
+  Scenario: A group leader signs up members of their group for an open shift
+    Given "Gia Lopez" leads the Group "Lopez Family" with members "Ana Lopez" and "Ben Lopez", all Active with a Valid waiver
+    And "Gia Lopez" is signed in to the portal
+    And an open public Shift "Saturday Food Sort" tomorrow with 5 Open Spots
+    When Gia opens Sign Up My Group, ticks "Ana Lopez" and "Ben Lopez", and presses Sign up on "Saturday Food Sort"
+    Then "Ana Lopez" and "Ben Lopez" each have an Assignment on the shift with Status "Confirmed" and Source "Portal"
+    And the page says 2 members are signed up and shows the shift time and place
+
+  @card:ASG-011 @ui @op:Groups.getMyGroup @guest
+  Scenario: A volunteer who leads no group is sent to Sign Up for Shifts
+    Given an Active volunteer "Ana Ruiz" who leads no group, signed in to the portal
+    When Ana opens Sign Up My Group
+    Then the page sends her to Sign Up for Shifts
+    And the menu shows no Sign Up My Group entry for her
+
+  @card:ASG-011 @ui @op:Assignment.claimShiftForMembers @guest @negative
+  Scenario: Group sign-up shows a member's problem on the page
+    Given "Gia Lopez" is signed in and has Sign Up My Group open
+    And the claimShiftForMembers call fails for "Ben Lopez" with "PW_Error_Asg_Not_Eligible"
+    When Gia presses Sign up on a shift for "Ana Lopez" and "Ben Lopez"
+    Then the page shows the message for "PW_Error_Asg_Not_Eligible" in plain words next to "Ben Lopez"
+    And the page shows the same way for "PW_Error_Asg_Not_Your_Member" and "PW_Error_Not_Found"
+
+  @card:ASG-011 @ui @guest @security
+  Scenario: Group sign-up with no session goes to Sign in
+    Given no portal session is stored in the browser
+    When a person opens Sign Up My Group
+    Then the page sends them to Sign in
+    And no signed-in operation is called
+
+  # ---------------------------------------------------------------------------------------------
+  # ASG-012 Assignment service: keep the staff rating note
+  # ---------------------------------------------------------------------------------------------
+
+  @card:ASG-012 @api @op:Assignment.rateAssignments
+  Scenario: A staff rating keeps its note
+    Given a Completed Assignment for "Ana Ruiz" on a shift that ended yesterday
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator rates Ana 5 with note "Great with new people"
+    Then Ana's Assignment has Staff Rating 5 and Rating Note "Great with new people"
+      """
+      Rating Note = PW_Assignment__c.PW_Rating_Note__c
+      """
+    And a portal user cannot read the Rating Note
+
+  @card:ASG-012 @api @op:Assignment.rateAssignments @negative
+  Scenario: A rating note longer than 1,000 characters is refused for that line only
+    Given Completed Assignments for "Ana Ruiz" and "Ben Cole" on a shift that ended yesterday
+    And a coordinator with the PW_Coordinator permission set group
+    When the coordinator rates Ana 4 with a note of 1,001 characters and Ben 4 with note "Steady"
+    Then Ana's RecordResult has success false and errorKey "PW_Error_Validation"
+    And Ben's Assignment has Staff Rating 4 and Rating Note "Steady"
+

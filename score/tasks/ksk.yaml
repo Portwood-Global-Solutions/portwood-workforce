@@ -44,7 +44,8 @@ cards:
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
       - force-app/core/main/default/classes/PW_RateLimiter.cls
       - score/acceptance/ksk.feature
-    depends_on: []
+    depends_on:
+      - PLT-001
     acceptance:
       feature: score/acceptance/ksk.feature
       scenarios:

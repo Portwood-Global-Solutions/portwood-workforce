@@ -11,13 +11,16 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: 'Build PW_MessagingSendsService, implementing PW_IMessagingSendsService from
+    goal: "Build PW_MessagingSendsService, implementing PW_IMessagingSendsService from
       score/contracts/messaging.yaml: templated sends for other services, and the release of held sends.
       Queries go in PW_MessagingSendsSelector with bind variables and WITH USER_MODE. Sends that start in a
       guest or portal context (a sign-in link, a confirmation after a portal sign-up) go through
       PW_MessagingSendsSystem (without sharing, with a header comment saying why), which reads and writes
-      only the Contact, Message, and Settings fields a send needs. Also build the every 5 minutes job
-      PW_HeldSendJob. Bulk messages, audiences, Stop, and reminders are MSG-007.'
+      only the Contact, Message, and Settings fields a send needs. Building each email (template, language,
+      merge fields) goes in PW_MessagingSendsComposer, kept apart to hold cognitive complexity under the
+      Code Analyzer threshold. releaseHeldSends sends the Bulk Sends (PW_Broadcast__c) with Status
+      Scheduled whose Send At (PW_Send_At__c) has passed, as MSG-007's sendMessage leaves them. Also build
+      the every 5 minutes job PW_HeldSendJob. Bulk messages, audiences, Stop, and reminders are MSG-007."
     score_slices:
       - score/contracts/messaging.yaml#Sends
       - score/model/people.yaml#Contact
@@ -31,11 +34,13 @@ cards:
       - force-app/core/messaging/classes/PW_MessagingSendsService.cls
       - force-app/core/messaging/classes/PW_MessagingSendsSelector.cls
       - force-app/core/messaging/classes/PW_MessagingSendsSystem.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsComposer.cls
       - force-app/core/messaging/classes/PW_HeldSendJob.cls
     test_files:
       - force-app/core/messaging/classes/PW_MessagingSendsServiceTest.cls
       - force-app/core/messaging/classes/PW_MessagingSendsSelectorTest.cls
       - force-app/core/messaging/classes/PW_MessagingSendsSystemTest.cls
+      - force-app/core/messaging/classes/PW_MessagingSendsComposerTest.cls
       - force-app/core/messaging/classes/PW_HeldSendJobTest.cls
       - tests/regression/api/msg/MSG-001.spec.ts
     read_only:
@@ -550,8 +555,10 @@ cards:
       score/contracts/messaging.yaml: audiences, bulk messages held five minutes so a coordinator can stop
       them, the list of held sends, and reminders. Queries go in PW_MessagingBroadcastsSelector with bind
       variables and WITH USER_MODE. Each email goes out through Messaging.sendTemplated (MSG-001), called
-      through the generated PW_MessagingServices accessor; held batches are released by MSG-001's
-      PW_HeldSendJob. Also build the hourly job PW_ReminderJob."
+      through the generated PW_MessagingServices accessor. sendMessage saves the Bulk Send (PW_Broadcast__c)
+      with Status Scheduled and Send At (PW_Send_At__c) set to now plus Bulk Send Wait (Minutes), or to the
+      chosen send time; MSG-001's releaseHeldSends and PW_HeldSendJob send it once Send At passes, and stopSend
+      sets Status Stopped before then. Also build the hourly job PW_ReminderJob."
     score_slices:
       - score/contracts/messaging.yaml#Broadcasts
       - score/model/people.yaml#Contact
@@ -607,6 +614,8 @@ cards:
           budget 4 SOQL, 0 DML, 1500 ms CPU'
         - 'sendMessage: Queue a bulk message, held five minutes so it can be stopped; budget 5 SOQL, 2 DML,
           4000 ms CPU'
+        - "sendMessage saves the Bulk Send with Status Scheduled and Send At now plus Bulk Send Wait (Minutes),
+          or the chosen time, so MSG-001's releaseHeldSends picks it up once Send At passes"
         - 'stopSend: Stop a held bulk send (the red Stop sending button on Home); budget 2 SOQL, 2 DML, 1500
           ms CPU'
         - 'listPendingSends: Held bulk sends that can still be stopped; budget 1 SOQL, 0 DML, 300 ms CPU'
@@ -669,7 +678,7 @@ cards:
       scenarios: []
     test_plan:
       unit:
-        - 'MSG-001: tests written apart from the code (PW_MessagingSendsServiceTest.cls, PW_MessagingSendsSelectorTest.cls, PW_MessagingSendsSystemTest.cls, PW_HeldSendJobTest.cls); regression scripts tests/regression/api/msg/MSG-001.spec.ts pass every scenario, with no fixme'
+        - 'MSG-001: tests written apart from the code (PW_MessagingSendsServiceTest.cls, PW_MessagingSendsSelectorTest.cls, PW_MessagingSendsSystemTest.cls, PW_MessagingSendsComposerTest.cls, PW_HeldSendJobTest.cls); regression scripts tests/regression/api/msg/MSG-001.spec.ts pass every scenario, with no fixme'
         - 'MSG-002: tests written apart from the code (PW_MessagingInboxServiceTest.cls, PW_MessagingInboxSelectorTest.cls, PW_MessagingInboxSystemTest.cls); regression scripts tests/regression/api/msg/MSG-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'MSG-003: tests written apart from the code (PW_MessagingPreferencesServiceTest.cls, PW_MessagingPreferencesSelectorTest.cls, PW_MessagingPreferencesSystemTest.cls, PW_GuestCalendarFeedResourceTest.cls); regression scripts tests/regression/api/msg/MSG-003.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'MSG-004: tests written apart from the code (SendMessageScreen.test.tsx); regression scripts tests/regression/ui/msg/MSG-004.spec.ts and tests/regression/api/msg/MSG-004.spec.ts pass every scenario, with no fixme; the article send-a-message-to-volunteers with a screenshot of every step'
