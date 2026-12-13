@@ -77,9 +77,9 @@ public inherited sharing class PW_MessagingSendsComposer {
         Recipient person = resolve(send);
         person.checkAllowed(send.templateKey);
         Composed item = new Composed();
-        item.sendNow = !quiet.holds(send.templateKey, person.contact);
+        item.sendNow = !quiet.holds(send.templateKey, person.toContact);
         item.message = new PW_Message__c(
-            PW_Contact__c = person.contact?.Id,
+            PW_Contact__c = person.toContact?.Id,
             PW_User__c = person.userId,
             PW_Direction__c = 'Outbound',
             PW_Channel__c = 'Email',
@@ -247,7 +247,7 @@ public inherited sharing class PW_MessagingSendsComposer {
      * Who one email goes to, at which address, and in which language.
      */
     private inherited sharing class Recipient {
-        Contact contact;
+        Contact toContact;
         Id userId;
         String address;
         String language = ENGLISH;
@@ -257,7 +257,7 @@ public inherited sharing class PW_MessagingSendsComposer {
             if (person == null) {
                 throw PW_Exception.validation(LABEL_NO_RECIPIENT, 'The Contact was not found');
             }
-            contact = person;
+            toContact = person;
             address = person.Email;
             language = person.PW_Preferred_Language__c == SPANISH ? SPANISH : ENGLISH;
         }
@@ -283,19 +283,19 @@ public inherited sharing class PW_MessagingSendsComposer {
             if (String.isBlank(address)) {
                 throw PW_Exception.validation(LABEL_NO_RECIPIENT, 'The recipient has no email address');
             }
-            if (contact != null && !takes(templateKey)) {
+            if (toContact != null && !takes(templateKey)) {
                 throw PW_Exception.validation(LABEL_NO_RECIPIENT, 'The recipient does not take this kind of email');
             }
         }
 
         private Boolean takes(String templateKey) {
-            if (contact.HasOptedOutOfEmail) {
+            if (toContact.HasOptedOutOfEmail) {
                 return URGENT_TEMPLATES.contains(templateKey);
             }
             if (NEWS_TEMPLATES.contains(templateKey)) {
-                return contact.PW_Email_Opt_In__c && contact.PW_Preferred_Channel__c != 'Portal Only';
+                return toContact.PW_Email_Opt_In__c && toContact.PW_Preferred_Channel__c != 'Portal Only';
             }
-            return !REMINDER_TEMPLATES.contains(templateKey) || contact.PW_Reminders_Enabled__c;
+            return !REMINDER_TEMPLATES.contains(templateKey) || toContact.PW_Reminders_Enabled__c;
         }
 
         private void requireType(Id candidate, Schema.SObjectType expected) {
