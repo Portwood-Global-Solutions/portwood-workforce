@@ -5,6 +5,8 @@
  * Messaging.sendTemplated and waitlist moves through Waitlist.promoteNext.
  */
 public with sharing class PW_ShiftGenerationCalendarService implements PW_IShiftGenerationCalendarService {
+    // The fewest People Needed: a drop-in (Open-Ended) shift sends 0.
+    private static final Map<Boolean, Integer> FEWEST_PEOPLE = new Map<Boolean, Integer>{ true => 0, false => 1 };
     private static final String LABEL_VALIDATION = PW_Exception.LABEL_VALIDATION;
     private static final String LABEL_ENDS_BEFORE_START = 'PW_Error_Shf_Ends_Before_Start';
     private static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
@@ -37,7 +39,7 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
     }
 
     /**
-     * Make one shift by hand.
+     * Make one shift by hand. With openEnded the shift is a drop-in: Open-Ended, People Needed 0.
      * @param draft the shift's role, times, people needed, and optional place, event, and lead
      * @return the saved shift as the calendar shows it
      */
@@ -53,7 +55,7 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
         require(
             draft.startsAt != null &&
                 draft.endsAt != null &&
-                (draft.capacity ?? 0) > 0 &&
+                (draft.capacity ?? 0) >= FEWEST_PEOPLE.get(Boolean.TRUE.equals(draft.openEnded)) &&
                 isVisibility(draft.visibility),
             LABEL_VALIDATION
         );
@@ -63,7 +65,8 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
             PW_Event__c = draft.eventId,
             PW_Start__c = draft.startsAt,
             PW_End__c = draft.endsAt,
-            PW_Capacity__c = draft.capacity,
+            PW_Capacity__c = draft.openEnded == true ? 0 : draft.capacity,
+            PW_Open_Ended__c = draft.openEnded == true,
             PW_Location__c = draft.locationId,
             PW_Visibility__c = String.isBlank(draft.visibility) ? 'Same as Role' : draft.visibility,
             PW_Lead_Contact__c = draft.leadContactId,
@@ -94,8 +97,9 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
 
     /**
      * Change time, place, capacity, role, or visibility for many shifts at once. People booked on a
-     * shift whose time or place changed get PW_Shift_Changed; a raised People Needed fills spots
-     * from the waitlist.
+     * shift whose time or place changed get PW_Shift_Changed; a raised People Needed, or a shift
+     * made a drop-in (openEnded true), fills spots from the waitlist. openEnded false gives a
+     * drop-in a limit again, which must be at least Filled.
      * @param change the shifts and what changes; empty fields stay as they are
      * @return the changed shifts as the calendar shows them
      */
@@ -286,7 +290,10 @@ public with sharing class PW_ShiftGenerationCalendarService implements PW_IShift
             view.endsAt = shift.PW_End__c;
             view.capacity = (shift.PW_Capacity__c ?? 0).intValue();
             view.filled = (shift.PW_Filled__c ?? 0).intValue();
-            view.openSpots = shift.PW_Open_Spots__c?.intValue() ?? Math.max(0, view.capacity - view.filled);
+            view.openEnded = shift.PW_Open_Ended__c == true;
+            view.openSpots = view.openEnded
+                ? 0
+                : shift.PW_Open_Spots__c?.intValue() ?? Math.max(0, view.capacity - view.filled);
             view.status = shift.PW_Status__c;
             view.visibility = shift.PW_Visibility__c;
             view.locationId = placeOf(shift);

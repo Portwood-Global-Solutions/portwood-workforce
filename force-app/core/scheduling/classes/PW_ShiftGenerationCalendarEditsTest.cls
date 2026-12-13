@@ -189,6 +189,77 @@ private class PW_ShiftGenerationCalendarEditsTest {
     }
 
     @IsTest
+    static void aDropInShiftHasNoLimitAndIsNeverFull() {
+        System.runAs(coordinator()) {
+            PW_Role__c role = PW_TestDataFactoryPrograms.role().insertOne();
+            PW_ShiftDraftDto draft = new PW_ShiftDraftDto();
+            draft.roleId = role.Id;
+            draft.startsAt = at(Date.today().addDays(5), 9);
+            draft.endsAt = at(Date.today().addDays(5), 12);
+            draft.capacity = 0;
+            draft.openEnded = true;
+            draft.visibility = 'Public';
+
+            PW_ShiftViewDto view = service().createShift(draft);
+
+            Assert.isTrue(view.openEnded, 'The view says drop-in');
+            Assert.areEqual(0, view.capacity, 'People Needed 0');
+            Assert.areEqual(0, view.openSpots, 'Open spots 0: shown as no limit');
+            PW_Shift__c saved = [
+                SELECT PW_Open_Ended__c, PW_Capacity__c
+                FROM PW_Shift__c
+                WHERE Id = :view.shiftId
+                WITH USER_MODE
+            ];
+            Assert.isTrue(saved.PW_Open_Ended__c, 'Saved Open-Ended');
+            Assert.areEqual(0, saved.PW_Capacity__c, 'with People Needed 0');
+        }
+    }
+
+    @IsTest
+    static void bulkChangeMakesShiftsDropInsAndGivesThemALimitAgain() {
+        System.runAs(coordinator()) {
+            PW_Shift__c satSort = shiftAt(PW_TestDataFactoryPrograms.role().insertOne().Id, Date.today().addDays(3))
+                .insertOne();
+            book(satSort.Id, 3);
+            PW_ShiftChangeDto dropIn = changeOf(new List<Id>{ satSort.Id });
+            dropIn.openEnded = true;
+
+            PW_ShiftViewDto view = service().updateShifts(dropIn)[0];
+
+            Assert.isTrue(view.openEnded, 'Now a drop-in');
+            Assert.areEqual(0, view.capacity, 'with People Needed 0');
+            Assert.areEqual(new Set<Id>{ satSort.Id }, recorder.promoted, 'Its waitlist is handed on');
+
+            PW_ShiftChangeDto tooFew = changeOf(new List<Id>{ satSort.Id });
+            tooFew.openEnded = false;
+            tooFew.capacity = 2;
+            Assert.areEqual(
+                'PW_Error_Shf_Capacity_Below_Filled',
+                refusalOf(tooFew),
+                'A limit below the people booked is refused'
+            );
+            PW_ShiftChangeDto noNumber = changeOf(new List<Id>{ satSort.Id });
+            noNumber.openEnded = false;
+            Assert.areEqual(
+                'PW_Error_Shf_Capacity_Below_Filled',
+                refusalOf(noNumber),
+                'A limit needs a number at least the people booked'
+            );
+
+            PW_ShiftChangeDto limited = changeOf(new List<Id>{ satSort.Id });
+            limited.openEnded = false;
+            limited.capacity = 5;
+            view = service().updateShifts(limited)[0];
+
+            Assert.isFalse(view.openEnded, 'A limit again');
+            Assert.areEqual(5, view.capacity, 'of 5');
+            Assert.areEqual(2, view.openSpots, 'with 2 spots left');
+            Assert.isTrue(recorder.promoted.isEmpty(), 'Giving a limit fills nobody from the waitlist');
+        }
+    }
+
+    @IsTest
     static void updateShiftsIsRefusedForANegativeLengthOrBadInput() {
         User runner = coordinator();
         System.runAs(runner) {
