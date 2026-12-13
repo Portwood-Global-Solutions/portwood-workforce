@@ -7,7 +7,7 @@
  * Why system mode: the nightly pass must find every chapter record, whoever owns it, to repair
  * sharing drift; it reads only record Ids and passes them to the Sharing service.
  */
-public with sharing class PW_ChapterSharingJob implements Database.Batchable<SObject>, Schedulable {
+public with sharing class PW_ChapterSharingJob implements Database.Batchable<SObject>, Schedulable, PW_JobCatalog.ScheduledJob {
     private static final Integer BATCH_SIZE = 200;
     private static final Integer LAST_STEP = 4;
     private final Integer step;
@@ -22,6 +22,14 @@ public with sharing class PW_ChapterSharingJob implements Database.Batchable<SOb
     @TestVisible
     private PW_ChapterSharingJob(Integer step) {
         this.step = step;
+    }
+
+    /**
+     * Runs nightly at 02:30, as the score's job list says.
+     * @return the cron expression
+     */
+    public String cronExpression() {
+        return '0 30 2 * * ?';
     }
 
     /**

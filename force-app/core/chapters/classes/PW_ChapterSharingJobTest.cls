@@ -25,7 +25,9 @@ private class PW_ChapterSharingJobTest {
             }
             new PW_ChapterSharingJob(4).finish(null);
             Test.startTest();
-            String jobId = System.schedule('PW Chapter Sharing Test', '0 30 2 * * ?', new PW_ChapterSharingJob());
+            PW_ChapterSharingJob nightly = new PW_ChapterSharingJob();
+            Assert.areEqual('0 30 2 * * ?', nightly.cronExpression(), 'The pass runs nightly at 02:30');
+            String jobId = System.schedule('PW Chapter Sharing Test', nightly.cronExpression(), nightly);
             Test.stopTest();
             Assert.isNotNull(jobId, 'The nightly pass can be scheduled');
         }
