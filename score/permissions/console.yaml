@@ -1,0 +1,16 @@
+# Portwood Console (the PW_Console Lightning app) for staff permission sets.
+# The model generator merges this into each Portwood permission set.
+# Portal users, the guest user, and the Demographics add-on do not get the Console.
+grants:
+  admin:
+    apps: [PW_Console]
+  coordinator:
+    apps: [PW_Console]
+  shiftLead:
+    apps: [PW_Console]
+  eventStaff:
+    apps: [PW_Console]
+  chapterCoordinator:
+    apps: [PW_Console]
+  safetyOfficer:
+    apps: [PW_Console]
