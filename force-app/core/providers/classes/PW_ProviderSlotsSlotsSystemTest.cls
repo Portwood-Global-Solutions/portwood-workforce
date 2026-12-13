@@ -147,8 +147,9 @@ private class PW_ProviderSlotsSlotsSystemTest {
         Metadata.DeployResult result = new Metadata.DeployResult();
         result.status = Metadata.DeployStatus.FAILED;
         result.errorMessage = 'Test failure';
-        User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
-        System.runAs(nobody) {
+        // An admin may publish Provider Request and error log events.
+        User admin = PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
+        System.runAs(admin) {
             Test.startTest();
             new PW_ProviderSlotsSlotsSystem.MetadataDeployer().handleResult(result, null);
             Integer published = Limits.getPublishImmediateDML();
@@ -189,8 +190,9 @@ private class PW_ProviderSlotsSlotsSystemTest {
 
     @IsTest
     static void publishTestSendsATestRequest() {
-        User nobody = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
-        System.runAs(nobody) {
+        // An admin may publish Provider Request and error log events.
+        User admin = PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
+        System.runAs(admin) {
             Assert.isTrue(PW_ProviderSlotsSlotsSystem.publishTest('Donation', 'Demo'), 'The test request is published');
         }
     }
