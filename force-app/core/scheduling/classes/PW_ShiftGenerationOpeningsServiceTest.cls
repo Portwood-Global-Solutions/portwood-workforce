@@ -335,4 +335,217 @@ private class PW_ShiftGenerationOpeningsServiceTest {
         Assert.isTrue(queries <= 2, 'Within 2 SOQL queries');
         Assert.isTrue(cpu <= 1500, 'Within 1500 ms of CPU');
     }
+
+    // SHF-008: tests written apart from the code, from the listOpenShifts contract, the SHF-007
+    // scenarios and test plan, and the Shift model (Open Spots, Filled, Open-Ended).
+
+    @IsTest
+    static void spotsLeftCountsOnlyPeopleWhoHoldASpot() {
+        Id sorter = role(program('Food Rescue', 'Active', 'Public').Id, 'Sorter', 'Public').Id;
+        PW_Shift__c sat = insertShift(sorter, Datetime.now().addDays(3), 'Public');
+        List<String> statuses = new List<String>{
+            'Confirmed',
+            'Checked In',
+            'Requested',
+            'Waitlisted',
+            'Cancelled',
+            'No Show'
+        };
+        List<Contact> people = PW_TestDataFactory.createContacts(statuses.size());
+        List<Map<SObjectField, Object>> bookings = new List<Map<SObjectField, Object>>();
+        for (Integer i = 0; i < statuses.size(); i++) {
+            bookings.add(
+                new Map<SObjectField, Object>{
+                    PW_Assignment__c.PW_Shift__c => sat.Id,
+                    PW_Assignment__c.PW_Contact__c => people[i].Id,
+                    PW_Assignment__c.PW_Status__c => statuses[i]
+                }
+            );
+        }
+        PW_TestDataFactoryScheduling.assignment().insertRows(bookings);
+
+        List<PW_OpenShiftViewDto> views;
+        System.runAs(visitor()) {
+            views = service().listOpenShifts(null);
+        }
+
+        Assert.areEqual(1, views.size(), 'The shift is listed');
+        Assert.areEqual(4, views[0].spotsLeft, 'Only Confirmed and Checked In hold a spot of the 6');
+    }
+
+    @IsTest
+    static void anOpenShiftWithEverySpotTakenIsLeftOut() {
+        Id sorter = role(program('Food Rescue', 'Active', 'Public').Id, 'Sorter', 'Public').Id;
+        Map<SObjectField, Object> row = shiftRow(sorter, Datetime.now().addDays(3), 'Public');
+        row.put(PW_Shift__c.PW_Capacity__c, 2);
+        PW_Shift__c full = insertShifts(new List<Map<SObjectField, Object>>{ row })[0];
+        List<Map<SObjectField, Object>> bookings = new List<Map<SObjectField, Object>>();
+        for (Contact person : PW_TestDataFactory.createContacts(2)) {
+            bookings.add(
+                new Map<SObjectField, Object>{
+                    PW_Assignment__c.PW_Shift__c => full.Id,
+                    PW_Assignment__c.PW_Contact__c => person.Id,
+                    PW_Assignment__c.PW_Status__c => 'Confirmed'
+                }
+            );
+        }
+        PW_TestDataFactoryScheduling.assignment().insertRows(bookings);
+
+        List<PW_OpenShiftViewDto> views;
+        System.runAs(visitor()) {
+            views = service().listOpenShifts(null);
+        }
+
+        Assert.isTrue(views.isEmpty(), 'A shift still marked Open but with no spots left is not offered');
+    }
+
+    @IsTest
+    static void aDropInShiftWithNoLimitOnPeopleIsListed() {
+        Id greeter = role(program('Response', 'Active', 'Public').Id, 'Greeter', 'Public').Id;
+        Map<SObjectField, Object> row = shiftRow(greeter, Datetime.now().addDays(2), 'Public');
+        row.put(PW_Shift__c.PW_Open_Ended__c, true);
+        PW_Shift__c dropIn = insertShifts(new List<Map<SObjectField, Object>>{ row })[0];
+
+        List<PW_OpenShiftViewDto> views;
+        System.runAs(visitor()) {
+            views = service().listOpenShifts(null);
+        }
+
+        Assert.areEqual(1, views.size(), 'An open-ended shift always has spots left, so it is listed');
+        Assert.areEqual(dropIn.Id, views[0].shiftId, 'The drop-in shift');
+    }
+
+    @IsTest
+    static void aShiftThatAlreadyStartedTodayIsLeftOut() {
+        Id sorter = role(program('Food Rescue', 'Active', 'Public').Id, 'Sorter', 'Public').Id;
+        List<PW_Shift__c> shifts = insertShifts(
+            new List<Map<SObjectField, Object>>{
+                shiftRow(sorter, Datetime.now().addMinutes(-30), 'Public'),
+                shiftRow(sorter, Datetime.now().addHours(1), 'Public')
+            }
+        );
+
+        List<PW_OpenShiftViewDto> views;
+        System.runAs(visitor()) {
+            views = service().listOpenShifts(query(Date.today(), Date.today().addDays(7)));
+        }
+
+        Assert.areEqual(1, views.size(), 'Only the shift that has not started');
+        Assert.areEqual(shifts[1].Id, views[0].shiftId, 'The one starting in an hour');
+    }
+
+    @IsTest
+    static void aBlankRangeEndsSixtyDaysAhead() {
+        Id sorter = role(program('Food Rescue', 'Active', 'Public').Id, 'Sorter', 'Public').Id;
+        List<PW_Shift__c> shifts = insertShifts(
+            new List<Map<SObjectField, Object>>{
+                shiftRow(sorter, Datetime.now().addDays(59), 'Public'),
+                shiftRow(sorter, Datetime.now().addDays(62), 'Public')
+            }
+        );
+
+        List<PW_OpenShiftViewDto> views;
+        System.runAs(visitor()) {
+            views = service().listOpenShifts(query(null, null));
+        }
+
+        Assert.areEqual(1, views.size(), 'Day 59 is in, day 62 is out');
+        Assert.areEqual(shifts[0].Id, views[0].shiftId, 'The shift 59 days ahead');
+    }
+
+    @IsTest
+    static void fiftyProgramAndChapterIdsAreAllowed() {
+        PW_OpenShiftQueryDto fifty = query(null, null);
+        fifty.programIds = tooManyIds(PW_Program__c.SObjectType);
+        fifty.programIds.remove(50);
+        fifty.chapterIds = tooManyIds(PW_Chapter__c.SObjectType);
+        fifty.chapterIds.remove(50);
+
+        String answer;
+        System.runAs(visitor()) {
+            answer = refusal(fifty);
+        }
+
+        Assert.isNull(answer, '50 program Ids and 50 chapter Ids are allowed');
+    }
+
+    @IsTest
+    static void programAndChapterFiltersBothApply() {
+        PW_Chapter__c north = PW_TestDataFactoryPrograms.chapter().put('Name', 'North').insertOne();
+        PW_Program__c northPantry = program('North Pantry', 'Active', 'Public');
+        PW_Program__c southPantry = program('South Pantry', 'Active', 'Public');
+        northPantry.PW_Chapter__c = north.Id;
+        update as system northPantry;
+        PW_Shift__c northShift = insertShift(
+            role(northPantry.Id, 'North Packer', 'Public').Id,
+            Datetime.now().addDays(5),
+            'Public'
+        );
+        insertShift(role(southPantry.Id, 'South Packer', 'Public').Id, Datetime.now().addDays(5), 'Public');
+        PW_OpenShiftQueryDto both = query(null, null);
+        both.programIds.add(northPantry.Id);
+        both.programIds.add(southPantry.Id);
+        both.chapterIds.add(north.Id);
+
+        List<PW_OpenShiftViewDto> views;
+        System.runAs(visitor()) {
+            views = service().listOpenShifts(both);
+        }
+
+        Assert.areEqual(1, views.size(), 'A shift must match the programs and the chapters');
+        Assert.areEqual(northShift.Id, views[0].shiftId, 'The North Pantry shift');
+    }
+
+    @IsTest
+    static void thePlaceComesFromTheShiftThenTheRoleThenTheProgram() {
+        PW_Location__c dock = PW_TestDataFactoryPrograms.location().put('Name', 'Loading Dock').insertOne();
+        PW_Location__c hall = PW_TestDataFactoryPrograms.location().put('Name', 'Church Hall').insertOne();
+        PW_Program__c rescue = program('Food Rescue', 'Active', 'Public');
+        rescue.PW_Default_Location__c = hall.Id;
+        update as system rescue;
+        Id sorter = role(rescue.Id, 'Sorter', 'Public').Id;
+        Map<SObjectField, Object> atDock = shiftRow(sorter, Datetime.now().addDays(2), 'Public');
+        atDock.put(PW_Shift__c.PW_Location__c, dock.Id);
+        insertShifts(
+            new List<Map<SObjectField, Object>>{ atDock, shiftRow(sorter, Datetime.now().addDays(3), 'Public') }
+        );
+
+        List<PW_OpenShiftViewDto> views;
+        System.runAs(visitor()) {
+            views = service().listOpenShifts(null);
+        }
+
+        Assert.areEqual('Loading Dock', views[0].locationName, 'The shift place wins');
+        Assert.areEqual('Church Hall', views[1].locationName, 'With no shift or role place, the program place');
+    }
+
+    @IsTest
+    static void aForgedSessionInTheBodyChangesNothing() {
+        Id sorter = role(program('Food Rescue', 'Active', 'Public').Id, 'Sorter', 'Public').Id;
+        insertShift(sorter, Datetime.now().addDays(3), 'Public');
+
+        RestResponse plain;
+        String plainBody;
+        RestResponse forged;
+        System.runAs(visitor()) {
+            PW_RestTestSupport.prepare(
+                '/portwood/v1/shift-generation/listOpenShifts',
+                new Map<String, Object>{ 'query' => new Map<String, Object>() }
+            );
+            PW_GuestShiftGenerationResource.handle();
+            plain = RestContext.response;
+            plainBody = plain.responseBody.toString();
+            PW_RestTestSupport.prepare(
+                '/portwood/v1/shift-generation/listOpenShifts',
+                new Map<String, Object>{ 'query' => new Map<String, Object>(), 'session' => 'forged-session-key' }
+            );
+            PW_GuestShiftGenerationResource.handle();
+            forged = RestContext.response;
+        }
+
+        Assert.areEqual(200, plain.statusCode, 'No session is fine for a public read');
+        Assert.areEqual(plain.statusCode, forged.statusCode, 'A forged session gets the same status');
+        Assert.areEqual(plainBody, forged.responseBody.toString(), 'And the same answer');
+        Assert.isTrue(plainBody.contains('Sorter'), 'The answer lists the open shift');
+    }
 }
