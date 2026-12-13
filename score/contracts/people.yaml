@@ -18,12 +18,16 @@ access: [Admin, Coordinator, ShiftLead, ChapterCoordinator]
 parts:
   Directory: Search people by name or email for the steps where staff pick who.
   Households: A household Account for every volunteer, so staff can be given access to them.
+  HouseholdCleanup: Remove household Accounts that a Contact delete or merge left empty.
 
 objects:
   Contact: Contact
   Chapter: PW_Chapter__c
   Account: Account
   RecordType: RecordType
+  Opportunity: Opportunity
+  Case: Case
+  VolunteerGroup: PW_Volunteer_Group__c
   Settings: PW_Settings__mdt
 
 types:
@@ -98,5 +102,27 @@ operations:
     writes: [Account, Contact]
     budget: { soql: 4, dml: 2, cpuMs: 2000 }
 
+  removeEmptyHouseholds:
+    part: HouseholdCleanup
+    summary: >-
+      Delete the given household Accounts that a Contact delete or merge left empty (A21). An Account is
+      deleted only when Household (PW_Is_Household__c) is checked and nothing points to it: no Contact,
+      Opportunity, Case, or Volunteer Group. Deleting an Account deletes its Opportunities and Cases with it,
+      so any Account with one is kept, as is any Account Portwood did not mark as a household. Deleted
+      Accounts go to the Recycle Bin. Skipped, answering 0, when NPSP's household account model is on,
+      because NPSP cleans up its own households. Runs in system mode in PW_PeopleHouseholdCleanupSystem.
+      The nightly PW_HouseholdCleanupJob finds household Accounts with no Contact and passes them here.
+      Answers the number of Accounts deleted.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      accountIds: { type: List<Id>, maxItems: 200 }
+    output: Integer
+    errors: [PW_Error_Too_Many]
+    reads: [Account, Contact, Opportunity, Case, VolunteerGroup, Settings]
+    writes: [Account]
+    budget: { soql: 3, dml: 1, cpuMs: 2000 }
+
 jobs:
   PW_HouseholdJob: { schedule: 'nightly 01:30', calls: assignHouseholds, batchSize: 200 }
+  PW_HouseholdCleanupJob: { schedule: 'nightly 01:45', calls: removeEmptyHouseholds, batchSize: 200 }

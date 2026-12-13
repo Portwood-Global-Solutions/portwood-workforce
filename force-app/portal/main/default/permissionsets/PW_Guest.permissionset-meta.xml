@@ -6,6 +6,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>PW_GuestCalendarFeedResource</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>PW_GuestChaptersResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -47,6 +51,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>PW_GuestKioskResource</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>PW_GuestLoginResource</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>

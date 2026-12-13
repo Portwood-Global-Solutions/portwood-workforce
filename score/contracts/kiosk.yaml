@@ -249,7 +249,8 @@ operations:
     summary: >-
       Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the
       kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through
-      PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn.
+      PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [kioskToken]
     exposure: [rest]
     inputs:
@@ -258,7 +259,7 @@ operations:
     errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited]
     reads: [Contact, Shift, WaiverSignature, Settings]
     writes: [Contact, Assignment]
-    budget: { soql: 6, dml: 2, cpuMs: 1000 }
+    budget: { soql: 10, dml: 4, cpuMs: 1000 }
   kioskScanTicket:
     part: CheckIn
     summary: >-
@@ -269,7 +270,7 @@ operations:
     inputs:
       ticketCode: { type: String, maxLength: 64 }
     output: ScanResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Ksk_Not_Here]
     reads: [Registration, Event, Attendee]
     writes: [Registration, Attendee]
     budget: { soql: 3, dml: 2, cpuMs: 500 }

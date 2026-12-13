@@ -239,7 +239,7 @@ cards:
         - A payment result needs the provider intake permission and an open request
     test_plan:
       unit:
-        - 'requestCheckout: Publish a checkout request for paid registrations; budget 3 SOQL, 1 DML, 1500 ms
+        - 'requestCheckout: Publish a checkout request for paid registrations; budget 3 SOQL, 2 DML, 1500 ms
           CPU'
         - 'recordPaymentResults: Store payment results and confirm or release the registrations; budget 3
           SOQL, 3 DML, 1500 ms CPU'
@@ -329,7 +329,7 @@ cards:
     test_plan:
       unit:
         - 'submitMyExpenseClaim: The signed-in volunteer claims mileage or an expense with a receipt photo;
-          budget 2 SOQL, 3 DML, 1500 ms CPU'
+          budget 3 SOQL, 3 DML, 1500 ms CPU'
         - 'listExpenseClaims: Claims waiting for approval; budget 1 SOQL, 0 DML, 300 ms CPU'
         - 'decideExpenseClaims: Approve or reject claims; budget 2 SOQL, 2 DML, 1000 ms CPU'
         - 'decideExpenseClaims: approving past the Yearly Stipend Limit with no note fails that row with
@@ -366,8 +366,7 @@ cards:
       guest:
         - 'submitMyExpenseClaim: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "submitMyExpenseClaim: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "submitMyExpenseClaim: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/prv/PRV-004.spec.ts

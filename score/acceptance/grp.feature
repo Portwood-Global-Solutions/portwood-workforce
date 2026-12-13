@@ -114,7 +114,7 @@ Feature: Groups
     Then a new Contact "Leo Rivera" exists with Guardian Maria and Is Minor checked
     And Leo has a Group Member record in "Rivera Family" with Member Type "Minor"
     And the answer lists Leo with role "Minor", minor true, and waiverCurrent false
-    And the call stays within 5 SOQL queries and 3 DML statements
+    And the call stays within 9 SOQL queries and 5 DML statements
 
   @card:GRP-001 @api @op:Groups.addMyGroupMembers @guest @negative
   Scenario: Add my group members is refused for a child under 13 added as a member
@@ -131,7 +131,7 @@ Feature: Groups
     And a volunteer "Ana Ruiz" who is in no group Maria leads
     And Maria is signed in to the portal
     When Maria adds Ana by her Contact Id with role "Member"
-    Then the call is refused with "PW_Error_Not_Authorized" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404, and the person stays signed in
     And Ana has no Group Member record in "Rivera Family"
     And Ana's Contact is unchanged
 
@@ -142,7 +142,7 @@ Feature: Groups
     When Tom adds 20 new adult members with role "Member" in one call
     Then the group has 21 Group Member records, counting Tom
     And 20 new Contacts exist
-    And the call stays within 5 SOQL queries, 3 DML statements, and 1000 ms of CPU
+    And the call stays within 9 SOQL queries, 5 DML statements, and 1000 ms of CPU
 
   @card:GRP-001 @api @op:Groups.removeMyGroupMember @guest
   Scenario: A group leader takes someone out of their group (their Contact stays)
@@ -160,7 +160,7 @@ Feature: Groups
     And a Volunteer Group "Chen Family" led by "Wei Chen" with member "Lin Chen"
     And Maria is signed in to the portal
     When Maria removes Lin's Group Member record from "Chen Family"
-    Then the call is refused with "PW_Error_Not_Authorized" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404, and the person stays signed in
     And Lin's Group Member record still exists
 
   @card:GRP-001 @api @op:Groups.removeMyGroupMember @guest @negative
@@ -440,7 +440,7 @@ Feature: Groups
     And a document provider is installed
     And "Jordan Lee" is signed in to the portal
     When Jordan asks for the verification letter for Sam's requirement
-    Then the call is refused with "PW_Error_Not_Authorized" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404, and the person stays signed in
     And no ContentVersion is created
     And Sam's requirement is unchanged
 

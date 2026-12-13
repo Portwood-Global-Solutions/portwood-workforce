@@ -1,11 +1,12 @@
-# Emails the PortalIdentity service sends. Format: score/templates/README.md.
+# Emails the PortalIdentity service sends. Format: score/templates/README.md. Sign-in and email-change mail
+# is urgent, and its links and codes are secret: they reach only the sent email, never a Message or a log.
 templates:
   PW_Login_Link:
     audience: volunteer
     when: 'A person asks to get into the portal with their email.'
     sentBy: [PortalIdentity.requestSignIn]
-    optOut: transactional
-    merge: [loginDigits, loginLink, minutes]
+    optOut: urgent
+    merge: [{ name: loginDigits, secret: true }, { name: loginLink, secret: true }, minutes]
     subject: email.loginLink.subject
     body: email.loginLink.body
   PW_Friend_Invite:
@@ -13,30 +14,30 @@ templates:
     when: 'A volunteer invites a friend from their profile.'
     sentBy: [PortalIdentity.referFriend]
     optOut: transactional
-    merge: [friendName, senderName, note, joinLink]
+    merge: [friendName, senderName, note, { name: joinLink, secret: true }]
     subject: email.friendInvite.subject
     body: email.friendInvite.body
   PW_Address_Change_Approve:
     audience: volunteer
     when: 'A volunteer asks to change their portal email; goes to the current address, which must approve first.'
     sentBy: [PortalIdentity.saveMyProfile]
-    optOut: transactional
-    merge: [newEmail, approveLink, minutes]
+    optOut: urgent
+    merge: [newEmail, { name: approveLink, secret: true }, minutes]
     subject: email.addressChangeApprove.subject
     body: email.addressChangeApprove.body
   PW_Address_Change_Verify:
     audience: volunteer
     when: 'The current address approved an email change; goes to the new address to verify it.'
     sentBy: [PortalIdentity.confirmEmailChange]
-    optOut: transactional
-    merge: [verifyLink, minutes]
+    optOut: urgent
+    merge: [{ name: verifyLink, secret: true }, minutes]
     subject: email.addressChangeVerify.subject
     body: email.addressChangeVerify.body
   PW_Address_Changed:
     audience: volunteer
     when: 'A portal email change is done; goes to the old address as a notice.'
     sentBy: [PortalIdentity.confirmEmailChange]
-    optOut: transactional
+    optOut: urgent
     merge: [newEmail]
     subject: email.addressChanged.subject
     body: email.addressChanged.body

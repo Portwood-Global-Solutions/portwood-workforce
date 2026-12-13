@@ -55,6 +55,7 @@ test.describe('MIG-002 Import service: v4s', () => {
         // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // When "Casey Coordinator" calls Import.detectV4s
         // Then the call is refused
+        // And the refusal comes from class access: only Portwood Admin's set has PW_ConsoleImportResource (score/permissions/contracts.yaml), so no Portwood code runs
     });
 
     test.fixme('Detect V4S with 200 records of each kind stays in budget @card:MIG-002', { tag: '@api' }, async () => {
@@ -91,6 +92,19 @@ test.describe('MIG-002 Import service: v4s', () => {
             // And one Import Batch is saved with Source "Volunteers for Salesforce"
             // And 154 Import Rows are saved under it with Status "Pending"
             // And no Program, Role, Shift, Assignment, or Time Entry was created yet
+        }
+    );
+
+    test.fixme(
+        'Stage V4S migration is refused for more than 3,000 records of one kind @card:MIG-002',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:MIG-002 @api @op:Import.stageV4sMigration @negative
+            // Given Volunteers for Salesforce is installed with 3,001 Volunteer Hours records and 10 jobs and shifts
+            // And a staff user "Ada Admin" with the "Portwood Admin" permission set group
+            // When "Ada Admin" calls Import.stageV4sMigration
+            // Then the call is refused with "PW_Error_Too_Many"
+            // And no Import Batch or Import Row is saved
         }
     );
 
