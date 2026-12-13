@@ -238,26 +238,25 @@ public with sharing class PW_SampleDataRules {
     // bool, const, currentUser, sampleKey, and pattern (blank gives null).
     private Object simpleValue(Draft draft, Map<String, Object> rule) {
         String kind = (String) rule.get('kind');
+        Object result;
         switch on kind {
             when 'bool' {
-                return draft.random.chance(num(rule, 'p', 0.5));
+                result = draft.random.chance(num(rule, 'p', 0.5));
             }
             when 'const' {
-                return rule.get('value');
+                result = rule.get('value');
             }
             when 'currentUser' {
-                return UserInfo.getUserId();
+                result = UserInfo.getUserId();
             }
             when 'sampleKey' {
-                return sampleKey(draft.planObject.apiName, draft.index);
+                result = sampleKey(draft.planObject.apiName, draft.index);
             }
             when 'pattern' {
-                return ((String) rule.get('pattern')).replace('{n}', String.valueOf(draft.index + 1));
-            }
-            when else {
-                return null;
+                result = ((String) rule.get('pattern')).replace('{n}', String.valueOf(draft.index + 1));
             }
         }
+        return result;
     }
 
     // The loader's own key: sd-, 12 hex digits from the seed and object, and the record's number.
