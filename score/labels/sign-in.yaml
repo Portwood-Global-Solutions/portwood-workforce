@@ -1,0 +1,104 @@
+# Words of the portal's Sign in page (IDN-004): ask for a link and a code by email, then open the
+# link or type the code. Known and unknown emails see the same words.
+# Errors from the service use errors-common.yaml and errors-portal-identity.yaml.
+
+signIn.title:
+  en: Sign in
+  es: Iniciar sesión
+  es_review: true
+  note: Page title and menu link for the Sign in page.
+signIn.intro:
+  en: We will email you a link and a code. No password needed.
+  es: Te enviaremos un enlace y un código por correo. No necesitas contraseña.
+  es_review: true
+  note: One line under the title.
+signIn.email.label:
+  en: Your email
+  es: Tu correo
+  es_review: true
+  note: Label of the email box.
+signIn.email.hint:
+  en: Use the email you gave when you signed up.
+  es: Usa el correo que diste al inscribirte.
+  es_review: true
+  note: Hint under the email label.
+signIn.email.invalid:
+  en: Type an email like name@example.org.
+  es: Escribe un correo como nombre@ejemplo.org.
+  es_review: true
+  note: Shown on the email box when it is empty or not an email.
+signIn.send:
+  en: Send my link
+  es: Enviar mi enlace
+  es_review: true
+  note: Blue button that asks for the sign-in email.
+signIn.sending:
+  en: Sending…
+  es: Enviando…
+  es_review: true
+  note: The Send my link button while it works.
+signIn.check.title:
+  en: Check your email
+  es: Revisa tu correo
+  es_review: true
+  note: Heading after the email is sent. Every email sees it, known or not.
+signIn.check.body:
+  en: If {email} is on our list, we sent it a link and a code. Open the link, or type the code here. They work for 15 minutes.
+  es: Si {email} está en nuestra lista, le enviamos un enlace y un código. Abre el enlace o escribe el código aquí. Sirven por 15 minutos.
+  es_review: true
+  note: Same words for every email, so no one can tell which emails we know.
+signIn.code.label:
+  en: Code from the email
+  es: Código del correo
+  es_review: true
+  note: Label of the code box.
+signIn.code.hint:
+  en: It has {count} numbers.
+  es: Tiene {count} números.
+  es_review: true
+  note: Hint under the code label.
+signIn.code.invalid:
+  en: Type the {count} numbers from the email.
+  es: Escribe los {count} números del correo.
+  es_review: true
+  note: Shown on the code box when it is not the right count of numbers.
+signIn.submit:
+  en: Sign in
+  es: Iniciar sesión
+  es_review: true
+  note: Blue button that trades the code for a session.
+signIn.submitting:
+  en: Signing in…
+  es: Iniciando sesión…
+  es_review: true
+  note: The Sign in button while it works.
+signIn.resend:
+  en: Send a new code
+  es: Enviar un código nuevo
+  es_review: true
+  note: Link button that asks for a new email.
+signIn.resent:
+  en: We sent a new email if that address is on our list.
+  es: Enviamos un correo nuevo si esa dirección está en nuestra lista.
+  es_review: true
+  note: Shown after Send a new code. Same words for every email.
+signIn.changeEmail:
+  en: Use a different email
+  es: Usar otro correo
+  es_review: true
+  note: Link button back to the email box.
+signIn.link.working:
+  en: Signing you in…
+  es: Iniciando tu sesión…
+  es_review: true
+  note: Shown while the link from the email is checked.
+signIn.device.named:
+  en: '{browser} on {system}'
+  es: '{browser} en {system}'
+  es_review: true
+  note: Name of this device in the list of signed-in devices, such as Chrome on Windows.
+signIn.device.unknown:
+  en: A web browser
+  es: Un navegador web
+  es_review: true
+  note: Name of this device when the browser cannot be told.
