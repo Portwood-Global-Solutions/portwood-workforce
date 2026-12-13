@@ -43,9 +43,9 @@ private class PW_ShiftGenerationProgramsShareSpecTest {
     }
 
     private static RecordingSharing record() {
-        RecordingSharing sharing = new RecordingSharing();
-        PW_ServiceRegistry.setOverride(SHARING, sharing);
-        return sharing;
+        RecordingSharing recorder = new RecordingSharing();
+        PW_ServiceRegistry.setOverride(SHARING, recorder);
+        return recorder;
     }
 
     private static User coordinator() {
@@ -68,19 +68,19 @@ private class PW_ShiftGenerationProgramsShareSpecTest {
 
     @IsTest
     static void aNewProgramIsQueuedForSharingOnce() {
-        RecordingSharing sharing = record();
+        RecordingSharing recorder = record();
         PW_ProgramViewDto view;
         System.runAs(coordinator()) {
             view = PW_ShiftGenerationServices.programs().saveProgramDraft(draft('Book Drive', null));
         }
-        Assert.areEqual(1, sharing.queued.size(), 'Saving a new program calls queueSharing once');
-        Assert.areEqual(new List<Id>{ view.programId }, sharing.queued[0], 'The call names the new program');
+        Assert.areEqual(1, recorder.queued.size(), 'Saving a new program calls queueSharing once');
+        Assert.areEqual(new List<Id>{ view.programId }, recorder.queued[0], 'The call names the new program');
     }
 
     @IsTest
     static void aSaveThatNeitherMakesNorMovesAProgramQueuesNothing() {
         PW_Chapter__c north = PW_TestDataFactoryPrograms.chapter().put('Name', 'North').insertOne();
-        RecordingSharing sharing = record();
+        RecordingSharing recorder = record();
         Integer afterResave;
         Integer afterPublish;
         System.runAs(coordinator()) {
@@ -90,9 +90,9 @@ private class PW_ShiftGenerationProgramsShareSpecTest {
             answers.name = 'Book Drive Saturdays';
             answers.roles[0].roleId = [SELECT Id FROM PW_Role__c WHERE PW_Program__c = :view.programId].Id;
             PW_ShiftGenerationServices.programs().saveProgramDraft(answers);
-            afterResave = sharing.queued.size();
+            afterResave = recorder.queued.size();
             PW_ShiftGenerationServices.programs().publishProgram(view.programId);
-            afterPublish = sharing.queued.size();
+            afterPublish = recorder.queued.size();
         }
         Assert.areEqual(1, afterResave, 'Renaming a program in the same chapter queues nothing more');
         Assert.areEqual(1, afterPublish, 'Publishing a program that keeps its chapter queues nothing more');
@@ -102,7 +102,7 @@ private class PW_ShiftGenerationProgramsShareSpecTest {
     static void movingAProgramToAnotherChapterQueuesItOnce() {
         PW_Chapter__c north = PW_TestDataFactoryPrograms.chapter().put('Name', 'North').insertOne();
         PW_Chapter__c south = PW_TestDataFactoryPrograms.chapter().put('Name', 'South').insertOne();
-        RecordingSharing sharing = record();
+        RecordingSharing recorder = record();
         Id programId;
         System.runAs(coordinator()) {
             PW_ProgramDraftDto answers = draft('Book Drive', north.Id);
@@ -112,15 +112,15 @@ private class PW_ShiftGenerationProgramsShareSpecTest {
             answers.roles[0].roleId = [SELECT Id FROM PW_Role__c WHERE PW_Program__c = :programId].Id;
             PW_ShiftGenerationServices.programs().saveProgramDraft(answers);
         }
-        Assert.areEqual(2, sharing.queued.size(), 'Making and then moving the program queue it once each');
-        Assert.areEqual(new List<Id>{ programId }, sharing.queued[1], 'The move names the moved program');
+        Assert.areEqual(2, recorder.queued.size(), 'Making and then moving the program queue it once each');
+        Assert.areEqual(new List<Id>{ programId }, recorder.queued[1], 'The move names the moved program');
     }
 
     @IsTest
     static void aSaveThatFailsRollsBackAndQueuesNothing() {
         PW_Location__c gone = PW_TestDataFactoryPrograms.location().insertOne();
         delete gone;
-        RecordingSharing sharing = record();
+        RecordingSharing recorder = record();
         Boolean refused = false;
         System.runAs(coordinator()) {
             PW_ProgramDraftDto answers = draft('Book Drive', null);
@@ -133,12 +133,12 @@ private class PW_ShiftGenerationProgramsShareSpecTest {
         }
         Assert.isTrue(refused, 'A role at a deleted location is refused');
         Assert.areEqual(0, [SELECT COUNT() FROM PW_Program__c], 'The failed save leaves no program behind');
-        Assert.areEqual(0, sharing.queued.size(), 'A failed save queues nothing');
+        Assert.areEqual(0, recorder.queued.size(), 'A failed save queues nothing');
     }
 
     @IsTest
     static void aProgramWithManyRolesIsQueuedInOneCallWithinTheSaveBudget() {
-        RecordingSharing sharing = record();
+        RecordingSharing recorder = record();
         Integer queries;
         Integer statements;
         System.runAs(coordinator()) {
@@ -154,8 +154,8 @@ private class PW_ShiftGenerationProgramsShareSpecTest {
             statements = Limits.getDmlStatements();
             Test.stopTest();
         }
-        Assert.areEqual(1, sharing.queued.size(), 'One queueSharing call for the save');
-        Assert.areEqual(1, sharing.queued[0].size(), 'It names the one program, not its roles');
+        Assert.areEqual(1, recorder.queued.size(), 'One queueSharing call for the save');
+        Assert.areEqual(1, recorder.queued[0].size(), 'It names the one program, not its roles');
         Assert.isTrue(queries <= 5, 'Within the save budget of 5 SOQL queries, took ' + queries);
         Assert.isTrue(statements <= 4, 'Within the save budget of 4 DML statements, took ' + statements);
     }
