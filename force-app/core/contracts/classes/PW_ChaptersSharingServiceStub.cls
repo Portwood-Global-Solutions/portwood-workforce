@@ -21,21 +21,48 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
 
     /**
      * Not built yet: share each given record whose Chapter field names a chapter with that
-     * chapter's public group (Read/Edit, reason PW_Chapter_Member__c; a Manual ContactShare for
-     * volunteers), and remove Portwood's shares that point at any other chapter. A record with no
-     * chapter, and every record while the chapters feature is off, is shared Read/Edit with the
-     * all-staff group instead (reason PW_All_Staff__c; never a Contact), and its all-staff share is
-     * removed once it has a chapter. Takes Programs, Contacts, Time Entries, Applications,
-     * Placements, Team Day Requests, Background Checks, and Expense Claims (the last two take the
-     * chapter of their Person); answers the number of shares written or removed. Besides
-     * ContactShare it writes the share objects PW_Program__Share, PW_Time_Entry__Share,
-     * PW_Application__Share, PW_Placement__Share, PW_Team_Day_Request__Share,
-     * PW_Background_Check__Share, and PW_Expense_Claim__Share (the contract rules do not take
-     * __Share names under objects).
+     * chapter's public group (Read/Edit, reason PW_Chapter_Member__c), and remove Portwood's shares
+     * that point at any other chapter. A record with no chapter, and every record while the
+     * chapters feature is off, is shared Read/Edit with the all-staff group instead (reason
+     * PW_All_Staff__c), and its all-staff share is removed once it has a chapter. Volunteer
+     * Contacts (those with a Volunteer Status) are different (A15): each is always shared Read/Edit
+     * with the all-staff group, and also with its chapter's group when it has one, because Portwood
+     * never gives staff View All on Contact. How depends on the org's Contact default, read from
+     * Organization.DefaultContactAccess (not EntityDefinition, which answered Private for
+     * Controlled by Parent in the A15 check): with Private or Public Read Only, a Manual
+     * ContactShare; with Controlled by Parent, where ContactShare and
+     * AccountShare.ContactAccessLevel cannot be written and Contact access follows Account access,
+     * a Manual AccountShare on the volunteer's Account (AccountAccessLevel Edit on a household
+     * Account or the volunteer's own person account, Read on any other Account so a company's other
+     * Contacts are not opened for editing; Opportunity and Case None); with Public Read/Write,
+     * nothing. Object permissions still cap what each user can do (Shift Leads and Event Staff read
+     * Accounts only). A volunteer with no Account is never shared, because Salesforce takes the
+     * share and gives no access; People.assignHouseholds gives them an Account first. Manual shares
+     * go when a record changes owner, and the nightly job writes them again. Takes Programs,
+     * Contacts, Time Entries, Applications, Placements, Team Day Requests, Background Checks, and
+     * Expense Claims (the last two take the chapter of their Person); answers the number of shares
+     * written or removed. Besides ContactShare and AccountShare it writes the share objects
+     * PW_Program__Share, PW_Time_Entry__Share, PW_Application__Share, PW_Placement__Share,
+     * PW_Team_Day_Request__Share, PW_Background_Check__Share, and PW_Expense_Claim__Share (the
+     * contract rules do not take __Share names under objects).
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public Integer shareChapterRecords(List<Id> recordIds) {
         throw PW_ContractSupport.notImplemented('Chapters.shareChapterRecords');
+    }
+
+    /**
+     * Not built yet: share the given records soon instead of at the nightly run: queue one
+     * PW_ChapterSharingQueue run per transaction that calls shareChapterRecords for them, so a
+     * Program, Time Entry, Application, Placement, Team Day Request, Background Check, or Expense
+     * Claim that was just made or moved to another chapter reaches its chapter group or
+     * PW_All_Staff in seconds. Services that make or move those records call it after their DML.
+     * Answers how many records were queued.
+     * @param recordIds Record ids. At most 200 items.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public Integer queueSharing(List<Id> recordIds) {
+        throw PW_ContractSupport.notImplemented('Chapters.queueSharing');
     }
 }

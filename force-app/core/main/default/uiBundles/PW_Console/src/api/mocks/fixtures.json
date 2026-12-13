@@ -953,7 +953,8 @@
       "templateKey": "sample.key",
       "subject": "Sample subject",
       "bodyHtml": "Sample body html",
-      "sendAt": "2027-03-06T18:00:00.000Z"
+      "sendAt": "2027-03-06T18:00:00.000Z",
+      "kind": "Operational"
     },
     "MessageView": {
       "messageId": "a0PPW0002333602749",
@@ -1030,7 +1031,8 @@
       "subject": "Sample subject",
       "recipients": 3,
       "createdByName": "Sample created by name",
-      "sendsAt": "2027-03-06T18:00:00.000Z"
+      "sendsAt": "2027-03-06T18:00:00.000Z",
+      "kind": "Operational"
     },
     "PeoplePage": {
       "people": [
@@ -2806,7 +2808,8 @@
         "subject": "Sample subject",
         "recipients": 3,
         "createdByName": "Sample created by name",
-        "sendsAt": "2027-03-06T18:00:00.000Z"
+        "sendsAt": "2027-03-06T18:00:00.000Z",
+        "kind": "Operational"
       }
     ],
     "Messaging.listThreads": [

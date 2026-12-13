@@ -254,7 +254,7 @@ cards:
     user_facing: true
     screens:
       - portal-access
-    goal: 'Portal sign-ins: end all sessions for a person (lost phone), and create portal users in large org mode.'
+    goal: 'Portal sign-ins: end all sessions for a person (lost phone), and create portal users in large org mode. A portal user needs a Contact with an Account whose owner has a role: use the household Account that People.assignHouseholds gives each volunteer (A15), and when a person still has no Account answer PW_Error_Validation that names the Household Owner setting.'
     score_slices:
       - score/contracts/portal-identity.yaml#revokeSessions
       - score/contracts/portal-identity.yaml#createPortalUsers
@@ -285,6 +285,7 @@ cards:
     depends_on:
       - CON-001
       - PLT-005
+      - PPL-003
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios:

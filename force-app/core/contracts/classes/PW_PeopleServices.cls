@@ -6,7 +6,12 @@
  * start by picking who: log hours for someone, add people to a shift, send a message, record a
  * training. They all search the same way, by part of a name or an email, a page at a time, and see
  * only the people their access lets them see (user mode, so a Chapter Coordinator finds only their
- * own chapter's people).
+ * own chapter's people). Every volunteer has an Account (A15). Salesforce makes a Contact with no
+ * Account private: only its owner and users with View All on Contact see it, and no share reaches
+ * it. A15 checked this in a scratch org: with Contact sharing Private, a Manual ContactShare on
+ * such a Contact is saved but gives no access; with Contact sharing Controlled by Parent it cannot
+ * be written at all. So assignHouseholds gives each volunteer with no Account a household Account
+ * of their own, and Chapters.shareChapterRecords shares volunteers through it.
  *
  * Each part is built by one task card as a class in force-app/core/people/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -20,5 +25,14 @@ public inherited sharing class PW_PeopleServices {
      */
     public static PW_IPeopleDirectoryService directory() {
         return (PW_IPeopleDirectoryService) PW_ServiceRegistry.resolve('PW_PeopleDirectoryService', PW_PeopleDirectoryServiceStub.class);
+    }
+
+    /**
+     * The Households part: a household Account for every volunteer, so staff can be given access to
+     * them.
+     * @return PW_PeopleHouseholdsService once it is built, else its generated stub
+     */
+    public static PW_IPeopleHouseholdsService households() {
+        return (PW_IPeopleHouseholdsService) PW_ServiceRegistry.resolve('PW_PeopleHouseholdsService', PW_PeopleHouseholdsServiceStub.class);
     }
 }
