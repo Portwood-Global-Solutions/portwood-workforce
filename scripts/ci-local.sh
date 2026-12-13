@@ -110,7 +110,8 @@ if [ -n "$ORG" ]; then
 
     CHANGED="$(git diff --name-only "$BASE...HEAD" 2>/dev/null; git status --porcelain | cut -c4-)"
     GUEST_PATTERN='^force-app/portal/|/classes/PW_(Guest|Identity|MagicLink|LoginChallenge|RateLimit|Digest|PortalSession)|/(sites|experiences|networks|profiles)/|^tests/guest-security/'
-    if [ "$FULL" = 1 ] || echo "$CHANGED" | grep -Eq "$GUEST_PATTERN"; then
+    # A here-string, not a pipe: with pipefail, grep -q closing the pipe early would fail echo.
+    if [ "$FULL" = 1 ] || grep -Eq "$GUEST_PATTERN" <<<"$CHANGED"; then
         if node -e "process.exit(require('./package.json').scripts?.['test:guest-security'] ? 0 : 1)"; then
             step "Guest security suite" npm run --silent test:guest-security -- --org "$ORG"
         else
