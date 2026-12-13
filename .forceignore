@@ -7,3 +7,6 @@ package.xml
 **/uiBundles/*/src/**
 **/uiBundles/*/e2e/**
 **/uiBundles/*/node_modules/**
+
+# Package folder READMEs keep empty package directories in git
+force-app/*/README.md
