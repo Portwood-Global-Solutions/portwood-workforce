@@ -22,7 +22,7 @@
         <textColor>#000000</textColor>
         <textSize>14</textSize>
         <titleColor>#000000</titleColor>
-        <titleSize>16</titleSize>
+        <titleSize>18</titleSize>
     </chart>
     <columns>
         <field>Contact$FirstName</field>
