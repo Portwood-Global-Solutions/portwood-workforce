@@ -772,7 +772,7 @@ cards:
     test_files:
       - force-app/core/main/default/classes/PW_MagicLinkServiceTest.cls
       - force-app/core/main/default/classes/PW_MagicLinkServiceAbuseTest.cls
-      - force-app/core/main/default/classes/PW_SignInLimitsTest.cls
+      - force-app/core/main/default/classes/PW_SharedLimitTest.cls
       - force-app/core/main/default/classes/PW_MagicLinkEmailJobTest.cls
       - force-app/core/main/default/classes/PW_LoginChallengeDomainTest.cls
       - force-app/core/main/default/classes/PW_DigestTest.cls
@@ -947,7 +947,7 @@ cards:
         - 'IDN-005: tests written apart from the code (MyProfileScreen.test.tsx); regression scripts tests/regression/ui/idn/IDN-005.spec.ts and tests/regression/api/idn/IDN-005.spec.ts pass every scenario, with no fixme; the article update-your-profile with a screenshot of every step; a red team pass over its guest and public paths'
         - 'IDN-006: tests written apart from the code (PW_PortalIdentityLoginServiceTest.cls, PW_GuestLoginResourceTest.cls); regression scripts tests/regression/api/idn/IDN-006.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'IDN-008: tests written apart from the code (PW_PortalIdentityProfileServiceTest.cls, PW_PortalIdentityEmailChangeServiceTest.cls, PW_PortalIdentityEmailChangeSelectorTest.cls, PW_PortalIdentityEmailChangeSystemTest.cls); regression scripts tests/regression/api/idn/IDN-008.spec.ts and tests/regression/ui/idn/IDN-008.spec.ts pass every scenario, with no fixme; a red team pass over confirmEmailChange and the email change in saveMyProfile, with tests/security/api/email-change.security.test.ts passing'
-        - 'IDN-009: tests written apart from the code (PW_MagicLinkServiceTest.cls, PW_SignInLimitsTest.cls, PW_MagicLinkEmailJobTest.cls, PW_PortalIdentitySignInServiceTest.cls); regression scripts tests/regression/api/idn/IDN-009.spec.ts and tests/regression/ui/idn/IDN-009.spec.ts pass every scenario, with no fixme; the red team re-test of 8-digit codes passes'
+        - 'IDN-009: tests written apart from the code (PW_MagicLinkServiceTest.cls, PW_MagicLinkServiceAbuseTest.cls, PW_SharedLimitTest.cls, PW_MagicLinkEmailJobTest.cls, PW_PortalIdentitySignInServiceTest.cls); regression scripts tests/regression/api/idn/IDN-009.spec.ts and tests/regression/ui/idn/IDN-009.spec.ts pass every scenario, with no fixme; the red team re-test of 8-digit codes passes'
         - 'IDN-010: tests written apart from the code (PeoplePicker.test.tsx); regression scripts tests/regression/api/idn/IDN-010.spec.ts and tests/regression/ui/idn/IDN-010.spec.ts pass every scenario, with no fixme; the article find-people-for-portal-sign-ins with a screenshot of every step'
       bulk: []
       negative:
