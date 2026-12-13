@@ -4,6 +4,12 @@
  */
 @IsTest(testFor='ApexClass:PW_EligibilityChecksService')
 public class PW_EligibilityTestData {
+    /**
+     * Who owns the people made from here on. Contacts without an Account are private to their
+     * owner, so a test that runs as a staff user sets it to that user. Null keeps the running user.
+     */
+    public static Id peopleOwnerId;
+
     /** An expiry date that is still ahead for every shift the tests use. */
     public static final Date NEXT_YEAR = Date.today().addYears(1);
 
@@ -140,7 +146,11 @@ public class PW_EligibilityTestData {
      * @return the person
      */
     public static Contact person(Integer age) {
-        return PW_TestDataFactory.contact().withAge(age).withVolunteerStatus('Active').insertOne();
+        return PW_TestDataFactory.contact()
+            .withAge(age)
+            .withVolunteerStatus('Active')
+            .put('OwnerId', peopleOwnerId ?? UserInfo.getUserId())
+            .insertOne();
     }
 
     /**
@@ -300,7 +310,8 @@ public class PW_EligibilityTestData {
                 contactRows.add(
                     new Map<SObjectField, Object>{
                         Contact.PW_Volunteer_Status__c => 'Active',
-                        Contact.Birthdate => Date.today().addYears(-30)
+                        Contact.Birthdate => Date.today().addYears(-30),
+                        Contact.OwnerId => peopleOwnerId ?? UserInfo.getUserId()
                     }
                 );
             }

@@ -9,8 +9,11 @@
  * `self` scope before the service runs. The same holds for `checkForContact`, the system-mode
  * route for other portal services that run as the guest (ASG-002 claims a shift with it): its
  * caller passes the Contact it resolved through `PW_IdentityResolver`, never an Id from the
- * client. Only `PW_EligibilityChecksService.checkMyEligibility` and `checkForContact` use this
- * class. It runs only the fixed, read-only queries `PW_EligibilityChecksSelector` names, each
+ * client. Staff calls use it for one query only: a user who may not open Background Check records
+ * (only safety officers may) still needs to know whether a person is cleared, so
+ * `PW_EligibilityChecksSelector` reads each check's status and expiry here, for Contacts the user
+ * can already see. Only `PW_EligibilityChecksService.checkMyEligibility`, `checkForContact`, and
+ * that one selector read use this class. It runs only the fixed, read-only queries `PW_EligibilityChecksSelector` names, each
  * filtered by the signed-in person's own Contact Id or by the shifts that person asked about, and
  * the service answers a shift the person may not see as an unknown shift and returns only result
  * DTOs, never records. It never writes.

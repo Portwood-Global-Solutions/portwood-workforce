@@ -109,8 +109,8 @@ private class PW_EligibilityChecksSystemTest {
             Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, refusal(null, open.Id), 'No identity');
             Assert.areEqual(
                 PW_Exception.LABEL_NOT_AUTHORIZED,
-                refusal(new PW_Identity(ana.Id, PW_Identity.MODE_LEAD, null), open.Id),
-                'A lead session without the self scope'
+                refusal(new PW_Identity(ana.Id, PW_Identity.MODE_KIOSK, null), open.Id),
+                'A kiosk session without the self scope'
             );
         }
     }

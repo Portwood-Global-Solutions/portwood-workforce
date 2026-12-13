@@ -40,6 +40,7 @@ private class PW_EligibilityChecksServiceTest {
     @IsTest
     static void listsEveryReasonInOrder() {
         User staff = PW_EligibilityTestData.coordinator();
+        PW_EligibilityTestData.peopleOwnerId = staff.Id;
         PW_Role__c sorter = PW_EligibilityTestData.role(16);
         PW_Waiver_Template__c generalWaiver = PW_EligibilityTestData.waiverTemplate();
         PW_Course__c forklift = PW_TestDataFactoryTraining.course().insertOne();
@@ -77,11 +78,12 @@ private class PW_EligibilityChecksServiceTest {
                     new List<Id>{ foodSort.Id }
                 );
             Integer queries = Limits.getQueries();
+            Integer writes = Limits.getDmlStatements();
             Test.stopTest();
 
             Assert.areEqual(3, results.size(), 'One result per person and shift');
             Assert.isTrue(queries <= 10, 'Within 10 queries, used ' + queries);
-            Assert.areEqual(0, Limits.getDmlStatements(), 'Nothing is written');
+            Assert.areEqual(0, writes, 'Nothing is written');
             Assert.isTrue(
                 results[0].eligible && results[0].reasons.isEmpty(),
                 'Ana may take the shift: ' + codes(results[0])
@@ -211,6 +213,7 @@ private class PW_EligibilityChecksServiceTest {
     @IsTest
     static void roleClearanceIgnoresDatesAndCapacity() {
         User staff = PW_EligibilityTestData.coordinator();
+        PW_EligibilityTestData.peopleOwnerId = staff.Id;
         PW_Role__c mentor = PW_EligibilityTestData.role(null);
         PW_Role__c greeter = PW_EligibilityTestData.role(null);
         PW_Course__c childSafety = PW_TestDataFactoryTraining.course().insertOne();
@@ -256,10 +259,12 @@ private class PW_EligibilityChecksServiceTest {
                     new List<Id>{ mentor.Id, greeter.Id }
                 );
             Integer queries = Limits.getQueries();
+            Integer writes = Limits.getDmlStatements();
             Test.stopTest();
 
             Assert.areEqual(6, results.size(), 'One result per person and role');
             Assert.isTrue(queries <= 8, 'Within 8 queries, used ' + queries);
+            Assert.areEqual(0, writes, 'Nothing is written');
             Assert.isNull(results[0].shiftId, 'Role results have no shift');
             Map<String, PW_EligibilityResultDto> found = PW_EligibilityTestData.byPair(results);
             Assert.isTrue(
@@ -270,7 +275,7 @@ private class PW_EligibilityChecksServiceTest {
             Assert.isTrue(found.get(people[2].Id + '|' + mentor.Id).eligible, 'A Clear background check counts');
             Assert.isTrue(found.get(people[1].Id + '|' + greeter.Id).eligible, 'Ben may greet');
             Assert.areEqual(
-                new List<String>{ 'BackgroundCheckNotClear', 'MissingTraining' },
+                new List<String>{ 'MissingTraining', 'BackgroundCheckNotClear' },
                 codes(found.get(people[1].Id + '|' + mentor.Id)),
                 'Ben is not cleared to mentor'
             );

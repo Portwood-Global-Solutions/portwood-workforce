@@ -100,12 +100,21 @@ public inherited sharing class PW_EligibilityChecksSelector implements Reader {
     }
 
     /**
-     * Runs a named query as the running user: object, field, and sharing rules all apply.
+     * Runs a named query as the running user: object, field, and sharing rules all apply. Only
+     * safety officers may open Background Check records, so for anyone else that one query reads
+     * just each check's status and expiry through `PW_EligibilityChecksSystem`, for people the user
+     * can already see, so a coordinator can tell whether someone is cleared without seeing why.
      * @param name the query
      * @param binds the values the query binds, by name
      * @return the records the user may see
      */
     public List<SObject> read(Query name, Map<String, Object> binds) {
+        if (
+            name == Query.BACKGROUND_CHECKS &&
+            !PW_Background_Check__c.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).isAccessible()
+        ) {
+            return new PW_EligibilityChecksSystem().read(name, binds);
+        }
         return Database.queryWithBinds(soql(name), binds, AccessLevel.USER_MODE);
     }
 
@@ -146,6 +155,7 @@ public inherited sharing class PW_EligibilityChecksSelector implements Reader {
         for (SObject row : reader.read(Query.CONTACTS, binds)) {
             facts.contacts.put(row.Id, (Contact) row);
         }
+        binds.put('contactIds', facts.contacts.keySet());
         if (checkClasses.contains(STATUS_CHECK)) {
             needed.add(Query.SCREENINGS);
         }

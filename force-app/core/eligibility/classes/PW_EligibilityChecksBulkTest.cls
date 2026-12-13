@@ -13,6 +13,7 @@ private class PW_EligibilityChecksBulkTest {
     @IsTest
     static void checks200PeopleAgainst50Shifts() {
         User staff = PW_EligibilityTestData.coordinator();
+        PW_EligibilityTestData.peopleOwnerId = staff.Id;
         PW_EligibilityTestData.BulkSetup setup = new PW_EligibilityTestData.BulkSetup(5, 10);
         PW_EligibilityChecksService.checksOverride = PW_EligibilityTestData.builtInChecks();
 
@@ -23,11 +24,12 @@ private class PW_EligibilityChecksBulkTest {
             Integer cpu = Limits.getCpuTime() - cpuBefore;
             Integer queries = Limits.getQueries();
             Integer rows = Limits.getQueryRows();
+            Integer writes = Limits.getDmlStatements();
             Test.stopTest();
 
             Assert.areEqual(10000, results.size(), 'One result per person and shift');
             Assert.isTrue(queries <= 10, 'Within 10 queries, used ' + queries);
-            Assert.areEqual(0, Limits.getDmlStatements(), 'Nothing is written');
+            Assert.areEqual(0, writes, 'Nothing is written');
             Assert.isTrue(cpu <= 2000, 'Within 2000 ms of CPU, used ' + cpu);
             Assert.isTrue(rows <= 20000, 'Within 20000 rows, used ' + rows);
             Assert.isTrue(
@@ -53,10 +55,12 @@ private class PW_EligibilityChecksBulkTest {
             List<PW_EligibilityResultDto> results = service().checkRoleClearance(setup.people, setup.roles);
             Integer cpu = Limits.getCpuTime() - cpuBefore;
             Integer queries = Limits.getQueries();
+            Integer writes = Limits.getDmlStatements();
             Test.stopTest();
 
             Assert.areEqual(10000, results.size(), 'One result per person and role');
             Assert.isTrue(queries <= 8, 'Within 8 queries, used ' + queries);
+            Assert.areEqual(0, writes, 'Nothing is written');
             Assert.isTrue(cpu <= 1500, 'Within 1500 ms of CPU, used ' + cpu);
         }
     }
@@ -73,10 +77,12 @@ private class PW_EligibilityChecksBulkTest {
             List<PW_EligibilityResultDto> results = service().checkMyEligibility(identity, setup.shifts);
             Integer cpu = Limits.getCpuTime() - cpuBefore;
             Integer queries = Limits.getQueries();
+            Integer writes = Limits.getDmlStatements();
             Test.stopTest();
 
             Assert.areEqual(50, results.size(), 'One result per shift');
             Assert.isTrue(queries <= 10, 'Within 10 queries, used ' + queries);
+            Assert.areEqual(0, writes, 'Nothing is written');
             Assert.isTrue(cpu <= 1500, 'Within 1500 ms of CPU, used ' + cpu);
             Set<Id> about = new Set<Id>();
             for (PW_EligibilityResultDto result : results) {

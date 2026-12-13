@@ -44,6 +44,9 @@ public inherited sharing class PW_EligibilityFacts {
         'BelowMinimumAge' => '#/shifts'
     };
 
+    private static final Map<String, String> MESSAGE_KEY_BY_CODE = new Map<String, String>();
+    private static final Date TODAY = Date.today();
+
     /** The people and shifts (or roles) to judge, person by person. */
     public final List<Target> targets = new List<Target>();
     /** The people, with Birthdate and Volunteer Status. */
@@ -207,6 +210,15 @@ public inherited sharing class PW_EligibilityFacts {
         return shift.PW_Open_Ended__c != true && shift.PW_Open_Spots__c != null && shift.PW_Open_Spots__c <= 0;
     }
 
+    private static String messageKeyOf(String code) {
+        String key = MESSAGE_KEY_BY_CODE.get(code);
+        if (key == null) {
+            key = 'elg.reason.' + code.left(1).toLowerCase() + code.substring(1);
+            MESSAGE_KEY_BY_CODE.put(code, key);
+        }
+        return key;
+    }
+
     /**
      * Whether a dated record still counts on a day: no expiry, or an expiry on or after it.
      * @param expiresOn the record's expiry date, or null
@@ -242,7 +254,7 @@ public inherited sharing class PW_EligibilityFacts {
         reason.code = code;
         reason.blocking = checkBlocks && (requirement == null || requirement.PW_Blocking__c);
         reason.requirementId = requirement?.Id;
-        reason.messageKey = 'elg.reason.' + code.left(1).toLowerCase() + code.substring(1);
+        reason.messageKey = messageKeyOf(code);
         reason.actionKey = ACTION_BY_CODE.get(code);
         reason.actionUrl = PORTAL_PAGE_BY_CODE.get(code);
         target.result.reasons.add(reason);
@@ -280,7 +292,7 @@ public inherited sharing class PW_EligibilityFacts {
             this.roleId = shift == null ? role.Id : shift.PW_Role__c;
             this.minimumAge = role?.PW_Minimum_Age__c;
             this.workerType = String.isBlank(role?.PW_Worker_Type__c) ? 'Volunteer' : role.PW_Worker_Type__c;
-            this.onDay = shift?.PW_Start__c == null ? Date.today() : shift.PW_Start__c.date();
+            this.onDay = shift?.PW_Start__c == null ? TODAY : shift.PW_Start__c.date();
             result.contactId = contactId;
             result.shiftId = shift?.Id;
             result.roleId = roleId;
