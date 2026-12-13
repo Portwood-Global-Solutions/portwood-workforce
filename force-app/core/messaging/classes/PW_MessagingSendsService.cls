@@ -129,12 +129,11 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
             Integer remaining = allowance ?? prepared.size();
             for (Prepared item : prepared) {
                 Boolean overLimit = item.sendNow && remaining-- <= 0;
-                item.sendNow = item.sendNow && !overLimit;
-                if (item.hiddenBody != null && !(item.sendNow && canQueue)) {
-                    item.refuse(PW_Exception.LABEL_UNEXPECTED, PW_HeldSendJob.UNSENT_HIDDEN_LINK);
-                    item.message.PW_Status__c = PW_HeldSendJob.STATUS_FAILED;
-                } else if (overLimit) {
+                if (overLimit) {
                     item.refuse(LABEL_DAILY_LIMIT, DAILY_LIMIT_DETAIL);
+                }
+                if (item.hiddenBody != null && !(item.sendNow && canQueue)) {
+                    item.failHidden();
                 }
             }
         }
@@ -180,6 +179,11 @@ public with sharing class PW_MessagingSendsService implements PW_IMessagingSends
             refusal = labelKey;
             sendNow = false;
             message.PW_Error_Detail__c = detail;
+        }
+
+        void failHidden() {
+            refuse(refusal ?? PW_Exception.LABEL_UNEXPECTED, PW_HeldSendJob.UNSENT_HIDDEN_LINK);
+            message.PW_Status__c = PW_HeldSendJob.STATUS_FAILED;
         }
 
         Boolean record(Database.SaveResult saved) {

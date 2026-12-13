@@ -82,7 +82,11 @@ private class PW_MessagingSendsHiddenLinksTest {
             for (PW_Message__c message : stored) {
                 Assert.isFalse(message.PW_Body__c.contains('TOPHIDDEN'), 'The stored body never holds the link');
                 Assert.isFalse(message.PW_Body__c.contains('9000'), 'The stored body never holds the number');
-                Assert.isTrue(message.PW_Body__c.contains(PW_MessagingHiddenLinks.HIDDEN), 'It shows them hidden');
+                Assert.isTrue(
+                    message.PW_Body__c.contains(System.Label.get('', 'PW_Email_Hidden_Value', 'en_US')) ||
+                    message.PW_Body__c.contains(System.Label.get('', 'PW_Email_Hidden_Value', 'es')),
+                    'It shows them hidden, in the person\'s language'
+                );
                 Assert.areNotEqual('Queued', message.PW_Status__c, 'Nothing waits for a release that lacks the link');
             }
             List<Messaging.SingleEmailMessage> emails = PW_HeldSendJob.handedOver ??
@@ -103,6 +107,7 @@ private class PW_MessagingSendsHiddenLinksTest {
                 .sendTemplated(new List<PW_TemplatedSendDto>{ signInFor(ava.Id, 1) });
             Test.stopTest();
             Assert.isFalse(results[0].success, 'The row fails, so the person can ask again');
+            Assert.areEqual(PW_MessagingSendsService.LABEL_DAILY_LIMIT, results[0].errorKey, 'It names the limit');
             PW_Message__c logged = messageFor(results[0].recordId);
             Assert.areEqual('Failed', logged.PW_Status__c, 'It does not wait for a release');
             Assert.isFalse(logged.PW_Body__c.contains('TOPHIDDEN'), 'The link is not stored');
@@ -172,6 +177,42 @@ private class PW_MessagingSendsHiddenLinksTest {
             Assert.isNull(changedMail.hiddenBody, 'Nothing hidden, so nothing kept apart');
             Assert.isTrue(PW_MessagingHiddenLinks.hides('actionKey'), 'One-click keys are hidden');
             Assert.isFalse(PW_MessagingHiddenLinks.hides('findShiftsLink'), 'A plain portal link is not');
+        }
+    }
+
+    @IsTest
+    static void mailToAPlainAddressUsesTheLanguageGiven() {
+        PW_TemplatedSendDto spanish = new PW_TemplatedSendDto();
+        spanish.emailAddress = 'nueva@example.org';
+        spanish.language = 'es';
+        spanish.templateKey = 'PW_Address_Change_Verify';
+        spanish.mergeValues = new Map<String, String>{
+            'verifyLink' => 'https://x.example.org/#k=TOPHIDDEN',
+            'minutes' => '30'
+        };
+        PW_TemplatedSendDto french = spanish.clone();
+        french.language = 'fr';
+        System.runAs(runner()) {
+            PW_MessagingSendsComposer composer = new PW_MessagingSendsComposer(
+                new List<PW_TemplatedSendDto>{ spanish, french },
+                Datetime.now()
+            );
+            PW_MessagingSendsComposer.Composed mail = composer.compose(spanish);
+            Assert.areEqual(
+                System.Label.get('', 'PW_Email_Address_Change_Verify_Subject', 'es'),
+                mail.message.PW_Subject__c,
+                'Written in the language the sender names'
+            );
+            Assert.isTrue(
+                mail.message.PW_Body__c.contains(System.Label.get('', 'PW_Email_Hidden_Value', 'es')),
+                'The hidden link is named in that language too'
+            );
+            try {
+                composer.compose(french);
+                Assert.fail('Only English and Spanish');
+            } catch (PW_Exception error) {
+                Assert.areEqual(PW_Exception.LABEL_VALIDATION, error.getLabelKey(), 'Refused');
+            }
         }
     }
 }
