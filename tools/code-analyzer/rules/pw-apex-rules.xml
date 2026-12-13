@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset
+    name="Portwood Workforce Apex rules"
+    xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd"
+>
+    <description>Custom Apex rules for Portwood Workforce, loaded by code-analyzer.yml.</description>
+
+    <rule
+        name="PW_TestRecordsComeFromTheFactory"
+        language="apex"
+        message="Test classes get their records from PW_TestDataFactory. Move this insert or upsert into the factory and call it from the test."
+        class="net.sourceforge.pmd.lang.rule.xpath.XPathRule"
+        externalInfoUrl="https://github.com/Portwood-Global-Solutions/portwood-workforce/blob/main/CLAUDE.md"
+    >
+        <description>
+            CLAUDE.md standing rule 10: every Apex test class gets its records from PW_TestDataFactory.
+            Flags insert and upsert statements, Database.insert, Database.upsert (and their async and
+            immediate forms), and Test.loadData in any class annotated @IsTest, except PW_TestDataFactory.
+            Updates and deletes in tests are allowed.
+        </description>
+        <priority>2</priority>
+        <properties>
+            <property name="xpath">
+                <value>
+<![CDATA[
+(
+    //DmlInsertStatement
+  | //DmlUpsertStatement
+  | //MethodCallExpression[
+        lower-case(@FullMethodName) = (
+            'database.insert',
+            'database.upsert',
+            'database.insertasync',
+            'database.insertimmediate',
+            'system.database.insert',
+            'system.database.upsert',
+            'test.loaddata',
+            'system.test.loaddata'
+        )
+    ]
+)
+[ancestor::UserClass[ModifierNode/Annotation[lower-case(@Name) = 'istest']]]
+[not(ancestor::UserClass[lower-case(@SimpleName) = 'pw_testdatafactory'])]
+]]>
+                </value>
+            </property>
+        </properties>
+    </rule>
+</ruleset>

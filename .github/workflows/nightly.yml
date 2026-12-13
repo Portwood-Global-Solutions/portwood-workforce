@@ -1,0 +1,174 @@
+# Nightly rehearsal (build rule 14 and 15), as a skeleton. Each night: build beta versions of
+# every package from main, install them into fresh orgs (plain, with NPSP, with Portwood
+# DocGen), upgrade from the previous beta, and run every golden journey.
+#
+# Off until a maintainer turns it on: set the repository variable PW_REHEARSAL_ENABLED to true once
+# the CI integration user exists (docs/build/ci-integration-user.md) and the packages are
+# created in the Dev Hub. Until then the gate job says so and nothing else runs.
+name: Portwood Workforce nightly rehearsal
+
+on:
+  schedule:
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly-rehearsal
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: '22.x'
+  SF_DISABLE_AUTOUPDATE: 'true'
+  SF_DISABLE_TELEMETRY: 'true'
+
+jobs:
+  gate:
+    name: Is the rehearsal on?
+    runs-on: ubuntu-latest
+    outputs:
+      enabled: ${{ steps.gate.outputs.enabled }}
+    steps:
+      - id: gate
+        run: |
+          if [ "${{ vars.PW_REHEARSAL_ENABLED }}" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::The nightly rehearsal is off. Set the repository variable PW_REHEARSAL_ENABLED to true to turn it on."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    name: Build beta versions from main
+    needs: gate
+    if: needs.gate.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    outputs:
+      versions: ${{ steps.build.outputs.versions }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install dependencies and the Salesforce CLI
+        run: |
+          npm ci
+          npm install --global @salesforce/cli@2
+          mkdir -p force-app/core/main/default force-app/portal/main/default force-app/docgen-bridge/main/default force-app/email-connectors/main/default
+      - name: Sign in to the Dev Hub (JWT)
+        env:
+          JWT_KEY: ${{ secrets.SF_DEVHUB_JWT_KEY }}
+          USERNAME: ${{ secrets.SF_DEVHUB_USERNAME }}
+          CLIENT_ID: ${{ secrets.SF_DEVHUB_CLIENT_ID }}
+        run: |
+          umask 077
+          printf '%s\n' "$JWT_KEY" > "$RUNNER_TEMP/devhub.key"
+          sf org login jwt --client-id "$CLIENT_ID" --jwt-key-file "$RUNNER_TEMP/devhub.key" --username "$USERNAME" --alias pw-devhub --set-default-dev-hub > /dev/null
+          rm -f "$RUNNER_TEMP/devhub.key"
+      - name: Build a beta version of each package
+        id: build
+        # Skeleton: builds the two packages that have a package entry in sfdx-project.json.
+        # Add Portwood Workforce for DocGen and Portwood Workforce Email Connectors once their
+        # package entries exist. Version Ids go to the rehearse job.
+        run: |
+          versions='{}'
+          for package in "Portwood Workforce" "Portwood Workforce Portal"; do
+            id="$(sf package version create --package "$package" --installation-key-bypass --code-coverage --wait 120 --target-dev-hub pw-devhub --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).result?.SubscriberPackageVersionId ?? ''))")"
+            if [ -z "$id" ]; then echo "::error::Could not build $package"; exit 1; fi
+            versions="$(node -e "const v=JSON.parse(process.argv[1]); v[process.argv[2]]=process.argv[3]; console.log(JSON.stringify(v))" "$versions" "$package" "$id")"
+          done
+          echo "versions=$versions" >> "$GITHUB_OUTPUT"
+      - name: Sign out
+        if: always()
+        run: sf org logout --all --no-prompt > /dev/null 2>&1 || true
+
+  rehearse:
+    name: Rehearse (${{ matrix.flavor }})
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [plain, npsp, docgen]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install dependencies, the Salesforce CLI, and Chromium
+        run: |
+          npm ci
+          npm install --global @salesforce/cli@2
+          npx playwright install --with-deps chromium
+      - name: Sign in to the Dev Hub (JWT)
+        env:
+          JWT_KEY: ${{ secrets.SF_DEVHUB_JWT_KEY }}
+          USERNAME: ${{ secrets.SF_DEVHUB_USERNAME }}
+          CLIENT_ID: ${{ secrets.SF_DEVHUB_CLIENT_ID }}
+        run: |
+          umask 077
+          printf '%s\n' "$JWT_KEY" > "$RUNNER_TEMP/devhub.key"
+          sf org login jwt --client-id "$CLIENT_ID" --jwt-key-file "$RUNNER_TEMP/devhub.key" --username "$USERNAME" --alias pw-devhub --set-default-dev-hub > /dev/null
+          rm -f "$RUNNER_TEMP/devhub.key"
+      - name: Lease a fresh org
+        id: lease
+        run: npm run --silent pool:lease -- --name "nightly-${{ matrix.flavor }}-${{ github.run_id }}" --dev-hub pw-devhub --duration-days 1 --github-output
+      - name: Install the companion package
+        if: matrix.flavor != 'plain'
+        # Skeleton: set the repository variables PW_NPSP_VERSION_ID and PW_DOCGEN_VERSION_ID
+        # to the package version Ids (04t...) to install beside Portwood Workforce.
+        env:
+          COMPANION: ${{ matrix.flavor == 'npsp' && vars.PW_NPSP_VERSION_ID || vars.PW_DOCGEN_VERSION_ID }}
+        run: |
+          if [ -z "$COMPANION" ]; then
+            echo "::error::Set the repository variable for the ${{ matrix.flavor }} package version Id."
+            exit 1
+          fi
+          sf package install --package "$COMPANION" --target-org "${{ steps.lease.outputs.alias }}" --no-prompt --wait 60 --security-type AdminsOnly
+      - name: Install the previous beta, then upgrade (build rule 15)
+        # Skeleton: PW_PREVIOUS_VERSIONS is a JSON object of package name to the last
+        # rehearsed version Id. Empty on the first night.
+        env:
+          PREVIOUS: ${{ vars.PW_PREVIOUS_VERSIONS }}
+          VERSIONS: ${{ needs.build.outputs.versions }}
+        run: |
+          org="${{ steps.lease.outputs.alias }}"
+          for package in "Portwood Workforce" "Portwood Workforce Portal"; do
+            previous="$(node -e "console.log(JSON.parse(process.env.PREVIOUS || '{}')[process.argv[1]] ?? '')" "$package")"
+            if [ -n "$previous" ]; then
+              sf package install --package "$previous" --target-org "$org" --no-prompt --wait 60 --security-type AdminsOnly
+            fi
+            current="$(node -e "console.log(JSON.parse(process.env.VERSIONS)[process.argv[1]])" "$package")"
+            sf package install --package "$current" --target-org "$org" --no-prompt --wait 60 --security-type AdminsOnly --upgrade-type Mixed
+          done
+      - name: Golden journeys
+        # Hook: the golden journeys land with the test-writer track (tests/journeys). Until then
+        # the full regression suite stands in.
+        run: |
+          if node -e "process.exit(require('./package.json').scripts?.['journeys:golden'] ? 0 : 1)"; then
+            npm run journeys:golden -- --org "${{ steps.lease.outputs.alias }}"
+          else
+            echo "::warning::No golden journey runner yet (npm run journeys:golden). Running the regression suite instead."
+            npm run regression -- --org "${{ steps.lease.outputs.alias }}"
+          fi
+      - name: Upload Playwright results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rehearsal-${{ matrix.flavor }}-${{ github.run_id }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+      - name: Delete the org
+        if: always() && steps.lease.outputs.alias != ''
+        run: npm run --silent pool:release -- --name "nightly-${{ matrix.flavor }}-${{ github.run_id }}" --dev-hub pw-devhub
+      - name: Sign out
+        if: always()
+        run: sf org logout --all --no-prompt > /dev/null 2>&1 || true

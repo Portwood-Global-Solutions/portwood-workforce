@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customSettingsType>Hierarchy</customSettingsType>
+    <description>
+        TEMPORARY platform stub, replaced by the generated object. Turns Portwood trigger handlers off for a
+        user, profile, or the whole org during data loads.
+    </description>
+    <enableFeeds>false</enableFeeds>
+    <label>Portwood Trigger Setting</label>
+    <visibility>Protected</visibility>
+</CustomObject>
