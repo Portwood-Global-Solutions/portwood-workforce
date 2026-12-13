@@ -57,14 +57,14 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'A reply needs a Contact');
         }
         validateBody(reply.bodyText);
-        Contact person = new PW_MessagingInboxSelector.Contacts().selectOne(reply.contactId);
+        Contact person = new PW_MessagingInboxSelector.Contacts().selectForReply(reply.contactId, reply.inReplyToId);
         if (person == null || String.isBlank(person.Email)) {
             throw PW_Exception.validation(
                 PW_Exception.LABEL_VALIDATION,
                 'The Contact is not visible or has no email address'
             );
         }
-        List<PW_Message__c> earlier = new PW_MessagingInboxSelector().selectReplyContext(reply.inReplyToId, person.Id);
+        List<PW_Message__c> earlier = person.PW_Messages__r;
         String threadRef = PW_MessagingInboxSystem.threadRefFor(staffOriginal(reply, earlier));
         StaffReplyEmail email = new StaffReplyEmail();
         email.reserve();
