@@ -1,0 +1,31 @@
+# Page: My profile (card IDN-005), in the volunteer portal.
+# Code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-profile/
+key: my-profile
+card: IDN-005
+app: portal
+labels: score/labels/my-profile.yaml
+article: update-your-profile
+routes:
+  - path: /profile
+    title: myProfile.title
+    kind: page
+    access: signedIn
+    menu: { label: myProfile.title, icon: people }
+    calls:
+      - PortalIdentity.getMyProfile
+      - PortalIdentity.saveMyProfile
+      - PortalIdentity.listMySessions
+      - PortalIdentity.revokeMySession
+      - PortalIdentity.referFriend
+    shows: >-
+      Your details (Save), the devices you are signed in on, this one first, 10 a page, each with Sign
+      out, and Refer a friend. Sign out of this device is the shell's (POR-001, PortalIdentity.signOut).
+    session: >-
+      Signed-in calls carry the session in the POST body only. A 401 clears it and the route guard shows
+      Sign in; a saved new email clears it too, so the volunteer signs in with the new address.
+    errors:
+      PW_Error_Idn_Email_Taken: email
+      PW_Error_Validation: details
+      PW_Error_Not_Found: devices
+      PW_Error_Rate_Limited: refer
+      PW_Error_Not_Authorized: sign-in
