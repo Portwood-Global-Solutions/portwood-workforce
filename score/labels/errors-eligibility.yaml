@@ -15,3 +15,128 @@ eligibility.error.ruleFailed:
   es: Una regla de inscripción que agregó tu equipo dejó de funcionar. Avísale a tu administrador.
   es_review: true
   description: A custom eligibility rule added by the org failed.
+
+# Why a person cannot take a shift or role (EligibilityReason.messageKey) and the next step
+# (EligibilityReason.actionKey). The Flow action PW_CheckEligibilityAction reads the reasons.
+
+elg.reason.capacityFull:
+  customLabel: PW_Elg_Reason_Capacity_Full
+  en: 'The shift is full. The waitlist is open.'
+  es: 'El turno está lleno. La lista de espera está abierta.'
+  es_review: true
+  description: The shift has no open spots; a waitlist spot is still possible.
+
+elg.reason.overlap:
+  customLabel: PW_Elg_Reason_Overlap
+  en: 'Already booked on another shift at this time.'
+  es: 'Ya tiene otro turno a esta hora.'
+  es_review: true
+  description: The person has another shift at the same time.
+
+elg.reason.missingWaiver:
+  customLabel: PW_Elg_Reason_Missing_Waiver
+  en: 'A waiver must be signed first.'
+  es: 'Primero hay que firmar la exención.'
+  es_review: true
+  description: The role needs a waiver the person has not signed.
+
+elg.reason.expiredWaiver:
+  customLabel: PW_Elg_Reason_Expired_Waiver
+  en: 'The waiver has expired. It must be signed again.'
+  es: 'La exención venció. Hay que firmarla otra vez.'
+  es_review: true
+  description: The person's waiver signature expired before the shift.
+
+elg.reason.guardianRequired:
+  customLabel: PW_Elg_Reason_Guardian_Required
+  en: 'A parent or guardian must sign the waiver.'
+  es: 'Un padre, madre o tutor debe firmar la exención.'
+  es_review: true
+  description: A minor signed a waiver that needs a guardian's signature.
+
+elg.reason.missingTraining:
+  customLabel: PW_Elg_Reason_Missing_Training
+  en: 'A class or card this role needs is missing.'
+  es: 'Falta una clase o tarjeta que pide este puesto.'
+  es_review: true
+  description: The role needs training or a card the person does not have.
+
+elg.reason.expiredCredential:
+  customLabel: PW_Elg_Reason_Expired_Credential
+  en: 'A class or card this role needs has expired.'
+  es: 'Venció una clase o tarjeta que pide este puesto.'
+  es_review: true
+  description: A credential the role needs expired before the shift.
+
+elg.reason.belowMinimumAge:
+  customLabel: PW_Elg_Reason_Below_Minimum_Age
+  en: 'Not old enough for this role.'
+  es: 'No tiene la edad para este puesto.'
+  es_review: true
+  description: The person is younger than the role allows.
+
+elg.reason.missingSkill:
+  customLabel: PW_Elg_Reason_Missing_Skill
+  en: 'A skill this role needs is missing.'
+  es: 'Falta una habilidad que pide este puesto.'
+  es_review: true
+  description: The role needs a skill the person does not have.
+
+elg.reason.screeningIncomplete:
+  customLabel: PW_Elg_Reason_Screening_Incomplete
+  en: 'Some screening steps are not done yet.'
+  es: 'Faltan algunos pasos de revisión.'
+  es_review: true
+  description: A new person has screening steps that are not passed.
+
+elg.reason.backgroundCheckNotClear:
+  customLabel: PW_Elg_Reason_Background_Check_Not_Clear
+  en: 'This role needs a clear background check.'
+  es: 'Este puesto pide una verificación de antecedentes aprobada.'
+  es_review: true
+  description: The role needs a clear background check the person does not have.
+
+elg.reason.doNotPlace:
+  customLabel: PW_Elg_Reason_Do_Not_Place
+  en: "Can't be placed on shifts right now. Talk to a coordinator."
+  es: 'No se puede asignar a turnos por ahora. Habla con un coordinador.'
+  es_review: true
+  description: The person's Volunteer Status is Do Not Place.
+
+elg.reason.shiftClosed:
+  customLabel: PW_Elg_Reason_Shift_Closed
+  en: 'This shift is closed or canceled.'
+  es: 'Este turno está cerrado o cancelado.'
+  es_review: true
+  description: The shift was canceled, is done, or has ended.
+
+elg.reason.customRule:
+  customLabel: PW_Elg_Reason_Custom_Rule
+  en: 'A sign-up rule from your team says no.'
+  es: 'Una regla de inscripción de tu equipo dice que no.'
+  es_review: true
+  description: A check the organization added turned the person down.
+
+elg.action.signWaiver:
+  en: Sign the waiver
+  es: Firmar la exención
+  es_review: true
+  description: Next step (actionKey signWaiver) for a missing or expired waiver.
+
+elg.action.takeCourse:
+  en: Take the class
+  es: Tomar la clase
+  es_review: true
+  description: Next step (actionKey takeCourse) for missing training.
+
+elg.action.addCredential:
+  en: Add your card or class
+  es: Agregar tu tarjeta o clase
+  es_review: true
+  description: Next step (actionKey addCredential) for an expired class or card.
+
+elg.action.startBackgroundCheck:
+  en: Start your background check
+  es: Iniciar tu verificación de antecedentes
+  es_review: true
+  description: Next step (actionKey startBackgroundCheck) when the background check is not clear.

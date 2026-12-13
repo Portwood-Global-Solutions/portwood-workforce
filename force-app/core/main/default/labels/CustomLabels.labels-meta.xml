@@ -282,6 +282,118 @@
         <value>Assign to a shift</value>
     </labels>
     <labels>
+        <fullName>PW_Elg_Reason_Background_Check_Not_Clear</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The role needs a clear background check the person does not have.</shortDescription>
+        <value>This role needs a clear background check.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Below_Minimum_Age</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The person is younger than the role allows.</shortDescription>
+        <value>Not old enough for this role.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Capacity_Full</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The shift has no open spots; a waitlist spot is still possible.</shortDescription>
+        <value>The shift is full. The waitlist is open.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Custom_Rule</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A check the organization added turned the person down.</shortDescription>
+        <value>A sign-up rule from your team says no.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Do_Not_Place</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The person's Volunteer Status is Do Not Place.</shortDescription>
+        <value>Can't be placed on shifts right now. Talk to a coordinator.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Expired_Credential</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A credential the role needs expired before the shift.</shortDescription>
+        <value>A class or card this role needs has expired.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Expired_Waiver</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The person's waiver signature expired before the shift.</shortDescription>
+        <value>The waiver has expired. It must be signed again.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Guardian_Required</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A minor signed a waiver that needs a guardian's signature.</shortDescription>
+        <value>A parent or guardian must sign the waiver.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Missing_Skill</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The role needs a skill the person does not have.</shortDescription>
+        <value>A skill this role needs is missing.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Missing_Training</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The role needs training or a card the person does not have.</shortDescription>
+        <value>A class or card this role needs is missing.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Missing_Waiver</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The role needs a waiver the person has not signed.</shortDescription>
+        <value>A waiver must be signed first.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Overlap</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The person has another shift at the same time.</shortDescription>
+        <value>Already booked on another shift at this time.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Screening_Incomplete</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A new person has screening steps that are not passed.</shortDescription>
+        <value>Some screening steps are not done yet.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Elg_Reason_Shift_Closed</fullName>
+        <categories>errors-eligibility</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The shift was canceled, is done, or has ended.</shortDescription>
+        <value>This shift is closed or canceled.</value>
+    </labels>
+    <labels>
         <fullName>PW_Email_Address_Change_Approve_Body</fullName>
         <categories>email-portal-identity</categories>
         <language>en_US</language>
