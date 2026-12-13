@@ -211,7 +211,8 @@ private class PW_MessagingPreferencesPortalSpecTest {
         Assert.areEqual(200, second.statusCode, 'Second ask');
         String feedUrl = (String) answer(first).get('feedUrl');
         Assert.areEqual(feedUrl, answer(second).get('feedUrl'), 'The same feedUrl both times');
-        String feedKey = feedUrl.substringAfterLast('/');
+        // Calendar apps get the key as a file name, so the link may end in .ics; the key is what comes before it.
+        String feedKey = feedUrl.substringAfterLast('/').removeEndIgnoreCase('.ics');
         String digest = reread(ava.Id).PW_Calendar_Feed_Digest__c;
         Assert.areEqual(PW_Digest.sha256Hex(feedKey), digest, 'The Contact keeps the SHA-256 of the key');
         Assert.areNotEqual(feedKey, digest, 'Not the key itself');
