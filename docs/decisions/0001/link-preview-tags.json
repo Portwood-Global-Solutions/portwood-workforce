@@ -1,0 +1,17 @@
+{
+  "home": {
+    "title": "Volunteer with us",
+    "ogTitle": "Volunteer with us",
+    "ogImage": "og-home.png"
+  },
+  "first": {
+    "title": "Volunteer opportunity",
+    "ogTitle": "Volunteer opportunity",
+    "ogImage": "og-opportunity.png"
+  },
+  "second": {
+    "title": "Volunteer opportunity",
+    "ogTitle": "Volunteer opportunity",
+    "ogImage": "og-opportunity.png"
+  }
+}
