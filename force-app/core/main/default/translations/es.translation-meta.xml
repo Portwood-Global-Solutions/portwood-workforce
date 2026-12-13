@@ -1041,4 +1041,68 @@
         <label>Este boleto es para otro evento.</label>
         <name>PW_Evt_Scan_Wrong_Event</name>
     </customLabels>
+    <customLabels>
+        <label>Puede tomar el turno</label>
+        <name>PW_Waitlist_Card_Eligible</name>
+    </customLabels>
+    <customLabels>
+        <label>Nadie está esperando este turno.</label>
+        <name>PW_Waitlist_Card_Empty</name>
+    </customLabels>
+    <customLabels>
+        <label>Personas que esperan, en orden</label>
+        <name>PW_Waitlist_Card_List_Label</name>
+    </customLabels>
+    <customLabels>
+        <label>Cargando la lista de espera</label>
+        <name>PW_Waitlist_Card_Loading</name>
+    </customLabels>
+    <customLabels>
+        <label>Siguiente</label>
+        <name>PW_Waitlist_Card_Next</name>
+    </customLabels>
+    <customLabels>
+        <label>No puede tomar el turno ahora</label>
+        <name>PW_Waitlist_Card_Not_Eligible</name>
+    </customLabels>
+    <customLabels>
+        <label>Abrir en la consola</label>
+        <name>PW_Waitlist_Card_Open_In_Console</name>
+    </customLabels>
+    <customLabels>
+        <label>Página {0} de {1}</label>
+        <name>PW_Waitlist_Card_Page</name>
+    </customLabels>
+    <customLabels>
+        <label>Páginas de la lista de espera</label>
+        <name>PW_Waitlist_Card_Pages</name>
+    </customLabels>
+    <customLabels>
+        <label>N.º {0}</label>
+        <name>PW_Waitlist_Card_Position</name>
+    </customLabels>
+    <customLabels>
+        <label>Anterior</label>
+        <name>PW_Waitlist_Card_Previous</name>
+    </customLabels>
+    <customLabels>
+        <label>Promover</label>
+        <name>PW_Waitlist_Card_Promote</name>
+    </customLabels>
+    <customLabels>
+        <label>Promover a {0}</label>
+        <name>PW_Waitlist_Card_Promote_Name</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} obtuvo el lugar.</label>
+        <name>PW_Waitlist_Card_Promoted</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} no pudo obtener el lugar.</label>
+        <name>PW_Waitlist_Card_Skipped</name>
+    </customLabels>
+    <customLabels>
+        <label>Lista de espera</label>
+        <name>PW_Waitlist_Card_Title</name>
+    </customLabels>
 </Translations>

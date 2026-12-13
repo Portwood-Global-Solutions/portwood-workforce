@@ -1,0 +1,88 @@
+<template>
+    <lightning-card title={label.title} icon-name="standard:waits">
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={isLoading}>
+                <div class="pw-waitlist__loading">
+                    <lightning-spinner alternative-text={label.loading} size="small"></lightning-spinner>
+                </div>
+            </template>
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-var-m-bottom_small" role="alert" data-id="error">
+                    <lightning-icon icon-name="utility:error" size="x-small" variant="error"></lightning-icon>
+                    <span class="slds-var-m-left_x-small">{errorMessage}</span>
+                </div>
+            </template>
+            <template lwc:if={noticeMessage}>
+                <div class="slds-var-m-bottom_small" role="status" data-id="notice">
+                    <lightning-icon icon-name="utility:success" size="x-small" variant="success"></lightning-icon>
+                    <span class="slds-var-m-left_x-small">{noticeMessage}</span>
+                </div>
+            </template>
+            <template lwc:if={isEmpty}>
+                <p data-id="empty">{label.empty}</p>
+            </template>
+            <template lwc:if={hasEntries}>
+                <ol class="slds-has-dividers_bottom-space" aria-label={label.listLabel} data-id="list">
+                    <template for:each={rows} for:item="row">
+                        <li key={row.key} class="slds-item pw-waitlist__row" data-id="row">
+                            <div class="slds-grid slds-grid_vertical-align-center slds-wrap">
+                                <div class="slds-col slds-grow">
+                                    <p class="slds-text-title_bold" data-id="name">{row.name}</p>
+                                    <p class="slds-text-body_small">
+                                        <span data-id="position">{row.positionText}</span>
+                                        <span class="slds-var-m-left_small">
+                                            <lightning-icon icon-name={row.statusIcon} size="xx-small"></lightning-icon>
+                                            <span class="slds-var-m-left_xx-small" data-id="status"
+                                                >{row.statusText}</span
+                                            >
+                                        </span>
+                                    </p>
+                                </div>
+                                <div class="slds-col slds-grow-none">
+                                    <lightning-button
+                                        label={label.promote}
+                                        title={row.promoteText}
+                                        icon-name="utility:arrowup"
+                                        variant="brand"
+                                        data-assignment-id={row.assignmentId}
+                                        data-id="promote"
+                                        disabled={row.busy}
+                                        onclick={handlePromote}
+                                    ></lightning-button>
+                                </div>
+                            </div>
+                        </li>
+                    </template>
+                </ol>
+            </template>
+            <template lwc:if={showPager}>
+                <nav class="slds-grid slds-grid_align-spread slds-var-m-top_small" aria-label={label.pages}>
+                    <lightning-button
+                        label={label.previous}
+                        icon-name="utility:chevronleft"
+                        disabled={isFirstPage}
+                        onclick={handlePrevious}
+                        data-id="previous"
+                    ></lightning-button>
+                    <span class="slds-align-middle" aria-live="polite" data-id="page">{pageText}</span>
+                    <lightning-button
+                        label={label.next}
+                        icon-name="utility:chevronright"
+                        icon-position="right"
+                        disabled={isLastPage}
+                        onclick={handleNext}
+                        data-id="next"
+                    ></lightning-button>
+                </nav>
+            </template>
+        </div>
+        <template lwc:if={showConsoleLink}>
+            <div slot="footer">
+                <a href={consoleUrl} data-id="console-link">
+                    <lightning-icon icon-name="utility:new_window" size="xx-small"></lightning-icon>
+                    <span class="slds-var-m-left_xx-small">{label.openInConsole}</span>
+                </a>
+            </div>
+        </template>
+    </lightning-card>
+</template>

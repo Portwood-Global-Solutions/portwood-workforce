@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Portwood Waitlist</masterLabel>
+    <description>The waitlist of a shift in line order, with Promote and a link to the Console.</description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>PW_Shift__c</object>
+            </objects>
+            <property
+                name="pageSize"
+                type="Integer"
+                default="10"
+                min="1"
+                max="50"
+                label="People per page"
+                description="How many people the card shows on one page."
+            />
+            <property
+                name="hideConsoleLink"
+                type="Boolean"
+                default="false"
+                label="Hide the Open in Console link"
+                description="Check to hide the link to the full waitlist in the Console."
+            />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

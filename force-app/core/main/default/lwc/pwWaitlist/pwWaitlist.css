@@ -1,0 +1,8 @@
+.pw-waitlist__loading {
+    position: relative;
+    min-height: var(--slds-g-sizing-10, 3rem);
+}
+
+.pw-waitlist__row {
+    padding-block: var(--pw-space-2, 0.5rem);
+}

@@ -2081,4 +2081,132 @@
         <shortDescription>The scanned ticket belongs to another event.</shortDescription>
         <value>This ticket is for a different event.</value>
     </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Eligible</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The person on the waitlist can still take the shift.</shortDescription>
+        <value>Can take the shift</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Empty</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown on the Waitlist card when nobody is on the waitlist.</shortDescription>
+        <value>Nobody is waiting for this shift.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_List_Label</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Name of the list of people on the Waitlist card, for screen readers.</shortDescription>
+        <value>People waiting, in order</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Loading</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Spinner text while the Waitlist card loads.</shortDescription>
+        <value>Loading the waitlist</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Next</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that shows the next page on the Waitlist card.</shortDescription>
+        <value>Next</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Not_Eligible</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The person on the waitlist can no longer take the shift.</shortDescription>
+        <value>Can't take the shift now</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Open_In_Console</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Link from the Waitlist card to the waitlist in the Console.</shortDescription>
+        <value>Open in Console</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Page</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Page count on the Waitlist card. {0} is this page, {1} is all pages.</shortDescription>
+        <value>Page {0} of {1}</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Pages</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Name of the page buttons on the Waitlist card, for screen readers.</shortDescription>
+        <value>Waitlist pages</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Position</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A person's place in line. {0} is the number.</shortDescription>
+        <value>No. {0}</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Previous</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that shows the page before on the Waitlist card.</shortDescription>
+        <value>Back</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Promote</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that gives a person on the waitlist the spot.</shortDescription>
+        <value>Promote</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Promote_Name</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Full name of the Promote button for screen readers. {0} is the person.</shortDescription>
+        <value>Promote {0}</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Promoted</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown after Promote worked. {0} is the person.</shortDescription>
+        <value>{0} got the spot.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Skipped</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown when Promote skipped the person. {0} is the person.</shortDescription>
+        <value>{0} could not get the spot.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Waitlist_Card_Title</fullName>
+        <categories>waitlist-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title of the Waitlist card on a Shift record page.</shortDescription>
+        <value>Waitlist</value>
+    </labels>
 </CustomLabels>

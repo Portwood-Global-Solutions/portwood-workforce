@@ -1,0 +1,114 @@
+# The Waitlist card on a Shift record page (LWC pwWaitlist, card WTL-003).
+# Format: score/labels/README.md.
+
+waitlistCard.title:
+  customLabel: PW_Waitlist_Card_Title
+  en: Waitlist
+  es: Lista de espera
+  es_review: true
+  description: Title of the Waitlist card on a Shift record page.
+
+waitlistCard.empty:
+  customLabel: PW_Waitlist_Card_Empty
+  en: Nobody is waiting for this shift.
+  es: Nadie está esperando este turno.
+  es_review: true
+  description: Shown on the Waitlist card when nobody is on the waitlist.
+
+waitlistCard.loading:
+  customLabel: PW_Waitlist_Card_Loading
+  en: Loading the waitlist
+  es: Cargando la lista de espera
+  es_review: true
+  description: Spinner text while the Waitlist card loads.
+
+waitlistCard.listLabel:
+  customLabel: PW_Waitlist_Card_List_Label
+  en: People waiting, in order
+  es: Personas que esperan, en orden
+  es_review: true
+  description: Name of the list of people on the Waitlist card, for screen readers.
+
+waitlistCard.position:
+  customLabel: PW_Waitlist_Card_Position
+  en: 'No. {0}'
+  es: 'N.º {0}'
+  es_review: true
+  description: "A person's place in line. {0} is the number."
+
+waitlistCard.eligible:
+  customLabel: PW_Waitlist_Card_Eligible
+  en: Can take the shift
+  es: Puede tomar el turno
+  es_review: true
+  description: The person on the waitlist can still take the shift.
+
+waitlistCard.notEligible:
+  customLabel: PW_Waitlist_Card_Not_Eligible
+  en: Can't take the shift now
+  es: No puede tomar el turno ahora
+  es_review: true
+  description: The person on the waitlist can no longer take the shift.
+
+waitlistCard.promote:
+  customLabel: PW_Waitlist_Card_Promote
+  en: Promote
+  es: Promover
+  es_review: true
+  description: Button that gives a person on the waitlist the spot.
+
+waitlistCard.promoteName:
+  customLabel: PW_Waitlist_Card_Promote_Name
+  en: 'Promote {0}'
+  es: 'Promover a {0}'
+  es_review: true
+  description: 'Full name of the Promote button for screen readers. {0} is the person.'
+
+waitlistCard.promoted:
+  customLabel: PW_Waitlist_Card_Promoted
+  en: '{0} got the spot.'
+  es: '{0} obtuvo el lugar.'
+  es_review: true
+  description: 'Shown after Promote worked. {0} is the person.'
+
+waitlistCard.skipped:
+  customLabel: PW_Waitlist_Card_Skipped
+  en: '{0} could not get the spot.'
+  es: '{0} no pudo obtener el lugar.'
+  es_review: true
+  description: 'Shown when Promote skipped the person. {0} is the person.'
+
+waitlistCard.openInConsole:
+  customLabel: PW_Waitlist_Card_Open_In_Console
+  en: Open in Console
+  es: Abrir en la consola
+  es_review: true
+  description: Link from the Waitlist card to the waitlist in the Console.
+
+waitlistCard.previous:
+  customLabel: PW_Waitlist_Card_Previous
+  en: Back
+  es: Anterior
+  es_review: true
+  description: Button that shows the page before on the Waitlist card.
+
+waitlistCard.next:
+  customLabel: PW_Waitlist_Card_Next
+  en: Next
+  es: Siguiente
+  es_review: true
+  description: Button that shows the next page on the Waitlist card.
+
+waitlistCard.page:
+  customLabel: PW_Waitlist_Card_Page
+  en: 'Page {0} of {1}'
+  es: 'Página {0} de {1}'
+  es_review: true
+  description: 'Page count on the Waitlist card. {0} is this page, {1} is all pages.'
+
+waitlistCard.pages:
+  customLabel: PW_Waitlist_Card_Pages
+  en: Waitlist pages
+  es: Páginas de la lista de espera
+  es_review: true
+  description: Name of the page buttons on the Waitlist card, for screen readers.
