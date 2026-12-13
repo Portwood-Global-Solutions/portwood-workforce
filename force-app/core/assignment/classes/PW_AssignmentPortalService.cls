@@ -10,9 +10,6 @@
  * error, as the generated stub did.
  */
 public with sharing class PW_AssignmentPortalService implements PW_IAssignmentPortalService {
-    /** The most people one group sign-up books, while Eligibility checks one person at a time. */
-    @TestVisible
-    private static final Integer MAX_GROUP_SIGN_UP = 10;
     private static final String OVERLAP = 'Overlap';
     private static final Set<String> CLOSED = new Set<String>{ 'Cancelled', 'Completed' };
 
@@ -39,19 +36,13 @@ public with sharing class PW_AssignmentPortalService implements PW_IAssignmentPo
      * shift. A member who cannot go comes back with the reasons and no booking.
      * @param identity the resolved portal identity
      * @param shiftId the shift
-     * Eligibility checks one person at a time on the portal route, so one call books at most
-     * MAX_GROUP_SIGN_UP people until Eligibility offers a bulk check.
-     * @param contactIds the members, at most 10 different people
+     * @param contactIds the members, at most 50
      * @return one result per member, in the order asked
-     * @throws PW_Exception Asg_Too_Many_Members for more than 10 different people
      */
     public List<PW_AssignmentResultDto> claimShiftForMembers(PW_Identity identity, Id shiftId, List<Id> contactIds) {
         Id me = signedIn(identity);
         Map<Id, Id> groupOf = selector.bookableMembers(me, contactIds);
         List<Id> members = new List<Id>(new Set<Id>(contactIds));
-        if (members.size() > MAX_GROUP_SIGN_UP) {
-            throw PW_Exception.validation('PW_Error_Asg_Too_Many_Members', 'More than 10 people in one sign-up');
-        }
         return book(shiftId, members, groupOf);
     }
 

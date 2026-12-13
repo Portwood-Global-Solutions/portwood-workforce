@@ -284,10 +284,24 @@ private class PW_AssignmentPortalServiceTest {
     }
 
     @IsTest
-    static void tenMembersInOneCall() {
+    static void fiftyMembersInOneCall() {
         Contact ana = person('Ana');
-        List<Id> members = team(ana.Id, PW_AssignmentPortalService.MAX_GROUP_SIGN_UP);
-        PW_Shift__c blitz = openShift(6, 1);
+        PW_Volunteer_Group__c team = PW_TestDataFactoryPeople.volunteerGroup().withLeader(ana.Id).insertOne();
+        List<Id> members = new List<Id>();
+        for (Contact member : PW_TestDataFactory.createContacts(50)) {
+            members.add(member.Id);
+        }
+        List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+        for (Id member : members) {
+            rows.add(
+                new Map<SObjectField, Object>{
+                    PW_Group_Member__c.PW_Volunteer_Group__c => team.Id,
+                    PW_Group_Member__c.PW_Contact__c => member
+                }
+            );
+        }
+        PW_TestDataFactoryPeople.groupMember().insertRows(rows);
+        PW_Shift__c blitz = openShift(40, 1);
         Integer queries;
         Integer cpu;
 
@@ -300,50 +314,10 @@ private class PW_AssignmentPortalServiceTest {
         }
 
         List<PW_Assignment__c> saved = bookings(blitz.Id);
-        Assert.areEqual(10, saved.size(), 'everyone is booked');
-        Assert.areEqual(4, saved[9].PW_Waitlist_Position__c, 'the last four wait in line');
+        Assert.areEqual(50, saved.size(), 'everyone is booked');
+        Assert.areEqual(10, saved[49].PW_Waitlist_Position__c, 'the last ten wait in line');
         Assert.isTrue(queries <= 14, 'within 14 SOQL: ' + queries);
         Assert.isTrue(cpu <= 2500, 'within 2500 ms CPU: ' + cpu);
-    }
-
-    @IsTest
-    static void elevenMembersAreTooManyForOneSignUp() {
-        Contact ana = person('Ana');
-        List<Id> members = team(ana.Id, PW_AssignmentPortalService.MAX_GROUP_SIGN_UP + 1);
-        PW_Shift__c blitz = openShift(40, 1);
-
-        System.runAs(guestLike()) {
-            Assert.areEqual(
-                'PW_Error_Asg_Too_Many_Members',
-                refusal(signedIn(ana.Id), blitz.Id, members),
-                'eleven people'
-            );
-            List<Id> twice = new List<Id>(members);
-            twice.remove(0);
-            twice.addAll(twice);
-            Assert.areEqual(20, twice.size(), 'twenty Ids');
-            service().claimShiftForMembers(signedIn(ana.Id), blitz.Id, twice);
-        }
-
-        Assert.areEqual(10, bookings(blitz.Id).size(), 'ten different people count as ten');
-    }
-
-    // A group led by the leader, with this many members.
-    private static List<Id> team(Id leaderId, Integer size) {
-        PW_Volunteer_Group__c team = PW_TestDataFactoryPeople.volunteerGroup().withLeader(leaderId).insertOne();
-        List<Id> members = new List<Id>();
-        List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
-        for (Contact member : PW_TestDataFactory.createContacts(size)) {
-            members.add(member.Id);
-            rows.add(
-                new Map<SObjectField, Object>{
-                    PW_Group_Member__c.PW_Volunteer_Group__c => team.Id,
-                    PW_Group_Member__c.PW_Contact__c => member.Id
-                }
-            );
-        }
-        PW_TestDataFactoryPeople.groupMember().insertRows(rows);
-        return members;
     }
 
     @IsTest

@@ -518,10 +518,6 @@
         <name>PW_Error_Asg_Too_Late_To_Cancel</name>
     </customLabels>
     <customLabels>
-        <label>Puedes inscribir a 10 personas a la vez. Inscribe al resto después.</label>
-        <name>PW_Error_Asg_Too_Many_Members</name>
-    </customLabels>
-    <customLabels>
         <label>El líder de un capítulo debe ser alguien que pueda entrar a Salesforce.</label>
         <name>PW_Error_Chp_Not_Coordinator_User</name>
     </customLabels>
