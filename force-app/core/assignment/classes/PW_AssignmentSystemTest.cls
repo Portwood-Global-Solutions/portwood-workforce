@@ -176,6 +176,7 @@ private class PW_AssignmentSystemTest {
         }
         swapServices();
         Integer queries;
+        Integer dml;
 
         System.runAs(guestLike()) {
             Test.startTest();
@@ -183,10 +184,12 @@ private class PW_AssignmentSystemTest {
                 cancelOf(new List<Id>(new Map<Id, PW_Assignment__c>(rows).keySet()), 'Email')
             );
             queries = Limits.getQueries();
+            dml = Limits.getDmlStatements();
             Test.stopTest();
         }
 
         Assert.isTrue(queries <= 5, 'a fixed number of queries, not one per booking: ' + queries);
+        Assert.isTrue(dml <= 3, 'within applyOneClick\'s 3 DML: ' + dml);
         Assert.areEqual(200, [SELECT COUNT() FROM PW_Assignment__c WHERE PW_Status__c = 'Cancelled'], 'all cancelled');
         Assert.areEqual(200, recorder.sent.size(), 'every email in one send call');
         Assert.areEqual(1, recorder.fills.size(), 'one waitlist call for the one shift');
