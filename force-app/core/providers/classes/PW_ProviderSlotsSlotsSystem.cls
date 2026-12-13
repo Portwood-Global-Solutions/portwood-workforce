@@ -14,7 +14,17 @@ public without sharing class PW_ProviderSlotsSlotsSystem {
      * @return the link, or null when no active Donation adapter has one
      */
     public static String giveLink() {
-        for (PW_Provider_Adapter__mdt adapter : PW_Provider_Adapter__mdt.getAll().values()) {
+        return giveLinkFrom(PW_Provider_Adapter__mdt.getAll().values());
+    }
+
+    /**
+     * The Give Link of the first active Donation adapter that has one.
+     * @param adapters the adapters to look through
+     * @return the link, or null
+     */
+    @TestVisible
+    private static String giveLinkFrom(List<PW_Provider_Adapter__mdt> adapters) {
+        for (PW_Provider_Adapter__mdt adapter : adapters) {
             if (
                 adapter.PW_Slot__c == DONATION_SLOT &&
                 adapter.PW_Active__c &&
