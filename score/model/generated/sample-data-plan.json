@@ -10399,9 +10399,9 @@
           "type": "LongText",
           "length": 131072,
           "required": false,
-          "writable": false,
           "rule": {
-            "kind": "blank"
+            "kind": "const",
+            "value": "{}"
           }
         },
         {
