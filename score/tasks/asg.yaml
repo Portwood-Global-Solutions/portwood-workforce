@@ -5,15 +5,15 @@ module: ASG
 service: Assignment
 cards:
   - id: ASG-001
-    title: "Assignment service: staff"
+    title: 'Assignment service: staff'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_AssignmentStaffService, implementing PW_IAssignmentStaffService from
+    goal: 'Build PW_AssignmentStaffService, implementing PW_IAssignmentStaffService from
       score/contracts/assignment.yaml: staff assign, cancel, rate, and list rosters and schedules. Queries go
       in PW_AssignmentStaffSelector with bind variables and WITH USER_MODE. Also build the Flow action
       PW_AssignToShiftAction, the Flow action PW_CancelAssignmentAction. Calls Eligibility.checkEligibility,
-      Messaging.sendTemplated through the generated PW_*Services accessors."
+      Messaging.sendTemplated through the generated PW_*Services accessors.'
     score_slices:
       - score/contracts/assignment.yaml#Staff
       - score/model/people.yaml#Contact
@@ -62,19 +62,21 @@ cards:
         - List everyone on a shift, first-timers flagged (roster card, Shift page)
         - List one person's assignments in a date range (Volunteer 360 Upcoming and History tabs)
         - Save private staff ratings on finished assignments
-        - "Assign people is refused: This shift is full. You can join the waitlist instead"
+        - 'Assign people is refused: This shift is full. You can join the waitlist instead'
     test_plan:
       unit:
-        - "assignPeople: Staff assign people to a shift; ineligible people come back with reasons, and a full
-          shift waitlists them; budget 14 SOQL, 3 DML, 4000 ms CPU"
-        - "cancelAssignments: Cancel assignments, tell the people if asked, and hand the open spots to the
-          waitlist; budget 8 SOQL, 2 DML, 3000 ms CPU"
-        - "listShiftRoster: List everyone on a shift, first-timers flagged (roster card, Shift page); budget 3
-          SOQL, 0 DML, 500 ms CPU"
+        - 'assignPeople: Staff assign people to a shift; ineligible people come back with reasons, and a full
+          shift waitlists them; budget 14 SOQL, 3 DML, 4000 ms CPU'
+        - 'cancelAssignments: Cancel assignments, tell the people if asked, and hand the open spots to the
+          waitlist; budget 8 SOQL, 2 DML, 3000 ms CPU'
+        - 'listShiftRoster: List everyone on a shift, first-timers flagged (roster card, Shift page); budget 3
+          SOQL, 0 DML, 500 ms CPU'
         - "listPersonSchedule: List one person's assignments in a date range (Volunteer 360 Upcoming and
           History tabs); budget 2 SOQL, 0 DML, 500 ms CPU"
-        - "rateAssignments: Save private staff ratings on finished assignments; budget 1 SOQL, 1 DML, 800 ms
-          CPU"
+        - 'rateAssignments: Save private staff ratings on finished assignments; budget 1 SOQL, 1 DML, 800 ms
+          CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - rateAssignments with 200 items in one call stays within its budget
       negative:
@@ -85,8 +87,8 @@ cards:
         - assignPeople refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
         - assignPeople refuses with PW_Error_Asg_Shift_Full ("This shift is full. You can join the waitlist
           instead.")
-        - "assignPeople runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
-          ChapterCoordinator permission sets sees no records and changes none"
+        - 'assignPeople runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -95,7 +97,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: ASG-002
-    title: "Assignment service: portal"
+    title: 'Assignment service: portal'
     section: service
     effort: high
     user_facing: false
@@ -157,20 +159,22 @@ cards:
         - The signed-in person's shifts in a date range (My Schedule, My Dashboard)
         - The roster of a shift the signed-in lead leads today, first-timers flagged
         - "Claim shift is refused: You can't take this shift yet. See what's missing below"
-        - "Claim shift is refused: You already have a shift at that time"
+        - 'Claim shift is refused: You already have a shift at that time'
         - Assignment portal refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "claimShift: The signed-in person claims an open shift; a full shift puts them on the waitlist;
-          budget 12 SOQL, 2 DML, 1500 ms CPU"
-        - "claimShiftForMembers: A group leader or household manager books members of their own group or
-          family onto one shift; budget 14 SOQL, 2 DML, 2500 ms CPU"
-        - "cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 1 DML, 800
-          ms CPU"
+        - 'claimShift: The signed-in person claims an open shift; a full shift puts them on the waitlist;
+          budget 12 SOQL, 2 DML, 1500 ms CPU'
+        - 'claimShiftForMembers: A group leader or household manager books members of their own group or
+          family onto one shift; budget 14 SOQL, 2 DML, 2500 ms CPU'
+        - 'cancelMyAssignment: The signed-in person cancels one of their own shifts; budget 5 SOQL, 1 DML, 800
+          ms CPU'
         - "listMySchedule: The signed-in person's shifts in a date range (My Schedule, My Dashboard); budget 2
           SOQL, 0 DML, 500 ms CPU"
-        - "listLedRoster: The roster of a shift the signed-in lead leads today, first-timers flagged; budget 4
-          SOQL, 0 DML, 500 ms CPU"
+        - 'listLedRoster: The roster of a shift the signed-in lead leads today, first-timers flagged; budget 4
+          SOQL, 0 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - claimShiftForMembers with 50 items in one call stays within its budget
       negative:
@@ -185,22 +189,22 @@ cards:
         - listMySchedule refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
           red.")
       guest:
-        - "claimShift: no session, a blank, expired, revoked, or forged session, or one without the self scope
-          answers 401 before any query"
+        - 'claimShift: no session, a blank, expired, revoked, or forged session, or one without the self scope
+          answers 401 before any query'
         - "claimShift: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "claimShiftForMembers: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'claimShiftForMembers: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
         - "claimShiftForMembers: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "cancelMyAssignment: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'cancelMyAssignment: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
         - "cancelMyAssignment: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "listMySchedule: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
+        - 'listMySchedule: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
         - "listMySchedule: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "listLedRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
-          scope answers 401 before any query"
+        - 'listLedRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query'
         - "listLedRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
       blue_button: []
       regression:
@@ -215,8 +219,8 @@ cards:
     user_facing: true
     screens:
       - shift-roster
-    goal: "The shift roster for coordinators: who is on the shift, add people (eligibility shown before saving),
-      cancel, and rate after the shift."
+    goal: 'The shift roster for coordinators: who is on the shift, add people (eligibility shown before saving),
+      cancel, and rate after the shift.'
     score_slices:
       - score/contracts/assignment.yaml#listShiftRoster
       - score/contracts/assignment.yaml#assignPeople
@@ -241,6 +245,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/shift-roster/ShiftRosterScreen.test.tsx
       - tests/regression/ui/asg/ASG-003.spec.ts
       - tests/regression/api/asg/ASG-003.spec.ts
+      - tests/journeys/docs/fill-a-shift.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -266,7 +271,7 @@ cards:
         - calls Eligibility.checkEligibility through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listShiftRoster stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listShiftRoster stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
@@ -274,7 +279,7 @@ cards:
         - shows the PW_Error_Asg_Shift_Full message in plain words on the step when an operation fails with it
         - shows the PW_Error_Elg_Unknown_Shift message in plain words on the step when an operation fails with
           it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -291,16 +296,16 @@ cards:
       steps:
         - do: Open a shift from the Calendar.
           screen: The Calendar with one shift outlined
-          link: "{{org}}/app/c__PW_Console#/shifts/roster"
+          link: '{{org}}/lightning/n/PW_Console#/shifts/roster'
         - do: Click Add people and search by name.
           screen: The Add people box with a search
-          link: "{{org}}/app/c__PW_Console#/shifts/roster"
+          link: '{{org}}/lightning/n/PW_Console#/shifts/roster'
         - do: Check the people who can come and click Add.
           screen: Two people checked; one shows Missing waiver
-          link: "{{org}}/app/c__PW_Console#/shifts/roster"
+          link: '{{org}}/lightning/n/PW_Console#/shifts/roster'
         - do: After the shift, give each person a rating.
           screen: The roster with star ratings
-          link: "{{org}}/app/c__PW_Console#/shifts/roster"
+          link: '{{org}}/lightning/n/PW_Console#/shifts/roster'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -337,6 +342,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-up-for-shifts/SignUpForShiftsScreen.test.tsx
       - tests/regression/ui/asg/ASG-004.spec.ts
       - tests/regression/api/asg/ASG-004.spec.ts
+      - tests/journeys/docs/sign-up-for-a-shift.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -362,7 +368,7 @@ cards:
         - calls Waitlist.getMyWaitlistPlace through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from recommendShifts stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from recommendShifts stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
@@ -370,7 +376,7 @@ cards:
         - shows the PW_Error_Asg_Not_Eligible message in plain words on the step when an operation fails with
           it
         - shows the PW_Error_Asg_Overlap message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -391,16 +397,16 @@ cards:
       steps:
         - do: Click Find shifts.
           screen: The list of shifts picked for you
-          link: "{{site}}/#/shifts"
+          link: '{{site}}/#/shifts'
         - do: Click a shift to see the details.
           screen: A shift open
-          link: "{{site}}/#/shifts"
+          link: '{{site}}/#/shifts'
         - do: Click Sign up.
           screen: The Sign up button outlined
-          link: "{{site}}/#/shifts"
+          link: '{{site}}/#/shifts'
         - do: If it is full, click Join waitlist.
           screen: The Join waitlist button
-          link: "{{site}}/#/shifts"
+          link: '{{site}}/#/shifts'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -411,8 +417,8 @@ cards:
     user_facing: true
     screens:
       - my-schedule
-    goal: "My schedule: upcoming shifts, cancel one, add the calendar feed, and see what you still need before a
-      shift."
+    goal: 'My schedule: upcoming shifts, cancel one, add the calendar feed, and see what you still need before a
+      shift.'
     score_slices:
       - score/contracts/assignment.yaml#listMySchedule
       - score/contracts/assignment.yaml#cancelMyAssignment
@@ -435,6 +441,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-schedule/MyScheduleScreen.test.tsx
       - tests/regression/ui/asg/ASG-005.spec.ts
       - tests/regression/api/asg/ASG-005.spec.ts
+      - tests/journeys/docs/see-and-change-your-schedule.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -459,14 +466,14 @@ cards:
         - calls Messaging.getMyCalendarFeed through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listMySchedule stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listMySchedule stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - shows the PW_Error_Asg_Too_Late_To_Cancel message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -487,13 +494,13 @@ cards:
       steps:
         - do: Click My schedule.
           screen: My schedule with three shifts
-          link: "{{site}}/#/schedule"
+          link: '{{site}}/#/schedule'
         - do: Click Cancel on a shift you cannot make.
           screen: The Cancel box
-          link: "{{site}}/#/schedule"
+          link: '{{site}}/#/schedule'
         - do: Click Add to my calendar.
           screen: The calendar link box
-          link: "{{site}}/#/schedule"
+          link: '{{site}}/#/schedule'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -504,7 +511,7 @@ cards:
     user_facing: true
     screens:
       - shift-roster-card
-    goal: "A Shift record page component: the roster with eligibility and a quick add."
+    goal: 'A Shift record page component: the roster with eligibility and a quick add.'
     score_slices:
       - score/contracts/assignment.yaml#listShiftRoster
       - score/contracts/assignment.yaml#assignPeople
@@ -524,6 +531,7 @@ cards:
       - force-app/core/main/default/lwc/pwShiftRoster/__tests__/pwShiftRoster.test.js
       - tests/regression/ui/asg/ASG-006.spec.ts
       - tests/regression/api/asg/ASG-006.spec.ts
+      - tests/journeys/docs/fill-a-shift-from-its-record-page.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -565,13 +573,13 @@ cards:
       steps:
         - do: Open a Shift record.
           screen: The Shift page with the Roster card
-          link: "{{org}}/lightning/o/PW_Shift__c/list"
+          link: '{{org}}/lightning/o/PW_Shift__c/list'
         - do: Click Add and pick a person.
           screen: The quick add box
-          link: "{{org}}/lightning/o/PW_Shift__c/list"
+          link: '{{org}}/lightning/o/PW_Shift__c/list'
         - do: Click Open in Console for the full roster.
           screen: The Open in Console link
-          link: "{{org}}/lightning/o/PW_Shift__c/list"
+          link: '{{org}}/lightning/o/PW_Shift__c/list'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -598,6 +606,7 @@ cards:
       - force-app/core/main/default/lwc/pwPersonSchedule/__tests__/pwPersonSchedule.test.js
       - tests/regression/ui/asg/ASG-007.spec.ts
       - tests/regression/api/asg/ASG-007.spec.ts
+      - tests/journeys/docs/see-a-person-schedule-on-their-record.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -636,10 +645,10 @@ cards:
       steps:
         - do: Open a Contact.
           screen: The Schedule card
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
         - do: Switch between Upcoming and Past.
           screen: The two tabs
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -670,6 +679,7 @@ cards:
       - force-app/core/main/default/lwc/pwShiftPicker/__tests__/pwShiftPicker.test.js
       - tests/regression/ui/asg/ASG-008.spec.ts
       - tests/regression/api/asg/ASG-008.spec.ts
+      - tests/journeys/docs/assign-someone-with-a-guided-flow.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -713,13 +723,13 @@ cards:
       steps:
         - do: Click Assign to shift on a Contact.
           screen: The quick action
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
         - do: Pick a shift.
           screen: The shift picker screen
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
         - do: Click Finish.
           screen: The confirmation screen
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
     budget:
       ci_attempts: 3
       changed_lines: 400

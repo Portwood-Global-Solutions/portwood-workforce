@@ -73,7 +73,12 @@ export function emitBoard(cards: CardSet, contracts: ContractSet): string {
     }
     lines.push('', '## Cards', '');
     for (const module of modules) {
-        lines.push(`### ${module}`, '', row(['Card', 'Title', 'Section', 'Wave', 'Depends on']), row(['---', '---', '---', '---:', '---']));
+        lines.push(
+            `### ${module}`,
+            '',
+            row(['Card', 'Title', 'Section', 'Wave', 'Depends on']),
+            row(['---', '---', '---', '---:', '---'])
+        );
         const mine = cards.cards
             .filter((card) => card.module === module)
             .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));

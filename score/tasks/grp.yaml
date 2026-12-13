@@ -5,7 +5,7 @@ module: GRP
 service: Groups
 cards:
   - id: GRP-001
-    title: "Groups service: groups"
+    title: 'Groups service: groups'
     section: service
     effort: high
     user_facing: false
@@ -54,20 +54,22 @@ cards:
         - The group or household the signed-in volunteer leads, with members
         - A group leader or household manager adds members
         - A group leader takes someone out of their group (their Contact stays)
-        - "Add members is refused: A minor needs a parent or guardian in the group"
+        - 'Add members is refused: A minor needs a parent or guardian in the group'
         - "Get my group is refused: Only the group's leader can do that"
         - Groups groups refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "saveGroup: Save a group or household; budget 3 SOQL, 2 DML, 500 ms CPU"
-        - "addMembers: Staff add people to a group (the Add to Group quick action); budget 4 SOQL, 2 DML, 1500
-          ms CPU"
-        - "getMyGroup: The group or household the signed-in volunteer leads, with members; budget 4 SOQL, 0
-          DML, 500 ms CPU"
-        - "addMyGroupMembers: A group leader or household manager adds members; budget 5 SOQL, 3 DML, 1000 ms
-          CPU"
-        - "removeMyGroupMember: A group leader takes someone out of their group (their Contact stays); budget
-          4 SOQL, 1 DML, 500 ms CPU"
+        - 'saveGroup: Save a group or household; budget 3 SOQL, 2 DML, 500 ms CPU'
+        - 'addMembers: Staff add people to a group (the Add to Group quick action); budget 4 SOQL, 2 DML, 1500
+          ms CPU'
+        - 'getMyGroup: The group or household the signed-in volunteer leads, with members; budget 4 SOQL, 0
+          DML, 500 ms CPU'
+        - 'addMyGroupMembers: A group leader or household manager adds members; budget 5 SOQL, 3 DML, 1000 ms
+          CPU'
+        - 'removeMyGroupMember: A group leader takes someone out of their group (their Contact stays); budget
+          4 SOQL, 1 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - addMembers with 100 items in one call stays within its budget
         - addMyGroupMembers with 20 items in one call stays within its budget
@@ -81,17 +83,17 @@ cards:
           under 13. Add them as a minor in your family instead.")
         - removeMyGroupMember refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
           removed.")
-        - "saveGroup runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
-          sets sees no records and changes none"
+        - 'saveGroup runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no records and changes none'
       guest:
-        - "getMyGroup: no session, a blank, expired, revoked, or forged session, or one without the self scope
-          answers 401 before any query"
-        - "addMyGroupMembers: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'getMyGroup: no session, a blank, expired, revoked, or forged session, or one without the self scope
+          answers 401 before any query'
+        - 'addMyGroupMembers: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
         - "addMyGroupMembers: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "removeMyGroupMember: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'removeMyGroupMember: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
         - "removeMyGroupMember: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
       blue_button: []
@@ -101,7 +103,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: GRP-002
-    title: "Groups service: team days"
+    title: 'Groups service: team days'
     section: service
     effort: high
     user_facing: false
@@ -160,13 +162,15 @@ cards:
         - Hours by company and the matching amount each owes
     test_plan:
       unit:
-        - "requestTeamDay: A company asks for a team day from the public form; budget 2 SOQL, 3 DML, 500 ms
-          CPU"
-        - "listTeamDayRequests: Team day requests for staff; budget 1 SOQL, 0 DML, 300 ms CPU"
-        - "convertTeamDay: Turn a team day request into an event with a reserved block of spots; budget 3
-          SOQL, 4 DML, 1000 ms CPU"
-        - "getPartnerReport: Hours by company and the matching amount each owes; budget 3 SOQL, 0 DML, 3000 ms
-          CPU"
+        - 'requestTeamDay: A company asks for a team day from the public form; budget 2 SOQL, 3 DML, 500 ms
+          CPU'
+        - 'listTeamDayRequests: Team day requests for staff; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'convertTeamDay: Turn a team day request into an event with a reserved block of spots; budget 3
+          SOQL, 4 DML, 1000 ms CPU'
+        - 'getPartnerReport: Hours by company and the matching amount each owes; budget 3 SOQL, 0 DML, 3000 ms
+          CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - listTeamDayRequests with 200 items in one call stays within its budget
       negative:
@@ -175,11 +179,11 @@ cards:
         - requestTeamDay refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
           again.")
         - convertTeamDay refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
-        - "listTeamDayRequests runs in user mode: a user with none of the Coordinator, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'listTeamDayRequests runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest:
-        - "requestTeamDay: works with no session and returns only allow-listed fields of published records"
-        - "requestTeamDay: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+        - 'requestTeamDay: works with no session and returns only allow-listed fields of published records'
+        - 'requestTeamDay: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
         api: tests/regression/api/grp/GRP-002.spec.ts
@@ -187,7 +191,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: GRP-003
-    title: "Groups service: requirements"
+    title: 'Groups service: requirements'
     section: service
     effort: high
     user_facing: false
@@ -235,19 +239,21 @@ cards:
         - Service requirements for volunteers, with progress
         - The signed-in volunteer's service requirements and progress
         - Make the signed verification letter through the document provider once the hours are met
-        - "Request verification letter is refused: The letter is ready only after the hours are met and
-          approved"
+        - 'Request verification letter is refused: The letter is ready only after the hours are met and
+          approved'
         - Groups requirements refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "saveServiceRequirement: Track court, school, or scholarship hours against a target; budget 3 SOQL,
-          1 DML, 500 ms CPU"
-        - "listServiceRequirements: Service requirements for volunteers, with progress; budget 3 SOQL, 0 DML,
-          1000 ms CPU"
+        - 'saveServiceRequirement: Track court, school, or scholarship hours against a target; budget 3 SOQL,
+          1 DML, 500 ms CPU'
+        - 'listServiceRequirements: Service requirements for volunteers, with progress; budget 3 SOQL, 0 DML,
+          1000 ms CPU'
         - "listMyServiceRequirements: The signed-in volunteer's service requirements and progress; budget 3
           SOQL, 0 DML, 500 ms CPU"
-        - "requestVerificationLetter: Make the signed verification letter through the document provider once
-          the hours are met; budget 4 SOQL, 2 DML, 6000 ms CPU"
+        - 'requestVerificationLetter: Make the signed verification letter through the document provider once
+          the hours are met; budget 4 SOQL, 2 DML, 6000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - listServiceRequirements with 200 items in one call stays within its budget
       negative:
@@ -261,13 +267,13 @@ cards:
           the hours are met and approved.")
         - requestVerificationLetter refuses with PW_Error_Rec_No_Document_Provider ("Certificates need a
           document provider. Check Portwood Settings.")
-        - "saveServiceRequirement runs in user mode: a user with none of the Coordinator, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'saveServiceRequirement runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest:
-        - "listMyServiceRequirements: no session, a blank, expired, revoked, or forged session, or one without
-          the self scope answers 401 before any query"
-        - "requestVerificationLetter: no session, a blank, expired, revoked, or forged session, or one without
-          the self scope answers 401 before any query"
+        - 'listMyServiceRequirements: no session, a blank, expired, revoked, or forged session, or one without
+          the self scope answers 401 before any query'
+        - 'requestVerificationLetter: no session, a blank, expired, revoked, or forged session, or one without
+          the self scope answers 401 before any query'
         - "requestVerificationLetter: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
       blue_button: []
@@ -283,8 +289,8 @@ cards:
     user_facing: true
     screens:
       - groups
-    goal: "Groups and households: create a group, add members, and name the leader who can sign up members in the
-      portal."
+    goal: 'Groups and households: create a group, add members, and name the leader who can sign up members in the
+      portal.'
     score_slices:
       - score/contracts/groups.yaml#saveGroup
       - score/contracts/groups.yaml#addMembers
@@ -303,6 +309,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/groups/GroupsScreen.test.tsx
       - tests/regression/ui/grp/GRP-004.spec.ts
       - tests/regression/api/grp/GRP-004.spec.ts
+      - tests/journeys/docs/manage-groups-and-families.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -325,12 +332,12 @@ cards:
         - calls Groups.addMembers through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from addMembers stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from addMembers stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Grp_Minor_Needs_Guardian message in plain words on the step when an operation
           fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -346,13 +353,13 @@ cards:
       steps:
         - do: Open Groups and click New Group.
           screen: The Groups screen with New Group outlined
-          link: "{{org}}/app/c__PW_Console#/groups"
+          link: '{{org}}/lightning/n/PW_Console#/groups'
         - do: Name the group and pick its type.
           screen: The group form
-          link: "{{org}}/app/c__PW_Console#/groups"
+          link: '{{org}}/lightning/n/PW_Console#/groups'
         - do: Add members and pick the leader.
           screen: The Members step with a leader picked
-          link: "{{org}}/app/c__PW_Console#/groups"
+          link: '{{org}}/lightning/n/PW_Console#/groups'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -363,8 +370,8 @@ cards:
     user_facing: true
     screens:
       - team-days
-    goal: "Corporate team day requests: review a request, turn it into a shift with the team booked, and share the
-      partner report after."
+    goal: 'Corporate team day requests: review a request, turn it into a shift with the team booked, and share the
+      partner report after.'
     score_slices:
       - score/contracts/groups.yaml#listTeamDayRequests
       - score/contracts/groups.yaml#convertTeamDay
@@ -385,6 +392,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/team-days/TeamDaysScreen.test.tsx
       - tests/regression/ui/grp/GRP-005.spec.ts
       - tests/regression/api/grp/GRP-005.spec.ts
+      - tests/journeys/docs/plan-a-company-team-day.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -408,11 +416,11 @@ cards:
         - calls Groups.getPartnerReport through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listTeamDayRequests stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listTeamDayRequests stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -429,16 +437,16 @@ cards:
       steps:
         - do: Open Groups and click Team days.
           screen: The Team day requests list
-          link: "{{org}}/app/c__PW_Console#/groups/team-days"
+          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
         - do: Click a request and pick a shift time.
           screen: The request open with a time picked
-          link: "{{org}}/app/c__PW_Console#/groups/team-days"
+          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
         - do: Click Make shift.
           screen: The Make shift button outlined
-          link: "{{org}}/app/c__PW_Console#/groups/team-days"
+          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
         - do: After the day, click Partner report.
           screen: The partner report
-          link: "{{org}}/app/c__PW_Console#/groups/team-days"
+          link: '{{org}}/lightning/n/PW_Console#/groups/team-days'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -449,8 +457,8 @@ cards:
     user_facing: true
     screens:
       - service-requirements
-    goal: "Court, school, and scholarship hour targets: set a target, see progress, and issue a verification
-      letter."
+    goal: 'Court, school, and scholarship hour targets: set a target, see progress, and issue a verification
+      letter.'
     score_slices:
       - score/contracts/groups.yaml#saveServiceRequirement
       - score/contracts/groups.yaml#listServiceRequirements
@@ -469,6 +477,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/service-requirements/ServiceRequirementsScreen.test.tsx
       - tests/regression/ui/grp/GRP-006.spec.ts
       - tests/regression/api/grp/GRP-006.spec.ts
+      - tests/journeys/docs/track-required-service-hours.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -491,12 +500,12 @@ cards:
         - calls Groups.listServiceRequirements through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listServiceRequirements stays usable: paged, sorted, and reachable by
-          keyboard"
+        - 'a list of 200 rows from listServiceRequirements stays usable: paged, sorted, and reachable by
+          keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -512,13 +521,13 @@ cards:
       steps:
         - do: Open Groups and click Required hours.
           screen: The Required hours list
-          link: "{{org}}/app/c__PW_Console#/groups/requirements"
+          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
         - do: Click New and pick the person and target.
           screen: The new requirement form
-          link: "{{org}}/app/c__PW_Console#/groups/requirements"
+          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
         - do: Check progress in the list.
           screen: The list with progress bars
-          link: "{{org}}/app/c__PW_Console#/groups/requirements"
+          link: '{{org}}/lightning/n/PW_Console#/groups/requirements'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -529,7 +538,7 @@ cards:
     user_facing: true
     screens:
       - my-group
-    goal: "For group leaders: see the group, add or remove members, and ask for a company team day."
+    goal: 'For group leaders: see the group, add or remove members, and ask for a company team day.'
     score_slices:
       - score/contracts/groups.yaml#getMyGroup
       - score/contracts/groups.yaml#addMyGroupMembers
@@ -552,6 +561,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-group/MyGroupScreen.test.tsx
       - tests/regression/ui/grp/GRP-007.spec.ts
       - tests/regression/api/grp/GRP-007.spec.ts
+      - tests/journeys/docs/sign-up-your-group-or-family.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -576,14 +586,14 @@ cards:
         - calls Groups.requestTeamDay through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from addMyGroupMembers stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from addMyGroupMembers stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Grp_Not_Leader message in plain words on the step when an operation fails with it
         - shows the PW_Error_Grp_Too_Young message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -605,13 +615,13 @@ cards:
       steps:
         - do: Click My group.
           screen: The group page
-          link: "{{site}}/#/group"
+          link: '{{site}}/#/group'
         - do: Click Add member.
           screen: The Add member form
-          link: "{{site}}/#/group"
+          link: '{{site}}/#/group'
         - do: Click Ask for a team day.
           screen: The team day request form
-          link: "{{site}}/#/group"
+          link: '{{site}}/#/group'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -622,7 +632,7 @@ cards:
     user_facing: true
     screens:
       - my-requirements
-    goal: "Required hours: progress toward a target and a request for a verification letter."
+    goal: 'Required hours: progress toward a target and a request for a verification letter.'
     score_slices:
       - score/contracts/groups.yaml#listMyServiceRequirements
       - score/contracts/groups.yaml#requestVerificationLetter
@@ -641,6 +651,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-requirements/MyRequirementsScreen.test.tsx
       - tests/regression/ui/grp/GRP-008.spec.ts
       - tests/regression/api/grp/GRP-008.spec.ts
+      - tests/journeys/docs/track-hours-for-school-or-court.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -663,8 +674,8 @@ cards:
         - calls Groups.requestVerificationLetter through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listMyServiceRequirements stays usable: paged, sorted, and reachable by
-          keyboard"
+        - 'a list of 200 rows from listMyServiceRequirements stays usable: paged, sorted, and reachable by
+          keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
@@ -672,7 +683,7 @@ cards:
           it
         - shows the PW_Error_Rec_No_Document_Provider message in plain words on the step when an operation
           fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -693,10 +704,10 @@ cards:
       steps:
         - do: Click Required hours.
           screen: The progress page
-          link: "{{site}}/#/requirements"
+          link: '{{site}}/#/requirements'
         - do: Tap Ask for a letter when you are done.
           screen: The Ask for a letter button
-          link: "{{site}}/#/requirements"
+          link: '{{site}}/#/requirements'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -725,6 +736,7 @@ cards:
       - force-app/core/main/default/lwc/pwGroupMembers/__tests__/pwGroupMembers.test.js
       - tests/regression/ui/grp/GRP-009.spec.ts
       - tests/regression/api/grp/GRP-009.spec.ts
+      - tests/journeys/docs/add-members-from-a-group-record.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -765,10 +777,10 @@ cards:
       steps:
         - do: Open a Group record.
           screen: The Members card
-          link: "{{org}}/lightning/o/PW_Volunteer_Group__c/list"
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
         - do: Click Add and pick people.
           screen: The Add box
-          link: "{{org}}/lightning/o/PW_Volunteer_Group__c/list"
+          link: '{{org}}/lightning/o/PW_Volunteer_Group__c/list'
     budget:
       ci_attempts: 3
       changed_lines: 400

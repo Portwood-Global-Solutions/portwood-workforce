@@ -5,7 +5,7 @@ module: IMP
 service: Impact
 cards:
   - id: IMP-001
-    title: "Impact service: outcomes"
+    title: 'Impact service: outcomes'
     section: service
     effort: high
     user_facing: false
@@ -54,17 +54,19 @@ cards:
         - Staff log outcomes
         - A shift lead logs outcomes for a shift they lead
         - The outcomes a lead may log, for the Close out a shift wizard in the portal
-        - "Log impact is refused: That outcome is turned off. Pick another or turn it back on"
-        - "Log impact is refused: Enter a number zero or more"
+        - 'Log impact is refused: That outcome is turned off. Pick another or turn it back on'
+        - 'Log impact is refused: Enter a number zero or more'
         - Impact outcomes refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "saveMetric: Save an outcome the org counts; budget 2 SOQL, 1 DML, 300 ms CPU"
+        - 'saveMetric: Save an outcome the org counts; budget 2 SOQL, 1 DML, 300 ms CPU'
         - "listMetrics: The org's outcomes with totals this year; budget 2 SOQL, 0 DML, 500 ms CPU"
-        - "logImpact: Staff log outcomes; budget 2 SOQL, 1 DML, 800 ms CPU"
-        - "logLedImpact: A shift lead logs outcomes for a shift they lead; budget 3 SOQL, 1 DML, 500 ms CPU"
-        - "listActiveMetricsForLead: The outcomes a lead may log, for the Close out a shift wizard in the
-          portal; budget 1 SOQL, 0 DML, 200 ms CPU"
+        - 'logImpact: Staff log outcomes; budget 2 SOQL, 1 DML, 800 ms CPU'
+        - 'logLedImpact: A shift lead logs outcomes for a shift they lead; budget 3 SOQL, 1 DML, 500 ms CPU'
+        - 'listActiveMetricsForLead: The outcomes a lead may log, for the Close out a shift wizard in the
+          portal; budget 1 SOQL, 0 DML, 200 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - logImpact with 200 items in one call stays within its budget
         - logLedImpact with 20 items in one call stays within its budget
@@ -77,14 +79,14 @@ cards:
           turn it back on.")
         - logImpact refuses with PW_Error_Imp_Negative_Value ("Enter a number zero or more.")
         - logLedImpact refuses with PW_Error_Hrs_Not_Your_Shift ("You can only do this for shifts you lead.")
-        - "saveMetric runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
-          sets sees no records and changes none"
+        - 'saveMetric runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no records and changes none'
       guest:
-        - "logLedImpact: no session, a blank, expired, revoked, or forged session, or one without the lead
-          scope answers 401 before any query"
+        - 'logLedImpact: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query'
         - "logLedImpact: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "listActiveMetricsForLead: no session, a blank, expired, revoked, or forged session, or one without
-          the lead scope answers 401 before any query"
+        - 'listActiveMetricsForLead: no session, a blank, expired, revoked, or forged session, or one without
+          the lead scope answers 401 before any query'
       blue_button: []
       regression:
         api: tests/regression/api/imp/IMP-001.spec.ts
@@ -92,14 +94,14 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: IMP-002
-    title: "Impact service: report"
+    title: 'Impact service: report'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_ImpactReportService, implementing PW_IImpactReportService from score/contracts/impact.yaml:
+    goal: 'Build PW_ImpactReportService, implementing PW_IImpactReportService from score/contracts/impact.yaml:
       the funder impact report, the hours export, and the printed report. Queries go in
       PW_ImpactReportSelector with bind variables and WITH USER_MODE. Calls Hours.getHoursTotals through the
-      generated PW_*Services accessors."
+      generated PW_*Services accessors.'
     score_slices:
       - score/contracts/impact.yaml#Report
       - score/model/scheduling.yaml#PW_Assignment__c
@@ -138,12 +140,14 @@ cards:
         - Print the impact report through the document provider (PDF natively, branded with DocGen)
     test_plan:
       unit:
-        - "getImpactReport: The funder impact report for a period, programs, or a grant; budget 6 SOQL, 0 DML,
-          6000 ms CPU"
-        - "exportHoursCsv: The grant hours export - volunteer, date, program, hours, value - as CSV; budget 4
-          SOQL, 1 DML, 8000 ms CPU"
-        - "generateFunderDocument: Print the impact report through the document provider (PDF natively,
-          branded with DocGen); budget 7 SOQL, 1 DML, 9000 ms CPU"
+        - 'getImpactReport: The funder impact report for a period, programs, or a grant; budget 6 SOQL, 0 DML,
+          6000 ms CPU'
+        - 'exportHoursCsv: The grant hours export - volunteer, date, program, hours, value - as CSV; budget 4
+          SOQL, 1 DML, 8000 ms CPU'
+        - 'generateFunderDocument: Print the impact report through the document provider (PDF natively,
+          branded with DocGen); budget 7 SOQL, 1 DML, 9000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - getImpactReport with 200 related records in the org stays within its budget
       negative:
@@ -151,8 +155,8 @@ cards:
           in red.")
         - generateFunderDocument refuses with PW_Error_Rec_No_Document_Provider ("Certificates need a document
           provider. Check Portwood Settings.")
-        - "getImpactReport runs in user mode: a user with none of the Coordinator, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'getImpactReport runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -167,8 +171,8 @@ cards:
     user_facing: true
     screens:
       - impact-metrics
-    goal: "Impact metrics the org counts (meals served, trees planted): add a metric, its unit, and which programs
-      use it; log impact for a shift."
+    goal: 'Impact metrics the org counts (meals served, trees planted): add a metric, its unit, and which programs
+      use it; log impact for a shift.'
     score_slices:
       - score/contracts/impact.yaml#saveMetric
       - score/contracts/impact.yaml#listMetrics
@@ -189,6 +193,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/impact-metrics/ImpactMetricsScreen.test.tsx
       - tests/regression/ui/imp/IMP-003.spec.ts
       - tests/regression/api/imp/IMP-003.spec.ts
+      - tests/journeys/docs/choose-what-impact-to-count.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -212,7 +217,7 @@ cards:
         - calls Impact.logImpact through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listMetrics stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listMetrics stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
@@ -220,7 +225,7 @@ cards:
           with it
         - shows the PW_Error_Imp_Negative_Value message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -236,16 +241,16 @@ cards:
       steps:
         - do: Open Impact and click Metrics.
           screen: The Metrics list
-          link: "{{org}}/app/c__PW_Console#/impact/metrics"
+          link: '{{org}}/lightning/n/PW_Console#/impact/metrics'
         - do: Click New Metric and type its name and unit.
           screen: The new metric form
-          link: "{{org}}/app/c__PW_Console#/impact/metrics"
+          link: '{{org}}/lightning/n/PW_Console#/impact/metrics'
         - do: Pick the programs that use it.
           screen: The Programs field
-          link: "{{org}}/app/c__PW_Console#/impact/metrics"
+          link: '{{org}}/lightning/n/PW_Console#/impact/metrics'
         - do: Log impact from a shift.
           screen: The Log impact box on a shift
-          link: "{{org}}/app/c__PW_Console#/impact/metrics"
+          link: '{{org}}/lightning/n/PW_Console#/impact/metrics'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -256,8 +261,8 @@ cards:
     user_facing: true
     screens:
       - impact-report
-    goal: "The funder impact report: hours, people, and outcomes for a date range and program, as a page, a CSV,
-      or a printed document."
+    goal: 'The funder impact report: hours, people, and outcomes for a date range and program, as a page, a CSV,
+      or a printed document.'
     score_slices:
       - score/contracts/impact.yaml#getImpactReport
       - score/contracts/impact.yaml#exportHoursCsv
@@ -278,6 +283,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/impact-report/ImpactReportScreen.test.tsx
       - tests/regression/ui/imp/IMP-004.spec.ts
       - tests/regression/api/imp/IMP-004.spec.ts
+      - tests/journeys/docs/make-an-impact-report-for-funders.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -305,7 +311,7 @@ cards:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Rec_No_Document_Provider message in plain words on the step when an operation
           fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -322,13 +328,13 @@ cards:
       steps:
         - do: Open Impact and click Report.
           screen: The Impact report screen
-          link: "{{org}}/app/c__PW_Console#/impact/report"
+          link: '{{org}}/lightning/n/PW_Console#/impact/report'
         - do: Pick the dates and programs.
           screen: The filters
-          link: "{{org}}/app/c__PW_Console#/impact/report"
+          link: '{{org}}/lightning/n/PW_Console#/impact/report'
         - do: Click Download CSV or Make document.
           screen: The two buttons outlined
-          link: "{{org}}/app/c__PW_Console#/impact/report"
+          link: '{{org}}/lightning/n/PW_Console#/impact/report'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -357,6 +363,7 @@ cards:
     test_files:
       - tests/regression/ui/imp/IMP-005.spec.ts
       - tests/regression/api/imp/IMP-005.spec.ts
+      - tests/journeys/docs/report-on-outcomes.docs.ts
     read_only:
       - force-app/core/main/default/objects/
       - score/acceptance/imp.feature
@@ -393,10 +400,10 @@ cards:
       steps:
         - do: Open the Portwood Impact dashboard.
           screen: The dashboard
-          link: "{{org}}/lightning/o/Dashboard/home"
+          link: '{{org}}/lightning/o/Dashboard/home'
         - do: Click a chart to open its report.
           screen: The report
-          link: "{{org}}/lightning/o/Report/home"
+          link: '{{org}}/lightning/o/Report/home'
     budget:
       ci_attempts: 3
       changed_lines: 400

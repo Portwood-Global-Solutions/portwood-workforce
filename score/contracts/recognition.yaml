@@ -209,4 +209,4 @@ operations:
     budget: { soql: 1, dml: 1, cpuMs: 200 }
 
 jobs:
-  PW_RecognitionJob: { schedule: "nightly 03:00", calls: evaluateAwards, batchSize: 200 }
+  PW_RecognitionJob: { schedule: 'nightly 03:00', calls: evaluateAwards, batchSize: 200 }

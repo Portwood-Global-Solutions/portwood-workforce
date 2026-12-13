@@ -148,7 +148,14 @@ types:
       eventId: Id
       attendees: { type: List<AttendeeInput>, maxItems: 20 }
       answers: { type: List<AnswerInput>, maxItems: 50 }
-      email: { type: String, optional: true, maxLength: 80, format: email, description: Required for public bookings; ignored when signed in }
+      email:
+        {
+          type: String,
+          optional: true,
+          maxLength: 80,
+          format: email,
+          description: Required for public bookings; ignored when signed in
+        }
       firstName: { type: String, optional: true, maxLength: 40 }
       lastName: { type: String, optional: true, maxLength: 80 }
   RegistrationResult:
@@ -295,7 +302,14 @@ operations:
     inputs:
       request: RegistrationRequest
     output: RegistrationResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Evt_Sold_Out, PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Session_Full]
+    errors:
+      [
+        PW_Error_Not_Authorized,
+        PW_Error_Evt_Sold_Out,
+        PW_Error_Evt_Registration_Closed,
+        PW_Error_Evt_Too_Young,
+        PW_Error_Evt_Session_Full
+      ]
     reads: [Event, TicketType, EventSession, Contact]
     writes: [Registration, Attendee, Payment, Message]
     publishes: [ProviderRequest]

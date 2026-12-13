@@ -186,4 +186,4 @@ operations:
     budget: { soql: 6, dml: 2, cpuMs: 9000, heapKb: 10000 }
 
 jobs:
-  PW_ImportJob: { schedule: "on demand", calls: importChunk, batchSize: 200 }
+  PW_ImportJob: { schedule: 'on demand', calls: importChunk, batchSize: 200 }

@@ -4,7 +4,7 @@
  *
  * Test helper for the portal REST resources: sets up RestContext for one POST with a JSON body.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_GuestRestSupport')
 public class PW_GuestRestTestSupport {
     /**
      * Sets RestContext.request to a POST of the body to the path, and a fresh RestContext.response.

@@ -62,22 +62,24 @@ cards:
         - Chapters anyone can see and follow
         - The chapters the signed-in volunteer follows
         - Replace the set of chapters the signed-in volunteer follows
-        - "Save chapter is refused: Chapter coordinators must be active Salesforce users"
-        - "Assign to chapter is refused: Only programs, events, and volunteers can belong to a chapter"
+        - 'Save chapter is refused: Chapter coordinators must be active Salesforce users'
+        - 'Assign to chapter is refused: Only programs, events, and volunteers can belong to a chapter'
         - Chapters core refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "saveChapter: Save a chapter and its coordinators, and keep its sharing group in step; budget 4
-          SOQL, 3 DML, 800 ms CPU"
-        - "listChapters: Chapters with their scorecards; budget 5 SOQL, 0 DML, 3000 ms CPU"
-        - "assignToChapter: Put programs, events, or volunteers into a chapter; budget 1 SOQL, 3 DML, 1500 ms
-          CPU"
+        - 'saveChapter: Save a chapter and its coordinators, and keep its sharing group in step; budget 4
+          SOQL, 3 DML, 800 ms CPU'
+        - 'listChapters: Chapters with their scorecards; budget 5 SOQL, 0 DML, 3000 ms CPU'
+        - 'assignToChapter: Put programs, events, or volunteers into a chapter; budget 1 SOQL, 3 DML, 1500 ms
+          CPU'
         - "recalculateSharing: Keep each chapter's public group membership in step with its coordinators;
           budget 3 SOQL, 3 DML, 2000 ms CPU"
-        - "listPublicChapters: Chapters anyone can see and follow; budget 1 SOQL, 0 DML, 200 ms CPU"
-        - "listMyChapters: The chapters the signed-in volunteer follows; budget 1 SOQL, 0 DML, 200 ms CPU"
-        - "followChapters: Replace the set of chapters the signed-in volunteer follows; budget 2 SOQL, 2 DML,
-          300 ms CPU"
+        - 'listPublicChapters: Chapters anyone can see and follow; budget 1 SOQL, 0 DML, 200 ms CPU'
+        - 'listMyChapters: The chapters the signed-in volunteer follows; budget 1 SOQL, 0 DML, 200 ms CPU'
+        - 'followChapters: Replace the set of chapters the signed-in volunteer follows; budget 2 SOQL, 2 DML,
+          300 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - recalculateSharing with 200 items in one call stays within its budget
         - followChapters with 20 items in one call stays within its budget
@@ -90,14 +92,14 @@ cards:
           again.")
         - assignToChapter refuses with PW_Error_Chp_Wrong_Object ("Only programs, events, and volunteers can
           belong to a chapter.")
-        - "saveChapter runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
-          sets sees no records and changes none"
+        - 'saveChapter runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no records and changes none'
       guest:
-        - "listPublicChapters: works with no session and returns only allow-listed fields of published records"
-        - "listMyChapters: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
-        - "followChapters: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
+        - 'listPublicChapters: works with no session and returns only allow-listed fields of published records'
+        - 'listMyChapters: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - 'followChapters: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
         - "followChapters: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
       blue_button: []
       regression:
@@ -112,8 +114,8 @@ cards:
     user_facing: true
     screens:
       - chapters
-    goal: "Chapters (branches, sites, affiliates): add a chapter, assign programs and people, and recalculate who
-      sees what."
+    goal: 'Chapters (branches, sites, affiliates): add a chapter, assign programs and people, and recalculate who
+      sees what.'
     score_slices:
       - score/contracts/chapters.yaml#saveChapter
       - score/contracts/chapters.yaml#listChapters
@@ -134,6 +136,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/chapters/ChaptersScreen.test.tsx
       - tests/regression/ui/chp/CHP-002.spec.ts
       - tests/regression/api/chp/CHP-002.spec.ts
+      - tests/journeys/docs/set-up-chapters.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -157,7 +160,7 @@ cards:
         - calls Chapters.assignToChapter through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listChapters stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listChapters stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Chp_Not_Coordinator_User message in plain words on the step when an operation
@@ -165,7 +168,7 @@ cards:
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Chp_Wrong_Object message in plain words on the step when an operation fails with
           it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -181,13 +184,13 @@ cards:
       steps:
         - do: Open Chapters and click New Chapter.
           screen: The Chapters screen
-          link: "{{org}}/app/c__PW_Console#/chapters"
+          link: '{{org}}/lightning/n/PW_Console#/chapters'
         - do: Name the chapter and pick its coordinator.
           screen: The chapter form
-          link: "{{org}}/app/c__PW_Console#/chapters"
+          link: '{{org}}/lightning/n/PW_Console#/chapters'
         - do: Assign programs and people.
           screen: The Assign box
-          link: "{{org}}/app/c__PW_Console#/chapters"
+          link: '{{org}}/lightning/n/PW_Console#/chapters'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -219,6 +222,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/follow-chapters/FollowChaptersScreen.test.tsx
       - tests/regression/ui/chp/CHP-003.spec.ts
       - tests/regression/api/chp/CHP-003.spec.ts
+      - tests/journeys/docs/follow-chapters-near-you.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -242,11 +246,11 @@ cards:
         - calls Chapters.followChapters through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listPublicChapters stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listPublicChapters stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -267,10 +271,10 @@ cards:
       steps:
         - do: Click Chapters.
           screen: The chapters list
-          link: "{{site}}/#/chapters"
+          link: '{{site}}/#/chapters'
         - do: Check the chapters you want and click Save.
           screen: Two chapters checked
-          link: "{{site}}/#/chapters"
+          link: '{{site}}/#/chapters'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -297,6 +301,7 @@ cards:
       - force-app/core/main/default/lwc/pwAssignChapter/__tests__/pwAssignChapter.test.js
       - tests/regression/ui/chp/CHP-004.spec.ts
       - tests/regression/api/chp/CHP-004.spec.ts
+      - tests/journeys/docs/move-a-record-to-a-chapter.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -335,10 +340,10 @@ cards:
       steps:
         - do: On a Program, click Move to chapter.
           screen: The quick action
-          link: "{{org}}/lightning/o/PW_Program__c/list"
+          link: '{{org}}/lightning/o/PW_Program__c/list'
         - do: Pick the chapter and click Save.
           screen: The chapter picker
-          link: "{{org}}/lightning/o/PW_Program__c/list"
+          link: '{{org}}/lightning/o/PW_Program__c/list'
     budget:
       ci_attempts: 3
       changed_lines: 400

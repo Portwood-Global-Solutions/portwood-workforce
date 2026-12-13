@@ -157,4 +157,4 @@ operations:
     budget: { soql: 6, dml: 5, cpuMs: 6000 }
 
 jobs:
-  PW_RetentionPurgeJob: { schedule: "nightly 05:00", calls: runRetentionPurge, batchSize: 200 }
+  PW_RetentionPurgeJob: { schedule: 'nightly 05:00', calls: runRetentionPurge, batchSize: 200 }

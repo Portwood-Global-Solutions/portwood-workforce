@@ -5,7 +5,7 @@ module: INC
 service: Incidents
 cards:
   - id: INC-001
-    title: "Incidents service: safety"
+    title: 'Incidents service: safety'
     section: service
     effort: high
     user_facing: false
@@ -59,20 +59,22 @@ cards:
         - Incidents for staff and the safety officer
         - Record follow-up and move an incident toward closed
         - Tell the safety contacts about new or escalated incidents, by email and in-app notification
-        - "Notify safety contacts is refused: No safety contact is set. An admin can add one in Portwood
-          Settings"
+        - 'Notify safety contacts is refused: No safety contact is set. An admin can add one in Portwood
+          Settings'
         - Incidents safety refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "reportIncident: File an incident from the Console and tell the safety contact; budget 4 SOQL, 2
-          DML, 800 ms CPU"
-        - "reportLedIncident: A shift lead files an incident for a shift they lead; budget 5 SOQL, 2 DML, 800
-          ms CPU"
-        - "listIncidents: Incidents for staff and the safety officer; budget 2 SOQL, 0 DML, 500 ms CPU"
-        - "updateIncident: Record follow-up and move an incident toward closed; budget 2 SOQL, 1 DML, 300 ms
-          CPU"
-        - "notifySafetyContacts: Tell the safety contacts about new or escalated incidents, by email and
-          in-app notification; budget 3 SOQL, 1 DML, 1500 ms CPU"
+        - 'reportIncident: File an incident from the Console and tell the safety contact; budget 4 SOQL, 2
+          DML, 800 ms CPU'
+        - 'reportLedIncident: A shift lead files an incident for a shift they lead; budget 5 SOQL, 2 DML, 800
+          ms CPU'
+        - 'listIncidents: Incidents for staff and the safety officer; budget 2 SOQL, 0 DML, 500 ms CPU'
+        - 'updateIncident: Record follow-up and move an incident toward closed; budget 2 SOQL, 1 DML, 300 ms
+          CPU'
+        - 'notifySafetyContacts: Tell the safety contacts about new or escalated incidents, by email and
+          in-app notification; budget 3 SOQL, 1 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - notifySafetyContacts with 200 items in one call stays within its budget
       negative:
@@ -83,11 +85,11 @@ cards:
         - updateIncident refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
         - notifySafetyContacts refuses with PW_Error_Inc_No_Safety_Contact ("No safety contact is set. An
           admin can add one in Portwood Settings.")
-        - "reportIncident runs in user mode: a user with none of the Coordinator, SafetyOfficer, ShiftLead,
-          EventStaff, ChapterCoordinator permission sets sees no records and changes none"
+        - 'reportIncident runs in user mode: a user with none of the Coordinator, SafetyOfficer, ShiftLead,
+          EventStaff, ChapterCoordinator permission sets sees no records and changes none'
       guest:
-        - "reportLedIncident: no session, a blank, expired, revoked, or forged session, or one without the
-          lead scope answers 401 before any query"
+        - 'reportLedIncident: no session, a blank, expired, revoked, or forged session, or one without the
+          lead scope answers 401 before any query'
         - "reportLedIncident: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
       blue_button: []
@@ -97,7 +99,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: INC-002
-    title: "Incidents service: surveys"
+    title: 'Incidents service: surveys'
     section: service
     effort: high
     user_facing: false
@@ -154,18 +156,20 @@ cards:
         - Store the signed-in volunteer's rating for a shift or event they served
         - Average ratings per program or lead, small groups hidden
         - After shifts and events end, email the survey link to people who came
-        - "Submit survey is refused: You already answered this survey. Thank you!"
-        - "Submit survey is refused: Pick a rating from 1 to 5"
+        - 'Submit survey is refused: You already answered this survey. Thank you!'
+        - 'Submit survey is refused: Pick a rating from 1 to 5'
         - Incidents surveys refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "listMySurveys: Surveys waiting for the signed-in volunteer; budget 3 SOQL, 0 DML, 300 ms CPU"
+        - 'listMySurveys: Surveys waiting for the signed-in volunteer; budget 3 SOQL, 0 DML, 300 ms CPU'
         - "submitSurvey: Store the signed-in volunteer's rating for a shift or event they served; budget 3
           SOQL, 1 DML, 300 ms CPU"
-        - "getSatisfaction: Average ratings per program or lead, small groups hidden; budget 3 SOQL, 0 DML,
-          1500 ms CPU"
-        - "sendSurveyInvites: After shifts and events end, email the survey link to people who came; budget 4
-          SOQL, 1 DML, 5000 ms CPU"
+        - 'getSatisfaction: Average ratings per program or lead, small groups hidden; budget 3 SOQL, 0 DML,
+          1500 ms CPU'
+        - 'sendSurveyInvites: After shifts and events end, email the survey link to people who came; budget 4
+          SOQL, 1 DML, 5000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - PW_SurveyInviteJob over 200 records in one batch stays within the budget of sendSurveyInvites
       negative:
@@ -174,13 +178,13 @@ cards:
         - submitSurvey refuses with PW_Error_Inc_Bad_Rating ("Pick a rating from 1 to 5.")
         - getSatisfaction refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
           in red.")
-        - "getSatisfaction runs in user mode: a user with none of the Coordinator, SafetyOfficer, ShiftLead,
-          EventStaff, ChapterCoordinator permission sets sees no records and changes none"
+        - 'getSatisfaction runs in user mode: a user with none of the Coordinator, SafetyOfficer, ShiftLead,
+          EventStaff, ChapterCoordinator permission sets sees no records and changes none'
       guest:
-        - "listMySurveys: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
-        - "submitSurvey: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
+        - 'listMySurveys: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - 'submitSurvey: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
         - "submitSurvey: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
       blue_button: []
       regression:
@@ -195,8 +199,8 @@ cards:
     user_facing: true
     screens:
       - incidents
-    goal: "Incident reports: report one, see the list by severity, add follow-up, and close it; the safety contact
-      is told about serious ones."
+    goal: 'Incident reports: report one, see the list by severity, add follow-up, and close it; the safety contact
+      is told about serious ones.'
     score_slices:
       - score/contracts/incidents.yaml#reportIncident
       - score/contracts/incidents.yaml#listIncidents
@@ -217,6 +221,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/incidents/IncidentsScreen.test.tsx
       - tests/regression/ui/inc/INC-003.spec.ts
       - tests/regression/api/inc/INC-003.spec.ts
+      - tests/journeys/docs/report-and-follow-up-an-incident.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -240,11 +245,11 @@ cards:
         - calls Incidents.updateIncident through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listIncidents stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listIncidents stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -260,13 +265,13 @@ cards:
       steps:
         - do: Open Incidents and click Report.
           screen: The Incidents screen with Report outlined
-          link: "{{org}}/app/c__PW_Console#/incidents"
+          link: '{{org}}/lightning/n/PW_Console#/incidents'
         - do: Answer what happened, where, and who was there.
           screen: The incident wizard
-          link: "{{org}}/app/c__PW_Console#/incidents"
+          link: '{{org}}/lightning/n/PW_Console#/incidents'
         - do: Add a follow-up note and close the incident.
           screen: The follow-up box
-          link: "{{org}}/app/c__PW_Console#/incidents"
+          link: '{{org}}/lightning/n/PW_Console#/incidents'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -277,7 +282,7 @@ cards:
     user_facing: true
     screens:
       - satisfaction
-    goal: "Survey results after shifts and events: satisfaction score by program and comments."
+    goal: 'Survey results after shifts and events: satisfaction score by program and comments.'
     score_slices:
       - score/contracts/incidents.yaml#getSatisfaction
       - score/labels/satisfaction.yaml
@@ -294,6 +299,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/satisfaction/SatisfactionScreen.test.tsx
       - tests/regression/ui/inc/INC-004.spec.ts
       - tests/regression/api/inc/INC-004.spec.ts
+      - tests/journeys/docs/see-how-volunteers-feel.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -315,10 +321,10 @@ cards:
         - calls Incidents.getSatisfaction through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from getSatisfaction stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from getSatisfaction stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -334,13 +340,13 @@ cards:
       steps:
         - do: Open Surveys from the Console menu.
           screen: The Surveys screen
-          link: "{{org}}/app/c__PW_Console#/surveys"
+          link: '{{org}}/lightning/n/PW_Console#/surveys'
         - do: Pick a program and dates.
           screen: The filters
-          link: "{{org}}/app/c__PW_Console#/surveys"
+          link: '{{org}}/lightning/n/PW_Console#/surveys'
         - do: Read the comments under the score.
           screen: The comments list
-          link: "{{org}}/app/c__PW_Console#/surveys"
+          link: '{{org}}/lightning/n/PW_Console#/surveys'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -370,6 +376,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/surveys/SurveysScreen.test.tsx
       - tests/regression/ui/inc/INC-005.spec.ts
       - tests/regression/api/inc/INC-005.spec.ts
+      - tests/journeys/docs/tell-us-how-it-went.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -392,13 +399,13 @@ cards:
         - calls Incidents.submitSurvey through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listMySurveys stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listMySurveys stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Inc_Already_Answered message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Inc_Bad_Rating message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -419,10 +426,10 @@ cards:
       steps:
         - do: Click the survey link in the email or under Surveys.
           screen: The surveys list
-          link: "{{site}}/#/surveys"
+          link: '{{site}}/#/surveys'
         - do: Answer and tap Send.
           screen: The survey
-          link: "{{site}}/#/surveys"
+          link: '{{site}}/#/surveys'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -449,6 +456,7 @@ cards:
       - force-app/core/main/default/lwc/pwIncidentFollowUp/__tests__/pwIncidentFollowUp.test.js
       - tests/regression/ui/inc/INC-006.spec.ts
       - tests/regression/api/inc/INC-006.spec.ts
+      - tests/journeys/docs/follow-up-an-incident-from-its-record.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -486,10 +494,10 @@ cards:
       steps:
         - do: Open an Incident record.
           screen: The Follow-up card
-          link: "{{org}}/lightning/o/PW_Incident__c/list"
+          link: '{{org}}/lightning/o/PW_Incident__c/list'
         - do: Type a note and click Save.
           screen: The Save button
-          link: "{{org}}/lightning/o/PW_Incident__c/list"
+          link: '{{org}}/lightning/o/PW_Incident__c/list'
     budget:
       ci_attempts: 3
       changed_lines: 400

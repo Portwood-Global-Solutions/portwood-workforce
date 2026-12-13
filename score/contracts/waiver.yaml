@@ -186,7 +186,14 @@ operations:
     inputs:
       request: SignWaiverRequest
     output: SignWaiverResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Wvr_Text_Changed, PW_Error_Wvr_Consent_Missing, PW_Error_Wvr_Not_Scrolled, PW_Error_Wvr_Guardian_Required]
+    errors:
+      [
+        PW_Error_Not_Authorized,
+        PW_Error_Wvr_Text_Changed,
+        PW_Error_Wvr_Consent_Missing,
+        PW_Error_Wvr_Not_Scrolled,
+        PW_Error_Wvr_Guardian_Required
+      ]
     reads: [Contact, WaiverTemplate]
     writes: [WaiverSignature, ContentVersion, ContentDocumentLink]
     publishes: [WaiverAccepted]
@@ -230,4 +237,4 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 8000 }
 
 jobs:
-  PW_WaiverExpiryJob: { schedule: "nightly 02:00", calls: expireAcceptances, batchSize: 200 }
+  PW_WaiverExpiryJob: { schedule: 'nightly 02:00', calls: expireAcceptances, batchSize: 200 }

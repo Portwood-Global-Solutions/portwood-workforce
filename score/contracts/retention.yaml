@@ -205,6 +205,6 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 300 }
 
 jobs:
-  PW_RetentionScoringJob: { schedule: "weekly Sunday 04:00", calls: scoreVolunteers, batchSize: 200 }
-  PW_LifecycleJob: { schedule: "nightly 04:30", calls: runLifecycle, batchSize: 200 }
-  PW_DonorFlagJob: { schedule: "weekly Sunday 05:00", calls: refreshDonorFlags, batchSize: 200 }
+  PW_RetentionScoringJob: { schedule: 'weekly Sunday 04:00', calls: scoreVolunteers, batchSize: 200 }
+  PW_LifecycleJob: { schedule: 'nightly 04:30', calls: runLifecycle, batchSize: 200 }
+  PW_DonorFlagJob: { schedule: 'weekly Sunday 05:00', calls: refreshDonorFlags, batchSize: 200 }

@@ -153,7 +153,9 @@ export function loadCards(root: string): CardSet {
     const set: CardSet = { cards: [], byId: new Map(), problems: [] };
     let names: string[] = [];
     try {
-        names = readdirSync(dir).filter((name) => name.endsWith('.yaml')).sort();
+        names = readdirSync(dir)
+            .filter((name) => name.endsWith('.yaml'))
+            .sort();
     } catch {
         return set;
     }

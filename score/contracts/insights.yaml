@@ -32,7 +32,17 @@ objects:
 
 enums:
   MetricUnit: [Count, Hours, Currency, Percent]
-  TodoKind: [ApplicationsToReview, ShiftsShort, HoursToApprove, WaiversExpiring, HeldMessages, UnfinishedWizards, IncidentsOpen, ChecksToReview]
+  TodoKind:
+    [
+      ApplicationsToReview,
+      ShiftsShort,
+      HoursToApprove,
+      WaiversExpiring,
+      HeldMessages,
+      UnfinishedWizards,
+      IncidentsOpen,
+      ChecksToReview
+    ]
   Granularity: [Day, Week, Month]
 
 types:
@@ -212,4 +222,4 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 1000 }
 
 jobs:
-  PW_MetricSnapshotJob: { schedule: "nightly 03:30", calls: takeSnapshots, batchSize: 200 }
+  PW_MetricSnapshotJob: { schedule: 'nightly 03:30', calls: takeSnapshots, batchSize: 200 }

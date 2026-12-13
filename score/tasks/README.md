@@ -39,6 +39,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/hours-approval/HoursApprovalScreen.test.tsx
       - tests/regression/ui/hrs/HRS-005.spec.ts
       - tests/regression/api/hrs/HRS-005.spec.ts
+      - tests/journeys/docs/approve-hours.docs.ts
     read_only:                 # inputs it uses but never changes
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
     depends_on: [CON-001]      # cards that must merge first
@@ -65,7 +66,7 @@ cards:
       steps:
         - do: Open Approve Hours from the Console menu.
           screen: The Approve Hours list        # what the step's screenshot shows
-          link: "{{org}}/app/c__PW_Console#/hours/approve"
+          link: "{{org}}/lightning/n/PW_Console#/hours/approve"
     budget:
       ci_attempts: 3           # build rule 12
       changed_lines: 400       # build rule 6
@@ -82,6 +83,8 @@ cards:
 | `lwc` | One record-page component, quick action, or screen flow | `force-app/core/main/default/lwc/<name>/`, `flows/` |
 | `report` | Report types, a report folder, and a dashboard | `reportTypes/`, `reports/`, `dashboards/` |
 
+Screen and portal cards each own their own strings file, `score/labels/<screen key>.yaml`, and screen definition, `score/screens/<screen key>.yaml`, so two cards never edit one file. Label keys stay globally unique in the `module.area.name` form (`hours.approval.title`); the file name only groups them.
+
 `CON-001` and `POR-001` build the Console and portal shells: each screen folder brings its own `route.tsx`, and the shell finds it, so no two screen cards touch the same route table or menu file.
 
 ## Rules the validator enforces
@@ -93,12 +96,12 @@ cards:
 - **Acceptance**: the feature is `score/acceptance/<module>.feature`, with at least one scenario; scenario names are unique within a feature.
 - **Test plan**: unit and negative cases on every card; 200-record bulk cases on service and data cards; guest cases wherever portal or public operations are involved.
 - **Regression scripts** (standing rule 13): every card names `regression.api` at `tests/regression/api/<module>/<ID>.spec.ts`; screen, portal, LWC, and report cards also name `regression.ui` at `tests/regression/ui/<module>/<ID>.spec.ts`. Both are in `test_files`, are written before the code, and carry the tag `@card:<ID>`. The UI script also takes the article's screenshots.
-- **Articles** (standing rule 12): a screen, portal, LWC, or report card is user-facing (`user_facing: true` or `screens`). A user-facing card has an article outline with a valid, unique slug, an audience from the list above, and steps that each say what to do, what the screenshot shows, and a link starting with `{{org}}/` (the org's Lightning host) or `{{site}}/` (the portal site). `next` is `index` or another article. The card owns `docs/how-to/<slug>.md`.
+- **Articles** (standing rule 12): a screen, portal, LWC, or report card is user-facing (`user_facing: true` or `screens`). A user-facing card has an article outline with a valid, unique slug, an audience from the list above, and steps that each say what to do, what the screenshot shows, and a link starting with `{{org}}/` (the org's Lightning host) or `{{site}}/` (the portal site). `next` is `index` or another article. The card owns `docs/how-to/<slug>.md`, its `images/<slug>/` folder, and the capture file `tests/journeys/docs/<slug>.docs.ts` (docs/how-to/README.md, Screenshots).
 - **Budget**: `ci_attempts` is 3 and `changed_lines` is at most 400.
 
 ## Deep links
 
-- Console screens: `{{org}}/app/c__PW_Console#/<route>` (the Console's hash routes).
+- Console screens: `{{org}}/lightning/n/PW_Console#/<route>` (the Console's hash routes, as in docs/how-to/README.md).
 - Portal pages: `{{site}}/#/<route>`, where `{{site}}` is the portal site address including its `volunteer` path.
 - Record-page components: the object's list view, `{{org}}/lightning/o/<Object>/list`, then a record.
 - Reports and dashboards: `{{org}}/lightning/o/Report/home` and `{{org}}/lightning/o/Dashboard/home`.

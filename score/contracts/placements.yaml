@@ -25,7 +25,7 @@ types:
       contactId: Id
       roleId: Id
       supervisorUserId: Id?
-      scheduleText: { type: String, maxLength: 255, description: "Plain words, for example Tuesdays 4 to 6 pm" }
+      scheduleText: { type: String, maxLength: 255, description: 'Plain words, for example Tuesdays 4 to 6 pm' }
       startDate: Date
       endDate: Date?
       expectedHoursPerMonth: Decimal?
@@ -130,4 +130,4 @@ operations:
     budget: { soql: 2, dml: 1, cpuMs: 2000 }
 
 jobs:
-  PW_PlacementReminderJob: { schedule: "weekly Monday 06:00", calls: remindEndingPlacements, batchSize: 200 }
+  PW_PlacementReminderJob: { schedule: 'weekly Monday 06:00', calls: remindEndingPlacements, batchSize: 200 }

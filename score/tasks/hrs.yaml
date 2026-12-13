@@ -5,7 +5,7 @@ module: HRS
 service: Hours
 cards:
   - id: HRS-001
-    title: "Hours service: roster"
+    title: 'Hours service: roster'
     section: service
     effort: high
     user_facing: false
@@ -66,23 +66,25 @@ cards:
         - Staff close out a shift - who came, who left early, no-shows - and queue thank-you emails
         - A shift lead closes out a shift they lead
         - The signed-in person checks in by scanning the shift's QR code, inside the geofence when one is set
-        - "Apply roster actions is refused: Check this person in before you check them out"
-        - "Apply roster actions is refused: You can only check people in on the day of the shift"
+        - 'Apply roster actions is refused: Check this person in before you check them out'
+        - 'Apply roster actions is refused: You can only check people in on the day of the shift'
         - Hours roster refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "applyRosterActions: Staff check people in, out, or mark no-shows on a roster; budget 4 SOQL, 2 DML,
-          2000 ms CPU"
-        - "applyLedRosterActions: A shift lead checks people in, out, or marks no-shows on a shift they lead;
-          budget 5 SOQL, 2 DML, 2000 ms CPU"
-        - "addWalkIn: Staff add a walk-in to a shift; an existing Contact is matched by email or name and
-          phone; budget 5 SOQL, 2 DML, 1000 ms CPU"
-        - "addLedWalkIn: A shift lead adds a walk-in to a shift they lead; budget 6 SOQL, 2 DML, 1000 ms CPU"
-        - "closeOutShift: Staff close out a shift - who came, who left early, no-shows - and queue thank-you
-          emails; budget 5 SOQL, 3 DML, 3000 ms CPU"
-        - "closeOutLedShift: A shift lead closes out a shift they lead; budget 6 SOQL, 3 DML, 3000 ms CPU"
+        - 'applyRosterActions: Staff check people in, out, or mark no-shows on a roster; budget 4 SOQL, 2 DML,
+          2000 ms CPU'
+        - 'applyLedRosterActions: A shift lead checks people in, out, or marks no-shows on a shift they lead;
+          budget 5 SOQL, 2 DML, 2000 ms CPU'
+        - 'addWalkIn: Staff add a walk-in to a shift; an existing Contact is matched by email or name and
+          phone; budget 5 SOQL, 2 DML, 1000 ms CPU'
+        - 'addLedWalkIn: A shift lead adds a walk-in to a shift they lead; budget 6 SOQL, 2 DML, 1000 ms CPU'
+        - 'closeOutShift: Staff close out a shift - who came, who left early, no-shows - and queue thank-you
+          emails; budget 5 SOQL, 3 DML, 3000 ms CPU'
+        - 'closeOutLedShift: A shift lead closes out a shift they lead; budget 6 SOQL, 3 DML, 3000 ms CPU'
         - "selfCheckIn: The signed-in person checks in by scanning the shift's QR code, inside the geofence
           when one is set; budget 4 SOQL, 1 DML, 800 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - applyRosterActions with 200 items in one call stays within its budget
         - applyLedRosterActions with 200 items in one call stays within its budget
@@ -103,24 +105,24 @@ cards:
         - selfCheckIn refuses with PW_Error_Hrs_Too_Far ("You need to be at the location to check in.")
         - selfCheckIn refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
           again.")
-        - "applyRosterActions runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
-          ChapterCoordinator permission sets sees no records and changes none"
+        - 'applyRosterActions runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none'
       guest:
-        - "applyLedRosterActions: no session, a blank, expired, revoked, or forged session, or one without the
-          lead scope answers 401 before any query"
+        - 'applyLedRosterActions: no session, a blank, expired, revoked, or forged session, or one without the
+          lead scope answers 401 before any query'
         - "applyLedRosterActions: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "addLedWalkIn: no session, a blank, expired, revoked, or forged session, or one without the lead
-          scope answers 401 before any query"
+        - 'addLedWalkIn: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query'
         - "addLedWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "closeOutLedShift: no session, a blank, expired, revoked, or forged session, or one without the lead
-          scope answers 401 before any query"
+        - 'closeOutLedShift: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query'
         - "closeOutLedShift: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "selfCheckIn: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
+        - 'selfCheckIn: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
         - "selfCheckIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "selfCheckIn: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+        - 'selfCheckIn: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
         api: tests/regression/api/hrs/HRS-001.spec.ts
@@ -128,7 +130,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: HRS-002
-    title: "Hours service: entry"
+    title: 'Hours service: entry'
     section: service
     effort: high
     user_facing: false
@@ -186,21 +188,23 @@ cards:
         - The signed-in person's totals and the value of their time (My Dashboard, hours statement)
         - Totals for people (Volunteer 360 header, volunteer summary card)
         - Nightly and on demand, roll hours from Assignments and Time Entries up to each Contact
-        - "Log hours is refused: That is more hours than fit in one day"
+        - 'Log hours is refused: That is more hours than fit in one day'
         - Hours entry refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "logHours: Staff log hours for one person; budget 4 SOQL, 1 DML, 800 ms CPU"
-        - "submitTimeEntry: The signed-in person submits off-site hours for approval; budget 3 SOQL, 1 DML,
-          500 ms CPU"
+        - 'logHours: Staff log hours for one person; budget 4 SOQL, 1 DML, 800 ms CPU'
+        - 'submitTimeEntry: The signed-in person submits off-site hours for approval; budget 3 SOQL, 1 DML,
+          500 ms CPU'
         - "listMyHours: The signed-in person's hours lines and their approval status; budget 3 SOQL, 0 DML,
           600 ms CPU"
         - "getMyHoursTotals: The signed-in person's totals and the value of their time (My Dashboard, hours
           statement); budget 2 SOQL, 0 DML, 300 ms CPU"
-        - "getHoursTotals: Totals for people (Volunteer 360 header, volunteer summary card); budget 2 SOQL, 0
-          DML, 500 ms CPU"
-        - "recalculateTotals: Nightly and on demand, roll hours from Assignments and Time Entries up to each
-          Contact; budget 4 SOQL, 1 DML, 5000 ms CPU"
+        - 'getHoursTotals: Totals for people (Volunteer 360 header, volunteer summary card); budget 2 SOQL, 0
+          DML, 500 ms CPU'
+        - 'recalculateTotals: Nightly and on demand, roll hours from Assignments and Time Entries up to each
+          Contact; budget 4 SOQL, 1 DML, 5000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - getHoursTotals with 200 items in one call stays within its budget
         - recalculateTotals with 200 items in one call stays within its budget
@@ -210,17 +214,17 @@ cards:
         - logHours refuses with PW_Error_Hrs_Hours_Too_High ("That is more hours than fit in one day.")
         - getHoursTotals refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
           again.")
-        - "logHours runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
-          ChapterCoordinator permission sets sees no records and changes none"
+        - 'logHours runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none'
       guest:
-        - "submitTimeEntry: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
+        - 'submitTimeEntry: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
         - "submitTimeEntry: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "listMyHours: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
+        - 'listMyHours: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
         - "listMyHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "getMyHoursTotals: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
+        - 'getMyHoursTotals: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
       blue_button: []
       regression:
         api: tests/regression/api/hrs/HRS-002.spec.ts
@@ -228,7 +232,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: HRS-003
-    title: "Hours service: approval"
+    title: 'Hours service: approval'
     section: service
     effort: high
     user_facing: false
@@ -280,19 +284,21 @@ cards:
         - Approve or reject hours (staff or Flow); approval updates totals and may earn milestones
         - Hours waiting on shifts the signed-in lead leads, when the org lets leads approve
         - A lead approves or rejects hours on a shift they lead, when the org lets leads approve
-        - "Decide hours is refused: These hours were already approved or rejected"
-        - "List led hours for approval is refused: You can only do this for shifts you lead"
+        - 'Decide hours is refused: These hours were already approved or rejected'
+        - 'List led hours for approval is refused: You can only do this for shifts you lead'
         - Hours approval refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "listHoursForApproval: Hours waiting for staff approval, with lines that look wrong flagged; budget
-          4 SOQL, 0 DML, 1500 ms CPU"
-        - "decideHours: Approve or reject hours (staff or Flow); approval updates totals and may earn
-          milestones; budget 4 SOQL, 2 DML, 2000 ms CPU"
-        - "listLedHoursForApproval: Hours waiting on shifts the signed-in lead leads, when the org lets leads
-          approve; budget 4 SOQL, 0 DML, 600 ms CPU"
-        - "decideLedHours: A lead approves or rejects hours on a shift they lead, when the org lets leads
-          approve; budget 5 SOQL, 1 DML, 1500 ms CPU"
+        - 'listHoursForApproval: Hours waiting for staff approval, with lines that look wrong flagged; budget
+          4 SOQL, 0 DML, 1500 ms CPU'
+        - 'decideHours: Approve or reject hours (staff or Flow); approval updates totals and may earn
+          milestones; budget 4 SOQL, 2 DML, 2000 ms CPU'
+        - 'listLedHoursForApproval: Hours waiting on shifts the signed-in lead leads, when the org lets leads
+          approve; budget 4 SOQL, 0 DML, 600 ms CPU'
+        - 'decideLedHours: A lead approves or rejects hours on a shift they lead, when the org lets leads
+          approve; budget 5 SOQL, 1 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - listHoursForApproval with 200 related records in the org stays within its budget
       negative:
@@ -306,15 +312,15 @@ cards:
           you lead.")
         - listLedHoursForApproval refuses with PW_Error_Feature_Off ("This part of Portwood is turned off. An
           admin can turn it on in Portwood Settings.")
-        - "listHoursForApproval runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
-          ChapterCoordinator permission sets sees no records and changes none"
+        - 'listHoursForApproval runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none'
       guest:
-        - "listLedHoursForApproval: no session, a blank, expired, revoked, or forged session, or one without
-          the lead scope answers 401 before any query"
+        - 'listLedHoursForApproval: no session, a blank, expired, revoked, or forged session, or one without
+          the lead scope answers 401 before any query'
         - "listLedHoursForApproval: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "decideLedHours: no session, a blank, expired, revoked, or forged session, or one without the lead
-          scope answers 401 before any query"
+        - 'decideLedHours: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query'
         - "decideLedHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
       blue_button: []
       regression:
@@ -329,8 +335,8 @@ cards:
     user_facing: true
     screens:
       - day-of-roster
-    goal: "The day-of roster for staff: check people in and out, mark no-shows, add walk-ins, and close out the
-      shift so hours are recorded."
+    goal: 'The day-of roster for staff: check people in and out, mark no-shows, add walk-ins, and close out the
+      shift so hours are recorded.'
     score_slices:
       - score/contracts/hours.yaml#applyRosterActions
       - score/contracts/hours.yaml#addWalkIn
@@ -353,6 +359,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/day-of-roster/DayOfRosterScreen.test.tsx
       - tests/regression/ui/hrs/HRS-004.spec.ts
       - tests/regression/api/hrs/HRS-004.spec.ts
+      - tests/journeys/docs/check-people-in-on-the-day.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -377,7 +384,7 @@ cards:
         - calls Assignment.listShiftRoster through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from applyRosterActions stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from applyRosterActions stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Hrs_Not_Checked_In message in plain words on the step when an operation fails
@@ -386,7 +393,7 @@ cards:
           with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -402,16 +409,16 @@ cards:
       steps:
         - do: Open Today from the Console menu.
           screen: The Today screen listing shifts
-          link: "{{org}}/app/c__PW_Console#/today"
+          link: '{{org}}/lightning/n/PW_Console#/today'
         - do: Pick a shift and click Check in next to each person.
           screen: The roster with two people checked in
-          link: "{{org}}/app/c__PW_Console#/today"
+          link: '{{org}}/lightning/n/PW_Console#/today'
         - do: Click Add walk-in for someone not on the list.
           screen: The Add walk-in box
-          link: "{{org}}/app/c__PW_Console#/today"
+          link: '{{org}}/lightning/n/PW_Console#/today'
         - do: Click Close out shift when everyone has left.
           screen: The Close out step with hours shown
-          link: "{{org}}/app/c__PW_Console#/today"
+          link: '{{org}}/lightning/n/PW_Console#/today'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -422,8 +429,8 @@ cards:
     user_facing: true
     screens:
       - hours-approval
-    goal: "The hours approval queue: filter, approve or reject many entries at once with a reason, in the org
-      chosen approval mode."
+    goal: 'The hours approval queue: filter, approve or reject many entries at once with a reason, in the org
+      chosen approval mode.'
     score_slices:
       - score/contracts/hours.yaml#listHoursForApproval
       - score/contracts/hours.yaml#decideHours
@@ -442,6 +449,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/hours-approval/HoursApprovalScreen.test.tsx
       - tests/regression/ui/hrs/HRS-005.spec.ts
       - tests/regression/api/hrs/HRS-005.spec.ts
+      - tests/journeys/docs/approve-hours.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -464,13 +472,13 @@ cards:
         - calls Hours.decideHours through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listHoursForApproval stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listHoursForApproval stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Hrs_Already_Decided message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -486,16 +494,16 @@ cards:
       steps:
         - do: Open Approve Hours from the Console menu.
           screen: The Approve Hours list
-          link: "{{org}}/app/c__PW_Console#/hours/approve"
+          link: '{{org}}/lightning/n/PW_Console#/hours/approve'
         - do: Filter by program or date.
           screen: The filters with one program picked
-          link: "{{org}}/app/c__PW_Console#/hours/approve"
+          link: '{{org}}/lightning/n/PW_Console#/hours/approve'
         - do: Check the hours that look right and click Approve.
           screen: Five rows checked with Approve outlined
-          link: "{{org}}/app/c__PW_Console#/hours/approve"
+          link: '{{org}}/lightning/n/PW_Console#/hours/approve'
         - do: To reject, give a short reason.
           screen: The Reject box with a reason
-          link: "{{org}}/app/c__PW_Console#/hours/approve"
+          link: '{{org}}/lightning/n/PW_Console#/hours/approve'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -525,6 +533,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/log-hours/LogHoursScreen.test.tsx
       - tests/regression/ui/hrs/HRS-006.spec.ts
       - tests/regression/api/hrs/HRS-006.spec.ts
+      - tests/journeys/docs/log-hours-for-someone.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -547,13 +556,13 @@ cards:
         - calls Hours.getHoursTotals through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from logHours stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from logHours stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Hrs_Hours_Too_High message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Save and calls Hours.getHoursTotals
@@ -572,16 +581,16 @@ cards:
       steps:
         - do: Click Log hours on the Approve Hours screen.
           screen: The Log hours button outlined
-          link: "{{org}}/app/c__PW_Console#/hours/new"
+          link: '{{org}}/lightning/n/PW_Console#/hours/new'
         - do: Pick the people.
           screen: The Who step with three people
-          link: "{{org}}/app/c__PW_Console#/hours/new"
+          link: '{{org}}/lightning/n/PW_Console#/hours/new'
         - do: Pick the date and how many hours.
           screen: The When step
-          link: "{{org}}/app/c__PW_Console#/hours/new"
+          link: '{{org}}/lightning/n/PW_Console#/hours/new'
         - do: Check your answers and click Save.
           screen: The Review step with Save outlined
-          link: "{{org}}/app/c__PW_Console#/hours/new"
+          link: '{{org}}/lightning/n/PW_Console#/hours/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -592,7 +601,7 @@ cards:
     user_facing: true
     screens:
       - my-hours
-    goal: "My hours: totals, each entry and its status, and a form to submit off-site hours for approval."
+    goal: 'My hours: totals, each entry and its status, and a form to submit off-site hours for approval.'
     score_slices:
       - score/contracts/hours.yaml#listMyHours
       - score/contracts/hours.yaml#getMyHoursTotals
@@ -613,6 +622,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-hours/MyHoursScreen.test.tsx
       - tests/regression/ui/hrs/HRS-007.spec.ts
       - tests/regression/api/hrs/HRS-007.spec.ts
+      - tests/journeys/docs/log-and-see-your-hours.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -636,13 +646,13 @@ cards:
         - calls Hours.submitTimeEntry through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listMyHours stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listMyHours stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Hrs_Hours_Too_High message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -663,13 +673,13 @@ cards:
       steps:
         - do: Click My hours.
           screen: My hours with totals
-          link: "{{site}}/#/hours"
+          link: '{{site}}/#/hours'
         - do: Click Add hours.
           screen: The Add hours form
-          link: "{{site}}/#/hours"
+          link: '{{site}}/#/hours'
         - do: Fill in the date and hours and click Send.
           screen: The Send button outlined
-          link: "{{site}}/#/hours"
+          link: '{{site}}/#/hours'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -680,8 +690,8 @@ cards:
     user_facing: true
     screens:
       - self-check-in
-    goal: "QR self check-in at the site: scan the posted code, confirm the shift, and you are checked in (only on
-      the day and near the place)."
+    goal: 'QR self check-in at the site: scan the posted code, confirm the shift, and you are checked in (only on
+      the day and near the place).'
     score_slices:
       - score/contracts/hours.yaml#selfCheckIn
       - score/labels/self-check-in.yaml
@@ -698,6 +708,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/self-check-in/SelfCheckInScreen.test.tsx
       - tests/regression/ui/hrs/HRS-008.spec.ts
       - tests/regression/api/hrs/HRS-008.spec.ts
+      - tests/journeys/docs/check-yourself-in-with-a-qr-code.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -726,7 +737,7 @@ cards:
         - shows the PW_Error_Hrs_Shift_Not_Today message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -747,10 +758,10 @@ cards:
       steps:
         - do: Scan the QR code posted at the site with your phone.
           screen: The phone camera on a QR poster
-          link: "{{site}}/#/check-in"
+          link: '{{site}}/#/check-in'
         - do: Check the shift and tap Check in.
           screen: The Check in page
-          link: "{{site}}/#/check-in"
+          link: '{{site}}/#/check-in'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -761,8 +772,8 @@ cards:
     user_facing: true
     screens:
       - lead-day-of
-    goal: "Lead tools on the day: the roster for shifts you lead, check people in and out, add walk-ins, log
-      impact, report an incident, and close out."
+    goal: 'Lead tools on the day: the roster for shifts you lead, check people in and out, add walk-ins, log
+      impact, report an incident, and close out.'
     score_slices:
       - score/contracts/assignment.yaml#listLedRoster
       - score/contracts/hours.yaml#applyLedRosterActions
@@ -791,6 +802,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/lead-day-of/LeadDayOfScreen.test.tsx
       - tests/regression/ui/hrs/HRS-009.spec.ts
       - tests/regression/api/hrs/HRS-009.spec.ts
+      - tests/journeys/docs/run-your-shift-as-a-shift-lead.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -816,7 +828,7 @@ cards:
         - calls Impact.listActiveMetricsForLead through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listLedRoster stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listLedRoster stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
@@ -826,7 +838,7 @@ cards:
           with it
         - shows the PW_Error_Hrs_Shift_Not_Today message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -847,16 +859,16 @@ cards:
       steps:
         - do: Click Lead tools, then Today.
           screen: The lead roster
-          link: "{{site}}/#/lead/today"
+          link: '{{site}}/#/lead/today'
         - do: Tap Check in next to each person.
           screen: Two people checked in
-          link: "{{site}}/#/lead/today"
+          link: '{{site}}/#/lead/today'
         - do: Tap Log impact and type the count.
           screen: The Log impact box
-          link: "{{site}}/#/lead/today"
+          link: '{{site}}/#/lead/today'
         - do: Tap Close out when the shift ends.
           screen: The Close out step
-          link: "{{site}}/#/lead/today"
+          link: '{{site}}/#/lead/today'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -867,7 +879,7 @@ cards:
     user_facing: true
     screens:
       - lead-approvals
-    goal: "Lead tools after the day: approve hours for shifts you lead, ask for cover, and see your team summary."
+    goal: 'Lead tools after the day: approve hours for shifts you lead, ask for cover, and see your team summary.'
     score_slices:
       - score/contracts/hours.yaml#listLedHoursForApproval
       - score/contracts/hours.yaml#decideLedHours
@@ -890,6 +902,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/lead-approvals/LeadApprovalsScreen.test.tsx
       - tests/regression/ui/hrs/HRS-010.spec.ts
       - tests/regression/api/hrs/HRS-010.spec.ts
+      - tests/journeys/docs/approve-hours-and-find-cover-as-a-shift-lead.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -914,8 +927,8 @@ cards:
         - calls Insights.getLedTeamSummary through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listLedHoursForApproval stays usable: paged, sorted, and reachable by
-          keyboard"
+        - 'a list of 200 rows from listLedHoursForApproval stays usable: paged, sorted, and reachable by
+          keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Hrs_Not_Your_Shift message in plain words on the step when an operation fails
@@ -924,7 +937,7 @@ cards:
         - shows the PW_Error_Hrs_Already_Decided message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -945,13 +958,13 @@ cards:
       steps:
         - do: Click Lead tools, then My team.
           screen: The team summary
-          link: "{{site}}/#/lead/team"
+          link: '{{site}}/#/lead/team'
         - do: Check hours and tap Approve.
           screen: Hours checked with Approve outlined
-          link: "{{site}}/#/lead/team"
+          link: '{{site}}/#/lead/team'
         - do: Tap Find cover on a short shift.
           screen: The Find cover box
-          link: "{{site}}/#/lead/team"
+          link: '{{site}}/#/lead/team'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -962,8 +975,8 @@ cards:
     user_facing: true
     screens:
       - volunteer-summary
-    goal: "A Contact record page component: hours totals, compliance badge, recent recognition, and an Open in
-      Console link."
+    goal: 'A Contact record page component: hours totals, compliance badge, recent recognition, and an Open in
+      Console link.'
     score_slices:
       - score/contracts/hours.yaml#getHoursTotals
       - score/contracts/eligibility.yaml#getComplianceSummary
@@ -983,6 +996,7 @@ cards:
       - force-app/core/main/default/lwc/pwVolunteerSummary/__tests__/pwVolunteerSummary.test.js
       - tests/regression/ui/hrs/HRS-011.spec.ts
       - tests/regression/api/hrs/HRS-011.spec.ts
+      - tests/journeys/docs/see-a-volunteer-at-a-glance.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -1025,13 +1039,13 @@ cards:
       steps:
         - do: Open a volunteer Contact.
           screen: A Contact page with the Volunteer summary card
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
         - do: Look at hours, the badge, and badges earned.
           screen: The summary card
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
         - do: Click Open in Console for more.
           screen: The Open in Console link
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -1064,6 +1078,7 @@ cards:
     test_files:
       - tests/regression/ui/hrs/HRS-012.spec.ts
       - tests/regression/api/hrs/HRS-012.spec.ts
+      - tests/journeys/docs/report-on-volunteer-hours.docs.ts
     read_only:
       - force-app/core/main/default/objects/
       - score/acceptance/hrs.feature
@@ -1100,13 +1115,13 @@ cards:
       steps:
         - do: Open Reports and the Portwood Hours folder.
           screen: The folder with five reports
-          link: "{{org}}/lightning/o/Report/home"
+          link: '{{org}}/lightning/o/Report/home'
         - do: Open Hours by program.
           screen: The report
-          link: "{{org}}/lightning/o/Report/home"
+          link: '{{org}}/lightning/o/Report/home'
         - do: Open the Portwood Hours dashboard.
           screen: The dashboard
-          link: "{{org}}/lightning/o/Dashboard/home"
+          link: '{{org}}/lightning/o/Dashboard/home'
     budget:
       ci_attempts: 3
       changed_lines: 400

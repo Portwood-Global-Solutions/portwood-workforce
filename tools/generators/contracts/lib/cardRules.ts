@@ -56,7 +56,13 @@ export function ownedPaths(card: Card): string[] {
 }
 
 function checkPath(path: string, add: (message: string) => void): void {
-    if (path.startsWith('/') || path.includes('..') || path.includes('\\') || /^[A-Za-z]:/.test(path) || path.includes('~')) {
+    if (
+        path.startsWith('/') ||
+        path.includes('..') ||
+        path.includes('\\') ||
+        /^[A-Za-z]:/.test(path) ||
+        path.includes('~')
+    ) {
         add(`path ${path} must be repo-relative`);
     }
     if (/\s/.test(path)) {
@@ -112,13 +118,22 @@ function checkTestPlan(card: Card, ops: Operation[], add: (message: string) => v
     }
     const signedIn = ops.some((op) => op.audience === 'portal');
     const guestFacing = signedIn || ops.some((op) => op.audience === 'public');
-    if ((SERVICE_SECTIONS.includes(card.section) || card.section === 'portal') && guestFacing && plan.guest.length === 0) {
+    if (
+        (SERVICE_SECTIONS.includes(card.section) || card.section === 'portal') &&
+        guestFacing &&
+        plan.guest.length === 0
+    ) {
         add('test_plan.guest needs cases: this card serves portal or public operations');
     }
     checkRegression(card, add);
 }
 
-function checkArticle(card: Card, slugs: Map<string, string>, existing: Set<string>, add: (message: string) => void): void {
+function checkArticle(
+    card: Card,
+    slugs: Map<string, string>,
+    existing: Set<string>,
+    add: (message: string) => void
+): void {
     const article = card.article;
     const userFacing = card.user_facing || card.screens.length > 0;
     if (USER_FACING_SECTIONS.includes(card.section) && !userFacing) {
@@ -168,6 +183,9 @@ function checkArticle(card: Card, slugs: Map<string, string>, existing: Set<stri
     if (!card.files.includes(`docs/how-to/${article.slug}.md`)) {
         add(`files must include docs/how-to/${article.slug}.md`);
     }
+    if (!card.test_files.includes(`tests/journeys/docs/${article.slug}.docs.ts`)) {
+        add(`test_files must include tests/journeys/docs/${article.slug}.docs.ts, the article's screenshot capture`);
+    }
 }
 
 /** Every rule for every card. Empty when the cards are ready for Movement 1. */
@@ -177,14 +195,21 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
     for (const card of cards.cards) {
         if (card.article?.slug) {
             if (slugs.has(card.article.slug)) {
-                problems.push({ file: card.file, message: `${card.id}: article slug ${card.article.slug} is also used by ${slugs.get(card.article.slug)}` });
+                problems.push({
+                    file: card.file,
+                    message: `${card.id}: article slug ${card.article.slug} is also used by ${slugs.get(card.article.slug)}`
+                });
             }
             slugs.set(card.article.slug, card.id);
         }
     }
     const howTo = join(root, 'docs', 'how-to');
     const existing = new Set(
-        existsSync(howTo) ? readdirSync(howTo).filter((name) => name.endsWith('.md')).map((name) => name.replace(/\.md$/, '')) : []
+        existsSync(howTo)
+            ? readdirSync(howTo)
+                  .filter((name) => name.endsWith('.md'))
+                  .map((name) => name.replace(/\.md$/, ''))
+            : []
     );
     const implementer = new Map<string, string>();
     const owners: { path: string; id: string }[] = [];
@@ -315,7 +340,10 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
     const wave = waves(cards);
     for (const card of cards.cards) {
         if (!Number.isFinite(wave.get(card.id))) {
-            problems.push({ file: card.file, message: `${card.id}: its dependencies form a cycle or name a missing card` });
+            problems.push({
+                file: card.file,
+                message: `${card.id}: its dependencies form a cycle or name a missing card`
+            });
         }
     }
     return problems;

@@ -6,7 +6,7 @@
  * errors hide their detail, sessions fail closed, and the registry prefers overrides and falls back
  * to stubs.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_ContractSupport, ApexClass:PW_ServiceRegistry')
 private class PW_ContractSupportTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());

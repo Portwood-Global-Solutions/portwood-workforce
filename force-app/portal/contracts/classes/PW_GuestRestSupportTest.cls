@@ -5,7 +5,7 @@
  * Tests for PW_GuestRestSupport: answers carry JSON, unknown operations are 404, bad bodies are
  * 400, and unexpected errors are 500 with no technical detail.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_GuestRestSupport')
 private class PW_GuestRestSupportTest {
     private static final Map<String, Type> OPERATIONS = new Map<String, Type>{ 'echo' => Echo.class };
 

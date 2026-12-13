@@ -5,7 +5,7 @@ module: SCR
 service: Screening
 cards:
   - id: SCR-001
-    title: "Screening service: pipeline"
+    title: 'Screening service: pipeline'
     section: service
     effort: high
     user_facing: false
@@ -67,23 +67,25 @@ cards:
         - Book an interview and email the volunteer with a calendar file
         - Whether each volunteer has passed every required step for each role (Eligibility calls this)
         - The signed-in volunteer's progress through screening
-        - "Save plan is refused: Add at least one step to the plan"
-        - "Enroll volunteers is refused: This person is already on this plan"
+        - 'Save plan is refused: Add at least one step to the plan'
+        - 'Enroll volunteers is refused: This person is already on this plan'
         - Screening pipeline refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "savePlan: Save a screening plan and its ordered steps; budget 3 SOQL, 3 DML, 800 ms CPU"
-        - "getBoard: The Screening Board for one plan, volunteers grouped by step; budget 3 SOQL, 0 DML, 1500
-          ms CPU"
-        - "enrollVolunteers: Put volunteers on a plan (by hand, or on application approval); budget 3 SOQL, 1
-          DML, 1500 ms CPU"
-        - "decideSteps: Pass, fail, or waive volunteers on a step; budget 4 SOQL, 2 DML, 1500 ms CPU"
-        - "scheduleInterview: Book an interview and email the volunteer with a calendar file; budget 3 SOQL, 2
-          DML, 800 ms CPU"
-        - "getClearance: Whether each volunteer has passed every required step for each role (Eligibility
-          calls this); budget 5 SOQL, 0 DML, 1500 ms CPU"
+        - 'savePlan: Save a screening plan and its ordered steps; budget 3 SOQL, 3 DML, 800 ms CPU'
+        - 'getBoard: The Screening Board for one plan, volunteers grouped by step; budget 3 SOQL, 0 DML, 1500
+          ms CPU'
+        - 'enrollVolunteers: Put volunteers on a plan (by hand, or on application approval); budget 3 SOQL, 1
+          DML, 1500 ms CPU'
+        - 'decideSteps: Pass, fail, or waive volunteers on a step; budget 4 SOQL, 2 DML, 1500 ms CPU'
+        - 'scheduleInterview: Book an interview and email the volunteer with a calendar file; budget 3 SOQL, 2
+          DML, 800 ms CPU'
+        - 'getClearance: Whether each volunteer has passed every required step for each role (Eligibility
+          calls this); budget 5 SOQL, 0 DML, 1500 ms CPU'
         - "listMyScreeningSteps: The signed-in volunteer's progress through screening; budget 2 SOQL, 0 DML,
           300 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - enrollVolunteers with 200 items in one call stays within its budget
         - getClearance with 200 items in one call stays within its budget
@@ -94,11 +96,11 @@ cards:
         - enrollVolunteers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
         - enrollVolunteers refuses with PW_Error_Scr_Already_Enrolled ("This person is already on this plan.")
-        - "savePlan runs in user mode: a user with none of the Coordinator, SafetyOfficer, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'savePlan runs in user mode: a user with none of the Coordinator, SafetyOfficer, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest:
-        - "listMyScreeningSteps: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'listMyScreeningSteps: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
       blue_button: []
       regression:
         api: tests/regression/api/scr/SCR-001.spec.ts
@@ -106,7 +108,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SCR-002
-    title: "Screening service: references"
+    title: 'Screening service: references'
     section: service
     effort: high
     user_facing: false
@@ -154,14 +156,16 @@ cards:
         - Email referees a single-use link to the reference form
         - Open the public reference form behind a single-use link
         - Store a referee's answers and use up the link
-        - "Get reference form is refused: This reference link was already used or has expired"
+        - 'Get reference form is refused: This reference link was already used or has expired'
     test_plan:
       unit:
-        - "requestReferences: Email referees a single-use link to the reference form; budget 2 SOQL, 2 DML,
-          1500 ms CPU"
-        - "getReferenceForm: Open the public reference form behind a single-use link; budget 3 SOQL, 1 DML,
-          500 ms CPU"
+        - 'requestReferences: Email referees a single-use link to the reference form; budget 2 SOQL, 2 DML,
+          1500 ms CPU'
+        - 'getReferenceForm: Open the public reference form behind a single-use link; budget 3 SOQL, 1 DML,
+          500 ms CPU'
         - "submitReference: Store a referee's answers and use up the link; budget 3 SOQL, 3 DML, 800 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - requestReferences with 200 items in one call stays within its budget
       negative:
@@ -173,13 +177,13 @@ cards:
           expired.")
         - getReferenceForm refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
           again.")
-        - "requestReferences runs in user mode: a user with none of the Coordinator, SafetyOfficer,
-          ChapterCoordinator permission sets sees no records and changes none"
+        - 'requestReferences runs in user mode: a user with none of the Coordinator, SafetyOfficer,
+          ChapterCoordinator permission sets sees no records and changes none'
       guest:
-        - "getReferenceForm: works with no session and returns only allow-listed fields of published records"
-        - "getReferenceForm: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
-        - "submitReference: works with no session and returns only allow-listed fields of published records"
-        - "submitReference: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+        - 'getReferenceForm: works with no session and returns only allow-listed fields of published records'
+        - 'getReferenceForm: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'submitReference: works with no session and returns only allow-listed fields of published records'
+        - 'submitReference: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
         api: tests/regression/api/scr/SCR-002.spec.ts
@@ -213,6 +217,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/screening-plan/ScreeningPlanScreen.test.tsx
       - tests/regression/ui/scr/SCR-003.spec.ts
       - tests/regression/api/scr/SCR-003.spec.ts
+      - tests/journeys/docs/set-up-screening-steps.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -235,13 +240,13 @@ cards:
         - calls Screening.getBoard through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from getBoard stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from getBoard stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Scr_Plan_Has_No_Steps message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Save and calls Screening.savePlan
@@ -259,16 +264,16 @@ cards:
       steps:
         - do: Open Screening and click New Plan.
           screen: The Screening screen with New Plan outlined
-          link: "{{org}}/app/c__PW_Console#/screening/plans/new"
+          link: '{{org}}/lightning/n/PW_Console#/screening/plans/new'
         - do: Add the steps in order.
           screen: The Steps step with three steps
-          link: "{{org}}/app/c__PW_Console#/screening/plans/new"
+          link: '{{org}}/lightning/n/PW_Console#/screening/plans/new'
         - do: Pick the roles that need this plan.
           screen: The Roles step
-          link: "{{org}}/app/c__PW_Console#/screening/plans/new"
+          link: '{{org}}/lightning/n/PW_Console#/screening/plans/new'
         - do: Click Save on the review step.
           screen: The Review step with Save outlined
-          link: "{{org}}/app/c__PW_Console#/screening/plans/new"
+          link: '{{org}}/lightning/n/PW_Console#/screening/plans/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -279,8 +284,8 @@ cards:
     user_facing: true
     screens:
       - screening-board
-    goal: "The screening board: people in columns by step; enroll people, decide steps, ask for references, and
-      book interviews."
+    goal: 'The screening board: people in columns by step; enroll people, decide steps, ask for references, and
+      book interviews.'
     score_slices:
       - score/contracts/screening.yaml#getBoard
       - score/contracts/screening.yaml#enrollVolunteers
@@ -307,6 +312,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/screening-board/ScreeningBoardScreen.test.tsx
       - tests/regression/ui/scr/SCR-004.spec.ts
       - tests/regression/api/scr/SCR-004.spec.ts
+      - tests/journeys/docs/move-people-through-screening.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -332,14 +338,14 @@ cards:
         - calls Screening.scheduleInterview through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from getBoard stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from getBoard stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Scr_Already_Enrolled message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -356,16 +362,16 @@ cards:
       steps:
         - do: Open Screening from the Console menu.
           screen: The screening board with columns
-          link: "{{org}}/app/c__PW_Console#/screening"
+          link: '{{org}}/lightning/n/PW_Console#/screening'
         - do: Click a person to see their steps.
           screen: A person open in the side panel
-          link: "{{org}}/app/c__PW_Console#/screening"
+          link: '{{org}}/lightning/n/PW_Console#/screening'
         - do: Click Ask for references.
           screen: The Ask for references box
-          link: "{{org}}/app/c__PW_Console#/screening"
+          link: '{{org}}/lightning/n/PW_Console#/screening'
         - do: Mark a step passed.
           screen: The Pass button on the Interview step
-          link: "{{org}}/app/c__PW_Console#/screening"
+          link: '{{org}}/lightning/n/PW_Console#/screening'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -393,6 +399,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-screening/MyScreeningScreen.test.tsx
       - tests/regression/ui/scr/SCR-005.spec.ts
       - tests/regression/api/scr/SCR-005.spec.ts
+      - tests/journeys/docs/finish-your-screening-steps.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -414,10 +421,10 @@ cards:
         - calls Screening.listMyScreeningSteps through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listMyScreeningSteps stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listMyScreeningSteps stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -438,10 +445,10 @@ cards:
       steps:
         - do: Click Screening.
           screen: The steps list
-          link: "{{site}}/#/screening"
+          link: '{{site}}/#/screening'
         - do: Tap a step to see what to do.
           screen: A step open
-          link: "{{site}}/#/screening"
+          link: '{{site}}/#/screening'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -471,6 +478,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/reference-form/ReferenceFormScreen.test.tsx
       - tests/regression/ui/scr/SCR-006.spec.ts
       - tests/regression/api/scr/SCR-006.spec.ts
+      - tests/journeys/docs/give-a-reference.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -497,7 +505,7 @@ cards:
         - shows the PW_Error_Scr_Link_Used message in plain words on the step when an operation fails with it
         - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - works for a guest with no session and sends no session field on public operations
         - the page works at 320 px wide and with the browser zoomed to 200%
@@ -515,10 +523,10 @@ cards:
       steps:
         - do: Open the link in the email you got.
           screen: The reference form
-          link: "{{site}}/#/reference"
+          link: '{{site}}/#/reference'
         - do: Answer the questions and click Send.
           screen: The Send button outlined
-          link: "{{site}}/#/reference"
+          link: '{{site}}/#/reference'
     budget:
       ci_attempts: 3
       changed_lines: 400

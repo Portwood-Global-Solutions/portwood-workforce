@@ -214,7 +214,8 @@ operations:
     inputs:
       results: List<BackgroundCheckResult>
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Prv_Consent_Missing]
+    errors:
+      [PW_Error_Too_Many, PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Prv_Consent_Missing]
     reads: [BackgroundCheck]
     writes: [BackgroundCheck, Message]
     budget: { soql: 2, dml: 2, cpuMs: 1500 }

@@ -71,7 +71,7 @@ types:
       patternId: Id?
       roleId: Id
       rule: { type: String, maxLength: 255 }
-      startTime: { type: String, maxLength: 5, format: time, description: "Local start time, HH:mm" }
+      startTime: { type: String, maxLength: 5, format: time, description: 'Local start time, HH:mm' }
       durationMinutes: Integer
       capacity: Integer
       locationId: Id?
@@ -321,4 +321,4 @@ operations:
     budget: { soql: 8, dml: 4, cpuMs: 6000 }
 
 jobs:
-  PW_ShiftGenerationJob: { schedule: "nightly 00:30", calls: generateShifts, batchSize: 50 }
+  PW_ShiftGenerationJob: { schedule: 'nightly 00:30', calls: generateShifts, batchSize: 50 }

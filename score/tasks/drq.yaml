@@ -5,7 +5,7 @@ module: DRQ
 service: DataRequests
 cards:
   - id: DRQ-001
-    title: "Data requests service: requests"
+    title: 'Data requests service: requests'
     section: service
     effort: high
     user_facing: false
@@ -67,20 +67,22 @@ cards:
         - Approve or decline data requests; approved deletions anonymize the person
         - Replace personal details with placeholders and revoke sessions; hours totals stay for reporting
         - "Request my data action is refused: You already asked. We'll email you when it's done"
-        - "Decide data requests is refused: Signed waivers must be kept for the period your organization set.
-          We kept them and removed the rest"
+        - 'Decide data requests is refused: Signed waivers must be kept for the period your organization set.
+          We kept them and removed the rest'
         - DataRequests requests refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "requestMyDataAction: The signed-in volunteer asks for a copy of their data or for deletion; budget
-          2 SOQL, 2 DML, 300 ms CPU"
-        - "downloadMyData: Everything Portwood holds about the signed-in volunteer, as a JSON file; budget 9
-          SOQL, 1 DML, 5000 ms CPU"
-        - "listDataRequests: Data requests for an admin; budget 1 SOQL, 0 DML, 300 ms CPU"
-        - "decideDataRequests: Approve or decline data requests; approved deletions anonymize the person;
-          budget 3 SOQL, 2 DML, 2000 ms CPU"
-        - "anonymizeContacts: Replace personal details with placeholders and revoke sessions; hours totals
-          stay for reporting; budget 6 SOQL, 5 DML, 6000 ms CPU"
+        - 'requestMyDataAction: The signed-in volunteer asks for a copy of their data or for deletion; budget
+          2 SOQL, 2 DML, 300 ms CPU'
+        - 'downloadMyData: Everything Portwood holds about the signed-in volunteer, as a JSON file; budget 9
+          SOQL, 1 DML, 5000 ms CPU'
+        - 'listDataRequests: Data requests for an admin; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'decideDataRequests: Approve or decline data requests; approved deletions anonymize the person;
+          budget 3 SOQL, 2 DML, 2000 ms CPU'
+        - 'anonymizeContacts: Replace personal details with placeholders and revoke sessions; hours totals
+          stay for reporting; budget 6 SOQL, 5 DML, 6000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - listDataRequests with 200 items in one call stays within its budget
         - anonymizeContacts with 200 items in one call stays within its budget
@@ -93,16 +95,16 @@ cards:
           try again.")
         - decideDataRequests refuses with PW_Error_Drq_Waiver_Hold ("Signed waivers must be kept for the
           period your organization set. We kept them and removed the rest.")
-        - "listDataRequests runs in user mode: a user with none of the Admin permission sets sees no records
-          and changes none"
+        - 'listDataRequests runs in user mode: a user with none of the Admin permission sets sees no records
+          and changes none'
       guest:
-        - "requestMyDataAction: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'requestMyDataAction: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
         - "requestMyDataAction: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "downloadMyData: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
-        - "downloadMyData: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+        - 'downloadMyData: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
+        - 'downloadMyData: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
         api: tests/regression/api/drq/DRQ-001.spec.ts
@@ -110,14 +112,14 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: DRQ-002
-    title: "Data requests service: care"
+    title: 'Data requests service: care'
     section: data
     effort: high
     user_facing: false
-    goal: "Build PW_DataRequestsCareService, implementing PW_IDataRequestsCareService from
+    goal: 'Build PW_DataRequestsCareService, implementing PW_IDataRequestsCareService from
       score/contracts/data-requests.yaml: the nightly retention purge and the follow-up after contact merges.
       Queries go in PW_DataRequestsCareSelector with bind variables and WITH USER_MODE. Also build the nightly
-      05:00 job PW_RetentionPurgeJob."
+      05:00 job PW_RetentionPurgeJob.'
     score_slices:
       - score/contracts/data-requests.yaml#Care
       - score/model/people.yaml#Contact
@@ -159,8 +161,10 @@ cards:
       unit:
         - "runRetentionPurge: Nightly, purge what the org's retention settings say to (declined applications,
           old logs, old registrations); budget 4 SOQL, 3 DML, 8000 ms CPU"
-        - "followUpMerges: After Contact merges, re-parent Portwood records and rebuild hours; budget 6 SOQL,
-          5 DML, 6000 ms CPU"
+        - 'followUpMerges: After Contact merges, re-parent Portwood records and rebuild hours; budget 6 SOQL,
+          5 DML, 6000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - followUpMerges with 200 items in one call stays within its budget
         - PW_RetentionPurgeJob over 200 records in one batch stays within the budget of runRetentionPurge
@@ -181,7 +185,7 @@ cards:
     user_facing: true
     screens:
       - data-requests
-    goal: "Privacy requests from volunteers: see the queue, approve a copy or a deletion, and anonymize people."
+    goal: 'Privacy requests from volunteers: see the queue, approve a copy or a deletion, and anonymize people.'
     score_slices:
       - score/contracts/data-requests.yaml#listDataRequests
       - score/contracts/data-requests.yaml#decideDataRequests
@@ -202,6 +206,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/data-requests/DataRequestsScreen.test.tsx
       - tests/regression/ui/drq/DRQ-003.spec.ts
       - tests/regression/api/drq/DRQ-003.spec.ts
+      - tests/journeys/docs/handle-a-data-request.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -225,11 +230,11 @@ cards:
         - calls DataRequests.anonymizeContacts through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listDataRequests stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listDataRequests stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Drq_Waiver_Hold message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -245,13 +250,13 @@ cards:
       steps:
         - do: Open Privacy from the Console menu.
           screen: The data request queue
-          link: "{{org}}/app/c__PW_Console#/privacy"
+          link: '{{org}}/lightning/n/PW_Console#/privacy'
         - do: Click a request to see what is asked.
           screen: The request open
-          link: "{{org}}/app/c__PW_Console#/privacy"
+          link: '{{org}}/lightning/n/PW_Console#/privacy'
         - do: Click Approve or Decline.
           screen: The two buttons outlined
-          link: "{{org}}/app/c__PW_Console#/privacy"
+          link: '{{org}}/lightning/n/PW_Console#/privacy'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -281,6 +286,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/my-data/MyDataScreen.test.tsx
       - tests/regression/ui/drq/DRQ-004.spec.ts
       - tests/regression/api/drq/DRQ-004.spec.ts
+      - tests/journeys/docs/get-or-delete-your-data.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -308,7 +314,7 @@ cards:
         - shows the PW_Error_Drq_Already_Requested message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -329,10 +335,10 @@ cards:
       steps:
         - do: Click your name, then My data.
           screen: The My data page
-          link: "{{site}}/#/my-data"
+          link: '{{site}}/#/my-data'
         - do: Click Get a copy or Delete my data.
           screen: The two buttons
-          link: "{{site}}/#/my-data"
+          link: '{{site}}/#/my-data'
     budget:
       ci_attempts: 3
       changed_lines: 400

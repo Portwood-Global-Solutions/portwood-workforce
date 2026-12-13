@@ -10,10 +10,10 @@ cards:
     user_facing: true
     screens:
       - portal-shell
-    goal: "Make every portal page pluggable: routes and menu entries come from each page folder
+    goal: 'Make every portal page pluggable: routes and menu entries come from each page folder
       (src/screens/<key>/route.tsx); the portal keeps the magic-link session (read from #, then removed from
       the address bar), applies the org branding, and hands pages the generated Portal client on the mock
-      transport or the generated fetch transport."
+      transport or the generated fetch transport.'
     score_slices:
       - score/contracts/setup.yaml#getPortalBranding
       - score/contracts/portal-identity.yaml#whoAmI
@@ -39,6 +39,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/ApiProvider.test.tsx
       - tests/regression/ui/por/POR-001.spec.ts
       - tests/regression/api/por/POR-001.spec.ts
+      - tests/journeys/docs/get-around-the-volunteer-portal.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -62,7 +63,7 @@ cards:
       bulk: []
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -83,13 +84,13 @@ cards:
       steps:
         - do: Open the link your group sent you.
           screen: The portal home page with the org logo
-          link: "{{site}}/#/"
+          link: '{{site}}/#/'
         - do: Use the menu at the top to find shifts, events, and your schedule.
           screen: The portal menu open
-          link: "{{site}}/#/"
+          link: '{{site}}/#/'
         - do: Click Sign out when you are done on a shared computer.
           screen: The Sign out button in the menu
-          link: "{{site}}/#/"
+          link: '{{site}}/#/'
     budget:
       ci_attempts: 3
       changed_lines: 400

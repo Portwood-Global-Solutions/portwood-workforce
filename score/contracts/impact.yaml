@@ -123,7 +123,8 @@ operations:
     inputs:
       entries: { type: List<ImpactEntryInput>, maxItems: 20 }
     output: List<RecordResult>
-    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value]
+    errors:
+      [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Imp_Metric_Inactive, PW_Error_Imp_Negative_Value]
     reads: [ImpactMetric, Shift]
     writes: [ImpactEntry]
     budget: { soql: 3, dml: 1, cpuMs: 500 }

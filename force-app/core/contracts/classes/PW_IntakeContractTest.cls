@@ -6,7 +6,7 @@
  * answers with a labeled error, every other operation reaches its part, and the registry hands out
  * every part.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_IntakeController, ApexClass:PW_IntakeServices, ApexClass:PW_IntakeFormsServiceStub, ApexClass:PW_IntakeApplicationsServiceStub')
 private class PW_IntakeContractTest {
 
     private static User runner() {

@@ -5,15 +5,15 @@ module: RET
 service: Retention
 cards:
   - id: RET-001
-    title: "Retention service: scores"
+    title: 'Retention service: scores'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_RetentionScoresService, implementing PW_IRetentionScoresService from
+    goal: 'Build PW_RetentionScoresService, implementing PW_IRetentionScoresService from
       score/contracts/retention.yaml: reliability and lapse risk, lifecycle moves, nudges, and donor flags.
       Queries go in PW_RetentionScoresSelector with bind variables and WITH USER_MODE. Also build the weekly
       Sunday 04:00 job PW_RetentionScoringJob, the nightly 04:30 job PW_LifecycleJob, the weekly Sunday 05:00
-      job PW_DonorFlagJob. Calls Messaging.sendTemplated through the generated PW_*Services accessors."
+      job PW_DonorFlagJob. Calls Messaging.sendTemplated through the generated PW_*Services accessors.'
     score_slices:
       - score/contracts/retention.yaml#Scores
       - score/model/people.yaml#Contact
@@ -64,16 +64,18 @@ cards:
           read dynamically
     test_plan:
       unit:
-        - "listAtRiskVolunteers: Volunteers likely to lapse, with suggested nudges; budget 2 SOQL, 0 DML, 1000
-          ms CPU"
-        - "scoreVolunteers: Weekly, compute reliability and lapse risk from attendance, cancellations, and
-          recency; budget 3 SOQL, 1 DML, 6000 ms CPU"
-        - "runLifecycle: Nightly, move volunteers between Active and Inactive by time since they last served;
-          budget 2 SOQL, 1 DML, 6000 ms CPU"
-        - "sendNudges: Send a personal nudge or a template to lapsed volunteers; budget 3 SOQL, 1 DML, 3000 ms
-          CPU"
-        - "refreshDonorFlags: Flag volunteers who also give, from Portwood gifts or, when present, NPSP or
-          Nonprofit Cloud gifts read dynamically; budget 4 SOQL, 1 DML, 4000 ms CPU"
+        - 'listAtRiskVolunteers: Volunteers likely to lapse, with suggested nudges; budget 2 SOQL, 0 DML, 1000
+          ms CPU'
+        - 'scoreVolunteers: Weekly, compute reliability and lapse risk from attendance, cancellations, and
+          recency; budget 3 SOQL, 1 DML, 6000 ms CPU'
+        - 'runLifecycle: Nightly, move volunteers between Active and Inactive by time since they last served;
+          budget 2 SOQL, 1 DML, 6000 ms CPU'
+        - 'sendNudges: Send a personal nudge or a template to lapsed volunteers; budget 3 SOQL, 1 DML, 3000 ms
+          CPU'
+        - 'refreshDonorFlags: Flag volunteers who also give, from Portwood gifts or, when present, NPSP or
+          Nonprofit Cloud gifts read dynamically; budget 4 SOQL, 1 DML, 4000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - scoreVolunteers with 200 items in one call stays within its budget
         - refreshDonorFlags with 200 items in one call stays within its budget
@@ -86,8 +88,8 @@ cards:
         - scoreVolunteers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
           again.")
         - sendNudges refuses with PW_Error_Msg_No_Recipients ("Nobody in that group can get email right now.")
-        - "listAtRiskVolunteers runs in user mode: a user with none of the Coordinator, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'listAtRiskVolunteers runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -96,13 +98,13 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: RET-002
-    title: "Retention service: notes"
+    title: 'Retention service: notes'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_RetentionNotesService, implementing PW_IRetentionNotesService from
+    goal: 'Build PW_RetentionNotesService, implementing PW_IRetentionNotesService from
       score/contracts/retention.yaml: private staff notes and tags. Queries go in PW_RetentionNotesSelector
-      with bind variables and WITH USER_MODE."
+      with bind variables and WITH USER_MODE.'
     score_slices:
       - score/contracts/retention.yaml#Notes
       - score/model/people.yaml#Contact
@@ -137,15 +139,17 @@ cards:
         - A volunteer's private staff notes, newest first
         - Put tags on volunteers, programs, roles, or shifts; new tags are made as needed
         - Tags with how often each is used
-        - "Tag records is refused: Keep tags under 40 letters"
-        - "Tag records is refused: Only volunteers, programs, roles, and shifts can carry tags"
+        - 'Tag records is refused: Keep tags under 40 letters'
+        - 'Tag records is refused: Only volunteers, programs, roles, and shifts can carry tags'
     test_plan:
       unit:
-        - "addStaffNote: Add a private staff note to a volunteer; budget 1 SOQL, 1 DML, 300 ms CPU"
+        - 'addStaffNote: Add a private staff note to a volunteer; budget 1 SOQL, 1 DML, 300 ms CPU'
         - "listStaffNotes: A volunteer's private staff notes, newest first; budget 1 SOQL, 0 DML, 300 ms CPU"
-        - "tagRecords: Put tags on volunteers, programs, roles, or shifts; new tags are made as needed; budget
-          2 SOQL, 2 DML, 1000 ms CPU"
-        - "listTags: Tags with how often each is used; budget 2 SOQL, 0 DML, 300 ms CPU"
+        - 'tagRecords: Put tags on volunteers, programs, roles, or shifts; new tags are made as needed; budget
+          2 SOQL, 2 DML, 1000 ms CPU'
+        - 'listTags: Tags with how often each is used; budget 2 SOQL, 0 DML, 300 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - addStaffNote with 200 related records in the org stays within its budget
       negative:
@@ -157,8 +161,8 @@ cards:
         - tagRecords refuses with PW_Error_Ret_Tag_Too_Long ("Keep tags under 40 letters.")
         - tagRecords refuses with PW_Error_Ret_Untaggable_Record ("Only volunteers, programs, roles, and
           shifts can carry tags.")
-        - "addStaffNote runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
-          sets sees no records and changes none"
+        - 'addStaffNote runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -193,6 +197,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/at-risk/AtRiskScreen.test.tsx
       - tests/regression/ui/ret/RET-003.spec.ts
       - tests/regression/api/ret/RET-003.spec.ts
+      - tests/journeys/docs/keep-volunteers-coming-back.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -215,13 +220,13 @@ cards:
         - calls Retention.sendNudges through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listAtRiskVolunteers stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listAtRiskVolunteers stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Msg_No_Recipients message in plain words on the step when an operation fails with
           it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -237,13 +242,13 @@ cards:
       steps:
         - do: Open Retention from the Console menu.
           screen: The At risk list
-          link: "{{org}}/app/c__PW_Console#/retention"
+          link: '{{org}}/lightning/n/PW_Console#/retention'
         - do: Read the reason for each person.
           screen: The Reason column
-          link: "{{org}}/app/c__PW_Console#/retention"
+          link: '{{org}}/lightning/n/PW_Console#/retention'
         - do: Check people and click Send nudge.
           screen: Four people checked with Send nudge outlined
-          link: "{{org}}/app/c__PW_Console#/retention"
+          link: '{{org}}/lightning/n/PW_Console#/retention'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -276,6 +281,7 @@ cards:
       - force-app/core/main/default/lwc/pwStaffNotes/__tests__/pwStaffNotes.test.js
       - tests/regression/ui/ret/RET-004.spec.ts
       - tests/regression/api/ret/RET-004.spec.ts
+      - tests/journeys/docs/keep-private-notes-and-tags.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -317,13 +323,13 @@ cards:
       steps:
         - do: Open a Contact and find Staff notes.
           screen: The Staff notes card
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
         - do: Type a note and click Add.
           screen: A new note
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
         - do: Click Add tag and pick one.
           screen: The tag picker
-          link: "{{org}}/lightning/o/Contact/list"
+          link: '{{org}}/lightning/o/Contact/list'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -352,6 +358,7 @@ cards:
     test_files:
       - tests/regression/ui/ret/RET-005.spec.ts
       - tests/regression/api/ret/RET-005.spec.ts
+      - tests/journeys/docs/report-on-who-is-coming-back.docs.ts
     read_only:
       - force-app/core/main/default/objects/
       - score/acceptance/ret.feature
@@ -388,10 +395,10 @@ cards:
       steps:
         - do: Open Reports and the Portwood Retention folder.
           screen: The folder
-          link: "{{org}}/lightning/o/Report/home"
+          link: '{{org}}/lightning/o/Report/home'
         - do: Open People at risk.
           screen: The report
-          link: "{{org}}/lightning/o/Report/home"
+          link: '{{org}}/lightning/o/Report/home'
     budget:
       ci_attempts: 3
       changed_lines: 400

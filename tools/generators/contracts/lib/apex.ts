@@ -435,14 +435,11 @@ function emitGuestResource(contract: Contract): string {
         ...scopes.map((name) => `${MEMBER}private static final Set<String> ${name} = ${scopeSet(name)};`),
         `${MEMBER}private static final Map<String, Type> OPERATIONS = new Map<String, Type>{`,
         ...ops.map(
-            (op, index) =>
-                `${BODY}'${op.name}' => ${capitalize(op.name)}Call.class${index < ops.length - 1 ? ',' : ''}`
+            (op, index) => `${BODY}'${op.name}' => ${capitalize(op.name)}Call.class${index < ops.length - 1 ? ',' : ''}`
         ),
         `${MEMBER}};`,
         '',
-        ...docComment(MEMBER, [
-            'Runs the operation the last part of the URL names, with the inputs in the JSON body.'
-        ]),
+        ...docComment(MEMBER, ['Runs the operation the last part of the URL names, with the inputs in the JSON body.']),
         `${MEMBER}@HttpPost`,
         `${MEMBER}global static void handle() {`,
         `${BODY}PW_GuestRestSupport.serve(OPERATIONS);`,
@@ -452,10 +449,7 @@ function emitGuestResource(contract: Contract): string {
         const fields = restFields(op);
         lines.push(
             '',
-            ...docComment(MEMBER, [
-                `The JSON body of ${op.key}: ${lowerFirst(sentence(op.summary))}`,
-                opNotes(op)
-            ]),
+            ...docComment(MEMBER, [`The JSON body of ${op.key}: ${lowerFirst(sentence(op.summary))}`, opNotes(op)]),
             `${MEMBER}public class ${capitalize(op.name)}Call implements PW_ContractSupport.Call {`,
             ...fields.map((field) => `${BODY}public ${field.type} ${field.name};`),
             ...(fields.length > 0 ? [''] : []),
@@ -502,10 +496,33 @@ const RUNNER = [
     `${MEMBER}}`
 ];
 
-function testPreamble(contract: Contract, className: string, purpose: string, extra: string[] = []): string[] {
+/**
+ * The class annotation for a test class: `testFor` names the classes it tests, so a
+ * RunRelevantTests deployment runs it whenever one of them changes.
+ */
+function testAnnotation(classes: string[]): string {
+    return `@IsTest(testFor='${classes.map((name) => `ApexClass:${name}`).join(', ')}')`;
+}
+
+/** The generated classes a contract's staff test exercises. */
+function staffTestTargets(contract: Contract): string[] {
+    return [
+        ...(staffOps(contract).length > 0 ? [staffControllerName(contract)] : []),
+        servicesName(contract),
+        ...contract.parts.map((part) => partStubName(contract, part.name))
+    ];
+}
+
+function testPreamble(
+    contract: Contract,
+    className: string,
+    purpose: string,
+    targets: string[],
+    extra: string[] = []
+): string[] {
     return [
         ...docComment('', [header(contract.file), purpose]),
-        '@IsTest',
+        testAnnotation(targets),
         `private class ${className} {`,
         ...extra,
         '',
@@ -555,7 +572,8 @@ function emitStaffTest(contract: Contract): string {
         staffTestName(contract),
         `Contract tests for ${contract.service}: every staff operation reaches its part through the ` +
             'controller and answers with a labeled error, every other operation reaches its part, and ' +
-            'the registry hands out every part.'
+            'the registry hands out every part.',
+        staffTestTargets(contract)
     );
     lines.push(
         ...testMethod(
@@ -585,7 +603,10 @@ function emitGuestTest(contract: Contract): string {
         `Contract tests for the ${contract.service} portal endpoints: every operation that needs a ` +
             'session answers 401 to a missing, blank, or forged session key before the service runs, and ' +
             'every public operation reaches its part.',
-        [`${MEMBER}private static final List<String> SESSION_KEYS = new List<String>{ null, '', 'forged-session-key' };`]
+        [resource],
+        [
+            `${MEMBER}private static final List<String> SESSION_KEYS = new List<String>{ null, '', 'forged-session-key' };`
+        ]
     );
     lines.push(
         '',
@@ -709,7 +730,7 @@ function emitRestTestSupport(): string {
             header('score/contracts'),
             'Test helper for the portal REST resources: sets up RestContext for one POST with a JSON body.'
         ]),
-        '@IsTest',
+        testAnnotation(['PW_GuestRestSupport']),
         'public class PW_GuestRestTestSupport {',
         ...docComment(
             MEMBER,
@@ -737,7 +758,7 @@ function emitRestSupportTest(): string {
             'Tests for PW_GuestRestSupport: answers carry JSON, unknown operations are 404, bad bodies are ' +
                 '400, and unexpected errors are 500 with no technical detail.'
         ]),
-        '@IsTest',
+        testAnnotation(['PW_GuestRestSupport']),
         'private class PW_GuestRestSupportTest {',
         `${MEMBER}private static final Map<String, Type> OPERATIONS = new Map<String, Type>{ 'echo' => Echo.class };`,
         '',
@@ -869,7 +890,10 @@ function emitSupport(): string {
         ...docComment(
             MEMBER,
             ['Builds the labeled error a stub throws for an operation that is not built yet.'],
-            ['@param operation the operation key, for example `Eligibility.checkEligibility`', '@return the exception to throw']
+            [
+                '@param operation the operation key, for example `Eligibility.checkEligibility`',
+                '@return the exception to throw'
+            ]
         ),
         `${MEMBER}public static PW_Exception notImplemented(String operation) {`,
         `${BODY}lastNotImplemented = operation;`,
@@ -970,7 +994,6 @@ function emitRegistry(): string {
     ]);
 }
 
-
 function emitSupportTest(first: Contract): string {
     const stub = partStubName(first, first.parts[0]?.name ?? 'Core');
     const inner = `${BODY}${INDENT}`;
@@ -983,7 +1006,7 @@ function emitSupportTest(first: Contract): string {
                 'errors hide their detail, sessions fail closed, and the registry prefers overrides and ' +
                 'falls back to stubs.'
         ]),
-        '@IsTest',
+        testAnnotation(['PW_ContractSupport', 'PW_ServiceRegistry']),
         'private class PW_ContractSupportTest {',
         ...RUNNER,
         '',
@@ -1092,7 +1115,12 @@ export function emitApex(set: ContractSet): Map<string, string> {
     for (const contract of set.contracts) {
         add(CORE_DIR, servicesName(contract), emitServices(contract), contract.file);
         for (const part of contract.parts) {
-            add(CORE_DIR, partInterfaceName(contract, part.name), emitPartInterface(contract, part, set), contract.file);
+            add(
+                CORE_DIR,
+                partInterfaceName(contract, part.name),
+                emitPartInterface(contract, part, set),
+                contract.file
+            );
             add(CORE_DIR, partStubName(contract, part.name), emitPartStub(contract, part, set), contract.file);
         }
         add(CORE_DIR, staffTestName(contract), emitStaffTest(contract), contract.file);

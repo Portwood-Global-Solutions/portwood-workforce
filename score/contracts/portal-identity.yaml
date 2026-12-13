@@ -28,7 +28,8 @@ types:
     description: An email address asking for a sign-in link and code.
     fields:
       email: { type: String, maxLength: 80, format: email }
-      returnPath: { type: String, optional: true, maxLength: 255, description: A portal path only; anything else is dropped }
+      returnPath:
+        { type: String, optional: true, maxLength: 255, description: A portal path only; anything else is dropped }
   SignInAck:
     description: The same answer for every email, known or not.
     fields:

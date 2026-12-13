@@ -273,4 +273,4 @@ operations:
     budget: { soql: 3, dml: 3, cpuMs: 8000 }
 
 jobs:
-  PW_CredentialExpiryJob: { schedule: "nightly 02:30", calls: expireCredentials, batchSize: 200 }
+  PW_CredentialExpiryJob: { schedule: 'nightly 02:30', calls: expireCredentials, batchSize: 200 }

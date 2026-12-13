@@ -5,7 +5,7 @@ module: PRV
 service: ProviderSlots
 cards:
   - id: PRV-001
-    title: "Provider slots service: slots"
+    title: 'Provider slots service: slots'
     section: service
     effort: high
     user_facing: false
@@ -62,11 +62,13 @@ cards:
         - "getSlotStatuses: Each slot's adapter and whether it is ready; budget 1 SOQL, 0 DML, 500 ms CPU"
         - "configureSlot: Pick a slot's adapter; saving checks that the Flow or class exists; budget 2 SOQL, 0
           DML, 1500 ms CPU"
-        - "sendTestRequest: Send a test request through a slot and report whether a result came back; budget 2
-          SOQL, 0 DML, 1500 ms CPU"
-        - "recordGifts: Store gifts from the donation slot; budget 2 SOQL, 1 DML, 1000 ms CPU"
+        - 'sendTestRequest: Send a test request through a slot and report whether a result came back; budget 2
+          SOQL, 0 DML, 1500 ms CPU'
+        - 'recordGifts: Store gifts from the donation slot; budget 2 SOQL, 1 DML, 1000 ms CPU'
         - "getGiveLink: The org's donation link for the Give button, or none when the slot is off; budget 1
           SOQL, 0 DML, 200 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - recordGifts with 200 items in one call stays within its budget
       negative:
@@ -79,10 +81,10 @@ cards:
         - recordGifts refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
           again.")
         - recordGifts refuses with PW_Error_Prv_Replayed_Result ("That result was already recorded.")
-        - "getSlotStatuses runs in user mode: a user with none of the Coordinator, SafetyOfficer, EventStaff
-          permission sets sees no records and changes none"
+        - 'getSlotStatuses runs in user mode: a user with none of the Coordinator, SafetyOfficer, EventStaff
+          permission sets sees no records and changes none'
       guest:
-        - "getGiveLink: works with no session and returns only allow-listed fields of published records"
+        - 'getGiveLink: works with no session and returns only allow-listed fields of published records'
       blue_button: []
       regression:
         api: tests/regression/api/prv/PRV-001.spec.ts
@@ -90,14 +92,14 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: PRV-002
-    title: "Provider slots service: checks"
+    title: 'Provider slots service: checks'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_ProviderSlotsChecksService, implementing PW_IProviderSlotsChecksService from
+    goal: 'Build PW_ProviderSlotsChecksService, implementing PW_IProviderSlotsChecksService from
       score/contracts/provider-slots.yaml: request background checks, take results, and review them. Queries
       go in PW_ProviderSlotsChecksSelector with bind variables and WITH USER_MODE. Also build the Flow action
-      PW_RecordBackgroundCheckResultAction, the REST resource PW_ProviderResultResource."
+      PW_RecordBackgroundCheckResultAction, the REST resource PW_ProviderResultResource.'
     score_slices:
       - score/contracts/provider-slots.yaml#Checks
       - score/model/people.yaml#Contact
@@ -138,17 +140,19 @@ cards:
         - Checks for the Safety Officer, the ones needing review first
         - The Safety Officer clears a check or starts the adverse-action steps with their waiting period
         - "Record background check results is refused: That result doesn't match any request Portwood sent"
-        - "Record background check results is refused: That result was already recorded"
+        - 'Record background check results is refused: That result was already recorded'
     test_plan:
       unit:
-        - "requestBackgroundChecks: Start checks; volunteers without consent get the consent form first;
-          budget 4 SOQL, 2 DML, 2000 ms CPU"
-        - "recordBackgroundCheckResults: Store background check results from Flow, an adapter, or the signed
-          endpoint; budget 2 SOQL, 2 DML, 1500 ms CPU"
-        - "listBackgroundChecks: Checks for the Safety Officer, the ones needing review first; budget 1 SOQL,
-          0 DML, 500 ms CPU"
-        - "reviewBackgroundCheck: The Safety Officer clears a check or starts the adverse-action steps with
-          their waiting period; budget 2 SOQL, 2 DML, 800 ms CPU"
+        - 'requestBackgroundChecks: Start checks; volunteers without consent get the consent form first;
+          budget 4 SOQL, 2 DML, 2000 ms CPU'
+        - 'recordBackgroundCheckResults: Store background check results from Flow, an adapter, or the signed
+          endpoint; budget 2 SOQL, 2 DML, 1500 ms CPU'
+        - 'listBackgroundChecks: Checks for the Safety Officer, the ones needing review first; budget 1 SOQL,
+          0 DML, 500 ms CPU'
+        - 'reviewBackgroundCheck: The Safety Officer clears a check or starts the adverse-action steps with
+          their waiting period; budget 2 SOQL, 2 DML, 800 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - recordBackgroundCheckResults with 200 items in one call stays within its budget
         - listBackgroundChecks with 200 items in one call stays within its budget
@@ -166,8 +170,8 @@ cards:
         - reviewBackgroundCheck refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
           removed.")
         - reviewBackgroundCheck refuses with PW_Error_Prv_Waiting_Period ("The waiting period isn't over yet.")
-        - "requestBackgroundChecks runs in user mode: a user with none of the Coordinator, SafetyOfficer,
-          EventStaff permission sets sees no records and changes none"
+        - 'requestBackgroundChecks runs in user mode: a user with none of the Coordinator, SafetyOfficer,
+          EventStaff permission sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -176,14 +180,14 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: PRV-003
-    title: "Provider slots service: payments"
+    title: 'Provider slots service: payments'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_ProviderSlotsPaymentsService, implementing PW_IProviderSlotsPaymentsService from
+    goal: 'Build PW_ProviderSlotsPaymentsService, implementing PW_IProviderSlotsPaymentsService from
       score/contracts/provider-slots.yaml: checkout requests and payment results for paid registrations.
       Queries go in PW_ProviderSlotsPaymentsSelector with bind variables and WITH USER_MODE. Also build the
-      Flow action PW_RecordPaymentAction."
+      Flow action PW_RecordPaymentAction.'
     score_slices:
       - score/contracts/provider-slots.yaml#Payments
       - score/model/engagement.yaml#PW_Message__c
@@ -219,10 +223,12 @@ cards:
         - Store payment results and confirm or release the registrations
     test_plan:
       unit:
-        - "requestCheckout: Publish a checkout request for paid registrations; budget 3 SOQL, 1 DML, 1500 ms
-          CPU"
-        - "recordPaymentResults: Store payment results and confirm or release the registrations; budget 3
-          SOQL, 3 DML, 1500 ms CPU"
+        - 'requestCheckout: Publish a checkout request for paid registrations; budget 3 SOQL, 1 DML, 1500 ms
+          CPU'
+        - 'recordPaymentResults: Store payment results and confirm or release the registrations; budget 3
+          SOQL, 3 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - requestCheckout with 200 items in one call stays within its budget
         - recordPaymentResults with 200 items in one call stays within its budget
@@ -242,7 +248,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: PRV-004
-    title: "Provider slots service: stipends"
+    title: 'Provider slots service: stipends'
     section: service
     effort: high
     user_facing: false
@@ -302,16 +308,18 @@ cards:
         - ProviderSlots stipends refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "submitMyExpenseClaim: The signed-in volunteer claims mileage or an expense with a receipt photo;
-          budget 2 SOQL, 3 DML, 1500 ms CPU"
-        - "listExpenseClaims: Claims waiting for approval; budget 1 SOQL, 0 DML, 300 ms CPU"
-        - "decideExpenseClaims: Approve or reject claims; budget 2 SOQL, 2 DML, 1000 ms CPU"
-        - "buildPayoutBatch: Gather approved stipends and claims for a period into payouts, checking
-          year-to-date thresholds; budget 5 SOQL, 3 DML, 6000 ms CPU"
+        - 'submitMyExpenseClaim: The signed-in volunteer claims mileage or an expense with a receipt photo;
+          budget 2 SOQL, 3 DML, 1500 ms CPU'
+        - 'listExpenseClaims: Claims waiting for approval; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'decideExpenseClaims: Approve or reject claims; budget 2 SOQL, 2 DML, 1000 ms CPU'
+        - 'buildPayoutBatch: Gather approved stipends and claims for a period into payouts, checking
+          year-to-date thresholds; budget 5 SOQL, 3 DML, 6000 ms CPU'
         - "exportPayoutCsv: A CSV of a payout batch for the org's accounts payable tool; budget 2 SOQL, 1 DML,
           3000 ms CPU"
         - "recordPayoutResults: Store payout results from the org's payment tool; budget 2 SOQL, 3 DML, 1500
           ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - listExpenseClaims with 200 items in one call stays within its budget
         - decideExpenseClaims with 200 items in one call stays within its budget
@@ -329,11 +337,11 @@ cards:
         - recordPayoutResults refuses with PW_Error_Prv_Unknown_Request ("That result doesn't match any
           request Portwood sent.")
         - recordPayoutResults refuses with PW_Error_Prv_Replayed_Result ("That result was already recorded.")
-        - "listExpenseClaims runs in user mode: a user with none of the Coordinator, SafetyOfficer, EventStaff
-          permission sets sees no records and changes none"
+        - 'listExpenseClaims runs in user mode: a user with none of the Coordinator, SafetyOfficer, EventStaff
+          permission sets sees no records and changes none'
       guest:
-        - "submitMyExpenseClaim: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'submitMyExpenseClaim: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
         - "submitMyExpenseClaim: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
       blue_button: []
@@ -349,8 +357,8 @@ cards:
     user_facing: true
     screens:
       - provider-slots
-    goal: "Provider slots: see each slot (background checks, payments, donations, stipends), pick the adapter, and
-      send a test request."
+    goal: 'Provider slots: see each slot (background checks, payments, donations, stipends), pick the adapter, and
+      send a test request.'
     score_slices:
       - score/contracts/provider-slots.yaml#getSlotStatuses
       - score/contracts/provider-slots.yaml#configureSlot
@@ -371,6 +379,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/provider-slots/ProviderSlotsScreen.test.tsx
       - tests/regression/ui/prv/PRV-005.spec.ts
       - tests/regression/api/prv/PRV-005.spec.ts
+      - tests/journeys/docs/connect-a-background-check-or-payment-provider.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -394,13 +403,13 @@ cards:
         - calls ProviderSlots.sendTestRequest through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from getSlotStatuses stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from getSlotStatuses stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Prv_Bad_Adapter message in plain words on the step when an operation fails with it
         - shows the PW_Error_Prv_Slot_Not_Ready message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -416,13 +425,13 @@ cards:
       steps:
         - do: Open Providers from the Console menu.
           screen: The four slots
-          link: "{{org}}/app/c__PW_Console#/providers"
+          link: '{{org}}/lightning/n/PW_Console#/providers'
         - do: Click Set up on a slot and pick the adapter.
           screen: The setup box
-          link: "{{org}}/app/c__PW_Console#/providers"
+          link: '{{org}}/lightning/n/PW_Console#/providers'
         - do: Click Send test.
           screen: The test result
-          link: "{{org}}/app/c__PW_Console#/providers"
+          link: '{{org}}/lightning/n/PW_Console#/providers'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -455,6 +464,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/background-checks/BackgroundChecksScreen.test.tsx
       - tests/regression/ui/prv/PRV-006.spec.ts
       - tests/regression/api/prv/PRV-006.spec.ts
+      - tests/journeys/docs/run-background-checks.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -478,8 +488,8 @@ cards:
         - calls ProviderSlots.reviewBackgroundCheck through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from requestBackgroundChecks stays usable: paged, sorted, and reachable by
-          keyboard"
+        - 'a list of 200 rows from requestBackgroundChecks stays usable: paged, sorted, and reachable by
+          keyboard'
       negative:
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Prv_Slot_Not_Ready message in plain words on the step when an operation fails
@@ -487,7 +497,7 @@ cards:
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - shows the PW_Error_Prv_Waiting_Period message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -504,13 +514,13 @@ cards:
       steps:
         - do: Open Providers and click Background checks.
           screen: The Background checks list
-          link: "{{org}}/app/c__PW_Console#/providers/checks"
+          link: '{{org}}/lightning/n/PW_Console#/providers/checks'
         - do: Click Request and pick people.
           screen: The Request box
-          link: "{{org}}/app/c__PW_Console#/providers/checks"
+          link: '{{org}}/lightning/n/PW_Console#/providers/checks'
         - do: Open a result that needs review and decide.
           screen: The review box
-          link: "{{org}}/app/c__PW_Console#/providers/checks"
+          link: '{{org}}/lightning/n/PW_Console#/providers/checks'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -521,8 +531,8 @@ cards:
     user_facing: true
     screens:
       - stipends
-    goal: "Expense claims and stipend payouts: approve claims, build a payout batch, and download it as a CSV for
-      the payment provider."
+    goal: 'Expense claims and stipend payouts: approve claims, build a payout batch, and download it as a CSV for
+      the payment provider.'
     score_slices:
       - score/contracts/provider-slots.yaml#listExpenseClaims
       - score/contracts/provider-slots.yaml#decideExpenseClaims
@@ -545,6 +555,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/stipends/StipendsScreen.test.tsx
       - tests/regression/ui/prv/PRV-007.spec.ts
       - tests/regression/api/prv/PRV-007.spec.ts
+      - tests/journeys/docs/pay-stipends-and-expenses.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -569,14 +580,14 @@ cards:
         - calls ProviderSlots.exportPayoutCsv through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listExpenseClaims stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listExpenseClaims stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Prv_Slot_Not_Ready message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -593,13 +604,13 @@ cards:
       steps:
         - do: Open Providers and click Stipends.
           screen: The claims list
-          link: "{{org}}/app/c__PW_Console#/providers/stipends"
+          link: '{{org}}/lightning/n/PW_Console#/providers/stipends'
         - do: Check claims and click Approve.
           screen: Two claims checked
-          link: "{{org}}/app/c__PW_Console#/providers/stipends"
+          link: '{{org}}/lightning/n/PW_Console#/providers/stipends'
         - do: Click Build payout and then Download CSV.
           screen: The payout batch with Download CSV outlined
-          link: "{{org}}/app/c__PW_Console#/providers/stipends"
+          link: '{{org}}/lightning/n/PW_Console#/providers/stipends'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -629,6 +640,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/give-and-claims/GiveAndClaimsScreen.test.tsx
       - tests/regression/ui/prv/PRV-008.spec.ts
       - tests/regression/api/prv/PRV-008.spec.ts
+      - tests/journeys/docs/give-or-claim-expenses.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -655,7 +667,7 @@ cards:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Feature_Off message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -677,10 +689,10 @@ cards:
       steps:
         - do: Click Give to open the giving page.
           screen: The Give button
-          link: "{{site}}/#/give"
+          link: '{{site}}/#/give'
         - do: Click Claim expenses and add a receipt.
           screen: The claim form
-          link: "{{site}}/#/give"
+          link: '{{site}}/#/give'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -707,6 +719,7 @@ cards:
       - force-app/core/main/default/lwc/pwBackgroundCheckReview/__tests__/pwBackgroundCheckReview.test.js
       - tests/regression/ui/prv/PRV-009.spec.ts
       - tests/regression/api/prv/PRV-009.spec.ts
+      - tests/journeys/docs/review-a-background-check-result.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -745,10 +758,10 @@ cards:
       steps:
         - do: Open a Background Check record.
           screen: The Review card
-          link: "{{org}}/lightning/o/PW_Background_Check__c/list"
+          link: '{{org}}/lightning/o/PW_Background_Check__c/list'
         - do: Pick Cleared or Not cleared and save.
           screen: The decision
-          link: "{{org}}/lightning/o/PW_Background_Check__c/list"
+          link: '{{org}}/lightning/o/PW_Background_Check__c/list'
     budget:
       ci_attempts: 3
       changed_lines: 400

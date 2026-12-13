@@ -185,7 +185,8 @@ operations:
     inputs:
       actions: List<RosterAction>
     output: List<RosterActionResult>
-    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today]
+    errors:
+      [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today]
     reads: [Assignment, Shift]
     writes: [Assignment]
     publishes: [AssignmentChanged]
@@ -248,7 +249,14 @@ operations:
     inputs:
       request: SelfCheckInRequest
     output: RosterActionResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Bad_Code, PW_Error_Hrs_Too_Far, PW_Error_Hrs_Shift_Not_Today, PW_Error_Rate_Limited]
+    errors:
+      [
+        PW_Error_Not_Authorized,
+        PW_Error_Hrs_Bad_Code,
+        PW_Error_Hrs_Too_Far,
+        PW_Error_Hrs_Shift_Not_Today,
+        PW_Error_Rate_Limited
+      ]
     reads: [Shift, Location, Assignment]
     writes: [Assignment]
     publishes: [AssignmentChanged]
@@ -376,4 +384,4 @@ operations:
     budget: { soql: 4, dml: 1, cpuMs: 5000, rows: 40000 }
 
 jobs:
-  PW_HoursRollupJob: { schedule: "nightly 01:00", calls: recalculateTotals, batchSize: 200 }
+  PW_HoursRollupJob: { schedule: 'nightly 01:00', calls: recalculateTotals, batchSize: 200 }

@@ -62,19 +62,21 @@ cards:
         - Staff move chosen people off the waitlist onto the shift, even past the line order
         - Staff put the line for one shift in a new order
         - Tell the signed-in person their place in line for a shift
-        - "Promote manually is refused: That person is not on the waitlist for this shift"
-        - "Reorder waitlist is refused: The waitlist changed while you were sorting it. Reload and try again"
+        - 'Promote manually is refused: That person is not on the waitlist for this shift'
+        - 'Reorder waitlist is refused: The waitlist changed while you were sorting it. Reload and try again'
         - Waitlist core refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "listWaitlist: List the line for a shift in order; budget 3 SOQL, 0 DML, 800 ms CPU"
-        - "promoteNext: Fill open spots on these shifts from their waitlists, skipping anyone no longer
-          eligible; budget 14 SOQL, 3 DML, 5000 ms CPU"
-        - "promoteManually: Staff move chosen people off the waitlist onto the shift, even past the line
-          order; budget 12 SOQL, 3 DML, 3000 ms CPU"
-        - "reorderWaitlist: Staff put the line for one shift in a new order; budget 2 SOQL, 1 DML, 800 ms CPU"
-        - "getMyWaitlistPlace: Tell the signed-in person their place in line for a shift; budget 2 SOQL, 0
-          DML, 300 ms CPU"
+        - 'listWaitlist: List the line for a shift in order; budget 3 SOQL, 0 DML, 800 ms CPU'
+        - 'promoteNext: Fill open spots on these shifts from their waitlists, skipping anyone no longer
+          eligible; budget 14 SOQL, 3 DML, 5000 ms CPU'
+        - 'promoteManually: Staff move chosen people off the waitlist onto the shift, even past the line
+          order; budget 12 SOQL, 3 DML, 3000 ms CPU'
+        - 'reorderWaitlist: Staff put the line for one shift in a new order; budget 2 SOQL, 1 DML, 800 ms CPU'
+        - 'getMyWaitlistPlace: Tell the signed-in person their place in line for a shift; budget 2 SOQL, 0
+          DML, 300 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - promoteNext with 200 items in one call stays within its budget
         - promoteManually with 200 items in one call stays within its budget
@@ -91,11 +93,11 @@ cards:
           instead.")
         - reorderWaitlist refuses with PW_Error_Wtl_Order_Mismatch ("The waitlist changed while you were
           sorting it. Reload and try again.")
-        - "listWaitlist runs in user mode: a user with none of the Coordinator, ShiftLead, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'listWaitlist runs in user mode: a user with none of the Coordinator, ShiftLead, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest:
-        - "getMyWaitlistPlace: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'getMyWaitlistPlace: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
         - "getMyWaitlistPlace: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
       blue_button: []
@@ -111,8 +113,8 @@ cards:
     user_facing: true
     screens:
       - waitlist
-    goal: "The waitlist for a full shift: see who is waiting in order, move people up or down, and promote someone
-      by hand."
+    goal: 'The waitlist for a full shift: see who is waiting in order, move people up or down, and promote someone
+      by hand.'
     score_slices:
       - score/contracts/waitlist.yaml#listWaitlist
       - score/contracts/waitlist.yaml#promoteManually
@@ -133,6 +135,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/waitlist/WaitlistScreen.test.tsx
       - tests/regression/ui/wtl/WTL-002.spec.ts
       - tests/regression/api/wtl/WTL-002.spec.ts
+      - tests/journeys/docs/work-the-waitlist.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -156,7 +159,7 @@ cards:
         - calls Waitlist.reorderWaitlist through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listWaitlist stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listWaitlist stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
@@ -165,7 +168,7 @@ cards:
         - shows the PW_Error_Asg_Shift_Full message in plain words on the step when an operation fails with it
         - shows the PW_Error_Wtl_Order_Mismatch message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -182,13 +185,13 @@ cards:
       steps:
         - do: Open a full shift and click Waitlist.
           screen: A full shift with the Waitlist tab outlined
-          link: "{{org}}/app/c__PW_Console#/shifts/waitlist"
+          link: '{{org}}/lightning/n/PW_Console#/shifts/waitlist'
         - do: Drag a person up or down, or use the arrow buttons.
           screen: The waitlist with a person moved up
-          link: "{{org}}/app/c__PW_Console#/shifts/waitlist"
+          link: '{{org}}/lightning/n/PW_Console#/shifts/waitlist'
         - do: Click Promote to give a person the spot.
           screen: The Promote button on one row
-          link: "{{org}}/app/c__PW_Console#/shifts/waitlist"
+          link: '{{org}}/lightning/n/PW_Console#/shifts/waitlist'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -217,6 +220,7 @@ cards:
       - force-app/core/main/default/lwc/pwWaitlist/__tests__/pwWaitlist.test.js
       - tests/regression/ui/wtl/WTL-003.spec.ts
       - tests/regression/api/wtl/WTL-003.spec.ts
+      - tests/journeys/docs/work-the-waitlist-from-a-shift-record.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -258,10 +262,10 @@ cards:
       steps:
         - do: Open a full Shift record.
           screen: The Waitlist card
-          link: "{{org}}/lightning/o/PW_Shift__c/list"
+          link: '{{org}}/lightning/o/PW_Shift__c/list'
         - do: Click Promote next to a person.
           screen: The Promote button
-          link: "{{org}}/lightning/o/PW_Shift__c/list"
+          link: '{{org}}/lightning/o/PW_Shift__c/list'
     budget:
       ci_attempts: 3
       changed_lines: 400

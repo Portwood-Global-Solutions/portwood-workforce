@@ -10,9 +10,9 @@ cards:
     user_facing: true
     screens:
       - console-shell
-    goal: "Make every Movement 1 screen pluggable without touching shared files: routes and menu entries come from
+    goal: 'Make every Movement 1 screen pluggable without touching shared files: routes and menu entries come from
       each screen folder (src/screens/<key>/route.tsx), and one provider hands screens the generated Console
-      client on the mock transport."
+      client on the mock transport.'
     score_slices:
       - score/contracts/insights.yaml#getHomeTodos
       - score/labels/console-shell.yaml
@@ -34,6 +34,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/ApiProvider.test.tsx
       - tests/regression/ui/con/CON-001.spec.ts
       - tests/regression/api/con/CON-001.spec.ts
+      - tests/journeys/docs/find-your-way-around-the-console.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -54,9 +55,9 @@ cards:
         - calls Insights.getHomeTodos through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from getHomeTodos stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from getHomeTodos stays usable: paged, sorted, and reachable by keyboard'
       negative:
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -72,13 +73,13 @@ cards:
       steps:
         - do: Open the Console from the App Launcher.
           screen: The App Launcher with Portwood Console outlined
-          link: "{{org}}/app/c__PW_Console#/"
+          link: '{{org}}/lightning/n/PW_Console#/'
         - do: Use the menu on the left to pick a task.
           screen: The Console menu with its sections
-          link: "{{org}}/app/c__PW_Console#/"
+          link: '{{org}}/lightning/n/PW_Console#/'
         - do: Click Help to open the article for the screen you are on.
           screen: The help panel open beside a screen
-          link: "{{org}}/app/c__PW_Console#/"
+          link: '{{org}}/lightning/n/PW_Console#/'
     budget:
       ci_attempts: 3
       changed_lines: 400

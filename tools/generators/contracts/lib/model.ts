@@ -5,7 +5,17 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 
-export const PRIMITIVES = ['Id', 'String', 'Boolean', 'Integer', 'Long', 'Decimal', 'Double', 'Date', 'Datetime'] as const;
+export const PRIMITIVES = [
+    'Id',
+    'String',
+    'Boolean',
+    'Integer',
+    'Long',
+    'Decimal',
+    'Double',
+    'Date',
+    'Datetime'
+] as const;
 export type Primitive = (typeof PRIMITIVES)[number];
 
 export const CALLERS = ['staff', 'guestToken', 'leadToken', 'kioskToken', 'public', 'system'] as const;
@@ -15,7 +25,14 @@ export const TOKEN_CALLERS: readonly Caller[] = ['guestToken', 'leadToken', 'kio
 export const EXPOSURES = ['aura', 'invocable', 'rest', 'internal'] as const;
 export type Exposure = (typeof EXPOSURES)[number];
 
-export const ACCESS = ['Admin', 'Coordinator', 'ShiftLead', 'EventStaff', 'ChapterCoordinator', 'SafetyOfficer'] as const;
+export const ACCESS = [
+    'Admin',
+    'Coordinator',
+    'ShiftLead',
+    'EventStaff',
+    'ChapterCoordinator',
+    'SafetyOfficer'
+] as const;
 
 /** The identity scope each token caller needs (the PW_Identity.SCOPE_* constants). */
 export const SCOPE_OF: Readonly<Record<string, string>> = {
@@ -391,7 +408,10 @@ export function loadContracts(root: string): ContractSet {
         for (const def of contract.enums) {
             const prior = set.enums.get(def.name) ?? set.types.get(def.name);
             if (prior) {
-                set.problems.push({ file: path, message: `enum ${def.name} clashes with ${prior.name} in ${prior.source}` });
+                set.problems.push({
+                    file: path,
+                    message: `enum ${def.name} clashes with ${prior.name} in ${prior.source}`
+                });
             }
             set.enums.set(def.name, def);
         }

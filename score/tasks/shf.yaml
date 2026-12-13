@@ -5,13 +5,13 @@ module: SHF
 service: ShiftGeneration
 cards:
   - id: SHF-001
-    title: "Shift generation service: programs"
+    title: 'Shift generation service: programs'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_ShiftGenerationProgramsService, implementing PW_IShiftGenerationProgramsService from
+    goal: 'Build PW_ShiftGenerationProgramsService, implementing PW_IShiftGenerationProgramsService from
       score/contracts/shift-generation.yaml: programs and roles. Queries go in
-      PW_ShiftGenerationProgramsSelector with bind variables and WITH USER_MODE."
+      PW_ShiftGenerationProgramsSelector with bind variables and WITH USER_MODE.'
     score_slices:
       - score/contracts/shift-generation.yaml#Programs
       - score/model/programs.yaml#PW_Chapter__c
@@ -47,14 +47,16 @@ cards:
         - Save the New program wizard's answers as a draft program with its roles and requirements
         - Make a program active, ready for shifts
         - Programs with their staffing at a glance (Programs list, wizards' first step)
-        - "Publish program is refused: Add at least one role before you publish"
+        - 'Publish program is refused: Add at least one role before you publish'
     test_plan:
       unit:
         - "saveProgramDraft: Save the New program wizard's answers as a draft program with its roles and
           requirements; budget 5 SOQL, 4 DML, 1500 ms CPU"
-        - "publishProgram: Make a program active, ready for shifts; budget 3 SOQL, 1 DML, 500 ms CPU"
+        - 'publishProgram: Make a program active, ready for shifts; budget 3 SOQL, 1 DML, 500 ms CPU'
         - "listPrograms: Programs with their staffing at a glance (Programs list, wizards' first step); budget
           3 SOQL, 0 DML, 1000 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - saveProgramDraft with 200 related records in the org stays within its budget
       negative:
@@ -62,8 +64,8 @@ cards:
           in red.")
         - publishProgram refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
         - publishProgram refuses with PW_Error_Shf_No_Roles ("Add at least one role before you publish.")
-        - "saveProgramDraft runs in user mode: a user with none of the Coordinator, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'saveProgramDraft runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -72,14 +74,14 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SHF-002
-    title: "Shift generation service: patterns"
+    title: 'Shift generation service: patterns'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_ShiftGenerationPatternsService, implementing PW_IShiftGenerationPatternsService from
+    goal: 'Build PW_ShiftGenerationPatternsService, implementing PW_IShiftGenerationPatternsService from
       score/contracts/shift-generation.yaml: recurring schedules and the generator that makes shifts ahead.
       Queries go in PW_ShiftGenerationPatternsSelector with bind variables and WITH USER_MODE. Also build the
-      nightly 00:30 job PW_ShiftGenerationJob."
+      nightly 00:30 job PW_ShiftGenerationJob.'
     score_slices:
       - score/contracts/shift-generation.yaml#Patterns
       - score/model/programs.yaml#PW_Closed_Date__c
@@ -117,15 +119,17 @@ cards:
         - Save a schedule and generate its shifts for the weeks ahead
         - Nightly, extend each active pattern so it always has shifts the set number of weeks ahead
         - "Preview pattern is refused: We couldn't read that repeat pattern. Pick the days again"
-        - "Preview pattern is refused: That schedule makes too many shifts at once. Pick fewer weeks"
+        - 'Preview pattern is refused: That schedule makes too many shifts at once. Pick fewer weeks'
     test_plan:
       unit:
-        - "previewPattern: Show the shifts a schedule would make, with skipped closed dates, before Publish;
-          budget 3 SOQL, 0 DML, 2000 ms CPU"
-        - "publishPattern: Save a schedule and generate its shifts for the weeks ahead; budget 4 SOQL, 2 DML,
-          4000 ms CPU"
-        - "generateShifts: Nightly, extend each active pattern so it always has shifts the set number of weeks
-          ahead; budget 4 SOQL, 1 DML, 8000 ms CPU"
+        - 'previewPattern: Show the shifts a schedule would make, with skipped closed dates, before Publish;
+          budget 3 SOQL, 0 DML, 2000 ms CPU'
+        - 'publishPattern: Save a schedule and generate its shifts for the weeks ahead; budget 4 SOQL, 2 DML,
+          4000 ms CPU'
+        - 'generateShifts: Nightly, extend each active pattern so it always has shifts the set number of weeks
+          ahead; budget 4 SOQL, 1 DML, 8000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - generateShifts with 200 items in one call stays within its budget
         - PW_ShiftGenerationJob over 200 records in one batch stays within the budget of generateShifts
@@ -138,8 +142,8 @@ cards:
           once. Pick fewer weeks.")
         - generateShifts refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
           again.")
-        - "previewPattern runs in user mode: a user with none of the Coordinator, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'previewPattern runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -148,13 +152,13 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SHF-003
-    title: "Shift generation service: calendar"
+    title: 'Shift generation service: calendar'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_ShiftGenerationCalendarService, implementing PW_IShiftGenerationCalendarService from
+    goal: 'Build PW_ShiftGenerationCalendarService, implementing PW_IShiftGenerationCalendarService from
       score/contracts/shift-generation.yaml: one-off shifts, the calendar, bulk edit, copy, and cancel.
-      Queries go in PW_ShiftGenerationCalendarSelector with bind variables and WITH USER_MODE."
+      Queries go in PW_ShiftGenerationCalendarSelector with bind variables and WITH USER_MODE.'
     score_slices:
       - score/contracts/shift-generation.yaml#Calendar
       - score/model/scheduling.yaml#PW_Assignment__c
@@ -197,21 +201,23 @@ cards:
         - Copy shifts to new dates
         - Cancel shifts, tell everyone on them, and offer open shifts in the same role
         - Cancel every shift and event at a location for one day and notify everyone affected
-        - "Create shift is refused: This shift ends before it starts"
-        - "Update shifts is refused: More people are already signed up than that. Raise the number or move
-          people first"
+        - 'Create shift is refused: This shift ends before it starts'
+        - 'Update shifts is refused: More people are already signed up than that. Raise the number or move
+          people first'
     test_plan:
       unit:
-        - "createShift: Make one shift by hand; budget 3 SOQL, 1 DML, 500 ms CPU"
-        - "listCalendar: Shifts for the calendar, colored by fill rate on the screen; budget 2 SOQL, 0 DML,
-          1500 ms CPU"
-        - "updateShifts: Change time, place, capacity, role, or visibility for many shifts at once (also drag
-          to reschedule); budget 4 SOQL, 2 DML, 2500 ms CPU"
-        - "copyShifts: Copy shifts to new dates; budget 3 SOQL, 1 DML, 2500 ms CPU"
-        - "cancelShifts: Cancel shifts, tell everyone on them, and offer open shifts in the same role; budget
-          6 SOQL, 3 DML, 4000 ms CPU"
-        - "cancelLocationDay: Cancel every shift and event at a location for one day and notify everyone
-          affected; budget 8 SOQL, 4 DML, 6000 ms CPU"
+        - 'createShift: Make one shift by hand; budget 3 SOQL, 1 DML, 500 ms CPU'
+        - 'listCalendar: Shifts for the calendar, colored by fill rate on the screen; budget 2 SOQL, 0 DML,
+          1500 ms CPU'
+        - 'updateShifts: Change time, place, capacity, role, or visibility for many shifts at once (also drag
+          to reschedule); budget 4 SOQL, 2 DML, 2500 ms CPU'
+        - 'copyShifts: Copy shifts to new dates; budget 3 SOQL, 1 DML, 2500 ms CPU'
+        - 'cancelShifts: Cancel shifts, tell everyone on them, and offer open shifts in the same role; budget
+          6 SOQL, 3 DML, 4000 ms CPU'
+        - 'cancelLocationDay: Cancel every shift and event at a location for one day and notify everyone
+          affected; budget 8 SOQL, 4 DML, 6000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - createShift with 200 related records in the org stays within its budget
       negative:
@@ -226,8 +232,8 @@ cards:
           Pick fewer weeks.")
         - cancelLocationDay refuses with PW_Error_Not_Found ("We couldn't find that. It may have been
           removed.")
-        - "createShift runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
-          sets sees no records and changes none"
+        - 'createShift runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -263,6 +269,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/program-wizard/ProgramWizardScreen.test.tsx
       - tests/regression/ui/shf/SHF-004.spec.ts
       - tests/regression/api/shf/SHF-004.spec.ts
+      - tests/journeys/docs/start-a-new-program.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -286,12 +293,12 @@ cards:
         - calls ShiftGeneration.listPrograms through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listPrograms stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listPrograms stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - shows the PW_Error_Shf_No_Roles message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Publish and calls ShiftGeneration.saveProgramDraft
@@ -309,16 +316,16 @@ cards:
       steps:
         - do: Click New Program on the Programs screen.
           screen: The Programs screen with New Program outlined
-          link: "{{org}}/app/c__PW_Console#/programs/new"
+          link: '{{org}}/lightning/n/PW_Console#/programs/new'
         - do: Name the program and pick its location.
           screen: The About this program step
-          link: "{{org}}/app/c__PW_Console#/programs/new"
+          link: '{{org}}/lightning/n/PW_Console#/programs/new'
         - do: Add the roles people can sign up for.
           screen: The Roles step with two roles
-          link: "{{org}}/app/c__PW_Console#/programs/new"
+          link: '{{org}}/lightning/n/PW_Console#/programs/new'
         - do: Check your answers and click Publish.
           screen: The Review step with Publish outlined
-          link: "{{org}}/app/c__PW_Console#/programs/new"
+          link: '{{org}}/lightning/n/PW_Console#/programs/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -329,8 +336,8 @@ cards:
     user_facing: true
     screens:
       - schedule-wizard
-    goal: "The recurring schedule wizard: pick a role, days, times, and how far ahead to make shifts; preview the
-      dates (closed dates skipped) and publish."
+    goal: 'The recurring schedule wizard: pick a role, days, times, and how far ahead to make shifts; preview the
+      dates (closed dates skipped) and publish.'
     score_slices:
       - score/contracts/shift-generation.yaml#previewPattern
       - score/contracts/shift-generation.yaml#publishPattern
@@ -351,6 +358,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/schedule-wizard/ScheduleWizardScreen.test.tsx
       - tests/regression/ui/shf/SHF-005.spec.ts
       - tests/regression/api/shf/SHF-005.spec.ts
+      - tests/journeys/docs/plan-a-recurring-schedule.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -374,13 +382,13 @@ cards:
         - calls ShiftGeneration.listPrograms through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from previewPattern stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from previewPattern stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Shf_Bad_Rule message in plain words on the step when an operation fails with it
         - shows the PW_Error_Shf_Too_Many_Shifts message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Publish and calls ShiftGeneration.publishPattern
@@ -399,19 +407,19 @@ cards:
       steps:
         - do: Click New Schedule on the Calendar screen.
           screen: The Calendar with New Schedule outlined
-          link: "{{org}}/app/c__PW_Console#/schedules/new"
+          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
         - do: Pick the program and role.
           screen: The Role step
-          link: "{{org}}/app/c__PW_Console#/schedules/new"
+          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
         - do: Pick the days and the start and end times.
           screen: The When step with Saturday 9 to 12
-          link: "{{org}}/app/c__PW_Console#/schedules/new"
+          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
         - do: Check the dates in the preview.
           screen: The Preview step listing the first eight shifts
-          link: "{{org}}/app/c__PW_Console#/schedules/new"
+          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
         - do: Click Publish.
           screen: The Review step with Publish outlined
-          link: "{{org}}/app/c__PW_Console#/schedules/new"
+          link: '{{org}}/lightning/n/PW_Console#/schedules/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -422,8 +430,8 @@ cards:
     user_facing: true
     screens:
       - calendar
-    goal: "The shift calendar: see shifts by week, add a one-off shift, edit or copy many at once, cancel shifts,
-      and close a location for a day."
+    goal: 'The shift calendar: see shifts by week, add a one-off shift, edit or copy many at once, cancel shifts,
+      and close a location for a day.'
     score_slices:
       - score/contracts/shift-generation.yaml#listCalendar
       - score/contracts/shift-generation.yaml#createShift
@@ -450,6 +458,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/calendar/CalendarScreen.test.tsx
       - tests/regression/ui/shf/SHF-006.spec.ts
       - tests/regression/api/shf/SHF-006.spec.ts
+      - tests/journeys/docs/manage-shifts-on-the-calendar.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -475,7 +484,7 @@ cards:
         - calls ShiftGeneration.cancelShifts through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listCalendar stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listCalendar stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Shf_Ends_Before_Start message in plain words on the step when an operation fails
@@ -485,7 +494,7 @@ cards:
           fails with it
         - shows the PW_Error_Shf_Too_Many_Shifts message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -502,16 +511,16 @@ cards:
       steps:
         - do: Open Calendar from the Console menu.
           screen: The Calendar showing one week
-          link: "{{org}}/app/c__PW_Console#/calendar"
+          link: '{{org}}/lightning/n/PW_Console#/calendar'
         - do: Click a shift to change its time or spots.
           screen: A shift open in the side panel
-          link: "{{org}}/app/c__PW_Console#/calendar"
+          link: '{{org}}/lightning/n/PW_Console#/calendar'
         - do: Pick several shifts and click Copy to next week.
           screen: Three shifts picked with Copy outlined
-          link: "{{org}}/app/c__PW_Console#/calendar"
+          link: '{{org}}/lightning/n/PW_Console#/calendar'
         - do: Click Close for a day to cancel all shifts at a place.
           screen: The Close for a day box
-          link: "{{org}}/app/c__PW_Console#/calendar"
+          link: '{{org}}/lightning/n/PW_Console#/calendar'
     budget:
       ci_attempts: 3
       changed_lines: 400

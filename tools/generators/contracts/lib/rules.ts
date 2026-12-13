@@ -135,7 +135,9 @@ function checkOperation(op: Operation, contract: Contract, set: ContractSet, add
         add(`${where}: a public caller needs rest exposure`);
     }
     if (op.exposure.includes('rest') && !op.rest && tokens.length === 0 && !op.callers.includes('public')) {
-        add(`${where}: rest exposure without a guest, lead, kiosk, or public caller needs a hand-built class (rest: PW_<Name>Resource)`);
+        add(
+            `${where}: rest exposure without a guest, lead, kiosk, or public caller needs a hand-built class (rest: PW_<Name>Resource)`
+        );
     }
     if (op.exposure.includes('aura') && !op.callers.includes('staff')) {
         add(`${where}: aura exposure needs the staff caller`);
@@ -178,7 +180,14 @@ function checkOperation(op: Operation, contract: Contract, set: ContractSet, add
         add(`${where}: output is required`);
     }
     const budget = op.budget;
-    if (!(budget.soql >= 0 && budget.soql <= 100 && budget.dml >= 0 && budget.dml <= 150 && budget.cpuMs > 0 && budget.cpuMs <= 10000)) {
+    if (!(
+        budget.soql >= 0 &&
+        budget.soql <= 100 &&
+        budget.dml >= 0 &&
+        budget.dml <= 150 &&
+        budget.cpuMs > 0 &&
+        budget.cpuMs <= 10000
+    )) {
         add(`${where}: budget needs soql 0-100, dml 0-150, and cpuMs 1-10000`);
     }
     for (const key of op.errors) {
@@ -205,7 +214,11 @@ function checkOperation(op: Operation, contract: Contract, set: ContractSet, add
 /** Checks every contract and returns the problems found, on top of any from loading. */
 export function checkContracts(set: ContractSet): Problem[] {
     const problems: Problem[] = [...set.problems];
-    const seen = { service: new Map<string, string>(), module: new Map<string, string>(), folder: new Map<string, string>() };
+    const seen = {
+        service: new Map<string, string>(),
+        module: new Map<string, string>(),
+        folder: new Map<string, string>()
+    };
     const usedErrors = new Set<string>();
     for (const contract of set.contracts) {
         const add = (message: string): void => {
@@ -338,20 +351,31 @@ export function checkContracts(set: ContractSet): Problem[] {
     }
     for (const def of set.enums.values()) {
         if (RESERVED_TS_NAMES.includes(def.name)) {
-            problems.push({ file: def.source, message: `enum ${def.name} clashes with a name the generated client uses` });
+            problems.push({
+                file: def.source,
+                message: `enum ${def.name} clashes with a name the generated client uses`
+            });
         }
     }
     for (const [key, error] of set.errors) {
         if (!ERROR_KEY.test(key) || key.length > MAX_LABEL_NAME) {
-            problems.push({ file: error.source, message: `error key ${key} should be PW_Error_<Words_Joined>, at most ${MAX_LABEL_NAME} characters` });
+            problems.push({
+                file: error.source,
+                message: `error key ${key} should be PW_Error_<Words_Joined>, at most ${MAX_LABEL_NAME} characters`
+            });
         }
         if (!error.text || error.text.length > 1000) {
-            problems.push({ file: error.source, message: `error ${key} needs plain-language text under 1000 characters` });
+            problems.push({
+                file: error.source,
+                message: `error ${key} needs plain-language text under 1000 characters`
+            });
         }
-        if (!usedErrors.has(key) && !['PW_Error_Not_Implemented', 'PW_Error_Unexpected', 'PW_Error_Stale_Record'].includes(key)) {
+        if (
+            !usedErrors.has(key) &&
+            !['PW_Error_Not_Implemented', 'PW_Error_Unexpected', 'PW_Error_Stale_Record'].includes(key)
+        ) {
             problems.push({ file: error.source, message: `error ${key} is not raised by any operation` });
         }
     }
     return problems;
 }
-

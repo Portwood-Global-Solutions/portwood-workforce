@@ -5,7 +5,7 @@ module: KSK
 service: Kiosk
 cards:
   - id: KSK-001
-    title: "Kiosk service: devices"
+    title: 'Kiosk service: devices'
     section: service
     effort: high
     user_facing: false
@@ -52,16 +52,18 @@ cards:
         - Registered kiosks
         - Turn a kiosk off and revoke its sessions
         - Turn a tablet into a kiosk with its device key and unlock code; rate-limited
-        - "Unlock kiosk is refused: This kiosk is locked. Enter the unlock code"
-        - "Unlock kiosk is refused: This kiosk was turned off. Ask a coordinator to set it up again"
+        - 'Unlock kiosk is refused: This kiosk is locked. Enter the unlock code'
+        - 'Unlock kiosk is refused: This kiosk was turned off. Ask a coordinator to set it up again'
     test_plan:
       unit:
-        - "registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 1 DML,
-          500 ms CPU"
-        - "listDevices: Registered kiosks; budget 1 SOQL, 0 DML, 300 ms CPU"
-        - "retireDevice: Turn a kiosk off and revoke its sessions; budget 2 SOQL, 2 DML, 500 ms CPU"
-        - "unlockKiosk: Turn a tablet into a kiosk with its device key and unlock code; rate-limited; budget 3
-          SOQL, 3 DML, 800 ms CPU"
+        - 'registerDevice: Register a kiosk and make its link and one-time unlock code; budget 2 SOQL, 1 DML,
+          500 ms CPU'
+        - 'listDevices: Registered kiosks; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'retireDevice: Turn a kiosk off and revoke its sessions; budget 2 SOQL, 2 DML, 500 ms CPU'
+        - 'unlockKiosk: Turn a tablet into a kiosk with its device key and unlock code; rate-limited; budget 3
+          SOQL, 3 DML, 800 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - registerDevice with 200 related records in the org stays within its budget
       negative:
@@ -73,11 +75,11 @@ cards:
           it up again.")
         - unlockKiosk refuses with PW_Error_Rate_Limited ("Too many tries. Wait a few minutes, then try
           again.")
-        - "registerDevice runs in user mode: a user with none of the Coordinator, EventStaff permission sets
-          sees no records and changes none"
+        - 'registerDevice runs in user mode: a user with none of the Coordinator, EventStaff permission sets
+          sees no records and changes none'
       guest:
-        - "unlockKiosk: works with no session and returns only allow-listed fields of published records"
-        - "unlockKiosk: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+        - 'unlockKiosk: works with no session and returns only allow-listed fields of published records'
+        - 'unlockKiosk: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
         api: tests/regression/api/ksk/KSK-001.spec.ts
@@ -85,7 +87,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: KSK-002
-    title: "Kiosk service: check in"
+    title: 'Kiosk service: check in'
     section: service
     effort: high
     user_facing: false
@@ -145,20 +147,22 @@ cards:
         - Scan an event ticket at a kiosk in Tickets mode
         - Hand out or take back equipment
         - "Kiosk check in is refused: That person isn't on today's list at this kiosk"
-        - "Kiosk equipment is refused: That item is already checked out"
+        - 'Kiosk equipment is refused: That item is already checked out'
         - Kiosk check in refuses a missing, expired, or forged session
     test_plan:
       unit:
         - "searchRoster: Find people on today's roster at this kiosk by name or QR code; budget 4 SOQL, 0 DML,
           800 ms CPU"
-        - "kioskCheckIn: Check someone in at the kiosk and list any waivers they must sign first; budget 5
-          SOQL, 1 DML, 800 ms CPU"
-        - "kioskCheckOut: Check someone out at the kiosk; hours come from the times; budget 4 SOQL, 1 DML, 800
-          ms CPU"
-        - "kioskWalkIn: Register a walk-up at the kiosk; they sign the waiver next; budget 6 SOQL, 2 DML, 1000
-          ms CPU"
-        - "kioskScanTicket: Scan an event ticket at a kiosk in Tickets mode; budget 3 SOQL, 1 DML, 500 ms CPU"
-        - "kioskEquipment: Hand out or take back equipment; budget 3 SOQL, 2 DML, 500 ms CPU"
+        - 'kioskCheckIn: Check someone in at the kiosk and list any waivers they must sign first; budget 5
+          SOQL, 1 DML, 800 ms CPU'
+        - 'kioskCheckOut: Check someone out at the kiosk; hours come from the times; budget 4 SOQL, 1 DML, 800
+          ms CPU'
+        - 'kioskWalkIn: Register a walk-up at the kiosk; they sign the waiver next; budget 6 SOQL, 2 DML, 1000
+          ms CPU'
+        - 'kioskScanTicket: Scan an event ticket at a kiosk in Tickets mode; budget 3 SOQL, 1 DML, 500 ms CPU'
+        - 'kioskEquipment: Hand out or take back equipment; budget 3 SOQL, 2 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - searchRoster with 200 related records in the org stays within its budget
       negative:
@@ -169,23 +173,23 @@ cards:
           out.")
         - kioskEquipment refuses with PW_Error_Ksk_Equipment_Out ("That item is already checked out.")
       guest:
-        - "searchRoster: no session, a blank, expired, revoked, or forged session, or one without the kiosk
-          scope answers 401 before any query"
+        - 'searchRoster: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query'
         - "searchRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "kioskCheckIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
-          scope answers 401 before any query"
+        - 'kioskCheckIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query'
         - "kioskCheckIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "kioskCheckOut: no session, a blank, expired, revoked, or forged session, or one without the kiosk
-          scope answers 401 before any query"
+        - 'kioskCheckOut: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query'
         - "kioskCheckOut: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "kioskWalkIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
-          scope answers 401 before any query"
+        - 'kioskWalkIn: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query'
         - "kioskWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "kioskScanTicket: no session, a blank, expired, revoked, or forged session, or one without the kiosk
-          scope answers 401 before any query"
+        - 'kioskScanTicket: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query'
         - "kioskScanTicket: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "kioskEquipment: no session, a blank, expired, revoked, or forged session, or one without the kiosk
-          scope answers 401 before any query"
+        - 'kioskEquipment: no session, a blank, expired, revoked, or forged session, or one without the kiosk
+          scope answers 401 before any query'
         - "kioskEquipment: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
       blue_button: []
       regression:
@@ -194,7 +198,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: KSK-003
-    title: "Kiosk service: offline"
+    title: 'Kiosk service: offline'
     section: service
     effort: high
     user_facing: false
@@ -242,8 +246,10 @@ cards:
       unit:
         - "getOfflineRoster: Today's roster for a lead's device to cache, with emergency contacts; budget 3
           SOQL, 0 DML, 800 ms CPU"
-        - "syncOfflineActions: Replay check-ins made without signal, once each, in the order they happened;
-          budget 4 SOQL, 2 DML, 3000 ms CPU"
+        - 'syncOfflineActions: Replay check-ins made without signal, once each, in the order they happened;
+          budget 4 SOQL, 2 DML, 3000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - syncOfflineActions with 200 items in one call stays within its budget
       negative:
@@ -252,12 +258,12 @@ cards:
         - syncOfflineActions refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
       guest:
-        - "getOfflineRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
-          scope answers 401 before any query"
+        - 'getOfflineRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
+          scope answers 401 before any query'
         - "getOfflineRoster: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "syncOfflineActions: no session, a blank, expired, revoked, or forged session, or one without the
-          lead or kiosk scope answers 401 before any query"
+        - 'syncOfflineActions: no session, a blank, expired, revoked, or forged session, or one without the
+          lead or kiosk scope answers 401 before any query'
         - "syncOfflineActions: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
       blue_button: []
@@ -295,6 +301,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/kiosk-devices/KioskDevicesScreen.test.tsx
       - tests/regression/ui/ksk/KSK-004.spec.ts
       - tests/regression/api/ksk/KSK-004.spec.ts
+      - tests/journeys/docs/set-up-a-check-in-kiosk.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -318,11 +325,11 @@ cards:
         - calls Kiosk.retireDevice through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listDevices stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listDevices stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -338,16 +345,16 @@ cards:
       steps:
         - do: Open Kiosks and click New Kiosk.
           screen: The Kiosks screen with New Kiosk outlined
-          link: "{{org}}/app/c__PW_Console#/kiosks"
+          link: '{{org}}/lightning/n/PW_Console#/kiosks'
         - do: Name it and pick its location.
           screen: The kiosk form
-          link: "{{org}}/app/c__PW_Console#/kiosks"
+          link: '{{org}}/lightning/n/PW_Console#/kiosks'
         - do: Write down the unlock code. It shows only once.
           screen: The unlock code box
-          link: "{{org}}/app/c__PW_Console#/kiosks"
+          link: '{{org}}/lightning/n/PW_Console#/kiosks'
         - do: Open the portal kiosk page on the tablet and type the code.
           screen: The kiosk unlock page
-          link: "{{org}}/app/c__PW_Console#/kiosks"
+          link: '{{org}}/lightning/n/PW_Console#/kiosks'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -358,8 +365,8 @@ cards:
     user_facing: true
     screens:
       - kiosk-check-in
-    goal: "The kiosk app on a shared tablet: unlock with the device code, search by name, check in or out, add
-      walk-ins, scan tickets, and lend equipment."
+    goal: 'The kiosk app on a shared tablet: unlock with the device code, search by name, check in or out, add
+      walk-ins, scan tickets, and lend equipment.'
     score_slices:
       - score/contracts/kiosk.yaml#unlockKiosk
       - score/contracts/kiosk.yaml#searchRoster
@@ -388,6 +395,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/kiosk-check-in/KioskCheckInScreen.test.tsx
       - tests/regression/ui/ksk/KSK-005.spec.ts
       - tests/regression/api/ksk/KSK-005.spec.ts
+      - tests/journeys/docs/check-in-at-the-kiosk.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -413,14 +421,14 @@ cards:
         - calls Kiosk.kioskWalkIn through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from searchRoster stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from searchRoster stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Ksk_Locked message in plain words on the step when an operation fails with it
         - shows the PW_Error_Ksk_Retired message in plain words on the step when an operation fails with it
         - shows the PW_Error_Rate_Limited message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -442,13 +450,13 @@ cards:
       steps:
         - do: Type the first letters of your name.
           screen: The kiosk search
-          link: "{{site}}/#/kiosk"
+          link: '{{site}}/#/kiosk'
         - do: Tap your name.
           screen: Your shift today
-          link: "{{site}}/#/kiosk"
+          link: '{{site}}/#/kiosk'
         - do: Tap Check in.
           screen: The Check in button outlined
-          link: "{{site}}/#/kiosk"
+          link: '{{site}}/#/kiosk'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -479,6 +487,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/kiosk-offline/KioskOfflineScreen.test.tsx
       - tests/regression/ui/ksk/KSK-006.spec.ts
       - tests/regression/api/ksk/KSK-006.spec.ts
+      - tests/journeys/docs/keep-checking-in-when-the-internet-drops.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -501,13 +510,13 @@ cards:
         - calls Kiosk.syncOfflineActions through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from syncOfflineActions stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from syncOfflineActions stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Hrs_Not_Your_Shift message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -528,13 +537,13 @@ cards:
       steps:
         - do: Before the shift, tap Get ready for offline.
           screen: The Get ready button
-          link: "{{site}}/#/kiosk/offline"
+          link: '{{site}}/#/kiosk/offline'
         - do: If the internet drops, keep checking people in.
           screen: The Offline banner
-          link: "{{site}}/#/kiosk/offline"
+          link: '{{site}}/#/kiosk/offline'
         - do: When it is back, tap Send now.
           screen: The Send now button
-          link: "{{site}}/#/kiosk/offline"
+          link: '{{site}}/#/kiosk/offline'
     budget:
       ci_attempts: 3
       changed_lines: 400

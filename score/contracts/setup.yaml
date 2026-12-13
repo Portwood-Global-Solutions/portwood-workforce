@@ -28,7 +28,8 @@ objects:
 
 enums:
   IdentityMode: [Small, Large, Both]
-  SetupStepKey: [Organization, SignIn, Features, Sender, FirstProgram, FirstWaiver, Portal, Permissions, SampleData, Documents]
+  SetupStepKey:
+    [Organization, SignIn, Features, Sender, FirstProgram, FirstWaiver, Portal, Permissions, SampleData, Documents]
   HoursApprovalMode: [Auto, Coordinator, Shift Lead]
   SampleSize: [Small, Medium, Large]
   EmbedKind: [Frame, Script]

@@ -5,13 +5,13 @@ module: EVT
 service: EventRegistration
 cards:
   - id: EVT-001
-    title: "Event registration service: setup"
+    title: 'Event registration service: setup'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_EventRegistrationSetupService, implementing PW_IEventRegistrationSetupService from
+    goal: 'Build PW_EventRegistrationSetupService, implementing PW_IEventRegistrationSetupService from
       score/contracts/event-registration.yaml: build, publish, and list events; keep campaign members in step.
-      Queries go in PW_EventRegistrationSetupSelector with bind variables and WITH USER_MODE."
+      Queries go in PW_EventRegistrationSetupSelector with bind variables and WITH USER_MODE.'
     score_slices:
       - score/contracts/event-registration.yaml#Setup
       - score/model/events.yaml#PW_Event_Session__c
@@ -48,15 +48,17 @@ cards:
         - Publish an event and its public page
         - Events for staff, with registration counts
         - Mirror registrations to Campaign Members when the event has a Campaign
-        - "Publish event is refused: Add at least one ticket type before you publish"
+        - 'Publish event is refused: Add at least one ticket type before you publish'
     test_plan:
       unit:
         - "saveEventDraft: Save the New event wizard's answers with sessions and ticket types; budget 5 SOQL,
           3 DML, 1500 ms CPU"
-        - "publishEvent: Publish an event and its public page; budget 3 SOQL, 2 DML, 800 ms CPU"
-        - "listEvents: Events for staff, with registration counts; budget 3 SOQL, 0 DML, 1000 ms CPU"
-        - "syncCampaignMembers: Mirror registrations to Campaign Members when the event has a Campaign; budget
-          3 SOQL, 2 DML, 1500 ms CPU"
+        - 'publishEvent: Publish an event and its public page; budget 3 SOQL, 2 DML, 800 ms CPU'
+        - 'listEvents: Events for staff, with registration counts; budget 3 SOQL, 0 DML, 1000 ms CPU'
+        - 'syncCampaignMembers: Mirror registrations to Campaign Members when the event has a Campaign; budget
+          3 SOQL, 2 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - syncCampaignMembers with 200 items in one call stays within its budget
       negative:
@@ -68,8 +70,8 @@ cards:
           publish.")
         - syncCampaignMembers refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
-        - "saveEventDraft runs in user mode: a user with none of the Coordinator, EventStaff,
-          ChapterCoordinator permission sets sees no records and changes none"
+        - 'saveEventDraft runs in user mode: a user with none of the Coordinator, EventStaff,
+          ChapterCoordinator permission sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -78,13 +80,13 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: EVT-002
-    title: "Event registration service: door"
+    title: 'Event registration service: door'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_EventRegistrationDoorService, implementing PW_IEventRegistrationDoorService from
+    goal: 'Build PW_EventRegistrationDoorService, implementing PW_IEventRegistrationDoorService from
       score/contracts/event-registration.yaml: door check-in by ticket scan and walk-up registration. Queries
-      go in PW_EventRegistrationDoorSelector with bind variables and WITH USER_MODE."
+      go in PW_EventRegistrationDoorSelector with bind variables and WITH USER_MODE.'
     score_slices:
       - score/contracts/event-registration.yaml#Door
       - score/model/people.yaml#Contact
@@ -116,12 +118,14 @@ cards:
       scenarios:
         - Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app)
         - Staff register someone at the door
-        - "Register walk up is refused: This ticket is sold out. You can join the waitlist"
+        - 'Register walk up is refused: This ticket is sold out. You can join the waitlist'
     test_plan:
       unit:
-        - "scanTicket: Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app); budget 3
-          SOQL, 2 DML, 500 ms CPU"
-        - "registerWalkUp: Staff register someone at the door; budget 6 SOQL, 3 DML, 1500 ms CPU"
+        - 'scanTicket: Staff scan a QR ticket at the door (Event Check-in, Salesforce mobile app); budget 3
+          SOQL, 2 DML, 500 ms CPU'
+        - 'registerWalkUp: Staff register someone at the door; budget 6 SOQL, 3 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - scanTicket with 200 related records in the org stays within its budget
       negative:
@@ -129,8 +133,8 @@ cards:
           red.")
         - registerWalkUp refuses with PW_Error_Evt_Sold_Out ("This ticket is sold out. You can join the
           waitlist.")
-        - "scanTicket runs in user mode: a user with none of the Coordinator, EventStaff, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'scanTicket runs in user mode: a user with none of the Coordinator, EventStaff, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -139,7 +143,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: EVT-003
-    title: "Event registration service: online"
+    title: 'Event registration service: online'
     section: service
     effort: high
     user_facing: false
@@ -207,23 +211,25 @@ cards:
         - The signed-in volunteer cancels a booking; the event's waitlist moves up
         - The signed-in volunteer's tickets with QR codes
         - Fill freed spots on events from their waitlists
-        - "Get public event is refused: This event is not published yet"
-        - "Register public is refused: Sign-ups for this event are closed"
+        - 'Get public event is refused: This event is not published yet'
+        - 'Register public is refused: Sign-ups for this event are closed'
         - EventRegistration online refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "listPublicEvents: Published events for the public Events page and the website embed; budget 4 SOQL,
-          0 DML, 1000 ms CPU"
-        - "getPublicEvent: One published event page; budget 4 SOQL, 0 DML, 500 ms CPU"
-        - "registerPublic: Book an event with only an email address; the ticket arrives by email, and the
-          answer is the same for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU"
-        - "registerMe: The signed-in volunteer books an event for themselves and their party; budget 8 SOQL, 4
-          DML, 2000 ms CPU"
+        - 'listPublicEvents: Published events for the public Events page and the website embed; budget 4 SOQL,
+          0 DML, 1000 ms CPU'
+        - 'getPublicEvent: One published event page; budget 4 SOQL, 0 DML, 500 ms CPU'
+        - 'registerPublic: Book an event with only an email address; the ticket arrives by email, and the
+          answer is the same for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU'
+        - 'registerMe: The signed-in volunteer books an event for themselves and their party; budget 8 SOQL, 4
+          DML, 2000 ms CPU'
         - "cancelMyRegistration: The signed-in volunteer cancels a booking; the event's waitlist moves up;
           budget 5 SOQL, 3 DML, 1000 ms CPU"
         - "listMyTickets: The signed-in volunteer's tickets with QR codes; budget 3 SOQL, 0 DML, 500 ms CPU"
-        - "promoteEventWaitlists: Fill freed spots on events from their waitlists; budget 5 SOQL, 2 DML, 3000
-          ms CPU"
+        - 'promoteEventWaitlists: Fill freed spots on events from their waitlists; budget 5 SOQL, 2 DML, 3000
+          ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - promoteEventWaitlists with 200 items in one call stays within its budget
       negative:
@@ -242,19 +248,19 @@ cards:
         - promoteEventWaitlists refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer
           and try again.")
       guest:
-        - "listPublicEvents: works with no session and returns only allow-listed fields of published records"
-        - "getPublicEvent: works with no session and returns only allow-listed fields of published records"
-        - "registerPublic: works with no session and returns only allow-listed fields of published records"
-        - "registerPublic: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
-        - "registerMe: no session, a blank, expired, revoked, or forged session, or one without the self scope
-          answers 401 before any query"
+        - 'listPublicEvents: works with no session and returns only allow-listed fields of published records'
+        - 'getPublicEvent: works with no session and returns only allow-listed fields of published records'
+        - 'registerPublic: works with no session and returns only allow-listed fields of published records'
+        - 'registerPublic: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
+        - 'registerMe: no session, a blank, expired, revoked, or forged session, or one without the self scope
+          answers 401 before any query'
         - "registerMe: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "cancelMyRegistration: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'cancelMyRegistration: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
         - "cancelMyRegistration: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "listMyTickets: no session, a blank, expired, revoked, or forged session, or one without the self
-          scope answers 401 before any query"
+        - 'listMyTickets: no session, a blank, expired, revoked, or forged session, or one without the self
+          scope answers 401 before any query'
       blue_button: []
       regression:
         api: tests/regression/api/evt/EVT-003.spec.ts
@@ -268,8 +274,8 @@ cards:
     user_facing: true
     screens:
       - event-wizard
-    goal: "A wizard for one-time events: details, sessions, ticket types (free or paid), capacity and waitlist,
-      then publish to the portal."
+    goal: 'A wizard for one-time events: details, sessions, ticket types (free or paid), capacity and waitlist,
+      then publish to the portal.'
     score_slices:
       - score/contracts/event-registration.yaml#saveEventDraft
       - score/contracts/event-registration.yaml#publishEvent
@@ -290,6 +296,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/event-wizard/EventWizardScreen.test.tsx
       - tests/regression/ui/evt/EVT-004.spec.ts
       - tests/regression/api/evt/EVT-004.spec.ts
+      - tests/journeys/docs/create-an-event.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -313,14 +320,14 @@ cards:
         - calls EventRegistration.listEvents through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listEvents stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listEvents stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Shf_Ends_Before_Start message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
         - shows the PW_Error_Evt_No_Tickets message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Publish and calls EventRegistration.saveEventDraft
@@ -338,16 +345,16 @@ cards:
       steps:
         - do: Open Events and click New Event.
           screen: The Events screen with New Event outlined
-          link: "{{org}}/app/c__PW_Console#/events/new"
+          link: '{{org}}/lightning/n/PW_Console#/events/new'
         - do: Type the name, date, and place.
           screen: The About step
-          link: "{{org}}/app/c__PW_Console#/events/new"
+          link: '{{org}}/lightning/n/PW_Console#/events/new'
         - do: Add ticket types and how many spots.
           screen: The Tickets step
-          link: "{{org}}/app/c__PW_Console#/events/new"
+          link: '{{org}}/lightning/n/PW_Console#/events/new'
         - do: Click Publish.
           screen: The Review step with Publish outlined
-          link: "{{org}}/app/c__PW_Console#/events/new"
+          link: '{{org}}/lightning/n/PW_Console#/events/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -358,7 +365,7 @@ cards:
     user_facing: true
     screens:
       - event-door
-    goal: "Door check-in for events: scan or type a ticket code, register walk-ups, see the count."
+    goal: 'Door check-in for events: scan or type a ticket code, register walk-ups, see the count.'
     score_slices:
       - score/contracts/event-registration.yaml#scanTicket
       - score/contracts/event-registration.yaml#registerWalkUp
@@ -379,6 +386,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/event-door/EventDoorScreen.test.tsx
       - tests/regression/ui/evt/EVT-005.spec.ts
       - tests/regression/api/evt/EVT-005.spec.ts
+      - tests/journeys/docs/check-people-in-at-an-event.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -402,11 +410,11 @@ cards:
         - calls EventRegistration.listEvents through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listEvents stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listEvents stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Evt_Sold_Out message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -423,13 +431,13 @@ cards:
       steps:
         - do: Open Events, pick the event, and click Door.
           screen: The event with Door outlined
-          link: "{{org}}/app/c__PW_Console#/events/door"
+          link: '{{org}}/lightning/n/PW_Console#/events/door'
         - do: Scan the ticket or type its code.
           screen: The scan box with a green check
-          link: "{{org}}/app/c__PW_Console#/events/door"
+          link: '{{org}}/lightning/n/PW_Console#/events/door'
         - do: Click Add walk-up for someone without a ticket.
           screen: The Add walk-up box
-          link: "{{org}}/app/c__PW_Console#/events/door"
+          link: '{{org}}/lightning/n/PW_Console#/events/door'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -440,8 +448,8 @@ cards:
     user_facing: true
     screens:
       - events
-    goal: "Public events: browse, see one, register as a guest or signed in, see tickets, and cancel a
-      registration."
+    goal: 'Public events: browse, see one, register as a guest or signed in, see tickets, and cancel a
+      registration.'
     score_slices:
       - score/contracts/event-registration.yaml#listPublicEvents
       - score/contracts/event-registration.yaml#getPublicEvent
@@ -468,6 +476,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/events/EventsScreen.test.tsx
       - tests/regression/ui/evt/EVT-006.spec.ts
       - tests/regression/api/evt/EVT-006.spec.ts
+      - tests/journeys/docs/register-for-an-event.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -493,7 +502,7 @@ cards:
         - calls EventRegistration.cancelMyRegistration through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listPublicEvents stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listPublicEvents stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Evt_Not_Published message in plain words on the step when an operation fails with
@@ -502,7 +511,7 @@ cards:
         - shows the PW_Error_Evt_Registration_Closed message in plain words on the step when an operation
           fails with it
         - shows the PW_Error_Evt_Too_Young message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -523,16 +532,16 @@ cards:
       steps:
         - do: Click Events.
           screen: The events list
-          link: "{{site}}/#/events"
+          link: '{{site}}/#/events'
         - do: Click an event to see details.
           screen: An event page
-          link: "{{site}}/#/events"
+          link: '{{site}}/#/events'
         - do: Click Register and fill in your name and email.
           screen: The Register form
-          link: "{{site}}/#/events"
+          link: '{{site}}/#/events'
         - do: Find your ticket under My tickets.
           screen: My tickets
-          link: "{{site}}/#/events"
+          link: '{{site}}/#/events'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -562,6 +571,7 @@ cards:
     test_files:
       - tests/regression/ui/evt/EVT-007.spec.ts
       - tests/regression/api/evt/EVT-007.spec.ts
+      - tests/journeys/docs/report-on-event-registrations.docs.ts
     read_only:
       - force-app/core/main/default/objects/
       - score/acceptance/evt.feature
@@ -598,10 +608,10 @@ cards:
       steps:
         - do: Open Reports and the Portwood Events folder.
           screen: The folder
-          link: "{{org}}/lightning/o/Report/home"
+          link: '{{org}}/lightning/o/Report/home'
         - do: Open Attendance by event.
           screen: The report
-          link: "{{org}}/lightning/o/Report/home"
+          link: '{{org}}/lightning/o/Report/home'
     budget:
       ci_attempts: 3
       changed_lines: 400

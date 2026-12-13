@@ -5,14 +5,14 @@ module: WVR
 service: Waiver
 cards:
   - id: WVR-001
-    title: "Waiver service: templates"
+    title: 'Waiver service: templates'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_WaiverTemplatesService, implementing PW_IWaiverTemplatesService from
+    goal: 'Build PW_WaiverTemplatesService, implementing PW_IWaiverTemplatesService from
       score/contracts/waiver.yaml: waiver templates and sending waiver requests. Queries go in
       PW_WaiverTemplatesSelector with bind variables and WITH USER_MODE. Calls Messaging.sendTemplated through
-      the generated PW_*Services accessors."
+      the generated PW_*Services accessors.'
     score_slices:
       - score/contracts/waiver.yaml#Templates
       - score/model/people.yaml#Contact
@@ -49,18 +49,20 @@ cards:
         - Publish a waiver version; the old version retires and its acceptances keep pointing at it
         - List waivers and their versions for the Waiver Editor
         - Email volunteers a link to sign a waiver (the Send Waiver Request quick action)
-        - "Save template draft is refused: Add the waiver text before you publish"
-        - "Send waiver requests is refused: This waiver is not live yet. Publish it first"
+        - 'Save template draft is refused: Add the waiver text before you publish'
+        - 'Send waiver requests is refused: This waiver is not live yet. Publish it first'
     test_plan:
       unit:
         - "saveTemplateDraft: Save the waiver wizard's draft (a new waiver, or a new version of a live one);
           budget 2 SOQL, 1 DML, 600 ms CPU"
-        - "activateTemplate: Publish a waiver version; the old version retires and its acceptances keep
-          pointing at it; budget 2 SOQL, 1 DML, 600 ms CPU"
-        - "listTemplates: List waivers and their versions for the Waiver Editor; budget 2 SOQL, 0 DML, 500 ms
-          CPU"
-        - "sendWaiverRequests: Email volunteers a link to sign a waiver (the Send Waiver Request quick
-          action); budget 4 SOQL, 1 DML, 1500 ms CPU"
+        - 'activateTemplate: Publish a waiver version; the old version retires and its acceptances keep
+          pointing at it; budget 2 SOQL, 1 DML, 600 ms CPU'
+        - 'listTemplates: List waivers and their versions for the Waiver Editor; budget 2 SOQL, 0 DML, 500 ms
+          CPU'
+        - 'sendWaiverRequests: Email volunteers a link to sign a waiver (the Send Waiver Request quick
+          action); budget 4 SOQL, 1 DML, 1500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - sendWaiverRequests with 200 items in one call stays within its budget
       negative:
@@ -72,8 +74,8 @@ cards:
           try again.")
         - sendWaiverRequests refuses with PW_Error_Wvr_Not_Active ("This waiver is not live yet. Publish it
           first.")
-        - "saveTemplateDraft runs in user mode: a user with none of the Coordinator, SafetyOfficer permission
-          sets sees no records and changes none"
+        - 'saveTemplateDraft runs in user mode: a user with none of the Coordinator, SafetyOfficer permission
+          sets sees no records and changes none'
       guest: []
       blue_button: []
       regression:
@@ -82,7 +84,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: WVR-002
-    title: "Waiver service: signing"
+    title: 'Waiver service: signing'
     section: service
     effort: high
     user_facing: false
@@ -142,24 +144,26 @@ cards:
         - The signed-in volunteer's signed waivers, with PDF links
         - Record acceptances signed outside the portal (DocGen, paper), from Flow
         - Nightly, mark acceptances past their validity as expired and email re-sign links 30 days ahead
-        - "Sign waiver is refused: This waiver changed while you were reading it. Read the new version and
-          sign again"
-        - "Sign waiver is refused: Check the box that says you agree to sign online"
+        - 'Sign waiver is refused: This waiver changed while you were reading it. Read the new version and
+          sign again'
+        - 'Sign waiver is refused: Check the box that says you agree to sign online'
         - Waiver signing refuses a missing, expired, or forged session
     test_plan:
       unit:
-        - "listSignedWaivers: List signed waivers for volunteers (Volunteer 360 Waivers tab); budget 3 SOQL, 0
-          DML, 800 ms CPU"
-        - "listWaiversToSign: The waivers the signed-in volunteer (or the minors they sign for) must sign now;
-          budget 5 SOQL, 0 DML, 800 ms CPU"
-        - "signWaiver: Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the
-          volunteer at the counter; budget 5 SOQL, 4 DML, 3000 ms CPU"
+        - 'listSignedWaivers: List signed waivers for volunteers (Volunteer 360 Waivers tab); budget 3 SOQL, 0
+          DML, 800 ms CPU'
+        - 'listWaiversToSign: The waivers the signed-in volunteer (or the minors they sign for) must sign now;
+          budget 5 SOQL, 0 DML, 800 ms CPU'
+        - 'signWaiver: Store an acceptance with its audit fields and signed PDF; a kiosk may sign for the
+          volunteer at the counter; budget 5 SOQL, 4 DML, 3000 ms CPU'
         - "listMySignedWaivers: The signed-in volunteer's signed waivers, with PDF links; budget 3 SOQL, 0
           DML, 500 ms CPU"
-        - "recordExternalAcceptances: Record acceptances signed outside the portal (DocGen, paper), from Flow;
-          budget 3 SOQL, 1 DML, 1500 ms CPU"
-        - "expireAcceptances: Nightly, mark acceptances past their validity as expired and email re-sign links
-          30 days ahead; budget 3 SOQL, 2 DML, 8000 ms CPU"
+        - 'recordExternalAcceptances: Record acceptances signed outside the portal (DocGen, paper), from Flow;
+          budget 3 SOQL, 1 DML, 1500 ms CPU'
+        - 'expireAcceptances: Nightly, mark acceptances past their validity as expired and email re-sign links
+          30 days ahead; budget 3 SOQL, 2 DML, 8000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - listSignedWaivers with 200 items in one call stays within its budget
         - recordExternalAcceptances with 200 items in one call stays within its budget
@@ -176,18 +180,18 @@ cards:
           person.")
         - recordExternalAcceptances refuses with PW_Error_Validation ("Something needs a fix. Check the
           answers marked in red.")
-        - "listSignedWaivers runs in user mode: a user with none of the Coordinator, SafetyOfficer permission
-          sets sees no records and changes none"
+        - 'listSignedWaivers runs in user mode: a user with none of the Coordinator, SafetyOfficer permission
+          sets sees no records and changes none'
       guest:
-        - "listWaiversToSign: no session, a blank, expired, revoked, or forged session, or one without the
-          self or kiosk scope answers 401 before any query"
+        - 'listWaiversToSign: no session, a blank, expired, revoked, or forged session, or one without the
+          self or kiosk scope answers 401 before any query'
         - "listWaiversToSign: a record Id outside the signed-in identity's scope answers
           PW_Error_Not_Authorized"
-        - "signWaiver: no session, a blank, expired, revoked, or forged session, or one without the self or
-          kiosk scope answers 401 before any query"
+        - 'signWaiver: no session, a blank, expired, revoked, or forged session, or one without the self or
+          kiosk scope answers 401 before any query'
         - "signWaiver: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
-        - "listMySignedWaivers: no session, a blank, expired, revoked, or forged session, or one without the
-          self scope answers 401 before any query"
+        - 'listMySignedWaivers: no session, a blank, expired, revoked, or forged session, or one without the
+          self scope answers 401 before any query'
       blue_button: []
       regression:
         api: tests/regression/api/wvr/WVR-002.spec.ts
@@ -222,6 +226,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/waiver-templates/WaiverTemplatesScreen.test.tsx
       - tests/regression/ui/wvr/WVR-003.spec.ts
       - tests/regression/api/wvr/WVR-003.spec.ts
+      - tests/journeys/docs/create-a-waiver.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -245,12 +250,12 @@ cards:
         - calls Waiver.listTemplates through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listTemplates stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listTemplates stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Wvr_Empty_Body message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Activate and calls Waiver.saveTemplateDraft
@@ -268,16 +273,16 @@ cards:
       steps:
         - do: Open Waivers and click New Waiver.
           screen: The Waivers screen with New Waiver outlined
-          link: "{{org}}/app/c__PW_Console#/waivers/new"
+          link: '{{org}}/lightning/n/PW_Console#/waivers/new'
         - do: Type or paste the waiver text.
           screen: The Text step
-          link: "{{org}}/app/c__PW_Console#/waivers/new"
+          link: '{{org}}/lightning/n/PW_Console#/waivers/new'
         - do: Pick the programs and how often people sign.
           screen: The Who and how often step
-          link: "{{org}}/app/c__PW_Console#/waivers/new"
+          link: '{{org}}/lightning/n/PW_Console#/waivers/new'
         - do: Preview the waiver and click Activate.
           screen: The Review step with Activate outlined
-          link: "{{org}}/app/c__PW_Console#/waivers/new"
+          link: '{{org}}/lightning/n/PW_Console#/waivers/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -308,6 +313,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/signed-waivers/SignedWaiversScreen.test.tsx
       - tests/regression/ui/wvr/WVR-004.spec.ts
       - tests/regression/api/wvr/WVR-004.spec.ts
+      - tests/journeys/docs/see-who-signed-a-waiver.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -330,11 +336,11 @@ cards:
         - calls Waiver.sendWaiverRequests through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listSignedWaivers stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listSignedWaivers stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Wvr_Not_Active message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -351,13 +357,13 @@ cards:
       steps:
         - do: Open Waivers and click Signed.
           screen: The Signed tab
-          link: "{{org}}/app/c__PW_Console#/waivers/signed"
+          link: '{{org}}/lightning/n/PW_Console#/waivers/signed'
         - do: Filter to people who still need to sign.
           screen: The Not signed filter
-          link: "{{org}}/app/c__PW_Console#/waivers/signed"
+          link: '{{org}}/lightning/n/PW_Console#/waivers/signed'
         - do: Check people and click Send request.
           screen: Three people checked with Send request outlined
-          link: "{{org}}/app/c__PW_Console#/waivers/signed"
+          link: '{{org}}/lightning/n/PW_Console#/waivers/signed'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -389,6 +395,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-waivers/SignWaiversScreen.test.tsx
       - tests/regression/ui/wvr/WVR-005.spec.ts
       - tests/regression/api/wvr/WVR-005.spec.ts
+      - tests/journeys/docs/sign-a-waiver.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -412,7 +419,7 @@ cards:
         - calls Waiver.listMySignedWaivers through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listWaiversToSign stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listWaiversToSign stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Not_Authorized message in plain words on the step when an operation fails with it
         - shows the PW_Error_Wvr_Text_Changed message in plain words on the step when an operation fails with
@@ -423,7 +430,7 @@ cards:
           it
         - shows the PW_Error_Wvr_Guardian_Required message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - with no session the page sends the person to Sign in and calls no signed-in operation
         - a 401 answer clears the stored session and shows Sign in
@@ -444,13 +451,13 @@ cards:
       steps:
         - do: Click Waivers.
           screen: The Waivers to sign list
-          link: "{{site}}/#/waivers"
+          link: '{{site}}/#/waivers'
         - do: Read the waiver and type your full name.
           screen: The signing page
-          link: "{{site}}/#/waivers"
+          link: '{{site}}/#/waivers'
         - do: Tap Sign.
           screen: The Sign button outlined
-          link: "{{site}}/#/waivers"
+          link: '{{site}}/#/waivers'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -483,6 +490,7 @@ cards:
     test_files:
       - tests/regression/ui/wvr/WVR-006.spec.ts
       - tests/regression/api/wvr/WVR-006.spec.ts
+      - tests/journeys/docs/report-on-waivers-training-and-checks.docs.ts
     read_only:
       - force-app/core/main/default/objects/
       - score/acceptance/wvr.feature
@@ -519,10 +527,10 @@ cards:
       steps:
         - do: Open the Portwood Compliance dashboard.
           screen: The dashboard
-          link: "{{org}}/lightning/o/Dashboard/home"
+          link: '{{org}}/lightning/o/Dashboard/home'
         - do: Open Waivers expiring soon.
           screen: The report
-          link: "{{org}}/lightning/o/Report/home"
+          link: '{{org}}/lightning/o/Report/home'
     budget:
       ci_attempts: 3
       changed_lines: 400

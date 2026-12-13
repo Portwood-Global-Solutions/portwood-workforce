@@ -34,7 +34,13 @@ types:
       contactIds: { type: List<Id>, maxItems: 200 }
       groupId: Id?
       notify: NotifyChoice
-      overrideReason: { type: String, optional: true, maxLength: 255, description: Staff may override a non-blocking reason; the reason is logged }
+      overrideReason:
+        {
+          type: String,
+          optional: true,
+          maxLength: 255,
+          description: Staff may override a non-blocking reason; the reason is logged
+        }
   CancelRequest:
     description: Take people off shifts.
     fields:

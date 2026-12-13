@@ -6,7 +6,7 @@
  * 401 to a missing, blank, or forged session key before the service runs, and every public
  * operation reaches its part.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_GuestInsightsResource')
 private class PW_GuestInsightsResourceTest {
     private static final List<String> SESSION_KEYS = new List<String>{ null, '', 'forged-session-key' };
 

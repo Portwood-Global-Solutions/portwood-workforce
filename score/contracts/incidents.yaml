@@ -214,4 +214,4 @@ operations:
     budget: { soql: 4, dml: 1, cpuMs: 5000 }
 
 jobs:
-  PW_SurveyInviteJob: { schedule: "hourly", calls: sendSurveyInvites, batchSize: 200 }
+  PW_SurveyInviteJob: { schedule: 'hourly', calls: sendSurveyInvites, batchSize: 200 }

@@ -97,7 +97,21 @@ operations:
       shiftIds: { type: List<Id>, maxItems: 50 }
     output: List<EligibilityResult>
     errors: [PW_Error_Validation, PW_Error_Too_Many, PW_Error_Elg_Unknown_Shift, PW_Error_Elg_Rule_Failed]
-    reads: [Contact, Shift, Role, RoleRequirement, Requirement, Credential, WaiverSignature, VolunteerSkill, VolunteerScreening, BackgroundCheck, Assignment, EligibilityRule]
+    reads:
+      [
+        Contact,
+        Shift,
+        Role,
+        RoleRequirement,
+        Requirement,
+        Credential,
+        WaiverSignature,
+        VolunteerSkill,
+        VolunteerScreening,
+        BackgroundCheck,
+        Assignment,
+        EligibilityRule
+      ]
     writes: []
     budget: { soql: 10, dml: 0, cpuMs: 2000, rows: 20000 }
   checkRoleClearance:
@@ -111,7 +125,18 @@ operations:
       roleIds: { type: List<Id>, maxItems: 50 }
     output: List<EligibilityResult>
     errors: [PW_Error_Validation, PW_Error_Too_Many]
-    reads: [Contact, Role, RoleRequirement, Requirement, Credential, WaiverSignature, VolunteerSkill, VolunteerScreening, BackgroundCheck]
+    reads:
+      [
+        Contact,
+        Role,
+        RoleRequirement,
+        Requirement,
+        Credential,
+        WaiverSignature,
+        VolunteerSkill,
+        VolunteerScreening,
+        BackgroundCheck
+      ]
     writes: []
     budget: { soql: 8, dml: 0, cpuMs: 1500 }
   checkMyEligibility:
@@ -123,7 +148,20 @@ operations:
       shiftIds: { type: List<Id>, maxItems: 50 }
     output: List<EligibilityResult>
     errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Elg_Unknown_Shift]
-    reads: [Contact, Shift, Role, RoleRequirement, Requirement, Credential, WaiverSignature, VolunteerSkill, VolunteerScreening, BackgroundCheck, Assignment]
+    reads:
+      [
+        Contact,
+        Shift,
+        Role,
+        RoleRequirement,
+        Requirement,
+        Credential,
+        WaiverSignature,
+        VolunteerSkill,
+        VolunteerScreening,
+        BackgroundCheck,
+        Assignment
+      ]
     writes: []
     budget: { soql: 10, dml: 0, cpuMs: 1500 }
   getComplianceSummary:

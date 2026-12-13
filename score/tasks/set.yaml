@@ -5,14 +5,14 @@ module: SET
 service: Setup
 cards:
   - id: SET-001
-    title: "Setup service: wizard"
+    title: 'Setup service: wizard'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_SetupWizardService, implementing PW_ISetupWizardService from score/contracts/setup.yaml: the
+    goal: 'Build PW_SetupWizardService, implementing PW_ISetupWizardService from score/contracts/setup.yaml: the
       set up portwood wizard, with status, organization, checks, permissions, and sample data. Queries go in
       PW_SetupWizardSelector with bind variables and WITH USER_MODE. Calls ShiftGeneration.saveProgramDraft
-      through the generated PW_*Services accessors."
+      through the generated PW_*Services accessors.'
     score_slices:
       - score/contracts/setup.yaml#Wizard
       - score/model/intake.yaml#PW_Intake_Form__c
@@ -51,17 +51,19 @@ cards:
         - Check that a Salesforce click (for example turning on Digital Experiences) worked
         - Give users Portwood permission set groups
         - Load realistic sample programs, shifts, volunteers, and hours through the sample data generator
-        - "Get setup status is refused: Only a Portwood admin can change setup"
+        - 'Get setup status is refused: Only a Portwood admin can change setup'
     test_plan:
       unit:
-        - "getSetupStatus: Where Set up Portwood stands; budget 7 SOQL, 0 DML, 1000 ms CPU"
-        - "saveOrgProfile: Save the organization, logo, sign-in mode, sender, and time zone; budget 3 SOQL, 1
-          DML, 1500 ms CPU"
-        - "verifySetupStep: Check that a Salesforce click (for example turning on Digital Experiences) worked;
-          budget 3 SOQL, 0 DML, 500 ms CPU"
-        - "assignPermissions: Give users Portwood permission set groups; budget 3 SOQL, 1 DML, 800 ms CPU"
-        - "loadSampleData: Load realistic sample programs, shifts, volunteers, and hours through the sample
-          data generator; budget 4 SOQL, 2 DML, 1000 ms CPU"
+        - 'getSetupStatus: Where Set up Portwood stands; budget 7 SOQL, 0 DML, 1000 ms CPU'
+        - 'saveOrgProfile: Save the organization, logo, sign-in mode, sender, and time zone; budget 3 SOQL, 1
+          DML, 1500 ms CPU'
+        - 'verifySetupStep: Check that a Salesforce click (for example turning on Digital Experiences) worked;
+          budget 3 SOQL, 0 DML, 500 ms CPU'
+        - 'assignPermissions: Give users Portwood permission set groups; budget 3 SOQL, 1 DML, 800 ms CPU'
+        - 'loadSampleData: Load realistic sample programs, shifts, volunteers, and hours through the sample
+          data generator; budget 4 SOQL, 2 DML, 1000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - assignPermissions with 200 items in one call stays within its budget
       negative:
@@ -70,8 +72,8 @@ cards:
           red.")
         - assignPermissions refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
-        - "getSetupStatus runs in user mode: a user with none of the Admin permission sets sees no records and
-          changes none"
+        - 'getSetupStatus runs in user mode: a user with none of the Admin permission sets sees no records and
+          changes none'
       guest: []
       blue_button: []
       regression:
@@ -80,7 +82,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SET-002
-    title: "Setup service: settings"
+    title: 'Setup service: settings'
     section: service
     effort: high
     user_facing: false
@@ -129,14 +131,16 @@ cards:
         - "Save settings is refused: That value doesn't fit this setting"
     test_plan:
       unit:
-        - "getSettings: Portwood Settings and feature switches; budget 2 SOQL, 0 DML, 300 ms CPU"
-        - "saveSettings: Change settings (deployed in the background, since they are custom metadata); budget
-          1 SOQL, 0 DML, 1500 ms CPU"
-        - "setFeatures: Switch parts of Portwood on or off; menus show only what is on; budget 1 SOQL, 0 DML,
-          1000 ms CPU"
-        - "buildEmbedSnippet: Write the website sign-up snippet the admin pastes into their own site; budget 1
-          SOQL, 0 DML, 300 ms CPU"
+        - 'getSettings: Portwood Settings and feature switches; budget 2 SOQL, 0 DML, 300 ms CPU'
+        - 'saveSettings: Change settings (deployed in the background, since they are custom metadata); budget
+          1 SOQL, 0 DML, 1500 ms CPU'
+        - 'setFeatures: Switch parts of Portwood on or off; menus show only what is on; budget 1 SOQL, 0 DML,
+          1000 ms CPU'
+        - 'buildEmbedSnippet: Write the website sign-up snippet the admin pastes into their own site; budget 1
+          SOQL, 0 DML, 300 ms CPU'
         - "getPortalBranding: The portal's logo, colors, and name; budget 2 SOQL, 0 DML, 200 ms CPU"
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - saveSettings with 50 items in one call stays within its budget
         - setFeatures with 200 items in one call stays within its budget
@@ -146,10 +150,10 @@ cards:
         - saveSettings refuses with PW_Error_Set_Bad_Value ("That value doesn't fit this setting.")
         - buildEmbedSnippet refuses with PW_Error_Set_Site_Missing ("The portal site isn't there yet. Follow
           the steps to turn on Digital Experiences.")
-        - "getSettings runs in user mode: a user with none of the Admin permission sets sees no records and
-          changes none"
+        - 'getSettings runs in user mode: a user with none of the Admin permission sets sees no records and
+          changes none'
       guest:
-        - "getPortalBranding: works with no session and returns only allow-listed fields of published records"
+        - 'getPortalBranding: works with no session and returns only allow-listed fields of published records'
       blue_button: []
       regression:
         api: tests/regression/api/set/SET-002.spec.ts
@@ -157,13 +161,13 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: SET-003
-    title: "Setup service: drafts"
+    title: 'Setup service: drafts'
     section: service
     effort: high
     user_facing: false
-    goal: "Build PW_SetupDraftsService, implementing PW_ISetupDraftsService from score/contracts/setup.yaml:
+    goal: 'Build PW_SetupDraftsService, implementing PW_ISetupDraftsService from score/contracts/setup.yaml:
       wizard drafts that stop saves. Queries go in PW_SetupDraftsSelector with bind variables and WITH
-      USER_MODE."
+      USER_MODE.'
     score_slices:
       - score/contracts/setup.yaml#Drafts
       - score/model/platform.yaml#PW_Wizard_Draft__c
@@ -193,20 +197,22 @@ cards:
         - Save a wizard's place when someone presses Stop
         - Unfinished wizards, for Home
         - Throw away an unfinished wizard
-        - "Save wizard draft is refused: Someone finished or deleted this draft"
+        - 'Save wizard draft is refused: Someone finished or deleted this draft'
     test_plan:
       unit:
         - "saveWizardDraft: Save a wizard's place when someone presses Stop; budget 1 SOQL, 1 DML, 300 ms CPU"
-        - "listWizardDrafts: Unfinished wizards, for Home; budget 1 SOQL, 0 DML, 300 ms CPU"
-        - "discardWizardDraft: Throw away an unfinished wizard; budget 2 SOQL, 1 DML, 300 ms CPU"
+        - 'listWizardDrafts: Unfinished wizards, for Home; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'discardWizardDraft: Throw away an unfinished wizard; budget 2 SOQL, 1 DML, 300 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - saveWizardDraft with 200 related records in the org stays within its budget
       negative:
         - saveWizardDraft refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
           in red.")
         - saveWizardDraft refuses with PW_Error_Set_Draft_Gone ("Someone finished or deleted this draft.")
-        - "saveWizardDraft runs in user mode: a user with none of the Admin permission sets sees no records
-          and changes none"
+        - 'saveWizardDraft runs in user mode: a user with none of the Admin permission sets sees no records
+          and changes none'
       guest: []
       blue_button: []
       regression:
@@ -221,8 +227,8 @@ cards:
     user_facing: true
     screens:
       - setup-wizard
-    goal: "The first-run wizard: org profile, sign-in mode, permission sets for staff, a check of each setup step,
-      and optional sample data."
+    goal: 'The first-run wizard: org profile, sign-in mode, permission sets for staff, a check of each setup step,
+      and optional sample data.'
     score_slices:
       - score/contracts/setup.yaml#getSetupStatus
       - score/contracts/setup.yaml#saveOrgProfile
@@ -253,6 +259,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/setup-wizard/SetupWizardScreen.test.tsx
       - tests/regression/ui/set/SET-004.spec.ts
       - tests/regression/api/set/SET-004.spec.ts
+      - tests/journeys/docs/set-up-portwood.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -278,13 +285,13 @@ cards:
         - calls Setup.loadSampleData through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from assignPermissions stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from assignPermissions stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Set_Not_Admin message in plain words on the step when an operation fails with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Too_Many message in plain words on the step when an operation fails with it
         - shows the PW_Error_Set_Draft_Gone message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Finish and calls Setup.saveOrgProfile
@@ -302,19 +309,19 @@ cards:
       steps:
         - do: Click Set up Portwood on the Console home page.
           screen: The Console home page with the Set up Portwood card outlined
-          link: "{{org}}/app/c__PW_Console#/setup"
+          link: '{{org}}/lightning/n/PW_Console#/setup'
         - do: Type your organization name and pick your time zone.
           screen: The Your organization step
-          link: "{{org}}/app/c__PW_Console#/setup"
+          link: '{{org}}/lightning/n/PW_Console#/setup'
         - do: Pick how volunteers sign in.
           screen: The Sign-in step with Magic link chosen
-          link: "{{org}}/app/c__PW_Console#/setup"
+          link: '{{org}}/lightning/n/PW_Console#/setup'
         - do: Pick the staff who use Portwood and their job.
           screen: The Your team step with two people chosen
-          link: "{{org}}/app/c__PW_Console#/setup"
+          link: '{{org}}/lightning/n/PW_Console#/setup'
         - do: Check your answers and click Finish.
           screen: The Review step with Finish outlined
-          link: "{{org}}/app/c__PW_Console#/setup"
+          link: '{{org}}/lightning/n/PW_Console#/setup'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -325,7 +332,7 @@ cards:
     user_facing: true
     screens:
       - settings
-    goal: "Portwood Settings: features on and off, hours approval mode, waitlists, and the website embed snippet."
+    goal: 'Portwood Settings: features on and off, hours approval mode, waitlists, and the website embed snippet.'
     score_slices:
       - score/contracts/setup.yaml#getSettings
       - score/contracts/setup.yaml#saveSettings
@@ -348,6 +355,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/settings/SettingsScreen.test.tsx
       - tests/regression/ui/set/SET-005.spec.ts
       - tests/regression/api/set/SET-005.spec.ts
+      - tests/journeys/docs/change-portwood-settings.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -379,7 +387,7 @@ cards:
         - shows the PW_Error_Set_Bad_Value message in plain words on the step when an operation fails with it
         - shows the PW_Error_Set_Site_Missing message in plain words on the step when an operation fails with
           it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Save and calls Setup.saveSettings
@@ -398,16 +406,16 @@ cards:
       steps:
         - do: Open Settings from the Console menu.
           screen: The Settings screen with its sections
-          link: "{{org}}/app/c__PW_Console#/settings"
+          link: '{{org}}/lightning/n/PW_Console#/settings'
         - do: Turn on the features you use.
           screen: The Features step with Events turned on
-          link: "{{org}}/app/c__PW_Console#/settings"
+          link: '{{org}}/lightning/n/PW_Console#/settings'
         - do: Pick who approves hours.
           screen: The Hours step with Coordinator chosen
-          link: "{{org}}/app/c__PW_Console#/settings"
+          link: '{{org}}/lightning/n/PW_Console#/settings'
         - do: Click Save on the review step.
           screen: The Review step with Save outlined
-          link: "{{org}}/app/c__PW_Console#/settings"
+          link: '{{org}}/lightning/n/PW_Console#/settings'
     budget:
       ci_attempts: 3
       changed_lines: 400

@@ -39,7 +39,8 @@ types:
       required: Boolean
       sortOrder: Integer
       options: List<String>
-      mapsToField: { type: String, optional: true, maxLength: 80, description: Contact field API name from the allow-list }
+      mapsToField:
+        { type: String, optional: true, maxLength: 80, description: Contact field API name from the allow-list }
   IntakeFormView:
     description: A form, ready to render.
     fields:

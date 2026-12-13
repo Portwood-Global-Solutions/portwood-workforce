@@ -6,7 +6,7 @@
  * controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest
+@IsTest(testFor='ApexClass:PW_EventRegistrationController, ApexClass:PW_EventRegistrationServices, ApexClass:PW_EventRegistrationSetupServiceStub, ApexClass:PW_EventRegistrationDoorServiceStub, ApexClass:PW_EventRegistrationOnlineServiceStub')
 private class PW_EventRegistrationContractTest {
 
     private static User runner() {

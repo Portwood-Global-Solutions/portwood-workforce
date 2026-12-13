@@ -5,7 +5,7 @@ module: INT
 service: Intake
 cards:
   - id: INT-001
-    title: "Intake service: forms"
+    title: 'Intake service: forms'
     section: service
     effort: high
     user_facing: false
@@ -48,16 +48,18 @@ cards:
         - List forms for the Form Builder
         - Save a form and its questions from the Form Builder
         - Make a form live at its public web address
-        - "Get public form is refused: This form is not taking applications right now"
-        - "Save form draft is refused: Another form already uses that web address. Pick a different one"
+        - 'Get public form is refused: This form is not taking applications right now'
+        - 'Save form draft is refused: Another form already uses that web address. Pick a different one'
     test_plan:
       unit:
-        - "getPublicForm: Read an active form by its web address, for the public Apply page; budget 2 SOQL, 0
-          DML, 300 ms CPU"
-        - "listForms: List forms for the Form Builder; budget 2 SOQL, 0 DML, 500 ms CPU"
-        - "saveFormDraft: Save a form and its questions from the Form Builder; budget 3 SOQL, 3 DML, 1000 ms
-          CPU"
-        - "publishForm: Make a form live at its public web address; budget 2 SOQL, 1 DML, 500 ms CPU"
+        - 'getPublicForm: Read an active form by its web address, for the public Apply page; budget 2 SOQL, 0
+          DML, 300 ms CPU'
+        - 'listForms: List forms for the Form Builder; budget 2 SOQL, 0 DML, 500 ms CPU'
+        - 'saveFormDraft: Save a form and its questions from the Form Builder; budget 3 SOQL, 3 DML, 1000 ms
+          CPU'
+        - 'publishForm: Make a form live at its public web address; budget 2 SOQL, 1 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - getPublicForm with 200 related records in the org stays within its budget
       negative:
@@ -70,10 +72,10 @@ cards:
         - saveFormDraft refuses with PW_Error_Int_Bad_Field_Map ("That question points at a field Portwood
           can't fill. Pick another field.")
         - publishForm refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
-        - "listForms runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
-          sets sees no records and changes none"
+        - 'listForms runs in user mode: a user with none of the Coordinator, ChapterCoordinator permission
+          sets sees no records and changes none'
       guest:
-        - "getPublicForm: works with no session and returns only allow-listed fields of published records"
+        - 'getPublicForm: works with no session and returns only allow-listed fields of published records'
       blue_button: []
       regression:
         api: tests/regression/api/int/INT-001.spec.ts
@@ -81,7 +83,7 @@ cards:
       ci_attempts: 3
       changed_lines: 400
   - id: INT-002
-    title: "Intake service: applications"
+    title: 'Intake service: applications'
     section: service
     effort: high
     user_facing: false
@@ -140,19 +142,21 @@ cards:
         - List applications waiting for a decision
         - Read one application with its answers and possible duplicate Contacts
         - Approve, waitlist, or decline applications; approval queues the welcome email with a magic link
-        - "Submit application is refused: Answer every question marked Required"
-        - "Decide applications is refused: Someone already decided this application"
+        - 'Submit application is refused: Answer every question marked Required'
+        - 'Decide applications is refused: Someone already decided this application'
     test_plan:
       unit:
-        - "submitApplication: Take a public application; match or create the Contact; the answer is the same
-          for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU"
-        - "submitPaperApplication: Staff type in a paper application; same matching rules, but staff see the
-          duplicates; budget 8 SOQL, 4 DML, 2000 ms CPU"
-        - "listReviewQueue: List applications waiting for a decision; budget 3 SOQL, 0 DML, 1000 ms CPU"
-        - "getApplicationDetail: Read one application with its answers and possible duplicate Contacts; budget
-          5 SOQL, 0 DML, 800 ms CPU"
-        - "decideApplications: Approve, waitlist, or decline applications; approval queues the welcome email
-          with a magic link; budget 6 SOQL, 3 DML, 3000 ms CPU"
+        - 'submitApplication: Take a public application; match or create the Contact; the answer is the same
+          for known and unknown emails; budget 8 SOQL, 5 DML, 2000 ms CPU'
+        - 'submitPaperApplication: Staff type in a paper application; same matching rules, but staff see the
+          duplicates; budget 8 SOQL, 4 DML, 2000 ms CPU'
+        - 'listReviewQueue: List applications waiting for a decision; budget 3 SOQL, 0 DML, 1000 ms CPU'
+        - 'getApplicationDetail: Read one application with its answers and possible duplicate Contacts; budget
+          5 SOQL, 0 DML, 800 ms CPU'
+        - 'decideApplications: Approve, waitlist, or decline applications; approval queues the welcome email
+          with a magic link; budget 6 SOQL, 3 DML, 3000 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
       bulk:
         - submitApplication with 200 related records in the org stays within its budget
       negative:
@@ -170,11 +174,11 @@ cards:
           try again.")
         - decideApplications refuses with PW_Error_Int_Already_Decided ("Someone already decided this
           application.")
-        - "submitPaperApplication runs in user mode: a user with none of the Coordinator, ChapterCoordinator
-          permission sets sees no records and changes none"
+        - 'submitPaperApplication runs in user mode: a user with none of the Coordinator, ChapterCoordinator
+          permission sets sees no records and changes none'
       guest:
-        - "submitApplication: works with no session and returns only allow-listed fields of published records"
-        - "submitApplication: past the limit per email and IP answers 429 PW_Error_Rate_Limited"
+        - 'submitApplication: works with no session and returns only allow-listed fields of published records'
+        - 'submitApplication: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
         api: tests/regression/api/int/INT-002.spec.ts
@@ -188,8 +192,8 @@ cards:
     user_facing: true
     screens:
       - form-builder
-    goal: "A wizard to build the public application form: questions, which are required, which map to Contact
-      fields, then publish."
+    goal: 'A wizard to build the public application form: questions, which are required, which map to Contact
+      fields, then publish.'
     score_slices:
       - score/contracts/intake.yaml#listForms
       - score/contracts/intake.yaml#saveFormDraft
@@ -210,6 +214,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/form-builder/FormBuilderScreen.test.tsx
       - tests/regression/ui/int/INT-003.spec.ts
       - tests/regression/api/int/INT-003.spec.ts
+      - tests/journeys/docs/build-a-sign-up-form.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -233,14 +238,14 @@ cards:
         - calls Intake.publishForm through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listForms stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listForms stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Int_Slug_Taken message in plain words on the step when an operation fails with it
         - shows the PW_Error_Int_Bad_Field_Map message in plain words on the step when an operation fails with
           it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button:
         - required answers only, blue button only, reaches Publish and calls Intake.saveFormDraft
@@ -258,16 +263,16 @@ cards:
       steps:
         - do: Open Forms and click New Form.
           screen: The Forms screen with New Form outlined
-          link: "{{org}}/app/c__PW_Console#/forms/new"
+          link: '{{org}}/lightning/n/PW_Console#/forms/new'
         - do: Add questions one at a time.
           screen: The Questions step with a question being added
-          link: "{{org}}/app/c__PW_Console#/forms/new"
+          link: '{{org}}/lightning/n/PW_Console#/forms/new'
         - do: Pick which answers fill in Contact fields.
           screen: The Mapping step
-          link: "{{org}}/app/c__PW_Console#/forms/new"
+          link: '{{org}}/lightning/n/PW_Console#/forms/new'
         - do: Click Publish.
           screen: The Review step with Publish outlined
-          link: "{{org}}/app/c__PW_Console#/forms/new"
+          link: '{{org}}/lightning/n/PW_Console#/forms/new'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -278,8 +283,8 @@ cards:
     user_facing: true
     screens:
       - review-queue
-    goal: "The application review queue: read answers, approve or decline many at once, enter a paper application,
-      and start screening for approved people."
+    goal: 'The application review queue: read answers, approve or decline many at once, enter a paper application,
+      and start screening for approved people.'
     score_slices:
       - score/contracts/intake.yaml#listReviewQueue
       - score/contracts/intake.yaml#getApplicationDetail
@@ -302,6 +307,7 @@ cards:
       - force-app/core/main/default/uiBundles/PW_Console/src/screens/review-queue/ReviewQueueScreen.test.tsx
       - tests/regression/ui/int/INT-004.spec.ts
       - tests/regression/api/int/INT-004.spec.ts
+      - tests/journeys/docs/review-new-applications.docs.ts
     read_only:
       - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
       - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
@@ -326,7 +332,7 @@ cards:
         - calls Intake.submitPaperApplication through the generated client and shows its answer
         - every string comes from the message catalog; no hard-coded text
       bulk:
-        - "a list of 200 rows from listReviewQueue stays usable: paged, sorted, and reachable by keyboard"
+        - 'a list of 200 rows from listReviewQueue stays usable: paged, sorted, and reachable by keyboard'
       negative:
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
         - shows the PW_Error_Not_Found message in plain words on the step when an operation fails with it
@@ -335,7 +341,7 @@ cards:
           with it
         - shows the PW_Error_Int_Required_Answer message in plain words on the step when an operation fails
           with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest: []
       blue_button: []
       regression:
@@ -352,16 +358,16 @@ cards:
       steps:
         - do: Open Applications from the Console menu.
           screen: The review queue
-          link: "{{org}}/app/c__PW_Console#/applications"
+          link: '{{org}}/lightning/n/PW_Console#/applications'
         - do: Click an application to read the answers.
           screen: The answers beside the list
-          link: "{{org}}/app/c__PW_Console#/applications"
+          link: '{{org}}/lightning/n/PW_Console#/applications'
         - do: Check applications and click Approve.
           screen: Three rows checked with Approve outlined
-          link: "{{org}}/app/c__PW_Console#/applications"
+          link: '{{org}}/lightning/n/PW_Console#/applications'
         - do: Click Enter paper application for forms on paper.
           screen: The paper application wizard
-          link: "{{org}}/app/c__PW_Console#/applications"
+          link: '{{org}}/lightning/n/PW_Console#/applications'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -392,6 +398,7 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/screens/apply/ApplyScreen.test.tsx
       - tests/regression/ui/int/INT-005.spec.ts
       - tests/regression/api/int/INT-005.spec.ts
+      - tests/journeys/docs/apply-to-volunteer.docs.ts
     read_only:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
       - force-app/portal/main/default/uiBundles/PW_Portal/src/api/mocks/
@@ -420,7 +427,7 @@ cards:
         - shows the PW_Error_Int_Required_Answer message in plain words on the step when an operation fails
           with it
         - shows the PW_Error_Validation message in plain words on the step when an operation fails with it
-        - "keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations"
+        - 'keyboard-only: every control is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
       guest:
         - works for a guest with no session and sends no session field on public operations
         - the page works at 320 px wide and with the browser zoomed to 200%
@@ -438,13 +445,13 @@ cards:
       steps:
         - do: Click Apply on the portal home page.
           screen: The Apply page
-          link: "{{site}}/#/apply"
+          link: '{{site}}/#/apply'
         - do: Answer each question.
           screen: A question step
-          link: "{{site}}/#/apply"
+          link: '{{site}}/#/apply'
         - do: Check your answers and click Send.
           screen: The Review step with Send outlined
-          link: "{{site}}/#/apply"
+          link: '{{site}}/#/apply'
     budget:
       ci_attempts: 3
       changed_lines: 400
@@ -455,7 +462,7 @@ cards:
     user_facing: true
     screens:
       - application-card
-    goal: "An Application record component: the answers and Approve or Decline."
+    goal: 'An Application record component: the answers and Approve or Decline.'
     score_slices:
       - score/contracts/intake.yaml#getApplicationDetail
       - score/contracts/intake.yaml#decideApplications
@@ -473,6 +480,7 @@ cards:
       - force-app/core/main/default/lwc/pwApplicationReview/__tests__/pwApplicationReview.test.js
       - tests/regression/ui/int/INT-006.spec.ts
       - tests/regression/api/int/INT-006.spec.ts
+      - tests/journeys/docs/decide-an-application-from-its-record.docs.ts
     read_only:
       - force-app/core/contracts/classes/
       - score/design/tokens.json
@@ -513,10 +521,10 @@ cards:
       steps:
         - do: Open an Application record.
           screen: The Review card
-          link: "{{org}}/lightning/o/PW_Application__c/list"
+          link: '{{org}}/lightning/o/PW_Application__c/list'
         - do: Click Approve or Decline.
           screen: The two buttons
-          link: "{{org}}/lightning/o/PW_Application__c/list"
+          link: '{{org}}/lightning/o/PW_Application__c/list'
     budget:
       ci_attempts: 3
       changed_lines: 400

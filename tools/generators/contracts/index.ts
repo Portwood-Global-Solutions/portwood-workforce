@@ -34,7 +34,11 @@ function main(): number {
     const cards = loadCards(ROOT);
     const files = new Map<string, string>([...emitApex(contracts), ...emitTypeScript(contracts)]);
     files.set(BOARD_FILE, emitBoard(cards, contracts));
-    const owned = [CORE_DIR, PORTAL_DIR, ...BUNDLES.flatMap((bundle) => [`${bundle.apiDir}/generated`, `${bundle.apiDir}/mocks`])];
+    const owned = [
+        CORE_DIR,
+        PORTAL_DIR,
+        ...BUNDLES.flatMap((bundle) => [`${bundle.apiDir}/generated`, `${bundle.apiDir}/mocks`])
+    ];
     const result = sync(ROOT, files, owned, check);
     const verb = check ? 'out of date' : 'written';
     for (const path of result.written) {
