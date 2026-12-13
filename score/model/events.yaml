@@ -18,7 +18,12 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 6, fixtures: 2 }
-    nameSample: { kind: list, values: [Spring 5K, Holiday Food Drive, Park Cleanup Day, Back to School Fair, Volunteer Thank-You Night, Coat Drive] }
+    nameSample:
+      {
+        kind: list,
+        values:
+          [Spring 5K, Holiday Food Drive, Park Cleanup Day, Back to School Fair, Volunteer Thank-You Night, Coat Drive]
+      }
     factory: { with: [PW_Start__c, PW_End__c, PW_Status__c] }
     fields:
       PW_Program__c:
@@ -82,7 +87,13 @@ objects:
       PW_Registered_Count__c:
         type: Rollup
         label: Registered
-        rollup: { op: sum, child: PW_Registration__c, field: PW_Party_Size__c, where: { PW_Status__c: [Registered, Attended] } }
+        rollup:
+          {
+            op: sum,
+            child: PW_Registration__c,
+            field: PW_Party_Size__c,
+            where: { PW_Status__c: [Registered, Attended] }
+          }
         help: People registered or attended, counting each party in full.
         sample: { kind: derived, by: rollup }
       PW_Registration_Opens__c:
@@ -243,7 +254,7 @@ objects:
         label: Price
         default: 0
         help: Price per ticket. 0 means free. Paid tickets go through the payment provider slot.
-        sample: { kind: list, values: ["0", "0", "10", "25"] }
+        sample: { kind: list, values: ['0', '0', '10', '25'] }
       PW_Capacity__c:
         type: Number(5,0)
         label: Capacity
@@ -275,7 +286,7 @@ objects:
         type: Number(3,0)
         label: Minimum Age
         help: The youngest age allowed for this ticket.
-        sample: { kind: list, values: ["5", "12", "18"], blank: 0.7 }
+        sample: { kind: list, values: ['5', '12', '18'], blank: 0.7 }
       PW_Active__c:
         type: Checkbox
         label: Active
@@ -287,7 +298,7 @@ objects:
     label: Registration
     plural: Registrations
     description: One booking for an event, possibly for a party, with its ticket, QR check-in code, and payment status.
-    name: { type: AutoNumber, label: Registration Number, format: "REG-{000000}" }
+    name: { type: AutoNumber, label: Registration Number, format: 'REG-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -364,7 +375,7 @@ objects:
         type: Currency(10,2)
         label: Amount Due
         help: What the booking costs. 0 for free events.
-        sample: { kind: list, values: ["0", "0", "10", "25", "50"] }
+        sample: { kind: list, values: ['0', '0', '10', '25', '50'] }
       PW_Payment_Status__c:
         type: Picklist
         label: Payment Status
@@ -383,7 +394,7 @@ objects:
     label: Attendee
     plural: Attendees
     description: One person in a registration, with their ticket, session choices, and check-in.
-    name: { type: AutoNumber, label: Attendee Number, format: "ATT-{000000}" }
+    name: { type: AutoNumber, label: Attendee Number, format: 'ATT-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED

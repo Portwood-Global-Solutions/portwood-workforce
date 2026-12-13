@@ -19,3 +19,22 @@ force-app/core/main/default/staticresources/PW_Help_*/
 
 # Code Analyzer rule fixtures are kept exactly as written so the rule tests stay stable
 tools/code-analyzer/fixtures/
+
+# Generator output: each generator owns these bytes and CI runs it with --check, so Prettier
+# never rewrites them (reformatting XML would also change label and description text).
+# Model generator (tools/generators/model)
+force-app/core/main/default/objects/
+force-app/core/main/default/customMetadata/
+force-app/core/main/default/permissionsets/
+force-app/core/main/default/classes/PW_TestDataFactory*.cls
+score/model/generated/
+# Tokens generator (tools/generators/tokens)
+force-app/core/main/default/staticresources/PW_Tokens.css
+# Labels: hand-written until the labels generator owns it; Prettier would change the label text
+force-app/core/main/default/labels/
+# Generated TypeScript in the UI bundles (the bundles' own .prettierignore lists the same folders)
+force-app/*/main/default/uiBundles/*/src/styles/tokens.css
+force-app/*/main/default/uiBundles/*/src/api/generated/
+force-app/*/main/default/uiBundles/*/src/test/fixtures/
+force-app/*/main/default/uiBundles/*/src/i18n/generated/
+force-app/*/main/default/uiBundles/*/src/console/generated/

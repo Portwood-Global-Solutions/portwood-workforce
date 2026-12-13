@@ -20,14 +20,19 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 4, fixtures: 2 }
-    nameSample: { kind: list, unique: true, values: [General Volunteer Waiver, Warehouse Safety Waiver, Youth Program Waiver, Photo Release] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values: [General Volunteer Waiver, Warehouse Safety Waiver, Youth Program Waiver, Photo Release]
+      }
     fields:
       PW_Series__c:
         type: Text(80)
         label: Series Code
         required: true
         help: The same code on every version of one waiver, such as general-waiver. Portwood keeps one Active version per code.
-        sample: { kind: pattern, pattern: "waiver-{n}" }
+        sample: { kind: pattern, pattern: 'waiver-{n}' }
         factory: "'test-waiver-{u}'"
       PW_Version__c:
         type: Number(4,0)
@@ -37,7 +42,7 @@ objects:
         history: true
         help: The version number. Each new version gets the next number.
         sample: { kind: number, min: 1, max: 3 }
-        factory: "1"
+        factory: '1'
       PW_Status__c:
         type: Picklist
         label: Status
@@ -63,7 +68,7 @@ objects:
         label: Valid For (Months)
         default: 12
         help: How long a signature lasts before the person must sign again. Leave blank for no end date.
-        sample: { kind: list, values: ["12", "24", "36"] }
+        sample: { kind: list, values: ['12', '24', '36'] }
       PW_Requires_Guardian__c:
         type: Checkbox
         label: Guardian Signs for Minors
@@ -90,7 +95,7 @@ objects:
     label: Waiver Signature
     plural: Waiver Signatures
     description: One signed waiver with its evidence (typed name, signature image, time, IP address, browser, hash of the exact text shown). The API name says Acceptance because Code Analyzer treats SIGN in field names as a secret; every label says Signature.
-    name: { type: AutoNumber, label: Signature Number, format: "WVR-{000000}" }
+    name: { type: AutoNumber, label: Signature Number, format: 'WVR-{000000}' }
     sharing: Private
     access:
       coordinator: CRV
@@ -237,7 +242,22 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 8, fixtures: 4 }
-    nameSample: { kind: list, unique: true, values: [General waiver, Warehouse safety course, Background check, Age 16 or older, Forklift skill, CPR card, Food handler card, Youth protection course] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values:
+          [
+            General waiver,
+            Warehouse safety course,
+            Background check,
+            Age 16 or older,
+            Forklift skill,
+            CPR card,
+            Food handler card,
+            Youth protection course
+          ]
+      }
     fields:
       PW_Requirement_Type__c:
         type: Picklist
@@ -272,7 +292,7 @@ objects:
         type: Number(3,0)
         label: Minimum Age
         help: For Minimum Age requirements. Age is checked on the shift date.
-        sample: { kind: list, values: ["14", "16", "18", "21"], blank: 0.7 }
+        sample: { kind: list, values: ['14', '16', '18', '21'], blank: 0.7 }
       PW_Qualification_Name__c:
         type: Text(80)
         label: Credential Name
@@ -300,7 +320,7 @@ objects:
     label: Role Requirement
     plural: Role Requirements
     description: Links a requirement to a role. Every blocking requirement must be met before a booking is made.
-    name: { type: AutoNumber, label: Role Requirement Number, format: "RR-{000000}" }
+    name: { type: AutoNumber, label: Role Requirement Number, format: 'RR-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -330,7 +350,7 @@ objects:
     label: Credential
     plural: Credentials
     description: Proof a person meets a requirement, such as a passed course, an outside card, or a cleared background check. The API name says Qualification because Code Analyzer treats CRED in field names as a secret; every label says Credential.
-    name: { type: AutoNumber, label: Credential Number, format: "CRED-{000000}" }
+    name: { type: AutoNumber, label: Credential Number, format: 'CRED-{000000}' }
     sharing: Private
     access:
       coordinator: CREV

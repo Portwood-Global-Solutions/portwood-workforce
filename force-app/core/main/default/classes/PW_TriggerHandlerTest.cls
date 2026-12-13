@@ -86,7 +86,7 @@ private class PW_TriggerHandlerTest {
     static void settingBypassAllSkipsEveryObject() {
         System.runAs(runner()) {
             PW_TestDataFactory.createTriggerSetting(
-                new Map<Schema.SObjectField, Object>{ PW_Trigger_Setting__c.PW_Bypass_All__c => true }
+                new Map<Schema.SObjectField, Object>{ PW_Trigger_Setting__c.PW_Skip_All__c => true }
             );
             RecordingHandler handler = new RecordingHandler();
             ((PW_TriggerHandler) handler)
@@ -102,7 +102,7 @@ private class PW_TriggerHandlerTest {
         System.runAs(runner()) {
             PW_TestDataFactory.createTriggerSetting(
                 new Map<Schema.SObjectField, Object>{
-                    PW_Trigger_Setting__c.PW_Bypassed_Objects__c => 'Contact, account ,,PW_Shift__c'
+                    PW_Trigger_Setting__c.PW_Skipped_Objects__c => 'Contact, account ,,PW_Shift__c'
                 }
             );
             Assert.isTrue(

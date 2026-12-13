@@ -17,7 +17,18 @@ objects:
       shiftLead: R
       portal: R
     sample: { count: 4, fixtures: 2 }
-    nameSample: { kind: list, unique: true, values: [General Volunteer Application, Youth Volunteer Application, Food Bank Warehouse Application, Mentor Application] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values:
+          [
+            General Volunteer Application,
+            Youth Volunteer Application,
+            Food Bank Warehouse Application,
+            Mentor Application
+          ]
+      }
     fields:
       PW_Purpose__c:
         type: Picklist
@@ -53,7 +64,7 @@ objects:
         unique: true
         externalId: true
         help: The last part of the form's portal link, such as apply-warehouse. Letters, numbers, and dashes only.
-        sample: { kind: pattern, pattern: "apply-{n}" }
+        sample: { kind: pattern, pattern: 'apply-{n}' }
         factory: "'test-form-{u}'"
       PW_Auto_Approve__c:
         type: Checkbox
@@ -75,7 +86,7 @@ objects:
     label: Form Question
     plural: Form Questions
     description: One question on an intake form, in order.
-    name: { type: AutoNumber, label: Question Number, format: "Q-{000000}" }
+    name: { type: AutoNumber, label: Question Number, format: 'Q-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -97,7 +108,19 @@ objects:
         label: Question
         required: true
         help: The question in plain words, such as "When can you help?"
-        sample: { kind: list, values: ["When can you help?", "Why do you want to volunteer?", "Have you volunteered with us before?", "Do you speak any languages besides English?", "Anything we should know to keep you safe?", "How did you hear about us?"] }
+        sample:
+          {
+            kind: list,
+            values:
+              [
+                'When can you help?',
+                'Why do you want to volunteer?',
+                'Have you volunteered with us before?',
+                'Do you speak any languages besides English?',
+                'Anything we should know to keep you safe?',
+                'How did you hear about us?'
+              ]
+          }
         factory: "'Test question {n}?'"
       PW_Hint__c:
         type: Text(255)
@@ -128,7 +151,7 @@ objects:
         required: true
         help: Where the question appears. Lower numbers come first.
         sample: { kind: sequence }
-        factory: "{n}"
+        factory: '{n}'
       PW_Maps_To_Field__c:
         type: Text(80)
         label: Maps To Contact Field
@@ -144,7 +167,7 @@ objects:
     label: Application
     plural: Applications
     description: One submission of an intake form, tied to the Contact it matched or created.
-    name: { type: AutoNumber, label: Application Number, format: "APP-{000000}" }
+    name: { type: AutoNumber, label: Application Number, format: 'APP-{000000}' }
     sharing: Private
     access:
       coordinator: CREV
@@ -240,7 +263,7 @@ objects:
     label: Application Answer
     plural: Application Answers
     description: One answer on an application. Keeps a copy of the question so old answers still read right after the form changes.
-    name: { type: AutoNumber, label: Answer Number, format: "ANS-{0000000}" }
+    name: { type: AutoNumber, label: Answer Number, format: 'ANS-{0000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRE
@@ -267,7 +290,8 @@ objects:
         type: Text(255)
         label: Question Text
         help: The question as the applicant saw it.
-        sample: { kind: list, values: ["When can you help?", "Why do you want to volunteer?", "How did you hear about us?"] }
+        sample:
+          { kind: list, values: ['When can you help?', 'Why do you want to volunteer?', 'How did you hear about us?'] }
       PW_Answer_Text__c:
         type: LongText(32768)
         label: Answer

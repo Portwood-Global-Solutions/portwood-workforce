@@ -341,7 +341,21 @@ objects:
       eventStaff: RV
       portal: CRE
     sample: { count: 12, fixtures: 3 }
-    nameSample: { kind: list, values: [Rivera Family, Northside High Key Club, Acme Logistics Team, Grace Church Youth, Oak Street Neighbors, Lincoln Elementary PTA, Harbor Credit Union Crew, Chen Family] }
+    nameSample:
+      {
+        kind: list,
+        values:
+          [
+            Rivera Family,
+            Northside High Key Club,
+            Acme Logistics Team,
+            Grace Church Youth,
+            Oak Street Neighbors,
+            Lincoln Elementary PTA,
+            Harbor Credit Union Crew,
+            Chen Family
+          ]
+      }
     fields:
       PW_Leader__c:
         type: Lookup(Contact)
@@ -392,7 +406,7 @@ objects:
     label: Group Member
     plural: Group Members
     description: One person in a volunteer group.
-    name: { type: AutoNumber, label: Group Member Number, format: "GM-{000000}" }
+    name: { type: AutoNumber, label: Group Member Number, format: 'GM-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -444,7 +458,30 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 16, fixtures: 4 }
-    nameSample: { kind: list, unique: true, values: [Spanish, First Aid, Forklift, Food Safety, Tutoring, Carpentry, Data Entry, Photography, Graphic Design, Event Setup, Driving, Mandarin, Gardening, Childcare, Cooking, Social Media] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values:
+          [
+            Spanish,
+            First Aid,
+            Forklift,
+            Food Safety,
+            Tutoring,
+            Carpentry,
+            Data Entry,
+            Photography,
+            Graphic Design,
+            Event Setup,
+            Driving,
+            Mandarin,
+            Gardening,
+            Childcare,
+            Cooking,
+            Social Media
+          ]
+      }
     fields:
       PW_Category__c:
         type: Picklist
@@ -469,7 +506,7 @@ objects:
     label: Volunteer Skill
     plural: Volunteer Skills
     description: A skill, language, or interest a volunteer has.
-    name: { type: AutoNumber, label: Volunteer Skill Number, format: "VS-{000000}" }
+    name: { type: AutoNumber, label: Volunteer Skill Number, format: 'VS-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -512,7 +549,7 @@ objects:
     label: Availability
     plural: Availability
     description: A weekly window when a volunteer can serve.
-    name: { type: AutoNumber, label: Availability Number, format: "AV-{000000}" }
+    name: { type: AutoNumber, label: Availability Number, format: 'AV-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV

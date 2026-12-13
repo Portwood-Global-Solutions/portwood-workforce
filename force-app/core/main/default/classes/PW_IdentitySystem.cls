@@ -142,7 +142,7 @@ public without sharing class PW_IdentitySystem {
     public static List<PW_Login_Challenge__c> openChallengesByLinkDigest(Set<String> digests) {
         Datetime now = Datetime.now();
         return [
-            SELECT Id, PW_Contact__c, PW_Email_Digest__c, PW_Code_Digest__c, PW_Link_Digest__c, PW_Attempts__c
+            SELECT Id, PW_Contact__c, PW_Email_Digest__c, PW_Otp_Digest__c, PW_Link_Digest__c, PW_Attempts__c
             FROM PW_Login_Challenge__c
             WHERE PW_Link_Digest__c IN :digests AND PW_Consumed__c = FALSE AND PW_Expires_At__c > :now
             WITH SYSTEM_MODE
@@ -159,7 +159,7 @@ public without sharing class PW_IdentitySystem {
     public static List<PW_Login_Challenge__c> openChallengesByEmailDigest(Set<String> digests) {
         Datetime now = Datetime.now();
         return [
-            SELECT Id, PW_Contact__c, PW_Email_Digest__c, PW_Code_Digest__c, PW_Link_Digest__c, PW_Attempts__c
+            SELECT Id, PW_Contact__c, PW_Email_Digest__c, PW_Otp_Digest__c, PW_Link_Digest__c, PW_Attempts__c
             FROM PW_Login_Challenge__c
             WHERE PW_Email_Digest__c IN :digests AND PW_Consumed__c = FALSE AND PW_Expires_At__c > :now
             WITH SYSTEM_MODE

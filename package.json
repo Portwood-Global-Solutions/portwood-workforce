@@ -10,13 +10,15 @@
     "node": ">=22.18.0"
   },
   "scripts": {
-    "generate": "node tools/run-generators.ts",
-    "generate:check": "node tools/run-generators.ts --check",
+    "generate": "node tools/run-generators.ts && npm run help:sync",
+    "generate:check": "node tools/run-generators.ts --check && npm run help:sync -- --check",
+    "help:sync": "node force-app/core/main/default/uiBundles/PW_Console/scripts/sync-help-index.ts",
     "lint": "eslint --config tools/lint/eslint.config.ts .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "typecheck": "tsc --project tsconfig.json",
+    "typecheck": "tsc --project tsconfig.json && tsc --project tools/generators/model/tsconfig.json",
     "test:apex": "node scripts/ci/apex-tests.ts",
+    "test:tokens": "node --test tools/generators/tokens/tokens.test.ts",
     "scan": "node tools/code-analyzer/scan.ts",
     "scan:test-rules": "node tools/code-analyzer/test-custom-rules.ts",
     "docs:screenshots": "node tests/journeys/run-docs-screenshots.ts",

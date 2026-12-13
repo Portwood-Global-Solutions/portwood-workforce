@@ -18,7 +18,8 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 3, fixtures: 2 }
-    nameSample: { kind: list, unique: true, values: [North Chapter, River City Chapter, Lakeside Chapter, Valley Chapter] }
+    nameSample:
+      { kind: list, unique: true, values: [North Chapter, River City Chapter, Lakeside Chapter, Valley Chapter] }
     fields:
       PW_Parent_Chapter__c:
         type: Lookup(PW_Chapter__c)
@@ -59,7 +60,7 @@ objects:
     label: Chapter Follow
     plural: Chapter Follows
     description: A person following a chapter besides their home chapter, so they see its opportunities.
-    name: { type: AutoNumber, label: Follow Number, format: "CF-{000000}" }
+    name: { type: AutoNumber, label: Follow Number, format: 'CF-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -97,7 +98,12 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 4, fixtures: 2 }
-    nameSample: { kind: list, unique: true, values: [Food Pantry, Youth Mentoring, Community Garden, Spring 5K, Senior Meals, Shelter Support] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values: [Food Pantry, Youth Mentoring, Community Garden, Spring 5K, Senior Meals, Shelter Support]
+      }
     fields:
       PW_Status__c:
         type: Picklist
@@ -200,7 +206,12 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 5, fixtures: 2 }
-    nameSample: { kind: list, unique: true, values: [Main Warehouse, Eastside Pantry, Riverside Park, Community Center, Lincoln School Gym] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values: [Main Warehouse, Eastside Pantry, Riverside Park, Community Center, Lincoln School Gym]
+      }
     fields:
       PW_Street__c:
         type: Text(255)
@@ -255,7 +266,7 @@ objects:
         type: Number(6,0)
         label: Check-In Distance (Meters)
         help: How close a phone must be to check in on site. Leave blank to allow check-in from anywhere.
-        sample: { kind: list, values: ["150", "300"], blank: 0.6 }
+        sample: { kind: list, values: ['150', '300'], blank: 0.6 }
       PW_Is_Virtual__c:
         type: Checkbox
         label: Virtual
@@ -289,7 +300,23 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 10, fixtures: 3 }
-    nameSample: { kind: list, values: [Food Sorter, Pantry Greeter, Delivery Driver, Tutor, Mentor, Garden Helper, Race Marshal, Registration Desk, Meal Packer, Front Desk Host] }
+    nameSample:
+      {
+        kind: list,
+        values:
+          [
+            Food Sorter,
+            Pantry Greeter,
+            Delivery Driver,
+            Tutor,
+            Mentor,
+            Garden Helper,
+            Race Marshal,
+            Registration Desk,
+            Meal Packer,
+            Front Desk Host
+          ]
+      }
     fields:
       PW_Program__c:
         type: MasterDetail(PW_Program__c)
@@ -335,7 +362,7 @@ objects:
         type: Number(3,0)
         label: Minimum Age
         help: The youngest age allowed, checked on the shift date. Leave blank for no limit.
-        sample: { kind: list, values: ["12", "14", "16", "18"], blank: 0.5 }
+        sample: { kind: list, values: ['12', '14', '16', '18'], blank: 0.5 }
       PW_Default_Capacity__c:
         type: Number(5,0)
         label: Usual Number of People
@@ -379,7 +406,7 @@ objects:
     label: Role Skill
     plural: Role Skills
     description: A skill a role would like. Used to rank people when filling a shift; required skills are Requirements instead.
-    name: { type: AutoNumber, label: Role Skill Number, format: "RS-{000000}" }
+    name: { type: AutoNumber, label: Role Skill Number, format: 'RS-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -425,7 +452,11 @@ objects:
       eventStaff: R
       portal: R
     sample: { count: 6, fixtures: 2 }
-    nameSample: { kind: list, values: [New Year's Day, Independence Day, Thanksgiving, Inventory Day, Building Repairs, Winter Break] }
+    nameSample:
+      {
+        kind: list,
+        values: [New Year's Day, Independence Day, Thanksgiving, Inventory Day, Building Repairs, Winter Break]
+      }
     fields:
       PW_Date__c:
         type: Date
@@ -458,7 +489,7 @@ objects:
     label: Invite
     plural: Invites
     description: Names a person or group invited to an Invite Only program, role, shift, or event.
-    name: { type: AutoNumber, label: Invite Number, format: "INV-{000000}" }
+    name: { type: AutoNumber, label: Invite Number, format: 'INV-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV

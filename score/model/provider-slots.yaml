@@ -9,7 +9,7 @@ objects:
     label: Background Check
     plural: Background Checks
     description: One background check and its result. Only safety officers and admins see the result details.
-    name: { type: AutoNumber, label: Check Number, format: "BGC-{000000}" }
+    name: { type: AutoNumber, label: Check Number, format: 'BGC-{000000}' }
     sharing: Private
     access:
       safetyOfficer: CREV
@@ -108,7 +108,7 @@ objects:
     label: Payment
     plural: Payments
     description: A payment taken by the payment provider slot. Portwood never sees or stores card numbers.
-    name: { type: AutoNumber, label: Payment Number, format: "PAY-{000000}" }
+    name: { type: AutoNumber, label: Payment Number, format: 'PAY-{000000}' }
     sharing: Private
     access:
       coordinator: RV
@@ -144,8 +144,8 @@ objects:
         label: Amount
         required: true
         help: The amount paid.
-        sample: { kind: list, values: ["10", "25", "50"] }
-        factory: "25"
+        sample: { kind: list, values: ['10', '25', '50'] }
+        factory: '25'
       PW_Refunded_Amount__c:
         type: Currency(10,2)
         label: Refunded Amount
@@ -180,7 +180,7 @@ objects:
     label: Gift
     plural: Gifts
     description: A donation recorded by the donation slot, so volunteer giving shows without NPSP. Copies to an NPSP Opportunity when NPSP is installed.
-    name: { type: AutoNumber, label: Gift Number, format: "GFT-{000000}" }
+    name: { type: AutoNumber, label: Gift Number, format: 'GFT-{000000}' }
     sharing: Private
     access:
       coordinator: CRV
@@ -207,8 +207,8 @@ objects:
         label: Amount
         required: true
         help: The gift amount.
-        sample: { kind: list, values: ["20", "50", "100", "250", "1000"] }
-        factory: "50"
+        sample: { kind: list, values: ['20', '50', '100', '250', '1000'] }
+        factory: '50'
       PW_Gift_Date__c:
         type: Date
         label: Gift Date
@@ -293,8 +293,8 @@ objects:
         label: Rate
         required: true
         help: The amount per hour, shift, or mile, or the flat amount.
-        sample: { kind: list, values: ["0.67", "15", "50"] }
-        factory: "15"
+        sample: { kind: list, values: ['0.67', '15', '50'] }
+        factory: '15'
       PW_Effective_From__c:
         type: Date
         label: Starts On
@@ -316,7 +316,7 @@ objects:
     label: Expense Claim
     plural: Expense Claims
     description: Money a person spent or miles they drove, sent in for repayment with a receipt.
-    name: { type: AutoNumber, label: Claim Number, format: "EXP-{000000}" }
+    name: { type: AutoNumber, label: Claim Number, format: 'EXP-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -409,7 +409,7 @@ objects:
     access:
       coordinator: CREDV
     sample: { count: 3, fixtures: 1 }
-    nameSample: { kind: pattern, pattern: "Payout batch {n}" }
+    nameSample: { kind: pattern, pattern: 'Payout batch {n}' }
     fields:
       PW_Period_Start__c:
         type: Date
@@ -472,7 +472,7 @@ objects:
     label: Payout
     plural: Payouts
     description: Money owed to one person in a payout batch, from stipends and approved expense claims.
-    name: { type: AutoNumber, label: Payout Number, format: "PO-{000000}" }
+    name: { type: AutoNumber, label: Payout Number, format: 'PO-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -499,7 +499,7 @@ objects:
         required: true
         help: The amount owed.
         sample: { kind: number, min: 20, max: 400, scale: 2 }
-        factory: "100"
+        factory: '100'
       PW_Hours__c:
         type: Number(8,2)
         label: Hours Paid
@@ -558,16 +558,40 @@ objects:
     records:
       PW_Background_Check_Manual:
         label: Background Check - Manual
-        values: { PW_Slot__c: Background Check, PW_Adapter_Name__c: Manual, PW_Active__c: true, PW_Description__c: "Staff run checks outside Portwood and record the result by hand." }
+        values:
+          {
+            PW_Slot__c: Background Check,
+            PW_Adapter_Name__c: Manual,
+            PW_Active__c: true,
+            PW_Description__c: 'Staff run checks outside Portwood and record the result by hand.'
+          }
       PW_Payment_Manual:
         label: Payment - Manual
-        values: { PW_Slot__c: Payment, PW_Adapter_Name__c: Manual, PW_Active__c: true, PW_Description__c: "Staff record payments taken at the door or by check." }
+        values:
+          {
+            PW_Slot__c: Payment,
+            PW_Adapter_Name__c: Manual,
+            PW_Active__c: true,
+            PW_Description__c: 'Staff record payments taken at the door or by check.'
+          }
       PW_Donation_Manual:
         label: Donation - Manual
-        values: { PW_Slot__c: Donation, PW_Adapter_Name__c: Manual, PW_Active__c: true, PW_Description__c: "Staff record gifts by hand." }
+        values:
+          {
+            PW_Slot__c: Donation,
+            PW_Adapter_Name__c: Manual,
+            PW_Active__c: true,
+            PW_Description__c: 'Staff record gifts by hand.'
+          }
       PW_Stipend_Manual:
         label: Stipend - Manual
-        values: { PW_Slot__c: Stipend, PW_Adapter_Name__c: Manual, PW_Active__c: true, PW_Description__c: "Staff pay approved payouts outside Portwood and mark them Paid." }
+        values:
+          {
+            PW_Slot__c: Stipend,
+            PW_Adapter_Name__c: Manual,
+            PW_Active__c: true,
+            PW_Description__c: 'Staff pay approved payouts outside Portwood and mark them Paid.'
+          }
 
   PW_Provider_Request__e:
     kind: event

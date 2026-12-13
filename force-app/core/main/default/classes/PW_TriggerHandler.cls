@@ -86,10 +86,10 @@ public virtual inherited sharing class PW_TriggerHandler {
         if (setting == null) {
             return false;
         }
-        if (setting.PW_Bypass_All__c == true) {
+        if (setting.PW_Skip_All__c == true) {
             return true;
         }
-        return settingObjects(setting.PW_Bypassed_Objects__c).contains(apiName);
+        return settingObjects(setting.PW_Skipped_Objects__c).contains(apiName);
     }
 
     /**

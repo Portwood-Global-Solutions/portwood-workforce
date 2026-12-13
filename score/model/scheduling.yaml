@@ -18,7 +18,8 @@ objects:
       shiftLead: R
       eventStaff: R
     sample: { count: 8, fixtures: 2 }
-    nameSample: { kind: list, values: [Saturday Morning Sort, Weekday Lunch Rush, Tuesday Tutoring, Sunday Garden Crew] }
+    nameSample:
+      { kind: list, values: [Saturday Morning Sort, Weekday Lunch Rush, Tuesday Tutoring, Sunday Garden Crew] }
     fields:
       PW_Role__c:
         type: MasterDetail(PW_Role__c)
@@ -32,7 +33,8 @@ objects:
         label: Repeat Rule
         required: true
         help: How often it repeats, as an RRULE such as FREQ=WEEKLY;BYDAY=SA. The wizard writes this for you.
-        sample: { kind: list, values: ["FREQ=WEEKLY;BYDAY=SA", "FREQ=WEEKLY;BYDAY=TU,TH", "FREQ=WEEKLY;BYDAY=MO,WE,FR"] }
+        sample:
+          { kind: list, values: ['FREQ=WEEKLY;BYDAY=SA', 'FREQ=WEEKLY;BYDAY=TU,TH', 'FREQ=WEEKLY;BYDAY=MO,WE,FR'] }
         factory: "'FREQ=WEEKLY;BYDAY=SA'"
       PW_Start_Time__c:
         type: Time
@@ -46,15 +48,15 @@ objects:
         label: Length (Minutes)
         required: true
         help: How long each shift lasts, in minutes.
-        sample: { kind: list, values: ["120", "180", "240"] }
-        factory: "180"
+        sample: { kind: list, values: ['120', '180', '240'] }
+        factory: '180'
       PW_Capacity__c:
         type: Number(5,0)
         label: People Needed
         required: true
         help: How many people each shift needs.
         sample: { kind: number, min: 3, max: 15 }
-        factory: "6"
+        factory: '6'
       PW_Starts_On__c:
         type: Date
         label: Starts On
@@ -72,7 +74,7 @@ objects:
         label: Weeks Ahead
         default: 8
         help: How many weeks of shifts to keep on the calendar.
-        sample: { kind: list, values: ["4", "8", "12"] }
+        sample: { kind: list, values: ['4', '8', '12'] }
       PW_Skip_Dates__c:
         type: LongText(4000)
         label: Dates To Skip
@@ -119,7 +121,7 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 150, fixtures: 4 }
-    nameSample: { kind: pattern, pattern: "Shift {n}" }
+    nameSample: { kind: pattern, pattern: 'Shift {n}' }
     factory: { with: [PW_Start__c, PW_End__c, PW_Capacity__c, PW_Status__c] }
     fields:
       PW_Role__c:
@@ -166,7 +168,7 @@ objects:
         history: true
         help: How many people the shift needs. When it fills, new requests join the waitlist.
         sample: { kind: number, min: 2, max: 12 }
-        factory: "5"
+        factory: '5'
       PW_Open_Ended__c:
         type: Checkbox
         label: Open-Ended
@@ -196,7 +198,8 @@ objects:
         formula: IF(PW_Open_Ended__c, NULL, MAX(0, PW_Capacity__c - PW_Filled__c))
         blankAs: blank
         help: People still needed. Blank for open-ended shifts.
-        sample: { kind: derived, by: formula, fixture: { kind: difference, of: [PW_Capacity__c, PW_Filled__c], min: 0 } }
+        sample:
+          { kind: derived, by: formula, fixture: { kind: difference, of: [PW_Capacity__c, PW_Filled__c], min: 0 } }
       PW_Status__c:
         type: Picklist
         label: Status
@@ -257,7 +260,7 @@ objects:
     label: Assignment
     plural: Assignments
     description: A person booked on a shift, with check-in, check-out, and hours. Lookups to this object are named Booking (labeled Assignment) because Code Analyzer flags field names that contain SIGN.
-    name: { type: AutoNumber, label: Assignment Number, format: "ASG-{000000}" }
+    name: { type: AutoNumber, label: Assignment Number, format: 'ASG-{000000}' }
     sharing: ControlledByParent
     reparentable: true
     access:
@@ -399,7 +402,7 @@ objects:
     label: Time Entry
     plural: Time Entries
     description: Hours not tied to a shift, such as remote work or a placement. Approved entries count toward a person's totals.
-    name: { type: AutoNumber, label: Time Entry Number, format: "TE-{000000}" }
+    name: { type: AutoNumber, label: Time Entry Number, format: 'TE-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -459,7 +462,7 @@ objects:
         history: true
         help: How many hours.
         sample: { kind: number, min: 0.5, max: 6, scale: 1 }
-        factory: "2"
+        factory: '2'
       PW_Description__c:
         type: LongText(4000)
         label: What Was Done
@@ -505,7 +508,7 @@ objects:
     label: Shift Swap
     plural: Shift Swaps
     description: A person offers their booking; someone eligible claims it; staff approve, or it approves itself by setting.
-    name: { type: AutoNumber, label: Swap Number, format: "SWP-{000000}" }
+    name: { type: AutoNumber, label: Swap Number, format: 'SWP-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -566,7 +569,7 @@ objects:
     label: Coverage Request
     plural: Coverage Requests
     description: A lead flags a gap on a shift; the matcher emails the best-fit eligible people in waves until it fills.
-    name: { type: AutoNumber, label: Request Number, format: "COV-{000000}" }
+    name: { type: AutoNumber, label: Request Number, format: 'COV-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -588,7 +591,7 @@ objects:
         required: true
         help: How many more people the shift needs.
         sample: { kind: number, min: 1, max: 4 }
-        factory: "1"
+        factory: '1'
       PW_Reason__c:
         type: Text(255)
         label: Reason
@@ -633,7 +636,7 @@ objects:
     label: Placement
     plural: Placements
     description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
-    name: { type: AutoNumber, label: Placement Number, format: "PLC-{000000}" }
+    name: { type: AutoNumber, label: Placement Number, format: 'PLC-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -714,7 +717,7 @@ objects:
     label: Service Requirement
     plural: Service Requirements
     description: Court-ordered, school, or scholarship hours tracked against a target and a due date, with a verification letter.
-    name: { type: AutoNumber, label: Requirement Number, format: "SVC-{000000}" }
+    name: { type: AutoNumber, label: Requirement Number, format: 'SVC-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -745,8 +748,8 @@ objects:
         label: Target Hours
         required: true
         help: How many hours are needed.
-        sample: { kind: list, values: ["20", "40", "50", "100"] }
-        factory: "20"
+        sample: { kind: list, values: ['20', '40', '50', '100'] }
+        factory: '20'
       PW_Due_Date__c:
         type: Date
         label: Due Date

@@ -21,12 +21,12 @@ private class PW_LoginChallengeDomainTest {
             );
             Assert.areEqual(
                 PW_LoginChallengeDomain.codeDigest(emailDigest, issued.code),
-                issued.challenge.PW_Code_Digest__c,
+                issued.challenge.PW_Otp_Digest__c,
                 'The code is stored as its digest'
             );
             Assert.areNotEqual(
                 PW_LoginChallengeDomain.codeDigest(PW_Digest.sha256Hex('other@example.org'), issued.code),
-                issued.challenge.PW_Code_Digest__c,
+                issued.challenge.PW_Otp_Digest__c,
                 'The same code digests differently for another address'
             );
             Assert.isFalse(issued.challenge.PW_Consumed__c, 'A new challenge is open');
@@ -48,7 +48,7 @@ private class PW_LoginChallengeDomainTest {
             );
             Assert.areEqual(
                 target,
-                PW_LoginChallengeDomain.matchCode(challenges, target.PW_Code_Digest__c),
+                PW_LoginChallengeDomain.matchCode(challenges, target.PW_Otp_Digest__c),
                 'The code digest finds its challenge'
             );
             Assert.isNull(
@@ -57,7 +57,7 @@ private class PW_LoginChallengeDomainTest {
             );
             target.PW_Attempts__c = PW_MagicLinkService.MAX_CODE_ATTEMPTS;
             Assert.isNull(
-                PW_LoginChallengeDomain.matchCode(challenges, target.PW_Code_Digest__c),
+                PW_LoginChallengeDomain.matchCode(challenges, target.PW_Otp_Digest__c),
                 'A locked challenge never matches'
             );
         }

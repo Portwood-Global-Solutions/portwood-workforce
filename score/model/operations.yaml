@@ -8,7 +8,7 @@ objects:
     label: Incident
     plural: Incidents
     description: A safety incident or near miss on a shift or at an event. Safety officers see all incidents; others see only what they reported.
-    name: { type: AutoNumber, label: Incident Number, format: "INC-{000000}" }
+    name: { type: AutoNumber, label: Incident Number, format: 'INC-{000000}' }
     sharing: Private
     access:
       coordinator: CR
@@ -134,7 +134,13 @@ objects:
       shiftLead: R
       eventStaff: R
     sample: { count: 8, fixtures: 2 }
-    nameSample: { kind: list, unique: true, values: [Safety Vest, Two-Way Radio, Pallet Jack, Hand Truck, First Aid Kit, Gloves Box, Folding Table, Canopy Tent] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values:
+          [Safety Vest, Two-Way Radio, Pallet Jack, Hand Truck, First Aid Kit, Gloves Box, Folding Table, Canopy Tent]
+      }
     fields:
       PW_Category__c:
         type: Picklist
@@ -173,7 +179,7 @@ objects:
     label: Equipment Loan
     plural: Equipment Loans
     description: An item lent to a person for a shift, with when it is due back and its condition on return.
-    name: { type: AutoNumber, label: Loan Number, format: "EQL-{000000}" }
+    name: { type: AutoNumber, label: Loan Number, format: 'EQL-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -367,7 +373,7 @@ objects:
     label: Impact Entry
     plural: Impact Entries
     description: An amount counted for an impact metric on a shift, event, or day.
-    name: { type: AutoNumber, label: Entry Number, format: "IMP-{000000}" }
+    name: { type: AutoNumber, label: Entry Number, format: 'IMP-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -390,7 +396,7 @@ objects:
         required: true
         help: How many.
         sample: { kind: number, min: 20, max: 900 }
-        factory: "100"
+        factory: '100'
       PW_Date__c:
         type: Date
         label: Date
@@ -422,7 +428,7 @@ objects:
     label: Metric Snapshot
     plural: Metric Snapshots
     description: A number saved each night (active people, hours, fill rate) so trend charts need no heavy queries.
-    name: { type: AutoNumber, label: Snapshot Number, format: "SNP-{0000000}" }
+    name: { type: AutoNumber, label: Snapshot Number, format: 'SNP-{0000000}' }
     sharing: Read
     access:
       coordinator: R
@@ -433,7 +439,8 @@ objects:
       PW_Metric__c:
         type: Picklist
         label: Metric
-        values: [Active People, Hours, Shifts Filled, Fill Rate, No-Show Rate, New People, Lapsed People, Retention Rate]
+        values:
+          [Active People, Hours, Shifts Filled, Fill Rate, No-Show Rate, New People, Lapsed People, Retention Rate]
         required: true
         help: Which number this is.
         sample: { kind: pick }
@@ -479,14 +486,14 @@ objects:
         externalId: true
         systemManaged: true
         help: Metric, period, program, and chapter joined, so the nightly job updates instead of adding a copy.
-        sample: { kind: pattern, pattern: "snapshot-{n}" }
+        sample: { kind: pattern, pattern: 'snapshot-{n}' }
         factory: "'snapshot-{u}'"
 
   PW_Data_Request__c:
     label: Data Request
     plural: Data Requests
     description: A person asking for a copy of their data, a correction, or deletion. Deletion anonymizes the Contact and keeps the hours totals.
-    name: { type: AutoNumber, label: Request Number, format: "DR-{000000}" }
+    name: { type: AutoNumber, label: Request Number, format: 'DR-{000000}' }
     sharing: Private
     access:
       coordinator: CREV
@@ -629,7 +636,7 @@ objects:
     label: Import Row
     plural: Import Rows
     description: One row of an import, with its raw values, what it matched, and any problem.
-    name: { type: AutoNumber, label: Row Number, format: "ROW-{0000000}" }
+    name: { type: AutoNumber, label: Row Number, format: 'ROW-{0000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED

@@ -1,0 +1,55 @@
+# Strings the platform Apex reads at run time (errors and the sign-in email).
+# Owner: platform track.
+#
+# Same format as common.yaml, plus one key:
+#   customLabel: the Salesforce custom label API name the Apex code reads with
+#                System.Label.get. The labels generator builds the CustomLabels
+#                metadata from every entry that has one.
+# The sign-in email body is an Apex String.format template, so it uses the
+# numbered placeholders {0} code, {1} sign-in link, {2} minutes the code works,
+# and it must not contain an apostrophe (String.format treats it as a quote).
+
+platform.error.unexpected:
+  customLabel: PW_Error_Unexpected
+  en: Something went wrong. Please try again. If it keeps happening, ask your coordinator for help.
+  es: Algo salió mal. Inténtelo de nuevo. Si sigue pasando, pida ayuda a su coordinador.
+  note: Shown when an error has no more specific message.
+platform.error.notAuthorized:
+  customLabel: PW_Error_Not_Authorized
+  en: You cannot do this right now. Please sign in again or ask your coordinator for help.
+  es: No puede hacer esto ahora. Inicie sesión otra vez o pida ayuda a su coordinador.
+  note: The person is not signed in, the sign-in ran out, or they may not see this record.
+platform.error.validation:
+  customLabel: PW_Error_Validation
+  en: Some answers need a fix. Please check them and try again.
+  es: Algunas respuestas necesitan un cambio. Revíselas e inténtelo de nuevo.
+platform.error.rateLimited:
+  customLabel: PW_Error_Rate_Limited
+  en: Too many tries. Please wait a few minutes and try again.
+  es: Demasiados intentos. Espere unos minutos e inténtelo de nuevo.
+platform.error.emailFormat:
+  customLabel: PW_Error_Email_Format
+  en: Please type an email address like name@example.org.
+  es: Escriba un correo electrónico como nombre@ejemplo.org.
+platform.email.magicLink.subject:
+  customLabel: PW_Email_Magic_Link_Subject
+  en: Your sign-in code
+  es: Su código para iniciar sesión
+  note: Subject of the sign-in email sent to volunteers.
+platform.email.magicLink.body:
+  customLabel: PW_Email_Magic_Link_Body
+  en: |-
+    Your sign-in code is {0}.
+
+    Or open this link to sign in:
+    {1}
+
+    The code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email.
+  es: |-
+    Su código para iniciar sesión es {0}.
+
+    O abra este enlace para iniciar sesión:
+    {1}
+
+    El código y el enlace sirven por {2} minutos. Si usted no pidió iniciar sesión, puede ignorar este correo.
+  note: Plain-text body of the sign-in email. Keep the numbered placeholders.

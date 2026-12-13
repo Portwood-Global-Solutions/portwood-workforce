@@ -18,7 +18,7 @@ public inherited sharing class PW_LoginChallengeDomain {
         result.challenge = new PW_Login_Challenge__c(
             PW_Contact__c = contactId,
             PW_Email_Digest__c = emailDigest,
-            PW_Code_Digest__c = codeDigest(emailDigest, result.code),
+            PW_Otp_Digest__c = codeDigest(emailDigest, result.code),
             PW_Link_Digest__c = PW_Digest.sha256Hex(result.linkValue),
             PW_Expires_At__c = Datetime.now().addMinutes(PW_MagicLinkService.CHALLENGE_MINUTES),
             PW_Attempts__c = 0,
@@ -72,7 +72,7 @@ public inherited sharing class PW_LoginChallengeDomain {
     public static PW_Login_Challenge__c matchCode(List<PW_Login_Challenge__c> challenges, String expectedDigest) {
         PW_Login_Challenge__c match;
         for (PW_Login_Challenge__c challenge : unlocked(challenges)) {
-            if (PW_Digest.constantTimeEquals(challenge.PW_Code_Digest__c, expectedDigest)) {
+            if (PW_Digest.constantTimeEquals(challenge.PW_Otp_Digest__c, expectedDigest)) {
                 match = challenge;
             }
         }

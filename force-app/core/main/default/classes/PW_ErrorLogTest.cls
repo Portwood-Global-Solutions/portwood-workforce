@@ -104,7 +104,7 @@ private class PW_ErrorLogTest {
     static void bypassedSubscriberWritesNothing() {
         System.runAs(runner()) {
             PW_TestDataFactory.createTriggerSetting(
-                new Map<Schema.SObjectField, Object>{ PW_Trigger_Setting__c.PW_Bypass_All__c => true }
+                new Map<Schema.SObjectField, Object>{ PW_Trigger_Setting__c.PW_Skip_All__c => true }
             );
             Test.startTest();
             PW_ErrorLog.log('Source', 'Message', PW_ErrorLog.SEVERITY_ERROR);

@@ -69,7 +69,7 @@ objects:
     label: Portwood Error Log
     plural: Portwood Error Logs
     description: Stored copy of each PW_Error_Log_Event__e. Purged after the retention days in Portwood Settings.
-    name: { type: AutoNumber, label: Log Number, format: "ERR-{0000000}" }
+    name: { type: AutoNumber, label: Log Number, format: 'ERR-{0000000}' }
     sharing: Private
     access:
       admin: RED
@@ -79,7 +79,8 @@ objects:
         type: Text(255)
         label: Source
         help: The class and method that logged the error.
-        sample: { kind: list, values: [PW_ShiftService.book, PW_ReminderJob.execute, PW_GuestPortalController.listShifts] }
+        sample:
+          { kind: list, values: [PW_ShiftService.book, PW_ReminderJob.execute, PW_GuestPortalController.listShifts] }
       PW_Message__c:
         type: LongText(32768)
         label: Message
@@ -110,7 +111,7 @@ objects:
     label: Portal Session
     plural: Portal Sessions
     description: A signed-in portal visit in small org mode (magic link, kiosk, or lead link). Only a digest of the session value is stored.
-    name: { type: AutoNumber, label: Session Number, format: "SES-{0000000}" }
+    name: { type: AutoNumber, label: Session Number, format: 'SES-{0000000}' }
     sharing: Private
     access:
       admin: RED
@@ -177,7 +178,7 @@ objects:
     label: Login Challenge
     plural: Login Challenges
     description: One magic-link or code sign-in attempt. Only digests are stored; each challenge works once and expires.
-    name: { type: AutoNumber, label: Challenge Number, format: "LC-{0000000}" }
+    name: { type: AutoNumber, label: Challenge Number, format: 'LC-{0000000}' }
     sharing: Private
     access:
       admin: RED
@@ -235,7 +236,7 @@ objects:
     label: Rate Limit Bucket
     plural: Rate Limit Buckets
     description: Counts requests per email or IP address in a time window so the portal can slow down abuse.
-    name: { type: AutoNumber, label: Bucket Number, format: "RL-{0000000}" }
+    name: { type: AutoNumber, label: Bucket Number, format: 'RL-{0000000}' }
     sharing: Private
     access:
       admin: RED
@@ -269,7 +270,7 @@ objects:
     label: Wizard Draft
     plural: Wizard Drafts
     description: Saved answers when someone presses Stop in a wizard, so they can pick up where they left off.
-    name: { type: AutoNumber, label: Draft Number, format: "WD-{0000000}" }
+    name: { type: AutoNumber, label: Draft Number, format: 'WD-{0000000}' }
     sharing: Private
     access:
       coordinator: CRED
@@ -302,7 +303,7 @@ objects:
         label: Answers
         apexOnly: true
         help: The answers so far, as JSON.
-        sample: { kind: const, value: "{}" }
+        sample: { kind: const, value: '{}' }
       PW_Record_Id__c:
         type: Text(18)
         label: Record ID

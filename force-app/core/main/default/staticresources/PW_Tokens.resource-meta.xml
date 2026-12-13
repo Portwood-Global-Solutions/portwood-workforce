@@ -2,5 +2,7 @@
 <StaticResource xmlns="http://soap.sforce.com/2006/04/metadata">
     <cacheControl>Public</cacheControl>
     <contentType>text/css</contentType>
-    <description>Portwood design tokens and SLDS styling hooks for LWCs. Generated from score/design/tokens.json.</description>
+    <description>
+        Portwood design tokens and SLDS styling hooks for LWCs. Generated from score/design/tokens.json.
+    </description>
 </StaticResource>

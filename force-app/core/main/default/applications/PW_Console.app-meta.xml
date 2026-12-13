@@ -4,7 +4,9 @@
         <headerColor>#174EA6</headerColor>
         <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
     </brand>
-    <description>Portwood Workforce staff app: guided wizards for the work coordinators and shift leads do every week.</description>
+    <description>
+        Portwood Workforce staff app: guided wizards for the work coordinators and shift leads do every week.
+    </description>
     <formFactors>Small</formFactors>
     <formFactors>Large</formFactors>
     <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>

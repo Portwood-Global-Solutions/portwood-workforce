@@ -8,7 +8,7 @@ objects:
     label: Message
     plural: Messages
     description: A log of every email and in-app notice Portwood sends or receives, with channel, status, and the related record. Purged on a schedule.
-    name: { type: AutoNumber, label: Message Number, format: "MSG-{0000000}" }
+    name: { type: AutoNumber, label: Message Number, format: 'MSG-{0000000}' }
     sharing: Private
     access:
       coordinator: CREV
@@ -55,7 +55,18 @@ objects:
         type: Text(255)
         label: Subject
         help: The subject line.
-        sample: { kind: list, values: ["You're booked for Saturday", "Reminder: your shift is tomorrow", "Thank you for helping!", "A new shift you might like", "Your waiver needs renewing"] }
+        sample:
+          {
+            kind: list,
+            values:
+              [
+                "You're booked for Saturday",
+                'Reminder: your shift is tomorrow',
+                'Thank you for helping!',
+                'A new shift you might like',
+                'Your waiver needs renewing'
+              ]
+          }
       PW_Body__c:
         type: LongText(32768)
         label: Body
@@ -155,7 +166,7 @@ objects:
         type: Text(255)
         label: Who Gets It
         help: The audience in plain words, such as Everyone on Saturday's shift.
-        sample: { kind: list, values: ["Everyone on Saturday's shift", "No shift in 90 days", "Spring 5K registrants"] }
+        sample: { kind: list, values: ["Everyone on Saturday's shift", 'No shift in 90 days', 'Spring 5K registrants'] }
       PW_Audience_Json__c:
         type: LongText(32768)
         label: Audience Rules
@@ -201,7 +212,7 @@ objects:
     label: Survey Response
     plural: Survey Responses
     description: A rating and comment after a shift or event. Feeds satisfaction by program and by lead.
-    name: { type: AutoNumber, label: Response Number, format: "SRV-{000000}" }
+    name: { type: AutoNumber, label: Response Number, format: 'SRV-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -260,7 +271,7 @@ objects:
         required: true
         help: 1 to 5, where 5 is best.
         sample: { kind: number, min: 3, max: 5 }
-        factory: "5"
+        factory: '5'
       PW_Would_Return__c:
         type: Checkbox
         label: Would Come Back
@@ -281,7 +292,7 @@ objects:
     label: Staff Note
     plural: Staff Notes
     description: A private note staff keep about a person. Never shown in the portal.
-    name: { type: AutoNumber, label: Note Number, format: "NOTE-{000000}" }
+    name: { type: AutoNumber, label: Note Number, format: 'NOTE-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -323,7 +334,22 @@ objects:
       shiftLead: R
       eventStaff: R
     sample: { count: 8, fixtures: 3 }
-    nameSample: { kind: list, unique: true, values: [Spanish speaker, Board member, Court-ordered, Corporate team, Youth, Weekend regular, Needs follow-up, Driver] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values:
+          [
+            Spanish speaker,
+            Board member,
+            Court-ordered,
+            Corporate team,
+            Youth,
+            Weekend regular,
+            Needs follow-up,
+            Driver
+          ]
+      }
     fields:
       PW_Color__c:
         type: Picklist
@@ -343,7 +369,7 @@ objects:
     label: Tag Link
     plural: Tag Links
     description: Puts a tag on one person, program, role, shift, or event.
-    name: { type: AutoNumber, label: Tag Link Number, format: "TL-{000000}" }
+    name: { type: AutoNumber, label: Tag Link Number, format: 'TL-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED

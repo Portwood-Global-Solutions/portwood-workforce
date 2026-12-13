@@ -6,115 +6,118 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { checkContrast, contrastRatio, parseHex } from './contrast.ts';
 import {
-  cssVarName,
-  flattenTokens,
-  PORTAL_BUNDLE_META,
-  renderAll,
-  renderPortalThemeJson,
-  renderSldsCss,
-  renderTokensCss,
-  resolveToken,
-  tokenMap,
-  toCssValue,
-  type TokenFile,
-  waitingOutputs,
+    cssVarName,
+    flattenTokens,
+    PORTAL_BUNDLE_META,
+    renderAll,
+    renderPortalThemeJson,
+    renderSldsCss,
+    renderTokensCss,
+    resolveToken,
+    tokenMap,
+    toCssValue,
+    type TokenFile,
+    waitingOutputs
 } from './lib.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const tokens = JSON.parse(readFileSync(resolve(ROOT, 'score/design/tokens.json'), 'utf8')) as TokenFile;
 
 const tiny: TokenFile = {
-  palette: { blue: { 600: '#1D5FC4' }, white: '#FFFFFF' },
-  color: { go: '{palette.blue.600}', on: '{palette.white}' },
-  contrast: [{ fg: 'color.on', bg: 'color.go', min: 4.5, use: 'button' }],
-  slds: { hooks: { '--slds-c-button-brand-color-background': '{color.go}' } },
-  portal: { brandable: ['color.go'], theme: { 'page-bg': '{color.on}' }, dxp: { '--dxp-g-brand': '{color.go}' } },
+    palette: { blue: { 600: '#1D5FC4' }, white: '#FFFFFF' },
+    color: { go: '{palette.blue.600}', on: '{palette.white}' },
+    contrast: [{ fg: 'color.on', bg: 'color.go', min: 4.5, use: 'button' }],
+    slds: { hooks: { '--slds-c-button-brand-color-background': '{color.go}' } },
+    portal: { brandable: ['color.go'], theme: { 'page-bg': '{color.on}' }, dxp: { '--dxp-g-brand': '{color.go}' } }
 };
 
 test('contrast math matches WCAG reference values', () => {
-  assert.equal(contrastRatio('#000000', '#FFFFFF').toFixed(1), '21.0');
-  assert.equal(contrastRatio('#FFFFFF', '#FFFFFF'), 1);
-  assert.equal(contrastRatio('#777777', '#FFFFFF').toFixed(2), '4.48');
-  assert.deepEqual(parseHex('#fff'), [255, 255, 255]);
-  assert.throws(() => parseHex('rgba(0,0,0,1)'), /not a solid/);
+    assert.equal(contrastRatio('#000000', '#FFFFFF').toFixed(1), '21.0');
+    assert.equal(contrastRatio('#FFFFFF', '#FFFFFF'), 1);
+    assert.equal(contrastRatio('#777777', '#FFFFFF').toFixed(2), '4.48');
+    assert.deepEqual(parseHex('#fff'), [255, 255, 255]);
+    assert.throws(() => parseHex('rgba(0,0,0,1)'), /not a solid/);
 });
 
 test('every contrast pair in the Portwood tokens meets WCAG 2.1 AA', () => {
-  const results = checkContrast(tokens);
-  assert.ok(results.length >= 30, 'the token file lists the pairs that matter');
-  const failed = results.filter(r => !r.pass).map(r => `${r.fg} on ${r.bg}: ${r.ratio.toFixed(2)}`);
-  assert.deepEqual(failed, []);
+    const results = checkContrast(tokens);
+    assert.ok(results.length >= 30, 'the token file lists the pairs that matter');
+    const failed = results.filter((r) => !r.pass).map((r) => `${r.fg} on ${r.bg}: ${r.ratio.toFixed(2)}`);
+    assert.deepEqual(failed, []);
 });
 
 test('a contrast pair may not ask for less than 3:1', () => {
-  assert.throws(
-    () => checkContrast({ ...tiny, contrast: [{ fg: 'color.on', bg: 'color.go', min: 2 }] }),
-    /at least 3/
-  );
+    assert.throws(
+        () => checkContrast({ ...tiny, contrast: [{ fg: 'color.on', bg: 'color.go', min: 2 }] }),
+        /at least 3/
+    );
 });
 
 test('a failing pair is reported, not hidden', () => {
-  const pale: TokenFile = { ...tiny, palette: { blue: { 600: '#9DB8E8' }, white: '#FFFFFF' } };
-  const [result] = checkContrast(pale);
-  assert.equal(result?.pass, false);
+    const pale: TokenFile = { ...tiny, palette: { blue: { 600: '#9DB8E8' }, white: '#FFFFFF' } };
+    const [result] = checkContrast(pale);
+    assert.equal(result?.pass, false);
 });
 
 test('references resolve and loops are caught', () => {
-  const map = tokenMap(tiny);
-  assert.equal(resolveToken('color.go', map), '#1D5FC4');
-  assert.equal(toCssValue('{color.go}', new Set(map.keys())), 'var(--pw-color-go)');
-  assert.throws(() => toCssValue('{color.nope}', new Set(map.keys())), /Unknown token/);
-  const loop: TokenFile = { color: { a: '{color.b}', b: '{color.a}' } };
-  assert.throws(() => resolveToken('color.a', tokenMap(loop)), /loop/);
+    const map = tokenMap(tiny);
+    assert.equal(resolveToken('color.go', map), '#1D5FC4');
+    assert.equal(toCssValue('{color.go}', new Set(map.keys())), 'var(--pw-color-go)');
+    assert.throws(() => toCssValue('{color.nope}', new Set(map.keys())), /Unknown token/);
+    const loop: TokenFile = { color: { a: '{color.b}', b: '{color.a}' } };
+    assert.throws(() => resolveToken('color.a', tokenMap(loop)), /loop/);
 });
 
 test('flattening keeps file order and skips notes', () => {
-  const paths = flattenTokens({ $description: 'x', color: { $note: 'y', b: '1', a: '2' } }).map(([p]) => p);
-  assert.deepEqual(paths, ['color.b', 'color.a']);
-  assert.equal(cssVarName('color.text.default'), '--pw-color-text-default');
+    const paths = flattenTokens({ $description: 'x', color: { $note: 'y', b: '1', a: '2' } }).map(([p]) => p);
+    assert.deepEqual(paths, ['color.b', 'color.a']);
+    assert.equal(cssVarName('color.text.default'), '--pw-color-text-default');
 });
 
 test('outputs carry the GENERATED header and are deterministic', () => {
-  const first = renderAll(tokens);
-  const second = renderAll(JSON.parse(JSON.stringify(tokens)));
-  assert.deepEqual(first, second);
-  for (const [path, content] of Object.entries(first)) {
-    assert.match(content, /GENERATED by tools\/generators\/tokens/, path);
-  }
+    const first = renderAll(tokens);
+    const second = renderAll(JSON.parse(JSON.stringify(tokens)));
+    assert.deepEqual(first, second);
+    for (const [path, content] of Object.entries(first)) {
+        assert.match(content, /GENERATED by tools\/generators\/tokens/, path);
+    }
 });
 
 test('CSS outputs hold the variables, hooks, and reduced-motion rule', () => {
-  const css = renderTokensCss(tiny);
-  assert.match(css, /--pw-color-go: var\(--pw-palette-blue-600\);/);
-  assert.match(css, /prefers-reduced-motion/);
-  const slds = renderSldsCss(tiny);
-  assert.match(slds, /--slds-c-button-brand-color-background: var\(--pw-color-go\);/);
-  const theme = JSON.parse(renderPortalThemeJson(tiny));
-  assert.equal(theme.brandable[0]?.default, '#1D5FC4');
-  assert.equal(theme.contrast.length, 1);
+    const css = renderTokensCss(tiny);
+    assert.match(css, /--pw-color-go: var\(--pw-palette-blue-600\);/);
+    assert.match(css, /prefers-reduced-motion/);
+    const slds = renderSldsCss(tiny);
+    assert.match(slds, /--slds-c-button-brand-color-background: var\(--pw-color-go\);/);
+    const theme = JSON.parse(renderPortalThemeJson(tiny));
+    assert.equal(theme.brandable[0]?.default, '#1D5FC4');
+    assert.equal(theme.contrast.length, 1);
 });
 
 test('portal files wait for the portal bundle', () => {
-  const all = Object.keys(renderAll(tokens));
-  const withoutPortal = renderAll(tokens, path => path !== PORTAL_BUNDLE_META);
-  assert.equal(all.length, 5);
-  assert.deepEqual(Object.keys(withoutPortal), [
-    'force-app/core/main/default/uiBundles/PW_Console/src/styles/tokens.css',
-    'force-app/core/main/default/staticresources/PW_Tokens.css',
-  ]);
-  assert.deepEqual(waitingOutputs(path => path !== PORTAL_BUNDLE_META).length, 3);
-  assert.deepEqual(waitingOutputs(() => true), []);
+    const all = Object.keys(renderAll(tokens));
+    const withoutPortal = renderAll(tokens, (path) => path !== PORTAL_BUNDLE_META);
+    assert.equal(all.length, 5);
+    assert.deepEqual(Object.keys(withoutPortal), [
+        'force-app/core/main/default/uiBundles/PW_Console/src/styles/tokens.css',
+        'force-app/core/main/default/staticresources/PW_Tokens.css'
+    ]);
+    assert.deepEqual(waitingOutputs((path) => path !== PORTAL_BUNDLE_META).length, 3);
+    assert.deepEqual(
+        waitingOutputs(() => true),
+        []
+    );
 });
 
 test('the committed outputs match the tokens (drift check)', () => {
-  const exists = (path: string): boolean => existsSync(resolve(ROOT, path));
-  for (const [path, content] of Object.entries(renderAll(tokens, exists))) {
-    assert.equal(readFileSync(resolve(ROOT, path), 'utf8'), content, `${path} is stale`);
-  }
+    const exists = (path: string): boolean => existsSync(resolve(ROOT, path));
+    for (const [path, content] of Object.entries(renderAll(tokens, exists))) {
+        assert.equal(readFileSync(resolve(ROOT, path), 'utf8'), content, `${path} is stale`);
+    }
 });
 
 test('Go and Stop colors are never brandable', () => {
-  for (const path of tokens.portal?.brandable ?? []) {
-    assert.ok(!path.startsWith('color.action.'), `${path} must not be brandable`);
-  }
+    for (const path of tokens.portal?.brandable ?? []) {
+        assert.ok(!path.startsWith('color.action.'), `${path} must not be brandable`);
+    }
 });

@@ -18,7 +18,12 @@ objects:
       safetyOfficer: R
       portal: R
     sample: { count: 5, fixtures: 2 }
-    nameSample: { kind: list, unique: true, values: [Warehouse Safety, Food Handling Basics, Youth Protection, New Volunteer Orientation, Driver Safety] }
+    nameSample:
+      {
+        kind: list,
+        unique: true,
+        values: [Warehouse Safety, Food Handling Basics, Youth Protection, New Volunteer Orientation, Driver Safety]
+      }
     fields:
       PW_Delivery__c:
         type: Picklist
@@ -37,17 +42,17 @@ objects:
         type: Number(3,0)
         label: Passing Score
         help: The quiz score, out of 100, needed to finish the course. Leave blank for no quiz.
-        sample: { kind: list, values: ["70", "80", "100"], blank: 0.4 }
+        sample: { kind: list, values: ['70', '80', '100'], blank: 0.4 }
       PW_Valid_For_Months__c:
         type: Number(3,0)
         label: Valid For (Months)
         help: How long the credential lasts after finishing. Leave blank for no end date.
-        sample: { kind: list, values: ["12", "24"], blank: 0.3 }
+        sample: { kind: list, values: ['12', '24'], blank: 0.3 }
       PW_Duration_Minutes__c:
         type: Number(4,0)
         label: Length (Minutes)
         help: About how long the course takes.
-        sample: { kind: list, values: ["15", "30", "60", "120"] }
+        sample: { kind: list, values: ['15', '30', '60', '120'] }
       PW_Description__c:
         type: LongText(4000)
         label: Description
@@ -64,7 +69,7 @@ objects:
     label: Quiz Question
     plural: Quiz Questions
     description: One multiple-choice question in a course quiz. The right answer never leaves Apex.
-    name: { type: AutoNumber, label: Quiz Question Number, format: "QQ-{000000}" }
+    name: { type: AutoNumber, label: Quiz Question Number, format: 'QQ-{000000}' }
     sharing: ControlledByParent
     access:
       coordinator: CRED
@@ -84,7 +89,16 @@ objects:
         label: Question
         required: true
         help: The question, in plain words.
-        sample: { kind: list, values: ["Where do you put a spill sign?", "How long can cold food sit out?", "Who do you tell if someone gets hurt?"] }
+        sample:
+          {
+            kind: list,
+            values:
+              [
+                'Where do you put a spill sign?',
+                'How long can cold food sit out?',
+                'Who do you tell if someone gets hurt?'
+              ]
+          }
         factory: "'Quiz question {n}?'"
       PW_Choices__c:
         type: LongText(2000)
@@ -100,7 +114,7 @@ objects:
         staffOnly: true
         help: The line number of the right answer in Choices, starting at 1. Never sent to the portal.
         sample: { kind: number, min: 1, max: 3 }
-        factory: "1"
+        factory: '1'
       PW_Order__c:
         type: Number(3,0)
         label: Order
@@ -111,7 +125,7 @@ objects:
     label: Course Enrollment
     plural: Course Enrollments
     description: A person taking a course, with their score and completion date.
-    name: { type: AutoNumber, label: Enrollment Number, format: "ENR-{000000}" }
+    name: { type: AutoNumber, label: Enrollment Number, format: 'ENR-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV

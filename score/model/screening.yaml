@@ -58,7 +58,11 @@ objects:
       shiftLead: R
       portal: R
     sample: { count: 12, fixtures: 3 }
-    nameSample: { kind: list, values: [Phone interview, Two references, Background check, Orientation, Safety training, Upload driver card] }
+    nameSample:
+      {
+        kind: list,
+        values: [Phone interview, Two references, Background check, Orientation, Safety training, Upload driver card]
+      }
     fields:
       PW_Screening_Plan__c:
         type: MasterDetail(PW_Screening_Plan__c)
@@ -81,7 +85,7 @@ objects:
         required: true
         help: Where the step falls in the plan. Lower numbers come first.
         sample: { kind: sequence }
-        factory: "{n}"
+        factory: '{n}'
       PW_Required__c:
         type: Checkbox
         label: Required
@@ -99,7 +103,7 @@ objects:
         type: Number(2,0)
         label: References Needed
         help: For Reference steps, how many references must come back.
-        sample: { kind: list, values: ["1", "2"], blank: 0.7 }
+        sample: { kind: list, values: ['1', '2'], blank: 0.7 }
       PW_Instructions__c:
         type: LongText(4000)
         label: Instructions
@@ -110,7 +114,7 @@ objects:
     label: Screening Progress
     plural: Screening Progress
     description: One person's progress on one screening step.
-    name: { type: AutoNumber, label: Progress Number, format: "SCR-{000000}" }
+    name: { type: AutoNumber, label: Progress Number, format: 'SCR-{000000}' }
     sharing: Private
     access:
       coordinator: CREV
@@ -178,7 +182,7 @@ objects:
     label: Reference
     plural: References
     description: A reference check. The referee answers on a single-use portal form link.
-    name: { type: AutoNumber, label: Reference Number, format: "REF-{000000}" }
+    name: { type: AutoNumber, label: Reference Number, format: 'REF-{000000}' }
     sharing: Private
     access:
       coordinator: CREV

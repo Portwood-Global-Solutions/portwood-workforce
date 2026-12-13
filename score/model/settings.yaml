@@ -137,7 +137,7 @@ objects:
       PW_Brand_Color__c:
         type: Text(7)
         label: Brand Color
-        default: "#1B5FAA"
+        default: '#1B5FAA'
         help: The main color for the portal, as a hex value such as #1B5FAA.
       PW_Support_Email__c:
         type: Email
@@ -208,7 +208,7 @@ objects:
           PW_Auto_Approve_Swaps__c: false
           PW_Message_Retention_Days__c: 730
           PW_Error_Log_Retention_Days__c: 30
-          PW_Brand_Color__c: "#1B5FAA"
+          PW_Brand_Color__c: '#1B5FAA'
           PW_Fiscal_Year_Start_Month__c: 1
           PW_Chapters_Enabled__c: false
           PW_Events_Enabled__c: true
@@ -254,25 +254,74 @@ objects:
     records:
       PW_Minimum_Age:
         label: Minimum Age
-        values: { PW_Check_Class__c: PW_AgeEligibilityCheck, PW_Order__c: 10, PW_Applies_To__c: All, PW_Blocking__c: true, PW_Active__c: true }
+        values:
+          {
+            PW_Check_Class__c: PW_AgeEligibilityCheck,
+            PW_Order__c: 10,
+            PW_Applies_To__c: All,
+            PW_Blocking__c: true,
+            PW_Active__c: true
+          }
       PW_Waivers:
         label: Waivers
-        values: { PW_Check_Class__c: PW_WaiverEligibilityCheck, PW_Order__c: 20, PW_Applies_To__c: All, PW_Blocking__c: true, PW_Active__c: true }
+        values:
+          {
+            PW_Check_Class__c: PW_WaiverEligibilityCheck,
+            PW_Order__c: 20,
+            PW_Applies_To__c: All,
+            PW_Blocking__c: true,
+            PW_Active__c: true
+          }
       PW_Qualifications:
         label: Training and Credentials
-        values: { PW_Check_Class__c: PW_QualificationEligibilityCheck, PW_Order__c: 30, PW_Applies_To__c: All, PW_Blocking__c: true, PW_Active__c: true }
+        values:
+          {
+            PW_Check_Class__c: PW_QualificationEligibilityCheck,
+            PW_Order__c: 30,
+            PW_Applies_To__c: All,
+            PW_Blocking__c: true,
+            PW_Active__c: true
+          }
       PW_Background_Checks:
         label: Background Checks
-        values: { PW_Check_Class__c: PW_BackgroundEligibilityCheck, PW_Order__c: 40, PW_Applies_To__c: All, PW_Blocking__c: true, PW_Active__c: true }
+        values:
+          {
+            PW_Check_Class__c: PW_BackgroundEligibilityCheck,
+            PW_Order__c: 40,
+            PW_Applies_To__c: All,
+            PW_Blocking__c: true,
+            PW_Active__c: true
+          }
       PW_Skills:
         label: Skills
-        values: { PW_Check_Class__c: PW_SkillEligibilityCheck, PW_Order__c: 50, PW_Applies_To__c: All, PW_Blocking__c: true, PW_Active__c: true }
+        values:
+          {
+            PW_Check_Class__c: PW_SkillEligibilityCheck,
+            PW_Order__c: 50,
+            PW_Applies_To__c: All,
+            PW_Blocking__c: true,
+            PW_Active__c: true
+          }
       PW_Schedule_Overlap:
         label: Schedule Overlap
-        values: { PW_Check_Class__c: PW_OverlapEligibilityCheck, PW_Order__c: 60, PW_Applies_To__c: All, PW_Blocking__c: true, PW_Active__c: true }
+        values:
+          {
+            PW_Check_Class__c: PW_OverlapEligibilityCheck,
+            PW_Order__c: 60,
+            PW_Applies_To__c: All,
+            PW_Blocking__c: true,
+            PW_Active__c: true
+          }
       PW_Volunteer_Status:
         label: Volunteer Status
-        values: { PW_Check_Class__c: PW_StatusEligibilityCheck, PW_Order__c: 5, PW_Applies_To__c: Volunteer, PW_Blocking__c: true, PW_Active__c: true }
+        values:
+          {
+            PW_Check_Class__c: PW_StatusEligibilityCheck,
+            PW_Order__c: 5,
+            PW_Applies_To__c: Volunteer,
+            PW_Blocking__c: true,
+            PW_Active__c: true
+          }
 
   PW_Scheduled_Job__mdt:
     kind: metadata
@@ -308,22 +357,71 @@ objects:
     records:
       PW_Shift_Generator:
         label: Make Repeating Shifts
-        values: { PW_Job_Class__c: PW_ShiftGeneratorJob, PW_Cron__c: "0 0 2 * * ?", PW_Batch_Size__c: 50, PW_Description__c: "Makes shifts from active shift patterns a set number of weeks ahead.", PW_Active__c: true }
+        values:
+          {
+            PW_Job_Class__c: PW_ShiftGeneratorJob,
+            PW_Cron__c: '0 0 2 * * ?',
+            PW_Batch_Size__c: 50,
+            PW_Description__c: 'Makes shifts from active shift patterns a set number of weeks ahead.',
+            PW_Active__c: true
+          }
       PW_Reminders:
         label: Send Reminders
-        values: { PW_Job_Class__c: PW_ReminderJob, PW_Cron__c: "0 0 * * * ?", PW_Batch_Size__c: 200, PW_Description__c: "Sends shift and event reminders each hour.", PW_Active__c: true }
+        values:
+          {
+            PW_Job_Class__c: PW_ReminderJob,
+            PW_Cron__c: '0 0 * * * ?',
+            PW_Batch_Size__c: 200,
+            PW_Description__c: 'Sends shift and event reminders each hour.',
+            PW_Active__c: true
+          }
       PW_Expirations:
         label: Expire Waivers and Credentials
-        values: { PW_Job_Class__c: PW_ExpirationJob, PW_Cron__c: "0 30 2 * * ?", PW_Batch_Size__c: 200, PW_Description__c: "Marks waivers and credentials Expired and sends renewal notices.", PW_Active__c: true }
+        values:
+          {
+            PW_Job_Class__c: PW_ExpirationJob,
+            PW_Cron__c: '0 30 2 * * ?',
+            PW_Batch_Size__c: 200,
+            PW_Description__c: 'Marks waivers and credentials Expired and sends renewal notices.',
+            PW_Active__c: true
+          }
       PW_Engagement_Scores:
         label: Update Engagement Scores
-        values: { PW_Job_Class__c: PW_EngagementJob, PW_Cron__c: "0 0 3 * * ?", PW_Batch_Size__c: 200, PW_Description__c: "Updates hours totals, reliability, and lapse risk on each person.", PW_Active__c: true }
+        values:
+          {
+            PW_Job_Class__c: PW_EngagementJob,
+            PW_Cron__c: '0 0 3 * * ?',
+            PW_Batch_Size__c: 200,
+            PW_Description__c: 'Updates hours totals, reliability, and lapse risk on each person.',
+            PW_Active__c: true
+          }
       PW_Metric_Snapshots:
         label: Save Metric Snapshots
-        values: { PW_Job_Class__c: PW_MetricSnapshotJob, PW_Cron__c: "0 30 3 * * ?", PW_Batch_Size__c: 200, PW_Description__c: "Saves nightly numbers for trend charts.", PW_Active__c: true }
+        values:
+          {
+            PW_Job_Class__c: PW_MetricSnapshotJob,
+            PW_Cron__c: '0 30 3 * * ?',
+            PW_Batch_Size__c: 200,
+            PW_Description__c: 'Saves nightly numbers for trend charts.',
+            PW_Active__c: true
+          }
       PW_Retention:
         label: Clean Up Old Records
-        values: { PW_Job_Class__c: PW_RetentionJob, PW_Cron__c: "0 0 4 * * ?", PW_Batch_Size__c: 200, PW_Description__c: "Removes old messages, error logs, sessions, and sign-in challenges.", PW_Active__c: true }
+        values:
+          {
+            PW_Job_Class__c: PW_RetentionJob,
+            PW_Cron__c: '0 0 4 * * ?',
+            PW_Batch_Size__c: 200,
+            PW_Description__c: 'Removes old messages, error logs, sessions, and sign-in challenges.',
+            PW_Active__c: true
+          }
       PW_No_Shows:
         label: Mark No-Shows
-        values: { PW_Job_Class__c: PW_NoShowJob, PW_Cron__c: "0 15 * * * ?", PW_Batch_Size__c: 200, PW_Description__c: "Marks people No Show when they never checked in.", PW_Active__c: true }
+        values:
+          {
+            PW_Job_Class__c: PW_NoShowJob,
+            PW_Cron__c: '0 15 * * * ?',
+            PW_Batch_Size__c: 200,
+            PW_Description__c: 'Marks people No Show when they never checked in.',
+            PW_Active__c: true
+          }

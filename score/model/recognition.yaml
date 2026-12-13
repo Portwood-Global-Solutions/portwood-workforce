@@ -32,8 +32,8 @@ objects:
         label: Reached At
         required: true
         help: The number that reaches the milestone, such as 100 for 100 hours.
-        sample: { kind: list, values: ["1", "10", "50", "100", "500", "5"] }
-        factory: "100"
+        sample: { kind: list, values: ['1', '10', '50', '100', '500', '5'] }
+        factory: '100'
       PW_Badge__c:
         type: Lookup(PW_Badge__c)
         label: Badge
@@ -62,7 +62,7 @@ objects:
     label: Volunteer Milestone
     plural: Volunteer Milestones
     description: A milestone a person has reached.
-    name: { type: AutoNumber, label: Number, format: "VM-{000000}" }
+    name: { type: AutoNumber, label: Number, format: 'VM-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -118,7 +118,8 @@ objects:
       eventStaff: R
       portal: R
     sample: { count: 6, fixtures: 2 }
-    nameSample: { kind: list, unique: true, values: [Rain or Shine, Team Player, Early Bird, Mentor, Holiday Hero, Lead Star] }
+    nameSample:
+      { kind: list, unique: true, values: [Rain or Shine, Team Player, Early Bird, Mentor, Holiday Hero, Lead Star] }
     fields:
       PW_Icon_Name__c:
         type: Text(80)
@@ -154,7 +155,7 @@ objects:
     label: Volunteer Badge
     plural: Volunteer Badges
     description: A badge a person has earned.
-    name: { type: AutoNumber, label: Number, format: "VB-{000000}" }
+    name: { type: AutoNumber, label: Number, format: 'VB-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV

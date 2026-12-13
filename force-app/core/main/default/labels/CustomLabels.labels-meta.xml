@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomLabels xmlns="http://soap.sforce.com/2006/04/metadata">
+    <!-- TEMPORARY, hand-written during Movement 0 integration from score/labels/platform.yaml. The labels generator replaces this file; until then keep it in step with the YAML by hand. -->
+    <labels>
+        <fullName>PW_Email_Magic_Link_Body</fullName>
+        <categories>Portwood Platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>platform.email.magicLink.body</shortDescription>
+        <value>Your sign-in code is {0}.
+
+Or open this link to sign in:
+{1}
+
+The code and the link work for {2} minutes. If you did not ask to sign in, you can ignore this email.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Email_Magic_Link_Subject</fullName>
+        <categories>Portwood Platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>platform.email.magicLink.subject</shortDescription>
+        <value>Your sign-in code</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Email_Format</fullName>
+        <categories>Portwood Platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>platform.error.emailFormat</shortDescription>
+        <value>Please type an email address like name@example.org.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Not_Authorized</fullName>
+        <categories>Portwood Platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>platform.error.notAuthorized</shortDescription>
+        <value>You cannot do this right now. Please sign in again or ask your coordinator for help.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Rate_Limited</fullName>
+        <categories>Portwood Platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>platform.error.rateLimited</shortDescription>
+        <value>Too many tries. Please wait a few minutes and try again.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Unexpected</fullName>
+        <categories>Portwood Platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>platform.error.unexpected</shortDescription>
+        <value>Something went wrong. Please try again. If it keeps happening, ask your coordinator for help.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Validation</fullName>
+        <categories>Portwood Platform</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>platform.error.validation</shortDescription>
+        <value>Some answers need a fix. Please check them and try again.</value>
+    </labels>
+</CustomLabels>

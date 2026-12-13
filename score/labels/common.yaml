@@ -70,8 +70,8 @@ common.help.newTab:
   es: (se abre en otra pestaña)
   note: Read by screen readers after a link that opens a new tab.
 common.help.readNext:
-  en: "Read next: {title}"
-  es: "Lee después: {title}"
+  en: 'Read next: {title}'
+  es: 'Lee después: {title}'
 
 # Buttons and links
 common.action.next:
@@ -144,15 +144,15 @@ common.wizard.review.hint:
   en: Read it over. Nothing goes live until you press Publish.
   es: Léelo bien. Nada se publica hasta que presiones Publicar.
 common.wizard.review.extra:
-  en: "{label}: {value}."
-  es: "{label}: {value}."
+  en: '{label}: {value}.'
+  es: '{label}: {value}.'
   note: Review sentence for a field your org added, such as Grant code then G-17.
 common.wizard.review.yes:
-  en: "Yes"
-  es: "Sí"
+  en: 'Yes'
+  es: 'Sí'
 common.wizard.review.no:
-  en: "No"
-  es: "No"
+  en: 'No'
+  es: 'No'
 common.wizard.review.preview:
   en: What volunteers will see
   es: Lo que verán los voluntarios
@@ -207,8 +207,8 @@ common.field.fileNone:
   en: No file chosen yet.
   es: Todavía no elegiste un archivo.
 common.field.fileChosen:
-  en: "You chose: {names}"
-  es: "Elegiste: {names}"
+  en: 'You chose: {names}'
+  es: 'Elegiste: {names}'
 common.error.required:
   en: Please answer this question.
   es: Responde esta pregunta.
@@ -285,8 +285,8 @@ common.home.drafts.empty:
   en: You have nothing left to finish.
   es: No tienes nada pendiente.
 common.home.drafts.item:
-  en: "{title}, saved at step {step}"
-  es: "{title}, guardado en el paso {step}"
+  en: '{title}, saved at step {step}'
+  es: '{title}, guardado en el paso {step}'
 common.notFound.title:
   en: We can't find that page
   es: No encontramos esa página
@@ -392,8 +392,8 @@ common.demo.shift.weeks.count:
   en: Number of weeks
   es: Número de semanas
 common.demo.shift.weeks.wrongDay:
-  en: "Please pick a {day}, so it matches the day you chose."
-  es: "Elige un {day}, para que coincida con el día que elegiste."
+  en: 'Please pick a {day}, so it matches the day you chose.'
+  es: 'Elige un {day}, para que coincida con el día que elegiste.'
 common.demo.shift.people.name:
   en: People
   es: Personas
@@ -431,23 +431,23 @@ common.demo.shift.skip.field:
   en: Skip holidays
   es: Saltar los feriados
 common.demo.shift.review.weekly.one:
-  en: "1 {day} shift, {start} to {end}, on {first}."
-  es: "1 turno, el {day} {first}, de {start} a {end}."
+  en: '1 {day} shift, {start} to {end}, on {first}.'
+  es: '1 turno, el {day} {first}, de {start} a {end}.'
 common.demo.shift.review.weekly.other:
-  en: "{count} {day} shifts, {start} to {end}, starting {first}."
-  es: "{count} turnos, cada {day}, de {start} a {end}, desde el {first}."
+  en: '{count} {day} shifts, {start} to {end}, starting {first}.'
+  es: '{count} turnos, cada {day}, de {start} a {end}, desde el {first}.'
 common.demo.shift.review.once:
-  en: "One shift on {date}, {start} to {end}."
-  es: "Un turno el {date}, de {start} a {end}."
+  en: 'One shift on {date}, {start} to {end}.'
+  es: 'Un turno el {date}, de {start} a {end}.'
 common.demo.shift.review.people.one:
-  en: "1 person each shift, at {place}."
-  es: "1 persona por turno, en {place}."
+  en: '1 person each shift, at {place}.'
+  es: '1 persona por turno, en {place}.'
 common.demo.shift.review.people.other:
-  en: "{count} people each shift, at {place}."
-  es: "{count} personas por turno, en {place}."
+  en: '{count} people each shift, at {place}.'
+  es: '{count} personas por turno, en {place}.'
 common.demo.shift.review.program:
-  en: "For {program}: {role}."
-  es: "Para {program}: {role}."
+  en: 'For {program}: {role}.'
+  es: 'Para {program}: {role}.'
 common.demo.shift.review.skipHolidays:
   en: We skip holidays.
   es: Saltamos los feriados.
@@ -458,14 +458,14 @@ common.demo.shift.preview.more.one:
   en: and 1 more
   es: y 1 más
 common.demo.shift.preview.more.other:
-  en: "and {count} more"
-  es: "y {count} más"
+  en: 'and {count} more'
+  es: 'y {count} más'
 common.demo.shift.done.one:
   en: 1 shift is ready for sign-ups.
   es: 1 turno está listo para inscripciones.
 common.demo.shift.done.other:
-  en: "{count} shifts are ready for sign-ups."
-  es: "{count} turnos están listos para inscripciones."
+  en: '{count} shifts are ready for sign-ups.'
+  es: '{count} turnos están listos para inscripciones.'
 common.demo.shift.next.share:
   en: Share the sign-up link
   es: Compartir el enlace para inscribirse

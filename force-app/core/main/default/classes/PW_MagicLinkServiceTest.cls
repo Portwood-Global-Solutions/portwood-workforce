@@ -19,7 +19,7 @@ private class PW_MagicLinkServiceTest {
             SELECT
                 PW_Contact__c,
                 PW_Email_Digest__c,
-                PW_Code_Digest__c,
+                PW_Otp_Digest__c,
                 PW_Link_Digest__c,
                 PW_Expires_At__c,
                 PW_Attempts__c,
@@ -47,7 +47,7 @@ private class PW_MagicLinkServiceTest {
         Map<Schema.SObjectField, Object> row = new Map<Schema.SObjectField, Object>{
             PW_Login_Challenge__c.PW_Contact__c => person.Id,
             PW_Login_Challenge__c.PW_Email_Digest__c => emailDigest,
-            PW_Login_Challenge__c.PW_Code_Digest__c => PW_LoginChallengeDomain.codeDigest(emailDigest, CODE),
+            PW_Login_Challenge__c.PW_Otp_Digest__c => PW_LoginChallengeDomain.codeDigest(emailDigest, CODE),
             PW_Login_Challenge__c.PW_Link_Digest__c => PW_Digest.sha256Hex(linkValue)
         };
         row.putAll(extra);
@@ -91,7 +91,7 @@ private class PW_MagicLinkServiceTest {
             'Only the email digest is stored'
         );
         for (PW_Login_Challenge__c challenge : saved) {
-            Assert.areEqual(64, challenge.PW_Code_Digest__c.length(), 'The code is stored as a digest');
+            Assert.areEqual(64, challenge.PW_Otp_Digest__c.length(), 'The code is stored as a digest');
             Assert.areEqual(64, challenge.PW_Link_Digest__c.length(), 'The link is stored as a digest');
             Assert.isTrue(
                 challenge.PW_Expires_At__c <= Datetime.now().addMinutes(15),

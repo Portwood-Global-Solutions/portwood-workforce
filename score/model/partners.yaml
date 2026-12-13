@@ -47,12 +47,12 @@ objects:
         type: Currency(6,2)
         label: Match per Hour
         help: What the company gives for each hour its employees serve. Used for matching grant totals.
-        sample: { kind: list, values: ["10", "15", "25"], blank: 0.6 }
+        sample: { kind: list, values: ['10', '15', '25'], blank: 0.6 }
       PW_Annual_Match_Cap__c:
         type: Currency(10,2)
         label: Yearly Match Limit
         help: The most the company matches in a year. Leave blank for no limit.
-        sample: { kind: list, values: ["5000", "10000"], blank: 0.7 }
+        sample: { kind: list, values: ['5000', '10000'], blank: 0.7 }
       PW_Grant_Program__c:
         type: Text(120)
         label: Volunteer Grant Program
@@ -75,7 +75,7 @@ objects:
     label: Team Day Request
     plural: Team Day Requests
     description: A company asking for a group volunteering day, from a portal form. Staff turn it into an event with reserved spots.
-    name: { type: AutoNumber, label: Request Number, format: "TDR-{000000}" }
+    name: { type: AutoNumber, label: Request Number, format: 'TDR-{000000}' }
     sharing: Private
     access:
       coordinator: CREDV
@@ -117,7 +117,7 @@ objects:
         required: true
         help: How many people the company wants to bring.
         sample: { kind: number, min: 5, max: 40 }
-        factory: "10"
+        factory: '10'
       PW_Earliest_Date__c:
         type: Date
         label: Earliest Date
