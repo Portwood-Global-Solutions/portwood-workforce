@@ -105,6 +105,8 @@ Every agent runs on Claude Opus 5.5 with effort set explicitly:
 
 - Work in your own git worktree on a branch named `m0/<track>` (Movement 0) or `<CARD-ID>-<slug>`. Never commit to `main` directly; merge through pull requests.
 - Never commit credentials, auth URLs, org usernames or Ids, local machine paths (home folders), `.sf/` state, or the internal plan folder. Use repo-relative paths in every public file.
+- **Copyright and authorship**: the copyright holder is always Portwood LLC (`Copyright 2026 Portwood LLC`), never a person. Never put a personal name in a copyright line, file header, `author` field, package metadata, or docs byline. New source files need no header; if one is used, it names Portwood LLC and Apache 2.0.
+- **Contacts**: security reports go to `security@portwood.dev` (and GitHub private security advisories); Code of Conduct reports go to `hello@portwood.dev`. Use only these in public files.
 - Commit messages: imperative subject, body explains why; sign off (`git commit -s`) for the Developer Certificate of Origin.
 
 ## Definition of done (every task card)
