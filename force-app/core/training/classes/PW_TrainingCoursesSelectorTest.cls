@@ -1,5 +1,5 @@
 /**
- * Tests for PW_TrainingCoursesSelector (TRN-001): the staff queries run in user mode, so a user
+ * Tests for PW_TrainingCoursesSelector (TRN-001, TRN-007): the staff queries run in user mode, so a user
  * without Portwood access reads nothing.
  */
 @IsTest(testFor='ApexClass:PW_TrainingCoursesSelector')
@@ -25,8 +25,12 @@ private class PW_TrainingCoursesSelectorTest {
             List<PW_Course_Enrollment__c> enrollments = selector.selectEnrollmentsWithCourse(
                 new Set<Id>{ enrolled.Id }
             );
+            List<PW_Course__c> one = selector.selectCourse(course.Id);
+            List<PW_Course_Enrollment__c> roster = selector.selectRoster(course.Id);
             Test.stopTest();
 
+            Assert.areEqual(course.Id, one[0].Id, 'The course should be read by Id');
+            Assert.areEqual(ana.Id, roster[0].PW_Contact__c, 'Ana should be on the roster');
             Assert.areEqual(2, byId[0].PW_Quiz_Questions__r.size(), 'The course should carry its 2 questions');
             Assert.areEqual(1, all.size(), 'The one course should be listed');
             Assert.areEqual(1, counts.get(PW_TrainingCoursesSelector.ALL), 'One enrollment in all');

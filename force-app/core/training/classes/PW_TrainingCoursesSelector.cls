@@ -116,4 +116,29 @@ public inherited sharing class PW_TrainingCoursesSelector {
             WITH USER_MODE
         ];
     }
+
+    /**
+     * Reads one course by Id, to tell a missing course from an empty roster.
+     * @param courseId the course
+     * @return the course, or an empty list when it is gone or the running user cannot see it
+     */
+    public List<PW_Course__c> selectCourse(Id courseId) {
+        return [SELECT Id FROM PW_Course__c WHERE Id = :courseId WITH USER_MODE LIMIT 1];
+    }
+
+    /**
+     * Reads everyone enrolled in one course, by name, for the course roster.
+     * @param courseId the course
+     * @return at most 2,000 enrollments the running user can see, sorted by the person's name
+     */
+    public List<PW_Course_Enrollment__c> selectRoster(Id courseId) {
+        return [
+            SELECT Id, PW_Contact__c, PW_Contact__r.Name, PW_Status__c, PW_Score__c, PW_Attempts__c, PW_Completed_On__c
+            FROM PW_Course_Enrollment__c
+            WHERE PW_Course__c = :courseId
+            WITH USER_MODE
+            ORDER BY PW_Contact__r.Name, Id
+            LIMIT :MAX_COURSES
+        ];
+    }
 }
