@@ -364,3 +364,46 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: DRQ-005
+    title: 'Catch up the DRQ cards: tests, articles, regression scripts, red team'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'Do the work the Movement 1 fast lane deferred for the DRQ cards (docs/build/m1-first-slice.md, "Fast lane"): for each card it covers, tests written apart from the code by a separate test writer, the regression scripts filled in from the card''s scenarios with no fixme left, the how-to article with its screenshots, and a red team pass for cards with guest or public paths. Fix what they find in the covered card''s files. Mark each covered card done only when its items here pass.'
+    score_slices:
+      - score/tasks/drq.yaml
+      - score/acceptance/drq.feature
+    implements: []
+    consumes: []
+    covers:
+      - DRQ-001
+      - DRQ-002
+      - DRQ-003
+      - DRQ-004
+    files: []
+    test_files: []
+    read_only:
+      - score/acceptance/drq.feature
+    depends_on:
+      - DRQ-001
+      - DRQ-002
+      - DRQ-003
+      - DRQ-004
+    acceptance:
+      feature: score/acceptance/drq.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'DRQ-001: tests written apart from the code (PW_DataRequestsRequestsServiceTest.cls, PW_DataRequestsRequestsSelectorTest.cls, PW_DataRequestsRequestsSystemTest.cls); regression scripts tests/regression/api/drq/DRQ-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
+        - 'DRQ-002: tests written apart from the code (PW_DataRequestsCareServiceTest.cls, PW_DataRequestsCareSelectorTest.cls, PW_RetentionPurgeJobTest.cls); regression scripts tests/regression/api/drq/DRQ-002.spec.ts pass every scenario, with no fixme'
+        - 'DRQ-003: tests written apart from the code (DataRequestsScreen.test.tsx); regression scripts tests/regression/ui/drq/DRQ-003.spec.ts and tests/regression/api/drq/DRQ-003.spec.ts pass every scenario, with no fixme; the article handle-a-data-request with a screenshot of every step'
+        - 'DRQ-004: tests written apart from the code (MyDataScreen.test.tsx); regression scripts tests/regression/ui/drq/DRQ-004.spec.ts and tests/regression/api/drq/DRQ-004.spec.ts pass every scenario, with no fixme; the article get-or-delete-your-data with a screenshot of every step; a red team pass over its guest and public paths'
+      bulk: []
+      negative:
+        - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 1600

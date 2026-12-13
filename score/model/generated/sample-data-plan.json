@@ -3461,7 +3461,8 @@
             "Pending",
             "Paid",
             "Refunded",
-            "Failed"
+            "Failed",
+            "Expired"
           ],
           "rule": {
             "kind": "pick",
@@ -3470,7 +3471,8 @@
               5,
               22,
               2,
-              1
+              1,
+              0
             ]
           }
         },
@@ -3479,6 +3481,16 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Hold_Expires__c",
+          "type": "DateTime",
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }

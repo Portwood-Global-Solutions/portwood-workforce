@@ -112,7 +112,7 @@ Feature: Chapters
     Then the chapter's public group has Dana as its only member
     And Casey is no longer in the group
     And the answer is 1, the number of chapters brought in step
-    And the call stays within 3 SOQL queries and 3 DML statements
+    And the call stays within 5 SOQL queries and 3 DML statements
 
   @card:CHP-005 @api @op:Chapters.recalculateSharing @system @bulk
   Scenario: Recalculate sharing for 200 chapters in one call
@@ -120,7 +120,7 @@ Feature: Chapters
     When the sharing for all 200 chapters is recalculated in one call
     Then each chapter's public group has exactly its coordinator as member
     And the answer is 200
-    And the call stays within 3 SOQL queries, 3 DML statements, and 2000 ms of CPU
+    And the call stays within 5 SOQL queries, 3 DML statements, and 3000 ms of CPU
 
   @card:CHP-005 @api @op:Chapters.recalculateSharing @system @negative
   Scenario: Recalculating sharing for more than 200 chapters at once is refused
@@ -390,3 +390,51 @@ Feature: Chapters
     When the coordinator moves it to a chapter using only the keyboard
     Then every control is reached with Tab and shows a visible focus ring
     And the Jest accessibility check finds no violations
+
+  # ---------------------------------------------------------------------------------------------
+  # CHP-007 Chapters service: chapter staff and the all-staff group (sharing option A)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:CHP-007 @api @op:Chapters.recalculateSharing @system @security
+  Scenario: A chapter's staff join the chapter's group
+    Given a Chapter "North Chapter" coordinated by "Nia Park", with its public group
+    And coordinators "Kim Diaz" and "Lee Moss" and a shift lead "Sam Ortiz" on North Chapter's Chapter Staff list
+      """
+      PW_Chapter_Staff__c (PW_Chapter__c, PW_User__c)
+      """
+    When the sharing for "North Chapter" is recalculated
+    Then North Chapter's group has exactly Nia, Kim, Lee, and Sam as members
+    And when Lee's Chapter Staff record is deleted, Lee leaves the group in the job that change queues
+
+  @card:CHP-007 @api @op:Chapters.recalculateSharing @system @security
+  Scenario: The all-staff group follows the staff permission set groups
+    Given users "Kim Diaz" with PW_Coordinator, "Sam Ortiz" with PW_Shift_Lead, "Eve Long" with PW_Event_Staff, and "Nia Park" with only PW_Chapter_Coordinator
+    When the sharing is recalculated
+    Then the group PW_All_Staff has Kim, Sam, and Eve as members, and not Nia
+    And when Sam's PW_Shift_Lead group is removed, Sam leaves PW_All_Staff at the next run
+
+  @card:CHP-007 @api @op:Chapters.shareChapterRecords @system @security
+  Scenario: A record with no chapter is shared with all staff until it has one
+    Given Chapters is on, and a Program "Food Rescue" with no Chapter
+    When the chapter records are shared for "Food Rescue"
+      """
+      Program share = PW_Program__Share (ParentId, UserOrGroupId PW_All_Staff, AccessLevel Edit, RowCause PW_All_Staff__c)
+      """
+    Then "Food Rescue" has an Edit share with PW_All_Staff
+    And when "Food Rescue" moves to "North Chapter" and is shared again, the PW_All_Staff share is gone and North Chapter's group has an Edit share
+
+  @card:CHP-007 @api @op:Chapters.shareChapterRecords @system
+  Scenario: With Chapters off, every record is shared with all staff
+    Given Chapters is off, and a Program "Food Rescue" and a Time Entry with Chapter "North Chapter" from before
+    When the chapter records are shared for both
+    Then each has an Edit share with PW_All_Staff, reason PW_All_Staff__c
+    And the call is not refused with "PW_Error_Feature_Off"
+    And no Contact gets a PW_All_Staff share
+
+  @card:CHP-007 @api @op:Chapters.recalculateSharing @system @bulk
+  Scenario: Keep 200 chapters' staff in step in one call
+    Given 200 Chapters made by the factory, each with a coordinator and 5 Chapter Staff users, and groups that are out of step
+    When the sharing for all 200 chapters is recalculated in one call
+    Then each chapter's group has exactly its coordinator and its 5 staff
+    And the call stays within 5 SOQL queries, 3 DML statements, and 3000 ms of CPU
+

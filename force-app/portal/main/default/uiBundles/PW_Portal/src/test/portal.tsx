@@ -34,7 +34,7 @@ export const AVA: OutputOf<'PortalIdentity.whoAmI'> = {
   lead: false,
   groupLeader: false,
   householdManager: false,
-  preferredLanguage: 'en',
+  preferredLanguage: 'en_US',
   minor: false,
 };
 

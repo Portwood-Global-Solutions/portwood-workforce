@@ -89,7 +89,7 @@ export type OperationMap = {
     input: { eventId: T.RecordId; };
     output: T.EventView;
   };
-  /** Events for staff, with registration counts. */
+  /** Events for staff, with registration counts and each ticket type with the seats it has left. */
   'EventRegistration.listEvents': {
     input: { query: T.EventQuery; };
     output: T.EventView[];
@@ -383,6 +383,11 @@ export type OperationMap = {
   'Messaging.replyToVolunteer': {
     input: { reply: T.StaffReply; };
     output: T.MessageView;
+  };
+  /** Search people by part of a name or an email, a page at a time, sorted by last name and then first name. Runs in user mode, so each person sees only the people they may see. */
+  'People.listPeople': {
+    input: { query: T.PeopleQuery; };
+    output: T.PeoplePage;
   };
   /** Save a placement. */
   'Placements.savePlacement': {
@@ -678,6 +683,11 @@ export type OperationMap = {
   'ShiftGeneration.cancelLocationDay': {
     input: { request: T.CancelDayRequest; };
     output: T.CancelOutcome;
+  };
+  /** Locations for staff to pick from, active ones first and then by name. Inactive locations stay in the list, marked, so an old program or shift still shows its place. */
+  'ShiftGeneration.listLocations': {
+    input: { chapterId?: T.RecordId | null; };
+    output: T.LocationSummary[];
   };
   /** Claimed swaps waiting for a coordinator. */
   'Swaps.listSwapsForApproval': {

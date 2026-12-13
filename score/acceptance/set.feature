@@ -184,20 +184,6 @@ Feature: Setup
     And the answer has 200 RecordResults with success true
     And the call stays within 3 SOQL queries, 1 DML statement, and 800 ms of CPU
 
-  @card:SET-001 @api @op:Setup.loadSampleData
-  Scenario: Load realistic sample programs, shifts, volunteers, and hours through the sample data generator
-    Given an admin
-    And the org has no Portwood programs
-    When the admin loads the "Small" sample data
-    Then the answer is the number of records that will be loaded, greater than 0
-    And PW_SampleDataJob is queued
-    And when the job finishes, the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
-    And every sample record follows the sample-data plan
-      """
-      score/model/generated/sample-data-plan.json
-      """
-    And the call stays within 4 SOQL queries, 2 DML statements, and 1000 ms of CPU
-
   @card:SET-001 @api @op:Setup.loadSampleData @negative @security
   Scenario: Load sample data is refused for a coordinator
     Given a coordinator
@@ -630,3 +616,86 @@ Feature: Setup
     Then every control is reachable with Tab and shows a visible focus ring
     And every switch says on or off in words, not only by color
     And axe finds no WCAG 2.1 AA violations on any step
+
+  # ---------------------------------------------------------------------------------------------
+  # SET-007 Sample data loader: the plan as a static resource
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SET-007 @api
+  Scenario: The sample-data plan ships inside the package
+    Given the model generator has run
+    Then the static resource PW_SampleDataPlan holds the same objects, counts, and rules as score/model/generated/sample-data-plan.json, and the word lists the rules draw from
+    And running the generator again changes nothing
+    And loading sample data in an org makes no outside connection
+
+  @card:SET-007 @api
+  Scenario: The plan reader gives the objects parents first
+    Given an admin
+    When PW_SampleDataPlanReader reads PW_SampleDataPlan
+    Then every object comes after the objects its parent rules point to
+    And each object has its plan count and a rule for each field the plan fills
+    And reading the plan uses at most 1 SOQL query and 2000 ms of CPU
+
+  # ---------------------------------------------------------------------------------------------
+  # SET-008 Sample data loader: the job and the basic rules
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SET-008 @api
+  Scenario: The sample data job loads the plan in steps
+    Given an admin and an org with no Portwood programs
+    When PW_SampleDataJob runs for the "Small" size with seed 42
+    Then each run inserts one step of records within normal limits and queues the next run
+    And parents are inserted before their children, so every parent rule points to a sample record
+    And running it again with seed 42 in a fresh org gives the same records
+
+  @card:SET-008 @api @negative
+  Scenario: A failed step stops the job and is logged
+    Given a sample data job whose next step fails on a validation rule
+    When that step runs
+    Then the job queues no further run
+    And a PW_ErrorLog event names the object and the step
+
+  # ---------------------------------------------------------------------------------------------
+  # SET-009 Sample data loader: people, places, and words
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SET-009 @api
+  Scenario: Sample people look real and are safe to email
+    Given an admin
+    When the sample data job makes 200 Contacts
+    Then every Contact has a first name, a last name, and an email ending in "@example.org"
+    And every phone number is in the 555-01xx range
+    And every address has a street, a city, a state, and a postal code
+
+  @card:SET-009 @api
+  Scenario: Sample households and guardians hang together
+    Given an admin
+    When the sample data job makes the plan's households
+    Then the people of a household share one last name and one street
+    And every sample person under 18 has a guardian who is an adult in the same household
+
+  # ---------------------------------------------------------------------------------------------
+  # SET-010 Sample data loader: planned counts and the Load button
+  # ---------------------------------------------------------------------------------------------
+
+  @card:SET-010 @api @op:Setup.loadSampleData
+  Scenario: Load realistic sample programs, shifts, volunteers, and hours through the sample data generator
+    Given an admin
+    And the org has no Portwood programs
+    When the admin loads the "Small" sample data
+    Then the answer is the number of records that will be loaded, greater than 0
+    And PW_SampleDataJob is queued
+    And when the job finishes, the org has sample programs with roles, upcoming shifts, volunteers, and approved hours
+    And every sample record follows the sample-data plan
+      """
+      score/model/generated/sample-data-plan.json
+      """
+    And the call stays within 4 SOQL queries, 2 DML statements, and 1000 ms of CPU
+
+  @card:SET-010 @api @op:Setup.loadSampleData
+  Scenario: The planned count matches what the job loads
+    Given an admin in a fresh org
+    When the admin loads the "Small" sample data and the job finishes
+    Then the number of sample records loaded matches the answer, give or take records a rule leaves blank
+    And loading again while a sample data job is still running is refused with "PW_Error_Validation"
+

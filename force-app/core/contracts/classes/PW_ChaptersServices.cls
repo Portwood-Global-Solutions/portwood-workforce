@@ -8,7 +8,13 @@
  * for volunteers) to the chapter's public group, while national staff see all Portwood records
  * through View All and volunteers through the org's own Contact sharing (Portwood never grants View
  * All on Contact); volunteers can follow several chapters. Every operation answers
- * PW_Error_Feature_Off while the chapters feature is off.
+ * PW_Error_Feature_Off while the chapters feature is off, except the Sharing part's all-staff work.
+ * Staff edit by chapter (sharing decision, option A): each chapter's group holds its Chapter
+ * Coordinator and the users on its Chapter Staff list, so they can change the chapter's programs
+ * and everything under them. Records with no chapter, and every record while the chapters feature
+ * is off, are shared with the packaged all-staff group PW_All_Staff (reason PW_All_Staff__c), whose
+ * members are the users with an org-wide staff group (PW_Admin, PW_Coordinator, PW_Shift_Lead,
+ * PW_Event_Staff, PW_Safety_Officer), never a Chapter Coordinator alone.
  *
  * Each part is built by one task card as a class in force-app/core/chapters/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -25,8 +31,8 @@ public inherited sharing class PW_ChaptersServices {
     }
 
     /**
-     * The Sharing part: the chapter's public group and the shares that give its coordinator the
-     * chapter's records.
+     * The Sharing part: the chapter's public group, the all-staff group, and the shares that give
+     * staff the records they may change.
      * @return PW_ChaptersSharingService once it is built, else its generated stub
      */
     public static PW_IChaptersSharingService sharing() {
