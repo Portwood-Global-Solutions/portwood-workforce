@@ -29,6 +29,16 @@ private class PW_ChaptersCoreServiceTest {
             shared.addAll(recordIds);
             return recordIds.size();
         }
+
+        /**
+         * Records the records queued for sharing.
+         * @param recordIds the records
+         * @return how many
+         */
+        public Integer queueSharing(List<Id> recordIds) {
+            shared.addAll(recordIds);
+            return recordIds.size();
+        }
     }
 
     private static void chaptersOn() {
