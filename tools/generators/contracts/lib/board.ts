@@ -20,7 +20,14 @@ function row(cells: (string | number)[]): string {
     return `| ${cells.join(' | ')} |`;
 }
 
-export function emitBoard(cards: CardSet, contracts: ContractSet): string {
+export function emitBoard(all: CardSet, contracts: ContractSet): string {
+    // Movement 0 example cards register features that already work; the board plans Movement 1.
+    const movement1 = all.cards.filter((card) => !card.example);
+    const cards: CardSet = {
+        cards: movement1,
+        byId: new Map(movement1.map((card) => [card.id, card])),
+        problems: all.problems
+    };
     const wave = waves(cards);
     const modules = [...new Set(cards.cards.map((card) => card.module))].sort();
     const serviceOf = new Map(contracts.contracts.map((contract) => [contract.module, contract.service]));

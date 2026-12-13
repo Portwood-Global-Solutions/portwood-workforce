@@ -9,8 +9,9 @@
 //
 // Task cards are score/tasks/*.yaml. Each file holds one card, or a list of cards under
 // `cards:`. A card gives its ID as `id` and its owned files (repo-relative paths or globs
-// with `*`, `**`, `?`; a folder path covers everything in it) as `owns`. The names
-// `owned_files`, `ownedFiles`, and `files.owned` are read too.
+// with `*`, `**`, `?`; a folder path covers everything in it) as `files` and `test_files`
+// (score/tasks/README.md). The names `owns`, `owned_files`, `ownedFiles`, and `files.owned`
+// are read too.
 //
 // Prints one card ID per line. With --github-output it also writes `cards` (a JSON array)
 // and `count` to $GITHUB_OUTPUT.
@@ -40,8 +41,10 @@ function readCard(raw: RawCard, source: string): Card | null {
     if (typeof id !== 'string' || id.trim() === '') {
         return null;
     }
-    const files = raw.files as RawCard | undefined;
+    const files = raw.files as RawCard | string[] | undefined;
     const owns = [
+        ...asStrings(raw.files),
+        ...asStrings(raw.test_files),
         ...asStrings(raw.owns),
         ...asStrings(raw.owned_files),
         ...asStrings(raw.ownedFiles),

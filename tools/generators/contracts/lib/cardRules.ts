@@ -15,6 +15,7 @@ export const AUDIENCES = ['coordinator', 'lead', 'admin', 'volunteer', 'group-le
 const EFFORTS = ['high', 'xhigh'];
 const USER_FACING_SECTIONS = ['screen', 'portal', 'lwc', 'report'];
 const SERVICE_SECTIONS = ['service', 'data'];
+const STATUSES = ['todo', 'doing', 'done'];
 const CARD_ID = /^([A-Z][A-Z0-9]*)-(\d{3})$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const MODULE = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
@@ -84,13 +85,23 @@ function opsOf(keys: string[], contracts: ContractSet, add: (message: string) =>
     return found;
 }
 
+/** The folder a card's regression scripts and feature file use: the module, or an example card's file name. */
+export function cardFolder(card: Card): string {
+    return card.example ? card.folder : card.module.toLowerCase();
+}
+
 function checkRegression(card: Card, add: (message: string) => void): void {
-    const lower = card.module.toLowerCase();
+    const lower = cardFolder(card);
     const { ui, api } = card.test_plan.regression;
-    const needsUi = USER_FACING_SECTIONS.includes(card.section);
-    if (!api) {
+    const needsUi = USER_FACING_SECTIONS.includes(card.section) && !card.example;
+    if (card.example) {
+        if (!api && !ui) {
+            add('an example card names at least one regression script (test_plan.regression.ui or .api)');
+        }
+    } else if (!api) {
         add('test_plan.regression.api is required: every card has an API regression script');
-    } else if (api !== `tests/regression/api/${lower}/${card.id}.spec.ts`) {
+    }
+    if (api && api !== `tests/regression/api/${lower}/${card.id}.spec.ts`) {
         add(`test_plan.regression.api should be tests/regression/api/${lower}/${card.id}.spec.ts`);
     }
     if (needsUi && !ui) {
@@ -114,7 +125,7 @@ function checkTestPlan(card: Card, ops: Operation[], add: (message: string) => v
     if (plan.negative.length === 0) {
         add('test_plan.negative needs at least one case');
     }
-    if (SERVICE_SECTIONS.includes(card.section) && plan.bulk.length === 0) {
+    if (SERVICE_SECTIONS.includes(card.section) && !card.example && plan.bulk.length === 0) {
         add('test_plan.bulk needs a 200-record case for a service card');
     }
     const signedIn = ops.some((op) => op.audience === 'portal');
@@ -135,6 +146,11 @@ function checkArticle(
     existing: Set<string>,
     add: (message: string) => void
 ): void {
+    if (card.example) {
+        // An example card registers a Movement 0 feature for the regression harness; its article,
+        // if any, belongs to the track that built the feature.
+        return;
+    }
     const article = card.article;
     const userFacing = card.user_facing || card.screens.length > 0;
     if (USER_FACING_SECTIONS.includes(card.section) && !userFacing) {
@@ -228,12 +244,21 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
             add('id must look like HRS-001 (module prefix, dash, three digits)');
         } else if (match[1] !== card.module) {
             add(`id prefix ${match[1]} must match the module ${card.module}`);
+        } else if (card.example !== (match[2] === '000')) {
+            add(
+                card.example
+                    ? 'an example card (example: true) is numbered 000, for example CON-000'
+                    : 'number 000 is kept for Movement 0 example cards (example: true)'
+            );
         }
         if (!card.title) {
             add('title is required');
         }
         if (!card.goal) {
             add('goal is required');
+        }
+        if (!STATUSES.includes(card.status)) {
+            add(`status must be one of ${STATUSES.join(', ')}`);
         }
         if (!SECTIONS.includes(card.section)) {
             add(`section must be one of ${SECTIONS.join(', ')}`);
@@ -260,7 +285,13 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
             }
             implementer.set(op.key, card.id);
         }
-        if (SERVICE_SECTIONS.includes(card.section) && implemented.length === 0) {
+        if (card.example && implemented.length > 0) {
+            add('an example card implements no operation; Movement 1 cards build them');
+        }
+        if (card.example && card.depends_on.length > 0) {
+            add('an example card depends on no card: it registers a feature that already works');
+        }
+        if (SERVICE_SECTIONS.includes(card.section) && !card.example && implemented.length === 0) {
             add('a service card implements at least one operation');
         }
         if (!SERVICE_SECTIONS.includes(card.section) && implemented.length > 0) {
@@ -312,7 +343,7 @@ export function checkCards(cards: CardSet, contracts: ContractSet, root: string)
             }
         }
 
-        const feature = `score/acceptance/${card.module.toLowerCase()}.feature`;
+        const feature = `score/acceptance/${cardFolder(card)}.feature`;
         if (card.acceptance.feature !== feature) {
             add(`acceptance.feature should be ${feature}`);
         }

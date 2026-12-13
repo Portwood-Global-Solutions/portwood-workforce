@@ -17,6 +17,7 @@ module: HRS                    # the module prefix; matches the contract's modul
 service: Hours                 # the contract the module builds, when there is one
 cards:
   - id: HRS-005                # module prefix, dash, three digits
+    status: todo               # todo (the default), doing, or done; a done card's regression specs hold no fixme
     title: Approve hours       # for user-facing cards, the article title: a task that starts with a verb
     section: screen            # service | screen | portal | lwc | report | data
     effort: high               # the agent effort (CLAUDE.md, "Models and effort")
@@ -87,9 +88,22 @@ Screen and portal cards each own their own strings file, `score/labels/<screen k
 
 `CON-001` and `POR-001` build the Console and portal shells: each screen folder brings its own `route.tsx`, and the shell finds it, so no two screen cards touch the same route table or menu file.
 
+## Movement 0 example cards
+
+`CON-000` (`con.yaml`) and `PLAT-000` (`platform.yaml`) register features that already work so the
+regression harness has a real UI flow and a real API script to run (`tests/regression/README.md`).
+They carry `example: true` and the number `000`, which only example cards use. An example card builds
+no operation and depends on no card, needs no article, needs at least one of `regression.ui` and
+`regression.api` rather than both, and takes its folder for those scripts and its feature file from
+its card file's name (`platform.yaml` uses `tests/regression/api/platform/` and
+`score/acceptance/platform.feature`). The task board leaves them out.
+
 ## Rules the validator enforces
 
-- **Ids**: `<MODULE>-NNN`, the prefix equal to the card's module, unique across every file.
+- **Ids**: `<MODULE>-NNN`, the prefix equal to the card's module, unique across every file. `000` is
+  kept for example cards.
+- **Status**: `todo`, `doing`, or `done`. `node tools/generators/regression/index.ts --check` fails when
+  a done card's regression specs still hold a `test.fixme` or `test.skip`.
 - **Contracts**: every `implements` and `consumes` key is a real operation; every operation in `score/contracts` is implemented by exactly one card; only service and data cards implement; Console screens and LWCs consume staff operations; portal pages consume portal and public operations.
 - **One owner per file**: no path in `files` or `test_files` is owned by two cards (a folder owns everything under it; a `.cls` also owns its `-meta.xml`). No card owns generator output (`force-app/*/contracts/`, `src/api/generated/`, `src/api/mocks/`, the task board, the contracts, or these cards). Every path is repo-relative.
 - **Dependencies**: every `depends_on` names a card, and the graph has no cycle. Screens and portal pages wait only for their shell; they build on mocks. Service cards and LWCs wait for the service parts they call.

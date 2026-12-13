@@ -36,6 +36,16 @@ export interface Card {
     id: string;
     file: string;
     module: string;
+    /**
+     * A Movement 0 example card (`example: true`, id `<MODULE>-000`): a feature that already works,
+     * registered so the regression harness has a real UI flow and API script to run. Example cards
+     * build no operation, need no article, and are left off the Movement 1 task board.
+     */
+    example: boolean;
+    /** The card's folder under tests/regression/{ui,api}/ and score/acceptance: its card file's name. */
+    folder: string;
+    /** Where the card stands: todo (the default), doing, or done. A done card's regression scripts hold no fixme. */
+    status: string;
     title: string;
     section: string;
     effort: string;
@@ -110,6 +120,9 @@ function parseCard(raw: Raw, file: string, module: string): Card {
         id: str(raw.id),
         file,
         module: str(raw.module) || module,
+        example: raw.example === true,
+        folder: file.replace(/^.*\//, '').replace(/\.yaml$/, ''),
+        status: str(raw.status) || 'todo',
         title: str(raw.title),
         section: str(raw.section),
         effort: str(raw.effort),

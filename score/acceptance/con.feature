@@ -5,6 +5,37 @@ Feature: Console shell
   Home shows what needs doing today.
 
   # ---------------------------------------------------------------------------
+  # CON-000 Schedule shifts in the demo wizard (Movement 0 example for the regression harness)
+  # ---------------------------------------------------------------------------
+
+  @card:CON-000 @ui
+  Scenario: A coordinator sets up a shift schedule with the blue button alone
+    Given a scratch org with the Portwood Console deployed and an admin with the PW_Admin permission set
+    And the demo "New shift schedule" wizard runs on its mock data
+    When the admin opens "{{org}}/app/c__PW_Console#/demo/new-shift-schedule"
+    And presses only the blue button on every step, typing "G-1042" for the one required Grant number
+    Then every step shows one question, one blue button, and one red Stop button
+    And the wizard reaches the review step and then Publish
+    And the done step says "Done! It is live." and how many shifts are ready for sign-ups
+
+  @card:CON-000 @ui
+  Scenario: The review step reads every answer back before Publish
+    Given the admin has answered every step of the demo wizard with its smart defaults and Grant number "G-1042"
+    When the review step shows
+    Then it reads the answers back as plain sentences: the Saturday shifts from 9:00 AM to 12:00 PM, 6 people each shift at Main Street Pantry, Food Pantry with Pack food boxes, holidays skipped, and Grant number G-1042
+    And each sentence has a Change link back to its step
+    And the preview shows what volunteers will see
+    And nothing is published until the admin presses Publish
+
+  @card:CON-000 @ui @a11y
+  Scenario: A coordinator sets up a shift schedule with the keyboard alone
+    Given the admin has the demo wizard open
+    When the admin uses only Tab, typing, and Enter
+    Then focus starts on the question at every step and stays visible
+    And Tab reaches the Grant number field and the blue button on every step
+    And Enter on the blue button moves through review to Publish
+
+  # ---------------------------------------------------------------------------
   # CON-001 Find your way around the Console
   # ---------------------------------------------------------------------------
 
