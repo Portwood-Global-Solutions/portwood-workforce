@@ -173,6 +173,84 @@ private class PW_RedTeamSessionTest {
         );
     }
 
+    /**
+     * Re-test variants of RT-04 and RT-02: a Portwood Admin can neither read the sign-in pepper nor
+     * move a session onto another volunteer (restamp) nor bring back a revoked one.
+     */
+    @IsTest
+    static void rt04StaffCannotReadThePepperOrRestampOrRestoreSessions() {
+        User staff;
+        List<Contact> pair;
+        String sessionValue;
+        System.runAs(admin()) {
+            staff = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' });
+            pair = people(new List<String>{ 'restamp.victim@example.org', 'restamp.staff@example.org' });
+            sessionValue = sessionFor(pair[1].Id);
+            PW_IdentitySystem.pepper();
+        }
+        Id sessionId = [SELECT Id FROM PW_Portal_Session__c WHERE PW_Contact__c = :pair[1].Id WITH SYSTEM_MODE LIMIT 1]
+        .Id;
+        List<String> exposed = new List<String>();
+        System.runAs(staff) {
+            Test.startTest();
+            if (pepperReadable()) {
+                exposed.add('PW_Identity_Setting__c.PW_Pepper__c (read)');
+            }
+            if (
+                saved(
+                    new PW_Portal_Session__c(
+                        Id = sessionId,
+                        PW_Contact__c = pair[0].Id,
+                        PW_Issued_Contact_Id__c = String.valueOf(pair[0].Id),
+                        PW_Email_Digest__c = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(pair[0].Email))
+                    )
+                )
+            ) {
+                exposed.add('PW_Portal_Session__c restamped onto another volunteer');
+            }
+            if (saved(new PW_Portal_Session__c(Id = sessionId, PW_Revoked__c = false))) {
+                exposed.add('PW_Portal_Session__c.PW_Revoked__c (edit)');
+            }
+            Test.stopTest();
+        }
+        Assert.areEqual(new List<String>(), exposed, 'Portwood Admin can: ' + String.join(exposed, ', '));
+        Assert.areEqual(
+            pair[1].Id,
+            resolvedContact(sessionValue),
+            'The session must still sign in as its own volunteer'
+        );
+    }
+
+    private static Boolean pepperReadable() {
+        try {
+            List<PW_Identity_Setting__c> settings = [
+                SELECT PW_Pepper__c
+                FROM PW_Identity_Setting__c
+                WITH USER_MODE
+                LIMIT 1
+            ];
+            return !settings.isEmpty() && String.isNotBlank(settings[0].PW_Pepper__c);
+        } catch (System.QueryException e) {
+            return false;
+        } catch (System.SecurityException e) {
+            return false;
+        }
+    }
+
+    private static Boolean saved(PW_Portal_Session__c change) {
+        try {
+            update as user change;
+            return true;
+        } catch (System.DmlException e) {
+            return false;
+        } catch (System.SecurityException e) {
+            return false;
+        } catch (System.TypeException e) {
+            // How user-mode DML reports an object the user may not edit.
+            return false;
+        }
+    }
+
     @IsTest
     static void rt05ErrorsLoggedAsTheSiteGuestAreKept() {
         System.runAs(siteGuest()) {

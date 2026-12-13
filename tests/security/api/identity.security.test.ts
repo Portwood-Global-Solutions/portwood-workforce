@@ -18,6 +18,7 @@ import {
     countChallenges,
     createVolunteer,
     createVolunteers,
+    emailUse,
     median,
     postJson,
     resetRateLimits,
@@ -105,15 +106,22 @@ test("[RT-02] changing a volunteer's email address must end their portal session
 test('[RT-03] the sign-in email for a known volunteer must be sent', async () => {
     resetRateLimits();
     const volunteer = createVolunteer(`mail.${runTag()}@example.com`);
+    const before = emailUse();
+    assert.ok(
+        before.max - before.used >= 1,
+        "the org's daily email allowance is already used up, so this run cannot show an email was sent; rerun in a fresh org or tomorrow"
+    );
     assert.equal((await signIn('request', { email: volunteer.email })).status, 200);
     let job: { Status: string; ExtendedStatus: string | null } | undefined;
+    let after = before;
     for (let attempt = 0; attempt < 10; attempt++) {
         await new Promise((resolve) => setTimeout(resolve, 4000));
         [job] = adminApex(
             `AsyncApexJob j = [SELECT Status, ExtendedStatus FROM AsyncApexJob WHERE ApexClass.Name = 'PW_MagicLinkEmailJob' ORDER BY CreatedDate DESC LIMIT 1];\n` +
                 `System.debug(LoggingLevel.ERROR, 'OUT ' + JSON.serialize(j));`
         ) as Array<{ Status: string; ExtendedStatus: string | null }>;
-        if (job.Status === 'Completed' || job.Status === 'Failed') {
+        after = emailUse();
+        if (job.Status === 'Failed' || (job.Status === 'Completed' && after.used > before.used)) {
             break;
         }
     }
@@ -122,6 +130,9 @@ test('[RT-03] the sign-in email for a known volunteer must be sent', async () =>
         'Completed',
         `the sign-in email job ended ${job?.Status}: ${job?.ExtendedStatus?.replace(/[0-9a-zA-Z]{15,18}/g, '<id>')}`
     );
+    // A job that completes but skips the send (labels missing, no portal address, a cap) is still a failure.
+    assert.ok(after.used > before.used, 'the sign-in email job completed but no email was sent');
+    assert.equal(after.jobLogs, before.jobLogs, 'the sign-in email job logged a problem instead of sending');
 });
 
 test('[RT-04] staff must not be able to read a live sign-in code back out of its digest', async () => {
@@ -377,6 +388,7 @@ test('[guard] the guest cannot read sign-in records through the standard APIs', 
     const reads = [
         `${base}/query?q=${encodeURIComponent('SELECT Id, PW_Session_Digest__c FROM PW_Portal_Session__c')}`,
         `${base}/query?q=${encodeURIComponent('SELECT Id, PW_Otp_Digest__c FROM PW_Login_Challenge__c')}`,
+        `${base}/query?q=${encodeURIComponent('SELECT Id, PW_Pepper__c FROM PW_Identity_Setting__c')}`,
         `${base}/sobjects/PW_Login_Challenge__c/describe`,
         `${base}/ui-api/object-info/PW_Portal_Session__c`
     ];
@@ -384,7 +396,11 @@ test('[guard] the guest cannot read sign-in records through the standard APIs', 
         const response = await fetch(url);
         const text = await response.text();
         assert.notEqual(response.status, 200, url.replace(siteUrl(), ''));
-        assert.ok(!text.includes('PW_Session_Digest__c":"') && !text.includes('PW_Otp_Digest__c":"'));
+        assert.ok(
+            !text.includes('PW_Session_Digest__c":"') &&
+                !text.includes('PW_Otp_Digest__c":"') &&
+                !text.includes('PW_Pepper__c":"')
+        );
     }
     const graphql = await fetch(`${base}/graphql`, {
         method: 'POST',

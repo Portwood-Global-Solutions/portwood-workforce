@@ -155,6 +155,19 @@ export function countChallenges(contactId: string, openOnly: boolean): number {
     return count;
 }
 
+/**
+ * The org's single-email use today, and how many sign-in email job problems are logged so far.
+ * Admin only.
+ */
+export function emailUse(): { used: number; max: number; jobLogs: number } {
+    const [out] = adminApex(
+        `System.OrgLimit l = OrgLimits.getMap().get('SingleEmail');\n` +
+            `Integer logs = [SELECT COUNT() FROM PW_Error_Log__c WHERE PW_Source__c LIKE 'PW_MagicLinkEmailJob%'];\n` +
+            `System.debug(LoggingLevel.ERROR, 'OUT ' + JSON.serialize(new Map<String, Integer>{ 'used' => l.getValue(), 'max' => l.getLimit(), 'jobLogs' => logs }));`
+    ) as Array<{ used: number; max: number; jobLogs: number }>;
+    return out;
+}
+
 export function median(values: number[]): number {
     const sorted = [...values].sort((a, b) => a - b);
     return sorted[Math.floor(sorted.length / 2)];

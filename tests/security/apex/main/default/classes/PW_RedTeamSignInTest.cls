@@ -1,8 +1,8 @@
 /**
  * M0 red team findings against magic-link sign-in requests and codes (RT-01, RT-07, RT-08,
- * RT-10 in docs/security/m0-red-team.md). Each method asserts the secure behavior, so it FAILS
- * until its finding is fixed; after that it stays as a regression test (move it into the owning
- * package with the fix).
+ * RT-10, and from the re-test RT-11 and RT-12 in docs/security/m0-red-team.md). Each method
+ * asserts the secure behavior, so it FAILS until its finding is fixed; after that it stays as a
+ * regression test (move it into the owning package with the fix).
  *
  * Needs the platform identity classes from m0/platform. Records come from PW_TestDataFactory.
  */
@@ -203,6 +203,69 @@ private class PW_RedTeamSignInTest {
         Assert.isTrue(
             accepted <= PW_MagicLinkService.IP_REQUESTS_PER_WINDOW,
             accepted + ' requests from one IPv6 /64 were accepted; each address got its own limit'
+        );
+    }
+
+    /**
+     * Wrong codes from one network, each for a different address, so no per-address limit is used.
+     * @param network the network number, used as the last part of an IPv4 address
+     * @param guesses how many codes to check
+     * @return how many were checked (not refused)
+     */
+    private static Integer guessFrom(Integer network, Integer guesses) {
+        RestContext.request.remoteAddress = '198.51.100.' + network;
+        Integer evaluated = 0;
+        for (Integer i = 0; i < guesses; i++) {
+            try {
+                PW_MagicLinkService.exchangeCode('spread' + network + '.' + i + '@example.org', LOCKED_CODE, null);
+                evaluated++;
+            } catch (PW_Exception.RateLimitedException e) {
+                evaluated += 0;
+            }
+        }
+        return evaluated;
+    }
+
+    @IsTest
+    static void rt11WrongCodesAreCappedAcrossTheWholeOrg() {
+        // 80 wrong codes in one window from 8 networks, each for its own address: every
+        // per-address and per-network limit stays unused, so only an org-wide ceiling stops them.
+        Integer evaluated = 0;
+        System.runAs(admin()) {
+            RestContext.request = new RestRequest();
+            for (Integer network = 1; network <= 4; network++) {
+                evaluated += guessFrom(network, 10);
+            }
+            Test.startTest();
+            for (Integer network = 5; network <= 8; network++) {
+                evaluated += guessFrom(network, 10);
+            }
+            Test.stopTest();
+        }
+        Assert.isTrue(
+            evaluated < 80,
+            'All ' +
+                evaluated +
+                ' wrong codes from 8 networks were checked in one window; nothing caps guessing across the org'
+        );
+    }
+
+    @IsTest
+    static void rt12RequestsForUnknownAddressesDoNotEachQueueAJob() {
+        Integer queued;
+        System.runAs(admin()) {
+            Test.startTest();
+            for (Integer i = 0; i < 20; i++) {
+                requested('nobody' + i + '@example.org', SOURCE_IP);
+            }
+            queued = Limits.getQueueableJobs();
+            Test.stopTest();
+        }
+        Assert.isTrue(
+            queued < 20,
+            '20 sign-in requests for addresses that belong to no one queued ' +
+                queued +
+                ' jobs: every anonymous request uses one of the org\'s daily async Apex executions'
         );
     }
 }
