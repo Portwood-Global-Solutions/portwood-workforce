@@ -126,7 +126,7 @@ export class EventRegistrationClient {
     return this.transport.invoke('EventRegistration.publishEvent', input);
   }
 
-  /** Events for staff, with registration counts. */
+  /** Events for staff, with registration counts and each ticket type with the seats it has left. */
   listEvents(input: InputOf<'EventRegistration.listEvents'>): Promise<OutputOf<'EventRegistration.listEvents'>> {
     return this.transport.invoke('EventRegistration.listEvents', input);
   }

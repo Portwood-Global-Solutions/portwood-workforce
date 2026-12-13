@@ -1113,6 +1113,18 @@ export interface EventQuery {
   chapterId?: RecordId | null;
 }
 
+/** A ticket type as staff see it, for walk-up registration at the door. */
+export interface EventTicketTypeView {
+  /** ticket type id */
+  ticketTypeId: RecordId;
+  /** name */
+  name: string;
+  /** price */
+  price: number;
+  /** Seats left; blank when the ticket type has no capacity */
+  remaining?: number | null;
+}
+
 /** An event for staff. */
 export interface EventView {
   /** event id */
@@ -1139,6 +1151,8 @@ export interface EventView {
   checkedIn: number;
   /** public url */
   publicUrl?: string | null;
+  /** ticket types (at most 200 items) */
+  ticketTypes: EventTicketTypeView[];
 }
 
 /** Mileage or an out-of-pocket cost with a receipt photo. */
@@ -2731,6 +2745,8 @@ export interface RegistrationResult {
   paymentRequired: boolean;
   /** checkout request id */
   checkoutRequestId?: string | null;
+  /** The place in line when the status is Waitlisted */
+  waitlistPosition?: number | null;
 }
 
 /** Where one person stands on one requirement. */
@@ -3974,6 +3990,7 @@ export interface ContractTypes {
   EquipmentView: EquipmentView;
   EventDraft: EventDraft;
   EventQuery: EventQuery;
+  EventTicketTypeView: EventTicketTypeView;
   EventView: EventView;
   ExpenseClaimInput: ExpenseClaimInput;
   ExpenseClaimView: ExpenseClaimView;
