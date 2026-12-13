@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import type { OpenShiftView, PortalClient } from '@/api/generated';
+import { usePortalClient, useSessionStore } from '@/api/ApiProvider';
+import { SIGN_IN_PATH, useSession } from '@/portal/session';
 import { useI18n, type MessageKey } from '@/i18n';
 import {
   Button,
@@ -24,7 +27,7 @@ import {
 
 export type { GroupMember } from './ShiftDetails';
 
-export interface SignUpForShiftsScreenProps {
+export interface SignUpForShiftsProps {
   /** The generated portal client, on the mock or the fetch transport. */
   client: PortalClient;
   /** True when the portal holds a session for this tab. */
@@ -46,15 +49,65 @@ type List =
 const HEADING_ID = 'pw-signup-heading';
 const NO_MEMBERS: readonly GroupMember[] = [];
 
+/**
+ * The page's own props. Each one the portal leaves out comes from the portal
+ * (see SignUpForShiftsScreen); tests pass them to run the page on its own.
+ */
+export type SignUpForShiftsScreenProps = Partial<SignUpForShiftsProps>;
+
+/**
+ * {{site}}/#/shifts in the portal: the portal's client and this tab's
+ * session, and Sign in at SIGN_IN_PATH. Props given here override them.
+ */
+export function SignUpForShiftsScreen(props: SignUpForShiftsScreenProps) {
+  const { client, signedIn, onSignIn, onSessionExpired } = props;
+  if (client && signedIn !== undefined && onSignIn && onSessionExpired) {
+    return (
+      <SignUpForShifts
+        {...props}
+        client={client}
+        signedIn={signedIn}
+        onSignIn={onSignIn}
+        onSessionExpired={onSessionExpired}
+      />
+    );
+  }
+  return <PortalSignUpForShifts {...props} />;
+}
+
+/** The page wired to the portal around it. */
+function PortalSignUpForShifts(overrides: SignUpForShiftsScreenProps) {
+  const portalClient = usePortalClient();
+  const store = useSessionStore();
+  const session = useSession(store);
+  const navigate = useNavigate();
+  const goToSignIn = useCallback(
+    () => void navigate(SIGN_IN_PATH, { replace: true }),
+    [navigate]
+  );
+  // The client already clears the session on PW_Error_Not_Authorized; this
+  // also covers an answer that never reached it.
+  const forgetSession = useCallback(() => store.clear(), [store]);
+  return (
+    <SignUpForShifts
+      {...overrides}
+      client={overrides.client ?? portalClient}
+      signedIn={overrides.signedIn ?? session !== null}
+      onSignIn={overrides.onSignIn ?? goToSignIn}
+      onSessionExpired={overrides.onSessionExpired ?? forgetSession}
+    />
+  );
+}
+
 /** {{site}}/#/shifts: open shifts, one shift's details, and signing up. */
-export function SignUpForShiftsScreen({
+export function SignUpForShifts({
   client,
   signedIn,
   onSignIn,
   onSessionExpired,
   members = NO_MEMBERS,
   pageSize = PAGE_SIZE,
-}: SignUpForShiftsScreenProps) {
+}: SignUpForShiftsProps) {
   const { t, plural, locale } = useI18n();
   const [list, setList] = useState<List>({ state: 'loading' });
   const [order, setOrder] = useState<SortOrder>('soonest');

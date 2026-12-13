@@ -7,6 +7,12 @@ signUp.title:
   es_review: true
   description: Heading of the portal page that lists open shifts.
 
+signUp.menu:
+  en: Find a shift
+  es: Buscar un turno
+  es_review: true
+  description: The portal menu entry that opens the Sign up for a shift page.
+
 signUp.intro:
   en: Pick a shift to see the details. Then sign up.
   es: Elige un turno para ver los detalles. Luego inscríbete.
