@@ -15,7 +15,7 @@ public interface PW_IProviderSlotsChecksService {
      * PW_Check_Consent_Request) and a check with Status Consent Needed. Staff callers are safety
      * officers and admins; Screening calls it as the system for onboarding steps.
      *
-     * Callers: staff, system. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff, system. Budget: 4 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized.
      * @param request Request.
      * @return one entry per item: a published request and its Correlation ID, which the result must
