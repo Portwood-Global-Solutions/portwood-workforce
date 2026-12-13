@@ -110,6 +110,7 @@ private class PW_SampleDataJobTest {
             Test.startTest();
             System.enqueueJob(job);
             Test.stopTest();
+            Test.getEventBus().deliver();
 
             List<PW_Error_Log__c> logs = [SELECT PW_Source__c, PW_Message__c FROM PW_Error_Log__c WITH SYSTEM_MODE];
             Assert.isTrue(moreAfterFirst, 'the parents load first');
