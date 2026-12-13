@@ -1,0 +1,7 @@
+.pw-calendar__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin: var(--pw-space-3) 0;
+}
