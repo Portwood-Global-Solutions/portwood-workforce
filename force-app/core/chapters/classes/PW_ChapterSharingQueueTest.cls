@@ -50,7 +50,6 @@ private class PW_ChapterSharingQueueTest {
     @IsTest
     static void withNoQueueableLeftACallQueuesNothingAndDoesNotThrow() {
         System.runAs(PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' })) {
-            PW_ChaptersSharingService.chaptersOnOverride = true;
             List<Id> tutoring = new List<Id>{ PW_TestDataFactoryPrograms.program().insertOne().Id };
             PW_IChaptersSharingService sharing = new PW_ChaptersSharingService();
             Integer calls = 0;
