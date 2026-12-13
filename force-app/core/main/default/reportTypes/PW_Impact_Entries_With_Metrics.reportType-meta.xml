@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>PW_Impact_Entry__c</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>
+        Portwood impact entries with their metric and program: how much was counted, when, and for what.
+    </description>
+    <label>Portwood Impact Entries with Metrics</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Name</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Amount__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Date__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>PW_Note__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>PW_Shift__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>PW_Event__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Program__c.Name</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <masterLabel>Impact Entries</masterLabel>
+    </sections>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Impact_Metric__c.Name</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Impact_Metric__c.PW_Unit__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Impact_Metric__c.PW_Active__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>PW_Impact_Metric__c.PW_Show_On_Portal__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>false</checkedByDefault>
+            <field>PW_Impact_Metric__c.PW_Description__c</field>
+            <table>PW_Impact_Entry__c</table>
+        </columns>
+        <masterLabel>Impact Metrics</masterLabel>
+    </sections>
+</ReportType>
