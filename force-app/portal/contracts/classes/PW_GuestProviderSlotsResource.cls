@@ -48,7 +48,9 @@ global without sharing class PW_GuestProviderSlotsResource {
 
     /**
      * The JSON body of ProviderSlots.submitMyExpenseClaim: the signed-in volunteer claims mileage
-     * or an expense with a receipt photo.
+     * or an expense with a receipt photo. A named assignment must be the claimant's own. Mileage
+     * uses the active Per Mile Stipend Rule of the assignment's program when one is given,
+     * otherwise the newest active Per Mile rule.
      *
      * Callers: guestToken. Budget: 3 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off.

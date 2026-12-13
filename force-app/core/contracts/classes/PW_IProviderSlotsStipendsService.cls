@@ -11,7 +11,9 @@
  */
 public interface PW_IProviderSlotsStipendsService {
     /**
-     * The signed-in volunteer claims mileage or an expense with a receipt photo.
+     * The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment
+     * must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's
+     * program when one is given, otherwise the newest active Per Mile rule.
      *
      * Callers: guestToken. Budget: 3 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off.
@@ -72,7 +74,8 @@ public interface PW_IProviderSlotsStipendsService {
      * sends PW_Payout_Paid.
      *
      * Callers: system. Budget: 2 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result.
+     * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Not_Authorized,
+     * PW_Error_Prv_Bad_Status_Change.
      * @param results Results. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

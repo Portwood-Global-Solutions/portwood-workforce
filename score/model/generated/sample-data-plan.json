@@ -7,7 +7,7 @@
     "blank is the chance a value is left empty; derived values are set by Portwood jobs, formulas, or rollups.",
     "currentUser means the user running the load.",
     "sampleKey is the loader's own key for the record (PW_Seed_Ref__c, External ID): upsert on it, and find the records to remove by it.",
-    "household puts about `share` of contacts in household Accounts of `size` people, named by `accountName`; the Account gets `accountFlag` and the first adult gets `managerFlag`.",
+    "household puts about `share` of contacts in household Accounts of `size` people, named by `accountName`; the Account gets `accountFlag` and the first adult gets `managerFlag`. With `solo: true` everyone else gets a household Account of their own and manages it.",
     "guardian is set only for a minor (younger than `minorBelow` years by `birthdate`): the adult who manages their household, else an adult made earlier.",
     "byAge follows the `minor` rule when the Contact in the `contact` field is younger than `minorBelow` years, else the `adult` rule.",
     "copy takes the value of `field` from the record the `from` lookup points at.",
@@ -164,6 +164,15 @@
           }
         },
         {
+          "apiName": "MobilePhone",
+          "type": "Phone",
+          "required": false,
+          "rule": {
+            "kind": "phone",
+            "blank": 0.5
+          }
+        },
+        {
           "apiName": "Birthdate",
           "type": "Date",
           "required": false,
@@ -171,7 +180,7 @@
             "kind": "date",
             "days": [
               -27000,
-              -4800
+              -6600
             ]
           }
         },
@@ -200,11 +209,12 @@
           "referenceTo": "Account",
           "rule": {
             "kind": "household",
-            "share": 0.1,
+            "share": 0.2,
             "size": [
               2,
               4
             ],
+            "solo": true,
             "accountName": "{LastName} Household",
             "accountFlag": "PW_Is_Household__c",
             "managerFlag": "PW_Manages_Household__c"
@@ -491,6 +501,16 @@
           "apiName": "PW_Reminder_Lead_Hours__c",
           "type": "Number",
           "precision": 3,
+          "scale": 0,
+          "required": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Max_Distance_Km__c",
+          "type": "Number",
+          "precision": 5,
           "scale": 0,
           "required": false,
           "rule": {
@@ -3461,7 +3481,8 @@
             "Pending",
             "Paid",
             "Refunded",
-            "Failed"
+            "Failed",
+            "Expired"
           ],
           "rule": {
             "kind": "pick",
@@ -3470,7 +3491,8 @@
               5,
               22,
               2,
-              1
+              1,
+              0
             ]
           }
         },
@@ -3479,6 +3501,16 @@
           "type": "Text",
           "length": 255,
           "required": false,
+          "rule": {
+            "kind": "blank"
+          }
+        },
+        {
+          "apiName": "PW_Hold_Expires__c",
+          "type": "DateTime",
+          "required": false,
+          "systemManaged": true,
+          "writable": false,
           "rule": {
             "kind": "blank"
           }
@@ -4097,6 +4129,22 @@
               5,
               70,
               5
+            ]
+          }
+        },
+        {
+          "apiName": "PW_Kind__c",
+          "type": "Picklist",
+          "required": false,
+          "values": [
+            "Operational",
+            "News"
+          ],
+          "rule": {
+            "kind": "pick",
+            "weights": [
+              75,
+              25
             ]
           }
         },

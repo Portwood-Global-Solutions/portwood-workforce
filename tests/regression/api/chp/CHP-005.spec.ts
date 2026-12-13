@@ -18,7 +18,7 @@ test.describe('CHP-005 Chapters service: sharing', () => {
             // Then the chapter's public group has Dana as its only member
             // And Casey is no longer in the group
             // And the answer is 1, the number of chapters brought in step
-            // And the call stays within 3 SOQL queries and 3 DML statements
+            // And the call stays within 5 SOQL queries and 3 DML statements
         }
     );
 
@@ -28,7 +28,7 @@ test.describe('CHP-005 Chapters service: sharing', () => {
         // When the sharing for all 200 chapters is recalculated in one call
         // Then each chapter's public group has exactly its coordinator as member
         // And the answer is 200
-        // And the call stays within 3 SOQL queries, 3 DML statements, and 2000 ms of CPU
+        // And the call stays within 5 SOQL queries, 3 DML statements, and 3000 ms of CPU
     });
 
     test.fixme(

@@ -23,6 +23,7 @@ global without sharing class PW_GuestAssignmentResource {
         'claimShiftForMembers' => ClaimShiftForMembersCall.class,
         'cancelMyAssignment' => CancelMyAssignmentCall.class,
         'listMySchedule' => ListMyScheduleCall.class,
+        'listMyLedShifts' => ListMyLedShiftsCall.class,
         'listLedRoster' => ListLedRosterCall.class
     };
 
@@ -116,6 +117,29 @@ global without sharing class PW_GuestAssignmentResource {
          */
         public Object call() {
             return PW_AssignmentServices.portal().listMySchedule(PW_ContractSupport.resolve(session, SELF), range);
+        }
+    }
+
+    /**
+     * The JSON body of Assignment.listMyLedShifts: the shifts the signed-in lead leads (Lead
+     * Volunteer is the session's Contact) from fromDate to toDate, soonest first, at most 50, for
+     * the lead tools' list of shifts. A range over 31 days, or one that ends before it starts, is
+     * refused with PW_Error_Validation.
+     *
+     * Callers: leadToken. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
+     * PW_Error_Validation.
+     */
+    public class ListMyLedShiftsCall implements PW_ContractSupport.Call {
+        public String session;
+        public Date fromDate;
+        public Date toDate;
+
+        /**
+         * Calls Assignment.listMyLedShifts.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_AssignmentServices.portal().listMyLedShifts(PW_ContractSupport.resolve(session, LEAD), fromDate, toDate);
         }
     }
 

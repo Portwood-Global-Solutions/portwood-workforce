@@ -140,6 +140,8 @@ types:
       contactId: Id
       contactName: String
       shiftName: String?
+      programId: { type: Id, optional: true, description: The program of the shift, or of the logged hours }
+      programName: String?
       workDate: Date
       hours: Decimal
       expectedHours: Decimal?
@@ -242,13 +244,14 @@ operations:
     part: Roster
     summary: >-
       Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the
-      people who came.
+      people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is
+      refused with PW_Error_Hrs_Shift_Not_Today.
     callers: [staff]
     exposure: [aura]
     inputs:
       request: CloseOutRequest
     output: CloseOutResult
-    errors: [PW_Error_Validation, PW_Error_Not_Found]
+    errors: [PW_Error_Validation, PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today]
     reads: [Shift, Assignment, Settings]
     writes: [Assignment, Shift, Message]
     publishes: [AssignmentChanged]

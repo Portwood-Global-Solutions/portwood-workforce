@@ -472,6 +472,7 @@ cards:
       - score/acceptance/inc.feature
     depends_on:
       - INC-001
+      - PLT-004
     acceptance:
       feature: score/acceptance/inc.feature
       scenarios:

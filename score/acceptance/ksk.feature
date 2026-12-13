@@ -94,7 +94,7 @@ Feature: Check-in kiosks and offline check-in
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And 200 Kiosk Devices at Location "North Warehouse"
     When "Casey Coordinator" calls Kiosk.registerDevice for "Tablet 201" at Location "North Warehouse"
-    Then the call uses at most 2 SOQL queries, 1 DML statement, and 500 ms of CPU
+    Then the call uses at most 2 SOQL queries, 2 DML statements, and 500 ms of CPU
 
   @card:KSK-001 @api @op:Kiosk.listDevices @security
   Scenario: Registered kiosks

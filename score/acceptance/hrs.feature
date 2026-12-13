@@ -681,13 +681,12 @@ Feature: Hours
     Then the step asks for a short reason in plain words and does not send the decision
     And Ben's Time Entry still has Status "Pending"
 
-  @card:HRS-005 @api @ui @op:Hours.decideHours @op:Hours.getHoursTotals
+  @card:HRS-005 @api @op:Hours.decideHours @op:Hours.getHoursTotals
   Scenario: Approved hours show on the volunteer totals
     Given "Ana Ruiz" has 10.00 Lifetime Hours and a Pending Time Entry for 2.00 hours
-    And a coordinator has Approve Hours open
-    When the coordinator approves Ana's 2.00 hours
+    When a coordinator approves Ana's 2.00 hours through Hours.decideHours
     Then Ana's Lifetime Hours is 12.00
-    And Ana's totals show 12.00 lifetime hours
+    And Hours.getHoursTotals for Ana answers 12.00 lifetime hours
 
   @card:HRS-005 @ui @op:Hours.decideHours @negative
   Scenario: Approving hours someone else already decided shows a plain message
@@ -875,6 +874,14 @@ Feature: Hours
     When Lee opens the lead Today page for the Sunday Pantry shift by its address
     Then the page shows the message for "PW_Error_Not_Authorized" in plain words
     And no roster for Sunday Pantry is shown
+
+  @card:HRS-009 @api @ui @op:Assignment.listMyLedShifts @op:Assignment.listLedRoster @lead
+  Scenario: A lead picks today's shift from the shifts they lead
+    Given Shifts "Saturday Food Sort" today and "Tuesday Pantry" in 3 days whose Lead Volunteer is "Lee Grant"
+    And Lee is signed in with lead tools
+    When Lee clicks Lead tools
+    Then the page lists "Saturday Food Sort" and then "Tuesday Pantry", from Assignment.listMyLedShifts for the next 7 days
+    And clicking "Saturday Food Sort" opens its roster
 
   @card:HRS-009 @api @ui @op:Impact.listActiveMetricsForLead @op:Impact.logLedImpact @op:Incidents.reportLedIncident @lead
   Scenario: A lead logs impact and an incident

@@ -21,6 +21,7 @@ global with sharing class PW_ConsoleSetupResource {
         'saveSettings' => SaveSettingsCall.class,
         'setFeatures' => SetFeaturesCall.class,
         'verifySetupStep' => VerifySetupStepCall.class,
+        'listStaffUsers' => ListStaffUsersCall.class,
         'assignPermissions' => AssignPermissionsCall.class,
         'saveWizardDraft' => SaveWizardDraftCall.class,
         'listWizardDrafts' => ListWizardDraftsCall.class,
@@ -139,6 +140,23 @@ global with sharing class PW_ConsoleSetupResource {
          */
         public Object call() {
             return PW_SetupServices.wizard().verifySetupStep(stepKey);
+        }
+    }
+
+    /**
+     * The JSON body of Setup.listStaffUsers: the active Standard users (internal staff, never
+     * portal, guest, or integration users), at most 200, sorted by name, each with the Portwood
+     * permission set groups they have, for the Your team step.
+     *
+     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Set_Not_Admin.
+     */
+    public class ListStaffUsersCall implements PW_ContractSupport.Call {
+        /**
+         * Calls Setup.listStaffUsers.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_SetupServices.wizard().listStaffUsers();
         }
     }
 
