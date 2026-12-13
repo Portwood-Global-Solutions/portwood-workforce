@@ -18,8 +18,14 @@ public inherited sharing class PW_WaitlistCoreServiceStub implements PW_IWaitlis
 
     /**
      * Not built yet: fill open spots on these shifts from their waitlists, skipping anyone no
-     * longer eligible. Does nothing while Fill From Waitlist Automatically is off.
-     * @param shiftIds Shift ids. At most 200 items.
+     * longer eligible. Does nothing while Fill From Waitlist Automatically is off. At most 50
+     * shifts a call, the most Eligibility.checkEligibility takes at once, so one eligibility call
+     * covers them; a caller with more splits them into calls of 50, one Queueable each (A21). An
+     * Open-Ended shift takes everyone eligible on its waitlist (A23). A23: it reads and writes in
+     * system mode (PW_WaitlistSystem) for every caller, because portal paths (a lead's roster
+     * actions, a volunteer's cancel) queue it as the site guest; callers check who may act before
+     * they queue it.
+     * @param shiftIds Shift ids. At most 50 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
     public List<PW_PromotionResultDto> promoteNext(List<Id> shiftIds) {

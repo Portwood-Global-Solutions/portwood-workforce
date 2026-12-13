@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the Screening service: POST
  * /services/apexrest/portwood/v1/screening/<operation> with the inputs as one JSON object, plus
- * "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs the
- * operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -33,12 +34,15 @@ global without sharing class PW_GuestScreeningResource {
 
     /**
      * The JSON body of Screening.getReferenceForm: open the public reference form behind a
-     * single-use link.
+     * single-use link. A23: the questions come from the newest active intake form whose Purpose is
+     * Reference Check. The rate limit is one bucket per network, referenceForm: plus the network,
+     * at Public Forms per Hour.
      *
      * Callers: public. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Scr_Link_Used,
      * PW_Error_Rate_Limited.
      */
     public class GetReferenceFormCall implements PW_ContractSupport.Call {
+        public String session;
         public String referenceKey;
 
         /**
@@ -52,11 +56,15 @@ global without sharing class PW_GuestScreeningResource {
 
     /**
      * The JSON body of Screening.submitReference: store a referee's answers and use up the link.
+     * A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To
+     * Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With
+     * Reservations, and No. It shares the referenceForm: bucket with getReferenceForm.
      *
      * Callers: public. Budget: 3 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Scr_Link_Used,
      * PW_Error_Validation, PW_Error_Rate_Limited.
      */
     public class SubmitReferenceCall implements PW_ContractSupport.Call {
+        public String session;
         public PW_ReferenceResponseDto response;
 
         /**
@@ -70,7 +78,11 @@ global without sharing class PW_GuestScreeningResource {
 
     /**
      * The JSON body of Screening.listMyScreeningSteps: the signed-in volunteer's progress through
-     * screening. It takes no record Id; it reads only their own Screening Progress.
+     * screening. It takes no record Id; it reads only their own Screening Progress. A23: actionKey
+     * says what to do next (ScreeningActionKey: Interview attendInterview, Reference
+     * shareReferences, Background Check waitForBackgroundCheck, Training takeCourse, Orientation
+     * attendOrientation, Document Upload uploadDocument, a Failed step askStaff), and is blank on a
+     * Passed or Waived step.
      *
      * Callers: guestToken. Budget: 2 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
      */

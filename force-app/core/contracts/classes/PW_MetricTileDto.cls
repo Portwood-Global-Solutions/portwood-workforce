@@ -50,4 +50,11 @@ public inherited sharing class PW_MetricTileDto {
      */
     @AuraEnabled
     public String reportDeveloperName;
+
+    /**
+     * A22: that report in this org, looked up by developer name in one query; blank when the org
+     * does not have it. Optional.
+     */
+    @AuraEnabled
+    public Id reportId;
 }

@@ -23,7 +23,7 @@ public interface PW_IIncidentsSurveysService {
      * Store the signed-in volunteer's rating for a shift or event they served.
      *
      * Callers: guestToken. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating.
+     * PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param input Input.
      * @return the same answer for every caller, so a public form never reveals whether an email
@@ -32,9 +32,12 @@ public interface PW_IIncidentsSurveysService {
     PW_SubmitResultDto submitSurvey(PW_Identity identity, PW_SurveyInputDto input);
 
     /**
-     * Average ratings per program or lead, small groups hidden.
+     * Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read
+     * Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for
+     * portal operations; staff operations keep Not_Authorized for missing access.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Not_Authorized.
      * @param query Query.
      * @return one entry per item: the average rating for one program or lead. A suppressed row
      *     (fewer answers than Small Group Size) has no average and no comments.
@@ -43,9 +46,14 @@ public interface PW_IIncidentsSurveysService {
 
     /**
      * After shifts and events end, email the survey link (template PW_Survey_Invite) to people who
-     * came, once: it stamps Survey Sent On on the Assignment or Registration.
+     * came, once: it stamps Survey Sent On on the Assignment or Registration. A23: it stamps only
+     * rows whose send went (or was held to send later) and rows that can never get one (no email,
+     * or opted out); a row that failed (such as the daily limit) stays unstamped and is tried
+     * again, and only shifts and events that ended in the last 3 days are read, so a row that keeps
+     * failing stops. It takes 200 rows a call; PW_SurveyInviteJob queues itself again while rows
+     * are left, at most 10 runs an hour.
      *
-     * Callers: system. Budget: 4 SOQL, 3 DML, 5000 ms CPU.
+     * Callers: system. Budget: 6 SOQL, 3 DML, 5000 ms CPU.
      * @param asOf As of.
      * @return the integer result
      */

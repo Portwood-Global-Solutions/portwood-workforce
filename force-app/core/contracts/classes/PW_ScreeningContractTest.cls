@@ -131,6 +131,19 @@ private class PW_ScreeningContractTest {
     }
 
     @IsTest
+    static void getClearanceAsSystemReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ScreeningServices.pipeline().getClearanceAsSystem(null, null);
+                Assert.fail('getClearanceAsSystem should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Screening.getClearanceAsSystem', PW_ContractSupport.lastNotImplemented, 'The Pipeline part should answer getClearanceAsSystem');
+            }
+        }
+    }
+
+    @IsTest
     static void listMyScreeningStepsReachesItsPart() {
         useStub();
         System.runAs(runner()) {
