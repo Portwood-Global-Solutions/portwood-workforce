@@ -1,0 +1,253 @@
+# Strings for the Approve hours screen (score/screens/hours-approval.yaml). Owner: HRS-005.
+
+hours.approval.title:
+  en: Approve hours
+  es: Aprobar horas
+  es_review: true
+  description: Page heading and menu item of the hours approval list.
+hours.approval.intro:
+  en: Check the hours people gave. Approve the ones that look right.
+  es: Revisa las horas que dio la gente. Aprueba las que se vean bien.
+  es_review: true
+  description: One line under the page heading.
+hours.approval.logHours:
+  en: Log hours
+  es: Registrar horas
+  es_review: true
+  description: Button that opens the Log hours wizard.
+
+hours.approval.filters:
+  en: Which hours to show
+  es: Qué horas mostrar
+  es_review: true
+  description: Name of the filter group above the list.
+hours.approval.filter.program:
+  en: Program
+  es: Programa
+  es_review: true
+  description: Filter by program.
+hours.approval.filter.programHint:
+  en: Leave it blank to see every program.
+  es: Déjalo en blanco para ver todos los programas.
+  es_review: true
+  description: Hint under the program filter.
+hours.approval.filter.from:
+  en: From
+  es: Desde
+  es_review: true
+  description: First day of the date filter.
+hours.approval.filter.to:
+  en: To
+  es: Hasta
+  es_review: true
+  description: Last day of the date filter.
+hours.approval.filter.flagged:
+  en: Only show hours that look wrong
+  es: Mostrar solo las horas que parecen mal
+  es_review: true
+  description: Checkbox filter for flagged lines.
+hours.approval.filter.datesOutOfOrder:
+  en: The last day is before the first day.
+  es: El último día es antes del primer día.
+  es_review: true
+  description: Shown when the To date is before the From date.
+hours.approval.sort:
+  en: Sort by
+  es: Ordenar por
+  es_review: true
+  description: Label of the sort list.
+hours.approval.sort.dateNewest:
+  en: Date, newest first
+  es: Fecha, la más nueva primero
+  es_review: true
+  description: Sort choice.
+hours.approval.sort.dateOldest:
+  en: Date, oldest first
+  es: Fecha, la más vieja primero
+  es_review: true
+  description: Sort choice.
+hours.approval.sort.person:
+  en: Name, A to Z
+  es: Nombre, de la A a la Z
+  es_review: true
+  description: Sort choice.
+hours.approval.sort.hoursMost:
+  en: Hours, most first
+  es: Horas, de más a menos
+  es_review: true
+  description: Sort choice.
+
+hours.approval.waiting:
+  plural:
+    one: { en: 1 line is waiting., es: 1 línea está esperando. }
+    other: { en: '{count} lines are waiting.', es: '{count} líneas están esperando.' }
+  es_review: true
+  description: Count above the list.
+hours.approval.picked:
+  plural:
+    one: { en: 1 picked, es: 1 elegida }
+    other: { en: '{count} picked', es: '{count} elegidas' }
+  es_review: true
+  description: How many lines are checked.
+
+hours.approval.table.caption:
+  en: Hours waiting for you
+  es: Horas que te esperan
+  es_review: true
+  description: Caption of the list.
+hours.approval.col.pick:
+  en: Pick
+  es: Elegir
+  es_review: true
+  description: Column of checkboxes.
+hours.approval.col.person:
+  en: Person
+  es: Persona
+  es_review: true
+  description: Column header.
+hours.approval.col.date:
+  en: Date
+  es: Fecha
+  es_review: true
+  description: Column header.
+hours.approval.col.work:
+  en: Shift or work
+  es: Turno o trabajo
+  es_review: true
+  description: Column header.
+hours.approval.col.hours:
+  en: Hours
+  es: Horas
+  es_review: true
+  description: Column header.
+hours.approval.col.check:
+  en: Check
+  es: Revisar
+  es_review: true
+  description: Column header for the looks-wrong badge.
+hours.approval.pickRow:
+  en: Pick {name}, {date}
+  es: Elegir a {name}, {date}
+  es_review: true
+  description: Screen reader name of a row checkbox.
+hours.approval.pickPage:
+  en: Pick every line on this page
+  es: Elegir todas las líneas de esta página
+  es_review: true
+  description: Checkbox that picks the whole page.
+hours.approval.source.shift:
+  en: Shift
+  es: Turno
+  es_review: true
+  description: Hours from a shift with no name.
+hours.approval.source.timeEntry:
+  en: Other work
+  es: Otro trabajo
+  es_review: true
+  description: Hours logged outside a shift.
+hours.approval.source.placement:
+  en: Ongoing role
+  es: Puesto continuo
+  es_review: true
+  description: Hours from a placement.
+hours.approval.expected:
+  en: 'Planned: {hours}'
+  es: 'Previsto: {hours}'
+  es_review: true
+  description: The hours the shift planned, under the hours given.
+hours.approval.flagged:
+  en: Looks wrong
+  es: Parece mal
+  es_review: true
+  description: Badge on a flagged line.
+hours.approval.fine:
+  en: Looks fine
+  es: Se ve bien
+  es_review: true
+  description: Badge on a line that is not flagged.
+hours.approval.empty:
+  en: No hours are waiting. You are all caught up!
+  es: No hay horas esperando. ¡Estás al día!
+  es_review: true
+  description: Shown when the list is empty.
+
+hours.approval.approve:
+  en: Approve
+  es: Aprobar
+  es_review: true
+  description: The blue button that approves the picked lines.
+hours.approval.reject:
+  en: Reject
+  es: Rechazar
+  es_review: true
+  description: Button that opens the reject box.
+hours.approval.saving:
+  en: Saving…
+  es: Guardando…
+  es_review: true
+  description: Button text while a decision saves.
+hours.approval.pickFirst:
+  en: Pick at least one line first.
+  es: Primero elige al menos una línea.
+  es_review: true
+  description: Shown when Approve or Reject is used with nothing picked.
+hours.approval.rejectTitle:
+  en: Why not approve these hours?
+  es: ¿Por qué no apruebas estas horas?
+  es_review: true
+  description: Title of the reject box.
+hours.approval.rejectHint:
+  en: The person will see your reason. Keep it short and kind.
+  es: La persona verá tu razón. Que sea corta y amable.
+  es_review: true
+  description: Text in the reject box.
+hours.approval.rejectReason:
+  en: Reason
+  es: Razón
+  es_review: true
+  description: Field in the reject box.
+hours.approval.rejectSend:
+  en: Reject hours
+  es: Rechazar horas
+  es_review: true
+  description: The blue button in the reject box.
+
+hours.approval.approved:
+  plural:
+    one: { en: 1 line approved., es: 1 línea aprobada. }
+    other: { en: '{count} lines approved.', es: '{count} líneas aprobadas.' }
+  es_review: true
+  description: Shown after approving.
+hours.approval.rejected:
+  plural:
+    one: { en: 1 line rejected., es: 1 línea rechazada. }
+    other: { en: '{count} lines rejected.', es: '{count} líneas rechazadas.' }
+  es_review: true
+  description: Shown after rejecting.
+hours.approval.notChanged:
+  plural:
+    one: { en: '1 line did not change. {reason}', es: '1 línea no cambió. {reason}' }
+    other: { en: '{count} lines did not change. {reason}', es: '{count} líneas no cambiaron. {reason}' }
+  es_review: true
+  description: Shown when some lines could not be decided.
+
+hours.approval.pages:
+  en: Pages
+  es: Páginas
+  es_review: true
+  description: Name of the page controls.
+hours.approval.pageStatus:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Where you are in the list.
+hours.approval.pagePrevious:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Page button.
+hours.approval.pageNext:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Page button.

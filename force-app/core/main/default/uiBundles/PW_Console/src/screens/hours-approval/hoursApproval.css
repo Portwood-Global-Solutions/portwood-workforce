@@ -1,0 +1,29 @@
+/* Approve hours: the filter row, the action bar, and the page controls. */
+.pw-hours-approval__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--pw-space-4);
+  margin: 0 0 var(--pw-space-6);
+  padding: 0;
+  border: 0;
+}
+
+.pw-hours-approval__filters legend {
+  margin-bottom: var(--pw-space-2);
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-hours-approval__bar,
+.pw-hours-approval__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+  margin: var(--pw-space-4) 0;
+}
+
+.pw-hours-approval__expected,
+.pw-hours-approval__reason {
+  display: block;
+}

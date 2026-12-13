@@ -1,0 +1,44 @@
+# The Approve hours screen in the Portwood Console. Owner: HRS-005.
+# Built in force-app/core/main/default/uiBundles/PW_Console/src/screens/hours-approval/.
+key: hours-approval
+card: HRS-005
+app: console
+route: hours/approve
+deep_link: '{{org}}/app/c__PW_Console#/hours/approve'
+title: hours.approval.title
+help: approve-hours
+menu: { section: hours, label: hours.approval.title, icon: check, order: 10 }
+kind: queue # a list with bulk actions, not a wizard: each visit decides a different set of lines
+loads:
+  - Hours.listHoursForApproval # on open and whenever a filter changes
+  - ShiftGeneration.listPrograms # choices for the program filter; the list works without them
+actions:
+  - Hours.decideHours # Approve (blue) and Reject (needs a reason) on the picked lines
+links:
+  - { label: hours.approval.logHours, to: hours/new } # the Log hours wizard (HRS-006)
+regions:
+  filters:
+    fields: [programId, from, to, flaggedOnly, sort]
+    rules:
+      - A blank program means every program.
+      - One date alone filters to that day; a last day before the first day shows an error and loads nothing.
+      - Sort by date (newest or oldest first), name, or hours; ties keep a steady order.
+  list:
+    columns: [pick, person, date, work, hours, check]
+    page_size: 25
+    rules:
+      - A line with no shift name names its source (Shift, Other work, Ongoing role).
+      - Planned hours show under the hours when the shift planned a different number.
+      - A flagged line shows the Looks wrong badge and its reason, in words and an icon.
+      - Pick every line on this page picks only the page on show.
+  decisions:
+    rules:
+      - Approve or Reject with nothing picked asks to pick a line first and sends nothing.
+      - Reject opens a box for a reason of at most 255 characters; a blank reason sends nothing.
+      - Decided lines leave the list; lines that failed stay, with the count and the plain message of the first failure.
+      - A failed call shows its plain message, never raw JSON.
+errors:
+  - PW_Error_Validation
+  - PW_Error_Too_Many
+  - PW_Error_Hrs_Already_Decided
+  - PW_Error_Hrs_Reason_Needed
