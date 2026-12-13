@@ -40,10 +40,7 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
         true => null,
         false => PW_Exception.LABEL_VALIDATION
     };
-    private static final Map<Boolean, String> BAD_CHANGE_IF_FALSE = new Map<Boolean, String>{
-        true => null,
-        false => 'PW_Error_Prv_Bad_Status_Change'
-    };
+    private static final String LABEL_BAD_CHANGE = 'PW_Error_Prv_Bad_Status_Change';
 
     /**
      * What a claim is worth: miles times the mileage rate for a mileage claim when a rule pays by
@@ -294,7 +291,7 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
         // An allowed next step for the Payout's status; a closed Payout takes none.
         private String badChange(PW_PayoutResultDto item, PW_Payout__c payout) {
             Set<String> allowed = NEXT_BY_STATUS.get(payout.PW_Status__c) ?? new Set<String>();
-            return BAD_CHANGE_IF_FALSE.get(allowed.contains(item.status));
+            return allowed.contains(item.status) ? null : LABEL_BAD_CHANGE;
         }
 
         // A reference that fits the field.
