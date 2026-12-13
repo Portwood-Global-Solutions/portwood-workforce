@@ -14,6 +14,7 @@ public with sharing class PW_SampleDataPlanner {
     };
     /** Objects at or above this plan count are activity records that grow with the org. */
     public static final Integer ACTIVITY_THRESHOLD = 20;
+    private static final Double NONE = 0;
 
     /**
      * The record count of every object of the plan for a size. An activity object always loads at
@@ -40,7 +41,7 @@ public with sharing class PW_SampleDataPlanner {
         Double factor = Math.max(0, TARGETS.get(size) - kept) / (growing + households);
         Map<String, Integer> counts = new Map<String, Integer>();
         for (PW_SampleDataPlanReader.PlanObject planObject : plan.objects) {
-            Integer scaled = Math.max(1, Math.round(planObject.count * factor));
+            Integer scaled = Math.max(1, roundOf(planObject.count * factor));
             counts.put(planObject.apiName, grows(planObject) ? scaled : planObject.count);
         }
         return counts;
@@ -61,7 +62,7 @@ public with sharing class PW_SampleDataPlanner {
         PW_SampleDataPlanReader.PlanField household = householdField(plan);
         if (household != null) {
             Integer people = counts.get(ownerOf(plan, household));
-            total += Math.round((people == null ? 0 : people) * accountsPerPerson(household.rule));
+            total += roundOf((people == null ? 0 : people) * accountsPerPerson(household.rule));
         }
         return total;
     }
@@ -79,7 +80,12 @@ public with sharing class PW_SampleDataPlanner {
         Double low = PW_SampleDataRules.decimalOf(size[0]).doubleValue();
         Double high = size.size() > 1 ? PW_SampleDataRules.decimalOf(size[1]).doubleValue() : low;
         Double together = share / ((low + high) / 2);
-        return rule.get('solo') == true ? together + Math.max(0, 1 - share) : together;
+        Double alone = 1 - share;
+        return rule.get('solo') == true ? together + Math.max(NONE, alone) : together;
+    }
+
+    private static Integer roundOf(Double value) {
+        return Decimal.valueOf(value).round(RoundingMode.HALF_UP).intValue();
     }
 
     private static Boolean grows(PW_SampleDataPlanReader.PlanObject planObject) {

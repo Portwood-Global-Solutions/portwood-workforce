@@ -33,7 +33,7 @@ private class PW_SampleDataPlannerTest {
                 Integer target = PW_SampleDataPlanner.TARGETS.get(size);
                 Integer total = PW_SampleDataPlanner.totalOf(plan, counts);
                 Assert.isTrue(
-                    Math.abs(total - target) <= target * 0.15,
+                    Math.abs(total - target) * 100 <= target * 15,
                     size + ' loads about ' + target + ' records: ' + total
                 );
                 for (PW_SampleDataPlanReader.PlanObject planObject : plan.objects) {
@@ -67,8 +67,10 @@ private class PW_SampleDataPlannerTest {
             Double together = PW_SampleDataPlanner.accountsPerPerson(families);
             Double withSolo = PW_SampleDataPlanner.accountsPerPerson(everyone);
 
-            Assert.areEqual(0.2 / 3, together, 'a family of three on average shares one Account');
-            Assert.areEqual(0.2 / 3 + 0.8, withSolo, 'with solo, everyone outside a family has an Account');
+            Double share = 0.2;
+            Double alone = 0.8;
+            Assert.areEqual(share / 3, together, 'a family of three on average shares one Account');
+            Assert.areEqual(share / 3 + alone, withSolo, 'with solo, everyone outside a family has an Account');
         }
     }
 
