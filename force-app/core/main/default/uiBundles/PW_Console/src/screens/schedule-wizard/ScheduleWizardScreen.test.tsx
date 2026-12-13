@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import {
   createConsoleClient,
+  PwApiError,
   type EventView,
   type ProgramView,
   type ShiftPreview,
@@ -30,6 +31,7 @@ import {
   firstPickedDay,
   SCHEDULE_WIZARD_ID,
   toPatternDraft,
+  schedulePublishError,
   weeklyRule,
 } from './scheduleWizard';
 
@@ -415,6 +417,23 @@ describe('Recurring schedule wizard (SHF-005)', () => {
     expect(
       screen.getByRole('link', { name: /Start a new program/ })
     ).toHaveAttribute('href', '/programs/new');
+  });
+});
+
+describe('schedulePublishError', () => {
+  it('names the step and field that fix each publishPattern error, and keeps others on the review', () => {
+    const op = 'ShiftGeneration.publishPattern';
+    expect(
+      schedulePublishError(new PwApiError('PW_Error_Shf_Too_Many_Shifts', op))
+    ).toEqual({
+      key: 'shiftGeneration.error.tooManyShifts',
+      stepId: 'dates',
+      field: 'weeks',
+    });
+    expect(
+      schedulePublishError(new PwApiError('PW_Error_Not_Found', op))
+    ).toEqual({ key: 'shared.error.notFound' });
+    expect(schedulePublishError(new Error('down'))).toBeNull();
   });
 });
 

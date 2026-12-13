@@ -1,12 +1,14 @@
 // The Recurring schedule wizard (SHF-005): program, one of its roles, an
 // optional event, days, times, people, and dates; a preview of the shifts on
 // the review step; Publish makes them through publishPattern.
-import type {
-  ConsoleClient,
-  EventView,
-  ProgramView,
-  ShiftPatternDraft,
+import {
+  PwApiError,
+  type ConsoleClient,
+  type EventView,
+  type ProgramView,
+  type ShiftPatternDraft,
 } from '@/api/generated';
+import { keyByCustomLabel } from '@/i18n/generated/catalog';
 import { parseLocalDate, toIsoDate, type Translator } from '@/i18n';
 import {
   parseNumber,
@@ -15,6 +17,7 @@ import {
   type ReviewSentence,
   type ValidationIssue,
   type WizardDefinition,
+  type WizardErrorTarget,
 } from '@/wizard';
 import { SchedulePreview } from './SchedulePreview';
 
@@ -85,6 +88,28 @@ export function firstPickedDay(today: Date, days: number[]): string {
     if (days.includes(day.getDay())) return toIsoDate(day);
   }
   return toIsoDate(today);
+}
+
+/** Where each publishPattern error is fixed: the step, and its field when there is one. */
+const FIX_ON: Record<string, { stepId: string; field?: string }> = {
+  PW_Error_Shf_Bad_Rule: { stepId: 'days' },
+  PW_Error_Shf_Too_Many_Shifts: { stepId: 'dates', field: 'weeks' },
+  PW_Error_Validation: { stepId: 'people', field: 'people' },
+};
+
+/**
+ * A refused Publish in plain words, on the step that fixes it (CON-003 error
+ * mapper). Other service answers stay on the review; errors that are not
+ * service answers keep the generic message.
+ */
+export function schedulePublishError(
+  error: unknown
+): WizardErrorTarget<ScheduleAnswers> | null {
+  if (!(error instanceof PwApiError)) return null;
+  return {
+    key: keyByCustomLabel[error.labelKey] ?? 'common.error.generic',
+    ...FIX_ON[error.labelKey],
+  };
 }
 
 /** Draft and Published events from today to a year ahead, soonest first. */
@@ -373,6 +398,8 @@ export function createScheduleWizard({
         recordId: result.firstShiftId ?? result.patternId,
       };
     },
+    errorKey: (error, { phase }) =>
+      phase === 'publish' ? schedulePublishError(error) : null,
     whatsNext: () => [
       {
         id: 'calendar',
