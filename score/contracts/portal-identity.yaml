@@ -44,10 +44,10 @@ types:
       messageKey: String
       codeLength: Integer
   CodeExchange:
-    description: The email and the 6-digit code from the sign-in email.
+    description: The email and the 8-digit code from the sign-in email.
     fields:
       email: { type: String, maxLength: 80, format: email }
-      code: { type: String, maxLength: 6 }
+      code: { type: String, maxLength: 8, description: Exactly 8 digits; anything else answers as a wrong code }
   PortalSessionInfo:
     description: A new session. The key is shown once; the org stores only its digest.
     fields:
@@ -66,7 +66,7 @@ types:
       lead: Boolean
       groupLeader: Boolean
       householdManager: Boolean
-      preferredLanguage: String
+      preferredLanguage: Language
       minor: Boolean
   MyProfile:
     description: Contact details the volunteer may see and change. Date of birth is never sent back.
@@ -79,7 +79,7 @@ types:
       mailingPostalCode: { type: String, optional: true, maxLength: 20 }
       emergencyContactName: { type: String, optional: true, maxLength: 120 }
       emergencyContactPhone: { type: String, optional: true, maxLength: 40 }
-      preferredLanguage: { type: String, maxLength: 10 }
+      preferredLanguage: Language
       messageKey:
         {
           type: String,
@@ -136,7 +136,7 @@ operations:
   requestSignIn:
     part: SignIn
     summary: >-
-      Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email;
+      Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email;
       rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one
       rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge
       has no Contact, so it can never be traded for a session, and the Queueable sends nothing.
@@ -164,7 +164,7 @@ operations:
     budget: { soql: 4, dml: 3, cpuMs: 800 }
   exchangeCode:
     part: SignIn
-    summary: Trade the email and 6-digit code for a session; attempts are counted and limited.
+    summary: Trade the email and 8-digit code for a session; attempts are counted and limited.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -296,7 +296,7 @@ operations:
     errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Rate_Limited]
     reads: [Contact, RateLimitBucket, Settings]
     writes: [Message, RateLimitBucket]
-    budget: { soql: 2, dml: 2, cpuMs: 500 }
+    budget: { soql: 4, dml: 2, cpuMs: 500 }
   issueWelcomeLinks:
     part: SignIn
     summary: >-

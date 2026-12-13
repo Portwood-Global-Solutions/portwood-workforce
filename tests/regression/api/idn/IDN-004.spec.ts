@@ -17,11 +17,11 @@ test.describe('IDN-004 Sign in to the volunteer portal', () => {
         // And the address bar no longer shows the link key
     });
 
-    test.fixme('A volunteer signs in with the six-digit code @card:IDN-004', { tag: '@api' }, async () => {
+    test.fixme('A volunteer signs in with the eight-digit code @card:IDN-004', { tag: '@api' }, async () => {
         // Tags: @card:IDN-004 @api @ui @op:PortalIdentity.requestSignIn @op:PortalIdentity.exchangeCode @public
         // Given an Active volunteer "Ana Ruiz" with Email "ana.ruiz@example.org"
         // And Ana has asked for a sign-in email on the Sign in page
-        // When Ana types the 6-digit code from the email and clicks Sign in
+        // When Ana types the 8-digit code from the email and clicks Sign in
         // Then the portal shows "Ana" in the header and her dashboard
         // And a Portal Session exists for Ana with Sign-In Type "Magic Link"
     });

@@ -528,7 +528,7 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "messageKey": "sample.key",
       "pendingEmail": "pat.lee@example.org"
     },
@@ -1058,7 +1058,7 @@
       "lead": true,
       "groupLeader": true,
       "householdManager": true,
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "minor": true
     }
   },
@@ -1926,7 +1926,7 @@
       "lead": true,
       "groupLeader": true,
       "householdManager": true,
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "minor": true
     },
     "PortalIdentity.listMySessions": [
@@ -1956,7 +1956,7 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "messageKey": "sample.key",
       "pendingEmail": "pat.lee@example.org"
     },
@@ -1969,7 +1969,7 @@
       "mailingPostalCode": "Sample mailing postal code",
       "emergencyContactName": "Sample emergency contact name",
       "emergencyContactPhone": "555-0100",
-      "preferredLanguage": "Sample preferred language",
+      "preferredLanguage": "en_US",
       "messageKey": "sample.key",
       "pendingEmail": "pat.lee@example.org"
     },

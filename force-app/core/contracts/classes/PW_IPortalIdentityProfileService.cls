@@ -41,7 +41,7 @@ public interface PW_IPortalIdentityProfileService {
      * the same answer whether or not the friend already volunteers. Limited to referralsPerDay per
      * person (default 10).
      *
-     * Callers: guestToken. Budget: 2 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 4 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param referral Referral.

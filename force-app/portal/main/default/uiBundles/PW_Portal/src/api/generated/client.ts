@@ -465,7 +465,7 @@ export class PortalIdentityClient {
     this.transport = transport;
   }
 
-  /** Email a one-time link and 6-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
+  /** Email a one-time link and 8-digit code (PW_Login_Link); identical answer and timing for every email; rate-limited by email and IP (setting requestsPerHour). For timing, both cases do the same work: one rate-limit write, one Login Challenge insert, and one Queueable. For an unknown email the challenge has no Contact, so it can never be traded for a session, and the Queueable sends nothing. */
   requestSignIn(input: InputOf<'PortalIdentity.requestSignIn'>): Promise<OutputOf<'PortalIdentity.requestSignIn'>> {
     return this.transport.invoke('PortalIdentity.requestSignIn', input);
   }
@@ -475,7 +475,7 @@ export class PortalIdentityClient {
     return this.transport.invoke('PortalIdentity.exchangeLink', input);
   }
 
-  /** Trade the email and 6-digit code for a session; attempts are counted and limited. */
+  /** Trade the email and 8-digit code for a session; attempts are counted and limited. */
   exchangeCode(input: InputOf<'PortalIdentity.exchangeCode'>): Promise<OutputOf<'PortalIdentity.exchangeCode'>> {
     return this.transport.invoke('PortalIdentity.exchangeCode', input);
   }

@@ -31,6 +31,10 @@ templates:
 | `merge` | yes | The merge values the sender passes in `mergeValues`. Every `{name}` in the subject and body must be listed. |
 | `subject`, `body` | yes | Label keys in `score/labels/email-<contract>.yaml`. Each label needs a `customLabel` (`PW_Email_<Words>_Subject`, `PW_Email_<Words>_Body`), because Apex reads it. The body is one short paragraph of plain text with no line breaks (the validator rejects them: a line break in a catalog string leaves part of the built Console bundle without a source map); Messaging adds the greeting, the organization's logo and name, and the footer with the unsubscribe link. |
 
+**Merge values are text, never markup.** Messaging HTML-escapes every merge value. A value a person
+typed, the merge value `note`, also loses its links (http, https, www, and mailto addresses, and any
+anchor), so a message can carry only the links its template puts there.
+
 `npm run contracts:validate` checks every template: the key's shape, the audience and opt-out
 values, that each `sentBy` operation exists, that both labels exist with a custom label, that every
 placeholder is listed under `merge`, and that every `templateKey` an acceptance scenario uses is
