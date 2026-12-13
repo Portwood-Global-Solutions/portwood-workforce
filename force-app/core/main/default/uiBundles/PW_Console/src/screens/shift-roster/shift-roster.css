@@ -1,0 +1,24 @@
+.pw-roster__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin: var(--pw-space-3) 0;
+}
+
+.pw-roster__person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
+
+.pw-roster__found {
+  list-style: none;
+  margin: var(--pw-space-3) 0;
+  padding: 0;
+}
+
+.pw-roster__why {
+  margin: 0 0 var(--pw-space-2) var(--pw-space-5);
+}

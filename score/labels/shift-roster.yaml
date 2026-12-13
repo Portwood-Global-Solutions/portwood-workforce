@@ -1,0 +1,338 @@
+# Words of the shift roster (ASG-003): who is on one shift, add people, cancel, and rate.
+# Errors from the services use errors-common.yaml, errors-assignment.yaml, and errors-eligibility.yaml.
+
+shiftRoster.title:
+  en: Shift roster
+  es: Lista del turno
+  es_review: true
+  note: Page title.
+shiftRoster.intro:
+  en: See who is on this shift. Add people, cancel, or rate them after the shift.
+  es: Mira quién está en este turno. Agrega personas, cancela o califícalas después del turno.
+  es_review: true
+  note: One line under the title.
+shiftRoster.noShift:
+  en: Pick a shift on the Calendar to see its roster.
+  es: Elige un turno en el Calendario para ver su lista.
+  es_review: true
+  note: Shown when the page opens with no shift.
+shiftRoster.toCalendar:
+  en: Go to the Calendar
+  es: Ir al Calendario
+  es_review: true
+  note: Link to the Calendar when no shift is picked.
+shiftRoster.shift.when:
+  en: '{shift}, {day}, {time}'
+  es: '{shift}, {day}, {time}'
+  es_review: true
+  note: The shift's name, day, and time, shown above the roster.
+shiftRoster.shift.where:
+  en: 'Place: {place}'
+  es: 'Lugar: {place}'
+  es_review: true
+  note: Where the shift is.
+shiftRoster.caption:
+  en: People on this shift
+  es: Personas en este turno
+  es_review: true
+  note: Table caption.
+shiftRoster.empty:
+  en: No one is on this shift yet.
+  es: Todavía no hay nadie en este turno.
+  es_review: true
+  note: Shown when the roster is empty.
+shiftRoster.column.pick:
+  en: Pick
+  es: Elegir
+  es_review: true
+  note: Column of check boxes to pick people to cancel.
+shiftRoster.column.person:
+  en: Person
+  es: Persona
+  es_review: true
+  note: Column header.
+shiftRoster.column.status:
+  en: Status
+  es: Estado
+  es_review: true
+  note: Column header.
+shiftRoster.column.rating:
+  en: Rating
+  es: Calificación
+  es_review: true
+  note: Column header for the 1 to 5 rating after the shift.
+shiftRoster.row.pick:
+  en: Pick {person}
+  es: Elegir a {person}
+  es_review: true
+  note: Hidden words of one row's check box, for screen readers.
+shiftRoster.row.firstShift:
+  en: First shift
+  es: Primer turno
+  es_review: true
+  note: Badge next to a person on their first shift.
+shiftRoster.row.rate:
+  en: Rating for {person}
+  es: Calificación de {person}
+  es_review: true
+  note: Hidden label of one row's rating list.
+shiftRoster.rating.none:
+  en: No rating
+  es: Sin calificación
+  es_review: true
+  note: The blank choice in the rating list.
+shiftRoster.rating.stars:
+  plural:
+    one: { en: 1 star, es: 1 estrella }
+    other: { en: '{count} stars', es: '{count} estrellas' }
+  es_review: true
+  description: One choice in the rating list.
+shiftRoster.picked:
+  plural:
+    one: { en: 1 person picked, es: 1 persona elegida }
+    other: { en: '{count} people picked', es: '{count} personas elegidas' }
+  es_review: true
+  description: How many people are picked to cancel.
+shiftRoster.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  note: Which page of the roster is shown.
+shiftRoster.page.previous:
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  note: Button.
+shiftRoster.page.next:
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  note: Button.
+shiftRoster.status.requested:
+  en: Requested
+  es: Pedido
+  es_review: true
+  note: Assignment status.
+shiftRoster.status.confirmed:
+  en: Confirmed
+  es: Confirmado
+  es_review: true
+  note: Assignment status.
+shiftRoster.status.waitlisted:
+  en: On the waitlist
+  es: En lista de espera
+  es_review: true
+  note: Assignment status.
+shiftRoster.status.cancelled:
+  en: Cancelled
+  es: Cancelado
+  es_review: true
+  note: Assignment status.
+shiftRoster.status.checkedIn:
+  en: Checked in
+  es: Registrado
+  es_review: true
+  note: Assignment status Checked In.
+shiftRoster.status.completed:
+  en: Done
+  es: Terminado
+  es_review: true
+  note: Assignment status Completed.
+shiftRoster.status.noShow:
+  en: Did not come
+  es: No vino
+  es_review: true
+  note: Assignment status No Show.
+shiftRoster.action.add:
+  en: Add people
+  es: Agregar personas
+  es_review: true
+  note: Blue button that opens the Add people box.
+shiftRoster.action.cancel:
+  en: Cancel picked
+  es: Cancelar a los elegidos
+  es_review: true
+  note: Button that cancels the picked people.
+shiftRoster.action.saveRatings:
+  en: Save ratings
+  es: Guardar calificaciones
+  es_review: true
+  note: Button that saves the ratings chosen.
+shiftRoster.add.title:
+  en: Add people
+  es: Agregar personas
+  es_review: true
+  note: Title of the Add people box.
+shiftRoster.add.description:
+  en: Search by name or email. We check who can come before you add them.
+  es: Busca por nombre o correo. Revisamos quién puede venir antes de agregarlos.
+  es_review: true
+  note: One line in the Add people box.
+shiftRoster.add.search:
+  en: Name or email
+  es: Nombre o correo
+  es_review: true
+  note: Search field label.
+shiftRoster.add.searchHint:
+  en: Type at least 2 letters.
+  es: Escribe al menos 2 letras.
+  es_review: true
+  note: Hint under the search field.
+shiftRoster.add.find:
+  en: Search
+  es: Buscar
+  es_review: true
+  note: Button that runs the search.
+shiftRoster.add.noMatch:
+  en: No one matches that search.
+  es: Nadie coincide con esa búsqueda.
+  es_review: true
+  note: Shown when the search finds no one.
+shiftRoster.add.results:
+  en: People found
+  es: Personas encontradas
+  es_review: true
+  note: Group label of the search results.
+shiftRoster.add.canCome:
+  en: Can come
+  es: Puede venir
+  es_review: true
+  note: Shown under a picked person who can take the shift.
+shiftRoster.add.checking:
+  en: Checking who can come…
+  es: Revisando quién puede venir…
+  es_review: true
+  note: Shown while the eligibility check runs.
+shiftRoster.add.save:
+  en: Add
+  es: Agregar
+  es_review: true
+  note: Blue button that adds the picked people.
+shiftRoster.add.done:
+  en: 'Added: {placed}. On the waitlist: {waiting}. Not added: {missed}.'
+  es: 'Agregados: {placed}. En lista de espera: {waiting}. No agregados: {missed}.'
+  es_review: true
+  note: Message after people are added.
+shiftRoster.add.pickSomeone:
+  en: Pick at least one person.
+  es: Elige al menos una persona.
+  es_review: true
+  note: Error when Add is clicked with no one picked.
+shiftRoster.cancel.title:
+  en: Cancel people
+  es: Cancelar personas
+  es_review: true
+  note: Title of the cancel box.
+shiftRoster.cancel.description:
+  en: The picked people come off this shift. Someone on the waitlist may take the spot.
+  es: Las personas elegidas salen de este turno. Alguien en la lista de espera puede tomar el lugar.
+  es_review: true
+  note: One line in the cancel box.
+shiftRoster.cancel.reason:
+  en: Reason
+  es: Motivo
+  es_review: true
+  note: Field label.
+shiftRoster.cancel.reasonHint:
+  en: Up to 255 letters.
+  es: Hasta 255 letras.
+  es_review: true
+  note: Hint under the reason.
+shiftRoster.cancel.email:
+  en: Email them that they are off the shift
+  es: Avisarles por correo que ya no están en el turno
+  es_review: true
+  note: Check box.
+shiftRoster.cancel.save:
+  en: Cancel them
+  es: Cancelarlos
+  es_review: true
+  note: Red button that cancels the picked people.
+shiftRoster.cancel.done:
+  plural:
+    one: { en: 1 person cancelled., es: 1 persona cancelada. }
+    other: { en: '{count} people cancelled.', es: '{count} personas canceladas.' }
+  es_review: true
+  description: Message after people are cancelled.
+shiftRoster.rate.done:
+  plural:
+    one: { en: 1 rating saved., es: 1 calificación guardada. }
+    other: { en: '{count} ratings saved.', es: '{count} calificaciones guardadas.' }
+  es_review: true
+  description: Message after ratings are saved.
+shiftRoster.rate.failed:
+  plural:
+    one: { en: 1 rating was not saved. Only people who finished the shift can be rated., es: 1 calificación no se guardó. Solo se califica a quien terminó el turno. }
+    other: { en: '{count} ratings were not saved. Only people who finished the shift can be rated.', es: '{count} calificaciones no se guardaron. Solo se califica a quien terminó el turno.' }
+  es_review: true
+  description: Message when some ratings were refused.
+shiftRoster.reason.capacityFull:
+  en: The shift is full
+  es: El turno está lleno
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.overlap:
+  en: On another shift at that time
+  es: En otro turno a esa hora
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.missingWaiver:
+  en: Missing waiver
+  es: Falta la exención
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.expiredWaiver:
+  en: Waiver ran out
+  es: La exención venció
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.missingTraining:
+  en: Missing training
+  es: Falta capacitación
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.expiredCredential:
+  en: Credential ran out
+  es: La credencial venció
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.belowMinimumAge:
+  en: Too young for this role
+  es: Muy joven para este puesto
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.guardianRequired:
+  en: Needs a parent or guardian
+  es: Necesita un padre o tutor
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.missingSkill:
+  en: Missing a skill
+  es: Falta una habilidad
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.screeningIncomplete:
+  en: Screening not done
+  es: Evaluación sin terminar
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.backgroundCheckNotClear:
+  en: Background check not clear
+  es: Verificación de antecedentes no aprobada
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.doNotPlace:
+  en: Marked do not place
+  es: Marcado para no asignar
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.shiftClosed:
+  en: The shift is closed
+  es: El turno está cerrado
+  es_review: true
+  note: Why someone cannot come.
+shiftRoster.reason.customRule:
+  en: Does not meet a rule
+  es: No cumple una regla
+  es_review: true
+  note: Why someone cannot come.

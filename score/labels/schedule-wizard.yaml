@@ -1,0 +1,326 @@
+# Strings of the Recurring schedule wizard (card SHF-005, screen schedule-wizard).
+# Format: score/labels/README.md.
+
+schedules.wizard.title:
+  en: New schedule
+  es: Nuevo horario
+  es_review: true
+  description: Title of the Recurring schedule wizard.
+
+schedules.menu.new:
+  en: Plan a schedule
+  es: Planear un horario
+  es_review: true
+  description: Menu and Home entry for the Recurring schedule wizard.
+
+schedules.wizard.noPrograms:
+  en: Make a program with a role first. Then come back here.
+  es: Primero crea un programa con un puesto. Luego vuelve aquí.
+  es_review: true
+  description: Shown when no program has a role yet.
+
+schedules.wizard.newProgram:
+  en: Start a new program
+  es: Empezar un programa nuevo
+  es_review: true
+  description: Button to the New program wizard when there is none.
+
+schedules.wizard.stopped:
+  en: Saved. You can finish it later from Home.
+  es: Se guardó. Puedes terminarlo después desde el inicio.
+  es_review: true
+  description: Toast after Stop saves the schedule as a draft.
+
+schedules.wizard.program.name:
+  en: Program
+  es: Programa
+  es_review: true
+  description: Short step name in the progress list.
+
+schedules.wizard.program.question:
+  en: Which program are these shifts for?
+  es: ¿Para qué programa son estos turnos?
+  es_review: true
+  description: Question on the program step.
+
+schedules.wizard.program.hint:
+  en: Next you pick one of its roles.
+  es: Luego eliges uno de sus puestos.
+  es_review: true
+  description: Hint on the program step.
+
+schedules.wizard.program.field:
+  en: Program
+  es: Programa
+  es_review: true
+  description: Label of the program list.
+
+schedules.wizard.role.name:
+  en: Role
+  es: Puesto
+  es_review: true
+  description: Short step name in the progress list.
+
+schedules.wizard.role.question:
+  en: What job will people do?
+  es: ¿Qué trabajo hará la gente?
+  es_review: true
+  description: Question on the role step.
+
+schedules.wizard.role.hint:
+  en: These are the roles of the program you picked.
+  es: Estos son los puestos del programa que elegiste.
+  es_review: true
+  description: Hint on the role step.
+
+schedules.wizard.role.field:
+  en: Role
+  es: Puesto
+  es_review: true
+  description: Label of the role choices.
+
+schedules.wizard.event.name:
+  en: Event
+  es: Evento
+  es_review: true
+  description: Short step name in the progress list.
+
+schedules.wizard.event.question:
+  en: Are these shifts for an event?
+  es: ¿Estos turnos son para un evento?
+  es_review: true
+  description: Question on the optional event step.
+
+schedules.wizard.event.hint:
+  en: Pick one only if the shifts help run an event.
+  es: Elige uno solo si los turnos ayudan con un evento.
+  es_review: true
+  description: Hint on the optional event step.
+
+schedules.wizard.event.field:
+  en: Event
+  es: Evento
+  es_review: true
+  description: Label of the event list.
+
+schedules.wizard.event.none:
+  en: No event
+  es: Ningún evento
+  es_review: true
+  description: Choice for shifts that are not for an event.
+
+schedules.wizard.days.name:
+  en: Days
+  es: Días
+  es_review: true
+  description: Short step name in the progress list.
+
+schedules.wizard.days.question:
+  en: Which days of the week?
+  es: ¿Qué días de la semana?
+  es_review: true
+  description: Question on the days step.
+
+schedules.wizard.days.hint:
+  en: Tick each day the shift happens.
+  es: Marca cada día que hay turno.
+  es_review: true
+  description: Hint on the days step.
+
+schedules.wizard.times.name:
+  en: Times
+  es: Horas
+  es_review: true
+  description: Short step name in the progress list.
+
+schedules.wizard.times.question:
+  en: When does each shift start and end?
+  es: ¿A qué hora empieza y termina cada turno?
+  es_review: true
+  description: Question on the times step.
+
+schedules.wizard.times.hint:
+  en: Every shift in the schedule uses these times.
+  es: Todos los turnos del horario usan estas horas.
+  es_review: true
+  description: Hint on the times step.
+
+schedules.wizard.times.start:
+  en: Starts at
+  es: Empieza a las
+  es_review: true
+  description: Label of the start time.
+
+schedules.wizard.times.end:
+  en: Ends at
+  es: Termina a las
+  es_review: true
+  description: Label of the end time.
+
+schedules.wizard.people.name:
+  en: People
+  es: Personas
+  es_review: true
+  description: Short step name in the progress list.
+
+schedules.wizard.people.question:
+  en: How many people do you need on each shift?
+  es: ¿Cuántas personas necesitas en cada turno?
+  es_review: true
+  description: Question on the people step.
+
+schedules.wizard.people.hint:
+  en: Sign-ups stop when a shift is full.
+  es: Las inscripciones paran cuando un turno se llena.
+  es_review: true
+  description: Hint on the people step.
+
+schedules.wizard.people.field:
+  en: People needed
+  es: Personas necesarias
+  es_review: true
+  description: Label of the people number.
+
+schedules.wizard.dates.name:
+  en: Dates
+  es: Fechas
+  es_review: true
+  description: Short step name in the progress list.
+
+schedules.wizard.dates.question:
+  en: When does it start, and for how many weeks?
+  es: ¿Cuándo empieza y por cuántas semanas?
+  es_review: true
+  description: Question on the dates step.
+
+schedules.wizard.dates.hint:
+  en: Portwood keeps making shifts this many weeks ahead.
+  es: Portwood sigue creando turnos estas semanas por delante.
+  es_review: true
+  description: Hint on the dates step.
+
+schedules.wizard.dates.first:
+  en: First day
+  es: Primer día
+  es_review: true
+  description: Label of the first day of the schedule.
+
+schedules.wizard.dates.weeks:
+  en: Weeks ahead
+  es: Semanas por delante
+  es_review: true
+  description: Label of how many weeks ahead to make shifts.
+
+schedules.wizard.dates.past:
+  en: Pick today or a day after today.
+  es: Elige hoy o un día después de hoy.
+  es_review: true
+  description: The first day is in the past.
+
+schedules.review.what:
+  en: '{role} shifts for {program}.'
+  es: 'Turnos de {role} para {program}.'
+  es_review: true
+  description: Review sentence with the role and program.
+
+schedules.review.event:
+  en: 'They are for the event {event}.'
+  es: 'Son para el evento {event}.'
+  es_review: true
+  description: Review sentence with the event.
+
+schedules.review.noEvent:
+  en: They are not for an event.
+  es: No son para un evento.
+  es_review: true
+  description: Review sentence when no event is picked.
+
+schedules.review.when:
+  plural:
+    one:
+      {
+        en: 'Every {days}, {start} to {end}, 1 person each.',
+        es: 'Cada {days}, de {start} a {end}, 1 persona en cada uno.'
+      }
+    other:
+      {
+        en: 'Every {days}, {start} to {end}, {count} people each.',
+        es: 'Cada {days}, de {start} a {end}, {count} personas en cada uno.'
+      }
+  es_review: true
+  description: Review sentence with the days, times, and people.
+
+schedules.review.dates:
+  plural:
+    one: { en: 'Starts {first}, 1 week ahead.', es: 'Empieza el {first}, 1 semana por delante.' }
+    other: { en: 'Starts {first}, {count} weeks ahead.', es: 'Empieza el {first}, {count} semanas por delante.' }
+  es_review: true
+  description: Review sentence with the first day and weeks ahead.
+
+schedules.preview.title:
+  en: The shifts this makes
+  es: Los turnos que se crean
+  es_review: true
+  description: Caption of the preview list.
+
+schedules.preview.loading:
+  en: Finding the dates…
+  es: Buscando las fechas…
+  es_review: true
+  description: The preview is loading.
+
+schedules.preview.count:
+  plural:
+    one: { en: '1 shift will be made.', es: 'Se creará 1 turno.' }
+    other: { en: '{count} shifts will be made.', es: 'Se crearán {count} turnos.' }
+  es_review: true
+  description: How many shifts the preview makes.
+
+schedules.preview.skipped:
+  en: 'Skipped: {reason}'
+  es: 'Se salta: {reason}'
+  es_review: true
+  description: A date the schedule skips, with why.
+
+schedules.preview.skippedNoReason:
+  en: Skipped, the place is closed
+  es: Se salta, el lugar está cerrado
+  es_review: true
+  description: A skipped date with no reason given.
+
+schedules.preview.page:
+  en: Page {page} of {pages}
+  es: Página {page} de {pages}
+  es_review: true
+  description: Where you are in the paged preview.
+
+schedules.preview.earlier:
+  en: Earlier dates
+  es: Fechas anteriores
+  es_review: true
+  description: Button that shows earlier dates in the preview.
+
+schedules.preview.later:
+  en: Later dates
+  es: Fechas siguientes
+  es_review: true
+  description: Button that shows later dates in the preview.
+
+schedules.done:
+  plural:
+    one: { en: '1 shift is ready for sign-ups.', es: '1 turno está listo para inscripciones.' }
+    other: { en: '{count} shifts are ready for sign-ups.', es: '{count} turnos están listos para inscripciones.' }
+  es_review: true
+  description: Message after the schedule is published.
+
+schedules.next.calendar:
+  en: See the calendar
+  es: Ver el calendario
+  es_review: true
+  description: Button after Publish that opens the calendar.
+
+schedules.preview.when:
+  en: '{date}, {time}'
+  es: '{date}, {time}'
+  es_review: true
+  description: One shift in the preview, its day and its hours.
