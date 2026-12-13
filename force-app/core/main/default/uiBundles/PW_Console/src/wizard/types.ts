@@ -72,17 +72,36 @@ export interface DefaultsContext<A extends Answers = Answers> {
   i18n: Translator;
 }
 
+/** What a step's own content can read and change. */
+export interface StepContentContext<A extends Answers = Answers> {
+  answers: A;
+  /** Sets one answer, as a field would; it clears that answer's problem. */
+  setAnswer: (name: string, value: AnswerValue) => void;
+  /** The problems the last check found on this step. */
+  issues: ValidationIssue[];
+  i18n: Translator;
+}
+
 /** One question. The engine shows one step at a time. */
 export interface WizardStep<A extends Answers = Answers> {
   id: string;
   /** Short name for the progress list, such as "When". */
   nameKey: MessageKey;
-  /** The one question, such as "When does it start?". */
-  questionKey: MessageKey;
+  /**
+   * The one question, such as "When does it start?". A step with `content` (a preview, a count, a
+   * read-back) may leave it out and ask nothing; its name is the heading then.
+   */
+  questionKey?: MessageKey;
   /** One line under the question that says why it matters. */
-  hintKey: MessageKey;
+  hintKey?: MessageKey;
   /** Usually one field; a few only when they answer one question together (day, start, end). */
   fields: FieldSpec<A>[];
+  /**
+   * Content of the step's own, shown above its fields, such as a preview of
+   * the shifts the answers make. Use only Portwood UI parts in it, so it works
+   * by keyboard and passes axe. A step may have content and no fields.
+   */
+  content?: (context: StepContentContext<A>) => ReactNode;
   /** Fills in the likeliest answers. Never overwrites an answer someone gave. */
   defaults?: (context: DefaultsContext<A>) => Partial<A> | Promise<Partial<A>>;
   /** Checks beyond "required" and number limits, which the engine does itself. */
@@ -111,6 +130,38 @@ export interface PublishResult {
   message: MessageRef;
   recordId?: string;
 }
+
+/** Which call failed: Publish, or Stop saving the draft. */
+export type WizardErrorPhase = 'publish' | 'save';
+
+export interface WizardErrorContext<A extends Answers = Answers> {
+  phase: WizardErrorPhase;
+  answers: A;
+}
+
+/** Where a failed Publish or Stop shows its message, in plain words. */
+export interface WizardErrorTarget<A extends Answers = Answers> {
+  key: MessageKey;
+  params?: MessageParams;
+  /** Reopens this step and shows the message there, so the person can fix it. */
+  stepId?: string;
+  /** The field on that step the message belongs to. */
+  field?: string;
+  /** Answers to change before the next try, such as an Id of a record someone deleted. */
+  answers?: Partial<A>;
+  /** The saved draft is gone, so the next Stop saves a new one. */
+  forgetDraft?: boolean;
+}
+
+/**
+ * Turns a failed call into a message: a catalog key, or a target with the step
+ * to reopen. Returns nothing for errors it does not know; the next mapper, and
+ * then the engine's generic message, take over.
+ */
+export type WizardErrorMapper<A extends Answers = Answers> = (
+  error: unknown,
+  context: WizardErrorContext<A>
+) => WizardErrorTarget<A> | MessageKey | null | undefined;
 
 /** A follow-up shown as a blue button after Publish. */
 export interface WhatsNextAction {
@@ -146,6 +197,8 @@ export interface WizardDefinition<A extends Answers = Answers> {
   /** Name for the draft on Home, such as "Spring Food Drive". */
   draftTitle?: (answers: A, i18n: Translator) => string;
   publish: (answers: A, context: PublishContext) => Promise<PublishResult>;
+  /** Plain messages for the service errors this wizard knows, and the step that fixes each. */
+  errorKey?: WizardErrorMapper<A>;
   whatsNext?: (result: PublishResult, answers: A) => WhatsNextAction[];
 }
 
