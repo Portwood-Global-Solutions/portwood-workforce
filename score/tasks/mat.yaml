@@ -15,7 +15,7 @@ cards:
       and write through PW_MatchingRankingSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestMatchingResource already
       resolves the session. Calls Eligibility.checkEligibility, Messaging.sendTemplated through the generated
-      PW_*Services accessors."
+      PW_*Services accessors. A23: PW_Shift_Invite's link carries the single-use invite key, so it is now the secret merge value inviteLink (was link)."
     score_slices:
       - score/contracts/matching.yaml#Ranking
       - score/model/people.yaml#Contact

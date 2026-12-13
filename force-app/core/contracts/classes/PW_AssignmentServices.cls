@@ -5,7 +5,9 @@
  * Hands out the parts of the Assignment service. Puts people on shifts and takes them off
  * (volunteers today; the model has no volunteer-only assumptions, so other workers can be added
  * later): staff assignment, self sign-up in the portal, group sign-up, cancellations, rosters, and
- * each person's schedule. Every sign-up goes through Eligibility first.
+ * each person's schedule. Every sign-up goes through Eligibility first. A23: an Open-Ended
+ * (drop-in) shift is never full: claims and assignments on it are confirmed, never waitlisted,
+ * whatever People Needed says.
  *
  * Each part is built by one task card as a class in force-app/core/assignment/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

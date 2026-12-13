@@ -8,7 +8,12 @@
  */
 public inherited sharing class PW_MessagingInboxServiceStub implements PW_IMessagingInboxService {
     /**
-     * Not built yet: conversations for the Messages screen.
+     * Not built yet: conversations for the Messages screen. A23: Messages are never shared (shift
+     * leads, event staff, and safety officers see only what they sent). A caller with View All on
+     * Message reads every thread. A caller who may edit Messages but has no View All (a Chapter
+     * Coordinator) gets the threads of the Contacts they can read in user mode (their chapter's),
+     * whose Messages are read through PW_MessagingInboxSystem filtered to those Contact Ids. Anyone
+     * else gets only the threads they wrote in.
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -21,8 +26,9 @@ public inherited sharing class PW_MessagingInboxServiceStub implements PW_IMessa
      * reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the
      * thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds
      * only the reply text, it is never held, and at the daily limit it fails with
-     * PW_Error_Msg_Daily_Limit. A22: 2 DML, the sendTemplated insert and marking the thread's
-     * unread Inbound Messages Read, only when there are any.
+     * PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and
+     * the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the
+     * thread's unread Inbound Messages Read only when there are any).
      * @param reply Reply.
      * @return never returns; throws PW_Error_Not_Implemented
      */

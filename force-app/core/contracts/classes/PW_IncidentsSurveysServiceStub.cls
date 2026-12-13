@@ -27,7 +27,10 @@ public inherited sharing class PW_IncidentsSurveysServiceStub implements PW_IInc
     }
 
     /**
-     * Not built yet: average ratings per program or lead, small groups hidden.
+     * Not built yet: average ratings per program or lead, small groups hidden. A23: a staff user
+     * who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21
+     * not-yours rule is for portal operations; staff operations keep Not_Authorized for missing
+     * access.
      * @param query Query.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -37,7 +40,12 @@ public inherited sharing class PW_IncidentsSurveysServiceStub implements PW_IInc
 
     /**
      * Not built yet: after shifts and events end, email the survey link (template PW_Survey_Invite)
-     * to people who came, once: it stamps Survey Sent On on the Assignment or Registration.
+     * to people who came, once: it stamps Survey Sent On on the Assignment or Registration. A23: it
+     * stamps only rows whose send went (or was held to send later) and rows that can never get one
+     * (no email, or opted out); a row that failed (such as the daily limit) stays unstamped and is
+     * tried again, and only shifts and events that ended in the last 3 days are read, so a row that
+     * keeps failing stops. It takes 200 rows a call; PW_SurveyInviteJob queues itself again while
+     * rows are left, at most 10 runs an hour.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */
