@@ -2481,9 +2481,9 @@ export interface ProgramView {
   roleCount: number;
   /** upcoming shifts */
   upcomingShifts: number;
-  /** open spots */
+  /** Open Spots summed over upcoming shifts only (not yet started, not Cancelled); Open-Ended shifts add none */
   openSpots: number;
-  /** hours to date */
+  /** Approved Hours summed over past shifts whose Status is Completed */
   hoursToDate: number;
   /** The program's roles, by name (at most 200 items) */
   roles: RoleSummary[];

@@ -939,7 +939,8 @@ cards:
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
-        - saving 200 programs in one call queues them in one queueSharing call within the save budget
+        - saveProgramDraft saves one program, so the bulk case is one program with 20 roles, which calls queueSharing
+          once, for the Program, within the save budget (A25)
       negative:
         - a save that fails rolls back and queues nothing
       guest: []

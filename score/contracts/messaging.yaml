@@ -286,7 +286,7 @@ operations:
       A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread.
       A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a
       conversation template, so the logged Message holds only the reply text, it is never held, and at the
-      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any).
+      daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -363,8 +363,7 @@ operations:
       the digest, expiry, and single use are checked first; only then does a one-click Cancel of a shift go
       through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto) (ASG-001, without sharing), the
       system-mode path of Assignment.cancelAssignments, so the spot goes to the waitlist
-      (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. It stays within this
-      budget of 3 DML.
+      (Waitlist.promoteNext) and the cancel notice is the same as any other cancel. A25: the Cancel path takes 4 DML: the rate bucket, Link Used On, the cancel, and the event it publishes.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -373,7 +372,7 @@ operations:
     errors: [PW_Error_Msg_Link_Used, PW_Error_Rate_Limited]
     reads: [Message, Assignment, Registration, RateLimitBucket]
     writes: [Message, Assignment, Registration, Contact, RateLimitBucket]
-    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+    budget: { soql: 5, dml: 4, cpuMs: 1000 }
   renderCalendarFeed:
     part: Preferences
     summary: The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key.
