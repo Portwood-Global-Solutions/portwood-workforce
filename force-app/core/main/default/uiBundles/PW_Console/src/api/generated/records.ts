@@ -1261,6 +1261,16 @@ export interface GroupMemberRecord {
   PW_Seed_Ref__c: string | null;
 }
 
+/** Portwood Sign-In Setting (PW_Identity_Setting__c). Holds the sign-in pepper, a random value Portwood makes on first use and mixes into every sign-in code digest. No permission set reads it; only Portwood Apex does, in system mode. */
+export interface IdentitySettingRecord {
+  /** Record Id. */
+  Id: SalesforceId;
+  /** The org, profile, or user the setting applies to. */
+  SetupOwnerId: SalesforceId;
+  /** Sign-In Pepper. Random value made by Portwood on first use. Do not copy or change it; changing it only ends sign-in codes that are open right now. */
+  PW_Pepper__c: string | null;
+}
+
 /** Impact Entry (PW_Impact_Entry__c). An amount counted for an impact metric on a shift, event, or day. */
 export interface ImpactEntryRecord {
   /** Record Id. */
@@ -1659,8 +1669,8 @@ export interface LoginChallengeRecord {
   /** Person. The person the email matched. Blank when the email matched nobody. */
   PW_Contact__c: SalesforceId | null;
   /** Email Digest. SHA-256 fingerprint of the email typed, lower-cased. */
-  PW_Email_Digest__c: string;
-  /** Code Digest. SHA-256 fingerprint of the six-digit code. */
+  PW_Email_Digest__c: string | null;
+  /** Code Digest. Keyed SHA-256 fingerprint (HMAC) of the six-digit code, made with the org's sign-in pepper so a copied digest cannot be reversed. */
   PW_Otp_Digest__c: string | null;
   /** Link Digest. SHA-256 fingerprint of the magic link value. */
   PW_Link_Digest__c: string | null;
@@ -2053,7 +2063,11 @@ export interface PortalSessionRecord {
   /** Person. The person signed in. Blank once the person's record is deleted; a session with no person never works. */
   PW_Contact__c: SalesforceId | null;
   /** Session Key Digest. SHA-256 fingerprint of the session value. The value itself is never stored. */
-  PW_Session_Digest__c: string;
+  PW_Session_Digest__c: string | null;
+  /** Person ID at Sign-In. The person the session was made for. If the Person field ever points somewhere else (for example after a merge), the session stops working. */
+  PW_Issued_Contact_Id__c: string | null;
+  /** Email Digest. SHA-256 fingerprint of the person's email when the session was made. If the email changes, the session stops working. */
+  PW_Email_Digest__c: string | null;
   /** Expires At. When the session stops working. */
   PW_Expires_At__c: string;
   /** Revoked. Check to sign this session out right away. */
@@ -2280,7 +2294,7 @@ export interface RateLimitBucketRecord {
   /** Owner. */
   OwnerId: SalesforceId;
   /** Key Digest. SHA-256 fingerprint of what is counted (an email or IP address) and the action. */
-  PW_Bucket_Digest__c: string;
+  PW_Bucket_Digest__c: string | null;
   /** Window Start. When the current counting window started. Blank starts a new window. */
   PW_Window_Start__c: string | null;
   /** Count. Requests counted in this window. */
@@ -2741,6 +2755,12 @@ export interface SettingsMetadata {
   PW_Max_Wrong_Tries__c: number | null;
   /** Sign-In Requests per Hour. Sign-in emails allowed per email address or IP address each hour. */
   PW_Requests_Per_Hour__c: number | null;
+  /** Sign-In Emails per Day. The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person's first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day. */
+  PW_Daily_Link_Emails__c: number | null;
+  /** Wrong Codes per 15 Minutes. The most wrong sign-in codes the whole org takes in 15 minutes, from everyone together. Past it, codes stop working for everyone until the 15 minutes end, and a warning goes to the error log. Sign-in links keep working. */
+  PW_Org_Wrong_Tries__c: number | null;
+  /** Portal Address. The portal's web address, such as https://yourorg.my.site.com/volunteer. It must be on a domain that serves the Portwood portal site (Setup, Domains), or sign-in emails stop. Sign-in links open this address. Leave blank to use the Portwood portal site's own address. */
+  PW_Portal_Url__c: string | null;
   /** Age Needing a Guardian. People younger than this need a parent or guardian to sign waivers. */
   PW_Guardian_Age__c: number | null;
   /** Days Until Lapsed. Days without a shift before someone counts as lapsed. */
@@ -3667,6 +3687,7 @@ export const OBJECT_API_NAMES = {
   formQuestion: "PW_Form_Question__c",
   gift: "PW_Gift__c",
   groupMember: "PW_Group_Member__c",
+  identitySetting: "PW_Identity_Setting__c",
   impactEntry: "PW_Impact_Entry__c",
   impactMetric: "PW_Impact_Metric__c",
   importBatch: "PW_Import_Batch__c",

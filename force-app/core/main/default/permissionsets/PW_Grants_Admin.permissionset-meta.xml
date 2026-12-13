@@ -271,17 +271,14 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Login_Challenge__c.PW_Attempts__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Login_Challenge__c.PW_Consumed__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Login_Challenge__c.PW_Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -366,32 +363,30 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Portal_Session__c.PW_Contact__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Portal_Session__c.PW_Device_Label__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <field>PW_Portal_Session__c.PW_Issued_Contact_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Portal_Session__c.PW_Kiosk_Device__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Portal_Session__c.PW_Last_Used_At__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Portal_Session__c.PW_Mode__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Portal_Session__c.PW_Revoked__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -932,8 +927,6 @@
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Login_Challenge__c</object>
     </objectPermissions>
@@ -996,10 +989,7 @@
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowDelete>true</allowDelete>
-        <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
-        <modifyAllRecords>true</modifyAllRecords>
         <object>PW_Portal_Session__c</object>
         <viewAllRecords>true</viewAllRecords>
     </objectPermissions>

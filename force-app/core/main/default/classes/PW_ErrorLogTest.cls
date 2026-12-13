@@ -128,4 +128,42 @@ private class PW_ErrorLogTest {
             Assert.areEqual(1, saved, 'A direct write saves one record');
         }
     }
+
+    @IsTest
+    static void eventsThePlatformRefusesAreWrittenDirectly() {
+        System.runAs(runner()) {
+            List<PW_Error_Log_Event__e> events = new List<PW_Error_Log_Event__e>();
+            for (Integer i = 0; i < 200; i++) {
+                events.add(
+                    new PW_Error_Log_Event__e(
+                        PW_Source__c = 'Refused',
+                        PW_Message__c = 'Entry ' + i,
+                        PW_Severity__c = 'ERROR'
+                    )
+                );
+            }
+            events.add(new PW_Error_Log_Event__e(PW_Source__c = 'x'.repeat(300), PW_Severity__c = 'ERROR'));
+            Test.startTest();
+            Integer lost = PW_ErrorLogSystem.writeRefused(events);
+            Test.stopTest();
+            Assert.areEqual(200, logs().size(), 'Every event that fits becomes a record without a publish');
+            Assert.areEqual(1, lost, 'The one that cannot be saved is counted, not thrown');
+            Assert.areEqual(0, PW_ErrorLog.droppedCount(), 'Nothing logged through PW_ErrorLog was lost');
+        }
+    }
+
+    @IsTest
+    static void anErrorLoggedByAUserWithNoPortwoodAccessIsKept() {
+        User outsider = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
+        System.runAs(outsider) {
+            Test.startTest();
+            PW_ErrorLog.log('PW_ErrorLogTest', 'outsider error', PW_ErrorLog.SEVERITY_ERROR);
+            Test.stopTest();
+        }
+        Test.getEventBus().deliver();
+        System.runAs(runner()) {
+            Assert.areEqual(1, logs().size(), 'Published or written directly, the error is kept once');
+            Assert.areEqual(0, PW_ErrorLog.droppedCount(), 'Nothing was dropped');
+        }
+    }
 }

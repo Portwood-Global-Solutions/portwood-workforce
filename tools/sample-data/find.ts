@@ -3,8 +3,9 @@
 //
 //   1. its sample key (rule kind sampleKey, PW_Seed_Ref__c): `WHERE PW_Seed_Ref__c != null`. The key
 //      is admin-only and blank on real records, so every record with it is the tool's;
-//   2. a required digest field: `WHERE <field> LIKE '<SAMPLE_DIGEST_MARK>%'` (portal sessions, login
-//      challenges, and rate limit buckets have no sample key; every sample digest starts with the mark);
+//   2. a digest field the tool always fills: `WHERE <field> LIKE '<SAMPLE_DIGEST_MARK>%'` (portal
+//      sessions, login challenges, and rate limit buckets have no sample key; every sample digest starts
+//      with the mark). The digests are not required in metadata, so they stay Apex-only;
 //   3. a required lookup to an object with a sample key: `WHERE <lookup>.PW_Seed_Ref__c != null`;
 //   4. otherwise only the manifest knows the object's records.
 //
@@ -47,6 +48,21 @@ function relationshipPath(field: string): string | undefined {
 }
 
 /**
+ * The digest field the tool fills on every record of an object (writable, never left blank), if it
+ * has one: a required one first, then a unique one, then the first.
+ * @param object the plan object
+ */
+export function sampleDigestField(object: PlanObject): PlanField | undefined {
+    const always = object.fields.filter(
+        (field) =>
+            field.rule.kind === 'digest' &&
+            field.writable &&
+            !(typeof field.rule['blank'] === 'number' && field.rule['blank'] > 0)
+    );
+    return always.find((field) => field.required) ?? always.find((field) => field.unique) ?? always[0];
+}
+
+/**
  * The query that finds one object's sample records, or undefined when only the manifest can.
  * @param object the plan object
  * @param plan the plan, to see which parents have a sample key
@@ -56,7 +72,7 @@ export function findQuery(object: PlanObject, plan: Plan): FindQuery | undefined
     if (key !== undefined) {
         return { type: object.apiName, by: key, soql: `SELECT Id FROM ${object.apiName} WHERE ${key} != null` };
     }
-    const digest = object.fields.find((field) => field.required && field.rule.kind === 'digest');
+    const digest = sampleDigestField(object);
     if (digest !== undefined) {
         return {
             type: object.apiName,

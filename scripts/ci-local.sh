@@ -79,6 +79,7 @@ step "Regression generator tests" npm run --silent test:regression-tools
 step "CI script tests" npm run --silent test:ci-scripts
 step "Model generator tests" npm run --silent test:model
 step "Sample data tests" npm run --silent test:sample-data
+step "Security script check tests" npm run --silent test:security-todo
 step "Regression scripts cover every scenario" node tools/generators/regression/index.ts --check
 step "Docs lint" npm run --silent docs:lint
 step "Console: install, Vitest, and build" bash -c 'cd force-app/core/main/default/uiBundles/PW_Console && npm ci --no-audit --no-fund >/dev/null && npm test && npm run build'

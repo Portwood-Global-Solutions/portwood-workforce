@@ -64,6 +64,14 @@
         <value xsi:type="xsd:double">10</value>
     </values>
     <values>
+        <field>PW_Daily_Link_Emails__c</field>
+        <value xsi:type="xsd:double">1000</value>
+    </values>
+    <values>
+        <field>PW_Org_Wrong_Tries__c</field>
+        <value xsi:type="xsd:double">50</value>
+    </values>
+    <values>
         <field>PW_Guardian_Age__c</field>
         <value xsi:type="xsd:double">18</value>
     </values>

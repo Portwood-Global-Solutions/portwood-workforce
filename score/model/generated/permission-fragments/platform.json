@@ -46,47 +46,52 @@
         {
           "field": "PW_Login_Challenge__c.PW_Attempts__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Login_Challenge__c.PW_Consumed__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Login_Challenge__c.PW_Contact__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Portal_Session__c.PW_Contact__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Portal_Session__c.PW_Device_Label__c",
           "readable": true,
-          "editable": true
+          "editable": false
+        },
+        {
+          "field": "PW_Portal_Session__c.PW_Issued_Contact_Id__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Portal_Session__c.PW_Kiosk_Device__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Portal_Session__c.PW_Last_Used_At__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Portal_Session__c.PW_Mode__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Portal_Session__c.PW_Revoked__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Rate_Limit_Bucket__c.PW_Count__c",
@@ -170,8 +175,8 @@
           "object": "PW_Login_Challenge__c",
           "allowCreate": false,
           "allowRead": true,
-          "allowEdit": true,
-          "allowDelete": true,
+          "allowEdit": false,
+          "allowDelete": false,
           "viewAllRecords": false,
           "modifyAllRecords": false
         },
@@ -179,10 +184,10 @@
           "object": "PW_Portal_Session__c",
           "allowCreate": false,
           "allowRead": true,
-          "allowEdit": true,
-          "allowDelete": true,
+          "allowEdit": false,
+          "allowDelete": false,
           "viewAllRecords": true,
-          "modifyAllRecords": true
+          "modifyAllRecords": false
         },
         {
           "object": "PW_Rate_Limit_Bucket__c",

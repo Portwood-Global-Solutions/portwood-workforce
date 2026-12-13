@@ -7,7 +7,6 @@
     <inlineHelpText>SHA-256 fingerprint of what is counted (an email or IP address) and the action.</inlineHelpText>
     <label>Key Digest</label>
     <length>64</length>
-    <required>true</required>
     <type>Text</type>
     <unique>true</unique>
 </CustomField>

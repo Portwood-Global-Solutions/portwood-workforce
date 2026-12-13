@@ -113,7 +113,9 @@ Dates are relative to the fixture day (`FIXTURE_TODAY`), so fixtures never chang
 ## Access letters
 
 `C` create, `R` read, `E` edit, `D` delete, `V` view all, `M` modify all. Admin gets `CREDVM` on
-every data object unless the object says otherwise.
+every data object unless the object says otherwise. `none` (for example `admin: none`) gives a set no
+access at all, for objects only system-mode Apex may touch, such as the setting that holds the
+sign-in pepper.
 
 - `C`, `E`, and `V` need `R`; `D` needs `RE`; `M` needs `REDV`.
 - A master-detail child needs `R` on its master, and `V` or `M` on the child needs the same on the master.

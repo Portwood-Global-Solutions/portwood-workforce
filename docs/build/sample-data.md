@@ -95,9 +95,12 @@ from the documentation ranges. Nothing is fetched from anywhere.
 
 Fields the plan marks `derived` or `writable: false` (rollups, scores, giving totals, digests only
 Apex writes) are left empty; Portwood jobs fill them. Any other field the loading user cannot set is
-left out and listed at the start of the run. Sample digests (portal sessions, login challenges, rate
-limit buckets, waiver text) are 64 hex digits that start with `5a3b1eda7a5eed00`, so the tool can find
-them again; they match no real key.
+left out and listed at the start of the run. Sample digests (waiver text) are 64 hex digits that start
+with `5a3b1eda7a5eed00`, so the tool can find them again; they match no real key.
+
+Portal sessions, login challenges, and rate limit buckets get no sample records. Only Portwood Apex
+makes them: no permission set can create them, and their digests are Apex-only (red team RT-04), so a
+seeded one could never work. The Apex test fixtures still make them.
 
 ## How it loads
 
@@ -120,8 +123,8 @@ them again; they match no real key.
 6. **Load.** Each request sends up to 200 records of one object to the sObject Collections API
    through `sf api request rest`: an upsert on `PW_Seed_Ref__c` for the objects that have it (so a
    request retried after a dropped connection updates what it already made instead of making it
-   twice), and an insert for the three that do not (portal sessions, login challenges, rate limit
-   buckets). A request is all-or-nothing. Requests run in parallel as soon as every
+   twice), and an insert for any object that does not (none in today's plan). A request is
+   all-or-nothing. Requests run in parallel as soon as every
    record they point at has an Id; parents always go first, and records that point at their own
    object (a minor and their guardian) go in waves. The request carries
    `Sforce-Duplicate-Rule-Header: allowSave=true`, so a duplicate rule set to Alert lets the record
@@ -138,8 +141,8 @@ after the manifest is lost. Each object is found by the first of these it has:
 
 1. its sample key: `WHERE PW_Seed_Ref__c != null`. The field is admin-only and blank on real records,
    so every record with it is the tool's (74 objects);
-2. a required digest field that starts with the sample digest mark (portal sessions, login challenges,
-   and rate limit buckets, which have no sample key);
+2. a digest field the tool always fills, starting with the sample digest mark (no object in today's
+   plan needs this);
 3. a required lookup to an object with a sample key (`WHERE PW_Contact__r.PW_Seed_Ref__c != null`);
 4. otherwise only the manifest (no object in today's plan).
 

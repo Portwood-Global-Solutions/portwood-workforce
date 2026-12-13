@@ -5,6 +5,5 @@
     <inlineHelpText>SHA-256 fingerprint of the email typed, lower-cased.</inlineHelpText>
     <label>Email Digest</label>
     <length>64</length>
-    <required>true</required>
     <type>Text</type>
 </CustomField>

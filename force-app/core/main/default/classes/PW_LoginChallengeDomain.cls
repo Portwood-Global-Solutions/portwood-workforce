@@ -1,7 +1,9 @@
 /**
  * Record rules for `PW_Login_Challenge__c`: issuing a challenge with a fresh link value and code,
- * matching a link or code against stored digests in constant time, and counting wrong codes until
- * a challenge locks. `PW_MagicLinkService` calls these; nothing here reads or saves records.
+ * retiring older challenges, picking the one challenge a code is checked against, matching a link
+ * or code against stored digests in constant time, and counting wrong codes until a challenge
+ * locks. `PW_MagicLinkService` calls these; nothing here reads or saves challenges (the code digest
+ * reads the org's sign-in pepper through `PW_IdentitySystem`).
  */
 public inherited sharing class PW_LoginChallengeDomain {
     /**
@@ -28,14 +30,60 @@ public inherited sharing class PW_LoginChallengeDomain {
     }
 
     /**
-     * The stored digest for a code: SHA-256 of the email digest and the code together, so the same
-     * code for two addresses never digests the same way.
+     * The stored digest for a code: HMAC-SHA256 of the email digest and the code together, keyed
+     * with the org's sign-in pepper. The email digest means the same code for two addresses never
+     * digests the same way; the pepper means someone who copies a digest out of the org cannot try
+     * all million codes against it offline (red team RT-04).
      * @param emailDigest SHA-256 hex digest of the normalized address
      * @param code the 6-digit code
      * @return the code digest
      */
     public static String codeDigest(String emailDigest, String code) {
-        return PW_Digest.sha256Hex(emailDigest + ':' + code);
+        return PW_Digest.hmacSha256Hex(emailDigest + ':' + code, PW_IdentitySystem.pepper());
+    }
+
+    /**
+     * Closes challenges so they can never be used, for example the older challenges for an address
+     * when a new one is issued: only the newest code and link may work (red team RT-01).
+     * @param challenges open challenges
+     * @return the same challenges, now consumed, to save
+     */
+    public static List<PW_Login_Challenge__c> retire(List<PW_Login_Challenge__c> challenges) {
+        for (PW_Login_Challenge__c challenge : challenges) {
+            challenge.PW_Consumed__c = true;
+        }
+        return challenges;
+    }
+
+    /**
+     * The one challenge a code is checked against: the newest unlocked one. A code is never checked
+     * against every open challenge, because each extra live code would multiply a guess's chance.
+     * @param challenges open challenges for one address, with CreatedDate and Name
+     * @return the newest unlocked challenge, or null
+     */
+    public static PW_Login_Challenge__c newest(List<PW_Login_Challenge__c> challenges) {
+        PW_Login_Challenge__c result;
+        for (PW_Login_Challenge__c challenge : unlocked(challenges)) {
+            if (result == null || isNewer(challenge, result)) {
+                result = challenge;
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Says whether a challenge still belongs to its Contact's current email address. A challenge
+     * opened for an address the Contact no longer has must not sign in (red team RT-02).
+     * @param challenge an open challenge read with PW_Contact__r.Email
+     * @return true when the challenge has a Contact whose address digests to the challenge's
+     */
+    public static Boolean matchesContactEmail(PW_Login_Challenge__c challenge) {
+        if (challenge == null || challenge.PW_Contact__c == null || challenge.PW_Contact__r == null) {
+            return false;
+        }
+        String current = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(challenge.PW_Contact__r.Email));
+        return String.isNotBlank(challenge.PW_Contact__r.Email) &&
+            PW_Digest.constantTimeEquals(current, challenge.PW_Email_Digest__c);
     }
 
     /**
@@ -92,6 +140,19 @@ public inherited sharing class PW_LoginChallengeDomain {
             challenge.PW_Consumed__c = isLocked(challenge);
         }
         return changed;
+    }
+
+    // Newer by creation time; within the same second, by the auto-number name, which only grows.
+    private static Boolean isNewer(PW_Login_Challenge__c candidate, PW_Login_Challenge__c current) {
+        if (candidate.CreatedDate != current.CreatedDate) {
+            return candidate.CreatedDate > current.CreatedDate;
+        }
+        String candidateName = candidate.Name == null ? '' : candidate.Name;
+        String currentName = current.Name == null ? '' : current.Name;
+        if (candidateName.length() != currentName.length()) {
+            return candidateName.length() > currentName.length();
+        }
+        return candidateName.compareTo(currentName) > 0;
     }
 
     private static List<PW_Login_Challenge__c> unlocked(List<PW_Login_Challenge__c> challenges) {

@@ -96,6 +96,20 @@ objects:
         label: Sign-In Requests per Hour
         default: 10
         help: Sign-in emails allowed per email address or IP address each hour.
+      PW_Daily_Link_Emails__c:
+        type: Number(6,0)
+        label: Sign-In Emails per Day
+        default: 1000
+        help: The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person's first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day.
+      PW_Org_Wrong_Tries__c:
+        type: Number(5,0)
+        label: Wrong Codes per 15 Minutes
+        default: 50
+        help: The most wrong sign-in codes the whole org takes in 15 minutes, from everyone together. Past it, codes stop working for everyone until the 15 minutes end, and a warning goes to the error log. Sign-in links keep working.
+      PW_Portal_Url__c:
+        type: Url
+        label: Portal Address
+        help: The portal's web address, such as https://yourorg.my.site.com/volunteer. It must be on a domain that serves the Portwood portal site (Setup, Domains), or sign-in emails stop. Sign-in links open this address. Leave blank to use the Portwood portal site's own address.
       PW_Guardian_Age__c:
         type: Number(2,0)
         label: Age Needing a Guardian
@@ -378,6 +392,8 @@ objects:
           PW_Link_Minutes__c: 15
           PW_Max_Wrong_Tries__c: 5
           PW_Requests_Per_Hour__c: 10
+          PW_Daily_Link_Emails__c: 1000
+          PW_Org_Wrong_Tries__c: 50
           PW_Guardian_Age__c: 18
           PW_Lapse_Days__c: 120
           PW_No_Show_Grace_Minutes__c: 30

@@ -7,7 +7,6 @@
     <inlineHelpText>SHA-256 fingerprint of the session value. The value itself is never stored.</inlineHelpText>
     <label>Session Key Digest</label>
     <length>64</length>
-    <required>true</required>
     <type>Text</type>
     <unique>true</unique>
 </CustomField>

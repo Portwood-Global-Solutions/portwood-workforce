@@ -1,7 +1,7 @@
 // Tests for the sample data generator's plan rules: node --test tools/sample-data/*.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findQuery } from './find.ts';
+import { findQuery, sampleDigestField } from './find.ts';
 import { SAMPLE_DIGEST_MARK, generate } from './generate.ts';
 import type { Dataset, GenRecord } from './generate.ts';
 import { DEFAULT_PLAN, loadOrder, readPlan, sampleKeyField } from './plan.ts';
@@ -346,9 +346,28 @@ test('unique fields never repeat, even when the rule has fewer values than recor
 test('reset finds records with no manifest: by sample key, by sample digest, or by a parent key', () => {
     const chapter = findQuery(planObject('PW_Chapter__c'), PLAN);
     assert.equal(chapter?.soql, 'SELECT Id FROM PW_Chapter__c WHERE PW_Seed_Ref__c != null');
-    for (const name of ['PW_Portal_Session__c', 'PW_Login_Challenge__c', 'PW_Rate_Limit_Bucket__c']) {
-        const query = findQuery(planObject(name), PLAN);
-        assert.ok(query?.soql.includes(`LIKE '${SAMPLE_DIGEST_MARK}%'`), `${name} is found by its digest`);
+    const digested = object('T_Digested__c', 3, [
+        field('T_Blank_Sometimes__c', { kind: 'digest', blank: 0.5 }),
+        field('T_Locked__c', { kind: 'digest' }, { writable: false }),
+        field('T_Digest__c', { kind: 'digest' }, { unique: true })
+    ]);
+    assert.equal(sampleDigestField(digested)?.apiName, 'T_Digest__c');
+    assert.equal(
+        findQuery(digested, PLAN)?.soql,
+        `SELECT Id FROM T_Digested__c WHERE T_Digest__c LIKE '${SAMPLE_DIGEST_MARK}%'`
+    );
+    const digests = generate({
+        plan: { ...PLAN, objects: [digested] },
+        counts: new Map([['T_Digested__c', 3]]),
+        seed: 's',
+        size: 'demo',
+        today: TODAY,
+        timeZone: ZONE
+    });
+    for (const record of digests.byType.get('T_Digested__c') ?? []) {
+        const value = String(record.values.get('T_Digest__c'));
+        assert.match(value, /^[0-9a-f]{64}$/);
+        assert.ok(value.startsWith(SAMPLE_DIGEST_MARK));
     }
     const keyless = object('T_Child__c', 1, [
         field('PW_Contact__c', { kind: 'parent' }, { type: 'Lookup', required: true, referenceTo: 'Contact' })
@@ -358,15 +377,11 @@ test('reset finds records with no manifest: by sample key, by sample digest, or 
         'SELECT Id FROM T_Child__c WHERE PW_Contact__r.PW_Seed_Ref__c != null'
     );
     assert.equal(findQuery(object('T_Alone__c', 1, []), PLAN), undefined);
-    for (const size of SIZES) {
-        for (const name of ['PW_Portal_Session__c', 'PW_Login_Challenge__c', 'PW_Rate_Limit_Bucket__c']) {
-            const digest = planObject(name).fields.find((entry) => entry.required && entry.rule.kind === 'digest');
-            for (const record of dataset(size).byType.get(name) ?? []) {
-                const value = String(record.values.get(digest?.apiName ?? ''));
-                assert.match(value, /^[0-9a-f]{64}$/);
-                assert.ok(value.startsWith(SAMPLE_DIGEST_MARK));
-            }
-        }
+    for (const name of ['PW_Portal_Session__c', 'PW_Login_Challenge__c', 'PW_Rate_Limit_Bucket__c']) {
+        assert.ok(
+            PLAN.objects.every((candidate) => candidate.apiName !== name),
+            `${name} has no sample records: only Portwood Apex makes it`
+        );
     }
 });
 

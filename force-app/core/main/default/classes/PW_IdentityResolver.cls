@@ -5,7 +5,10 @@
  *
  * - Small org mode: the token is a Portal Session value from a magic link. It is digested with
  *   SHA-256, matched against an active session (not revoked, not expired) in constant time, and
- *   the session's last-used time is updated.
+ *   the session's last-used time is updated. The session must still point at the Contact it was
+ *   made for, and that Contact must still have the email address it was made for; otherwise it
+ *   fails closed (red team RT-02: a merge moves sessions to the surviving Contact, and an email
+ *   change means the address that proved who the volunteer is now belongs to someone else).
  * - Large org mode: no token; the logged-in Experience Cloud user's Contact is used.
  * - Both: a token, when sent, must be valid; with no token the logged-in user's Contact is used.
  *
@@ -67,19 +70,45 @@ public inherited sharing class PW_IdentityResolver {
         if (!PW_Digest.isUrlValue(value)) {
             throw PW_Exception.notAuthorized('The portal session value is malformed');
         }
-        String digest = PW_Digest.sha256Hex(value);
+        PW_Portal_Session__c match = activeSession(PW_Digest.sha256Hex(value));
+        if (match == null) {
+            throw PW_Exception.notAuthorized('No active portal session matches');
+        }
+        if (!isBound(match)) {
+            throw PW_Exception.notAuthorized('The portal session no longer matches its person or email address');
+        }
+        touch(match);
+        String mode = String.isBlank(match.PW_Mode__c) ? PW_Identity.MODE_MAGIC_LINK : match.PW_Mode__c;
+        return new PW_Identity(match.PW_Contact__c, mode, match.Id);
+    }
+
+    /**
+     * Finds the active session with a digest, comparing in constant time.
+     * @param digest the digest of the session value sent
+     * @return the session, or null
+     */
+    private static PW_Portal_Session__c activeSession(String digest) {
         PW_Portal_Session__c match;
         for (PW_Portal_Session__c session : PW_IdentitySystem.activeSessionsByDigest(new Set<String>{ digest })) {
             if (PW_Digest.constantTimeEquals(session.PW_Session_Digest__c, digest)) {
                 match = session;
             }
         }
-        if (match == null) {
-            throw PW_Exception.notAuthorized('No active portal session matches');
+        return match;
+    }
+
+    /**
+     * Says whether a session still belongs to the Contact and email address it was made for.
+     * @param session an active session read with its binding fields and PW_Contact__r.Email
+     * @return true when the Contact and its current address both match
+     */
+    private static Boolean isBound(PW_Portal_Session__c session) {
+        if (session.PW_Contact__c == null || session.PW_Contact__r == null) {
+            return false;
         }
-        touch(match);
-        String mode = String.isBlank(match.PW_Mode__c) ? PW_Identity.MODE_MAGIC_LINK : match.PW_Mode__c;
-        return new PW_Identity(match.PW_Contact__c, mode, match.Id);
+        Boolean sameContact = String.valueOf(session.PW_Contact__c).equals(session.PW_Issued_Contact_Id__c);
+        String currentEmail = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(session.PW_Contact__r.Email));
+        return sameContact && PW_Digest.constantTimeEquals(currentEmail, session.PW_Email_Digest__c);
     }
 
     private static PW_Identity resolvePortalUser() {
