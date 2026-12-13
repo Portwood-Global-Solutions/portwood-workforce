@@ -316,6 +316,8 @@ private class PW_ProviderSlotsChecksServiceTest {
         badStatus.status = 'Lost';
         PW_BackgroundCheckResultDto backwards = clearResult('key-1');
         backwards.status = 'Requested';
+        PW_BackgroundCheckResultDto reopened = clearResult('key-done');
+        reopened.status = 'Requested';
         List<PW_BackgroundCheckResultDto> results = new List<PW_BackgroundCheckResultDto>{
             clearResult('key-0'),
             clearResult('not-a-real-request'),
@@ -325,7 +327,8 @@ private class PW_ProviderSlotsChecksServiceTest {
             wrongCheck,
             badStatus,
             null,
-            backwards
+            backwards,
+            reopened
         };
         List<PW_RecordResultDto> outcomes;
         String tooMany;
@@ -343,14 +346,15 @@ private class PW_ProviderSlotsChecksServiceTest {
         Assert.areEqual('PW_Error_Prv_Consent_Missing', outcomes[3].errorKey, 'No consent');
         Assert.areEqual('PW_Error_Prv_Replayed_Result', outcomes[4].errorKey, 'The same result twice in one call');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[5].errorKey, 'Correlation ID for another check');
-        Assert.areEqual('PW_Error_Validation', outcomes[6].errorKey, 'Unknown status');
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', outcomes[6].errorKey, 'Unknown status');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[7].errorKey, 'An empty row');
         Assert.areEqual(
             'Requested',
             [SELECT PW_Status__c FROM PW_Background_Check__c WHERE Id = :open[1].Id WITH SYSTEM_MODE].PW_Status__c,
             'A refused result changes nothing'
         );
-        Assert.areEqual('PW_Error_Validation', outcomes[8].errorKey, 'Requested is not a next step');
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', outcomes[8].errorKey, 'Requested is not a next step');
+        Assert.areEqual('PW_Error_Prv_Bad_Status_Change', outcomes[9].errorKey, 'A cleared check is not reopened');
         Assert.areEqual('PW_Error_Too_Many', tooMany, '201 results');
         Assert.areEqual(0, none, 'No results, nothing');
     }

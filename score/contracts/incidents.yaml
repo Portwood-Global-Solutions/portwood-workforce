@@ -171,7 +171,7 @@ operations:
     inputs:
       draft: IncidentDraft
     output: IncidentView
-    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation]
+    errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Not_Found]
     reads: [Shift, Contact, Assignment]
     writes: [Incident, Message]
     budget: { soql: 5, dml: 2, cpuMs: 800 }
@@ -234,7 +234,7 @@ operations:
     inputs:
       input: SurveyInput
     output: SubmitResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating]
+    errors: [PW_Error_Not_Authorized, PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating, PW_Error_Not_Found]
     reads: [Assignment, Registration, SurveyResponse]
     writes: [SurveyResponse]
     budget: { soql: 3, dml: 1, cpuMs: 300 }

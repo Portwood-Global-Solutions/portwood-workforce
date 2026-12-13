@@ -21,7 +21,8 @@ public inherited sharing class PW_ProviderSlotsChecksServiceStub implements PW_I
     /**
      * Not built yet: store background check results from a Flow or an adapter, through the
      * invocable action only: status, dates, and the provider's reference. A Needs Review result
-     * tells the safety officers (template PW_Check_Needs_Review).
+     * tells the safety officers (template PW_Check_Needs_Review). A result may repeat In Progress
+     * (a provider's progress update): that is allowed and changes only the dates (A21).
      * @param results Results. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

@@ -228,7 +228,7 @@ Feature: Event registration
     And a Registration on the Event for Maya has Source "Walk-Up", Status "Registered", and Party Size 1
     And it has one Attendee for Maya with Ticket Type "Adult"
     And the answer has status "Registered", a ticketCode, and paymentRequired false
-    And the call stays within 6 SOQL queries and 3 DML statements
+    And the call stays within 10 SOQL queries and 5 DML statements
 
   @card:EVT-002 @api @op:EventRegistration.registerWalkUp
   Scenario: A walk-up with a known email uses the existing contact
@@ -435,7 +435,7 @@ Feature: Event registration
     Given a Published Event "Board Dinner" with Who Can See It "Invite Only" and no Invite for Ana
     And a volunteer "Ana Ruiz" is signed in to the portal
     When Ana books one ticket on "Board Dinner"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And no Registration is created
 
   @card:EVT-003 @api @op:EventRegistration.cancelMyRegistration @guest
@@ -459,7 +459,7 @@ Feature: Event registration
     Given a Published Event "Spring Fun Run" with a Registration for "Ben Cole" with Status "Registered"
     And a volunteer "Ana Ruiz" is signed in to the portal
     When Ana cancels Ben's Registration by its Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And Ben's Registration still has Status "Registered"
     And no email is queued
 

@@ -280,7 +280,9 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 500 }
   registerWalkUp:
     part: Door
-    summary: Staff register someone at the door.
+    summary: >-
+      Staff register someone at the door. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -289,7 +291,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Evt_Sold_Out]
     reads: [Event, TicketType, Contact]
     writes: [Contact, Registration, Attendee]
-    budget: { soql: 6, dml: 3, cpuMs: 1500 }
+    budget: { soql: 10, dml: 5, cpuMs: 1500 }
   listPublicEvents:
     part: Online
     summary: Published events for the public Events page and the website embed.
@@ -319,7 +321,8 @@ operations:
     summary: >-
       Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or
       PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and
-      unknown emails. Limited per email and per internet address (setting formsPerHour).
+      unknown emails. Limited per email and per internet address (setting formsPerHour). With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [public]
     exposure: [rest]
     inputs:
@@ -336,7 +339,7 @@ operations:
     reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
     writes: [Contact, Registration, Attendee, Message, RateLimitBucket]
     publishes: [ProviderRequest]
-    budget: { soql: 8, dml: 5, cpuMs: 2000 }
+    budget: { soql: 12, dml: 7, cpuMs: 2000 }
   registerMe:
     part: Online
     summary: >-
@@ -356,7 +359,8 @@ operations:
         PW_Error_Evt_Sold_Out,
         PW_Error_Evt_Registration_Closed,
         PW_Error_Evt_Too_Young,
-        PW_Error_Evt_Session_Full
+        PW_Error_Evt_Session_Full,
+        PW_Error_Not_Found
       ]
     reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
     writes: [Registration, Attendee, Payment, Message, RateLimitBucket]
