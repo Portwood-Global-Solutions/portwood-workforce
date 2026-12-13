@@ -21,17 +21,14 @@ public inherited sharing class PW_AssignmentPortalSelector {
      * Reads a shift the portal shows, locked for booking.
      * @param shiftId the shift the client sent
      * @return the shift
-     * @throws PW_Exception Not_Found for no shift or a missing one, Not_Authorized for an Id that
-     *   is not a shift or a shift booked only through an invite
+     * @throws PW_Exception Not_Found for no shift, an Id that is not a shift, a missing one, or a
+     *   shift booked only through an invite (A21: Not_Authorized is only for the session itself)
      */
     public PW_Shift__c visibleShift(Id shiftId) {
-        checked(shiftId, PW_Shift__c.SObjectType);
+        // An Id that is not a shift, or none, matches no shift.
         PW_Shift__c shift = data.shiftToBook(shiftId);
-        if (shift == null) {
-            throw PW_AssignmentBooking.notFound('The shift is missing');
-        }
-        if (visibility(shift) == 'Invite Only') {
-            throw PW_Exception.notAuthorized('Invite-only shifts are booked through their invite');
+        if (shift == null || visibility(shift) == 'Invite Only') {
+            throw PW_AssignmentBooking.notFound('The shift is missing or booked only through an invite');
         }
         return shift;
     }
@@ -63,17 +60,14 @@ public inherited sharing class PW_AssignmentPortalSelector {
      * @param ownerId the signed-in person's Contact
      * @param assignmentId the booking the client sent
      * @return the booking, locked for the change
-     * @throws PW_Exception Not_Found for no booking or a missing one, Not_Authorized for an Id that
-     *   is not a booking or a booking of someone else
+     * @throws PW_Exception Not_Found for no booking, an Id that is not a booking, a missing one, or
+     *   someone else's (A21: Not_Authorized is only for the session itself)
      */
     public PW_Assignment__c ownBooking(Id ownerId, Id assignmentId) {
-        checked(assignmentId, PW_Assignment__c.SObjectType);
+        // An Id that is not a booking, or none, matches no booking.
         PW_Assignment__c booking = data.bookingToCancel(assignmentId);
-        if (booking == null) {
-            throw PW_AssignmentBooking.notFound('The booking is missing');
-        }
-        if (booking.PW_Contact__c != ownerId) {
-            throw PW_Exception.notAuthorized('The booking belongs to someone else');
+        if (booking == null || booking.PW_Contact__c != ownerId) {
+            throw PW_AssignmentBooking.notFound('The booking is missing or belongs to someone else');
         }
         return booking;
     }
@@ -93,16 +87,6 @@ public inherited sharing class PW_AssignmentPortalSelector {
         }
         if (shift.PW_Lead_Contact__c != leadId || !runsToday(shift)) {
             throw PW_Exception.notAuthorized('The shift is not one this person leads today');
-        }
-    }
-
-    // Refuses a missing Id (Not_Found) and an Id of another kind of record (Not_Authorized).
-    private static void checked(Id recordId, SObjectType kind) {
-        if (recordId == null) {
-            throw PW_AssignmentBooking.notFound('No record was given');
-        }
-        if (recordId.getSObjectType() != kind) {
-            throw PW_Exception.notAuthorized('The Id is not a ' + kind);
         }
     }
 

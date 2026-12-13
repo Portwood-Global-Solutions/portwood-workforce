@@ -105,8 +105,8 @@ private class PW_AssignmentPortalServiceTest {
             PW_AssignmentPortalTestKit.fake.blocked.clear();
             Assert.areEqual('PW_Error_Not_Found', refusal(me, gone.Id, null), 'a deleted shift');
             Assert.areEqual('PW_Error_Not_Found', refusal(me, null, null), 'no shift');
-            Assert.areEqual('PW_Error_Not_Authorized', refusal(me, ana.Id, null), 'an Id that is not a shift');
-            Assert.areEqual('PW_Error_Not_Authorized', refusal(me, invited.Id, null), 'an invite-only shift');
+            Assert.areEqual('PW_Error_Not_Found', refusal(me, ana.Id, null), 'an Id that is not a shift');
+            Assert.areEqual('PW_Error_Not_Found', refusal(me, invited.Id, null), 'an invite-only shift');
             Assert.areEqual('PW_Error_Asg_Not_Eligible', refusal(me, started.Id, null), 'a shift that started');
             Assert.areEqual('PW_Error_Asg_Not_Eligible', refusal(me, cancelled.Id, null), 'a cancelled shift');
             Assert.areEqual('PW_Error_Not_Authorized', refusal(null, open.Id, null), 'no session');

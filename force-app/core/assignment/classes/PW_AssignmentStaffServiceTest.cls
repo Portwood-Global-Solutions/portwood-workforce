@@ -514,6 +514,25 @@ private class PW_AssignmentStaffServiceTest {
         }
     }
 
+    @IsTest
+    static void noticeJobFillsAtMostFiftyShiftsACall() {
+        Set<Id> shiftIds = new Set<Id>();
+        String prefix = PW_Shift__c.SObjectType.getDescribe(SObjectDescribeOptions.DEFERRED).getKeyPrefix();
+        for (Integer i = 1; i <= 101; i++) {
+            shiftIds.add(Id.valueOf(prefix + String.valueOf(i).leftPad(12, '0')));
+        }
+        service();
+
+        System.runAs(runner()) {
+            Test.startTest();
+            new PW_AssignmentNotices.NoticeJob(new List<PW_TemplatedSendDto>(), shiftIds).execute(null);
+            Test.stopTest();
+        }
+
+        Assert.areEqual(101, doubles.promoted.size(), 'every shift is handed to the waitlist');
+        Assert.areEqual(3, doubles.promoteCalls, '50, 50, and 1 shift a call');
+    }
+
     private static PW_AssignmentRatingDto rating(Id assignmentId, Integer stars) {
         PW_AssignmentRatingDto dto = new PW_AssignmentRatingDto();
         dto.assignmentId = assignmentId;
