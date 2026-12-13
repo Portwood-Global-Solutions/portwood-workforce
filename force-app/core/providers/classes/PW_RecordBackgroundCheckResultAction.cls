@@ -1,8 +1,9 @@
 /**
  * The Flow action a background check adapter answers with. It is the only way results come in:
- * Portwood has no web endpoint and no shared secret for provider results. Each result must bring
- * back the Correlation ID from the Provider Request event. Takes any number of results and passes
- * them to `ProviderSlots.recordBackgroundCheckResults` 200 at a time.
+ * Portwood has no web endpoint and no shared secret for provider results. Only a user holding the
+ * `PW_Provider_Intake` custom permission may run it; anyone else gets every result back refused.
+ * Each result must bring back the Correlation ID from the Provider Request event. Takes any number
+ * of results and passes them to `ProviderSlots.recordBackgroundCheckResults` 200 at a time.
  */
 public with sharing class PW_RecordBackgroundCheckResultAction {
     /**
@@ -17,6 +18,12 @@ public with sharing class PW_RecordBackgroundCheckResultAction {
     )
     public static List<Result> record(List<Request> requests) {
         List<Result> outcomes = new List<Result>();
+        if (!FeatureManagement.checkPermission(PW_ProviderSlotsChecksService.INTAKE_PERMISSION)) {
+            for (Request request : requests) {
+                outcomes.add(outcome(request.checkId, false, PW_Exception.LABEL_NOT_AUTHORIZED));
+            }
+            return outcomes;
+        }
         List<PW_BackgroundCheckResultDto> chunk = new List<PW_BackgroundCheckResultDto>();
         for (Request request : requests) {
             chunk.add(request.toDto());
@@ -35,7 +42,8 @@ public with sharing class PW_RecordBackgroundCheckResultAction {
         List<Result> outcomes = new List<Result>();
         try {
             for (PW_RecordResultDto row : PW_ProviderSlotsServices.checks().recordBackgroundCheckResults(chunk)) {
-                outcomes.add(outcome(row.recordId, row.success == true, row.errorKey));
+                Boolean stored = row.success == true;
+                outcomes.add(outcome(row.recordId, stored, row.errorKey));
             }
         } catch (PW_Exception error) {
             for (PW_BackgroundCheckResultDto item : chunk) {

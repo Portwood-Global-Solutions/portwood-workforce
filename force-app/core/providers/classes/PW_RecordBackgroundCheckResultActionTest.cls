@@ -1,15 +1,16 @@
 /**
  * Tests for PW_RecordBackgroundCheckResultAction: the Flow action stores a result through the
- * Checks service, passes results on 200 at a time, and turns a refused batch into one outcome per
- * result.
+ * Checks service for a holder of the PW_Provider_Intake custom permission, refuses everyone else,
+ * passes results on 200 at a time, and turns a refused batch into one outcome per result.
  */
 @IsTest(testFor='ApexClass:PW_RecordBackgroundCheckResultAction')
 private class PW_RecordBackgroundCheckResultActionTest {
     private static final List<Integer> BATCH_SIZES = new List<Integer>();
     private static Boolean refuse = false;
 
+    // An admin holds the PW_Provider_Intake custom permission.
     private static User runner() {
-        return new User(Id = UserInfo.getUserId());
+        return PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' });
     }
 
     private static PW_RecordBackgroundCheckResultAction.Request clear(String key, Id checkId) {
@@ -42,7 +43,7 @@ private class PW_RecordBackgroundCheckResultActionTest {
                 )[0];
         }
         List<PW_RecordBackgroundCheckResultAction.Result> outcomes;
-        System.runAs(officer) {
+        System.runAs(runner()) {
             outcomes = PW_RecordBackgroundCheckResultAction.record(
                 new List<PW_RecordBackgroundCheckResultAction.Request>{
                     clear('flow-key', check.Id),
@@ -91,6 +92,27 @@ private class PW_RecordBackgroundCheckResultActionTest {
         Assert.areEqual(2, outcomes.size(), 'Both answered');
         Assert.isFalse(outcomes[1].success, 'Refused');
         Assert.areEqual('PW_Error_Too_Many', outcomes[1].errorKey, 'With the service reason');
+    }
+
+    @IsTest
+    static void aUserWithoutTheIntakePermissionIsRefused() {
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsChecksService', new ChecksDouble());
+        User officer = PW_TestDataFactory.createUser(
+            'Minimum Access - Salesforce',
+            new List<String>{ 'PW_Safety_Officer' }
+        );
+        Id checkId = PW_TestDataFactoryProviderSlots.backgroundCheck().insertMany(1)[0].Id;
+        List<PW_RecordBackgroundCheckResultAction.Result> outcomes;
+        System.runAs(officer) {
+            outcomes = PW_RecordBackgroundCheckResultAction.record(
+                new List<PW_RecordBackgroundCheckResultAction.Request>{ clear('a', checkId), clear('b', null) }
+            );
+        }
+        Assert.areEqual(2, outcomes.size(), 'Both answered');
+        Assert.isFalse(outcomes[0].success || outcomes[1].success, 'Both refused');
+        Assert.areEqual(PW_Exception.LABEL_NOT_AUTHORIZED, outcomes[0].errorKey, 'Not authorized');
+        Assert.areEqual(checkId, outcomes[0].recordId, 'Named by the check it asked for');
+        Assert.isTrue(BATCH_SIZES.isEmpty(), 'The service was never called');
     }
 
     /** The Checks part, faked: records each batch size and answers success, or refuses. */

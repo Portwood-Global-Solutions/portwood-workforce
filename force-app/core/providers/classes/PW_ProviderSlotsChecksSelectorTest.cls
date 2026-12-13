@@ -28,12 +28,8 @@ private class PW_ProviderSlotsChecksSelectorTest {
                 selector.selectByContactIds(new Set<Id>{ given[0].PW_Contact__c }).size(),
                 'By person: both checks share one person'
             );
-            List<PW_Background_Check__c> byKey = selector.selectByRequestIds(new Set<String>{ 'selector-key' });
-            Assert.areEqual(given[0].Id, byKey[0].Id, 'By Request ID');
-            Assert.isNotNull(byKey[0].PW_Contact__r.Name, 'With the person name');
             Assert.areEqual(1, selector.selectByStatuses(new Set<String>{ 'Needs Review' }).size(), 'By status');
             Assert.areEqual(given[1].Id, selector.selectForReview(given[1].Id)[0].Id, 'One for review');
-            Assert.isTrue(selector.selectSafetyOfficerIds().contains(officer.Id), 'The safety officers');
         }
     }
 

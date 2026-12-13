@@ -1,7 +1,8 @@
 /**
  * Tests for PW_ProviderSlotsChecksService: ordering checks with consent first, storing provider
- * results through Correlation IDs only, the safety officer's list, and the review with its
- * adverse-action waiting period. The Slots part and Messaging are test doubles.
+ * results through Correlation IDs of open requests only and for holders of the PW_Provider_Intake
+ * custom permission only, the safety officer's list, and the review with its adverse-action
+ * waiting period. The Slots part and Messaging are test doubles.
  */
 @IsTest(testFor='ApexClass:PW_ProviderSlotsChecksService, ApexClass:PW_ProviderSlotsChecksSystem')
 private class PW_ProviderSlotsChecksServiceTest {
@@ -21,6 +22,11 @@ private class PW_ProviderSlotsChecksServiceTest {
     private static User safetyOfficer() {
         owner = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Safety_Officer' });
         return owner;
+    }
+
+    // The user an adapter runs as: an admin holds the PW_Provider_Intake custom permission.
+    private static User adapter() {
+        return PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>{ 'PW_Admin' });
     }
 
     private static PW_IProviderSlotsChecksService service() {
@@ -147,6 +153,40 @@ private class PW_ProviderSlotsChecksServiceTest {
     }
 
     @IsTest
+    static void ordersTwoHundredChecksWithinBudget() {
+        install(true);
+        User officer = safetyOfficer();
+        List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+        List<Id> contactIds = new List<Id>();
+        for (Contact person : PW_TestDataFactory.createContacts(200)) {
+            contactIds.add(person.Id);
+            rows.add(
+                new Map<SObjectField, Object>{
+                    PW_Background_Check__c.PW_Contact__c => person.Id,
+                    PW_Background_Check__c.PW_Status__c => 'Consent Needed',
+                    PW_Background_Check__c.PW_Consent_Given_On__c => Datetime.now().addDays(-1)
+                }
+            );
+        }
+        checks(rows);
+        List<PW_ProviderRequestResultDto> results;
+        Integer queries;
+        Integer statements;
+        System.runAs(officer) {
+            Test.startTest();
+            results = service().requestBackgroundChecks(request(contactIds));
+            queries = Limits.getQueries();
+            statements = Limits.getDmlStatements();
+            Test.stopTest();
+        }
+        Assert.areEqual(200, results.size(), 'One result per person');
+        Assert.isTrue(results[199].published && results[0].requestKey != null, 'Every check published');
+        Assert.isTrue(queries <= 4, 'At most 4 SOQL, used ' + queries);
+        Assert.isTrue(statements <= 3, 'At most 3 DML, used ' + statements);
+        Assert.isTrue(SENT.isEmpty(), 'Everyone consented: no consent email');
+    }
+
+    @IsTest
     static void aCheckAlreadyOutIsReturnedNotOrderedAgain() {
         install(true);
         User officer = safetyOfficer();
@@ -214,19 +254,29 @@ private class PW_ProviderSlotsChecksServiceTest {
                 refusalOf(new ReviewCall(review(check.Id, 'Clear', null))),
                 'A coordinator cannot review'
             );
+            Assert.areEqual(
+                'PW_Error_Not_Authorized',
+                refusalOf(new RecordCall(new List<PW_BackgroundCheckResultDto>{ clearResult('key-0') })),
+                'Without the intake permission no result is stored'
+            );
         }
+        Assert.areEqual(
+            'Requested',
+            [SELECT PW_Status__c FROM PW_Background_Check__c WHERE Id = :check.Id WITH SYSTEM_MODE].PW_Status__c,
+            'The check is unchanged'
+        );
         Assert.areEqual(1, [SELECT COUNT() FROM PW_Background_Check__c WITH SYSTEM_MODE], 'No check saved');
     }
 
     @IsTest
     static void storesAResultFromTheAdapter() {
         install(true);
-        User officer = safetyOfficer();
+        safetyOfficer();
         PW_Background_Check__c check = requested(1)[0];
         PW_BackgroundCheckResultDto result = clearResult('key-0');
         result.checkId = check.Id;
         List<PW_RecordResultDto> outcomes;
-        System.runAs(officer) {
+        System.runAs(adapter()) {
             outcomes = service().recordBackgroundCheckResults(new List<PW_BackgroundCheckResultDto>{ result });
         }
         Assert.isTrue(outcomes[0].success, 'Stored');
@@ -246,7 +296,7 @@ private class PW_ProviderSlotsChecksServiceTest {
     @IsTest
     static void refusesUnknownReplayedAndUnconsentedResultsWithoutStoppingTheOthers() {
         install(true);
-        User officer = safetyOfficer();
+        safetyOfficer();
         List<PW_Background_Check__c> open = requested(2);
         PW_Background_Check__c done = checks(
             new List<Map<SObjectField, Object>>{
@@ -264,6 +314,8 @@ private class PW_ProviderSlotsChecksServiceTest {
         wrongCheck.checkId = done.Id;
         PW_BackgroundCheckResultDto badStatus = clearResult('key-1');
         badStatus.status = 'Lost';
+        PW_BackgroundCheckResultDto backwards = clearResult('key-1');
+        backwards.status = 'Requested';
         List<PW_BackgroundCheckResultDto> results = new List<PW_BackgroundCheckResultDto>{
             clearResult('key-0'),
             clearResult('not-a-real-request'),
@@ -272,11 +324,18 @@ private class PW_ProviderSlotsChecksServiceTest {
             clearResult('key-0'),
             wrongCheck,
             badStatus,
-            null
+            null,
+            backwards
         };
         List<PW_RecordResultDto> outcomes;
-        System.runAs(officer) {
+        String tooMany;
+        Integer none;
+        System.runAs(adapter()) {
             outcomes = service().recordBackgroundCheckResults(results);
+            tooMany = refusalOf(
+                new RecordCall(new List<PW_BackgroundCheckResultDto>(new PW_BackgroundCheckResultDto[201]))
+            );
+            none = service().recordBackgroundCheckResults(null).size();
         }
         Assert.isTrue(outcomes[0].success, 'A good result is stored');
         Assert.areEqual('PW_Error_Prv_Unknown_Request', outcomes[1].errorKey, 'Unknown Correlation ID');
@@ -291,18 +350,15 @@ private class PW_ProviderSlotsChecksServiceTest {
             [SELECT PW_Status__c FROM PW_Background_Check__c WHERE Id = :open[1].Id WITH SYSTEM_MODE].PW_Status__c,
             'A refused result changes nothing'
         );
-        Assert.areEqual(
-            'PW_Error_Too_Many',
-            refusalOf(new RecordCall(new List<PW_BackgroundCheckResultDto>(new PW_BackgroundCheckResultDto[201]))),
-            '201 results'
-        );
-        Assert.areEqual(0, service().recordBackgroundCheckResults(null).size(), 'No results, nothing');
+        Assert.areEqual('PW_Error_Validation', outcomes[8].errorKey, 'Requested is not a next step');
+        Assert.areEqual('PW_Error_Too_Many', tooMany, '201 results');
+        Assert.areEqual(0, none, 'No results, nothing');
     }
 
     @IsTest
     static void storesTwoHundredResultsWithinBudget() {
         install(true);
-        User officer = safetyOfficer();
+        safetyOfficer();
         requested(200);
         List<PW_BackgroundCheckResultDto> results = new List<PW_BackgroundCheckResultDto>();
         for (Integer i = 0; i < 200; i++) {
@@ -311,7 +367,7 @@ private class PW_ProviderSlotsChecksServiceTest {
         List<PW_RecordResultDto> outcomes;
         Integer queries;
         Integer statements;
-        System.runAs(officer) {
+        System.runAs(adapter()) {
             Test.startTest();
             outcomes = service().recordBackgroundCheckResults(results);
             queries = Limits.getQueries();
@@ -337,27 +393,29 @@ private class PW_ProviderSlotsChecksServiceTest {
         PW_Background_Check__c check = requested(1)[0];
         PW_BackgroundCheckResultDto result = clearResult('key-0');
         result.status = NEEDS_REVIEW;
-        System.runAs(officer) {
+        System.runAs(adapter()) {
             service().recordBackgroundCheckResults(new List<PW_BackgroundCheckResultDto>{ result });
         }
         Assert.isFalse(SENT.isEmpty(), 'The safety officers are told');
+        Set<Id> told = new Set<Id>();
         for (PW_TemplatedSendDto send : SENT) {
             Assert.areEqual('PW_Check_Needs_Review', send.templateKey, 'Needs review template');
             Assert.areEqual(check.Id, send.relatedRecordId, 'About the check');
-            Assert.isNotNull(send.userId, 'Sent to a staff user');
+            told.add(send.userId);
         }
+        Assert.isTrue(told.contains(officer.Id), 'Sent to the safety officer, whoever the adapter runs as');
     }
 
     @IsTest
     static void aFailedNoticeDoesNotUndoTheResult() {
         install(true);
         sendsFail = true;
-        User officer = PW_TestDataFactory.createUser('System Administrator', new List<String>{ 'PW_Safety_Officer' });
+        PW_TestDataFactory.createUser('System Administrator', new List<String>{ 'PW_Safety_Officer' });
         PW_Background_Check__c check = requested(1)[0];
         PW_BackgroundCheckResultDto result = clearResult('key-0');
         result.status = NEEDS_REVIEW;
         List<PW_RecordResultDto> outcomes;
-        System.runAs(officer) {
+        System.runAs(adapter()) {
             outcomes = service().recordBackgroundCheckResults(new List<PW_BackgroundCheckResultDto>{ result });
         }
         Assert.isTrue(outcomes[0].success, 'Still stored');

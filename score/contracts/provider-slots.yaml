@@ -248,7 +248,7 @@ operations:
     reads: [Contact, BackgroundCheck, ProviderAdapter]
     writes: [BackgroundCheck, Message]
     publishes: [ProviderRequest]
-    budget: { soql: 4, dml: 2, cpuMs: 2000 }
+    budget: { soql: 4, dml: 3, cpuMs: 2000 }
   recordBackgroundCheckResults:
     part: Checks
     summary: >-

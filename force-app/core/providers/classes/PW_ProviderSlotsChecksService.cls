@@ -5,8 +5,10 @@
  * Portwood never calls out. Ordering a check publishes a Provider Request event with a fresh
  * Correlation ID, saved as the check's Request ID; an adapter answers only through
  * `PW_RecordBackgroundCheckResultAction`, and a result must bring that ID back. A check keeps only
- * its status, dates, the provider's reference, and the Request ID, never a report. Everything runs
- * in user mode, so only safety officers and admins see or change checks.
+ * its status, dates, the provider's reference, and the Request ID, never a report. Ordering, lists,
+ * and reviews run in user mode, so only safety officers and admins see or change checks; results
+ * are stored by `PW_ProviderSlotsChecksSystem` for holders of the `PW_Provider_Intake` custom
+ * permission only.
  */
 public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderSlotsChecksService {
     /** The slot this part fills. */
@@ -30,20 +32,8 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
         'Expired'
     };
     private static final Set<String> OPEN_STATUSES = new Set<String>{ STATUS_REQUESTED, STATUS_IN_PROGRESS };
-    private static final String LABEL_REPLAYED = 'PW_Error_Prv_Replayed_Result';
-    /** Why a result for a check in each status is refused; open checks take results. */
-    private static final Map<String, String> REFUSAL_BY_STATUS = new Map<String, String>{
-        'Consent Needed' => 'PW_Error_Prv_Consent_Missing',
-        STATUS_CLEAR => LABEL_REPLAYED,
-        STATUS_REVIEW => LABEL_REPLAYED,
-        STATUS_NOT_ELIGIBLE => LABEL_REPLAYED,
-        'Cancelled' => LABEL_REPLAYED,
-        'Expired' => LABEL_REPLAYED
-    };
-    private static final Map<Boolean, String> ERROR_BY_SAVED = new Map<Boolean, String>{
-        true => null,
-        false => PW_Exception.LABEL_NOT_AUTHORIZED
-    };
+    /** The custom permission an adapter's user needs to store results. */
+    public static final String INTAKE_PERMISSION = 'PW_Provider_Intake';
     private static final String OUTCOME_CLEAR = 'Clear';
     private static final String OUTCOME_NOTICE = 'Pre-Adverse Notice';
     private static final Map<String, String> STATUS_BY_OUTCOME = new Map<String, String>{
@@ -54,7 +44,6 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
     private static final Integer DEFAULT_WAIT_DAYS = 5;
     private static final String LABEL_TOO_MANY = 'PW_Error_Too_Many';
     private static final String LABEL_NOT_READY = 'PW_Error_Prv_Slot_Not_Ready';
-    private static final String LABEL_UNKNOWN = 'PW_Error_Prv_Unknown_Request';
     private static final String LABEL_NOT_FOUND = 'PW_Error_Not_Found';
     private static final String LABEL_WAITING = 'PW_Error_Prv_Waiting_Period';
     private static final String LOG_SOURCE = 'PW_ProviderSlotsChecksService';
@@ -72,14 +61,20 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
     }
 
     /**
-     * Stores results from a provider: status, dates, and the provider's reference only. Each
-     * result must bring back the Correlation ID Portwood sent; one bad result never stops the
-     * others. A Needs Review result tells the safety officers.
+     * Stores results from a provider: status, dates, and the provider's reference only. Only a
+     * holder of the `PW_Provider_Intake` custom permission may call it. Each result must bring back
+     * the Correlation ID of an open request and move the check to an allowed next status; one bad
+     * result never stops the others. A Needs Review result tells the safety officers.
      * @param results the results, at most 200
      * @return one outcome per result, in order
      */
     public List<PW_RecordResultDto> recordBackgroundCheckResults(List<PW_BackgroundCheckResultDto> results) {
-        return new Intake(results).run();
+        require(FeatureManagement.checkPermission(INTAKE_PERMISSION), PW_Exception.LABEL_NOT_AUTHORIZED);
+        List<PW_BackgroundCheckResultDto> items = results ?? new List<PW_BackgroundCheckResultDto>();
+        require(items.size() <= MAX_ITEMS, LABEL_TOO_MANY);
+        PW_ProviderSlotsChecksSystem.Recorded recorded = PW_ProviderSlotsChecksSystem.recordResults(items);
+        tellSafetyOfficers(recorded.needsReview);
+        return recorded.outcomes;
     }
 
     /**
@@ -173,14 +168,27 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
         }
     }
 
-    private static PW_ProviderRequestResultDto requestResult(Id checkId, String requestKey) {
-        PW_ProviderRequestResultDto row = new PW_ProviderRequestResultDto();
-        row.requestKey = requestKey;
-        row.slot = SLOT;
-        row.recordId = checkId;
-        row.action = 'Order';
-        row.published = false;
-        return row;
+    private static void tellSafetyOfficers(Map<Id, String> names) {
+        if (names.isEmpty()) {
+            return;
+        }
+        try {
+            String base = URL.getOrgDomainUrl().toExternalForm() + '/';
+            List<PW_TemplatedSendDto> sends = new List<PW_TemplatedSendDto>();
+            for (Id officerId : PW_ProviderSlotsChecksSystem.safetyOfficerIds()) {
+                for (Id checkId : names.keySet()) {
+                    PW_TemplatedSendDto notice = send(null, 'PW_Check_Needs_Review', checkId);
+                    notice.userId = officerId;
+                    notice.mergeValues.put('who', names.get(checkId));
+                    notice.mergeValues.put('link', base + checkId);
+                    sends.add(notice);
+                }
+            }
+            deliver(sends);
+        } catch (Exception error) {
+            // The results are already stored; a notice that fails must not undo them.
+            PW_ErrorLog.log(LOG_SOURCE, error);
+        }
     }
 
     /** One call to requestBackgroundChecks. */
@@ -214,7 +222,10 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
             List<PW_Background_Check__c> toSave = new List<PW_Background_Check__c>(toOrder);
             toSave.addAll(toAsk);
             Database.upsert(toSave, AccessLevel.USER_MODE);
-            order(adapter);
+            List<PW_ProviderRequestResultDto> sent = PW_ProviderSlotsChecksSystem.order(toOrder, adapter);
+            for (Integer i = 0; i < sent.size(); i++) {
+                results.put(toOrder[i].PW_Contact__c, sent[i]);
+            }
             askForConsent();
             List<PW_ProviderRequestResultDto> ordered = new List<PW_ProviderRequestResultDto>();
             for (Id contactId : contactIds) {
@@ -248,37 +259,6 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
             }
         }
 
-        private void order(String adapter) {
-            Map<Id, String> requestIds = new Map<Id, String>();
-            List<PW_Provider_Request__e> events = new List<PW_Provider_Request__e>();
-            List<PW_ProviderRequestResultDto> rows = new List<PW_ProviderRequestResultDto>();
-            for (PW_Background_Check__c check : toOrder) {
-                String key = EncodingUtil.convertToHex(Crypto.generateAesKey(128));
-                requestIds.put(check.Id, key);
-                events.add(requestEvent(check, adapter, key));
-                rows.add(requestResult(check.Id, key));
-                results.put(check.PW_Contact__c, rows[rows.size() - 1]);
-            }
-            PW_ProviderSlotsChecksSystem.saveRequestIds(requestIds);
-            List<Database.SaveResult> published = EventBus.publish(events);
-            for (Integer i = 0; i < published.size(); i++) {
-                rows[i].published = published[i].isSuccess();
-            }
-        }
-
-        private PW_Provider_Request__e requestEvent(PW_Background_Check__c check, String adapter, String key) {
-            return new PW_Provider_Request__e(
-                PW_Slot__c = SLOT,
-                PW_Adapter_Name__c = adapter,
-                PW_Action__c = 'Order',
-                PW_Record_Id__c = check.Id,
-                PW_Correlation_Id__c = key,
-                PW_Payload_Json__c = JSON.serialize(
-                    new Map<String, Object>{ 'packageName' => check.PW_Package_Name__c }
-                )
-            );
-        }
-
         private void askForConsent() {
             if (toAsk.isEmpty()) {
                 return;
@@ -286,7 +266,7 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
             String link = (PW_PortalAddress.baseUrl() ?? '') + '/#/waivers';
             List<PW_TemplatedSendDto> sends = new List<PW_TemplatedSendDto>();
             for (PW_Background_Check__c check : toAsk) {
-                PW_ProviderRequestResultDto row = requestResult(check.Id, null);
+                PW_ProviderRequestResultDto row = PW_ProviderSlotsChecksSystem.requestResult(check.Id, null);
                 row.action = 'Consent';
                 results.put(check.PW_Contact__c, row);
                 PW_TemplatedSendDto consent = send(check.PW_Contact__c, 'PW_Check_Consent_Request', check.Id);
@@ -314,7 +294,7 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
         }
 
         private PW_ProviderRequestResultDto openResult() {
-            return requestResult(open.Id, open.PW_Request_Id__c);
+            return PW_ProviderSlotsChecksSystem.requestResult(open.Id, open.PW_Request_Id__c);
         }
 
         private PW_Background_Check__c next(Id contactId, String packageName, String adapter) {
@@ -330,120 +310,6 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
                 check.PW_Requested_On__c = Datetime.now();
             }
             return check;
-        }
-    }
-
-    /** One call to recordBackgroundCheckResults. */
-    private inherited sharing class Intake {
-        private final List<PW_BackgroundCheckResultDto> items;
-        private final Map<String, PW_Background_Check__c> byKey = new Map<String, PW_Background_Check__c>();
-        private final Set<String> used = new Set<String>();
-        private final List<PW_RecordResultDto> outcomes = new List<PW_RecordResultDto>();
-        private final List<PW_Background_Check__c> updates = new List<PW_Background_Check__c>();
-        private final List<PW_RecordResultDto> updateRows = new List<PW_RecordResultDto>();
-        private final Map<Boolean, List<Id>> reviewIds = new Map<Boolean, List<Id>>{
-            true => new List<Id>(),
-            false => new List<Id>()
-        };
-
-        private Intake(List<PW_BackgroundCheckResultDto> results) {
-            this.items = results ?? new List<PW_BackgroundCheckResultDto>();
-        }
-
-        private List<PW_RecordResultDto> run() {
-            require(items.size() <= MAX_ITEMS, LABEL_TOO_MANY);
-            Set<String> keys = new Set<String>();
-            for (PW_BackgroundCheckResultDto item : items) {
-                keys.add(item?.requestKey);
-            }
-            for (PW_Background_Check__c check : SELECTOR.selectByRequestIds(keys)) {
-                byKey.put(check.PW_Request_Id__c, check);
-            }
-            for (PW_BackgroundCheckResultDto item : items) {
-                judge(item);
-            }
-            List<Database.SaveResult> saved = Database.update(updates, false, AccessLevel.USER_MODE);
-            for (Integer i = 0; i < saved.size(); i++) {
-                updateRows[i].success = saved[i].isSuccess();
-                updateRows[i].errorKey = ERROR_BY_SAVED.get(saved[i].isSuccess());
-                reviewIds.get(saved[i].isSuccess() && updates[i].PW_Status__c == STATUS_REVIEW).add(updates[i].Id);
-            }
-            tellSafetyOfficers(reviewIds.get(true));
-            return outcomes;
-        }
-
-        private void judge(PW_BackgroundCheckResultDto item) {
-            PW_Background_Check__c check = byKey.get(item?.requestKey);
-            String errorKey = matchRefusal(item, check) ?? contentRefusal(item);
-            PW_RecordResultDto row = new PW_RecordResultDto();
-            row.recordId = check?.Id;
-            row.success = errorKey == null;
-            row.errorKey = errorKey;
-            outcomes.add(row);
-            if (errorKey == null) {
-                used.add(item.requestKey);
-                updates.add(applied(check.Id, item));
-                updateRows.add(row);
-            }
-        }
-
-        private String matchRefusal(PW_BackgroundCheckResultDto item, PW_Background_Check__c check) {
-            if (check == null || (item.checkId ?? check.Id) != check.Id) {
-                return LABEL_UNKNOWN;
-            }
-            return used.contains(item.requestKey) ? LABEL_REPLAYED : REFUSAL_BY_STATUS.get(check.PW_Status__c);
-        }
-
-        private String contentRefusal(PW_BackgroundCheckResultDto item) {
-            if (RESULT_STATUSES.contains(item.status) && (item.providerReference?.length() ?? 0) <= 255) {
-                return null;
-            }
-            return PW_Exception.LABEL_VALIDATION;
-        }
-
-        private PW_Background_Check__c applied(Id checkId, PW_BackgroundCheckResultDto item) {
-            PW_Background_Check__c change = new PW_Background_Check__c(
-                Id = checkId,
-                PW_Status__c = item.status,
-                PW_Expires_On__c = item.expiresOn,
-                PW_Provider_Ref__c = item.providerReference
-            );
-            if (!OPEN_STATUSES.contains(item.status)) {
-                Date completed = item.completedOn ?? Date.today();
-                change.PW_Completed_On__c = Datetime.newInstance(completed, Time.newInstance(12, 0, 0, 0));
-            }
-            return change;
-        }
-
-        private void tellSafetyOfficers(List<Id> checkIds) {
-            if (checkIds.isEmpty()) {
-                return;
-            }
-            try {
-                deliver(reviewSends(checkIds));
-            } catch (Exception error) {
-                // The results are already stored; a notice that fails must not undo them.
-                PW_ErrorLog.log(LOG_SOURCE, error);
-            }
-        }
-
-        private List<PW_TemplatedSendDto> reviewSends(List<Id> checkIds) {
-            Map<Id, String> names = new Map<Id, String>();
-            for (PW_Background_Check__c check : byKey.values()) {
-                names.put(check.Id, check.PW_Contact__r?.Name);
-            }
-            String base = URL.getOrgDomainUrl().toExternalForm() + '/';
-            List<PW_TemplatedSendDto> sends = new List<PW_TemplatedSendDto>();
-            for (Id officerId : SELECTOR.selectSafetyOfficerIds()) {
-                for (Id checkId : checkIds) {
-                    PW_TemplatedSendDto notice = send(null, 'PW_Check_Needs_Review', checkId);
-                    notice.userId = officerId;
-                    notice.mergeValues.put('who', names.get(checkId));
-                    notice.mergeValues.put('link', base + checkId);
-                    sends.add(notice);
-                }
-            }
-            return sends;
         }
     }
 

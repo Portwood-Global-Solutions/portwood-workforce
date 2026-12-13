@@ -561,6 +561,11 @@ objects:
     plural: Provider Adapters
     description: Which adapter fills each provider slot. Manual adapters ship with Portwood; an outside package adds its own row.
     visibility: Public
+    # getSlotStatuses reads the adapter catalog for every staff caller the contract lists.
+    access:
+      coordinator: R
+      eventStaff: R
+      safetyOfficer: R
     fields:
       PW_Slot__c:
         type: Picklist

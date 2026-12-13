@@ -1,14 +1,12 @@
 /**
- * Every query the Checks part of the ProviderSlots service runs: a person's earlier checks, the
- * checks a provider's results name, the checks a safety officer sees, and the safety officers to
- * tell. Every query runs in user mode with bind variables, so a coordinator or anyone else without
- * Background Check access reads nothing.
+ * The user-mode queries of the Checks part of the ProviderSlots service: a person's earlier checks
+ * and the checks a safety officer sees. Every query runs in user mode with bind variables, so a
+ * coordinator or anyone else without Background Check access reads nothing. Result intake reads
+ * through `PW_ProviderSlotsChecksSystem`.
  */
 public inherited sharing class PW_ProviderSlotsChecksSelector {
     /** The most checks one list returns. */
     public static final Integer MAX_ROWS = 2000;
-    /** The permission set group whose members review background checks. */
-    public static final String SAFETY_OFFICER_GROUP = 'PW_Safety_Officer';
 
     /**
      * Reads the checks already on file for some people, newest first, to find consent and open
@@ -23,21 +21,6 @@ public inherited sharing class PW_ProviderSlotsChecksSelector {
             WHERE PW_Contact__c IN :contactIds
             WITH USER_MODE
             ORDER BY CreatedDate DESC, Id DESC
-            LIMIT :MAX_ROWS
-        ];
-    }
-
-    /**
-     * Reads the checks whose Request ID matches the Correlation IDs a provider sent back.
-     * @param requestIds the Correlation IDs
-     * @return the matching checks with the person's name
-     */
-    public List<PW_Background_Check__c> selectByRequestIds(Set<String> requestIds) {
-        return [
-            SELECT Id, PW_Contact__c, PW_Contact__r.Name, PW_Status__c, PW_Request_Id__c, PW_Completed_On__c
-            FROM PW_Background_Check__c
-            WHERE PW_Request_Id__c IN :requestIds
-            WITH USER_MODE
             LIMIT :MAX_ROWS
         ];
     }
@@ -92,23 +75,5 @@ public inherited sharing class PW_ProviderSlotsChecksSelector {
             WITH USER_MODE
             LIMIT 1
         ];
-    }
-
-    /**
-     * Reads the active users who hold the Portwood Safety Officer group.
-     * @return their user Ids
-     */
-    public Set<Id> selectSafetyOfficerIds() {
-        Set<Id> userIds = new Set<Id>();
-        for (PermissionSetAssignment assignment : [
-            SELECT AssigneeId
-            FROM PermissionSetAssignment
-            WHERE PermissionSetGroup.DeveloperName = :SAFETY_OFFICER_GROUP AND Assignee.IsActive = TRUE
-            WITH USER_MODE
-            LIMIT :MAX_ROWS
-        ]) {
-            userIds.add(assignment.AssigneeId);
-        }
-        return userIds;
     }
 }
