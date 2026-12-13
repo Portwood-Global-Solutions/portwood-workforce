@@ -1,5 +1,5 @@
 /**
- * Tests for PW_PortalAddress: Portal Address is used only on the org's own site domains (red team
+ * Tests for PW_PortalAddress: Portal Address is used only on the portal site's domains (red team
  * note R2).
  */
 @IsTest(testFor='ApexClass:PW_PortalAddress')

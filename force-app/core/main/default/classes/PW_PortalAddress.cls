@@ -2,10 +2,11 @@
  * The portal's web address, which sign-in links open (red team RT-08 and note R2).
  *
  * Portal Address in Portwood Settings wins when it is set, but only when it is an https address
- * on one of this org's own site domains (the `Domain` records Setup lists under Domains). A value
- * on any other host, such as a mistyped one, is refused before each use, so no sign-in link (and
- * the one-time value in it) can go to a host the org does not own; sign-in emails stop and the
- * email job logs why. The settings screen must also refuse such a value when it is saved, with
+ * on one of the domains that serve the Portwood portal site (its domains under Setup, Domains,
+ * custom domains included). A value on any other host, such as a mistyped one, the org's
+ * Salesforce Sites domain, or another site's domain, is refused before each use, so no sign-in
+ * link (and the one-time value in it) goes to a host that does not serve the portal; sign-in
+ * emails stop and the email job logs why. The settings screen must also refuse such a value when it is saved, with
  * `isOrgSiteAddress`. When Portal Address is blank, the address is the secure URL of the active
  * Portwood portal site. Never the org's internal domain, the site's Visualforce path, or anything
  * from the request.
@@ -19,7 +20,7 @@ public inherited sharing class PW_PortalAddress {
     private static final Pattern HTTPS_ADDRESS = Pattern.compile('https://([A-Za-z0-9.-]+)(/[^\\s#?]*)?');
 
     /**
-     * The portal's address, from Portal Address when it is on an org site domain, or from the
+     * The portal's address, from Portal Address when it is on a portal site domain, or from the
      * active portal site when Portal Address is blank.
      * @return the https address, or null when there is none (or Portal Address is not allowed)
      */
@@ -29,8 +30,8 @@ public inherited sharing class PW_PortalAddress {
     }
 
     /**
-     * Says whether an address may be used as Portal Address: https, on one of this org's own site
-     * domains, with no user name, port, query, or fragment.
+     * Says whether an address may be used as Portal Address: https, on a domain that serves the
+     * portal site, with no user name, port, query, or fragment.
      * @param address the address to check
      * @return true when the address may be used
      */

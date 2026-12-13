@@ -1,45 +1,96 @@
 // Tests for the security script check: node --test tools/generators/security-todo/security-todo.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkCards, scanSource } from './lib.ts';
+import { checkTodos, openFindings, scanCommandLines, scanSource } from './lib.ts';
 
-test('a todo test tagged with a card is allowed', () => {
+const REPORT = [
+    '| ID | Severity | Type | Title | Where | Proven | Status |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+    '| RT-06 | Medium | Takeover | Login | spike | Live | Open: its scripts are test.todo for card POR-001 |',
+    '| RT-07 | Medium | Abuse | Flood | x | Live | Fixed, verified |',
+    '| RT-13 | Low | Enumeration | Timing | x | Live | Open |'
+].join('\n');
+const OPEN = openFindings(REPORT);
+const STATUSES = new Map([
+    ['POR-001', 'todo'],
+    ['ASG-001', 'todo']
+]);
+
+test('a todo test for an open finding, tagged with the card its row names, is allowed', () => {
     const scanned = scanSource('a.test.ts', "test.todo('[RT-06] limits logins @card:POR-001', async () => {});");
     assert.deepEqual(scanned.problems, []);
-    assert.deepEqual(scanned.todos, [
-        { file: 'a.test.ts', title: '[RT-06] limits logins @card:POR-001', cards: ['POR-001'] }
-    ]);
+    assert.equal(scanned.todos.length, 1);
+    assert.equal(scanned.todos[0].finding, 'RT-06');
+    assert.deepEqual(checkTodos(scanned.todos, STATUSES, OPEN), []);
 });
 
-test('a todo test without a card, and every other kind of skip, is refused', () => {
-    const source = [
-        "test.todo('no card here', () => {});",
-        'test.todo(title, () => {});',
+test('the report table gives only the open findings', () => {
+    assert.deepEqual([...OPEN.keys()], ['RT-06', 'RT-13']);
+});
+
+test('a todo test for a fixed finding, an unmapped card, no finding, or a done card is refused', () => {
+    const titles = [
+        '[RT-07] fixed finding @card:POR-001',
+        '[RT-13] open but its row names no card @card:POR-001',
+        '[RT-06] wrong card @card:ASG-001',
+        'no finding @card:POR-001',
+        '[RT-06] no card'
+    ];
+    const todos = titles.flatMap((title) => scanSource('b.test.ts', `test.todo('${title}', () => {});`).todos);
+    const problems = checkTodos(todos, STATUSES, OPEN);
+    assert.equal(problems.length, titles.length, problems.join('\n'));
+    assert.match(problems[0], /RT-07 is not Open/);
+    assert.match(problems[1], /does not name POR-001/);
+    assert.match(problems[2], /does not name ASG-001/);
+    const held = scanSource('c.test.ts', "test.todo('[RT-06] x @card:POR-001', () => {});").todos;
+    const done = checkTodos(held, new Map([['POR-001', 'done']]), OPEN);
+    assert.match(done[0], /POR-001 is marked status: done/);
+});
+
+test('every other way to skip a test, or part of one, is refused', () => {
+    const cases = [
         "test.skip('skipped', () => {});",
         "test.only('only', () => {});",
-        "test('option', { skip: true }, () => {});",
-        "test('reason', { todo: 'later' }, () => {});",
-        "test('self', (t) => { t.skip('no'); });"
-    ].join('\n');
-    const scanned = scanSource('b.test.ts', source);
-    assert.equal(scanned.todos.length, 0);
-    assert.equal(scanned.problems.length, 7, scanned.problems.join('\n'));
-    assert.match(scanned.problems[0], /b\.test\.ts:1: .*names no card/);
-});
-
-test('plain tests and words like skipped are not flagged', () => {
-    const scanned = scanSource('c.test.ts', "test('nothing is skipped', async () => { const todoList = []; });");
-    assert.deepEqual(scanned, { todos: [], problems: [] });
-});
-
-test('a card marked done with a todo test left fails, as does an unknown card', () => {
-    const todos = [
-        { file: 'a.test.ts', title: 'one @card:POR-001', cards: ['POR-001'] },
-        { file: 'a.test.ts', title: 'two @card:XYZ-999', cards: ['XYZ-999'] }
+        "describe.skip('group', () => {});",
+        "test('literal option', { skip: true }, () => {});",
+        "test('variable option', { skip: !process.env.PW_SITE_URL }, () => {});",
+        "test('shorthand option', { todo }, () => {});",
+        "test('spread options', { ...options }, () => {});",
+        "test('options from a variable', options, () => {});",
+        "test('early return', async () => { if (!process.env.X) { return; } assert.ok(false); });",
+        "test('self skip', (t) => { t.skip('no'); });",
+        "test('run only', (t) => { t.runOnly(true); });",
+        "test('subtest', async (t) => { await t.test('inner', { skip: true }, () => {}); });",
+        'test(title, () => {});'
     ];
-    assert.deepEqual(checkCards(todos.slice(0, 1), new Map([['POR-001', 'todo']])), []);
-    const problems = checkCards(todos, new Map([['POR-001', 'done']]));
-    assert.equal(problems.length, 2);
-    assert.match(problems[0], /POR-001 is marked status: done/);
-    assert.match(problems[1], /XYZ-999, which is not in score\/tasks/);
+    for (const source of cases) {
+        assert.ok(scanSource('d.test.ts', source).problems.length > 0, `not caught: ${source}`);
+    }
+});
+
+test('plain tests, template titles, regex .test(), and returns in nested functions are fine', () => {
+    const source = [
+        "test('plain', async () => { const ok = /x/.test('x'); assert.ok(ok); });",
+        'test(`[guard] ${name}`, () => { const pick = (n) => { return n * 2; }; assert.equal(pick(1), 2); });',
+        "test('arrow body', () => assert.ok(true));",
+        'const helper = () => { return 1; };'
+    ].join('\n');
+    assert.deepEqual(scanSource('e.test.ts', source), { todos: [], problems: [] });
+});
+
+test('a command line that narrows the security run is refused', () => {
+    const text = [
+        'node --test --test-concurrency=1 tests/security/api/',
+        'node --test --test-name-pattern="RT-0" tests/security/api/',
+        'node --test --test-skip-pattern=RT-03 tests/security/api/',
+        '"security": "node --test --test-only tests/security/api/"',
+        'npx playwright test tests/security --grep-invert RT',
+        'NODE_OPTIONS="--test-skip-pattern=RT" npm run security',
+        'Grep patterns are not allowed here (prose about tests/security).'
+    ].join('\n');
+    const problems = scanCommandLines('f.md', text);
+    assert.deepEqual(
+        problems.map((problem) => Number(problem.split(':')[1])),
+        [2, 3, 4, 5, 6]
+    );
 });

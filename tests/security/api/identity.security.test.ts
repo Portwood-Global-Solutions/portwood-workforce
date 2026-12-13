@@ -152,14 +152,14 @@ test('[RT-04] staff must not be able to read a live sign-in code back out of its
     } catch {
         row = undefined; // the field is not readable: the secure outcome
     }
-    if (!row?.code) {
-        return;
-    }
+    // With nothing readable there is nothing to reverse, and the empty code below cannot sign in.
+    const emailDigest = row?.email ?? '';
+    const codeDigest = row?.code ?? '';
     const started = performance.now();
     let recovered = '';
-    for (let n = 0; n < 1_000_000 && !recovered; n++) {
+    for (let n = 0; codeDigest && n < 1_000_000 && !recovered; n++) {
         const code = String(n).padStart(6, '0');
-        if (createHash('sha256').update(`${row.email}:${code}`).digest('hex') === row.code) {
+        if (createHash('sha256').update(`${emailDigest}:${code}`).digest('hex') === codeDigest) {
             recovered = code;
         }
     }

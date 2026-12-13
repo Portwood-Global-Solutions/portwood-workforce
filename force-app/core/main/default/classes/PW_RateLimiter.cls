@@ -32,9 +32,7 @@ public inherited sharing class PW_RateLimiter {
      * @return for each subject, true when the request is allowed
      */
     public static Map<String, Boolean> tryAcquire(List<String> keys, Integer max, Integer windowSeconds) {
-        if (keys == null || keys.isEmpty()) {
-            throw new PW_Exception('tryAcquire needs at least one key');
-        }
+        require(keys != null && !keys.isEmpty(), 'tryAcquire needs at least one key');
         Map<String, Integer> limitByKey = new Map<String, Integer>();
         for (String key : keys) {
             limitByKey.put(key, max);
@@ -49,9 +47,7 @@ public inherited sharing class PW_RateLimiter {
      * @return for each subject, true when the request is allowed
      */
     public static Map<String, Boolean> tryAcquire(Map<String, Integer> limitByKey, Integer windowSeconds) {
-        if (limitByKey == null || limitByKey.isEmpty()) {
-            throw new PW_Exception('tryAcquire needs at least one key');
-        }
+        require(limitByKey != null && !limitByKey.isEmpty(), 'tryAcquire needs at least one key');
         List<Rule> rules = new List<Rule>();
         for (String key : limitByKey.keySet()) {
             rules.add(new Rule(key, limitByKey.get(key), windowSeconds));
@@ -83,7 +79,7 @@ public inherited sharing class PW_RateLimiter {
      * @param rule a rule passed to `tryAcquire` in this transaction
      */
     public static void refund(Rule rule) {
-        if (rule.count == null) {
+        if (rule.counted != true) {
             return;
         }
         List<PW_Rate_Limit_Bucket__c> buckets = PW_RateLimitSystem.lockBuckets(
@@ -94,7 +90,13 @@ public inherited sharing class PW_RateLimiter {
         }
         buckets[0].PW_Count__c = Math.max(0, buckets[0].PW_Count__c - rule.cost);
         PW_RateLimitSystem.saveBuckets(buckets);
-        rule.count = null;
+        rule.counted = false;
+    }
+
+    private static void require(Boolean valid, String message) {
+        if (!valid) {
+            throw new PW_Exception(message);
+        }
     }
 
     /**
@@ -111,14 +113,10 @@ public inherited sharing class PW_RateLimiter {
          */
         @TestVisible
         Tally(List<Rule> rules) {
-            if (rules == null || rules.isEmpty()) {
-                throw new PW_Exception('tryAcquire needs at least one rule');
-            }
+            require(rules != null && !rules.isEmpty(), 'tryAcquire needs at least one rule');
             for (Rule rule : rules) {
                 String digest = PW_Digest.sha256Hex(rule.key);
-                if (ruleByDigest.containsKey(digest)) {
-                    throw new PW_Exception('Each rate limit key may appear once');
-                }
+                require(!ruleByDigest.containsKey(digest), 'Each rate limit key may appear once');
                 ruleByDigest.put(digest, rule);
             }
         }
@@ -153,7 +151,9 @@ public inherited sharing class PW_RateLimiter {
                     buckets.add(count(digest, bucketByDigest.get(digest)));
                 }
             }
-            Boolean othersAllowed = othersAllowed();
+            // On the first pass only the other rules have answers yet. On a retry, an after-others
+            // rule that was over its own limit also counts here, which keeps it refused.
+            Boolean othersAllowed = !allowedByDigest.values().contains(false);
             for (String digest : later) {
                 // Counted only when the request passed every other rule, so a refused request
                 // never uses up a limit shared with everyone.
@@ -165,23 +165,14 @@ public inherited sharing class PW_RateLimiter {
             return PW_RateLimitSystem.saveBuckets(buckets);
         }
 
+        // Every rule that is reached saves its row, even one that adds nothing, so requests that
+        // count nothing do the same database work as requests that do (red team RT-13).
         private PW_Rate_Limit_Bucket__c count(String digest, PW_Rate_Limit_Bucket__c locked) {
-            Rule rule = ruleByDigest.get(digest);
             PW_Rate_Limit_Bucket__c bucket = locked == null
                 ? new PW_Rate_Limit_Bucket__c(PW_Bucket_Digest__c = digest)
                 : locked;
-            rule.countHit(bucket, Datetime.now());
-            allowedByDigest.put(digest, bucket.PW_Count__c <= rule.max);
+            allowedByDigest.put(digest, ruleByDigest.get(digest).countHit(bucket, Datetime.now()));
             return bucket;
-        }
-
-        private Boolean othersAllowed() {
-            for (String digest : ruleByDigest.keySet()) {
-                if (!ruleByDigest.get(digest).countsAfterOthers && allowedByDigest.get(digest) != true) {
-                    return false;
-                }
-            }
-            return true;
         }
 
         /**
@@ -215,9 +206,15 @@ public inherited sharing class PW_RateLimiter {
         public Integer cost { get; private set; }
         /** True when this rule counts only requests every other rule in the call allowed. */
         public Boolean countsAfterOthers { get; private set; }
-        /** The subject's count after `tryAcquire` counted this rule; null when it did not count it. */
+        /** The subject's count after `tryAcquire` reached this rule; null when it never did. */
         public Decimal count { get; private set; }
+        /** True when `tryAcquire` added this rule's cost to the subject's count. */
+        public Boolean counted { get; private set; }
         private Datetime countedWindowStart;
+        private Boolean countsOnlyAllowed = false;
+        private Boolean countsNothing = false;
+        private Rule firstOf;
+        private Integer reserved = 0;
 
         /**
          * Builds a rule that counts one request.
@@ -226,9 +223,10 @@ public inherited sharing class PW_RateLimiter {
          * @param windowSeconds the window length in seconds, at least 1
          */
         public Rule(String key, Integer max, Integer windowSeconds) {
-            if (String.isBlank(key) || !isPositive(max) || !isPositive(windowSeconds)) {
-                throw new PW_Exception('Each rate limit needs a key, a max, and a window of at least 1');
-            }
+            require(
+                String.isNotBlank(key) && isPositive(max) && isPositive(windowSeconds),
+                'Each rate limit needs a key, a max, and a window of at least 1'
+            );
             this.key = key;
             this.max = max;
             this.windowSeconds = windowSeconds;
@@ -249,14 +247,53 @@ public inherited sharing class PW_RateLimiter {
         }
 
         /**
+         * Counts a request only when it is within the limit. By default a refused request is
+         * counted too, so a caller who keeps trying stays blocked; a limit shared by everyone,
+         * such as the org's daily emails, must not be used up by requests it refused.
+         * @return this rule
+         */
+        public Rule onlyAllowed() {
+            this.countsOnlyAllowed = true;
+            return this;
+        }
+
+        /**
+         * Answers as if counting, but adds nothing. The subject's row is still locked and saved,
+         * so a request that must not count (such as one for an address that belongs to no one)
+         * does the same database work as one that does (red team RT-13).
+         * @return this rule
+         */
+        public Rule countNothing() {
+            this.countsNothing = true;
+            return this;
+        }
+
+        /**
+         * Keeps part of the limit for requests that are the first in another rule's window, such
+         * as each address's first email of the day: any other request is allowed only up to
+         * `max - reserved`. The other rule must be in the same call and counted before this one,
+         * so this rule must be `afterOthers` and the other must not.
+         * @param first the rule whose first request in a window may use the kept part
+         * @param reservedRequests how much of the limit to keep, from 0 to max - 1
+         * @return this rule
+         */
+        public Rule keepForFirst(Rule first, Integer reservedRequests) {
+            require(
+                first != null && reservedRequests != null && reservedRequests >= 0 && reservedRequests < max,
+                'A rate limit can keep from 0 to max - 1 for first requests'
+            );
+            this.firstOf = first;
+            this.reserved = reservedRequests;
+            return this;
+        }
+
+        /**
          * Counts several requests at once, such as a batch of emails.
          * @param requests how many requests to count, at least 1
          * @return this rule
          */
         public Rule withCost(Integer requests) {
-            if (!isPositive(requests)) {
-                throw new PW_Exception('A rate limit cost must be at least 1');
-            }
+            require(isPositive(requests), 'A rate limit cost must be at least 1');
             this.cost = requests;
             return this;
         }
@@ -265,8 +302,9 @@ public inherited sharing class PW_RateLimiter {
          * Counts this rule's requests on a bucket, starting a new window when the last one ended.
          * @param bucket the bucket
          * @param now the time of the request
+         * @return true when the request is within the limit
          */
-        private void countHit(PW_Rate_Limit_Bucket__c bucket, Datetime now) {
+        private Boolean countHit(PW_Rate_Limit_Bucket__c bucket, Datetime now) {
             Boolean windowOver =
                 bucket.PW_Window_Start__c == null ||
                 bucket.PW_Count__c == null ||
@@ -275,9 +313,20 @@ public inherited sharing class PW_RateLimiter {
                 bucket.PW_Window_Start__c = now;
                 bucket.PW_Count__c = 0;
             }
-            bucket.PW_Count__c += cost;
+            Boolean allowed = bucket.PW_Count__c + cost <= limitNow();
+            counted = !countsNothing && (allowed || !countsOnlyAllowed);
+            if (counted) {
+                bucket.PW_Count__c += cost;
+            }
             count = bucket.PW_Count__c;
             countedWindowStart = bucket.PW_Window_Start__c;
+            return allowed;
+        }
+
+        // The limit for this request: all of max for the first request in the kept-for rule's
+        // window, max less the kept part for any other.
+        private Decimal limitNow() {
+            return firstOf == null || firstOf.count == firstOf.cost ? max : max - reserved;
         }
 
         private Boolean isPositive(Integer value) {

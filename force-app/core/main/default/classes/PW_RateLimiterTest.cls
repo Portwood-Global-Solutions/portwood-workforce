@@ -232,6 +232,64 @@ private class PW_RateLimiterTest {
         }
     }
 
+    @IsTest
+    static void aSharedCapCountsOnlyWhatItAllowsAndCanCountNothing() {
+        System.runAs(runner()) {
+            List<Boolean> answers = new List<Boolean>();
+            for (Integer i = 0; i < 3; i++) {
+                answers.add(
+                    PW_RateLimiter.tryAcquire(
+                            new List<PW_RateLimiter.Rule>{ new PW_RateLimiter.Rule('cap', 2, 900).onlyAllowed() }
+                        )
+                        .get('cap')
+                );
+            }
+            PW_RateLimiter.Rule probe = new PW_RateLimiter.Rule('cap', 2, 900).countNothing();
+            PW_RateLimiter.Rule fresh = new PW_RateLimiter.Rule('fresh', 2, 900).countNothing();
+            Map<String, Boolean> probed = PW_RateLimiter.tryAcquire(new List<PW_RateLimiter.Rule>{ probe, fresh });
+            Assert.areEqual(new List<Boolean>{ true, true, false }, answers, 'Refused past the cap');
+            Assert.areEqual(2, bucketCount('cap'), 'A refused request is not counted');
+            Assert.isFalse(probed.get('cap'), 'Counting nothing still answers as a count would');
+            Assert.isTrue(probed.get('fresh'), 'And allows what a count would allow');
+            Assert.isFalse(probe.counted, 'Nothing was added');
+            Assert.areEqual(
+                1,
+                [SELECT COUNT() FROM PW_Rate_Limit_Bucket__c WHERE PW_Count__c = 0 WITH SYSTEM_MODE],
+                'The row is still saved, with a count of 0'
+            );
+        }
+    }
+
+    @IsTest
+    static void aKeptShareIsOnlyForFirstRequests() {
+        System.runAs(runner()) {
+            PW_TestDataFactory.createRateLimitBuckets(
+                new List<Map<Schema.SObjectField, Object>>{
+                    new Map<Schema.SObjectField, Object>{
+                        PW_Rate_Limit_Bucket__c.PW_Bucket_Digest__c => PW_Digest.sha256Hex('org'),
+                        PW_Rate_Limit_Bucket__c.PW_Window_Start__c => Datetime.now(),
+                        PW_Rate_Limit_Bucket__c.PW_Count__c => 2
+                    }
+                }
+            );
+            List<Boolean> answers = new List<Boolean>();
+            for (String subject : new List<String>{ 'x', 'x', 'y', 'z' }) {
+                PW_RateLimiter.Rule first = new PW_RateLimiter.Rule('subject:' + subject, 10, 86400);
+                PW_RateLimiter.Rule org = new PW_RateLimiter.Rule('org', 4, 86400)
+                    .afterOthers()
+                    .onlyAllowed()
+                    .keepForFirst(first, 1);
+                answers.add(PW_RateLimiter.tryAcquire(new List<PW_RateLimiter.Rule>{ first, org }).get('org'));
+            }
+            Assert.areEqual(
+                new List<Boolean>{ true, false, true, false },
+                answers,
+                'A repeat stops short of the kept share; a first request may use it; nothing passes the max'
+            );
+            Assert.areEqual(4, bucketCount('org'), 'Only allowed requests are counted');
+        }
+    }
+
     private static Decimal bucketCount(String key) {
         String digest = PW_Digest.sha256Hex(key);
         Decimal total = 0;
@@ -275,7 +333,20 @@ private class PW_RateLimiterTest {
             } catch (PW_Exception error) {
                 refused.add('zero cost');
             }
-            Assert.areEqual(4, refused.size(), 'Every bad rule is refused: ' + refused);
+            PW_RateLimiter.Rule first = new PW_RateLimiter.Rule('first', 1, 60);
+            for (Integer kept : new List<Integer>{ null, -1, 2 }) {
+                try {
+                    new PW_RateLimiter.Rule('k', 2, 60).keepForFirst(first, kept);
+                } catch (PW_Exception error) {
+                    refused.add('kept ' + kept);
+                }
+            }
+            try {
+                new PW_RateLimiter.Rule('k', 2, 60).keepForFirst(null, 1);
+            } catch (PW_Exception error) {
+                refused.add('no first rule');
+            }
+            Assert.areEqual(8, refused.size(), 'Every bad rule is refused: ' + refused);
         }
     }
 }

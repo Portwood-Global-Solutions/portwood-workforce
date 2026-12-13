@@ -2524,11 +2524,11 @@ export interface SettingsMetadata {
   PW_Max_Wrong_Tries__c: number | null;
   /** Sign-In Requests per Hour. Sign-in emails allowed per email address or IP address each hour. */
   PW_Requests_Per_Hour__c: number | null;
-  /** Sign-In Emails per Day. The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Past it, no new sign-in codes or links go out until the day ends, and a warning goes to the error log. Each person also gets at most 10 a day. */
+  /** Sign-In Emails per Day. The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person's first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day. */
   PW_Daily_Link_Emails__c: number | null;
   /** Wrong Codes per 15 Minutes. The most wrong sign-in codes the whole org takes in 15 minutes, from everyone together. Past it, codes stop working for everyone until the 15 minutes end, and a warning goes to the error log. Sign-in links keep working. */
   PW_Org_Wrong_Tries__c: number | null;
-  /** Portal Address. The portal's web address, such as https://yourorg.my.site.com/volunteer. It must be on one of this org's own site domains (Setup, Domains), or sign-in emails stop. Sign-in links open this address. Leave blank to use the Portwood portal site's own address. */
+  /** Portal Address. The portal's web address, such as https://yourorg.my.site.com/volunteer. It must be on a domain that serves the Portwood portal site (Setup, Domains), or sign-in emails stop. Sign-in links open this address. Leave blank to use the Portwood portal site's own address. */
   PW_Portal_Url__c: string | null;
   /** Age Needing a Guardian. People younger than this need a parent or guardian to sign waivers. */
   PW_Guardian_Age__c: number | null;

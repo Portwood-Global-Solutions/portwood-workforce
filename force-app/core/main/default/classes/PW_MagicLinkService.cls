@@ -4,10 +4,11 @@
  * 1. `requestLink(email, ip)`: makes a one-time link value and a 6-digit code, stores only their
  *    digests in a `PW_Login_Challenge__c` that expires in 15 minutes, retires any older open
  *    challenge for the address, and queues the email. Known and unknown addresses get the same
- *    answer in about the same time: an unknown address gets a challenge with no Contact, which
- *    can never sign in, and queues no job (red team RT-12), so a made-up address costs the org no
- *    async Apex. Once the org's Sign-In Emails per Day are used up, a known address is treated
- *    the same way: no email, so no live code the volunteer was not told about (RT-11).
+ *    answer in the same time, with the same database work: an unknown address gets a challenge
+ *    with no Contact, which can never sign in, and queues no job (red team RT-12, RT-13), so a
+ *    made-up address costs the org no async Apex. Once the org's Sign-In Emails per Day are used
+ *    up, no challenge is made and no email is queued for anyone, and the codes and links already
+ *    sent keep working (RT-11, note R3).
  * 2. `exchangeLink(linkValue, device)` or `exchangeCode(email, code, device)`: turns an open
  *    challenge into a 30-day `PW_Portal_Session__c` and returns the session value once. Only its
  *    digest is stored. A code is checked only against the address's newest challenge; a wrong code
@@ -62,10 +63,12 @@ public inherited sharing class PW_MagicLinkService {
     private static final Integer MAX_DEVICE_LABEL_LENGTH = 80;
     private static final String EMAIL_FORMAT = '[^@\\s]+@[^@\\s]+\\.[^@\\s]+';
 
-    // Queuing the email job and counting the org's daily emails take about 14 ms together
-    // (measured in a scratch org: 11 ms and 3 ms), so a request that sends no email waits that
-    // long instead and known and unknown addresses answer equally fast (red team RT-12).
-    private static final Integer NO_EMAIL_WAIT_MS = 14;
+    // Queuing the email job, with saving it when the request commits, adds about 18 ms to the
+    // answer, measured end to end through the site (red team RT-13: 120 known and 120 unknown
+    // addresses in random order, three runs; with this wait the medians differ by -4, -4, and +4
+    // ms, each within its 95% interval of 0). Every other step is the same for both, so a
+    // request that queues no email waits this long instead.
+    private static final Integer NO_EMAIL_WAIT_MS = 18;
 
     @TestVisible
     private static String portalUrlOverride;
@@ -88,30 +91,36 @@ public inherited sharing class PW_MagicLinkService {
         }
         String emailDigest = PW_Digest.sha256Hex(normalized);
         Id contactId = PW_IdentitySystem.contactIdsByEmail(new Set<String>{ normalized }).get(normalized);
-        Boolean sends = PW_SignInLimits.countRequest(emailDigest, sourceIp, contactId);
-
-        List<PW_Login_Challenge__c> open = PW_IdentitySystem.openChallengesByEmailDigest(
-            new Set<String>{ emailDigest }
-        );
-        // Every request does the same work. With no email to send (an unknown address, or the
-        // org's emails used up), the new challenge has no Contact, so it can never sign in, and
-        // the request waits about as long as queuing the email takes.
-        List<PW_Login_Challenge__c> changed = PW_LoginChallengeDomain.retire(open);
-        PW_LoginChallengeDomain.Issued issued = PW_LoginChallengeDomain.issue(sends ? contactId : null, emailDigest);
-        changed.add(issued.challenge);
-        PW_IdentitySystem.saveChallenges(changed);
-        if (sends) {
-            System.enqueueJob(
-                new PW_MagicLinkEmailJob(
-                    new List<PW_MagicLinkEmailJob.Delivery>{
-                        new PW_MagicLinkEmailJob.Delivery(contactId, emailDigest, issued)
-                    }
-                )
-            );
+        // Past the org's daily emails nothing changes: the codes and links already sent stay open.
+        if (PW_SignInLimits.countRequest(emailDigest, sourceIp, contactId)) {
+            startChallenge(contactId, emailDigest);
         } else {
             waitAsLongAsAnEmail();
         }
         return new RequestResult();
+    }
+
+    // Every request within the org's daily emails does the same database work. An unknown
+    // address gets a challenge with no Contact, which can never sign in, and no email; it waits
+    // about as long as queuing the email takes instead.
+    private static void startChallenge(Id contactId, String emailDigest) {
+        List<PW_Login_Challenge__c> changed = PW_LoginChallengeDomain.retire(
+            PW_IdentitySystem.openChallengesByEmailDigest(new Set<String>{ emailDigest })
+        );
+        PW_LoginChallengeDomain.Issued issued = PW_LoginChallengeDomain.issue(contactId, emailDigest);
+        changed.add(issued.challenge);
+        PW_IdentitySystem.saveChallenges(changed);
+        if (contactId == null) {
+            waitAsLongAsAnEmail();
+            return;
+        }
+        System.enqueueJob(
+            new PW_MagicLinkEmailJob(
+                new List<PW_MagicLinkEmailJob.Delivery>{
+                    new PW_MagicLinkEmailJob.Delivery(contactId, emailDigest, issued)
+                }
+            )
+        );
     }
 
     /**

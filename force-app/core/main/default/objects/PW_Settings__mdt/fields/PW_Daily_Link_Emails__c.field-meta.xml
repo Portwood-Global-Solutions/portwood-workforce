@@ -5,7 +5,7 @@
     <defaultValue>1000</defaultValue>
     <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
-    <inlineHelpText>The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Past it, no new sign-in codes or links go out until the day ends, and a warning goes to the error log. Each person also gets at most 10 a day.</inlineHelpText>
+    <inlineHelpText>The most sign-in emails Portwood sends in one day for the whole org, so sign-in never uses up the email the rest of Salesforce needs. Once 80% is used, only each person&apos;s first email of the day goes out; past all of it, none go out until the day ends. Each step logs a warning. Each person also gets at most 10 a day.</inlineHelpText>
     <label>Sign-In Emails per Day</label>
     <precision>6</precision>
     <required>false</required>

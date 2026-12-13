@@ -1,6 +1,6 @@
 /**
  * Record access for portal sign-in: Portal Sessions, Login Challenges, the Contact or User behind
- * them, the sign-in pepper, and the org's site addresses.
+ * them, the sign-in pepper, and the portal site's addresses.
  *
  * Why system mode and without sharing: the portal guest user holds no object permissions and no
  * sharing (by design, see the guest-safe endpoint standards), yet sign-in must find the Contact
@@ -186,18 +186,8 @@ public without sharing class PW_IdentitySystem {
     public static String portalSiteUrl(String siteLabel) {
         // SiteDetail's DurableId is the site's 15-character Id.
         Set<String> durableIds = new Set<String>();
-        for (Site site : [
-            SELECT Id
-            FROM Site
-            WHERE MasterLabel = :siteLabel AND SiteType = :REACT_SITE_TYPE AND Status = 'Active'
-            WITH SYSTEM_MODE
-            ORDER BY CreatedDate, Id
-            LIMIT 1
-        ]) {
-            durableIds.add(String.valueOf(site.Id).left(15));
-        }
-        if (durableIds.isEmpty()) {
-            return null;
+        for (Id siteId : portalSiteIds(siteLabel)) {
+            durableIds.add(String.valueOf(siteId).left(15));
         }
         List<SiteDetail> details = [
             SELECT SecureUrl
@@ -210,16 +200,41 @@ public without sharing class PW_IdentitySystem {
     }
 
     /**
-     * The org's own site domains (Experience Cloud and Salesforce Sites, custom domains included),
-     * lowercase. Portal Address must be on one of them (red team note R2).
+     * The domains that serve the portal: those of the active Portwood portal site (its custom
+     * domains included), lowercase. Portal Address must be on one of them, so never the org's
+     * Salesforce Sites domain or another site's domain, which do not serve the portal (red team
+     * note R2).
      * @return the domains
      */
     public static Set<String> siteHosts() {
+        Set<Id> siteIds = portalSiteIds(PW_PortalAddress.SITE_LABEL);
         Set<String> hosts = new Set<String>();
-        for (Domain siteDomain : [SELECT Domain FROM Domain WITH SYSTEM_MODE LIMIT :MAX_ROWS]) {
-            hosts.add(siteDomain.Domain.toLowerCase());
+        for (DomainSite served : [
+            SELECT Domain.Domain
+            FROM DomainSite
+            WHERE SiteId IN :siteIds
+            WITH SYSTEM_MODE
+            LIMIT :MAX_ROWS
+        ]) {
+            hosts.add(served.Domain.Domain.toLowerCase());
         }
         return hosts;
+    }
+
+    // The active Experience Builder site on the LWR runtime with this label: the one that serves
+    // the React portal.
+    private static Set<Id> portalSiteIds(String siteLabel) {
+        return new Map<Id, Site>(
+                [
+                    SELECT Id
+                    FROM Site
+                    WHERE MasterLabel = :siteLabel AND SiteType = :REACT_SITE_TYPE AND Status = 'Active'
+                    WITH SYSTEM_MODE
+                    ORDER BY CreatedDate, Id
+                    LIMIT 1
+                ]
+            )
+            .keySet();
     }
 
     /**

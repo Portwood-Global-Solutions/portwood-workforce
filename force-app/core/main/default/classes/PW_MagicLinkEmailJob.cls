@@ -56,7 +56,7 @@ public inherited sharing class PW_MagicLinkEmailJob implements Queueable {
         }
         if (String.isBlank(PW_MagicLinkService.portalBaseUrl())) {
             logProblem(
-                'The portal address is unknown, so no sign-in email was sent. Set Portal Address in Portwood Settings to an address on one of this org\'s site domains, or activate the portal site.',
+                'The portal address is unknown, so no sign-in email was sent. Set Portal Address in Portwood Settings to an address on a domain that serves the portal site, or activate the portal site.',
                 PW_ErrorLog.SEVERITY_ERROR
             );
             return;

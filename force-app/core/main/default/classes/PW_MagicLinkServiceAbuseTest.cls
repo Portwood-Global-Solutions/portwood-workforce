@@ -1,8 +1,9 @@
 /**
  * Tests for the abuse limits in PW_MagicLinkService (red team RT-01, RT-02, RT-07, RT-10, RT-11,
- * RT-12): only the newest challenge is live, code checks are limited per network, per day, and
- * across the whole org, requests per day, the org's daily emails stop new challenges, and a
- * challenge for an address the Contact no longer has never signs in.
+ * RT-12, RT-13, note R3): only the newest challenge is live, code checks are limited per network,
+ * per day, and across the whole org, requests per day, the org's daily emails stop new
+ * challenges but keep a share for first emails, known and unknown addresses do the same database
+ * work, and a challenge for an address the Contact no longer has never signs in.
  */
 @IsTest(
     testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_SignInLimits, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_SourceNetwork'
@@ -231,34 +232,89 @@ private class PW_MagicLinkServiceAbuseTest {
         }
     }
 
+    private static String dayKey(Contact person) {
+        return 'request:email:day:' + PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));
+    }
+
     @IsTest
-    static void onceTheOrgsEmailsAreUsedUpNoChallengeOrJobIsIssued() {
-        Contact person;
+    static void onceTheOrgsEmailsAreUsedUpNothingChangesAndSentCodesStayOpen() {
+        List<Contact> people;
+        Integer cap = PW_SignInLimits.dailyEmailCap();
         System.runAs(runner()) {
-            person = PW_TestDataFactory.createContacts(1)[0];
-            challengeFor(person, new Map<Schema.SObjectField, Object>());
-            fillBucket(PW_SignInLimits.ORG_EMAILS_KEY, PW_SignInLimits.dailyEmailCap());
+            people = PW_TestDataFactory.createContacts(2);
+            challengeFor(people[1], new Map<Schema.SObjectField, Object>());
+            fillBucket(PW_SignInLimits.ORG_EMAILS_KEY, cap - 1);
         }
         System.runAs(guestLike()) {
             Test.startTest();
-            PW_MagicLinkService.RequestResult known = PW_MagicLinkService.requestLink(person.Email, null);
+            PW_MagicLinkService.requestLink(people[0].Email, null);
+            PW_MagicLinkService.RequestResult known = PW_MagicLinkService.requestLink(people[1].Email, null);
             PW_MagicLinkService.RequestResult unknown = PW_MagicLinkService.requestLink('nobody@example.org', null);
             Integer queued = Limits.getQueueableJobs();
             Test.stopTest();
             Assert.areEqual(JSON.serialize(known), JSON.serialize(unknown), 'The answer does not change');
-            Assert.areEqual(0, queued, 'No email job is queued');
+            Assert.areEqual(1, queued, 'Only the email that fits in the cap is queued');
         }
         List<PW_Login_Challenge__c> saved = challenges();
-        Assert.areEqual(3, saved.size(), 'Each request still stores a challenge, so the timing matches');
-        Assert.isNull(saved[1].PW_Contact__c, 'The new challenge for the known address can never sign in');
-        Assert.areEqual(
-            PW_SignInLimits.dailyEmailCap() + 1,
-            bucketCount(PW_SignInLimits.ORG_EMAILS_KEY),
-            'Only the known address counts against the daily emails'
-        );
+        Assert.areEqual(2, saved.size(), 'Past the cap no challenge is made, for a known or an unknown address');
+        Assert.isFalse(saved[0].PW_Consumed__c, 'The code already sent stays open (note R3)');
+        Assert.areEqual(cap, bucketCount(PW_SignInLimits.ORG_EMAILS_KEY), 'A request past the cap is not counted');
         System.runAs(runner()) {
-            Assert.areEqual(1, warnings('Sign-In Emails per Day'), 'Reaching the cap is logged');
+            Assert.areEqual(1, warnings('Sign-In Emails per Day used up'), 'Using up the cap is logged once');
         }
+    }
+
+    @IsTest
+    static void theLastFifthOfTheDailyEmailsIsKeptForFirstEmails() {
+        List<Contact> people;
+        Integer cap = PW_SignInLimits.dailyEmailCap();
+        Integer kept = cap * PW_SignInLimits.FIRST_EMAILS_PERCENT / 100;
+        System.runAs(runner()) {
+            people = PW_TestDataFactory.createContacts(2);
+            fillBucket(PW_SignInLimits.ORG_EMAILS_KEY, cap - kept - 1);
+            // The first person already asked once today.
+            fillBucket(dayKey(people[0]), 1);
+        }
+        System.runAs(guestLike()) {
+            Test.startTest();
+            PW_MagicLinkService.requestLink(people[0].Email, null);
+            PW_MagicLinkService.requestLink(people[0].Email, null);
+            PW_MagicLinkService.requestLink(people[1].Email, null);
+            Integer queued = Limits.getQueueableJobs();
+            Test.stopTest();
+            Assert.areEqual(2, queued, 'A repeat stops at the kept share; a first email of the day still goes');
+        }
+        Assert.areEqual(cap - kept + 1, bucketCount(PW_SignInLimits.ORG_EMAILS_KEY), 'Two emails were counted');
+        System.runAs(runner()) {
+            Assert.areEqual(1, warnings('80% used'), 'Reaching the kept share is logged once');
+        }
+    }
+
+    @IsTest
+    static void knownAndUnknownAddressesDoTheSameDatabaseWork() {
+        List<Contact> people;
+        System.runAs(runner()) {
+            people = PW_TestDataFactory.createContacts(2);
+        }
+        List<String> work = new List<String>();
+        System.runAs(guestLike()) {
+            PW_MagicLinkService.requestLink(people[0].Email, '198.51.100.30');
+            for (String email : new List<String>{ people[1].Email, 'nobody.work@example.org' }) {
+                Integer rows = Limits.getDmlRows();
+                Integer statements = Limits.getDmlStatements();
+                Integer queries = Limits.getQueries();
+                PW_MagicLinkService.requestLink(email, '198.51.100.31');
+                work.add(
+                    (Limits.getDmlRows() - rows) +
+                        ' rows, ' +
+                        (Limits.getDmlStatements() - statements) +
+                        ' writes, ' +
+                        (Limits.getQueries() - queries) +
+                        ' queries'
+                );
+            }
+        }
+        Assert.areEqual(work[0], work[1], 'Known and unknown addresses lock and write the same rows (red team RT-13)');
     }
 
     @IsTest

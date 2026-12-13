@@ -4,7 +4,7 @@
     <fullName>PW_Portal_Url__c</fullName>
     <externalId>false</externalId>
     <fieldManageability>SubscriberControlled</fieldManageability>
-    <inlineHelpText>The portal&apos;s web address, such as https://yourorg.my.site.com/volunteer. It must be on one of this org&apos;s own site domains (Setup, Domains), or sign-in emails stop. Sign-in links open this address. Leave blank to use the Portwood portal site&apos;s own address.</inlineHelpText>
+    <inlineHelpText>The portal&apos;s web address, such as https://yourorg.my.site.com/volunteer. It must be on a domain that serves the Portwood portal site (Setup, Domains), or sign-in emails stop. Sign-in links open this address. Leave blank to use the Portwood portal site&apos;s own address.</inlineHelpText>
     <label>Portal Address</label>
     <required>false</required>
     <type>Url</type>
