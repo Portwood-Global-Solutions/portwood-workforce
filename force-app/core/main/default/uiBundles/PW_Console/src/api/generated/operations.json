@@ -520,7 +520,7 @@
     "audience": "staff",
     "cacheable": true,
     "inputs": ["query"],
-    "errors": ["PW_Error_Validation"]
+    "errors": ["PW_Error_Validation", "PW_Error_Not_Authorized"]
   },
   "Insights.getHomeTodos": {
     "service": "Insights",

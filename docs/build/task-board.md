@@ -2,7 +2,7 @@
 
 # Movement 1 task board
 
-246 task cards in 31 modules, in 10 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
+247 task cards in 31 modules, in 10 dependency waves. A card can start when every card it depends on has merged; every card in wave 1 can start as soon as the Movement 0 contracts are on main. Screens and portal pages build on the generated mocks, so they do not wait for their services.
 
 ## Cards per module
 
@@ -33,13 +33,13 @@
 | REC | Recognition | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | RET | Retention | 6 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 1 |
 | SCR | Screening | 7 | 2 | 2 | 2 | 0 | 0 | 0 | 0 | 1 |
-| SET | Setup | 11 | 4 | 2 | 0 | 0 | 0 | 0 | 4 | 1 |
+| SET | Setup | 12 | 5 | 2 | 0 | 0 | 0 | 0 | 4 | 1 |
 | SHF | ShiftGeneration | 12 | 6 | 5 | 0 | 0 | 0 | 0 | 0 | 1 |
 | SWP | Swaps | 5 | 2 | 1 | 1 | 0 | 0 | 0 | 0 | 1 |
 | TRN | Training | 8 | 3 | 3 | 1 | 0 | 0 | 0 | 0 | 1 |
 | WTL | Waitlist | 4 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 |
 | WVR | Waiver | 8 | 2 | 2 | 1 | 0 | 1 | 0 | 1 | 1 |
-| **Total** |  | **246** | **93** | **52** | **30** | **14** | **6** | **2** | **17** | **32** |
+| **Total** |  | **247** | **94** | **52** | **30** | **14** | **6** | **2** | **17** | **32** |
 
 ## Slice: first
 
@@ -78,10 +78,10 @@
 | Wave | Cards | Card IDs |
 | ---: | ---: | --- |
 | 1 | 51 | CHP-001, CHP-005, CON-001, CON-004, DRQ-002, ELG-001, ELG-002, EVT-001, EVT-002, EVT-007, GRP-001, GRP-003, GRP-011, HRS-002, HRS-003, IDN-001, IDN-006, IMP-001, IMP-005, INS-002, INS-003, INT-001, KSK-003, MAT-002, MIG-001, MIG-002, MSG-001, MSG-002, MSG-003, PLT-001, PLT-004, PLT-005, PLT-006, PLT-007, PLT-009, POR-002, PPL-001, PPL-003, PRV-001, PRV-002, REC-002, RET-002, RET-005, SET-002, SET-003, SHF-001, SHF-002, SHF-003, SHF-007, SHF-009, WVR-006 |
-| 2 | 83 | ASG-001, ASG-003, ASG-009, CHP-002, CHP-004, CON-002, DRQ-001, DRQ-003, ELG-003, EVT-004, EVT-009, GRP-004, GRP-005, GRP-006, HRS-004, HRS-005, HRS-006, HRS-011, IDN-002, IDN-003, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INS-004, INS-005, INS-006, INT-003, INT-004, KSK-001, KSK-004, MAT-001, MAT-003, MAT-005, MAT-007, MIG-003, MIG-004, MSG-004, MSG-005, MSG-007, MSG-009, PLC-001, PLC-002, PLT-002, POR-001, PPL-004, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-009, PRV-011, REC-001, REC-003, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SET-001, SET-004, SET-005, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, TRN-001, TRN-002, TRN-003, TRN-004, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004 |
-| 3 | 58 | ASG-002, ASG-004, ASG-006, ASG-007, ASG-008, ASG-012, CHP-003, CHP-007, CON-003, DRQ-004, ELG-005, EVT-003, EVT-005, GRP-002, GRP-007, GRP-008, HRS-001, HRS-007, HRS-008, HRS-009, HRS-010, HRS-012, IDN-004, IDN-005, IDN-010, IMP-007, INC-005, INC-006, INT-002, INT-005, KSK-005, KSK-006, MAT-004, MIG-005, MSG-006, MSG-011, MSG-012, PLC-003, PLC-004, POR-003, PPL-002, PRV-008, PRV-013, REC-004, RET-006, SCR-005, SCR-006, SET-007, SHF-010, SHF-011, SWP-002, SWP-004, TRN-005, TRN-007, TRN-008, WTL-003, WVR-005, WVR-008 |
-| 4 | 27 | ASG-011, ASG-013, CHP-008, DRQ-005, ELG-004, EVT-010, GRP-009, HRS-013, IDN-008, IDN-009, IMP-006, INC-007, INS-001, INT-006, KSK-002, MAT-006, MSG-008, PLC-005, PLT-008, PRV-012, REC-005, SCR-007, SET-008, SWP-005, TRN-006, WTL-004, WVR-007 |
-| 5 | 14 | ASG-005, ASG-014, CHP-010, EVT-006, EVT-011, GRP-010, IDN-011, INS-007, INT-007, KSK-008, PLT-003, PRV-010, SET-009, SHF-012 |
+| 2 | 84 | ASG-001, ASG-003, ASG-009, CHP-002, CHP-004, CON-002, DRQ-001, DRQ-003, ELG-003, EVT-004, EVT-009, GRP-004, GRP-005, GRP-006, HRS-004, HRS-005, HRS-006, HRS-011, IDN-002, IDN-003, IMP-002, IMP-003, IMP-004, INC-001, INC-002, INC-003, INC-004, INS-004, INS-005, INS-006, INT-003, INT-004, KSK-001, KSK-004, MAT-001, MAT-003, MAT-005, MAT-007, MIG-003, MIG-004, MSG-004, MSG-005, MSG-007, MSG-009, PLC-001, PLC-002, PLT-002, POR-001, PPL-004, PRV-003, PRV-004, PRV-005, PRV-006, PRV-007, PRV-009, PRV-011, REC-001, REC-003, RET-001, RET-003, RET-004, SCR-001, SCR-002, SCR-003, SCR-004, SET-001, SET-004, SET-005, SET-012, SHF-004, SHF-005, SHF-006, SWP-001, SWP-003, TRN-001, TRN-002, TRN-003, TRN-004, WTL-001, WTL-002, WVR-001, WVR-002, WVR-003, WVR-004 |
+| 3 | 56 | ASG-002, ASG-004, ASG-007, ASG-012, CHP-003, CHP-007, CON-003, DRQ-004, ELG-005, EVT-003, EVT-005, GRP-002, GRP-007, GRP-008, HRS-001, HRS-007, HRS-008, HRS-009, HRS-010, HRS-012, IDN-004, IDN-005, IDN-010, IMP-007, INC-005, INC-006, INT-002, INT-005, KSK-005, KSK-006, MAT-004, MIG-005, MSG-006, MSG-011, MSG-012, PLC-003, PLC-004, POR-003, PPL-002, PRV-008, PRV-013, REC-004, RET-006, SCR-005, SCR-006, SET-007, SHF-010, SHF-011, SWP-002, SWP-004, TRN-005, TRN-007, TRN-008, WTL-003, WVR-005, WVR-008 |
+| 4 | 28 | ASG-008, ASG-011, ASG-013, CHP-008, DRQ-005, ELG-004, EVT-010, GRP-009, HRS-013, IDN-008, IDN-009, IMP-006, INC-007, INS-001, INT-006, KSK-002, MAT-006, MSG-008, PLC-005, PLT-008, PRV-012, REC-005, SCR-007, SET-008, SWP-005, TRN-006, WTL-004, WVR-007 |
+| 5 | 15 | ASG-005, ASG-006, ASG-014, CHP-010, EVT-006, EVT-011, GRP-010, IDN-011, INS-007, INT-007, KSK-008, PLT-003, PRV-010, SET-009, SHF-012 |
 | 6 | 7 | ASG-010, CHP-009, EVT-008, IDN-007, KSK-007, SET-010, SHF-008 |
 | 7 | 2 | CHP-011, SET-011 |
 | 8 | 2 | CHP-012, SET-006 |
@@ -99,9 +99,9 @@
 | ASG-003 | Fill a shift | screen | 2 | CON-001, PPL-001 |
 | ASG-004 | Sign up for a shift | portal | 3 | POR-001 |
 | ASG-005 | See and change your schedule | portal | 5 | POR-001, ASG-013 |
-| ASG-006 | Fill a shift from its record page | lwc | 3 | ASG-001, PLT-004 |
+| ASG-006 | Fill a shift from its record page | lwc | 5 | ASG-001, PLT-004, ASG-008 |
 | ASG-007 | See a person schedule on their record | lwc | 3 | ASG-001, PLT-004 |
-| ASG-008 | Assign someone with a guided flow | lwc | 3 | ASG-001, ELG-001, PLT-004 |
+| ASG-008 | Assign someone with a guided flow | lwc | 4 | ASG-001, ELG-001, PLT-004, WTL-003 |
 | ASG-009 | See a person schedule in the Console | screen | 2 | CON-001 |
 | ASG-010 | Catch up the ASG cards: tests, articles, regression scripts, red team | catchup | 6 | ASG-001, ASG-002, ASG-003, ASG-004, ASG-005, ASG-006, ASG-007, ASG-008, ASG-009, ASG-011, ASG-012, ASG-013, ASG-014 |
 | ASG-011 | Sign up your group for a shift | portal | 4 | GRP-001, ASG-004 |
@@ -422,12 +422,13 @@
 | SET-003 | Setup service: drafts | service | 1 | - |
 | SET-004 | Set up Portwood | screen | 2 | CON-001 |
 | SET-005 | Change Portwood settings | screen | 2 | CON-001 |
-| SET-006 | Catch up the SET cards: tests, articles, regression scripts, red team | catchup | 8 | SET-001, SET-002, SET-003, SET-004, SET-005, SET-007, SET-008, SET-009, SET-010, SET-011 |
+| SET-006 | Catch up the SET cards: tests, articles, regression scripts, red team | catchup | 8 | SET-001, SET-002, SET-003, SET-004, SET-005, SET-007, SET-008, SET-009, SET-010, SET-011, SET-012 |
 | SET-007 | Sample data loader: the plan as a static resource | platform | 3 | SET-001, POR-002 |
 | SET-008 | Sample data loader: the job and the basic rules | platform | 4 | SET-001, SET-007 |
 | SET-009 | Sample data loader: people, places, and words | platform | 5 | SET-007, SET-008 |
 | SET-010 | Sample data loader: planned counts and the Load button | platform | 6 | SET-001, SET-007, SET-008, SET-009 |
 | SET-011 | Setup service: list staff users | service | 7 | SET-001, SET-010 |
+| SET-012 | Setup service: say when a settings save is done | service | 2 | SET-002 |
 
 ### SHF
 

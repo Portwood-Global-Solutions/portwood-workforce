@@ -249,7 +249,7 @@ export type OperationMap = {
     input: Record<string, never>;
     output: T.ImportPreview;
   };
-  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. */
+  /** File an incident from the Console and tell the safety contacts. The service checks the caller may create Incidents, then saves through PW_IncidentsSafetySystem, because reporters write the private details but cannot read them back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's locationId. Its budget counts notifySafetyContacts, which it calls. */
   'Incidents.reportIncident': {
     input: { draft: T.IncidentDraft; };
     output: T.IncidentView;
@@ -264,7 +264,7 @@ export type OperationMap = {
     input: { followUp: T.IncidentUpdate; };
     output: T.IncidentView;
   };
-  /** Average ratings per program or lead, small groups hidden. */
+  /** Average ratings per program or lead, small groups hidden. A23: a staff user who cannot read Survey Responses (object access) gets PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations keep Not_Authorized for missing access. */
   'Incidents.getSatisfaction': {
     input: { query: T.SatisfactionQuery; };
     output: T.SatisfactionRow[];
@@ -559,12 +559,12 @@ export type OperationMap = {
     input: { planId: T.RecordId; contactIds: T.RecordId[]; };
     output: T.RecordResult[];
   };
-  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. */
+  /** Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe check, A23). A person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments. */
   'Screening.decideSteps': {
     input: { decision: T.StepDecision; };
     output: T.ScreeningCard[];
   };
-  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). */
+  /** Email referees a single-use link to the reference form (PW_Reference_Request, sent to the referee's address). The link expires after Reference Link Lifetime (Days). A23: the link is {portal}/#/reference/<key> and formLink is secret. Building it reads PW_PortalAddress.baseUrl (2 SOQL), so the emails go from a Queueable after the References are saved, and requestReferences itself sends nothing. */
   'Screening.requestReferences': {
     input: { requests: T.ReferenceRequest[]; };
     output: T.RecordResult[];
@@ -669,12 +669,12 @@ export type OperationMap = {
     input: { draft: T.ShiftPatternDraft; };
     output: T.ShiftPreview[];
   };
-  /** Save a schedule and generate its shifts for the weeks ahead. */
+  /** Save a schedule and generate its shifts for the weeks ahead. A23: openEnded is saved on the pattern (PW_Open_Ended__c) and copied to every shift it makes. */
   'ShiftGeneration.publishPattern': {
     input: { draft: T.ShiftPatternDraft; };
     output: T.GenerationResult;
   };
-  /** Make one shift by hand. */
+  /** Make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended is checked, People Needed is saved as 0, and nobody is ever waitlisted. */
   'ShiftGeneration.createShift': {
     input: { draft: T.ShiftDraft; };
     output: T.ShiftView;
@@ -684,7 +684,7 @@ export type OperationMap = {
     input: { query: T.CalendarQuery; };
     output: T.ShiftView[];
   };
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed; false gives them a limit again and needs capacity at least Filled (PW_Error_Shf_Capacity_Below_Filled). */
   'ShiftGeneration.updateShifts': {
     input: { change: T.ShiftChange; };
     output: T.ShiftView[];

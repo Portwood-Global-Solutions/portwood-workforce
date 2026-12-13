@@ -216,7 +216,7 @@ operations:
       Pass, fail, or waive volunteers on a step. A Failed status needs a note. A Background Check step
       answers PW_Error_Scr_Check_Step_Locked unless the caller may edit PW_Background_Check__c (a describe
       check, A23). A
-      person who has now passed every required step for a role gets PW_Screening_Cleared.
+      person who has now passed every required step for a role gets PW_Screening_Cleared. A23: PW_Screening_Cleared carries findLink, built from PW_PortalAddress.baseUrl (2 SOQL), so it goes from a Queueable (PW_ScreeningClearedJob) after the decisions are saved; decideSteps' budget covers its own reads, clearance, and course enrollments.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -225,12 +225,12 @@ operations:
     errors: [PW_Error_Too_Many, PW_Error_Validation, PW_Error_Scr_Check_Step_Locked]
     reads: [VolunteerScreening, ScreeningStep, ScreeningPlan, Contact]
     writes: [VolunteerScreening, Message]
-    budget: { soql: 4, dml: 2, cpuMs: 1500 }
+    budget: { soql: 6, dml: 2, cpuMs: 1500 }
   requestReferences:
     part: References
     summary: >-
       Email referees a single-use link to the reference form (PW_Reference_Request, sent to the
-      referee's address). The link expires after Reference Link Lifetime (Days).
+      referee's address). The link expires after Reference Link Lifetime (Days). A23: the link is {portal}/#/reference/<key> and formLink is secret. Building it reads PW_PortalAddress.baseUrl (2 SOQL), so the emails go from a Queueable after the References are saved, and requestReferences itself sends nothing.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -257,7 +257,8 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 800 }
   getReferenceForm:
     part: References
-    summary: Open the public reference form behind a single-use link.
+    summary: >-
+      Open the public reference form behind a single-use link. A23: the questions come from the newest active intake form whose Purpose is Reference Check. The rate limit is one bucket per network, referenceForm: plus the network, at Public Forms per Hour.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -269,7 +270,8 @@ operations:
     budget: { soql: 3, dml: 1, cpuMs: 500 }
   submitReference:
     part: References
-    summary: Store a referee's answers and use up the link.
+    summary: >-
+      Store a referee's answers and use up the link. A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With Reservations, and No. It shares the referenceForm: bucket with getReferenceForm.
     callers: [public]
     exposure: [rest]
     inputs:

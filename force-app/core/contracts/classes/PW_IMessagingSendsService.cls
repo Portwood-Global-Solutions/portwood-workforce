@@ -26,7 +26,8 @@ public interface PW_IMessagingSendsService {
      * for Email Opt Out or Preferred Channel, like urgent mail, because it answers the person's own
      * message. A23: a send with a calendarInvite gets invite.ics (text/calendar, UID from eventKey,
      * times in UTC) attached, and like one with a secret value it is never held: it goes now, or
-     * its row fails.
+     * its row fails. A23: formLink (the single-use reference form) and inviteLink (a one-click
+     * shift invite) are secret too.
      *
      * Callers: system. Budget: 4 SOQL, 1 DML, 5000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Msg_Daily_Limit, PW_Error_Validation.

@@ -34,7 +34,9 @@ global without sharing class PW_GuestScreeningResource {
 
     /**
      * The JSON body of Screening.getReferenceForm: open the public reference form behind a
-     * single-use link.
+     * single-use link. A23: the questions come from the newest active intake form whose Purpose is
+     * Reference Check. The rate limit is one bucket per network, referenceForm: plus the network,
+     * at Public Forms per Hour.
      *
      * Callers: public. Budget: 3 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Scr_Link_Used,
      * PW_Error_Rate_Limited.
@@ -54,6 +56,9 @@ global without sharing class PW_GuestScreeningResource {
 
     /**
      * The JSON body of Screening.submitReference: store a referee's answers and use up the link.
+     * A23: Would Recommend (PW_Recommends__c) comes from the answer to the question whose Maps To
+     * Field is PW_Recommends__c, else from a picklist question whose choices are Yes, With
+     * Reservations, and No. It shares the referenceForm: bucket with getReferenceForm.
      *
      * Callers: public. Budget: 3 SOQL, 3 DML, 800 ms CPU. Errors: PW_Error_Scr_Link_Used,
      * PW_Error_Validation, PW_Error_Rate_Limited.
