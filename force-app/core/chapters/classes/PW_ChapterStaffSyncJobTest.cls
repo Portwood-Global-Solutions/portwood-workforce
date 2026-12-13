@@ -10,20 +10,21 @@ private class PW_ChapterStaffSyncJobTest {
         User sam = userWith('PW_Shift_Lead');
         User runner = userWith('PW_Admin');
         List<Id> chapterIds;
+        List<Id> firstBatch;
         System.runAs(runner) {
             chapterIds = new List<Id>(
                 new Map<Id, PW_Chapter__c>(PW_TestDataFactoryPrograms.chapter().insertMany(201)).keySet()
             );
-            new PW_ChaptersSharingService().recalculateSharing(chapterIds.clone().subList(0, 200));
+            firstBatch = new List<Id>();
+            for (Integer index = 0; index < 200; index++) {
+                firstBatch.add(chapterIds[index]);
+            }
+            new PW_ChaptersSharingService().recalculateSharing(firstBatch);
             new PW_ChaptersSharingService().recalculateSharing(new List<Id>{ chapterIds[200] });
         }
         System.runAs(runner) {
             Test.startTest();
-            Assert.areEqual(
-                200,
-                PW_ChapterStaffSyncJob.queue(new Set<Id>(chapterIds.clone().subList(0, 200))),
-                'Queued'
-            );
+            Assert.areEqual(200, PW_ChapterStaffSyncJob.queue(new Set<Id>(firstBatch)), 'Queued');
             Assert.areEqual(1, PW_ChapterStaffSyncJob.queue(new Set<Id>{ chapterIds[200] }), 'Joins the same job');
             Assert.areEqual(1, Limits.getQueueableJobs(), 'One job per transaction');
             Test.stopTest();
