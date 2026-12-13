@@ -11,7 +11,15 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
      * Not built yet: send templated emails for other services, honoring opt-in, quiet hours,
      * language, and the daily limit. Each send names exactly one recipient (Contact, User, or email
      * address) or its row fails with PW_Error_Validation; a Message is logged with the Contact or
-     * the staff User it went to.
+     * the staff User it went to. An urgent template (score/templates, optOut urgent: sign-in and
+     * email-change mail) goes at once to anyone with an address: Email Opt Out, Preferred Channel,
+     * and quiet hours never hold or skip it. Merge values marked secret (sign-in codes and links,
+     * email-change links) go only into the email handed to Salesforce: the logged Message
+     * (PW_Message__c.PW_Body__c), PW_ErrorLog, and debug output get the label email.hiddenValue in
+     * their place (RT-18). Secret values live only in memory, so a send that carries one is never
+     * held to send later from its Message: it goes now, or its row fails (with
+     * PW_Error_Msg_Daily_Limit when the limit is reached). An emailAddress send is written in its
+     * language (blank is English).
      * @param sends Sends. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

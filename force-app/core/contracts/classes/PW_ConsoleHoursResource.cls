@@ -35,7 +35,7 @@ global with sharing class PW_ConsoleHoursResource {
     /**
      * The JSON body of Hours.applyRosterActions: staff check people in, out, or mark no-shows on a
      * roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable
-     * after the actions commit.
+     * after the actions commit, at most 50 shifts a call.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Hrs_Not_Checked_In, PW_Error_Hrs_Shift_Not_Today.
@@ -73,10 +73,12 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.closeOutShift: staff close out a shift - who came, who left early,
-     * no-shows - and queue PW_Thank_You emails to the people who came.
+     * no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the
+     * shift, in the org's Default Time Zone; any other day is refused with
+     * PW_Error_Hrs_Shift_Not_Today.
      *
      * Callers: staff. Budget: 5 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Not_Found.
+     * PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today.
      */
     public class CloseOutShiftCall implements PW_ContractSupport.Call {
         public PW_CloseOutRequestDto request;

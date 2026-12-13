@@ -37,7 +37,7 @@ global without sharing class PW_GuestIncidentsResource {
      * lead.
      *
      * Callers: leadToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation.
+     * PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation, PW_Error_Not_Found.
      */
     public class ReportLedIncidentCall implements PW_ContractSupport.Call {
         public String session;
@@ -74,7 +74,7 @@ global without sharing class PW_GuestIncidentsResource {
      * or event they served.
      *
      * Callers: guestToken. Budget: 3 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating.
+     * PW_Error_Inc_Already_Answered, PW_Error_Inc_Bad_Rating, PW_Error_Not_Found.
      */
     public class SubmitSurveyCall implements PW_ContractSupport.Call {
         public String session;

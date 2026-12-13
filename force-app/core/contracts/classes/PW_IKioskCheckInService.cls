@@ -64,7 +64,7 @@ public interface PW_IKioskCheckInService {
      * Registration and its Attendee, as the staff scan does.
      *
      * Callers: kioskToken. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation.
+     * PW_Error_Validation, PW_Error_Ksk_Not_Here.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param ticketCode Ticket code. At most 64 characters.
      * @return what the door scanner shows.

@@ -15,7 +15,7 @@ export class AssignmentClient {
     return this.transport.invoke('Assignment.assignPeople', input);
   }
 
-  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits. */
+  /** Cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel commits, at most 50 shifts a call. */
   cancelAssignments(input: InputOf<'Assignment.cancelAssignments'>): Promise<OutputOf<'Assignment.cancelAssignments'>> {
     return this.transport.invoke('Assignment.cancelAssignments', input);
   }
@@ -194,7 +194,7 @@ export class HoursClient {
     this.transport = transport;
   }
 
-  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit. */
+  /** Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call. */
   applyRosterActions(input: InputOf<'Hours.applyRosterActions'>): Promise<OutputOf<'Hours.applyRosterActions'>> {
     return this.transport.invoke('Hours.applyRosterActions', input);
   }
@@ -204,7 +204,7 @@ export class HoursClient {
     return this.transport.invoke('Hours.addWalkIn', input);
   }
 
-  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. */
+  /** Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is refused with PW_Error_Hrs_Shift_Not_Today. */
   closeOutShift(input: InputOf<'Hours.closeOutShift'>): Promise<OutputOf<'Hours.closeOutShift'>> {
     return this.transport.invoke('Hours.closeOutShift', input);
   }
@@ -307,7 +307,7 @@ export class ImportClient {
     return this.transport.invoke('Import.detectV4s', {});
   }
 
-  /** Stage a migration of V4S jobs, shifts, and hours to Portwood objects. */
+  /** Stage a migration of V4S jobs, shifts, and hours to Portwood objects. More than 3,000 records of one kind (jobs, shifts, or hours) is refused with PW_Error_Too_Many before anything is staged. */
   stageV4sMigration(): Promise<OutputOf<'Import.stageV4sMigration'>> {
     return this.transport.invoke('Import.stageV4sMigration', {});
   }
@@ -506,7 +506,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.listThreads', input);
   }
 
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. */
   replyToVolunteer(input: InputOf<'Messaging.replyToVolunteer'>): Promise<OutputOf<'Messaging.replyToVolunteer'>> {
     return this.transport.invoke('Messaging.replyToVolunteer', input);
   }
@@ -783,9 +783,14 @@ export class SetupClient {
     return this.transport.invoke('Setup.getSettings', {});
   }
 
-  /** Change settings (deployed in the background, since they are custom metadata). */
+  /** Change settings (deployed in the background, since they are custom metadata). In a subscriber org, deploying from Apex needs Customize Application or the org setting Deploy Metadata from Non-Certified Package Versions via Apex; when the org refuses the deployment, the answer is PW_Error_Set_Save_Failed. getSettingsSaveStatus says when it is done. */
   saveSettings(input: InputOf<'Setup.saveSettings'>): Promise<OutputOf<'Setup.saveSettings'>> {
     return this.transport.invoke('Setup.saveSettings', input);
+  }
+
+  /** Whether a settings save is still Saving, Saved, or Failed, from the deploymentId saveSettings answered. The deployment's callback writes one Portwood Error Log entry whose Context ID is the deployment Id: INFO when it saved, ERROR with the problem when it failed (messageKey PW_Error_Set_Save_Failed). No entry yet means Saving; the screen stops asking after two minutes and says the save is taking longer than usual. */
+  getSettingsSaveStatus(input: InputOf<'Setup.getSettingsSaveStatus'>): Promise<OutputOf<'Setup.getSettingsSaveStatus'>> {
+    return this.transport.invoke('Setup.getSettingsSaveStatus', input);
   }
 
   /** Switch parts of Portwood on or off; menus show only what is on. The last toggle for a feature key wins. */
@@ -796,6 +801,11 @@ export class SetupClient {
   /** Check that a Salesforce click (for example turning on Digital Experiences) worked. */
   verifySetupStep(input: InputOf<'Setup.verifySetupStep'>): Promise<OutputOf<'Setup.verifySetupStep'>> {
     return this.transport.invoke('Setup.verifySetupStep', input);
+  }
+
+  /** The active Standard users (internal staff, never portal, guest, or integration users), at most 200, sorted by name, each with the Portwood permission set groups they have, for the Your team step. */
+  listStaffUsers(): Promise<OutputOf<'Setup.listStaffUsers'>> {
+    return this.transport.invoke('Setup.listStaffUsers', {});
   }
 
   /** Give users Portwood permission set groups. A user who is inactive or cannot be found fails alone (PW_Error_Not_Found in its RecordResult); the other rows still save. */
@@ -823,7 +833,7 @@ export class SetupClient {
     return this.transport.invoke('Setup.loadSampleData', input);
   }
 
-  /** Write the website sign-up snippet the admin pastes into their own site. */
+  /** Write the website sign-up snippet the admin pastes into their own site: one frame of the portal site's open-shifts page. No script, so nothing needs serving and no code from the org runs on the admin's site. */
   buildEmbedSnippet(input: InputOf<'Setup.buildEmbedSnippet'>): Promise<OutputOf<'Setup.buildEmbedSnippet'>> {
     return this.transport.invoke('Setup.buildEmbedSnippet', input);
   }
@@ -872,7 +882,7 @@ export class ShiftGenerationClient {
     return this.transport.invoke('ShiftGeneration.listCalendar', input);
   }
 
-  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext for that shift. */
+  /** Change time, place, capacity, role, or visibility for many shifts at once (also drag to reschedule). People booked on a shift whose time or place changed get PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a Queueable after the save commits, at most 50 shifts a call. */
   updateShifts(input: InputOf<'ShiftGeneration.updateShifts'>): Promise<OutputOf<'ShiftGeneration.updateShifts'>> {
     return this.transport.invoke('ShiftGeneration.updateShifts', input);
   }
@@ -945,6 +955,11 @@ export class TrainingClient {
     return this.transport.invoke('Training.listCourses', {});
   }
 
+  /** Everyone enrolled in one course, with status, score, quiz attempts, and the day they passed, sorted by name, at most 2,000, for the course page where staff enroll people, record in-person results, and give more quiz tries. A course that does not exist (or was removed) answers PW_Error_Not_Found. */
+  listCourseRoster(input: InputOf<'Training.listCourseRoster'>): Promise<OutputOf<'Training.listCourseRoster'>> {
+    return this.transport.invoke('Training.listCourseRoster', input);
+  }
+
   /** Enroll volunteers in a course and email them the link. */
   enrollInCourse(input: InputOf<'Training.enrollInCourse'>): Promise<OutputOf<'Training.enrollInCourse'>> {
     return this.transport.invoke('Training.enrollInCourse', input);
@@ -960,7 +975,7 @@ export class TrainingClient {
     return this.transport.invoke('Training.listCredentialsToVerify', {});
   }
 
-  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note. Eligibility sees the new status at once. */
+  /** Approve (Valid) or decline (Failed) uploaded credentials. Declining needs a note. Approval may set Expires On, and the person gets PW_Proof_Approved; a decline sends PW_Proof_Declined with the note, which needs a third query for the portal address it links to. Eligibility sees the new status at once. */
   decideCredentials(input: InputOf<'Training.decideCredentials'>): Promise<OutputOf<'Training.decideCredentials'>> {
     return this.transport.invoke('Training.decideCredentials', input);
   }
@@ -995,7 +1010,7 @@ export class WaitlistClient {
   }
 }
 
-/** Waiver: Versioned waiver text and free native e-signature: full text shown, scroll to the end, consent, typed name, and a drawn mark. Stores the ink image, IP address, user agent, time, and a SHA-256 digest of the exact text, renders a signed PDF, handles guardians for minors, and expires old acceptances. DocGen signing plugs in through PW_DocumentProvider. Rules: publishing a waiver makes one Requirement (Type Waiver) for it and a Role Requirement for each role picked in the wizard and each current role of each program picked; publishing a new version moves those Requirements to the new version, so roles never need to be picked again. An acceptance lasts Valid For (Months) on its waiver (no end date when blank). The nightly pass marks acceptances past their end date Expired and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only for people booked today on a shift at the kiosk's location, or walk-ins checked in there today; anyone else answers PW_Error_Not_Authorized. An outside acceptance names its channel (Console or Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a list call, one bad row fails alone: its RecordResult says why and the other rows still save. Waiver requests send PW_Waiver_Request. */
+/** Waiver: Versioned waiver text and free native e-signature: full text shown, scroll to the end, consent, typed name, and a drawn mark. Stores the ink image, IP address, user agent, time, and a SHA-256 digest of the exact text, renders a signed PDF, handles guardians for minors, and expires old acceptances. DocGen signing plugs in through PW_DocumentProvider. Rules: publishing a waiver makes one Requirement (Type Waiver) for it and a Role Requirement for each role picked in the wizard and each current role of each program picked; publishing a new version moves those Requirements to the new version, so roles never need to be picked again. An acceptance lasts Valid For (Months) on its waiver (no end date when blank). The nightly pass marks acceptances past their end date Expired and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before) (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only for people booked today on a shift at the kiosk's location, or walk-ins checked in there today; anyone else answers PW_Error_Ksk_Not_Here, and a volunteer signing for someone who is not theirs gets PW_Error_Not_Found (A21: PW_Error_Not_Authorized is only for a failed session). An outside acceptance names its channel (Console or Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a list call, one bad row fails alone: its RecordResult says why and the other rows still save. Waiver requests send PW_Waiver_Request. */
 export class WaiverClient {
   private readonly transport: PwTransport;
 
@@ -1003,17 +1018,17 @@ export class WaiverClient {
     this.transport = transport;
   }
 
-  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). */
+  /** Save the waiver wizard's draft (a new waiver, or a new version of a live one). The picked programIds and roleIds are saved as JSON in Picked Programs and Roles (PW_Scope_Json__c, A21). */
   saveTemplateDraft(input: InputOf<'Waiver.saveTemplateDraft'>): Promise<OutputOf<'Waiver.saveTemplateDraft'>> {
     return this.transport.invoke('Waiver.saveTemplateDraft', input);
   }
 
-  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. */
+  /** Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version. The picks come from the draft's Picked Programs and Roles (PW_Scope_Json__c): every current role of a picked program, plus each picked role (A21). */
   activateTemplate(input: InputOf<'Waiver.activateTemplate'>): Promise<OutputOf<'Waiver.activateTemplate'>> {
     return this.transport.invoke('Waiver.activateTemplate', input);
   }
 
-  /** List waivers and their versions for the Waiver Editor. */
+  /** List waivers and their versions for the Waiver Editor, with the roles each one is required for. */
   listTemplates(): Promise<OutputOf<'Waiver.listTemplates'>> {
     return this.transport.invoke('Waiver.listTemplates', {});
   }

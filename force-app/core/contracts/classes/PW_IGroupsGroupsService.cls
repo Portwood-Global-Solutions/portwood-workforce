@@ -43,7 +43,7 @@ public interface PW_IGroupsGroupsService {
      * A group leader or household manager adds members.
      *
      * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation.
+     * PW_Error_Grp_Not_Leader, PW_Error_Grp_Too_Young, PW_Error_Validation, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param members Members. At most 20 items.
      * @return one entry per item: one member, with whether their waiver is current.

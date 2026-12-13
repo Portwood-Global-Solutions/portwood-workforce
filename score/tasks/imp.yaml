@@ -88,7 +88,7 @@ cards:
       guest:
         - 'logLedImpact: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "logLedImpact: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "logLedImpact: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'listActiveMetricsForLead: no session, a blank, expired, revoked, or forged session, or one without
           the lead scope answers 401 before any query'
       blue_button: []
@@ -414,6 +414,54 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: IMP-007
+    title: Impact report folders are for staff only
+    section: platform
+    effort: high
+    user_facing: false
+    goal: 'A20, the twin of WVR-008: the Impact report folder PW_Impact_Reports and dashboard folder
+      PW_Impact_Dashboards (IMP-005) are public, so every internal user can open them. Share each read-only
+      (View) with the packaged group PW_All_Staff (PLT-002) through folderShares (sharedToType Group) and drop
+      public access. Check in a scratch org that the package keeps the folder share; if it cannot, tell the
+      conductor and keep the folders as they are rather than make them public another way. Users who hold only
+      PW_Chapter_Coordinator are not in PW_All_Staff and do not see these folders. A follow-up of IMP-005, after
+      PLT-002.'
+    score_slices:
+      - score/model/operations.yaml#PW_Impact_Metric__c
+      - score/model/operations.yaml#PW_Impact_Entry__c
+    implements: []
+    consumes: []
+    follows:
+      - IMP-005
+    files:
+      - force-app/core/main/default/reports/PW_Impact_Reports.reportFolder-meta.xml
+      - force-app/core/main/default/dashboards/PW_Impact_Dashboards.dashboardFolder-meta.xml
+    test_files:
+      - tests/regression/api/imp/IMP-007.spec.ts
+    read_only:
+      - force-app/core/main/default/groups/PW_All_Staff.group-meta.xml
+      - score/acceptance/imp.feature
+    depends_on:
+      - IMP-005
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/imp.feature
+      scenarios:
+        - Only staff can open the impact reports
+    test_plan:
+      unit:
+        - the folder metadata shares each folder with PW_All_Staff at View and has no public access
+      bulk:
+        - not applicable to folder metadata; the regression script checks both folders in one run
+      negative:
+        - a user with no Portwood permission set group cannot see either folder
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/imp/IMP-007.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 60
   - id: IMP-006
     title: 'Catch up the IMP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -431,6 +479,7 @@ cards:
       - IMP-003
       - IMP-004
       - IMP-005
+      - IMP-007
     files: []
     test_files: []
     read_only:
@@ -441,6 +490,7 @@ cards:
       - IMP-003
       - IMP-004
       - IMP-005
+      - IMP-007
     acceptance:
       feature: score/acceptance/imp.feature
       scenarios: []
@@ -451,6 +501,7 @@ cards:
         - 'IMP-003: tests written apart from the code (ImpactMetricsScreen.test.tsx); regression scripts tests/regression/ui/imp/IMP-003.spec.ts and tests/regression/api/imp/IMP-003.spec.ts pass every scenario, with no fixme; the article choose-what-impact-to-count with a screenshot of every step'
         - 'IMP-004: tests written apart from the code (ImpactReportScreen.test.tsx); regression scripts tests/regression/ui/imp/IMP-004.spec.ts and tests/regression/api/imp/IMP-004.spec.ts pass every scenario, with no fixme; the article make-an-impact-report-for-funders with a screenshot of every step'
         - 'IMP-005: tests written apart from the code; regression scripts tests/regression/ui/imp/IMP-005.spec.ts and tests/regression/api/imp/IMP-005.spec.ts pass every scenario, with no fixme; the article report-on-outcomes with a screenshot of every step'
+        - 'IMP-007: regression scripts tests/regression/api/imp/IMP-007.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -459,4 +510,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2000
+      changed_lines: 2400

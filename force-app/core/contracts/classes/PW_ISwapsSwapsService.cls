@@ -38,7 +38,7 @@ public interface PW_ISwapsSwapsService {
      *
      * Callers: guestToken. Budget: 14 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Swp_Already_Claimed, PW_Error_Swp_Own_Offer, PW_Error_Swp_Too_Late,
-     * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap.
+     * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap, PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param swapId Swap id.
      * @return a shift someone is giving away.

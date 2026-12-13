@@ -135,7 +135,8 @@ operations:
         PW_Error_Swp_Own_Offer,
         PW_Error_Swp_Too_Late,
         PW_Error_Asg_Not_Eligible,
-        PW_Error_Asg_Overlap
+        PW_Error_Asg_Overlap,
+        PW_Error_Not_Found
       ]
     reads: [ShiftSwap, Assignment, Shift, Settings]
     writes: [ShiftSwap, Assignment, Message]

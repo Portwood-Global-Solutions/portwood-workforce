@@ -199,11 +199,10 @@ cards:
       guest:
         - 'claimShift: no session, a blank, expired, revoked, or forged session, or one without the self scope
           answers 401 before any query'
-        - "claimShift: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "claimShift: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'claimShiftForMembers: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "claimShiftForMembers: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "claimShiftForMembers: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/asg/ASG-002.spec.ts
@@ -843,6 +842,7 @@ cards:
       - ASG-011
       - ASG-012
       - ASG-013
+      - ASG-014
     files: []
     test_files: []
     read_only:
@@ -860,6 +860,7 @@ cards:
       - ASG-011
       - ASG-012
       - ASG-013
+      - ASG-014
     acceptance:
       feature: score/acceptance/asg.feature
       scenarios: []
@@ -877,6 +878,7 @@ cards:
         - 'ASG-011: tests written apart from the code (GroupSignUpScreen.test.tsx); regression scripts tests/regression/ui/asg/ASG-011.spec.ts and tests/regression/api/asg/ASG-011.spec.ts pass every scenario, with no fixme; the article sign-up-your-group-for-a-shift with a screenshot of every step; a red team pass over its guest and public paths'
         - 'ASG-012: tests written apart from the code (PW_AssignmentStaffServiceTest.cls); regression scripts tests/regression/api/asg/ASG-012.spec.ts pass every scenario, with no fixme'
         - 'ASG-013: tests written apart from the code (PW_AssignmentPortalServiceTest.cls, PW_AssignmentPortalSelectorTest.cls, PW_AssignmentPortalSystemTest.cls); regression scripts tests/regression/api/asg/ASG-013.spec.ts pass every scenario, with no fixme; a red team pass over its portal operations'
+        - 'ASG-014: tests written apart from the code (PW_AssignmentPortalServiceTest.cls); regression scripts tests/regression/api/asg/ASG-014.spec.ts pass every scenario, with no fixme; a red team pass over the lead path'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -885,7 +887,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 5200
   - id: ASG-011
     title: Sign up your group for a shift
     section: portal
@@ -1117,17 +1119,78 @@ cards:
       guest:
         - 'cancelMyAssignment: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "cancelMyAssignment: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "cancelMyAssignment: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'listMySchedule: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "listMySchedule: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "listMySchedule: takes no record Id; it answers only the signed-in person's own records"
         - 'listLedRoster: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "listLedRoster: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "listLedRoster: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/asg/ASG-013.spec.ts
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: ASG-014
+    title: 'Portal assignment service: shifts I lead'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A20: the portal lead tools need the list of shifts a lead leads before they open one roster.
+      Implement Assignment.listMyLedShifts in the portal assignment service: the shifts whose Lead Volunteer is
+      the session's Contact, from one date to the other (at most 31 days, else PW_Error_Validation), soonest
+      first, at most 50, as ShiftView (score/contracts/shift-generation.yaml). Read through
+      PW_AssignmentPortalSystem, filtered to the resolved Contact, like listLedRoster. A follow-up of ASG-002 and
+      ASG-013, in their portal files."
+    score_slices:
+      - score/contracts/assignment.yaml#listMyLedShifts
+    implements:
+      - Assignment.listMyLedShifts
+    consumes: []
+    follows:
+      - ASG-002
+      - ASG-013
+    files:
+      - force-app/core/assignment/classes/PW_AssignmentPortalService.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSelector.cls
+      - force-app/core/assignment/classes/PW_AssignmentPortalSystem.cls
+    test_files:
+      - force-app/core/assignment/classes/PW_AssignmentPortalServiceTest.cls
+      - tests/regression/api/asg/ASG-014.spec.ts
+    read_only:
+      - score/contracts/assignment.yaml
+      - score/contracts/shift-generation.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - force-app/core/main/default/classes/PW_IdentityResolver.cls
+      - score/acceptance/asg.feature
+    depends_on:
+      - ASG-002
+      - ASG-013
+    acceptance:
+      feature: score/acceptance/asg.feature
+      scenarios:
+        - The shifts a lead leads, soonest first
+        - Shifts I lead is refused for a range over 31 days
+    test_plan:
+      unit:
+        - 'listMyLedShifts: only shifts whose Lead Volunteer is the session Contact, soonest first, at most 50;
+          budget 2 SOQL, 0 DML, 500 ms CPU'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - with 200 shifts led in range, listMyLedShifts answers the 50 soonest within its budget
+      negative:
+        - a range over 31 days, or one that ends before it starts, refuses with PW_Error_Validation
+      guest:
+        - "listMyLedShifts: a lead sees only shifts they lead, never another lead's, whatever dates they send"
+      blue_button: []
+      regression:
+        api: tests/regression/api/asg/ASG-014.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150

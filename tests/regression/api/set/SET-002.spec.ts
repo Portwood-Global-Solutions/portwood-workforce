@@ -177,19 +177,7 @@ test.describe('SET-002 Setup service: settings', () => {
             // Then the answer is an HTML snippet with one frame whose address is the portal site's open-shifts page
             // And the snippet names no host other than the org's own portal site
             // And the snippet loads no script, font, or style from anywhere else
-        }
-    );
-
-    test.fixme(
-        "The script snippet loads only from the org's own portal site @card:SET-002",
-        { tag: '@api' },
-        async () => {
-            // Tags: @card:SET-002 @api @op:Setup.buildEmbedSnippet
-            // Given an admin
-            // And the portal site "PW_Volunteer_Portal" exists with URL prefix "volunteer"
-            // When the admin asks for the "Script" snippet
-            // Then the answer is an HTML snippet whose script comes from the portal site itself
-            // And it reads open shifts from the portal's public endpoint and names no other host
+            // And the call stays within 3 SOQL queries and 0 DML statements
         }
     );
 
@@ -202,6 +190,29 @@ test.describe('SET-002 Setup service: settings', () => {
             // And the portal site "PW_Volunteer_Portal" does not exist
             // When the admin asks for the "Frame" snippet
             // Then the call is refused with "PW_Error_Set_Site_Missing"
+        }
+    );
+
+    test.fixme('A settings save says when it is saved or why it failed @card:SET-002', { tag: '@api' }, async () => {
+        // Tags: @card:SET-002 @api @op:Setup.getSettingsSaveStatus
+        // Given an admin who saved a setting change and got a deploymentId
+        // When the admin asks for the save's status
+        // Then the answer has state "Saving" while no Portwood Error Log entry has that deploymentId as its Context ID
+        // And it has state "Saved" once the deployment's callback writes an INFO entry for it
+        // And it has state "Failed" with messageKey "PW_Error_Set_Save_Failed" once the callback writes an ERROR entry for it
+        // And the call stays within 1 SOQL query and 0 DML statements
+    });
+
+    test.fixme(
+        'Save settings is refused when the org does not let Apex deploy @card:SET-002',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:SET-002 @api @op:Setup.saveSettings @negative
+            // Given an admin
+            // And the org refuses metadata deployments from Apex
+            // When the admin saves Who Approves Hours "Coordinator"
+            // Then the call is refused with "PW_Error_Set_Save_Failed"
+            // And Portwood Settings keeps its old Who Approves Hours
         }
     );
 

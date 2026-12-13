@@ -18,7 +18,7 @@ cards:
       Contact or what it may act for; the generated PW_GuestHoursResource already resolves the session. Calls
       Waitlist.promoteNext (queued after a no-show) and Messaging.sendTemplated (PW_Thank_You, from
       score/templates/hours.yaml) through the generated PW_*Services accessors. Self check-in tries are
-      limited by the setting checkInsPerHour through PW_RateLimiter."
+      limited by the setting checkInsPerHour through PW_RateLimiter. The work is split for Code Analyzer's complexity limit into PW_HoursRosterRules, PW_HoursRosterChecks, PW_HoursRosterRun, PW_HoursRosterCloseOut, and PW_HoursRosterWalkIn, with the Queueable PW_HoursPromoteNextJob; walk-in matching reads Contact.MobilePhone, which coordinators can read (A20)."
     score_slices:
       - score/contracts/hours.yaml#Roster
       - score/model/people.yaml#Contact
@@ -44,6 +44,12 @@ cards:
       - force-app/core/hours/classes/PW_HoursRosterService.cls
       - force-app/core/hours/classes/PW_HoursRosterSelector.cls
       - force-app/core/hours/classes/PW_HoursRosterSystem.cls
+      - force-app/core/hours/classes/PW_HoursRosterRules.cls
+      - force-app/core/hours/classes/PW_HoursRosterChecks.cls
+      - force-app/core/hours/classes/PW_HoursRosterRun.cls
+      - force-app/core/hours/classes/PW_HoursRosterCloseOut.cls
+      - force-app/core/hours/classes/PW_HoursRosterWalkIn.cls
+      - force-app/core/hours/classes/PW_HoursPromoteNextJob.cls
     test_files:
       - force-app/core/hours/classes/PW_HoursRosterServiceTest.cls
       - force-app/core/hours/classes/PW_HoursRosterSelectorTest.cls
@@ -72,7 +78,7 @@ cards:
         - A shift lead closes out a shift they lead
         - The signed-in person checks in by scanning the shift's QR code, inside the geofence when one is set
         - 'Apply roster actions is refused: Check this person in before you check them out'
-        - 'Apply roster actions is refused: You can only check people in on the day of the shift'
+        - "Apply roster actions is refused: This shift isn't today"
         - Hours roster refuses a missing, expired, or forged session
     test_plan:
       unit:
@@ -94,12 +100,12 @@ cards:
         - applyRosterActions with 200 items in one call stays within its budget
         - applyLedRosterActions with 200 items in one call stays within its budget
       negative:
+        - closeOutShift refuses any day but the shift's own with PW_Error_Hrs_Shift_Not_Today and changes nothing
         - applyRosterActions refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
         - applyRosterActions refuses with PW_Error_Hrs_Not_Checked_In ("Check this person in before you check
           them out.")
-        - applyRosterActions refuses with PW_Error_Hrs_Shift_Not_Today ("You can only check people in on the
-          day of the shift.")
+        - applyRosterActions refuses with PW_Error_Hrs_Shift_Not_Today ("This shift isn't today.")
         - applyLedRosterActions refuses with PW_Error_Hrs_Not_Your_Shift ("You can only do this for shifts you
           lead.")
         - addWalkIn refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked in
@@ -113,25 +119,22 @@ cards:
         - selfCheckIn refuses with PW_Error_Hrs_Already_Checked_In ("You are already checked in. Have a great
           shift!")
         - selfCheckIn refuses with PW_Error_Validation for a latitude without a longitude
-        - addLedWalkIn refuses with PW_Error_Hrs_Shift_Not_Today ("You can only check people in on the day of
-          the shift.")
+        - addLedWalkIn refuses with PW_Error_Hrs_Shift_Not_Today ("This shift isn't today.")
         - 'applyRosterActions runs in user mode: a user with none of the Coordinator, ShiftLead, EventStaff,
           ChapterCoordinator permission sets sees no records and changes none'
       guest:
         - 'applyLedRosterActions: no session, a blank, expired, revoked, or forged session, or one without the
           lead scope answers 401 before any query'
-        - "applyLedRosterActions: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "applyLedRosterActions: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'addLedWalkIn: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "addLedWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "addLedWalkIn: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'closeOutLedShift: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "closeOutLedShift: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "closeOutLedShift: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'selfCheckIn: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - 'selfCheckIn: a valid code for a shift the person is not on answers PW_Error_Not_Authorized'
+        - 'selfCheckIn: a valid code for a shift the person is not on answers PW_Error_Hrs_Bad_Code; PW_Error_Not_Authorized is only for a failed session'
         - 'selfCheckIn: past the limit per email and IP answers 429 PW_Error_Rate_Limited'
       blue_button: []
       regression:
@@ -230,10 +233,10 @@ cards:
       guest:
         - 'submitTimeEntry: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "submitTimeEntry: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "submitTimeEntry: a record Id outside the signed-in identity's scope answers PW_Error_Not_Found; PW_Error_Not_Authorized is only for a failed session"
         - 'listMyHours: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
-        - "listMyHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "listMyHours: takes no record Id; it answers only the signed-in person's own records"
         - 'getMyHoursTotals: no session, a blank, expired, revoked, or forged session, or one without the self
           scope answers 401 before any query'
       blue_button: []
@@ -338,11 +341,10 @@ cards:
       guest:
         - 'listLedHoursForApproval: no session, a blank, expired, revoked, or forged session, or one without
           the lead scope answers 401 before any query'
-        - "listLedHoursForApproval: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "listLedHoursForApproval: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
         - 'decideLedHours: no session, a blank, expired, revoked, or forged session, or one without the lead
           scope answers 401 before any query'
-        - "decideLedHours: a record Id outside the signed-in identity's scope answers PW_Error_Not_Authorized"
+        - "decideLedHours: a record Id outside the signed-in identity's scope answers PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/hrs/HRS-003.spec.ts
@@ -813,6 +815,7 @@ cards:
     goal: 'Lead tools on the day: the roster for shifts you lead, check people in and out, add walk-ins, log
       impact, report an incident, and close out.'
     score_slices:
+      - score/contracts/assignment.yaml#listMyLedShifts
       - score/contracts/assignment.yaml#listLedRoster
       - score/contracts/hours.yaml#applyLedRosterActions
       - score/contracts/hours.yaml#addLedWalkIn
@@ -823,6 +826,7 @@ cards:
       - score/labels/lead-day-of.yaml
     implements: []
     consumes:
+      - Assignment.listMyLedShifts
       - Assignment.listLedRoster
       - Hours.applyLedRosterActions
       - Hours.addLedWalkIn
@@ -855,10 +859,12 @@ cards:
       scenarios:
         - A lead checks in the team and closes out
         - A lead cannot open a shift they do not lead
+        - A lead picks today's shift from the shifts they lead
         - A lead logs impact and an incident
     test_plan:
       unit:
         - renders from the generated fixtures on the mock transport
+        - calls Assignment.listMyLedShifts through the generated client and lists the shifts the lead leads, soonest first
         - calls Assignment.listLedRoster through the generated client and shows its answer
         - calls Hours.applyLedRosterActions through the generated client and shows its answer
         - calls Hours.addLedWalkIn through the generated client and shows its answer
@@ -1095,8 +1101,11 @@ cards:
     user_facing: true
     screens:
       - hours-reports
-    goal: Report types and standard reports for hours by program, person, and month, plus no-show rates, and the
-      Hours dashboard, with the names in score/reports/hours.yaml.
+    goal: "Report types and standard reports for hours by program, person, and month, plus no-show rates, and the
+      Hours dashboard, with the names in score/reports/hours.yaml. A21: a standard report type cannot join
+      Assignments and Time Entries, so Hours by Program (PW_Hours_By_Program) adds up this year's Hours Metric
+      Snapshots by program, on INS-006's PW_Metric_Snapshots report type; the time entry report type is
+      PW_Time_Entries (it was PW_Time_Entries_With_Shifts)."
     score_slices:
       - score/model/scheduling.yaml#PW_Time_Entry__c
       - score/model/scheduling.yaml#PW_Shift__c
@@ -1106,7 +1115,8 @@ cards:
     implements: []
     consumes: []
     files:
-      - force-app/core/main/default/reportTypes/PW_Time_Entries_With_Shifts.reportType-meta.xml
+      - force-app/core/main/default/reportTypes/PW_Time_Entries.reportType-meta.xml
+      - score/reports/hours.yaml
       - force-app/core/main/default/reportTypes/PW_Assignments_With_Shifts.reportType-meta.xml
       - force-app/core/main/default/reports/PW_Hours_Reports.reportFolder-meta.xml
       - force-app/core/main/default/reports/PW_Hours_Reports/
@@ -1120,8 +1130,10 @@ cards:
       - tests/journeys/docs/report-on-volunteer-hours.docs.ts
     read_only:
       - force-app/core/main/default/objects/
+      - force-app/core/main/default/reportTypes/PW_Metric_Snapshots.reportType-meta.xml
       - score/acceptance/hrs.feature
-    depends_on: []
+    depends_on:
+      - INS-006
     acceptance:
       feature: score/acceptance/hrs.feature
       scenarios:

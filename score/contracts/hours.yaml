@@ -174,7 +174,7 @@ types:
 
 errors:
   PW_Error_Hrs_Not_Checked_In: Check this person in before you check them out.
-  PW_Error_Hrs_Shift_Not_Today: You can only check people in on the day of the shift.
+  PW_Error_Hrs_Shift_Not_Today: This shift isn't today.
   PW_Error_Hrs_Bad_Code: That code didn't work. Ask the shift lead for the code.
   PW_Error_Hrs_Too_Far: You need to be at the location to check in.
   PW_Error_Hrs_Hours_Too_High: That is more hours than fit in one day.
@@ -188,7 +188,7 @@ operations:
     part: Roster
     summary: >-
       Staff check people in, out, or mark no-shows on a roster. A no-show hands the spot to the waitlist
-      through Waitlist.promoteNext, in a Queueable after the actions commit.
+      through Waitlist.promoteNext, in a Queueable after the actions commit, at most 50 shifts a call.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -203,8 +203,8 @@ operations:
     part: Roster
     summary: >-
       A shift lead checks people in, out, or marks no-shows on a shift they lead. An assignment on a shift
-      the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session without the lead scope, or an
-      Id that is not an Assignment, answers PW_Error_Not_Authorized.
+      the lead does not lead, or an Id that is not an Assignment, answers PW_Error_Hrs_Not_Your_Shift; only
+      a missing, expired, or non-lead session answers PW_Error_Not_Authorized (A21).
     callers: [leadToken]
     exposure: [rest]
     inputs:
@@ -244,13 +244,14 @@ operations:
     part: Roster
     summary: >-
       Staff close out a shift - who came, who left early, no-shows - and queue PW_Thank_You emails to the
-      people who came.
+      people who came. Only on the day of the shift, in the org's Default Time Zone; any other day is
+      refused with PW_Error_Hrs_Shift_Not_Today.
     callers: [staff]
     exposure: [aura]
     inputs:
       request: CloseOutRequest
     output: CloseOutResult
-    errors: [PW_Error_Validation, PW_Error_Not_Found]
+    errors: [PW_Error_Validation, PW_Error_Not_Found, PW_Error_Hrs_Shift_Not_Today]
     reads: [Shift, Assignment, Settings]
     writes: [Assignment, Shift, Message]
     publishes: [AssignmentChanged]
@@ -316,7 +317,7 @@ operations:
     inputs:
       entry: TimeEntryInput
     output: TimeEntryView
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Hrs_Hours_Too_High]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Hrs_Hours_Too_High, PW_Error_Not_Found]
     reads: [Program, Placement, Settings]
     writes: [TimeEntry]
     budget: { soql: 3, dml: 1, cpuMs: 500 }
