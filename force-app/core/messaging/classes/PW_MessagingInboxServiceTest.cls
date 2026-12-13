@@ -203,7 +203,10 @@ private class PW_MessagingInboxServiceTest {
         System.runAs(casey) {
             Test.startTest();
             view = new PW_MessagingInboxService().replyToVolunteer(reply);
-            Assert.isTrue(Limits.getDmlStatements() <= 1, 'replyToVolunteer saves once');
+            Assert.isTrue(
+                Limits.getDmlStatements() <= 2,
+                'replyToVolunteer logs the reply, and marks unread messages read in a second save'
+            );
             Assert.isTrue(Limits.getQueries() <= 3, 'replyToVolunteer uses at most 3 queries');
             Test.stopTest();
         }
@@ -263,12 +266,16 @@ private class PW_MessagingInboxServiceTest {
         PW_StaffReplyDto reply = new PW_StaffReplyDto();
         reply.contactId = ava.Id;
         reply.bodyText = 'Yes.';
-        PW_MessagingInboxService.emailsToReserve = 2000000000;
+        PW_MessagingSendsService.capacityOverride = 0;
         System.runAs(casey) {
+            // The refusal reaches the caller as an exception, which rolls its save back; the
+            // savepoint stands in for that here, since the test catches the exception.
+            Savepoint beforeReply = Database.setSavepoint();
             try {
                 new PW_MessagingInboxService().replyToVolunteer(reply);
                 Assert.fail('The reply should be refused at the daily limit');
             } catch (PW_Exception error) {
+                Database.rollback(beforeReply);
                 Assert.areEqual('PW_Error_Msg_Daily_Limit', error.getLabelKey(), 'The daily limit is named');
             }
         }

@@ -24,11 +24,7 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
     private static final String OUTBOUND = 'Outbound';
     private static final String READ = 'Read';
     private static final String PORTAL_MESSAGES_PATH = '/#/messages';
-    private static final String DEFAULT_LANGUAGE = 'en_US';
-
-    /** Emails to reserve before a reply is sent; tests raise it past the org's daily limit. */
-    @TestVisible
-    private static Integer emailsToReserve = 1;
+    private static final String QUEUED = 'Queued';
 
     /**
      * Conversations for the Messages screen, one per volunteer, the newest conversation first.
@@ -65,31 +61,45 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
             );
         }
         List<PW_Message__c> earlier = new PW_MessagingInboxSelector().selectReplyContext(reply.inReplyToId, person.Id);
-        String threadRef = PW_MessagingInboxSystem.threadRefFor(staffOriginal(reply, earlier));
-        StaffReplyEmail email = new StaffReplyEmail();
-        email.reserve();
+        PW_TemplatedSendDto send = new PW_TemplatedSendDto();
+        send.contactId = person.Id;
+        send.templateKey = STAFF_REPLY_TEMPLATE;
+        send.threadRef = PW_MessagingInboxSystem.threadRefFor(staffOriginal(reply, earlier));
+        send.mergeValues = new Map<String, String>{
+            'message' => reply.bodyText,
+            'link' => (PW_PortalAddress.baseUrl() ?? '') + PORTAL_MESSAGES_PATH
+        };
+        // PW_Staff_Reply is a conversation template: the Message keeps only the words, and the
+        // email goes out at once or the row fails (the daily limit is named).
+        PW_RecordResultDto sent = PW_MessagingServices.sends().sendTemplated(new List<PW_TemplatedSendDto>{ send })[0];
+        if (!sent.success) {
+            throw PW_Exception.validation(sent.errorKey, 'The reply was not sent');
+        }
+        markRead(earlier);
         PW_Message__c message = new PW_Message__c(
+            Id = sent.recordId,
             PW_Contact__c = person.Id,
             PW_Direction__c = OUTBOUND,
-            PW_Channel__c = 'Email',
-            PW_Subject__c = email.labelIn('PW_Email_Staff_Reply_Subject', person),
             PW_Body__c = reply.bodyText,
-            PW_Email_Address__c = person.Email,
-            PW_Template_Name__c = STAFF_REPLY_TEMPLATE,
-            PW_Thread_Ref__c = threadRef,
-            PW_Sent_By__c = UserInfo.getUserId(),
-            PW_Sent_At__c = Datetime.now()
+            PW_Status__c = QUEUED,
+            PW_Template_Name__c = STAFF_REPLY_TEMPLATE
         );
-        email.send(message, person);
-        // One save logs the reply and marks what the volunteer wrote as read.
-        List<PW_Message__c> saves = new List<PW_Message__c>{ message };
-        for (PW_Message__c seen : earlier) {
-            if (seen.PW_Direction__c == INBOUND && seen.PW_Status__c != READ) {
-                saves.add(new PW_Message__c(Id = seen.Id, PW_Status__c = READ, PW_Read_At__c = message.PW_Sent_At__c));
+        return toView(message, person.Name);
+    }
+
+    // Answering marks what the volunteer wrote as read, in a second save only when something is
+    // unread.
+    private static void markRead(List<PW_Message__c> earlier) {
+        Datetime readAt = Datetime.now();
+        List<PW_Message__c> seen = new List<PW_Message__c>();
+        for (PW_Message__c message : earlier) {
+            if (message.PW_Direction__c == INBOUND && message.PW_Status__c != READ) {
+                seen.add(new PW_Message__c(Id = message.Id, PW_Status__c = READ, PW_Read_At__c = readAt));
             }
         }
-        Database.upsert(saves, AccessLevel.USER_MODE);
-        return toView(message, person.Name);
+        if (!seen.isEmpty()) {
+            Database.update(seen, AccessLevel.USER_MODE);
+        }
     }
 
     /**
@@ -235,59 +245,6 @@ public with sharing class PW_MessagingInboxService implements PW_IMessagingInbox
                 }
             }
             return kept;
-        }
-    }
-
-    /**
-     * The email that carries a coordinator's reply, from template PW_Staff_Reply in the volunteer's
-     * language.
-     */
-    private class StaffReplyEmail {
-        /**
-         * Reserves the email before anything is saved, so a reply past the daily limit is refused.
-         */
-        void reserve() {
-            try {
-                Messaging.reserveSingleEmailCapacity(emailsToReserve);
-            } catch (System.HandledException error) {
-                throw PW_Exception.validation('PW_Error_Msg_Daily_Limit', error.getMessage());
-            }
-        }
-
-        /**
-         * Sends the reply and records on the message whether it went out.
-         * @param message the unsaved reply
-         * @param person the volunteer it goes to
-         */
-        void send(PW_Message__c message, Contact person) {
-            String base = PW_PortalAddress.baseUrl() ?? '';
-            Messaging.SingleEmailMessage email = new Messaging.SingleEmailMessage();
-            email.setTargetObjectId(person.Id);
-            email.setSaveAsActivity(false);
-            email.setUseSignature(false);
-            email.setSubject(message.PW_Subject__c);
-            email.setPlainTextBody(
-                labelIn('PW_Email_Staff_Reply_Body', person)
-                    .replace('{message}', message.PW_Body__c)
-                    .replace('{link}', base + PORTAL_MESSAGES_PATH)
-            );
-            message.PW_Status__c = 'Sent';
-            try {
-                Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ email });
-            } catch (System.EmailException error) {
-                message.PW_Status__c = 'Failed';
-                message.PW_Error_Detail__c = error.getMessage().abbreviate(255);
-            }
-        }
-
-        /**
-         * Reads a label in the volunteer's language.
-         * @param key the custom label
-         * @param person the volunteer
-         * @return the text
-         */
-        String labelIn(String key, Contact person) {
-            return System.Label.get('', key, person.PW_Preferred_Language__c ?? DEFAULT_LANGUAGE);
         }
     }
 }
