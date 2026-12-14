@@ -9,24 +9,25 @@
 public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_IIntakeApplicationsService {
     /**
      * Not built yet: take a public application; match or create the Contact (a new one gets
-     * Volunteer Status Applicant); the answer is the same for known and unknown emails, and for
-     * spam caught by the honeypot or the Fastest Human Form setting. With Make Households on,
-     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets
-     * Matched an Existing Person when the email matched a Contact already in the org. A39 (as
-     * RT-21): it publishes nothing. The site guest and staff have only Read on
-     * PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider
-     * Request per application with Kind Application Submitted (Record ID the application; details
-     * the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes
-     * the event as the Automated Process user. A41 (INT-010 red team): the new Contact is saved
-     * past the org's Alert duplicate rules (DuplicateRuleHeader.allowSave) and the application
-     * flagged Possible Duplicate; when a Block rule still refuses, the application goes to the
-     * oldest Contact the rule matched, flagged, and that Contact is never changed; any other save
-     * failure is logged and answered with the usual thank-you (INT-012). The email match is its own
-     * query (INT-012). Only document and picture files are taken, by their first bytes, and only on
-     * File questions (INT-013). Known and unknown emails do the same queries and the same DML
-     * (INT-014). The per-network limit is counted first and the per-email limit (plus-addressing
-     * removed) only for a submission that passes the form checks (INT-015). Fastest Human Form is
-     * timed from formStamp, never from startedAt (INT-016).
+     * Volunteer Status Applicant; A44: it matches by email only, and a name and phone match only
+     * flags Possible Duplicate); the answer is the same for known and unknown emails, and for spam
+     * caught by the honeypot or the Fastest Human Form setting. With Make Households on, inserting
+     * a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched
+     * an Existing Person when the email matched a Contact already in the org. A39 (as RT-21): it
+     * publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so
+     * a publish was refused; instead it saves one Outgoing Provider Request per application with
+     * Kind Application Submitted (Record ID the application; details the Person ID and Form ID)
+     * through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated
+     * Process user. A41 (INT-010 red team): the new Contact is saved past the org's Alert duplicate
+     * rules (DuplicateRuleHeader.allowSave) and the application flagged Possible Duplicate; when a
+     * Block rule still refuses, the application goes to the oldest Contact the rule matched,
+     * flagged, and that Contact is never changed; any other save failure is logged and answered
+     * with the usual thank-you (INT-012). The email match is its own query (INT-012). Only document
+     * and picture files are taken, by their first bytes, and only on File questions (INT-013).
+     * Known and unknown emails do the same queries and the same DML (INT-014). The per-network
+     * limit is counted first and the per-email limit (plus-addressing removed) only for a
+     * submission that passes the form checks (INT-015). Fastest Human Form is timed from formStamp,
+     * never from startedAt (INT-016).
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -35,18 +36,18 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
     }
 
     /**
-     * Not built yet: staff type in a paper application; same matching rules, but staff see the
-     * duplicates. With Make Households on, inserting a Contact adds the household step's 4 SOQL and
-     * 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a
-     * Contact already in the org. A36: the match runs in system mode, as the public form's does, so
-     * a paper application never makes a second Contact for someone the staff member cannot open;
-     * what comes back is read in user mode: such a Contact answers contactHidden true with a blank
-     * contactName, and duplicates list only Contacts the user can open. A39 (as RT-21): it
-     * publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so
-     * a publish was refused; instead it saves one Outgoing Provider Request per application with
-     * Kind Application Submitted (Record ID the application; details the Person ID and Form ID)
-     * through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated
-     * Process user.
+     * Not built yet: staff type in a paper application; same matching rules (A44: email only links;
+     * name and phone only flag), but staff see the duplicates. With Make Households on, inserting a
+     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an
+     * Existing Person when the email matched a Contact already in the org. A36: the match runs in
+     * system mode, as the public form's does, so a paper application never makes a second Contact
+     * for someone the staff member cannot open; what comes back is read in user mode: such a
+     * Contact answers contactHidden true with a blank contactName, and duplicates list only
+     * Contacts the user can open. A39 (as RT-21): it publishes nothing. The site guest and staff
+     * have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one
+     * Outgoing Provider Request per application with Kind Application Submitted (Record ID the
+     * application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and
+     * publishOutboxEvents publishes the event as the Automated Process user.
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */

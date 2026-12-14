@@ -1005,6 +1005,67 @@ cards:
       ci_attempts: 3
       changed_lines: 380
 
+  - id: MSG-015
+    title: 'Send every Portwood email from the Sender Address, and show a send that fails later'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A44, from the INT-011 probe as the Automated Process user. (1) Sender: only the held-send path (PW_HeldSendJob.deliver, through PW_MessagingSendsSystem.senderAddressId) reads Sender Address (PW_Settings__mdt.PW_Sender_Email__c); sign-in email (PW_MagicLinkEmailJob, as the site guest) and staff replies go from the Salesforce default, and the probe saw mail go from the default address. Move the choice into PW_EmailOutlet: send() looks up the OrgWideEmailAddress whose Address is Sender Address once a transaction (system mode) and sets it on every message, so sign-in, templated, held, and staff-reply email all go from it; senders stop setting it themselves. When the address is in use, the outlet sets no sender display name (Salesforce refuses both). Fail safe: blank Sender Address means the Salesforce default, as the setting's help says, and nothing is refused; Intake's auto-approve keeps waiting for a Sender Address (A39), so no welcome email goes from the Automated Process user's address. A Sender Address that names no organization-wide address (deleted or renamed since setup) never stops mail, sign-in included: the mail goes from the Salesforce default and the outlet logs one warning a day to PW_ErrorLog (no recipient, subject, or body); the Set up Portwood sender step (verifySetupStep) already reads OrgWideEmailAddress. Step (0): probe in a scratch org with a verified organization-wide address (Allow All Profiles) that the site guest (sign-in) and the Automated Process user (auto-approve's welcome) can send from it. If either cannot, stop and tell the conductor before working around it. (2) A send that fails after the handler committed: PW_HeldSendJob already saves Failed with Error Detail for each email Salesforce refuses, and keeps Messages Queued with one log when the whole call is refused or the daily allowance is used up. Add: one PW_ErrorLog entry per release that had refusals, with the count and Salesforce's status codes only (its message text can hold the address); and a Transaction Finalizer on the queued work, so an unexpected error in the job logs once and marks that job's Messages Failed with Error Detail instead of leaving them Queued with no trace. They are not retried on their own, since Salesforce may already have taken the email. Follows MSG-014 (being built), MSG-001, and IDN-009."
+    score_slices:
+      - score/contracts/messaging.yaml#sendTemplated
+      - score/contracts/messaging.yaml#releaseHeldSends
+      - score/model/settings.yaml#PW_Settings__mdt
+      - score/model/engagement.yaml#PW_Message__c
+    implements: []
+    consumes: []
+    follows:
+      - MSG-001
+      - MSG-014
+      - IDN-009
+    files:
+      - force-app/core/messaging/classes/PW_EmailOutlet.cls
+      - force-app/core/messaging/classes/PW_HeldSendJob.cls
+      - force-app/core/main/default/classes/PW_MagicLinkEmailJob.cls
+    test_files:
+      - force-app/core/messaging/classes/PW_EmailOutletSenderTest.cls
+      - force-app/core/messaging/classes/PW_HeldSendJobFailureTest.cls
+      - tests/regression/api/msg/MSG-015.spec.ts
+    read_only:
+      - force-app/core/messaging/classes/PW_MessagingSendsSystem.cls
+      - force-app/core/messaging/classes/PW_MessagingInboxService.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/contracts/messaging.yaml
+      - score/acceptance/msg.feature
+    depends_on:
+      - MSG-001
+      - MSG-014
+      - IDN-009
+    acceptance:
+      feature: score/acceptance/msg.feature
+      scenarios:
+        - 'Every Portwood email goes from the Sender Address'
+        - 'A Sender Address that is no longer set up still sends, and says so once a day'
+        - 'A send that fails after the save is logged once and shows on the Message'
+    test_plan:
+      unit:
+        - 'with Sender Address set, every message the outlet sends carries that OrgWideEmailAddress Id and no sender display name, from the sign-in job, the held-send job, and a staff reply'
+        - 'with Sender Address blank, messages carry no org-wide address and the held-send job keeps the Org Display Name as sender name'
+        - 'a Sender Address with no matching OrgWideEmailAddress sends from the default and logs one warning a day, with no address, subject, or body'
+      bulk:
+        - 'a release of 200 Messages, 3 of them refused by Salesforce, saves 197 Sent and 3 Failed with Error Detail in one update and logs one entry with the count and status codes'
+      negative:
+        - 'an unexpected error inside the queued send work leaves its Messages Failed with Error Detail and one PW_ErrorLog entry (the finalizer), never Queued with no trace'
+        - 'no Message is sent twice: a Failed Message is not picked up by the next release'
+      guest:
+        - 'the sign-in answer to the site guest is unchanged, in content and timing, whether Sender Address is set, blank, or stale'
+      blue_button: []
+      regression:
+        api: tests/regression/api/msg/MSG-015.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 200
+
   - id: MSG-008
     title: 'Catch up the MSG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -1029,6 +1090,7 @@ cards:
       - MSG-012
       - MSG-013
       - MSG-014
+      - MSG-015
     files: []
     test_files: []
     read_only:
@@ -1047,6 +1109,7 @@ cards:
       - MSG-012
       - MSG-013
       - MSG-014
+      - MSG-015
     acceptance:
       feature: score/acceptance/msg.feature
       scenarios: []
@@ -1064,6 +1127,7 @@ cards:
         - 'MSG-012: tests written apart from the code (PW_MessagingCalendarInviteTest.cls); regression scripts tests/regression/api/msg/MSG-012.spec.ts pass every scenario, with no fixme'
         - 'MSG-013: tests written apart from the code (PW_MessagingSendsServiceTest.cls, PW_MessagingSendsHiddenLinksTest.cls); regression scripts tests/regression/api/msg/MSG-013.spec.ts pass every scenario, with no fixme; a red team pass that no path but PortalIdentity sends urgent mail'
         - 'MSG-014: tests written apart from the code (PW_EmailOutletTest.cls, PW_ScratchMailboxTest.cls); regression scripts tests/regression/api/msg/MSG-014.spec.ts pass every scenario, with no fixme'
+        - 'MSG-015: tests written apart from the code (PW_EmailOutletSenderTest.cls, PW_HeldSendJobFailureTest.cls); regression scripts tests/regression/api/msg/MSG-015.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1072,4 +1136,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4800
+      changed_lines: 5200

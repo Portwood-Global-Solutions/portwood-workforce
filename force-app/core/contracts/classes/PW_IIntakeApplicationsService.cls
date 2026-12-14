@@ -11,7 +11,8 @@
 public interface PW_IIntakeApplicationsService {
     /**
      * Take a public application; match or create the Contact (a new one gets Volunteer Status
-     * Applicant); the answer is the same for known and unknown emails, and for spam caught by the
+     * Applicant; A44: it matches by email only, and a name and phone match only flags Possible
+     * Duplicate); the answer is the same for known and unknown emails, and for spam caught by the
      * honeypot or the Fastest Human Form setting. With Make Households on, inserting a Contact adds
      * the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing
      * Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes
@@ -40,18 +41,18 @@ public interface PW_IIntakeApplicationsService {
     PW_SubmitResultDto submitApplication(PW_ApplicationSubmissionDto submission);
 
     /**
-     * Staff type in a paper application; same matching rules, but staff see the duplicates. With
-     * Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted
-     * here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in
-     * the org. A36: the match runs in system mode, as the public form's does, so a paper
-     * application never makes a second Contact for someone the staff member cannot open; what comes
-     * back is read in user mode: such a Contact answers contactHidden true with a blank
-     * contactName, and duplicates list only Contacts the user can open. A39 (as RT-21): it
-     * publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so
-     * a publish was refused; instead it saves one Outgoing Provider Request per application with
-     * Kind Application Submitted (Record ID the application; details the Person ID and Form ID)
-     * through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated
-     * Process user.
+     * Staff type in a paper application; same matching rules (A44: email only links; name and phone
+     * only flag), but staff see the duplicates. With Make Households on, inserting a Contact adds
+     * the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing
+     * Person when the email matched a Contact already in the org. A36: the match runs in system
+     * mode, as the public form's does, so a paper application never makes a second Contact for
+     * someone the staff member cannot open; what comes back is read in user mode: such a Contact
+     * answers contactHidden true with a blank contactName, and duplicates list only Contacts the
+     * user can open. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read
+     * on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing
+     * Provider Request per application with Kind Application Submitted (Record ID the application;
+     * details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents
+     * publishes the event as the Automated Process user.
      *
      * Callers: staff. Budget: 13 SOQL, 6 DML, 2000 ms CPU. Errors: PW_Error_Int_Required_Answer,
      * PW_Error_Validation.

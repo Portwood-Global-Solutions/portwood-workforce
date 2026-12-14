@@ -23,6 +23,13 @@ intake.error.noSender:
   es_review: true
   description: Auto-approve waits because Sender Address in Portwood Settings is blank.
 
+intake.error.possibleDuplicate:
+  customLabel: PW_Error_Int_Possible_Duplicate
+  en: This person may already be in Portwood. Staff will check before saying yes.
+  es: Puede que esta persona ya esté en Portwood. El personal lo revisará antes de decir que sí.
+  es_review: true
+  description: Auto-approve left a Possible Duplicate application for staff (A44).
+
 intake.error.formClosed:
   customLabel: PW_Error_Int_Form_Closed
   en: This form is not taking applications right now.

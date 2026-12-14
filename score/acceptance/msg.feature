@@ -1193,3 +1193,25 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then it goes out through Salesforce email, and nothing is saved in the scratch mailbox
     And no file under force-app/core or force-app/portal calls Messaging.sendEmail except PW_EmailOutlet
     And no packaged folder holds PW_ScratchMailbox, PW_Scratch_Mail__c, or PW_Scratch_Mailbox__c
+
+  @card:MSG-015 @api @security
+  Scenario: Every Portwood email goes from the Sender Address
+    Given Sender Address in Portwood Settings is the verified organization-wide address "volunteer@example.org"
+    When a volunteer asks for a sign-in email, auto-approve sends a welcome email, and a coordinator replies to a volunteer
+    Then each email goes from "volunteer@example.org"
+    And with Sender Address blank the same emails go from the Salesforce default, and auto-approve still waits for a Sender Address
+
+  @card:MSG-015 @api
+  Scenario: A Sender Address that is no longer set up still sends, and says so once a day
+    Given Sender Address is "old@example.org", which is no longer an organization-wide address
+    When two sign-in emails are sent the same day
+    Then both go from the Salesforce default
+    And PW_ErrorLog has one warning about Sender Address, with no recipient, subject, or body
+
+  @card:MSG-015 @api
+  Scenario: A send that fails after the save is logged once and shows on the Message
+    Given 200 Queued Messages, 3 of them to addresses Salesforce refuses
+    When the held-send job releases them
+    Then 197 Messages are Sent and 3 are Failed with Error Detail
+    And PW_ErrorLog has one entry with the count and Salesforce's status codes
+    And when the job's work throws an unexpected error, its Messages are Failed with Error Detail and logged once, not left Queued

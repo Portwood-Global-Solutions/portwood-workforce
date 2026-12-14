@@ -24,7 +24,9 @@ public inherited sharing class PW_IntakeAutoApproveServiceStub implements PW_IIn
      * coordinator with nothing sent, logs once in PW_ErrorLog, and goes on with the next chunk. A41
      * (RT-30): an application with Possible Duplicate checked stays Submitted for a coordinator and
      * sends nothing, as a Do Not Place person's does, so no welcome email goes to a Contact a
-     * duplicate rule chose.
+     * duplicate rule chose. A44: it answers PW_Error_Int_Possible_Duplicate for such an
+     * application, as it answers PW_Error_Int_Do_Not_Place, so the follow-up and its log name the
+     * reason.
      * @param applicationIds Application ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
