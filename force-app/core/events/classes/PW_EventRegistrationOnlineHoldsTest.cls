@@ -1,11 +1,11 @@
 /**
  * Tests for the EVT-011 paid seat hold in score/acceptance/evt.feature: promoteEventWaitlists holds
  * a paid seat from the waitlist until it is paid (PW_EventRegistrationOnlineHolds), keeps the person
- * first in line when the payments slot is not ready, and a cancel fills the freed seat through the
- * PW_EventRegistrationOnlinePromotion Queueable. Messaging and the payments slot are test doubles.
+ * first in line when the payments slot is not ready. The cancel's queued run is in
+ * PW_EventWaitlistQueueTest. Messaging and the payments slot are test doubles.
  */
 @IsTest(
-    testFor='ApexClass:PW_EventRegistrationOnlineHolds, ApexClass:PW_EventRegistrationOnlinePromotion, ApexClass:PW_EventRegistrationOnlineWaitlist, ApexClass:PW_EventRegistrationOnlineNotices, ApexClass:PW_EventRegistrationOnlineService'
+    testFor='ApexClass:PW_EventRegistrationOnlineHolds, ApexClass:PW_EventRegistrationOnlineWaitlist, ApexClass:PW_EventRegistrationOnlineNotices, ApexClass:PW_EventRegistrationOnlineService'
 )
 private class PW_EventRegistrationOnlineHoldsTest {
     @IsTest
@@ -79,38 +79,6 @@ private class PW_EventRegistrationOnlineHoldsTest {
                 ],
                 'An Error Log names the Payment slot'
             );
-        }
-    }
-
-    @IsTest
-    static void cancelHoldsAPaidSeatForTheNextPersonInAQueueable() {
-        System.runAs(PW_EventOnlineTestKit.runner()) {
-            PW_EventOnlineTestKit.FakeSends sends = PW_EventOnlineTestKit.useFakes();
-            PW_Event__c run = openEvent('Spring Fun Run', 1);
-            Contact ana = PW_EventOnlineTestKit.person('Ana', 'Ruiz', 'ana.ruiz@example.org');
-            Contact cara = PW_EventOnlineTestKit.person('Cara', 'Diaz', 'cara.diaz@example.org');
-            PW_Registration__c anaBooking = PW_EventOnlineTestKit.registration(
-                run.Id,
-                'Registered',
-                new Map<String, Object>{ 'PW_Registrant__c' => ana.Id }
-            );
-            PW_Registration__c caraBooking = waiting(run.Id, 1, paidBy(cara.Id));
-            Test.startTest();
-            new PW_EventRegistrationOnlineService()
-                .cancelMyRegistration(PW_EventOnlineTestKit.signedIn(ana.Id), anaBooking.Id);
-            Assert.areEqual('Waitlisted', heldRow(caraBooking.Id).PW_Status__c, 'Cara waits until the Queueable runs');
-            Test.stopTest();
-            PW_Registration__c caraNow = heldRow(caraBooking.Id);
-            Assert.areEqual('Registered', caraNow.PW_Status__c, 'Cara has the freed seat');
-            Assert.areEqual('Pending', caraNow.PW_Payment_Status__c, 'Cara still has to pay');
-            Assert.isNotNull(caraNow.PW_Hold_Expires__c, 'The seat is held, not booked');
-            Map<String, Id> recipientByTemplate = new Map<String, Id>();
-            for (PW_TemplatedSendDto sent : sends.sent) {
-                recipientByTemplate.put(sent.templateKey, sent.contactId);
-            }
-            Assert.areEqual(cara.Id, recipientByTemplate.get('PW_Event_Seat_Held'), 'Cara is told her seat is held');
-            Assert.isFalse(recipientByTemplate.containsKey('PW_Event_Ticket'), 'No ticket is sent before payment');
-            Assert.isFalse(PW_EventRegistrationOnlinePromotion.enqueueFor(null), 'No event, no Queueable');
         }
     }
 

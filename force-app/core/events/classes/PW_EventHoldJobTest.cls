@@ -1,6 +1,7 @@
 /**
- * Tests for PW_EventHoldJob against the EVT-011 scenario "An unpaid held seat goes to the next
- * person" in score/acceptance/evt.feature, for the events it picks, and for releasing and refilling
+ * Tests for PW_EventHoldJob against the EVT-011 scenarios "An unpaid held seat goes to the next
+ * person" and "The hourly hold job fills a free spot someone is waiting for" in
+ * score/acceptance/evt.feature, for the events it picks, and for releasing and refilling
  * 200 expired holds in one run. Messaging and the payments slot are test doubles.
  */
 @IsTest(
@@ -46,6 +47,44 @@ private class PW_EventHoldJobTest {
     }
 
     @IsTest
+    static void theHourlyJobFillsAFreeSpotSomeoneIsWaitingFor() {
+        System.runAs(PW_EventOnlineTestKit.runner()) {
+            PW_EventOnlineTestKit.FakeSends sends = PW_EventOnlineTestKit.useFakes();
+            PW_Event__c swap = PW_TestDataFactoryEvents.event()
+                .withStatus('Published')
+                .withStart(Datetime.now().addDays(21))
+                .withEnd(Datetime.now().addDays(21).addHours(4))
+                .put('Name', 'Book Swap')
+                .put('PW_Capacity__c', 5)
+                .put('PW_Waitlist_Enabled__c', true)
+                .insertOne();
+            PW_EventOnlineTestKit.registration(
+                swap.Id,
+                'Registered',
+                new Map<String, Object>{ 'PW_Party_Size__c' => 4 }
+            );
+            Contact eli = PW_EventOnlineTestKit.person('Eli', 'Brooks', 'eli.brooks@example.org');
+            PW_Registration__c eliBooking = PW_EventOnlineTestKit.registration(
+                swap.Id,
+                'Waitlisted',
+                new Map<String, Object>{
+                    'PW_Registrant__c' => eli.Id,
+                    'PW_Waitlist_Position__c' => 1,
+                    'PW_Check_In_Ref__c' => null
+                }
+            );
+            Test.startTest();
+            Integer moved = PW_EventHoldJob.run();
+            Test.stopTest();
+            PW_Registration__c eliNow = PW_EventOnlineTestKit.reload(eliBooking.Id);
+            Assert.areEqual(1, moved, 'Eli moved up');
+            Assert.areEqual('Registered', eliNow.PW_Status__c, 'Eli has the free spot');
+            Assert.isNull(eliNow.PW_Waitlist_Position__c, 'Eli is no longer in line');
+            Assert.areEqual('PW_Event_Ticket', sends.sent[0].templateKey, 'Eli gets his ticket');
+            Assert.areEqual(eli.Id, sends.sent[0].contactId, 'The ticket goes to Eli');
+        }
+    }
+    @IsTest
     static void theJobPicksExpiredHoldsThenEventsWithPeopleWaiting() {
         System.runAs(PW_EventOnlineTestKit.runner()) {
             PW_EventOnlineTestKit.useFakes();
@@ -89,7 +128,11 @@ private class PW_EventHoldJobTest {
             PW_Registration__c caraBooking = hold(run.Id, new Map<String, Object>());
             PW_EventHoldJob job = new PW_EventHoldJob();
             Assert.areEqual('0 5 * * * ?', job.cronExpression(), 'The job runs every hour at five past');
-            Assert.isTrue(job instanceof PW_JobCatalog.ScheduledJob, 'The job joins the catalog');
+            Set<String> catalog = new Set<String>();
+            for (PW_JobCatalog.Entry entry : PW_JobCatalog.entries()) {
+                catalog.add(entry.className);
+            }
+            Assert.isTrue(catalog.contains('PW_EventHoldJob'), 'The job joins the catalog');
             Test.startTest();
             System.schedule('Portwood: PW_EventHoldJob test', job.cronExpression(), job);
             Test.stopTest();

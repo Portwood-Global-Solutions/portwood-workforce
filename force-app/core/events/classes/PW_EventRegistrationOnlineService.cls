@@ -93,7 +93,7 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
 
     /**
      * The signed-in volunteer cancels a booking. The event's waitlist then moves up in a Queueable
-     * (PW_EventRegistrationOnlinePromotion) that runs the same fill as promoteEventWaitlists, so a
+     * (PW_EventWaitlistQueue) that runs the same fill as promoteEventWaitlists, so a
      * paid seat is held rather than booked; PW_EventHoldJob is the safety net.
      * @param identity the resolved portal identity
      * @param registrationId the volunteer's registration
@@ -124,7 +124,7 @@ public with sharing class PW_EventRegistrationOnlineService implements PW_IEvent
             }
         );
         new PW_EventRegistrationOnlineNotices().cancelled(mine).send();
-        PW_EventRegistrationOnlinePromotion.enqueueFor(mine.PW_Event__c);
+        PW_EventWaitlistQueue.enqueueFor(mine.PW_Event__c);
         return answer(mine, null);
     }
 

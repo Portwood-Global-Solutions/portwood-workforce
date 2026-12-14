@@ -8,14 +8,17 @@
  * The event Id comes from the registration the service has already tied to the signed-in identity,
  * never from the client.
  */
-public with sharing class PW_EventRegistrationOnlinePromotion implements Queueable {
+public with sharing class PW_EventWaitlistQueue implements Queueable {
+    /** Tests set this to stand for a transaction with no Queueable left. */
+    @TestVisible
+    private static Integer queueableLimit;
     private final Set<Id> eventIds;
 
     /**
      * Builds the job for some events.
      * @param eventIds the events whose waitlists move up
      */
-    public PW_EventRegistrationOnlinePromotion(Set<Id> eventIds) {
+    public PW_EventWaitlistQueue(Set<Id> eventIds) {
         this.eventIds = eventIds;
     }
 
@@ -26,10 +29,11 @@ public with sharing class PW_EventRegistrationOnlinePromotion implements Queueab
      * @return true when the job was queued
      */
     public static Boolean enqueueFor(Id eventId) {
-        if (eventId == null || Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
+        Integer allowed = queueableLimit ?? Limits.getLimitQueueableJobs();
+        if (eventId == null || Limits.getQueueableJobs() >= allowed) {
             return false;
         }
-        System.enqueueJob(new PW_EventRegistrationOnlinePromotion(new Set<Id>{ eventId }));
+        System.enqueueJob(new PW_EventWaitlistQueue(new Set<Id>{ eventId }));
         return true;
     }
 
@@ -65,7 +69,7 @@ public with sharing class PW_EventRegistrationOnlinePromotion implements Queueab
          */
         public void execute(FinalizerContext context) {
             if (context.getResult() == ParentJobResult.UNHANDLED_EXCEPTION) {
-                PW_ErrorLog.log('PW_EventRegistrationOnlinePromotion', context.getException());
+                PW_ErrorLog.log('PW_EventWaitlistQueue', context.getException());
             }
         }
     }

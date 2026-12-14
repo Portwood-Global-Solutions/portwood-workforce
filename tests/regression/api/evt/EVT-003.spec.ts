@@ -277,9 +277,10 @@ test.describe('EVT-003 Event registration service: online', () => {
             // And a volunteer "Ana Ruiz" is signed in to the portal
             // When Ana cancels her Registration
             // Then Ana's Registration has Status "Cancelled"
-            // And Cara's Registration has Status "Registered", a QR Code, and no Waitlist Position
-            // And Dev's Registration has Waitlist Position 1
             // And the answer has status "Cancelled"
+            // And once the queued waitlist run finishes, Cara's Registration has Status "Registered", a QR Code, and no Waitlist Position
+            // And Dev's Registration has Waitlist Position 1
+            // (A25: the cancel queues PW_EventWaitlistQueue; poll Cara's Registration until the run finishes)
             // And a PW_Registration_Cancelled email is queued for Ana and a PW_Event_Ticket email is queued for Cara
             // And the call stays within 5 SOQL queries and 3 DML statements
         }
