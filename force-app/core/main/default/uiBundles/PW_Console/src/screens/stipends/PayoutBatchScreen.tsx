@@ -18,8 +18,8 @@ import {
   type TableColumn,
 } from '@/ui';
 import { ApprovePayoutBatch } from './ApprovePayoutBatch';
+import { APPROVE_HELP } from './approveHelp';
 import {
-  APPROVE_HELP,
   BATCH_STATUS,
   BATCHES_ROUTE,
   errorMessageKey,
