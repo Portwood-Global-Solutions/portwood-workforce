@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>Portwood Group Members</masterLabel>
+    <description>
+        On a group: add people and see who is in it. On a company: this year's partner hours and match.
+    </description>
+    <targets>
+        <target>lightning__RecordPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__RecordPage">
+            <objects>
+                <object>PW_Volunteer_Group__c</object>
+                <object>Account</object>
+            </objects>
+            <property
+                name="pageSize"
+                type="Integer"
+                label="Members per page"
+                description="How many members show on one page of the card."
+                default="10"
+                min="5"
+                max="50"
+            />
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

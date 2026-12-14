@@ -1,0 +1,233 @@
+# Strings of the group members card on group and company records (card GRP-009, component pwGroupMembers).
+# Format: score/labels/README.md.
+
+groupMembersCard.title:
+  customLabel: PW_Group_Members_Title
+  en: 'Group members'
+  es: 'Miembros del grupo'
+  es_review: true
+  description: 'Title of the members card on a group record page.'
+
+groupMembersCard.intro:
+  customLabel: PW_Group_Members_Intro
+  en: 'Pick a person and their part, press Add to list, then Save.'
+  es: 'Elige a una persona y su papel, presiona Agregar a la lista y luego Guardar.'
+  es_review: true
+  description: 'Line at the top of the members card.'
+
+groupMembersCard.person:
+  customLabel: PW_Group_Members_Person
+  en: 'Person'
+  es: 'Persona'
+  es_review: true
+  description: 'Label of the person picker.'
+
+groupMembersCard.role:
+  customLabel: PW_Group_Members_Role
+  en: 'Part in the group'
+  es: 'Papel en el grupo'
+  es_review: true
+  description: 'Label of the part picker.'
+
+groupMembersCard.roleMember:
+  customLabel: PW_Group_Members_Role_Member
+  en: 'Member'
+  es: 'Miembro'
+  es_review: true
+  description: 'Part: a member.'
+
+groupMembersCard.roleMinor:
+  customLabel: PW_Group_Members_Role_Minor
+  en: 'Minor (under 18)'
+  es: 'Menor (menos de 18)'
+  es_review: true
+  description: 'Part: a minor, who needs a guardian in the group.'
+
+groupMembersCard.roleLeader:
+  customLabel: PW_Group_Members_Role_Leader
+  en: 'Leader'
+  es: 'Líder'
+  es_review: true
+  description: 'Part: a leader.'
+
+groupMembersCard.addToList:
+  customLabel: PW_Group_Members_Add_To_List
+  en: 'Add to list'
+  es: 'Agregar a la lista'
+  es_review: true
+  description: 'Button that puts the picked person on the list to save.'
+
+groupMembersCard.pending:
+  customLabel: PW_Group_Members_Pending
+  en: 'Ready to add ({0})'
+  es: 'Listos para agregar ({0})'
+  es_review: true
+  description: 'Heading of the list of people to save, with how many.'
+
+groupMembersCard.remove:
+  customLabel: PW_Group_Members_Remove
+  en: 'Remove'
+  es: 'Quitar'
+  es_review: true
+  description: 'Button that takes a person off the list to save.'
+
+groupMembersCard.removeFor:
+  customLabel: PW_Group_Members_Remove_For
+  en: 'Remove {0}'
+  es: 'Quitar a {0}'
+  es_review: true
+  description: 'Spoken name of the Remove button.'
+
+groupMembersCard.save:
+  customLabel: PW_Group_Members_Save
+  en: 'Save {0}'
+  es: 'Guardar {0}'
+  es_review: true
+  description: 'Button that adds everyone on the list, with how many.'
+
+groupMembersCard.saved:
+  customLabel: PW_Group_Members_Saved
+  en: 'Saved. The people below are in the group.'
+  es: 'Guardado. Las personas de abajo están en el grupo.'
+  es_review: true
+  description: 'After Save works.'
+
+groupMembersCard.empty:
+  customLabel: PW_Group_Members_Empty
+  en: 'No one added yet. Pick a person above to start.'
+  es: 'Nadie agregado todavía. Elige a una persona arriba para empezar.'
+  es_review: true
+  description: 'The card has no members to show.'
+
+groupMembersCard.members:
+  customLabel: PW_Group_Members_Members
+  en: 'In the group ({0})'
+  es: 'En el grupo ({0})'
+  es_review: true
+  description: 'Caption of the members table, with how many.'
+
+groupMembersCard.columnName:
+  customLabel: PW_Group_Members_Column_Name
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Column.'
+
+groupMembersCard.columnRole:
+  customLabel: PW_Group_Members_Column_Role
+  en: 'Part'
+  es: 'Papel'
+  es_review: true
+  description: 'Column.'
+
+groupMembersCard.columnWaiver:
+  customLabel: PW_Group_Members_Column_Waiver
+  en: 'Waiver'
+  es: 'Exención'
+  es_review: true
+  description: 'Column: whether their waiver is current.'
+
+groupMembersCard.waiverCurrent:
+  customLabel: PW_Group_Members_Waiver_Current
+  en: 'Signed'
+  es: 'Firmada'
+  es_review: true
+  description: "The member's waiver is current."
+
+groupMembersCard.waiverMissing:
+  customLabel: PW_Group_Members_Waiver_Missing
+  en: 'Not signed'
+  es: 'Sin firmar'
+  es_review: true
+  description: 'The member has no current waiver.'
+
+groupMembersCard.previous:
+  customLabel: PW_Group_Members_Previous
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Pager button.'
+
+groupMembersCard.next:
+  customLabel: PW_Group_Members_Next
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Pager button.'
+
+groupMembersCard.pageStatus:
+  customLabel: PW_Group_Members_Page_Status
+  en: 'Page {0} of {1}'
+  es: 'Página {0} de {1}'
+  es_review: true
+  description: 'Where you are in the pages.'
+
+groupMembersCard.openInConsole:
+  customLabel: PW_Group_Members_Open_In_Console
+  en: 'Open in Console'
+  es: 'Abrir en la Consola'
+  es_review: true
+  description: 'Link to the matching Console page.'
+
+groupMembersCard.partnerTitle:
+  customLabel: PW_Group_Members_Partner_Title
+  en: 'Partner hours'
+  es: 'Horas de socio'
+  es_review: true
+  description: 'Title of the card on a company Account record page.'
+
+groupMembersCard.partnerIntro:
+  customLabel: PW_Group_Members_Partner_Intro
+  en: "See this year's hours from this company's people and the amount they match."
+  es: 'Mira las horas de este año de la gente de esta empresa y el monto que igualan.'
+  es_review: true
+  description: 'Line at the top of the partner card.'
+
+groupMembersCard.partnerButton:
+  customLabel: PW_Group_Members_Partner_Button
+  en: 'Partner report'
+  es: 'Informe de socios'
+  es_review: true
+  description: 'Button that loads the partner report for this company.'
+
+groupMembersCard.partnerPeople:
+  customLabel: PW_Group_Members_Partner_People
+  en: 'People'
+  es: 'Personas'
+  es_review: true
+  description: 'Label of the people count.'
+
+groupMembersCard.partnerHours:
+  customLabel: PW_Group_Members_Partner_Hours
+  en: 'Hours'
+  es: 'Horas'
+  es_review: true
+  description: 'Label of the hours.'
+
+groupMembersCard.partnerRate:
+  customLabel: PW_Group_Members_Partner_Rate
+  en: 'Match per hour'
+  es: 'Igualación por hora'
+  es_review: true
+  description: 'Label of the match per hour.'
+
+groupMembersCard.partnerAmount:
+  customLabel: PW_Group_Members_Partner_Amount
+  en: 'Match amount'
+  es: 'Monto a igualar'
+  es_review: true
+  description: 'Label of the match amount.'
+
+groupMembersCard.partnerNone:
+  customLabel: PW_Group_Members_Partner_None
+  en: 'No partner hours from this company this year. Check that Corporate Partner is on.'
+  es: 'No hay horas de socio de esta empresa este año. Revisa que Socio corporativo esté activo.'
+  es_review: true
+  description: 'The company has no row in the report.'
+
+groupMembersCard.loading:
+  customLabel: PW_Group_Members_Loading
+  en: 'Loading…'
+  es: 'Cargando…'
+  es_review: true
+  description: 'While the card waits for Salesforce.'
