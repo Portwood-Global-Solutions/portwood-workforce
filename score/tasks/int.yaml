@@ -811,19 +811,22 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A41, from the INT-010 red team (RT-31 and RT-32; INT-RT-01 and INT-RT-02). (1) RT-31 (Medium): a File answer is saved whatever it is, so an HTML page, an SVG with script, or a program becomes a ContentVersion on the application that a reviewer opens from the Console. Take only PDF, PNG, JPEG, GIF, and HEIC, judged by the file's first bytes and never by its name, as PRV-016 checks receipts; refuse anything else with PW_Error_Validation and save nothing. Portwood sets the saved file's title (the question's label and the application number) and its extension (from the type found), never the uploaded name. Build the check as PW_FileTypes in force-app/core/main/default/classes, with no Intake words in it, so PRV-016's receipts can use it later. (2) RT-32 (Medium): a file sent with an answer to a question that is not a File question is saved and counts as the answer to a required text question. Refuse a file on any question but a File question with PW_Error_Validation; a required File question needs a file, and a required text question needs text. Done when PW_RedTeamIntakeTest.rtFileAnswersTakeOnlyDocumentAndPictureTypes and rtAFileIsTakenOnlyForAFileQuestion pass. Follows INT-012 (both change PW_IntakeApplicationsSubmission). A58: a file the site guest saves belongs to the site's default owner at once, so reading its ContentVersion back (the versions step after insertAll) answers no rows even in system mode. That lost every application with a file, and the Apex tests missed it because they run as the file's owner. Keep the Title at insert as now (the application number is already read first). Take each file's ContentDocumentId from ContentDocumentLink on the record it was published to, never from ContentVersion. One link query takes the place of the version query, so submitApplication stays at 13 SOQL. To map several files on one application back to their questions, read ContentDocument.LatestPublishedVersionId through the link if the real-site step shows the guest gets it; if not, publish each file to its own answer record. The lost-application log entry: Source PW_IntakeApplicationsService.submitApplication, Severity ERROR, Context ID the form Id, and a message with the stage and the exception type only (no name, email, phone, or answer), so INT-017 can count it."
+    goal: "A41, from the INT-010 red team (RT-31 and RT-32; INT-RT-01 and INT-RT-02). (1) RT-31 (Medium): a File answer is saved whatever it is, so an HTML page, an SVG with script, or a program becomes a ContentVersion on the application that a reviewer opens from the Console. Take only PDF, PNG, JPEG, GIF, and HEIC, judged by the file's first bytes and never by its name, as PRV-016 checks receipts; refuse anything else with PW_Error_Validation and save nothing. Portwood sets the saved file's title (the question's label and the application number) and its extension (from the type found), never the uploaded name. Build the check as PW_FileTypes in force-app/core/main/default/classes, with no Intake words in it, so PRV-016's receipts can use it later. (2) RT-32 (Medium): a file sent with an answer to a question that is not a File question is saved and counts as the answer to a required text question. Refuse a file on any question but a File question with PW_Error_Validation; a required File question needs a file, and a required text question needs text. Done when PW_RedTeamIntakeTest.rtFileAnswersTakeOnlyDocumentAndPictureTypes and rtAFileIsTakenOnlyForAFileQuestion pass. Follows INT-012 (both change PW_IntakeApplicationsSubmission). A58: a file the site guest saves belongs to the site's default owner at once, so reading its ContentVersion back (the versions step after insertAll) answers no rows even in system mode. That lost every application with a file, and the Apex tests missed it because they run as the file's owner. Keep the Title at insert as now (the application number is already read first). Take each file's ContentDocumentId from ContentDocumentLink on the record it was published to, never from ContentVersion. One link query takes the place of the version query, so submitApplication stays at 13 SOQL. To map several files on one application back to their questions, read ContentDocument.LatestPublishedVersionId through the link if the real-site step shows the guest gets it; if not, publish each file to its own answer record. The lost-application log entry: Source PW_IntakeApplicationsService.submitApplication, Severity ERROR, Context ID the form Id, and a message with the stage and the exception type only (no name, email, phone, or answer), so INT-017 can count it. A59 (for either answer to the open question about failed applications): (1) In submitApplication, from the email match on, a PW_Exception is a failure like any other: it rolls back, logs the ERROR entry, and answers the usual thank-you. The catch no longer rethrows it. Nothing after the match throws one today; this keeps a later change from answering differently for a known email. (2) The warning for a question mapped to a Contact field answers may not fill is logged in checkAnswers, once per question, for every applicant. Today it is logged in the new-Contact fill, which runs for new people only, so a new email costs one more DML statement than a known one (A41, RT-34)."
     score_slices:
       - score/contracts/intake.yaml#submitApplication
       - score/contracts/intake.yaml#submitPaperApplication
     implements: []
     consumes: []
     follows:
+      - INT-002
+      - INT-008
       - INT-011
       - INT-012
     files:
       - force-app/core/intake/classes/PW_IntakeApplicationsAnswers.cls
       - force-app/core/intake/classes/PW_IntakeApplicationsSubmission.cls
       - force-app/core/main/default/classes/PW_FileTypes.cls
+      - force-app/core/intake/classes/PW_IntakeApplicationsService.cls
     test_files:
       - force-app/core/main/default/classes/PW_FileTypesTest.cls
       - force-app/core/intake/classes/PW_IntakeFileAnswersTest.cls
@@ -838,6 +841,7 @@ cards:
       - score/acceptance/int.feature
     depends_on:
       - INT-002
+      - INT-008
       - INT-010
       - INT-011
       - INT-012
@@ -847,6 +851,7 @@ cards:
         - 'The public form refuses a file that is not a document or a picture'
         - 'A file is taken only for a File question'
         - A file sent through the real portal site is saved with its application
+        - A question mapped to a field answers may not fill costs known and new emails the same work
     test_plan:
       unit:
         - 'PW_FileTypes names PDF, PNG, JPEG, GIF, and HEIC from their first bytes and nothing else, whatever the name says (a PDF named .exe is a PDF; HTML named .pdf is refused)'
@@ -854,6 +859,8 @@ cards:
         - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
         - 'A58: no ContentVersion query or update after the insert; each ContentDocumentId comes from ContentDocumentLink; submitApplication stays at 13 SOQL'
         - 'a public application that cannot be saved logs one PW_ErrorLog entry: Source PW_IntakeApplicationsService.submitApplication, Severity ERROR, Context ID the form Id, message the stage and exception type only; the answer is the usual thank-you'
+        - 'A59: from the email match on, every failure, a PW_Exception included, rolls back, logs the ERROR entry, and answers the usual thank-you; the catch never rethrows'
+        - 'A59: a question mapped to a field answers may not fill is logged once in checkAnswers for every applicant, never in the new-Contact fill'
       bulk:
         - 'a submission with the most File answers the contract allows is checked within the heap budget'
       negative:

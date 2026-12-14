@@ -1482,6 +1482,15 @@ Feature: Application forms, applications, and review
     Then the answer is "PW_Error_Validation", and nothing is saved
 
   @card:INT-013 @api @op:Intake.submitApplication @public @security
+  Scenario: A question mapped to a field answers may not fill costs known and new emails the same work
+    Given the form "Volunteer With Us" has a Text question "Notes" mapped to a Contact field answers may not fill
+    And a Contact "Ava Reed" with email "ava.reed@example.org"
+    When the site guest applies once as Ava and once as "New Person" with email "new.person@example.org", with the same answers
+    Then both answers are the usual thank-you
+    And both requests make the same queries, DML statements, and DML rows
+    And each request logged one WARNING entry for the "Notes" question, and neither copied its answer to a Contact
+
+  @card:INT-013 @api @op:Intake.submitApplication @public @security
   Scenario: A file sent through the real portal site is saved with its application
     Given the form "Volunteer With Us" has File questions "Your resume" and "A photo ID"
     When the site guest applies with a real PDF for "Your resume" and a real JPEG for "A photo ID" through the real portal site (the site's address and its API path)

@@ -301,7 +301,7 @@
 | INT-010 | Catch up INT-002 now: tests, regression script, red team | catchup | 4 | PLT-012, INT-002 |
 | INT-011 | Intake: applications reach auto-approve through the outbox, and a failed approval is undone | service | 8 | INT-002, INT-008, INT-009, PRV-019, SCR-008, IDN-012, MSG-015 |
 | INT-012 | Intake: public applications get past the org's duplicate rules, and the email match comes first | service | 9 | INT-002, INT-008, INT-009, INT-010, INT-011 |
-| INT-013 | Intake: the public form takes only document and picture files, and only on File questions | service | 10 | INT-002, INT-010, INT-011, INT-012 |
+| INT-013 | Intake: the public form takes only document and picture files, and only on File questions | service | 10 | INT-002, INT-008, INT-010, INT-011, INT-012 |
 | INT-014 | Intake: the same database work for known and unknown emails, and staff can see new applicants | service | 11 | INT-010, INT-011, INT-012, INT-013, PPL-003, IDN-008, CHP-008, INT-009, INT-008 |
 | INT-015 | Intake: rate limits a stranger can't burn for someone else, and one per person whatever the plus sign | service | 12 | INT-012, INT-014, INT-008, INT-011, INT-013, INT-002 |
 | INT-016 | Intake: the form clock comes from the server, and the spam path looks like a real one | service | 13 | INT-001, INT-005, INT-015, INT-011, INT-012, INT-013, INT-014, INT-002, INT-008 |
