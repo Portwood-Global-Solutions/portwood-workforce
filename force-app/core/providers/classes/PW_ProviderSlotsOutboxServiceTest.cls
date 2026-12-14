@@ -157,4 +157,17 @@ private class PW_ProviderSlotsOutboxServiceTest {
         Assert.areEqual(new List<Integer>{ 0, 0 }, none, 'None given, or an empty list, publishes nothing');
         Assert.isInstanceOfType(PW_ProviderSlotsServices.outbox(), PW_ProviderSlotsOutboxService.class, 'Registered');
     }
+
+    @IsTest
+    static void theGeneratedStubSaysItIsNotBuilt() {
+        String refused;
+        System.runAs(runner()) {
+            try {
+                new PW_ProviderSlotsOutboxServiceStub().publishOutboxEvents(new List<Id>());
+            } catch (PW_Exception error) {
+                refused = error.getLabelKey();
+            }
+        }
+        Assert.areEqual('PW_Error_Not_Implemented', refused, 'Callers get a plain error before the part is built');
+    }
 }
