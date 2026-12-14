@@ -233,7 +233,7 @@ Feature: Assignment
     And a PW_Assignment_Changed__e event is published with Old Status "Confirmed"
     And a PW_Booking_Cancelled email is queued for Ana
     And Waitlist.promoteNext is queued for "Saturday Food Sort"
-    And the call stays within 5 SOQL queries and 1 DML statement
+    And the call stays within 5 SOQL queries and 2 DML statements
 
   @card:ASG-013 @api @op:Assignment.cancelMyAssignment @guest @negative
   Scenario: Cancel my assignment is refused: This shift starts too soon to cancel here. Call your coordinator
@@ -250,7 +250,7 @@ Feature: Assignment
     And a Confirmed Assignment for Ben on a Shift "Saturday Food Sort" in 5 days
     And Ana is signed in to the portal
     When Ana cancels Ben's Assignment by its Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And Ben's Assignment still has Status "Confirmed"
     And no PW_Assignment_Changed__e event is published
 
@@ -301,7 +301,7 @@ Feature: Assignment
     Given a Shift "Sunday Pantry" today whose Lead Volunteer is "Kim Ono"
     And a shift lead "Lee Grant" signed in with lead tools
     When Lee opens the roster for "Sunday Pantry"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Hrs_Not_Your_Shift" and Lee stays signed in
     And the answer holds no names from the roster
 
   @card:ASG-002 @api @op:Assignment.claimShift @guest @negative

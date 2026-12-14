@@ -9,7 +9,8 @@
 public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRosterService {
     /**
      * Not built yet: staff check people in, out, or mark no-shows on a roster. A no-show hands the
-     * spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit.
+     * spot to the waitlist through Waitlist.promoteNext, in a Queueable after the actions commit,
+     * at most 50 shifts a call.
      * @param actions Actions. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -19,8 +20,9 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: a shift lead checks people in, out, or marks no-shows on a shift they lead. An
-     * assignment on a shift the lead does not lead answers PW_Error_Hrs_Not_Your_Shift; a session
-     * without the lead scope, or an Id that is not an Assignment, answers PW_Error_Not_Authorized.
+     * assignment on a shift the lead does not lead, or an Id that is not an Assignment, answers
+     * PW_Error_Hrs_Not_Your_Shift; only a missing, expired, or non-lead session answers
+     * PW_Error_Not_Authorized (A21).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param actions Actions. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -31,7 +33,8 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: staff add a walk-in to a shift; an existing Contact is matched by email or
-     * name and phone.
+     * name and phone. With Make Households on, inserting a Contact adds the household step's 4 SOQL
+     * and 2 DML, counted here (A21).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -40,7 +43,8 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
     }
 
     /**
-     * Not built yet: a shift lead adds a walk-in to a shift they lead.
+     * Not built yet: a shift lead adds a walk-in to a shift they lead. With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -62,7 +66,8 @@ public inherited sharing class PW_HoursRosterServiceStub implements PW_IHoursRos
 
     /**
      * Not built yet: a shift lead closes out a shift they lead, queueing PW_Thank_You emails to the
-     * people who came.
+     * people who came. A23: the PW_Thank_You sends and any promoteNext Queueables it queues as the
+     * site guest do their work in system mode (Messaging.sendTemplated, PW_WaitlistSystem).
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented

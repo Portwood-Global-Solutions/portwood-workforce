@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the Messaging service: POST
  * /services/apexrest/portwood/v1/messaging/<operation> with the inputs as one JSON object, plus
- * "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs the
- * operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -57,7 +58,7 @@ global without sharing class PW_GuestMessagingResource {
      * the portal.
      *
      * Callers: guestToken. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Rate_Limited.
+     * PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Not_Found.
      */
     public class ReplyAsVolunteerCall implements PW_ContractSupport.Call {
         public String session;
@@ -132,12 +133,20 @@ global without sharing class PW_GuestMessagingResource {
     /**
      * The JSON body of Messaging.applyOneClick: confirm, cancel, or unsubscribe from a single-use
      * link in an email. The link is stored only as the Message's Link Digest, expires at Link
-     * Expires On, and works once (Link Used On).
+     * Expires On, and works once (Link Used On). Links are built with
+     * PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret).
+     * A21, A22: the digest, expiry, and single use are checked first; only then does a one-click
+     * Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto)
+     * (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot
+     * goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other
+     * cancel. A25: the Cancel path takes 4 DML: the rate bucket, Link Used On, the cancel, and the
+     * event it publishes.
      *
-     * Callers: public. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Msg_Link_Used,
+     * Callers: public. Budget: 5 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Msg_Link_Used,
      * PW_Error_Rate_Limited.
      */
     public class ApplyOneClickCall implements PW_ContractSupport.Call {
+        public String session;
         public String actionKey;
 
         /**

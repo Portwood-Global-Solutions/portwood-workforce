@@ -21,7 +21,7 @@ public inherited sharing class PW_AssignmentStaffServiceStub implements PW_IAssi
     /**
      * Not built yet: cancel assignments, send PW_Booking_Cancelled when notify is Email, and hand
      * the open spots to the waitlist through Waitlist.promoteNext, in a Queueable after the cancel
-     * commits.
+     * commits, at most 50 shifts a call.
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

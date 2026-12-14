@@ -3,9 +3,9 @@
  * contract and run the generator.
  *
  * Portal endpoints for the Kiosk service: POST /services/apexrest/portwood/v1/kiosk/<operation>
- * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls.
- * PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a labeled error
- * with its HTTP status.
+ * with the inputs as one JSON object, plus "session" (the portal session key) for signed-in calls;
+ * a public call accepts "session" and ignores it. PW_RestSupport reads the body, runs the
+ * operation, and writes the JSON answer or a labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -49,6 +49,7 @@ global without sharing class PW_GuestKioskResource {
      * PW_Error_Ksk_Retired, PW_Error_Rate_Limited.
      */
     public class UnlockKioskCall implements PW_ContractSupport.Call {
+        public String session;
         public PW_KioskUnlockRequestDto request;
 
         /**
@@ -85,7 +86,7 @@ global without sharing class PW_GuestKioskResource {
      * must sign first. A real Assignment on another place's or another day's roster answers Not
      * Here; an Id that is not an Assignment answers Not Authorized.
      *
-     * Callers: kioskToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here.
      */
     public class KioskCheckInCall implements PW_ContractSupport.Call {
@@ -103,9 +104,10 @@ global without sharing class PW_GuestKioskResource {
 
     /**
      * The JSON body of Kiosk.kioskCheckOut: check someone out at the kiosk; hours come from the
-     * times.
+     * times. A28: it never refuses for the daily limit: past dailyHoursLimit, Hours is capped at
+     * what fits and Hours Status is Pending for approval, by the rules in PW_HoursRules (HRS-015).
      *
-     * Callers: kioskToken. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here, PW_Error_Hrs_Not_Checked_In.
      */
     public class KioskCheckOutCall implements PW_ContractSupport.Call {
@@ -125,9 +127,11 @@ global without sharing class PW_GuestKioskResource {
      * The JSON body of Kiosk.kioskWalkIn: register a walk-up at the kiosk, only for a shift today
      * at the kiosk's place and only when the kiosk has the Walk-Ins mode; they sign the waiver
      * next. The kiosk does this itself through PW_KioskCheckInSystem; it does not call the staff
-     * Hours.addWalkIn.
+     * Hours.addWalkIn. With Make Households on, inserting a Contact adds the household step's 4
+     * SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household
+     * step.
      *
-     * Callers: kioskToken. Budget: 6 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 10 SOQL, 5 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited.
      */
     public class KioskWalkInCall implements PW_ContractSupport.Call {
@@ -148,7 +152,7 @@ global without sharing class PW_GuestKioskResource {
      * the kiosk's event only. Checks in the Registration and its Attendee, as the staff scan does.
      *
      * Callers: kioskToken. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation.
+     * PW_Error_Validation, PW_Error_Ksk_Not_Here.
      */
     public class KioskScanTicketCall implements PW_ContractSupport.Call {
         public String session;
@@ -224,9 +228,14 @@ global without sharing class PW_GuestKioskResource {
      * The JSON body of Kiosk.syncOfflineActions: replay check-ins made without signal, once each,
      * in the order they happened. A lead replays for shifts they lead; a kiosk for its place and
      * day. An action whose clientRef is already in the Assignment's Offline Actions Applied is
-     * skipped and reported as done.
+     * skipped and reported as done. A22: an offline check-out sets hours from its times with the
+     * same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes
+     * it Approved, otherwise Pending), A28: a kiosk never refuses a check-out, online or offline: a
+     * row that would take the person past dailyHoursLimit on that day is still applied, with Hours
+     * capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules
+     * (HRS-015).
      *
-     * Callers: leadToken, kioskToken. Budget: 4 SOQL, 2 DML, 3000 ms CPU. Errors:
+     * Callers: leadToken, kioskToken. Budget: 5 SOQL, 2 DML, 3000 ms CPU. Errors:
      * PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Too_Many.
      */
     public class SyncOfflineActionsCall implements PW_ContractSupport.Call {

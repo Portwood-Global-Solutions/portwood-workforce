@@ -35,6 +35,8 @@ public interface PW_IEligibilityChecksService {
 
     /**
      * Tell the signed-in person which of these shifts they can take, and what to do about the rest.
+     * A23: it learns screening clearance from Screening.getClearanceAsSystem (system mode), because
+     * the site guest can read no Screening Progress; staff paths call Screening.getClearance.
      *
      * Callers: guestToken. Budget: 10 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Elg_Unknown_Shift.
