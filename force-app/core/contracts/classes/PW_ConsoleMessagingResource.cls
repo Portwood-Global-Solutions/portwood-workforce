@@ -140,7 +140,10 @@ global with sharing class PW_ConsoleMessagingResource {
      * template, so the logged Message holds only the reply text, it is never held, and at the daily
      * limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the
      * reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated
-     * insert, and marking the thread's unread Inbound Messages Read only when there are any).
+     * insert, and marking the thread's unread Inbound Messages Read only when there are any). A25:
+     * marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode
+     * visibility read, because Messages are never shared and a coordinator cannot edit an Inbound
+     * Message they do not own.
      *
      * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Msg_Daily_Limit.

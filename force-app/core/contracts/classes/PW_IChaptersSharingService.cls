@@ -68,17 +68,22 @@ public interface PW_IChaptersSharingService {
     Integer shareChapterRecords(List<Id> recordIds);
 
     /**
-     * Share the given records soon instead of at the nightly run: queue one PW_ChapterSharingQueue
-     * run per transaction that calls shareChapterRecords for them, so a Program, Time Entry,
-     * Application, Placement, Team Day Request, Background Check, Expense Claim, or Impact Metric
-     * that was just made or moved to another chapter reaches its chapter group or PW_All_Staff in
-     * seconds. Services that make or move those records call it after their DML. Answers how many
-     * records were queued. A23: one-line after insert and after update triggers on each shared
-     * object (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport, so a new record is
-     * queued whoever saved it, portal and imports included. When no Queueable is left in the
-     * transaction (inside a Queueable or a batch) it queues nothing and leaves the records to the
-     * nightly run; it checks Limits.getQueueableJobs() first, because a LimitException cannot be
-     * caught.
+     * Share the given records soon instead of at the nightly run: queue a PW_ChapterSharingQueue
+     * run that calls shareChapterRecords for them, so a Program, Time Entry, Application,
+     * Placement, Team Day Request, Background Check, Expense Claim, or Impact Metric that was just
+     * made or moved to another chapter reaches its chapter group or PW_All_Staff in seconds.
+     * Services that make or move those records call it after their DML. Answers how many records
+     * were queued. A23: one-line after insert and after update triggers on each shared object
+     * (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport, so a new record is queued
+     * whoever saved it, portal and imports included. A25: a Queueable keeps the state it had when
+     * it was enqueued, so a later call cannot add Ids to a run already queued (the CHP-005 deploy
+     * test lost them). Each call enqueues its own run for its records while
+     * Limits.getQueueableJobs() is below Limits.getLimitQueueableJobs(), so the second 200-row
+     * chunk of an import or a big save is shared in seconds too. Only when none is left does it
+     * queue nothing, answer 0, and leave the records to the nightly run. It checks first, because a
+     * LimitException cannot be caught. Inside a Queueable only one more job can be enqueued, so a
+     * chain hands the remaining Ids on: a Queueable that got 0 passes those Ids to its next link
+     * instead of dropping them.
      *
      * Callers: system. Budget: 0 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Too_Many.
      * @param recordIds Record ids. At most 200 items.
