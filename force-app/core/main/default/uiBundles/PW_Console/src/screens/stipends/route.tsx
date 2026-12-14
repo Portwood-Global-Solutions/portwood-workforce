@@ -1,8 +1,9 @@
 import { useConsoleClient } from '@/api/ApiProvider';
 import type { ConsoleScreenRoute } from '@/console/navigation';
+import { PayoutBatchesScreen } from './PayoutBatchesScreen';
 import { PayoutBatchScreen } from './PayoutBatchScreen';
 import { PayoutWizardScreen } from './PayoutWizardScreen';
-import { PAYOUT_WIZARD_ID, STIPENDS_HELP } from './stipends';
+import { APPROVE_HELP, PAYOUT_WIZARD_ID, STIPENDS_HELP } from './stipends';
 import { StipendsScreen } from './StipendsScreen';
 
 function Claims() {
@@ -13,11 +14,15 @@ function Payout() {
   return <PayoutWizardScreen client={useConsoleClient()} />;
 }
 
+function Batches() {
+  return <PayoutBatchesScreen client={useConsoleClient()} />;
+}
+
 function Batch() {
   return <PayoutBatchScreen client={useConsoleClient()} />;
 }
 
-/** Stipends and expenses (#/stipends), Build a payout, and a payout batch, card PRV-007. */
+/** Stipends and expenses (#/stipends), Build a payout, and a payout batch (PRV-007); the batch list and Approve (PRV-018). */
 export const routes: ConsoleScreenRoute[] = [
   {
     path: 'stipends',
@@ -36,5 +41,6 @@ export const routes: ConsoleScreenRoute[] = [
     element: <Payout />,
     wizardIds: [PAYOUT_WIZARD_ID],
   },
-  { path: 'stipends/batch/:batchId', help: STIPENDS_HELP, element: <Batch /> },
+  { path: 'stipends/batches', help: APPROVE_HELP, element: <Batches /> },
+  { path: 'stipends/batch/:batchId', help: APPROVE_HELP, element: <Batch /> },
 ];

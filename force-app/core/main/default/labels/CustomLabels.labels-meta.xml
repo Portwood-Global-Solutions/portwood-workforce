@@ -1498,6 +1498,14 @@
         <value>This form is not set to say yes on its own. Staff will decide.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Int_Possible_Duplicate</fullName>
+        <categories>errors-intake</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Auto-approve left a Possible Duplicate application for staff (A44).</shortDescription>
+        <value>This person may already be in Portwood. Staff will check before saying yes.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Int_Required_Answer</fullName>
         <categories>errors-intake</categories>
         <language>en_US</language>
@@ -1712,6 +1720,14 @@
         <protected>false</protected>
         <shortDescription>The provider adapter named in setup does not exist.</shortDescription>
         <value>Portwood can't find that Flow or Apex class. Check the name.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Prv_Bad_Status_Change</fullName>
+        <categories>errors-provider-slots</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A provider result tried a status change the record cannot take.</shortDescription>
+        <value>That status change isn't allowed for this record.</value>
     </labels>
     <labels>
         <fullName>PW_Error_Prv_Consent_Missing</fullName>

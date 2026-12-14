@@ -17,13 +17,13 @@
         <enabled>true</enabled>
         <name>PW_Eligibility_Check__mdt</name>
     </customMetadataTypeAccesses>
-    <customMetadataTypeAccesses>
-        <enabled>true</enabled>
-        <name>PW_Provider_Adapter__mdt</name>
-    </customMetadataTypeAccesses>
     <customPermissions>
         <enabled>true</enabled>
         <name>PW_Manage_Setup</name>
+    </customPermissions>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>PW_Provider_Intake</name>
     </customPermissions>
     <customSettingAccesses>
         <enabled>true</enabled>

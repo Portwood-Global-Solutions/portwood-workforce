@@ -991,6 +991,24 @@
       "PW_Error_Prv_Slot_Not_Ready"
     ]
   },
+  "ProviderSlots.listPayoutBatches": {
+    "service": "ProviderSlots",
+    "operation": "listPayoutBatches",
+    "path": "/portwood/v1/console/provider-slots/listPayoutBatches",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["statuses"],
+    "errors": ["PW_Error_Not_Authorized"]
+  },
+  "ProviderSlots.getPayoutBatch": {
+    "service": "ProviderSlots",
+    "operation": "getPayoutBatch",
+    "path": "/portwood/v1/console/provider-slots/getPayoutBatch",
+    "audience": "staff",
+    "cacheable": true,
+    "inputs": ["batchId", "afterPayoutId", "filter"],
+    "errors": ["PW_Error_Not_Found", "PW_Error_Not_Authorized"]
+  },
   "ProviderSlots.exportPayoutCsv": {
     "service": "ProviderSlots",
     "operation": "exportPayoutCsv",

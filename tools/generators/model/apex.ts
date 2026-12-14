@@ -12,6 +12,8 @@ export const API_VERSION = '67.0';
 const CLASSES = `${METADATA_ROOT}/classes`;
 const ENTRY = 'PW_TestDataFactory';
 const ENGINE = 'PW_TestDataFactoryEngine';
+/** The engine's helper for parents and rows (A45), so neither class reaches PMD's complexity level. */
+const PARENTS = 'PW_TestDataFactoryParents';
 const TEST = 'PW_TestDataFactoryTest';
 
 /**
@@ -320,6 +322,21 @@ function builderBlock(model: Model, object: ObjectDef, guards: ReadonlyMap<strin
         '            factory.setField(field, value);',
         '            return this;',
         '        }',
+        ...(guards.has(object.apiName)
+            ? [
+                  '',
+                  ...doc(
+                      '        ',
+                      `Saves the next insert without turning ${guards.get(object.apiName) ?? ''} on, as a person saving by hand would, so a test can check the guard refuses it (A41). The insert after it is guarded again.`,
+                      [],
+                      'This builder.'
+                  ),
+                  `        public ${builder} unguarded() {`,
+                  '            factory.unguarded();',
+                  '            return this;',
+                  '        }'
+              ]
+            : []),
         '',
         ...doc('        ', 'Builds one record without saving it.', [], 'The record.'),
         `        public ${type} buildOne() {`,
@@ -461,6 +478,7 @@ function engineFile(): string {
         `${i1}private final Set<String> ownParents = new Set<String>();`,
         `${i1}private final Map<String, Object> overrides = new Map<String, Object>();`,
         `${i1}private Guard guard;`,
+        `${i1}private Boolean unguardedOnce = false;`,
         '',
         ...doc(i1, 'A typed builder that exposes its engine, so the engine can make parent records.'),
         `${i1}public interface Builder {`,
@@ -520,6 +538,17 @@ function engineFile(): string {
         ),
         `${i1}public ${ENGINE} byGuard(Guard guard) {`,
         `${i2}this.guard = guard;`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves the next insert without turning the guard on, as a person saving by hand would (A41). Only that insert: the one after it is guarded again.',
+            [],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} unguarded() {`,
+        `${i2}unguardedOnce = true;`,
         `${i2}return this;`,
         `${i1}}`,
         '',
@@ -585,12 +614,9 @@ function engineFile(): string {
         ),
         `${i1}public List<SObject> insertRecords(Integer count) {`,
         `${i2}Set<String> given = new Set<String>(overrides.keySet());`,
-        `${i2}Map<String, Object> parentIds = createMissingParents(given);`,
         `${i2}List<SObject> records = build(count);`,
-        `${i2}for (SObject record : records) {`,
-        `${i2}    putAll(record, parentIds);`,
-        `${i2}}`,
-        `${i2}putOwnParents(records, given);`,
+        `${i2}${PARENTS}.fill(records, ${PARENTS}.makeShared(parents, ownParents, given), null);`,
+        `${i2}${PARENTS}.makeOwn(parents, ownParents, records, given);`,
         `${i2}return saveGuarded(records);`,
         `${i1}}`,
         '',
@@ -601,21 +627,10 @@ function engineFile(): string {
             'The saved records.'
         ),
         `${i1}public List<SObject> saveRows(List<Map<SObjectField, Object>> rows) {`,
-        `${i2}Set<String> given = new Set<String>(overrides.keySet());`,
-        `${i2}for (Map<SObjectField, Object> row : rows) {`,
-        `${i2}    for (SObjectField field : row.keySet()) {`,
-        `${i2}        given.add(String.valueOf(field));`,
-        `${i2}    }`,
-        `${i2}}`,
-        `${i2}Map<String, Object> parentIds = createMissingParents(given);`,
+        `${i2}Set<String> given = ${PARENTS}.given(overrides.keySet(), rows);`,
         `${i2}List<SObject> records = build(rows.size());`,
-        `${i2}for (Integer index = 0; index < rows.size(); index++) {`,
-        `${i2}    putAll(records[index], parentIds);`,
-        `${i2}    for (SObjectField field : rows[index].keySet()) {`,
-        `${i2}        records[index].put(field, rows[index].get(field));`,
-        `${i2}    }`,
-        `${i2}}`,
-        `${i2}putOwnParents(records, given);`,
+        `${i2}${PARENTS}.fill(records, ${PARENTS}.makeShared(parents, ownParents, given), rows);`,
+        `${i2}${PARENTS}.makeOwn(parents, ownParents, records, given);`,
         `${i2}return saveGuarded(records);`,
         `${i1}}`,
         '',
@@ -654,38 +669,10 @@ function engineFile(): string {
         `${i2}return record;`,
         `${i1}}`,
         '',
-        `${i1}private Map<String, Object> createMissingParents(Set<String> given) {`,
-        `${i2}Map<String, Object> parentIds = new Map<String, Object>();`,
-        `${i2}for (String field : parents.keySet()) {`,
-        `${i2}    if (!given.contains(field) && !ownParents.contains(field)) {`,
-        `${i2}        Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();`,
-        `${i2}        parentIds.put(field, parent.engine().insertRecords(1)[0].Id);`,
-        `${i2}    }`,
-        `${i2}}`,
-        `${i2}return parentIds;`,
-        `${i1}}`,
-        '',
-        `${i1}private void putOwnParents(List<SObject> records, Set<String> given) {`,
-        `${i2}for (String field : ownParents) {`,
-        `${i2}    if (given.contains(field) || records.isEmpty()) {`,
-        `${i2}        continue;`,
-        `${i2}    }`,
-        `${i2}    Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();`,
-        `${i2}    List<SObject> made = parent.engine().insertRecords(records.size());`,
-        `${i2}    for (Integer index = 0; index < records.size(); index++) {`,
-        `${i2}        records[index].put(field, made[index].Id);`,
-        `${i2}    }`,
-        `${i2}}`,
-        `${i1}}`,
-        '',
-        `${i1}private static void putAll(SObject record, Map<String, Object> values) {`,
-        `${i2}for (String field : values.keySet()) {`,
-        `${i2}    record.put(field, values.get(field));`,
-        `${i2}}`,
-        `${i1}}`,
-        '',
         `${i1}private List<SObject> saveGuarded(List<SObject> records) {`,
-        `${i2}if (guard == null) {`,
+        `${i2}Boolean byHand = unguardedOnce;`,
+        `${i2}unguardedOnce = false;`,
+        `${i2}if (guard == null || byHand) {`,
         `${i2}    return save(records);`,
         `${i2}}`,
         `${i2}guard.turnOn();`,
@@ -709,6 +696,105 @@ function engineFile(): string {
         `${i2}    runKey = String.valueOf(Math.abs(Math.mod(Crypto.getRandomInteger(), 900000)) + 100000);`,
         `${i2}}`,
         `${i2}return runKey;`,
+        `${i1}}`,
+        '}'
+    ]);
+}
+
+/** The engine's parent and row work (A45): it saves nothing itself, so the factory-only rule still names only the two classes that insert. */
+function parentsFile(): string {
+    const i1 = '    ';
+    const i2 = '        ';
+    const builder = `${ENGINE}.Builder`;
+    return classFile([
+        `// ${generatedHeader('score/model/*.yaml')}`,
+        ...doc(
+            '',
+            `Makes the parent records ${ENGINE} needs and copies rows onto built records. Kept apart from the engine so each class stays under Code Analyzer's complexity limit; every save still goes through the engine.`
+        ),
+        FACTORY_ANNOTATION,
+        `public with sharing class ${PARENTS} {`,
+        ...doc(
+            i1,
+            'Lists the fields a test set: the engine overrides and every field any row sets.',
+            ['overridden The fields set on the builder.', 'rows Field values for each record.'],
+            'The field API names.'
+        ),
+        `${i1}public static Set<String> given(Set<String> overridden, List<Map<SObjectField, Object>> rows) {`,
+        `${i2}Set<String> fields = new Set<String>(overridden);`,
+        `${i2}for (Map<SObjectField, Object> row : rows) {`,
+        `${i2}    for (SObjectField field : row.keySet()) {`,
+        `${i2}        fields.add(String.valueOf(field));`,
+        `${i2}    }`,
+        `${i2}}`,
+        `${i2}return fields;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves one shared parent for each parent lookup the test did not set and that is not an own parent.',
+            [
+                'parents The builder class of each parent lookup.',
+                'ownParents The lookups that get one parent per record.',
+                'given The fields the test set.'
+            ],
+            'The new parent Id for each lookup.'
+        ),
+        `${i1}public static Map<String, Object> makeShared(Map<String, String> parents, Set<String> ownParents, Set<String> given) {`,
+        `${i2}Map<String, Object> parentIds = new Map<String, Object>();`,
+        `${i2}for (String field : parents.keySet()) {`,
+        `${i2}    if (!given.contains(field) && !ownParents.contains(field)) {`,
+        `${i2}        ${builder} parent = (${builder}) Type.forName(parents.get(field)).newInstance();`,
+        `${i2}        parentIds.put(field, parent.engine().insertRecords(1)[0].Id);`,
+        `${i2}    }`,
+        `${i2}}`,
+        `${i2}return parentIds;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves one parent per record for each own parent lookup the test did not set, and puts it on the records.',
+            [
+                'parents The builder class of each parent lookup.',
+                'ownParents The lookups that get one parent per record.',
+                'records The built records.',
+                'given The fields the test set.'
+            ]
+        ),
+        `${i1}public static void makeOwn(Map<String, String> parents, Set<String> ownParents, List<SObject> records, Set<String> given) {`,
+        `${i2}for (String field : ownParents) {`,
+        `${i2}    if (given.contains(field) || records.isEmpty()) {`,
+        `${i2}        continue;`,
+        `${i2}    }`,
+        `${i2}    ${builder} parent = (${builder}) Type.forName(parents.get(field)).newInstance();`,
+        `${i2}    List<SObject> made = parent.engine().insertRecords(records.size());`,
+        `${i2}    for (Integer index = 0; index < records.size(); index++) {`,
+        `${i2}        records[index].put(field, made[index].Id);`,
+        `${i2}    }`,
+        `${i2}}`,
+        `${i1}}`,
+        '',
+        ...doc(i1, 'Puts the shared parent Ids on every record, then each row over its record.', [
+            'records The built records.',
+            'parentIds The shared parent Id for each lookup.',
+            'rows Field values for each record, or null.'
+        ]),
+        `${i1}public static void fill(List<SObject> records, Map<String, Object> parentIds, List<Map<SObjectField, Object>> rows) {`,
+        `${i2}for (Integer index = 0; index < records.size(); index++) {`,
+        `${i2}    for (String field : parentIds.keySet()) {`,
+        `${i2}        records[index].put(field, parentIds.get(field));`,
+        `${i2}    }`,
+        `${i2}    putRow(records[index], rows == null ? null : rows[index]);`,
+        `${i2}}`,
+        `${i1}}`,
+        '',
+        `${i1}private static void putRow(SObject record, Map<SObjectField, Object> row) {`,
+        `${i2}if (row == null) {`,
+        `${i2}    return;`,
+        `${i2}}`,
+        `${i2}for (SObjectField field : row.keySet()) {`,
+        `${i2}    record.put(field, row.get(field));`,
+        `${i2}}`,
         `${i1}}`,
         '}'
     ]);
@@ -1228,6 +1314,7 @@ export function apexFiles(model: Model, guards: ReadonlyMap<string, string> = ne
         files.set(`${CLASSES}/${name}.cls-meta.xml`, classMeta());
     };
     add(ENGINE, engineFile());
+    add(PARENTS, parentsFile());
     add(ENTRY, entryFile(model));
     add(TEST, testFile(model));
     for (const area of model.areas.filter((item) => areaObjects(item).length > 0)) {

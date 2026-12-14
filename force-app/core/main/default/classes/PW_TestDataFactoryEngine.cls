@@ -17,6 +17,7 @@ public without sharing class PW_TestDataFactoryEngine {
     private final Set<String> ownParents = new Set<String>();
     private final Map<String, Object> overrides = new Map<String, Object>();
     private Guard guard;
+    private Boolean unguardedOnce = false;
 
     /**
      * @description A typed builder that exposes its engine, so the engine can make parent records.
@@ -97,6 +98,16 @@ public without sharing class PW_TestDataFactoryEngine {
     }
 
     /**
+     * @description Saves the next insert without turning the guard on, as a person saving by hand
+     * would (A41). Only that insert: the one after it is guarded again.
+     * @return This engine.
+     */
+    public PW_TestDataFactoryEngine unguarded() {
+        unguardedOnce = true;
+        return this;
+    }
+
+    /**
      * @description Makes a parent record for a lookup when a test does not set one.
      * @param field The lookup field API name.
      * @param builderType The builder class that makes the parent, such as PW_TestDataFactoryPrograms.RoleBuilder.
@@ -152,12 +163,9 @@ public without sharing class PW_TestDataFactoryEngine {
      */
     public List<SObject> insertRecords(Integer count) {
         Set<String> given = new Set<String>(overrides.keySet());
-        Map<String, Object> parentIds = createMissingParents(given);
         List<SObject> records = build(count);
-        for (SObject record : records) {
-            putAll(record, parentIds);
-        }
-        putOwnParents(records, given);
+        PW_TestDataFactoryParents.fill(records, PW_TestDataFactoryParents.makeShared(parents, ownParents, given), null);
+        PW_TestDataFactoryParents.makeOwn(parents, ownParents, records, given);
         return saveGuarded(records);
     }
 
@@ -168,21 +176,10 @@ public without sharing class PW_TestDataFactoryEngine {
      * @return The saved records.
      */
     public List<SObject> saveRows(List<Map<SObjectField, Object>> rows) {
-        Set<String> given = new Set<String>(overrides.keySet());
-        for (Map<SObjectField, Object> row : rows) {
-            for (SObjectField field : row.keySet()) {
-                given.add(String.valueOf(field));
-            }
-        }
-        Map<String, Object> parentIds = createMissingParents(given);
+        Set<String> given = PW_TestDataFactoryParents.given(overrides.keySet(), rows);
         List<SObject> records = build(rows.size());
-        for (Integer index = 0; index < rows.size(); index++) {
-            putAll(records[index], parentIds);
-            for (SObjectField field : rows[index].keySet()) {
-                records[index].put(field, rows[index].get(field));
-            }
-        }
-        putOwnParents(records, given);
+        PW_TestDataFactoryParents.fill(records, PW_TestDataFactoryParents.makeShared(parents, ownParents, given), rows);
+        PW_TestDataFactoryParents.makeOwn(parents, ownParents, records, given);
         return saveGuarded(records);
     }
 
@@ -224,38 +221,10 @@ public without sharing class PW_TestDataFactoryEngine {
         return record;
     }
 
-    private Map<String, Object> createMissingParents(Set<String> given) {
-        Map<String, Object> parentIds = new Map<String, Object>();
-        for (String field : parents.keySet()) {
-            if (!given.contains(field) && !ownParents.contains(field)) {
-                Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();
-                parentIds.put(field, parent.engine().insertRecords(1)[0].Id);
-            }
-        }
-        return parentIds;
-    }
-
-    private void putOwnParents(List<SObject> records, Set<String> given) {
-        for (String field : ownParents) {
-            if (given.contains(field) || records.isEmpty()) {
-                continue;
-            }
-            Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();
-            List<SObject> made = parent.engine().insertRecords(records.size());
-            for (Integer index = 0; index < records.size(); index++) {
-                records[index].put(field, made[index].Id);
-            }
-        }
-    }
-
-    private static void putAll(SObject record, Map<String, Object> values) {
-        for (String field : values.keySet()) {
-            record.put(field, values.get(field));
-        }
-    }
-
     private List<SObject> saveGuarded(List<SObject> records) {
-        if (guard == null) {
+        Boolean byHand = unguardedOnce;
+        unguardedOnce = false;
+        if (guard == null || byHand) {
             return save(records);
         }
         guard.turnOn();

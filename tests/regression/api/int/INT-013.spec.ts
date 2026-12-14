@@ -1,0 +1,28 @@
+// Regression script for INT-013 (API, through the Apex REST resources): Intake: the public form takes only document and picture files, and only on File questions.
+// Skeleton written by tools/generators/regression from the @card:INT-013 scenarios in
+// score/acceptance/int.feature. Each test.fixme is a scenario that is not built yet;
+// the card's builder turns each one into a real test and keeps its title. The generator never
+// rewrites this file once it exists (tests/regression/README.md).
+
+import { test } from '../../lib/fixtures.ts';
+
+test.describe('INT-013 Intake: the public form takes only document and picture files, and only on File questions', () => {
+    test.fixme(
+        'The public form refuses a file that is not a document or a picture @card:INT-013',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:INT-013 @api @guest @security
+            // Given the form "Volunteer With Us" has a File question "Your resume"
+            // When the site guest sends "resume.pdf" whose first bytes are an HTML page
+            // Then the answer is "PW_Error_Validation", and no file and no application are saved
+            // And a real PDF named "resume.exe" is taken and saved with the title "Your resume" and the application number
+        }
+    );
+
+    test.fixme('A file is taken only for a File question @card:INT-013', { tag: '@api' }, async () => {
+        // Tags: @card:INT-013 @api @guest @security
+        // Given the form "Volunteer With Us" has a required Long Text question "Why do you want to help?"
+        // When the site guest answers that question with a file and no text
+        // Then the answer is "PW_Error_Validation", and nothing is saved
+    });
+});

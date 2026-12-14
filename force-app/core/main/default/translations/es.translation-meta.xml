@@ -750,6 +750,10 @@
         <name>PW_Error_Int_Not_Auto_Approve</name>
     </customLabels>
     <customLabels>
+        <label>Puede que esta persona ya esté en Portwood. El personal lo revisará antes de decir que sí.</label>
+        <name>PW_Error_Int_Possible_Duplicate</name>
+    </customLabels>
+    <customLabels>
         <label>Responde todas las preguntas marcadas como obligatorias.</label>
         <name>PW_Error_Int_Required_Answer</name>
     </customLabels>
@@ -856,6 +860,10 @@
     <customLabels>
         <label>Portwood no encuentra ese Flow o esa clase de Apex. Revisa el nombre.</label>
         <name>PW_Error_Prv_Bad_Adapter</name>
+    </customLabels>
+    <customLabels>
+        <label>Ese cambio de estado no está permitido para este registro.</label>
+        <name>PW_Error_Prv_Bad_Status_Change</name>
     </customLabels>
     <customLabels>
         <label>El voluntario debe firmar primero el formulario de consentimiento.</label>

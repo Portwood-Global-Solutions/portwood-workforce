@@ -30,6 +30,7 @@ import {
   NOTE_MAX,
   pageCount,
   pageOf,
+  BATCHES_ROUTE,
   PAYOUT_ROUTE,
   SORT_KEYS,
   sortClaims,
@@ -208,11 +209,19 @@ export function StipendsScreen({ client }: { client: ConsoleClient }) {
       icon="check"
       intro={t('stipendsScreen.list.intro')}
       actions={
-        <ButtonLink
-          to={PAYOUT_ROUTE}
-          icon="add"
-          label={t('stipendsScreen.list.buildPayout')}
-        />
+        <>
+          <ButtonLink
+            to={BATCHES_ROUTE}
+            variant="plain"
+            icon="list"
+            label={t('stipendsScreen.list.batches')}
+          />
+          <ButtonLink
+            to={PAYOUT_ROUTE}
+            icon="add"
+            label={t('stipendsScreen.list.buildPayout')}
+          />
+        </>
       }
     >
       <HowItWorks

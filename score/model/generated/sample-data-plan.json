@@ -2667,6 +2667,7 @@
         "type": "Text",
         "rule": {
           "kind": "list",
+          "unique": true,
           "values": [
             "Rivera Family",
             "Northside High Key Club",
@@ -2702,14 +2703,17 @@
             "Other"
           ],
           "rule": {
-            "kind": "pick",
-            "weights": [
-              35,
-              25,
-              15,
-              10,
-              10,
-              5
+            "kind": "list",
+            "unique": true,
+            "values": [
+              "Family",
+              "School",
+              "Company Team",
+              "Faith Group",
+              "Community Group",
+              "School",
+              "Company Team",
+              "Family"
             ]
           }
         },

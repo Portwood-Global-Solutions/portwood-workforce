@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>
+        Lets a provider adapter store background check, payment, and payout results through the Record Background Check
+        Result, Record Payment, and Record Payout Flow actions. Grant it only to the user the adapter runs as.
+    </description>
+    <isLicensed>false</isLicensed>
+    <label>Record Provider Results</label>
+</CustomPermission>

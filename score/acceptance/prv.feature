@@ -1774,7 +1774,7 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a Draft Payout Batch "PB-5" with Pending Payouts for "Ava Reed" and "Ben Ortiz"
     And "Casey Coordinator" is signed in to the Console
-    When "Casey Coordinator" opens the Console at "#/providers/stipends", opens "PB-5", and clicks the blue Approve and send button, and confirms
+    When "Casey Coordinator" opens the Console at "#/stipends/batches", opens "PB-5", and clicks the blue Approve and send button, and confirms
     Then the batch shows as Approved, in words and with an icon
     And ProviderSlots.approvePayoutBatch was called once, and 2 Outgoing Provider Requests with Action "Send" are saved
 
@@ -1815,3 +1815,27 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     Then "BC-5" has Authorization Form "WS-1" and Authorized On now, and its Status is still "Consent Needed"
     And the row for "BC-7" has errorKey "PW_Error_Not_Found", and "BC-7" is unchanged
     And "BC-6" has no Authorization Form
+
+  @card:PRV-021 @api @op:ProviderSlots.listPayoutBatches
+  Scenario: Staff find payout batches, newest first
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And Payout Batches "PB-1" (Completed), "PB-2" (Approved), and "PB-3" (Draft), made in that order
+    When Casey calls ProviderSlots.listPayoutBatches with no statuses
+    Then the answer lists PB-3, PB-2, and PB-1, in that order, each with its payouts, total, and over-limit count
+    And with statuses ["Draft"] the answer lists only PB-3
+
+  @card:PRV-021 @api @op:ProviderSlots.getPayoutBatch
+  Scenario: A batch's payouts come 200 at a time, and the held ones on request
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a Draft Payout Batch "PB-7" with 250 Payouts, 3 of them with Over Yearly Limit checked
+    When Casey calls ProviderSlots.getPayoutBatch for PB-7
+    Then the answer has 200 payouts and a nextPayoutId, and canManage is true
+    And the call with that nextPayoutId as afterPayoutId answers the other 50 and no nextPayoutId
+    And the call with filter "Over Limit" answers the 3 held payouts
+
+  @card:PRV-021 @api @op:ProviderSlots.getPayoutBatch @negative @security
+  Scenario: Someone who cannot read payout batches is refused
+    Given a staff user "Eve Events" with the "Portwood Event Staff" permission set group
+    And a Draft Payout Batch "PB-7"
+    When Eve calls ProviderSlots.listPayoutBatches and ProviderSlots.getPayoutBatch for PB-7
+    Then both answer "PW_Error_Not_Authorized" and nothing about PB-7 comes back

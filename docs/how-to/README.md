@@ -81,6 +81,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Add members from a group record](add-members-from-a-group-record.md) | coordinator | groups | 4 |
 | [Add several members to a group](add-several-members-to-a-group.md) | coordinator | groups | 3 |
 | [Answer volunteer replies](answer-volunteer-replies.md) | coordinator | messaging | 3 |
+| [Approve a payout batch](approve-a-payout-batch.md) | coordinator | provider-slots | 3 |
 | [Approve swaps and find cover](approve-swaps-and-find-cover.md) | coordinator | swaps | 3 |
 | [Build a training course](build-a-training-course.md) | coordinator | training | 4 |
 | [Change Portwood settings](change-portwood-settings.md) | admin | setup | 3 |

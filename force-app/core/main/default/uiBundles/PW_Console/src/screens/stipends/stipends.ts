@@ -4,17 +4,21 @@
 import {
   PwApiError,
   type ClaimKind,
+  type PayoutBatchStatus,
   type ConsoleClient,
   type ExpenseClaimView,
   type RecordResult,
 } from '@/api/generated';
 import type { MessageKey } from '@/i18n';
 import { keyByCustomLabel } from '@/i18n/generated/catalog';
+import type { StatusTone } from '@/ui';
 import type { Answers, WizardDefinition, WizardErrorTarget } from '@/wizard';
 
 export const STIPENDS_ROUTE = '/stipends';
 export const PAYOUT_ROUTE = '/stipends/payout';
+export const BATCHES_ROUTE = '/stipends/batches';
 export const STIPENDS_HELP = 'pay-stipends-and-expenses';
+export const APPROVE_HELP = 'approve-a-payout-batch';
 export const PAYOUT_WIZARD_ID = 'prv-payout-wizard';
 /** Rows per page. */
 export const PAGE_SIZE = 25;
@@ -31,6 +35,18 @@ const KIND_KEYS: Record<ClaimKind, MessageKey> = {
   Supplies: 'stipendsScreen.kind.supplies',
   Meals: 'stipendsScreen.kind.meals',
   Other: 'stipendsScreen.kind.other',
+};
+
+/** A45/PRV-018: each batch status in words, with the tone of its icon. */
+export const BATCH_STATUS: Record<
+  PayoutBatchStatus,
+  { key: MessageKey; tone: StatusTone }
+> = {
+  Draft: { key: 'stipendsScreen.batchStatus.draft', tone: 'warning' },
+  Approved: { key: 'stipendsScreen.batchStatus.approved', tone: 'info' },
+  Sent: { key: 'stipendsScreen.batchStatus.sent', tone: 'info' },
+  Completed: { key: 'stipendsScreen.batchStatus.completed', tone: 'success' },
+  Failed: { key: 'stipendsScreen.batchStatus.failed', tone: 'danger' },
 };
 
 export type SortChoice = 'date' | 'person' | 'amount';
@@ -91,7 +107,8 @@ export function errorMessageKey(error: unknown): MessageKey {
   return GENERIC_KEY;
 }
 
-function resultKey(errorKey: string | null | undefined): MessageKey {
+/** The catalog key for an error label such as PW_Error_Prv_Needs_Note. */
+export function resultKey(errorKey: string | null | undefined): MessageKey {
   return (errorKey ? keyByCustomLabel[errorKey] : undefined) ?? GENERIC_KEY;
 }
 
@@ -103,18 +120,16 @@ export interface DecisionSummary {
 
 /** What one decideExpenseClaims call did, claim by claim. */
 export function summarize(results: RecordResult[]): DecisionSummary {
-  const saved = new Set<string>();
-  let firstFailure: MessageKey | null = null;
-  let failedCount = 0;
-  for (const result of results) {
-    if (result.success && result.recordId) {
-      saved.add(result.recordId);
-      continue;
-    }
-    failedCount += 1;
-    firstFailure ??= resultKey(result.errorKey);
-  }
-  return { saved, firstFailure, failedCount };
+  const isSaved = (result: RecordResult): boolean =>
+    result.success && Boolean(result.recordId);
+  const failed = results.filter(result => !isSaved(result));
+  return {
+    saved: new Set(
+      results.filter(isSaved).map(result => result.recordId ?? '')
+    ),
+    firstFailure: failed.length > 0 ? resultKey(failed[0]?.errorKey) : null,
+    failedCount: failed.length,
+  };
 }
 
 function isoDate(day: Date): string {

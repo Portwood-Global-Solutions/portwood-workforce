@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>
+        Lets a staff member build and approve stipend payout batches (A32). Payout Batches and Payouts are Read only for
+        every permission set, so batches are saved only through Portwood, and nothing is sent until a batch is approved.
+    </description>
+    <isLicensed>false</isLicensed>
+    <label>Manage Payouts</label>
+</CustomPermission>

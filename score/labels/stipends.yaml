@@ -254,8 +254,8 @@ stipendsScreen.batch.title:
   description: 'Heading of the payout batch page.'
 
 stipendsScreen.batch.intro:
-  en: 'Download the CSV and load it into your payment tool.'
-  es: 'Descarga el CSV y cárgalo en tu herramienta de pagos.'
+  en: 'Check the payouts and approve them. Nothing is sent until you do.'
+  es: 'Revisa los pagos y apruébalos. No se envía nada hasta que lo hagas.'
   es_review: true
   description: 'Line under the batch heading.'
 
@@ -328,13 +328,13 @@ stipendsScreen.payout.done:
   plural:
     one:
       {
-        en: '1 payout is ready, for {total} in all. Download the CSV next.',
-        es: '1 pago está listo, por {total} en total. Luego descarga el CSV.'
+        en: '1 payout is ready, for {total} in all. Nothing is sent until you approve it.',
+        es: '1 pago está listo, por {total} en total. No se envía nada hasta que lo apruebes.'
       }
     other:
       {
-        en: '{count} payouts are ready, for {total} in all. Download the CSV next.',
-        es: '{count} pagos están listos, por {total} en total. Luego descarga el CSV.'
+        en: '{count} payouts are ready, for {total} in all. Nothing is sent until you approve them.',
+        es: '{count} pagos están listos, por {total} en total. No se envía nada hasta que los apruebes.'
       }
   es_review: true
   description: 'Message after the payout batch is built.'
@@ -415,3 +415,254 @@ stipendsScreen.payout.intro:
   es: 'Elige las fechas a pagar. Los reclamos aprobados y los estipendios por turnos van en un solo lote.'
   es_review: true
   description: 'Line under the Build a payout heading.'
+
+# PRV-018: approve a payout batch before it is paid (A32, RT-24), and the batch list (A45).
+
+stipendsScreen.batchStatus.draft:
+  en: 'Not sent yet'
+  es: 'Aún no se envía'
+  es_review: true
+  description: 'Status of a Draft batch, next to its icon.'
+
+stipendsScreen.batchStatus.approved:
+  en: 'Approved'
+  es: 'Aprobado'
+  es_review: true
+  description: 'Status of an Approved batch, next to its icon.'
+
+stipendsScreen.batchStatus.sent:
+  en: 'Sent'
+  es: 'Enviado'
+  es_review: true
+  description: 'Status of a Sent batch, next to its icon.'
+
+stipendsScreen.batchStatus.completed:
+  en: 'Paid'
+  es: 'Pagado'
+  es_review: true
+  description: 'Status of a Completed batch, next to its icon.'
+
+stipendsScreen.batchStatus.failed:
+  en: 'Some payouts failed'
+  es: 'Algunos pagos fallaron'
+  es_review: true
+  description: 'Status of a Failed batch, next to its icon.'
+
+stipendsScreen.list.batches:
+  en: 'Payout batches'
+  es: 'Lotes de pagos'
+  es_review: true
+  description: 'Link from the claims list to the payout batches.'
+
+stipendsScreen.batches.title:
+  en: 'Payout batches'
+  es: 'Lotes de pagos'
+  es_review: true
+  description: 'Title of the payout batch list.'
+
+stipendsScreen.batches.intro:
+  en: 'Open a batch to check it and send it.'
+  es: 'Abre un lote para revisarlo y enviarlo.'
+  es_review: true
+  description: 'Intro of the payout batch list.'
+
+stipendsScreen.batches.show:
+  en: 'Show'
+  es: 'Mostrar'
+  es_review: true
+  description: 'Label of the choice of which batches to list.'
+
+stipendsScreen.batches.showDraft:
+  en: 'Not sent yet'
+  es: 'Aún no enviados'
+  es_review: true
+  description: 'Choice: only Draft batches.'
+
+stipendsScreen.batches.showAll:
+  en: 'All batches'
+  es: 'Todos los lotes'
+  es_review: true
+  description: 'Choice: every batch.'
+
+stipendsScreen.batches.caption:
+  en: 'Payout batches'
+  es: 'Lotes de pagos'
+  es_review: true
+  description: 'Caption of the batch table.'
+
+stipendsScreen.batches.period:
+  en: 'Dates'
+  es: 'Fechas'
+  es_review: true
+  description: 'Column: the dates a batch covers.'
+
+stipendsScreen.batches.periodValue:
+  en: '{start} to {end}'
+  es: '{start} a {end}'
+  es_review: true
+  description: 'The dates a batch covers.'
+
+stipendsScreen.batches.payouts:
+  en: 'Payouts'
+  es: 'Pagos'
+  es_review: true
+  description: 'Column: how many payouts.'
+
+stipendsScreen.batches.total:
+  en: 'Total'
+  es: 'Total'
+  es_review: true
+  description: 'Column: the total amount.'
+
+stipendsScreen.batches.held:
+  en: 'Over the limit'
+  es: 'Pasan el límite'
+  es_review: true
+  description: 'Column: how many payouts go over the yearly limit.'
+
+stipendsScreen.batches.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column: the batch status.'
+
+stipendsScreen.batches.empty:
+  en: 'No payout batches here yet.'
+  es: 'Aún no hay lotes de pagos aquí.'
+  es_review: true
+  description: 'Shown when the list is empty.'
+
+stipendsScreen.batch.caption:
+  en: 'Payouts ({count})'
+  es: 'Pagos ({count})'
+  es_review: true
+  description: 'Caption of the payouts table, with how many there are.'
+
+stipendsScreen.batch.person:
+  en: 'Person'
+  es: 'Persona'
+  es_review: true
+  description: 'Column: who is paid.'
+
+stipendsScreen.batch.amount:
+  en: 'Amount'
+  es: 'Monto'
+  es_review: true
+  description: 'Column: how much.'
+
+stipendsScreen.batch.hours:
+  en: 'Hours'
+  es: 'Horas'
+  es_review: true
+  description: 'Column: the hours paid.'
+
+stipendsScreen.batch.limit:
+  en: 'Yearly limit'
+  es: 'Límite del año'
+  es_review: true
+  description: 'Column: whether the payout goes over the yearly limit.'
+
+stipendsScreen.batch.held:
+  en: 'Over the limit. Held.'
+  es: 'Pasa el límite. Retenido.'
+  es_review: true
+  description: 'Mark on a payout over the yearly limit that will not be sent.'
+
+stipendsScreen.batch.heldSent:
+  en: 'Over the limit. Sent with your note.'
+  es: 'Pasa el límite. Se envía con tu nota.'
+  es_review: true
+  description: 'Mark on a payout over the yearly limit when Send the held ones too is checked.'
+
+stipendsScreen.batch.underLimit:
+  en: 'Under the limit'
+  es: 'Bajo el límite'
+  es_review: true
+  description: 'Mark on a payout under the yearly limit.'
+
+stipendsScreen.batch.sendHeld:
+  en: 'Send the held ones too'
+  es: 'Enviar también los retenidos'
+  es_review: true
+  description: 'Check box that sends the payouts over the yearly limit too.'
+
+stipendsScreen.batch.note:
+  en: 'Why send them?'
+  es: '¿Por qué enviarlos?'
+  es_review: true
+  description: 'Label of the note box, needed when the held payouts are sent too.'
+
+stipendsScreen.batch.noteHint:
+  en: 'Say who said yes. We keep this note with the batch.'
+  es: 'Di quién dijo que sí. Guardamos esta nota con el lote.'
+  es_review: true
+  description: 'Hint under the note box.'
+
+stipendsScreen.batch.approve:
+  en: 'Approve and send'
+  es: 'Aprobar y enviar'
+  es_review: true
+  description: 'Blue button that approves the batch and sends its payouts.'
+
+stipendsScreen.batch.approving:
+  en: 'Sending'
+  es: 'Enviando'
+  es_review: true
+  description: 'The approve button while it works.'
+
+stipendsScreen.batch.confirm:
+  plural:
+    one:
+      {
+        en: 'Send 1 payout for {total} now? You cannot undo this.',
+        es: '¿Enviar 1 pago por {total} ahora? No se puede deshacer.'
+      }
+    other:
+      {
+        en: 'Send {count} payouts for {total} now? You cannot undo this.',
+        es: '¿Enviar {count} pagos por {total} ahora? No se puede deshacer.'
+      }
+  es_review: true
+  description: 'The one question asked before anything is sent.'
+
+stipendsScreen.batch.confirmYes:
+  en: 'Yes, send them'
+  es: 'Sí, enviarlos'
+  es_review: true
+  description: 'Button that confirms the send.'
+
+stipendsScreen.batch.approved:
+  en: 'Approved. The payouts are on their way.'
+  es: 'Aprobado. Los pagos van en camino.'
+  es_review: true
+  description: 'Message after the batch is approved.'
+
+stipendsScreen.batch.heldCaption:
+  en: 'Over the yearly limit ({count})'
+  es: 'Pasan el límite del año ({count})'
+  es_review: true
+  description: 'Caption of the table of payouts over the yearly limit.'
+
+stipendsScreen.batch.more:
+  en: 'Show more payouts'
+  es: 'Mostrar más pagos'
+  es_review: true
+  description: 'Button that loads the next 200 payouts.'
+
+stipendsScreen.batch.approvedBy:
+  en: 'Approved by {name} on {date}.'
+  es: 'Aprobado por {name} el {date}.'
+  es_review: true
+  description: 'Who approved the batch, and when.'
+
+stipendsScreen.batch.approvalNote:
+  en: 'Note: {note}'
+  es: 'Nota: {note}'
+  es_review: true
+  description: 'The note saved when the batch was approved.'
+
+stipendsScreen.batch.toList:
+  en: 'Back to payout batches'
+  es: 'Volver a los lotes de pagos'
+  es_review: true
+  description: 'Link back to the batch list.'
