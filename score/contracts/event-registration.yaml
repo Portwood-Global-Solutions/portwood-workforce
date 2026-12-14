@@ -96,6 +96,14 @@ types:
       waitlisted: Integer
       checkedIn: Integer
       publicUrl: String?
+      ticketTypes: List<EventTicketTypeView>
+  EventTicketTypeView:
+    description: A ticket type as staff see it, for walk-up registration at the door.
+    fields:
+      ticketTypeId: Id
+      name: String
+      price: Decimal
+      remaining: { type: Integer, optional: true, description: Seats left; blank when the ticket type has no capacity }
   EventQuery:
     description: Which events a list shows.
     fields:
@@ -169,8 +177,9 @@ types:
       joinWaitlist:
         {
           type: Boolean,
-          description: When the ticket or event is full,
-          true joins the waitlist (if the event has one) and false answers PW_Error_Evt_Sold_Out
+          description:
+            'When the ticket or event is full, true joins the waitlist (if the event has one) and false answers
+            PW_Error_Evt_Sold_Out'
         }
   RegistrationResult:
     description: The booking, or the waitlist place, and whether payment is still needed.
@@ -180,6 +189,7 @@ types:
       ticketCode: String?
       paymentRequired: Boolean
       checkoutRequestId: String?
+      waitlistPosition: { type: Integer, optional: true, description: The place in line when the status is Waitlisted }
   TicketView:
     description: A ticket in My Tickets, with the QR payload.
     fields:
@@ -222,9 +232,9 @@ operations:
       draft: EventDraft
     output: EventView
     errors: [PW_Error_Validation, PW_Error_Shf_Ends_Before_Start]
-    reads: [Event, EventSession, TicketType, Program, Location]
+    reads: [Event, EventSession, TicketType, Program, Location, Registration]
     writes: [Event, EventSession, TicketType]
-    budget: { soql: 5, dml: 3, cpuMs: 1500 }
+    budget: { soql: 6, dml: 3, cpuMs: 1500 }
   publishEvent:
     part: Setup
     summary: >-
@@ -238,12 +248,12 @@ operations:
       eventId: Id
     output: EventView
     errors: [PW_Error_Not_Found, PW_Error_Evt_No_Tickets, PW_Error_Prv_Slot_Not_Ready]
-    reads: [Event, TicketType, ProviderAdapter, CampaignMemberStatus]
+    reads: [Event, TicketType, ProviderAdapter, CampaignMemberStatus, Registration]
     writes: [Event, Campaign, CampaignMemberStatus]
-    budget: { soql: 5, dml: 3, cpuMs: 1000 }
+    budget: { soql: 6, dml: 3, cpuMs: 1000 }
   listEvents:
     part: Setup
-    summary: Events for staff, with registration counts.
+    summary: Events for staff, with registration counts and each ticket type with the seats it has left.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -251,9 +261,9 @@ operations:
       query: EventQuery
     output: List<EventView>
     errors: [PW_Error_Validation]
-    reads: [Event, Registration, Location]
+    reads: [Event, Registration, Location, TicketType]
     writes: []
-    budget: { soql: 3, dml: 0, cpuMs: 1000 }
+    budget: { soql: 4, dml: 0, cpuMs: 1000 }
   scanTicket:
     part: Door
     summary: >-
@@ -271,7 +281,9 @@ operations:
     budget: { soql: 3, dml: 2, cpuMs: 500 }
   registerWalkUp:
     part: Door
-    summary: Staff register someone at the door.
+    summary: >-
+      Staff register someone at the door. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -280,7 +292,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Evt_Sold_Out]
     reads: [Event, TicketType, Contact]
     writes: [Contact, Registration, Attendee]
-    budget: { soql: 6, dml: 3, cpuMs: 1500 }
+    budget: { soql: 10, dml: 5, cpuMs: 1500 }
   listPublicEvents:
     part: Online
     summary: Published events for the public Events page and the website embed.
@@ -310,17 +322,24 @@ operations:
     summary: >-
       Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or
       PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for known and
-      unknown emails. Limited per email and per internet address (setting formsPerHour).
+      unknown emails. Limited per email and per internet address (setting formsPerHour). With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
     callers: [public]
     exposure: [rest]
     inputs:
       request: RegistrationRequest
     output: SubmitResult
-    errors: [PW_Error_Rate_Limited, PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Validation]
+    errors:
+      [
+        PW_Error_Rate_Limited,
+        PW_Error_Evt_Registration_Closed,
+        PW_Error_Evt_Too_Young,
+        PW_Error_Evt_Sold_Out,
+        PW_Error_Validation
+      ]
     reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
-    writes: [Contact, Registration, Attendee, Message, RateLimitBucket]
-    publishes: [ProviderRequest]
-    budget: { soql: 8, dml: 5, cpuMs: 2000 }
+    writes: [Contact, Registration, Attendee, Payment, Message, RateLimitBucket]
+    budget: { soql: 12, dml: 7, cpuMs: 2000 }
   registerMe:
     part: Online
     summary: >-
@@ -340,17 +359,17 @@ operations:
         PW_Error_Evt_Sold_Out,
         PW_Error_Evt_Registration_Closed,
         PW_Error_Evt_Too_Young,
-        PW_Error_Evt_Session_Full
+        PW_Error_Evt_Session_Full,
+        PW_Error_Not_Found
       ]
     reads: [Event, TicketType, EventSession, Contact, RateLimitBucket, Settings]
     writes: [Registration, Attendee, Payment, Message, RateLimitBucket]
-    publishes: [ProviderRequest]
     budget: { soql: 9, dml: 5, cpuMs: 2000 }
   cancelMyRegistration:
     part: Online
     summary: >-
       The signed-in volunteer cancels a booking and gets PW_Registration_Cancelled; the event's waitlist
-      moves up, and each person promoted gets PW_Event_Ticket.
+      moves up, and each person promoted gets PW_Event_Ticket. A25: it does not promote in its own transaction. It enqueues PW_EventWaitlistQueue, which runs promoteEventWaitlists for that event (a free ticket is booked, a paid one held); the hourly PW_EventHoldJob is the safety net.
     callers: [guestToken]
     exposure: [rest]
     inputs:
@@ -373,16 +392,24 @@ operations:
     budget: { soql: 3, dml: 0, cpuMs: 500 }
   promoteEventWaitlists:
     part: Online
-    summary: Fill freed spots on events from their waitlists; each person promoted gets PW_Event_Ticket.
+    summary: >-
+      Fill freed spots on events from their waitlists. A free ticket is booked at once and the person gets
+      PW_Event_Ticket. A paid ticket is held instead: the Registration is Registered with Payment Status Pending
+      and Hold Expires set paidHoldHours ahead (setting, default 48), ProviderSlots.requestCheckout sends the
+      checkout request so the payment app sends its pay link, and PW_Event_Seat_Held tells the person the
+      deadline. Each run first releases held seats whose Hold Expires has passed unpaid (Status Cancelled,
+      Payment Status Expired, PW_Event_Hold_Expired) and gives them to the next in line. The hourly
+      PW_EventHoldJob runs it for events with an expired hold and, as a safety net (A25), for events with a free
+      spot and someone waiting; cancelMyRegistration runs it for its event through PW_EventWaitlistQueue.
     callers: [system]
     exposure: [internal]
     inputs:
       eventIds: List<Id>
     output: Integer
     errors: [PW_Error_Too_Many]
-    reads: [Event, TicketType, Registration]
+    reads: [Event, TicketType, Registration, Settings]
     writes: [Registration, Message]
-    budget: { soql: 5, dml: 2, cpuMs: 3000 }
+    budget: { soql: 9, dml: 5, cpuMs: 4000 }
   syncCampaignMembers:
     part: Setup
     summary: >-
@@ -398,3 +425,6 @@ operations:
     reads: [Registration, Event, CampaignMember]
     writes: [CampaignMember]
     budget: { soql: 3, dml: 2, cpuMs: 1500 }
+
+jobs:
+  PW_EventHoldJob: { schedule: 'hourly', calls: promoteEventWaitlists, batchSize: 200 }

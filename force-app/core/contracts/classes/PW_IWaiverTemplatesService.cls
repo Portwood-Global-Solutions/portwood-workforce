@@ -10,7 +10,9 @@
  */
 public interface PW_IWaiverTemplatesService {
     /**
-     * Save the waiver wizard's draft (a new waiver, or a new version of a live one).
+     * Save the waiver wizard's draft (a new waiver, or a new version of a live one). The picked
+     * programIds and roleIds are saved as JSON in Picked Programs and Roles (PW_Scope_Json__c,
+     * A21).
      *
      * Callers: staff. Budget: 2 SOQL, 1 DML, 600 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Wvr_Empty_Body.
@@ -22,9 +24,10 @@ public interface PW_IWaiverTemplatesService {
     /**
      * Publish a waiver version; the old version retires and its acceptances keep pointing at it.
      * Writes the Waiver Requirement and a Role Requirement per picked role, or moves them from the
-     * old version.
+     * old version. The picks come from the draft's Picked Programs and Roles (PW_Scope_Json__c):
+     * every current role of a picked program, plus each picked role (A21).
      *
-     * Callers: staff. Budget: 4 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Found,
+     * Callers: staff. Budget: 5 SOQL, 4 DML, 1500 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Wvr_Empty_Body.
      * @param templateId Template id.
      * @return one version of a waiver.
@@ -32,18 +35,20 @@ public interface PW_IWaiverTemplatesService {
     PW_WaiverTemplateViewDto activateTemplate(Id templateId);
 
     /**
-     * List waivers and their versions for the Waiver Editor.
+     * List waivers and their versions for the Waiver Editor, with the roles each one is required
+     * for.
      *
-     * Callers: staff. Budget: 2 SOQL, 0 DML, 500 ms CPU.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU.
      * @return one entry per item: one version of a waiver.
      */
     List<PW_WaiverTemplateViewDto> listTemplates();
 
     /**
      * Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick
-     * action and the Signed tab).
+     * action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4 SOQL), the
+     * template read, and the portal address (read once a transaction).
      *
-     * Callers: staff. Budget: 4 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 7 SOQL, 1 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Wvr_Not_Active.
      * @param contactIds Contact ids. At most 200 items.
      * @param templateId Template id.

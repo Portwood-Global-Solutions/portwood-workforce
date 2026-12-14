@@ -670,7 +670,7 @@ export function sampleFiles(model: Model): Map<string, string> {
             'blank is the chance a value is left empty; derived values are set by Portwood jobs, formulas, or rollups.',
             'currentUser means the user running the load.',
             "sampleKey is the loader's own key for the record (PW_Seed_Ref__c, External ID): upsert on it, and find the records to remove by it.",
-            'household puts about `share` of contacts in household Accounts of `size` people, named by `accountName`; the Account gets `accountFlag` and the first adult gets `managerFlag`.',
+            'household puts about `share` of contacts in household Accounts of `size` people, named by `accountName`; the Account gets `accountFlag` and the first adult gets `managerFlag`. With `solo: true` everyone else gets a household Account of their own and manages it.',
             'guardian is set only for a minor (younger than `minorBelow` years by `birthdate`): the adult who manages their household, else an adult made earlier.',
             'byAge follows the `minor` rule when the Contact in the `contact` field is younger than `minorBelow` years, else the `adult` rule.',
             'copy takes the value of `field` from the record the `from` lookup points at.',

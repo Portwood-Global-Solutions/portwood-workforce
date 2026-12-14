@@ -4,12 +4,28 @@ label: Intake
 description: Application forms built in the Console form builder, and every submission with its answers.
 
 objects:
+  PW_Intake_Setting__c:
+    kind: setting
+    settingType: Hierarchy
+    visibility: Protected
+    label: Portwood Intake Setting
+    description: Holds the form stamp key, a random value Portwood makes on first use to sign each public form's formStamp (INT-016). No permission set reads it; only Portwood Apex does, in system mode.
+    access:
+      # A48: no permission set, not even Portwood Admin, may read the form stamp key (as RT-04 for the pepper).
+      admin: none
+    fields:
+      PW_Form_Stamp_Key__c:
+        type: Text(64)
+        label: Form Stamp Key
+        help: Random value made by Portwood on first use. Do not copy or change it; changing it only makes forms that are open right now ask to be sent again.
+
   PW_Intake_Form__c:
     label: Intake Form
     plural: Intake Forms
     description: A configurable form. Volunteer applications, event questions, team day requests, and reference checks all use it.
     name: { type: Text, label: Form Name }
     sharing: Read
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CRED
       chapterCoordinator: CRE
@@ -153,9 +169,33 @@ objects:
         sample: { kind: sequence }
         factory: '{n}'
       PW_Maps_To_Field__c:
-        type: Text(80)
+        type: Picklist
         label: Maps To Contact Field
-        help: API name of the Contact field this answer fills in, such as MobilePhone. Leave blank to keep it only as an answer.
+        values:
+          - { value: Email }
+          - { value: Phone }
+          - { value: MobilePhone, label: Mobile Phone }
+          - { value: Birthdate }
+          - { value: MailingStreet, label: Mailing Street }
+          - { value: MailingCity, label: Mailing City }
+          - { value: MailingState, label: Mailing State }
+          - { value: MailingPostalCode, label: Mailing Postal Code }
+          - { value: MailingCountry, label: Mailing Country }
+          - { value: PW_Emergency_Contact_Name__c, label: Emergency Contact Name }
+          - { value: PW_Emergency_Contact_Phone__c, label: Emergency Contact Phone }
+          - { value: PW_Emergency_Contact_Relation__c, label: Emergency Contact Relation }
+          - { value: PW_Preferred_Language__c, label: Preferred Language }
+          - { value: PW_Email_Opt_In__c, label: News Email Opt-In }
+          - { value: PW_Age_Range__c, label: Age Range }
+          - { value: PW_Gender__c, label: Gender }
+          - { value: PW_Race_Ethnicity__c, label: Race and Ethnicity }
+          - { value: PW_Veteran_Status__c, label: Veteran Status }
+          - { value: PW_Disability_Status__c, label: Disability }
+        help: The Contact field this answer fills in. Only the fields on this list can be filled; leave blank to keep it only as an answer.
+        description: >-
+          A31 (security): a restricted picklist of the Intake contract's ContactField values, so no
+          one, through any screen or the API, can point an answer at another Contact field (OwnerId,
+          for one). The Intake services check the list again before they write.
         sample: { kind: blank }
       PW_Is_Demographic__c:
         type: Checkbox
@@ -222,6 +262,13 @@ objects:
         default: Portal
         help: Where the application came in. Console means staff typed in a paper application.
         sample: { kind: pick, weights: [80, 10, 5, 5] }
+      PW_Matched_Existing__c:
+        type: Checkbox
+        label: Matched an Existing Person
+        default: false
+        systemManaged: true
+        help: Checked when the email matched a Contact already in the org, so no new Contact was made.
+        sample: { kind: bool, true: 0.3 }
       PW_Program__c:
         type: Lookup(PW_Program__c)
         label: Program

@@ -32,9 +32,12 @@ public interface PW_IEventRegistrationOnlineService {
      * Book an event with only an email address; the ticket arrives by email (PW_Event_Ticket, or
      * PW_Event_Waitlist_Joined when the guest joined the waitlist), and the answer is the same for
      * known and unknown emails. Limited per email and per internet address (setting formsPerHour).
+     * With Make Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML,
+     * counted here (A21).
      *
-     * Callers: public. Budget: 8 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
-     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Validation.
+     * Callers: public. Budget: 12 SOQL, 7 DML, 2000 ms CPU. Errors: PW_Error_Rate_Limited,
+     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Sold_Out,
+     * PW_Error_Validation.
      * @param request Request.
      * @return the same answer for every caller, so a public form never reveals whether an email
      *     address is known.
@@ -49,7 +52,8 @@ public interface PW_IEventRegistrationOnlineService {
      *
      * Callers: guestToken. Budget: 9 SOQL, 5 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Evt_Sold_Out,
-     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Session_Full.
+     * PW_Error_Evt_Registration_Closed, PW_Error_Evt_Too_Young, PW_Error_Evt_Session_Full,
+     * PW_Error_Not_Found.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.
      * @return the booking, or the waitlist place, and whether payment is still needed.
@@ -58,7 +62,10 @@ public interface PW_IEventRegistrationOnlineService {
 
     /**
      * The signed-in volunteer cancels a booking and gets PW_Registration_Cancelled; the event's
-     * waitlist moves up, and each person promoted gets PW_Event_Ticket.
+     * waitlist moves up, and each person promoted gets PW_Event_Ticket. A25: it does not promote in
+     * its own transaction. It enqueues PW_EventWaitlistQueue, which runs promoteEventWaitlists for
+     * that event (a free ticket is booked, a paid one held); the hourly PW_EventHoldJob is the
+     * safety net.
      *
      * Callers: guestToken. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Not_Found.
@@ -78,9 +85,17 @@ public interface PW_IEventRegistrationOnlineService {
     List<PW_TicketViewDto> listMyTickets(PW_Identity identity);
 
     /**
-     * Fill freed spots on events from their waitlists; each person promoted gets PW_Event_Ticket.
+     * Fill freed spots on events from their waitlists. A free ticket is booked at once and the
+     * person gets PW_Event_Ticket. A paid ticket is held instead: the Registration is Registered
+     * with Payment Status Pending and Hold Expires set paidHoldHours ahead (setting, default 48),
+     * ProviderSlots.requestCheckout sends the checkout request so the payment app sends its pay
+     * link, and PW_Event_Seat_Held tells the person the deadline. Each run first releases held
+     * seats whose Hold Expires has passed unpaid (Status Cancelled, Payment Status Expired,
+     * PW_Event_Hold_Expired) and gives them to the next in line. The hourly PW_EventHoldJob runs it
+     * for events with an expired hold and, as a safety net (A25), for events with a free spot and
+     * someone waiting; cancelMyRegistration runs it for its event through PW_EventWaitlistQueue.
      *
-     * Callers: system. Budget: 5 SOQL, 2 DML, 3000 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: system. Budget: 9 SOQL, 5 DML, 4000 ms CPU. Errors: PW_Error_Too_Many.
      * @param eventIds Event ids. At most 200 items.
      * @return the integer result
      */

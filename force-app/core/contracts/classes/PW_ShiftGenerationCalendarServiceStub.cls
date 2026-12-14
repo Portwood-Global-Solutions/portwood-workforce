@@ -8,7 +8,8 @@
  */
 public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements PW_IShiftGenerationCalendarService {
     /**
-     * Not built yet: make one shift by hand.
+     * Not built yet: make one shift by hand. A23: with openEnded the shift is a drop-in: Open-Ended
+     * is checked, People Needed is saved as 0, and nobody is ever waitlisted.
      * @param draft Draft.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -29,7 +30,11 @@ public inherited sharing class PW_ShiftGenerationCalendarServiceStub implements 
     /**
      * Not built yet: change time, place, capacity, role, or visibility for many shifts at once
      * (also drag to reschedule). People booked on a shift whose time or place changed get
-     * PW_Shift_Changed. Raising People Needed calls Waitlist.promoteNext for that shift.
+     * PW_Shift_Changed. Raising People Needed hands those shifts to Waitlist.promoteNext in a
+     * Queueable after the save commits, at most 50 shifts a call. A23: openEnded true makes the
+     * shifts drop-ins and hands their waitlists to Waitlist.promoteNext like raising People Needed;
+     * false gives them a limit again and needs capacity at least Filled
+     * (PW_Error_Shf_Capacity_Below_Filled).
      * @param change Change.
      * @return never returns; throws PW_Error_Not_Implemented
      */

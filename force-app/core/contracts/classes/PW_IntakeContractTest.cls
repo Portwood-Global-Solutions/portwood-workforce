@@ -6,7 +6,7 @@
  * the controller and answers with a labeled error, every other operation reaches its part, and the
  * registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_IntakeController, ApexClass:PW_IntakeServices, ApexClass:PW_IntakeFormsServiceStub, ApexClass:PW_IntakeApplicationsServiceStub')
+@IsTest(testFor='ApexClass:PW_IntakeController, ApexClass:PW_IntakeServices, ApexClass:PW_IntakeFormsServiceStub, ApexClass:PW_IntakeApplicationsServiceStub, ApexClass:PW_IntakeAutoApproveServiceStub')
 private class PW_IntakeContractTest {
 
     private static User runner() {
@@ -14,8 +14,9 @@ private class PW_IntakeContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_IntakeFormsService', new PW_IntakeFormsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_IntakeApplicationsService', new PW_IntakeApplicationsServiceStub());
+        for (String part : new List<String>{ 'Forms', 'Applications', 'AutoApprove' }) {
+            PW_ServiceRegistry.setOverride('PW_Intake' + part + 'Service', Type.forName('PW_Intake' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
@@ -23,6 +24,7 @@ private class PW_IntakeContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_IntakeServices.forms(), PW_IIntakeFormsService.class, 'The registry should hand out the Forms part');
             Assert.isInstanceOfType(PW_IntakeServices.applications(), PW_IIntakeApplicationsService.class, 'The registry should hand out the Applications part');
+            Assert.isInstanceOfType(PW_IntakeServices.autoApprove(), PW_IIntakeAutoApproveService.class, 'The registry should hand out the AutoApprove part');
         }
     }
 
@@ -113,6 +115,19 @@ private class PW_IntakeContractTest {
                 Assert.fail('listReviewQueue should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Intake.listReviewQueue', PW_ContractSupport.lastNotImplemented, 'The Applications part should answer listReviewQueue');
+            }
+        }
+    }
+
+    @IsTest
+    static void autoApproveApplicationsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_IntakeServices.autoApprove().autoApproveApplications(null);
+                Assert.fail('autoApproveApplications should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Intake.autoApproveApplications', PW_ContractSupport.lastNotImplemented, 'The AutoApprove part should answer autoApproveApplications');
             }
         }
     }

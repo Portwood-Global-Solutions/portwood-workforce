@@ -8,6 +8,7 @@ import {
     type Field,
     type Operation,
     type Part,
+    type Provider,
     type TypeDef,
     type TypeRef,
     SCOPE_OF,
@@ -16,6 +17,7 @@ import {
     lowerFirst
 } from './model.ts';
 import { GENERATOR, docComment, fileText, sentence } from './text.ts';
+import { overComplexityLimit } from '../../model/complexity.ts';
 
 export const API_VERSION = '67.0';
 export const CORE_DIR = 'force-app/core/contracts/classes';
@@ -114,6 +116,18 @@ export function staffTestName(contract: Contract): string {
     return `PW_${contract.service}ContractTest`;
 }
 
+/** Apex's longest class name. */
+const APEX_NAME_MAX = 40;
+
+/**
+ * The staff contract test of one part, when the contract's tests are split (A45): named for the part,
+ * or numbered when that name would pass Apex's 40-character limit.
+ */
+export function staffPartTestName(contract: Contract, partName: string, index: number): string {
+    const named = `PW_${contract.service}${partName}ContractTest`;
+    return named.length <= APEX_NAME_MAX ? named : `${staffTestName(contract)}${index + 1}`;
+}
+
 export function guestTestName(contract: Contract): string {
     return `PW_Guest${contract.service}ResourceTest`;
 }
@@ -137,6 +151,17 @@ function meta(source: string): string {
     ]);
 }
 
+/** The allowed numbers of a field with min or max, in words: "from 0 to 23", "at least 1", or "at most 9". */
+export function numberRange(field: Field): string {
+    if (field.min !== undefined && field.max !== undefined) {
+        return `from ${field.min} to ${field.max}`;
+    }
+    if (field.min !== undefined) {
+        return `at least ${field.min}`;
+    }
+    return field.max === undefined ? '' : `at most ${field.max}`;
+}
+
 function describeField(field: Field, set: ContractSet): string {
     const parts: string[] = [];
     parts.push(field.description ? sentence(field.description) : sentence(capitalize(humanize(field.name))));
@@ -150,6 +175,10 @@ function describeField(field: Field, set: ContractSet): string {
     }
     if (field.maxLength) {
         parts.push(`At most ${field.maxLength} characters.`);
+    }
+    const range = numberRange(field);
+    if (range) {
+        parts.push(`${capitalize(range)}.`);
     }
     if (field.type.kind === 'list') {
         parts.push(`At most ${field.maxItems ?? DEFAULT_MAX_ITEMS} items.`);
@@ -212,7 +241,93 @@ function isPortal(op: Operation): boolean {
     return op.audience === 'portal';
 }
 
-function emitDto(def: TypeDef, set: ContractSet, usedBy: string[]): string {
+/**
+ * Types an LWC or a Flow screen sends to an @AuraEnabled method, with every type nested in them.
+ * Aura fills a custom Apex parameter through property setters and skips plain fields, so these DTOs
+ * get `{ get; set; }` properties (GRP-009: the members card reached Apex as `[{}]`).
+ */
+export function auraInputTypes(set: ContractSet): Set<string> {
+    const found = new Set<string>();
+    const visit = (ref: TypeRef): void => {
+        if (ref.kind === 'list' || ref.kind === 'map') {
+            visit(ref.of);
+        } else if (ref.kind === 'type' && !found.has(ref.name)) {
+            found.add(ref.name);
+            set.types.get(ref.name)?.fields.forEach((field) => visit(field.type));
+        }
+    };
+    for (const contract of set.contracts) {
+        auraOps(contract).forEach((op) => op.inputs.forEach((field) => visit(field.type)));
+    }
+    return found;
+}
+
+/** The generated test class that sets and reads every property of the Aura input DTOs. */
+export const AURA_INPUT_TEST = 'PW_AuraInputDtosTest';
+
+const SAMPLE_VALUES: Record<string, string> = {
+    Id: 'UserInfo.getUserId()',
+    Boolean: 'true',
+    Integer: '7',
+    Long: '7L',
+    Decimal: '1.5',
+    Double: '1.5',
+    Date: 'Date.newInstance(2026, 1, 2)',
+    Datetime: 'Datetime.newInstanceGmt(2026, 1, 2, 3, 4, 5)'
+};
+
+/** A value an Apex test can set on a field of this type, and whether it can be compared after a read. */
+function sampleValue(field: Field): { value: string; comparable: boolean } {
+    const ref = field.type;
+    if (ref.kind === 'primitive') {
+        return { value: SAMPLE_VALUES[ref.name] ?? `'${field.name}'`, comparable: true };
+    }
+    if (ref.kind === 'enum') {
+        return { value: `'${field.name}'`, comparable: true };
+    }
+    if (ref.kind === 'unknown') {
+        return { value: 'null', comparable: true };
+    }
+    return { value: `new ${apexType(ref)}()`, comparable: ref.kind !== 'type' };
+}
+
+/**
+ * Sets and reads back every property of every Aura input DTO, so the generated getters and setters
+ * are covered and a DTO that lost its setters fails here as well as in the generator test.
+ */
+function emitAuraInputTest(set: ContractSet, auraInputs: Set<string>): string {
+    const names = [...auraInputs].filter((name) => set.types.has(name)).sort();
+    const inner = `${BODY}${INDENT}`;
+    const methods = names.flatMap((name) => {
+        const def = set.types.get(name) as TypeDef;
+        const dto = dtoName(name);
+        const body = [`${inner}${dto} dto = new ${dto}();`];
+        for (const field of def.fields) {
+            const { value, comparable } = sampleValue(field);
+            body.push(`${inner}dto.${field.name} = ${value};`);
+            body.push(
+                comparable
+                    ? `${inner}Assert.areEqual(${value}, dto.${field.name}, '${field.name} should keep the value it was set to');`
+                    : `${inner}Assert.isNotNull(dto.${field.name}, '${field.name} should keep the value it was set to');`
+            );
+        }
+        return testMethod(`${lowerFirst(name)}KeepsItsValues`, body, false);
+    });
+    return fileText([
+        ...docComment('', [
+            header('score/contracts'),
+            'Every DTO an LWC or Flow screen sends to an @AuraEnabled method has { get; set; } properties, ' +
+                'because Aura fills a custom Apex parameter through setters. These tests set and read each one.'
+        ]),
+        testAnnotation(names.map(dtoName)),
+        `private class ${AURA_INPUT_TEST} {`,
+        ...RUNNER,
+        ...methods,
+        '}'
+    ]);
+}
+
+function emitDto(def: TypeDef, set: ContractSet, usedBy: string[], auraInput = false): string {
     const lines = [
         ...docComment('', [
             header(def.source),
@@ -228,7 +343,7 @@ function emitDto(def: TypeDef, set: ContractSet, usedBy: string[]): string {
         lines.push(
             ...docComment(MEMBER, [describeField(field, set)]),
             `${MEMBER}@AuraEnabled`,
-            `${MEMBER}public ${apexType(field.type)} ${field.name};`
+            `${MEMBER}public ${apexType(field.type)} ${field.name}${auraInput ? ' { get; set; }' : ';'}`
         );
     });
     lines.push('}');
@@ -433,10 +548,14 @@ function emitStaffController(contract: Contract, set: ContractSet): string {
     return fileText(lines);
 }
 
-/** The JSON body a portal operation reads: the session key for signed-in calls, then its inputs. */
+/**
+ * The JSON body a portal operation reads: the session key, then its inputs. A public operation reads
+ * no session, but its body still accepts one and ignores it (A21): signed-in portal pages send the
+ * session with every call, and the strict reader would otherwise refuse the field.
+ */
 function restFields(op: Operation): { type: string; name: string }[] {
     const fields = op.inputs.map((field) => ({ type: apexType(field.type), name: field.name }));
-    if (isPortal(op)) {
+    if (isPortal(op) || op.audience === 'public') {
         fields.unshift({ type: 'String', name: SESSION_FIELD });
     }
     return fields;
@@ -451,7 +570,8 @@ function emitGuestResource(contract: Contract): string {
             header(contract.file),
             `Portal endpoints for the ${contract.service} service: POST ` +
                 `/services/apexrest/portwood/v1/${restSegment(contract)}/<operation> with the inputs as one JSON ` +
-                `object, plus "${SESSION_FIELD}" (the portal session key) for signed-in calls. ` +
+                `object, plus "${SESSION_FIELD}" (the portal session key) for signed-in calls; a public call ` +
+                `accepts "${SESSION_FIELD}" and ignores it. ` +
                 `${REST_SUPPORT} reads the body, runs the operation, and writes the JSON answer or a ` +
                 'labeled error with its HTTP status.',
             'Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the ' +
@@ -570,21 +690,28 @@ function testAnnotation(classes: string[]): string {
     return `@IsTest(testFor='${classes.map((name) => `ApexClass:${name}`).join(', ')}')`;
 }
 
-/** The generated classes a contract's staff test exercises. */
-function staffTestTargets(contract: Contract): string[] {
+/**
+ * Puts the stubs of the parts a test class calls in the registry with one loop, so the test classes of
+ * a contract (its part tests and its guest test) share no copied block of setOverride lines (CPD).
+ */
+function stubLoop(contract: Contract, parts: readonly { name: string }[]): string[] {
+    const prefix = `PW_${contract.service}`;
+    const names = parts.map((part) => `'${part.name}'`).join(', ');
     return [
-        ...(auraOps(contract).length > 0 ? [staffControllerName(contract)] : []),
-        servicesName(contract),
-        ...contract.parts.map((part) => partStubName(contract, part.name))
+        `${BODY}for (String part : new List<String>{ ${names} }) {`,
+        `${BODY}${INDENT}PW_ServiceRegistry.setOverride('${prefix}' + part + 'Service', Type.forName('${prefix}' + part + 'ServiceStub').newInstance());`,
+        `${BODY}}`
     ];
 }
 
+/** The generated classes a contract's staff test exercises. */
 function testPreamble(
     contract: Contract,
     className: string,
     purpose: string,
     targets: string[],
-    extra: string[] = []
+    extra: string[] = [],
+    stubbed: readonly { name: string }[] = contract.parts
 ): string[] {
     return [
         ...docComment('', [header(contract.file), purpose]),
@@ -595,10 +722,7 @@ function testPreamble(
         ...RUNNER,
         '',
         `${MEMBER}private static void useStub() {`,
-        ...contract.parts.map(
-            (part) =>
-                `${BODY}PW_ServiceRegistry.setOverride('${partImplName(contract, part.name)}', new ${partStubName(contract, part.name)}());`
-        ),
+        ...stubLoop(contract, stubbed),
         `${MEMBER}}`
     ];
 }
@@ -632,33 +756,66 @@ function partTest(contract: Contract, op: Operation): string[] {
     );
 }
 
-function emitStaffTest(contract: Contract): string {
+function emitStaffTest(contract: Contract, className: string, partNames: readonly string[]): string {
+    const parts = contract.parts.filter((part) => partNames.includes(part.name));
+    const inParts = (op: Operation): boolean => partNames.includes(op.part);
+    const aura = auraOps(contract).filter(inParts);
     const lines = testPreamble(
         contract,
-        staffTestName(contract),
-        `Contract tests for ${contract.service}: every operation an LWC or Flow screen calls reaches its ` +
+        className,
+        (parts.length === contract.parts.length
+            ? `Contract tests for ${contract.service}: `
+            : `Contract tests for the ${parts.map((part) => part.name).join(', ')} part of ${contract.service}: `) +
+            'every operation an LWC or Flow screen calls reaches its ' +
             'part through the controller and answers with a labeled error, every other operation reaches ' +
             'its part, and the registry hands out every part.',
-        staffTestTargets(contract)
+        [
+            ...(aura.length > 0 ? [staffControllerName(contract)] : []),
+            servicesName(contract),
+            ...parts.map((part) => partStubName(contract, part.name))
+        ],
+        [],
+        parts
     );
     lines.push(
         ...testMethod(
             'registryHandsOutEveryPart',
-            contract.parts.map(
+            parts.map(
                 (part) =>
                     `${BODY}${INDENT}Assert.isInstanceOfType(${servicesName(contract)}.${partAccessor(part.name)}(), ${partInterfaceName(contract, part.name)}.class, 'The registry should hand out the ${part.name} part');`
             ),
             false
         )
     );
-    for (const op of auraOps(contract)) {
+    for (const op of aura) {
         lines.push(...reachesServiceTest(staffControllerName(contract), op));
     }
-    for (const op of contract.operations.filter((item) => !hasAuraCaller(item) && item.audience !== 'public')) {
+    for (const op of contract.operations.filter(
+        (item) => inParts(item) && !hasAuraCaller(item) && item.audience !== 'public'
+    )) {
         lines.push(...partTest(contract, op));
     }
     lines.push('}');
     return fileText(lines);
+}
+
+/**
+ * The staff contract test classes: one for the contract, or one per part when one class would reach
+ * Code Analyzer's class complexity level (A45).
+ */
+export function staffTests(contract: Contract): Array<[string, string]> {
+    const whole = emitStaffTest(
+        contract,
+        staffTestName(contract),
+        contract.parts.map((part) => part.name)
+    );
+    if (overComplexityLimit(whole).length === 0) {
+        return [[staffTestName(contract), whole]];
+    }
+    return contract.parts.map((part, index) => {
+        const name = staffPartTestName(contract, part.name, index);
+        return [name, emitStaffTest(contract, name, [part.name])];
+    });
 }
 
 function emitGuestTest(contract: Contract): string {
@@ -1585,6 +1742,145 @@ function emitSupportTest(first: Contract): string {
     ]);
 }
 
+/** The interface of an extension point, with one documented method per entry. */
+function emitProviderInterface(contract: Contract, provider: Provider): string {
+    const lines = [
+        ...docComment('', [
+            header(contract.file),
+            sentence(provider.summary),
+            `Portwood Settings field ${provider.setting} names the class that implements it; ` +
+                `${provider.name}s.resolve() finds it. The class must be public, implement this interface, ` +
+                'and have a public no-argument constructor.'
+        ]),
+        `public interface ${provider.name} {`
+    ];
+    provider.methods.forEach((method, index) => {
+        if (index > 0) {
+            lines.push('');
+        }
+        const signature = method.params.map((param) => `${param.type} ${param.name}`).join(', ');
+        lines.push(
+            ...docComment(
+                MEMBER,
+                [sentence(method.summary)],
+                [
+                    ...method.params.map((param) => `@param ${param.name} ${param.description}`),
+                    `@return ${method.returns.description}`
+                ]
+            ),
+            `${MEMBER}${method.returns.type} ${method.name}(${signature});`
+        );
+    });
+    lines.push('}');
+    return fileText(lines);
+}
+
+/** The resolver: reads the setting and answers the provider, or throws the provider's labeled error. */
+function emitProviderResolver(contract: Contract, provider: Provider): string {
+    return fileText([
+        ...docComment('', [
+            header(contract.file),
+            `Finds the ${provider.name} that Portwood Settings field ${provider.setting} names. A blank ` +
+                `setting, a class that does not exist, or one that does not implement ${provider.name} ` +
+                `throws ${provider.error}, so each caller refuses the same way.`
+        ]),
+        `public inherited sharing class ${provider.name}s {`,
+        `${MEMBER}private static final String SETTINGS_RECORD = 'Default';`,
+        '',
+        `${MEMBER}/** A provider a test puts in place, used instead of the setting. */`,
+        `${MEMBER}@TestVisible`,
+        `${MEMBER}private static ${provider.name} testProvider;`,
+        '',
+        `${MEMBER}/** A class name a test puts in place of the setting. */`,
+        `${MEMBER}@TestVisible`,
+        `${MEMBER}private static String testClassName;`,
+        '',
+        ...docComment(
+            MEMBER,
+            [`The ${provider.name} the setting names.`],
+            [`@return the provider; throws ${provider.error} when there is none`]
+        ),
+        `${MEMBER}public static ${provider.name} resolve() {`,
+        `${BODY}if (testProvider != null) {`,
+        `${BODY}${INDENT}return testProvider;`,
+        `${BODY}}`,
+        `${BODY}String className = testClassName;`,
+        `${BODY}if (className == null) {`,
+        `${BODY}${INDENT}PW_Settings__mdt settings = PW_Settings__mdt.getInstance(SETTINGS_RECORD);`,
+        `${BODY}${INDENT}className = settings == null ? null : settings.${provider.setting};`,
+        `${BODY}}`,
+        `${BODY}Object instance;`,
+        `${BODY}try {`,
+        `${BODY}${INDENT}Type providerType = String.isBlank(className) ? null : Type.forName(className);`,
+        `${BODY}${INDENT}instance = providerType == null ? null : providerType.newInstance();`,
+        `${BODY}} catch (TypeException error) {`,
+        `${BODY}${INDENT}instance = null;`,
+        `${BODY}}`,
+        `${BODY}if (instance instanceof ${provider.name}) {`,
+        `${BODY}${INDENT}return (${provider.name}) instance;`,
+        `${BODY}}`,
+        `${BODY}throw new PW_Exception('No ${provider.name}: ' + className).withLabelKey('${provider.error}');`,
+        `${MEMBER}}`,
+        '}'
+    ]);
+}
+
+/** Tests for the resolver: a test provider wins, and a missing or wrong class throws the labeled error. */
+function emitProviderResolverTest(contract: Contract, provider: Provider): string {
+    const fakeMethods = provider.methods.flatMap((method) => [
+        ...docComment(
+            BODY,
+            ['Answers nothing: the resolver tests only check which provider is used.'],
+            [...method.params.map((param) => `@param ${param.name} Not used.`), '@return Nothing (null).']
+        ),
+        `${BODY}public ${method.returns.type} ${method.name}(${method.params.map((param) => `${param.type} ${param.name}`).join(', ')}) {`,
+        `${BODY}${INDENT}return null;`,
+        `${BODY}}`
+    ]);
+    const refuses = (name: string, className: string, why: string): string[] => [
+        '',
+        `${MEMBER}@IsTest`,
+        `${MEMBER}static void ${name}() {`,
+        `${BODY}${provider.name}s.testClassName = ${className};`,
+        `${BODY}System.runAs(runner()) {`,
+        `${BODY}${INDENT}try {`,
+        `${BODY}${INDENT}${INDENT}${provider.name}s.resolve();`,
+        `${BODY}${INDENT}${INDENT}Assert.fail('${why}');`,
+        `${BODY}${INDENT}} catch (PW_Exception error) {`,
+        `${BODY}${INDENT}${INDENT}Assert.areEqual('${provider.error}', error.getLabelKey(), 'The resolver should throw its labeled error');`,
+        `${BODY}${INDENT}}`,
+        `${BODY}}`,
+        `${MEMBER}}`
+    ];
+    return fileText([
+        ...docComment('', [header(contract.file), `Tests for ${provider.name}s.resolve().`]),
+        `@IsTest(testFor='ApexClass:${provider.name}s')`,
+        `private class ${provider.name}sTest {`,
+        `${MEMBER}private class FakeProvider implements ${provider.name} {`,
+        ...fakeMethods,
+        `${MEMBER}}`,
+        '',
+        ...RUNNER,
+        '',
+        `${MEMBER}@IsTest`,
+        `${MEMBER}static void testProviderWins() {`,
+        `${BODY}FakeProvider fake = new FakeProvider();`,
+        `${BODY}${provider.name}s.testProvider = fake;`,
+        `${BODY}System.runAs(runner()) {`,
+        `${BODY}${INDENT}Assert.areEqual(fake, ${provider.name}s.resolve(), 'A provider a test puts in place should be used');`,
+        `${BODY}}`,
+        `${MEMBER}}`,
+        ...refuses('blankSettingThrows', "''", 'A blank setting should throw'),
+        ...refuses('unknownClassThrows', "'PW_NoSuchProviderClass'", 'A class that does not exist should throw'),
+        ...refuses(
+            'classThatIsNotAProviderThrows',
+            `'${provider.name}s'`,
+            'A class that does not implement the interface should throw'
+        ),
+        '}'
+    ]);
+}
+
 export function emitApex(set: ContractSet): Map<string, string> {
     const files = new Map<string, string>();
     const add = (dir: string, className: string, body: string, source: string): void => {
@@ -1609,10 +1905,17 @@ export function emitApex(set: ContractSet): Map<string, string> {
             }
         }
     }
+    const auraInputs = auraInputTypes(set);
     for (const def of [...set.types.values()].sort((a, b) => a.name.localeCompare(b.name))) {
-        add(CORE_DIR, dtoName(def.name), emitDto(def, set, usedBy.get(def.name) ?? []), def.source);
+        const dto = emitDto(def, set, usedBy.get(def.name) ?? [], auraInputs.has(def.name));
+        add(CORE_DIR, dtoName(def.name), dto, def.source);
     }
     for (const contract of set.contracts) {
+        for (const provider of contract.providers) {
+            add(CORE_DIR, provider.name, emitProviderInterface(contract, provider), contract.file);
+            add(CORE_DIR, `${provider.name}s`, emitProviderResolver(contract, provider), contract.file);
+            add(CORE_DIR, `${provider.name}sTest`, emitProviderResolverTest(contract, provider), contract.file);
+        }
         add(CORE_DIR, servicesName(contract), emitServices(contract), contract.file);
         for (const part of contract.parts) {
             add(
@@ -1623,7 +1926,9 @@ export function emitApex(set: ContractSet): Map<string, string> {
             );
             add(CORE_DIR, partStubName(contract, part.name), emitPartStub(contract, part, set), contract.file);
         }
-        add(CORE_DIR, staffTestName(contract), emitStaffTest(contract), contract.file);
+        for (const [name, body] of staffTests(contract)) {
+            add(CORE_DIR, name, body, contract.file);
+        }
         if (auraOps(contract).length > 0) {
             add(CORE_DIR, staffControllerName(contract), emitStaffController(contract, set), contract.file);
         }
@@ -1644,6 +1949,9 @@ export function emitApex(set: ContractSet): Map<string, string> {
     const first = set.contracts[0];
     if (first) {
         add(CORE_DIR, 'PW_ContractSupportTest', emitSupportTest(first), 'score/contracts');
+    }
+    if (auraInputs.size > 0) {
+        add(CORE_DIR, AURA_INPUT_TEST, emitAuraInputTest(set, auraInputs), 'score/contracts');
     }
     return files;
 }

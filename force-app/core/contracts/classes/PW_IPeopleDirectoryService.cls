@@ -11,6 +11,19 @@
  */
 public interface PW_IPeopleDirectoryService {
     /**
+     * A31: active Standard users (internal staff, never portal, guest, or integration users) whose
+     * name starts with or contains searchText, at most 20, sorted by name, for the Placements
+     * supervisor and New chapter lead pickers. Setup.listStaffUsers stays admin-only; this answers
+     * only Id and name, which every internal user can already see.
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU. Errors: PW_Error_Validation.
+     * @param searchText At least 2 characters. At most 80 characters.
+     * @return one entry per item: one active staff user, for the boxes where staff pick a
+     *     supervisor or a chapter lead (A31).
+     */
+    List<PW_StaffPickDto> findStaffUsers(String searchText);
+
+    /**
      * Search people by part of a name or an email, a page at a time, sorted by last name and then
      * first name. Runs in user mode, so each person sees only the people they may see.
      *

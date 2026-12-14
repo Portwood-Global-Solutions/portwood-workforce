@@ -15,9 +15,9 @@ private class PW_GuestHoursResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_HoursRosterService', new PW_HoursRosterServiceStub());
-        PW_ServiceRegistry.setOverride('PW_HoursEntryService', new PW_HoursEntryServiceStub());
-        PW_ServiceRegistry.setOverride('PW_HoursApprovalService', new PW_HoursApprovalServiceStub());
+        for (String part : new List<String>{ 'Roster', 'Entry', 'Approval' }) {
+            PW_ServiceRegistry.setOverride('PW_Hours' + part + 'Service', Type.forName('PW_Hours' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

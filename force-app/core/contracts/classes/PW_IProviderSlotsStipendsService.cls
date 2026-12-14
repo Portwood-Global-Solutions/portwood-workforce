@@ -13,10 +13,19 @@ public interface PW_IProviderSlotsStipendsService {
     /**
      * The signed-in volunteer claims mileage or an expense with a receipt photo. A named assignment
      * must be the claimant's own. Mileage uses the active Per Mile Stipend Rule of the assignment's
-     * program when one is given, otherwise the newest active Per Mile rule.
+     * program when one is given, otherwise the newest active Per Mile rule. A32 (RT-22, RT-26): the
+     * rule must be in effect on claimDate, and with none the claim is refused with
+     * PW_Error_Prv_No_Mileage_Rule; a Mileage amount is always miles times that rule's rate, and
+     * any amount sent is ignored. Supplies, Meals, and Other need an amount and a receipt. A
+     * receipt must be a JPEG, PNG, HEIC, or PDF by its first bytes, not its name, and is saved with
+     * the title "Receipt" and the claim number, never the uploaded name. At most 10 claims per
+     * person a day and 30 per network address an hour (PW_RateLimiter); past either,
+     * PW_Error_Rate_Limited. The claim is saved through PW_ProviderSlotsStipendsSystem, so the
+     * portal needs only Read on claims.
      *
-     * Callers: guestToken. Budget: 2 SOQL, 3 DML, 1500 ms CPU, 6000 KB heap. Errors:
-     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off.
+     * Callers: guestToken. Budget: 4 SOQL, 4 DML, 1500 ms CPU, 6000 KB heap. Errors:
+     * PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Feature_Off, PW_Error_Not_Found,
+     * PW_Error_Rate_Limited, PW_Error_Prv_No_Mileage_Rule.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param claim Claim.
      * @return a claim and its status.
@@ -36,9 +45,14 @@ public interface PW_IProviderSlotsStipendsService {
     /**
      * Approve or reject claims, saving the note as Decision Note. Approving a claim that puts the
      * person over the Yearly Stipend Limit in Portwood Settings needs a note, or that row fails
-     * with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected.
+     * with PW_Error_Prv_Needs_Note. The person gets PW_Claim_Approved or PW_Claim_Rejected. A32
+     * (RT-23): the total checked against the limit is, for the calendar year of each claim's Date,
+     * the person's Sent and Paid payouts, plus every Approved claim not yet in a payout, plus the
+     * claims approved in this call. Only an approval can need a note; a rejection never does.
+     * Status and Approved By are set only by Portwood code (PW_ExpenseClaimGuard refuses any other
+     * change).
      *
-     * Callers: staff. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Needs_Note.
      * @param claimIds Claim ids. At most 200 items.
      * @param outcome Outcome. One of: Approved, Declined.
@@ -51,17 +65,45 @@ public interface PW_IProviderSlotsStipendsService {
     /**
      * Gather approved stipends and claims for a period into payouts, checking each person's
      * year-to-date total against the Yearly Stipend Limit in Portwood Settings and checking Over
-     * Yearly Limit on any payout that goes over.
+     * Yearly Limit on any payout that goes over. A32 (RT-20, RT-24): only callers holding
+     * PW_Manage_Payouts (else PW_Error_Not_Authorized), and everything is saved through
+     * PW_ProviderSlotsStipendsSystem. The batch's Covered Period is the range's first and last day;
+     * it is unique, so a second build of the same period, even at the same moment, is refused with
+     * PW_Error_Prv_Period_Taken. It gathers, locked FOR UPDATE, Approved claims dated up to the
+     * period's end with no payout and attended Assignments up to the period's end with no Stipend
+     * Paid In, so anything left out of an earlier batch is picked up and nothing is paid twice;
+     * each claim and Assignment points at its Payout. The batch stays Draft and nothing is sent
+     * until approvePayoutBatch.
      *
-     * Callers: staff. Budget: 5 SOQL, 4 DML, 6000 ms CPU. Errors: PW_Error_Validation,
-     * PW_Error_Prv_Slot_Not_Ready.
+     * Callers: staff. Budget: 6 SOQL, 4 DML, 6000 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Prv_Slot_Not_Ready, PW_Error_Not_Authorized, PW_Error_Prv_Period_Taken.
      * @param range Range.
      * @return a batch of payouts for a period.
      */
     PW_PayoutBatchViewDto buildPayoutBatch(PW_DateRangeDto range);
 
     /**
-     * A CSV of a payout batch for the org's accounts payable tool.
+     * Approve a Draft payout batch and send it (A32, RT-24). Only callers holding PW_Manage_Payouts
+     * (else PW_Error_Not_Authorized). Sets Status Approved, Approved By, and Approved On through
+     * PW_ProviderSlotsStipendsSystem and saves one Outgoing Provider Request (Action Send) per
+     * Pending payout, which publishProviderRequests sends. Payouts with Over Yearly Limit checked
+     * are held (they stay Pending and are not sent) unless overLimit is Send, which needs a note
+     * (PW_Error_Prv_Needs_Note), kept as Approval Note. A batch that is not Draft is refused with
+     * PW_Error_Prv_Bad_Status_Change.
+     *
+     * Callers: staff. Budget: 3 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Not_Found,
+     * PW_Error_Not_Authorized, PW_Error_Prv_Bad_Status_Change, PW_Error_Prv_Needs_Note,
+     * PW_Error_Prv_Slot_Not_Ready.
+     * @param batchId Batch id.
+     * @param overLimit Over limit. One of: Hold, Send.
+     * @param note Note. At most 255 characters. Optional.
+     * @return a batch of payouts for a period.
+     */
+    PW_PayoutBatchViewDto approvePayoutBatch(Id batchId, String overLimit, String note);
+
+    /**
+     * A CSV of a payout batch for the org's accounts payable tool. A32 (RT-29): the CSV holds no
+     * Correlation IDs (Request IDs), only the person, amount, hours, and status of each payout.
      *
      * Callers: staff. Budget: 2 SOQL, 1 DML, 3000 ms CPU. Errors: PW_Error_Not_Found.
      * @param batchId Batch id.
@@ -71,9 +113,11 @@ public interface PW_IProviderSlotsStipendsService {
 
     /**
      * Store payout results from the org's payment tool, through the invocable action only. Paid
-     * sends PW_Payout_Paid.
+     * sends PW_Payout_Paid. A32 (RT-20): a Failed payout frees its claims and Assignments (Portwood
+     * clears their payout link) so the next batch pays them. The batch is Completed once every
+     * payout has a result, and Failed only when none was paid.
      *
-     * Callers: system. Budget: 2 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
+     * Callers: system. Budget: 3 SOQL, 5 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Not_Authorized,
      * PW_Error_Prv_Bad_Status_Change.
      * @param results Results. At most 200 items.

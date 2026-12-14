@@ -15,6 +15,13 @@ email.bulkMessage.body:
   es_review: true
   description: Body of a bulk message. It is the message the coordinator wrote.
 
+email.hiddenValue:
+  customLabel: PW_Email_Hidden_Value
+  en: (hidden for security)
+  es: (oculto por seguridad)
+  es_review: true
+  description: Stands in for a secret value, such as a sign-in link, in logged email copies.
+
 email.staffReply.subject:
   customLabel: PW_Email_Staff_Reply_Subject
   en: We wrote back to you
@@ -38,8 +45,8 @@ email.shiftReminder.subject:
 
 email.shiftReminder.body:
   customLabel: PW_Email_Shift_Reminder_Body
-  en: "This is a reminder about {shift} on {when} at {place}. Can't come? Tell us here: {link}"
-  es: 'Te recordamos {shift} el {when} en {place}. ¿No puedes venir? Avísanos aquí: {link}'
+  en: "This is a reminder about {shift} on {when} at {place}. Still coming? Say yes here: {confirmLink}. Can't come? Cancel here: {cancelLink}. Details: {link}"
+  es: 'Te recordamos {shift} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Detalles: {link}'
   es_review: true
   description: Body of a shift reminder email, with a link to confirm or cancel.
 
@@ -52,7 +59,7 @@ email.eventReminder.subject:
 
 email.eventReminder.body:
   customLabel: PW_Email_Event_Reminder_Body
-  en: 'This is a reminder about {event} on {when} at {place}. Your ticket and details are here: {link}'
-  es: 'Te recordamos {event} el {when} en {place}. Tu boleto y los detalles están aquí: {link}'
+  en: "This is a reminder about {event} on {when} at {place}. Still coming? Say yes here: {confirmLink}. Can't come? Cancel here: {cancelLink}. Your ticket: {link}"
+  es: 'Te recordamos {event} el {when} en {place}. ¿Vienes? Confírmalo aquí: {confirmLink}. ¿No puedes venir? Cancela aquí: {cancelLink}. Tu boleto: {link}'
   es_review: true
   description: Body of an event reminder email, with a link to the ticket.

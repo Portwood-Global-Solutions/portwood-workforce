@@ -14,10 +14,14 @@ public with sharing class PW_ProviderSlotsController {
      * The Safety Officer clears a check or starts the adverse-action steps: Pre-Adverse Notice
      * emails the person (template PW_Check_Pre_Adverse_Notice) and sets Notice Sent On; Adverse
      * Action waits Days to Wait After Notice in Portwood Settings, then emails the final notice
-     * (PW_Check_Adverse_Action).
+     * (PW_Check_Adverse_Action). A32: Status changes only here and through results
+     * (PW_BackgroundCheckGuard refuses any other change); a second Pre-Adverse Notice while one is
+     * waiting is refused with PW_Error_Prv_Bad_Status_Change and never restarts the wait or emails
+     * again.
      *
      * Callers: staff, lwc. Budget: 2 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Found,
-     * PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized.
+     * PW_Error_Prv_Waiting_Period, PW_Error_Validation, PW_Error_Not_Authorized,
+     * PW_Error_Prv_Bad_Status_Change.
      * @param review Review.
      * @return a check for the Safety Officer.
      */

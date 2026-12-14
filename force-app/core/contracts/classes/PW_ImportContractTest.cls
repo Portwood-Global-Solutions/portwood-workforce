@@ -14,8 +14,9 @@ private class PW_ImportContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ImportSheetsService', new PW_ImportSheetsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ImportV4sService', new PW_ImportV4sServiceStub());
+        for (String part : new List<String>{ 'Sheets', 'V4s' }) {
+            PW_ServiceRegistry.setOverride('PW_Import' + part + 'Service', Type.forName('PW_Import' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
@@ -100,6 +101,32 @@ private class PW_ImportContractTest {
                 Assert.fail('undoImport should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Import.undoImport', PW_ContractSupport.lastNotImplemented, 'The Sheets part should answer undoImport');
+            }
+        }
+    }
+
+    @IsTest
+    static void getImportBatchReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ImportServices.sheets().getImportBatch(null);
+                Assert.fail('getImportBatch should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Import.getImportBatch', PW_ContractSupport.lastNotImplemented, 'The Sheets part should answer getImportBatch');
+            }
+        }
+    }
+
+    @IsTest
+    static void openStagedBatchReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ImportServices.sheets().openStagedBatch(null);
+                Assert.fail('openStagedBatch should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Import.openStagedBatch', PW_ContractSupport.lastNotImplemented, 'The Sheets part should answer openStagedBatch');
             }
         }
     }

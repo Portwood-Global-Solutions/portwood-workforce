@@ -61,6 +61,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Payment__c.PW_Paid_Amount__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Payment__c.PW_Paid_On__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -82,6 +86,10 @@
     </fieldPermissions>
     <fieldPermissions>
         <field>PW_Payment__c.PW_Request_Id__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Payment__c.PW_Request_Sent_On__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -119,46 +127,6 @@
         <field>PW_Registration__c.PW_Ticket_Type__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Account__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Chapter__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Contact__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Earliest_Date__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Event__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Interests__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Latest_Date__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Program__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Requester_Email__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <field>PW_Team_Day_Request__c.PW_Requester_Name__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Portwood Grants: Admin, Coord, Event, Chapter, Portal</label>
     <objectPermissions>
@@ -188,9 +156,5 @@
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Registration__c</object>
-    </objectPermissions>
-    <objectPermissions>
-        <allowRead>true</allowRead>
-        <object>PW_Team_Day_Request__c</object>
     </objectPermissions>
 </PermissionSet>

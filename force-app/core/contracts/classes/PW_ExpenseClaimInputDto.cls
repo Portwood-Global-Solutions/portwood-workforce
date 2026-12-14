@@ -14,19 +14,20 @@ public inherited sharing class PW_ExpenseClaimInputDto {
     public String kind;
 
     /**
-     * Claim date.
+     * From January 1 of last year to today (A32, RT-22).
      */
     @AuraEnabled
     public Date claimDate;
 
     /**
-     * Amount. Optional.
+     * For Supplies, Meals, and Other. Ignored for Mileage: Portwood works it out from the miles
+     * (A32, RT-22). From 0.01 to 1000. Optional.
      */
     @AuraEnabled
     public Decimal amount;
 
     /**
-     * Miles. Optional.
+     * For Mileage. From 0.1 to 500. Optional.
      */
     @AuraEnabled
     public Decimal miles;

@@ -1,4 +1,7 @@
 // Writes PW_TestDataFactory: an engine, one builder class per area, the entry class, and its test.
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { parse } from 'yaml';
 import type { AreaDef, FieldDef, Model, ObjectDef } from './model.ts';
 import { ScoreError, allFields, baseName, compare, isDataObject } from './model.ts';
 import { METADATA_ROOT, generatedHeader } from './metadata.ts';
@@ -9,6 +12,8 @@ export const API_VERSION = '67.0';
 const CLASSES = `${METADATA_ROOT}/classes`;
 const ENTRY = 'PW_TestDataFactory';
 const ENGINE = 'PW_TestDataFactoryEngine';
+/** The engine's helper for parents and rows (A45), so neither class reaches PMD's complexity level. */
+const PARENTS = 'PW_TestDataFactoryParents';
 const TEST = 'PW_TestDataFactoryTest';
 
 /**
@@ -157,22 +162,108 @@ function requiredDefault(field: FieldDef): string | undefined {
     }
 }
 
-function engineChain(model: Model, object: ObjectDef): string[] {
+/**
+ * A39: a join object whose unique pair (sample.unique) is a parent and a field every factory record shares,
+ * such as Chapter Staff's Chapter and its Staff Member (the running user), gets its own parent per record;
+ * with one shared parent a second record would repeat the pair, and a rule that refuses duplicates fails it.
+ * When every field of the pair is a parent, the records keep sharing their parents as before.
+ */
+export function ownParentFields(object: ObjectDef, parents: ReadonlySet<string>): ReadonlySet<string> {
+    const unique = object.sampleUnique;
+    if (unique.length < 2 || unique.every((name) => parents.has(name))) {
+        return new Set<string>();
+    }
+    return new Set(unique.filter((name) => parents.has(name)).slice(0, 1));
+}
+
+/**
+ * A40: object API name to the guard class (PW_<Service>Guard) that keeps its status for Portwood code, from
+ * the guards: entries in score/contracts. A guard trigger refuses a record saved past its first status, so
+ * the factory turns the guard on around its own inserts. The factory classes are @IsTest, so this is no
+ * public hook: only tests can run them.
+ */
+export function guardedObjects(root: string): Map<string, string> {
+    const folder = join(root, 'score/contracts');
+    const guarded = new Map<string, string>();
+    if (!existsSync(folder)) {
+        return guarded;
+    }
+    for (const file of readdirSync(folder)
+        .filter((name) => name.endsWith('.yaml'))
+        .sort(compare)) {
+        const doc = (parse(readFileSync(join(folder, file), 'utf8')) ?? {}) as {
+            service?: unknown;
+            objects?: Record<string, unknown>;
+            guards?: Record<string, { object?: unknown }>;
+        };
+        if (typeof doc.service !== 'string' || doc.guards === undefined || doc.guards === null) {
+            continue;
+        }
+        for (const guard of Object.values(doc.guards)) {
+            const apiName = doc.objects?.[String(guard?.object ?? '')];
+            if (typeof apiName === 'string') {
+                guarded.set(apiName, `PW_${doc.service}Guard`);
+            }
+        }
+    }
+    return guarded;
+}
+
+/**
+ * The guarded objects whose guard class is already in the repository (force-app/<package>/<area>/classes or
+ * force-app/<package>/main/default/classes). The guard class arrives with its card (PW_ProviderSlotsGuard with
+ * PRV-015), and the factory must compile in an org that does not have it yet, so the factory names a guard
+ * only once its class is there; a merge that brings the class makes npm run generate add the switch.
+ */
+export function presentGuards(root: string, guarded: ReadonlyMap<string, string>): Map<string, string> {
+    const appRoot = join(root, 'force-app');
+    const folders: string[] = [];
+    if (existsSync(appRoot)) {
+        for (const pkg of readdirSync(appRoot, { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
+            folders.push(join(appRoot, pkg.name, 'main/default/classes'));
+            for (const area of readdirSync(join(appRoot, pkg.name), { withFileTypes: true })) {
+                if (area.isDirectory()) {
+                    folders.push(join(appRoot, pkg.name, area.name, 'classes'));
+                }
+            }
+        }
+    }
+    const present = new Map<string, string>();
+    for (const [apiName, guard] of guarded) {
+        if (folders.some((folder) => existsSync(join(folder, `${guard}.cls`)))) {
+            present.set(apiName, guard);
+        }
+    }
+    return present;
+}
+
+/** The inner class of an area's factory that turns one guard on and off. */
+function guardSwitchClass(guard: string): string {
+    return `${guard.replace(/^PW_/, '')}Switch`;
+}
+
+function engineChain(model: Model, object: ObjectDef, guards: ReadonlyMap<string, string>): string[] {
     const calls: string[] = [];
+    const guard = guards.get(object.apiName);
+    if (guard !== undefined) {
+        calls.push(`.byGuard(new ${guardSwitchClass(guard)}())`);
+    }
     if (object.nameField?.type === 'Text') {
         const pattern =
             object.nameSample?.kind === 'pattern' ? String(object.nameSample['pattern']) : `${object.label} {n}`;
         calls.push(engineCall('Name', apexString(pattern)));
     }
     const parents = new Set(autoParentFields(object).map((field) => field.apiName));
+    const ownParents = ownParentFields(object, parents);
     for (const field of allFields(object)) {
         if (parents.has(field.apiName)) {
             const target = model.byName.get(field.referenceTo ?? '');
             if (target === undefined) {
                 throw new ScoreError(`${object.apiName}.${field.apiName}: no builder for ${field.referenceTo ?? ''}`);
             }
+            const method = ownParents.has(field.apiName) ? 'byOwnParent' : 'byParent';
             calls.push(
-                `.byParent(${apexString(field.apiName)}, ${apexString(`${areaClass(target.area)}.${builderClass(target)}`)})`
+                `.${method}(${apexString(field.apiName)}, ${apexString(`${areaClass(target.area)}.${builderClass(target)}`)})`
             );
             continue;
         }
@@ -195,10 +286,10 @@ function withMethod(object: ObjectDef, field: FieldDef): string[] {
     ];
 }
 
-function builderBlock(model: Model, object: ObjectDef): string[] {
+function builderBlock(model: Model, object: ObjectDef, guards: ReadonlyMap<string, string>): string[] {
     const type = sobjectName(object);
     const builder = builderClass(object);
-    const chain = engineChain(model, object);
+    const chain = engineChain(model, object, guards);
     const lines = [
         ...doc('    ', `Builds ${object.label} records (${object.apiName}). ${object.description}`),
         `    public class ${builder} implements ${ENGINE}.Builder {`,
@@ -231,6 +322,21 @@ function builderBlock(model: Model, object: ObjectDef): string[] {
         '            factory.setField(field, value);',
         '            return this;',
         '        }',
+        ...(guards.has(object.apiName)
+            ? [
+                  '',
+                  ...doc(
+                      '        ',
+                      `Saves the next insert without turning ${guards.get(object.apiName) ?? ''} on, as a person saving by hand would, so a test can check the guard refuses it (A41). The insert after it is guarded again.`,
+                      [],
+                      'This builder.'
+                  ),
+                  `        public ${builder} unguarded() {`,
+                  '            factory.unguarded();',
+                  '            return this;',
+                  '        }'
+              ]
+            : []),
         '',
         ...doc('        ', 'Builds one record without saving it.', [], 'The record.'),
         `        public ${type} buildOne() {`,
@@ -295,7 +401,7 @@ function areaObjects(area: AreaDef): ObjectDef[] {
     return area.objects.filter(isDataObject).sort((a, b) => compare(a.apiName, b.apiName));
 }
 
-function areaFile(model: Model, area: AreaDef): string {
+function areaFile(model: Model, area: AreaDef, guards: ReadonlyMap<string, string>): string {
     const objects = areaObjects(area);
     const lines = [
         `// ${generatedHeader(area.sourceFile)}`,
@@ -321,7 +427,30 @@ function areaFile(model: Model, area: AreaDef): string {
         );
     });
     for (const object of objects) {
-        lines.push('', ...builderBlock(model, object));
+        lines.push('', ...builderBlock(model, object, guards));
+    }
+    const areaGuards = [
+        ...new Set(objects.map((object) => guards.get(object.apiName)).filter((guard) => guard !== undefined))
+    ].sort(compare);
+    for (const guard of areaGuards) {
+        lines.push(
+            '',
+            ...doc(
+                '    ',
+                `Turns ${guard} on around the factory's inserts (A40), so a test can start a record past its first status. Test-only: this class is @IsTest.`
+            ),
+            `    private class ${guardSwitchClass(guard)} implements ${ENGINE}.Guard {`,
+            ...doc('        ', `Turns ${guard} on.`),
+            '        public void turnOn() {',
+            `            ${guard}.turnOn();`,
+            '        }',
+            '',
+            ...doc('        ', `Turns ${guard} off.`),
+            '        public void turnOff() {',
+            `            ${guard}.turnOff();`,
+            '        }',
+            '    }'
+        );
     }
     lines.push('}');
     return classFile(lines);
@@ -330,6 +459,14 @@ function areaFile(model: Model, area: AreaDef): string {
 function engineFile(): string {
     const i1 = '    ';
     const i2 = '        ';
+    /** The shared body of insertRecords and saveRows: parents first, then the guarded save. */
+    const saveBody = (given: string, count: string, rows: string): string[] => [
+        `${i2}Set<String> given = ${given};`,
+        `${i2}List<SObject> records = build(${count});`,
+        `${i2}${PARENTS}.fill(records, ${PARENTS}.makeShared(parents, ownParents, given), ${rows});`,
+        `${i2}${PARENTS}.makeOwn(${PARENTS}.only(parents, ownParents), records, given);`,
+        `${i2}return saveGuarded(records);`
+    ];
     return classFile([
         `// ${generatedHeader('score/model/*.yaml')}`,
         ...doc(
@@ -346,12 +483,26 @@ function engineFile(): string {
         `${i1}private final Map<String, String> patterns = new Map<String, String>();`,
         `${i1}private final Set<String> sequences = new Set<String>();`,
         `${i1}private final Map<String, String> parents = new Map<String, String>();`,
+        `${i1}private final Set<String> ownParents = new Set<String>();`,
         `${i1}private final Map<String, Object> overrides = new Map<String, Object>();`,
+        `${i1}private Guard guard;`,
+        `${i1}private Boolean unguardedOnce = false;`,
         '',
         ...doc(i1, 'A typed builder that exposes its engine, so the engine can make parent records.'),
         `${i1}public interface Builder {`,
         ...doc(i2, 'Returns the engine behind the builder.', [], 'The engine.'),
         `${i2}${ENGINE} engine();`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'A Portwood guard the engine turns on around its inserts (A40): an object with a guards: entry in score/contracts, whose trigger refuses a record saved past its first status outside Portwood code.'
+        ),
+        `${i1}public interface Guard {`,
+        ...doc(i2, 'Turns the guard on.'),
+        `${i2}void turnOn();`,
+        ...doc(i2, 'Turns the guard off.'),
+        `${i2}void turnOff();`,
         `${i1}}`,
         '',
         ...doc(i1, 'Creates an engine for one object.', ['targetType The object to build.']),
@@ -389,6 +540,28 @@ function engineFile(): string {
         '',
         ...doc(
             i1,
+            'Turns a Portwood guard on around every insert of this engine (A40).',
+            ['guard The guard switch.'],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} byGuard(Guard guard) {`,
+        `${i2}this.guard = guard;`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves the next insert without turning the guard on, as a person saving by hand would (A41). Only that insert: the one after it is guarded again.',
+            [],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} unguarded() {`,
+        `${i2}unguardedOnce = true;`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
             'Makes a parent record for a lookup when a test does not set one.',
             [
                 'field The lookup field API name.',
@@ -398,6 +571,21 @@ function engineFile(): string {
         ),
         `${i1}public ${ENGINE} byParent(String field, String builderType) {`,
         `${i2}parents.put(field, builderType);`,
+        `${i2}return this;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Like byParent, but each record gets its own parent: for a join object whose pair must be unique while its other field is the same on every record.',
+            [
+                'field The lookup field API name.',
+                'builderType The builder class that makes the parents, such as PW_TestDataFactoryPrograms.ChapterBuilder.'
+            ],
+            'This engine.'
+        ),
+        `${i1}public ${ENGINE} byOwnParent(String field, String builderType) {`,
+        `${i2}parents.put(field, builderType);`,
+        `${i2}ownParents.add(field);`,
         `${i2}return this;`,
         `${i1}}`,
         '',
@@ -428,17 +616,12 @@ function engineFile(): string {
         '',
         ...doc(
             i1,
-            'Saves records in system mode, first making one shared parent for each parent lookup a test did not set.',
+            'Saves records in system mode, first making one shared parent for each parent lookup a test did not set (one per record for an own parent).',
             ['count How many records.'],
             'The saved records.'
         ),
         `${i1}public List<SObject> insertRecords(Integer count) {`,
-        `${i2}Map<String, Object> parentIds = createMissingParents(new Set<String>(overrides.keySet()));`,
-        `${i2}List<SObject> records = build(count);`,
-        `${i2}for (SObject record : records) {`,
-        `${i2}    putAll(record, parentIds);`,
-        `${i2}}`,
-        `${i2}return save(records);`,
+        ...saveBody('new Set<String>(overrides.keySet())', 'count', 'null'),
         `${i1}}`,
         '',
         ...doc(
@@ -448,21 +631,7 @@ function engineFile(): string {
             'The saved records.'
         ),
         `${i1}public List<SObject> saveRows(List<Map<SObjectField, Object>> rows) {`,
-        `${i2}Set<String> given = new Set<String>(overrides.keySet());`,
-        `${i2}for (Map<SObjectField, Object> row : rows) {`,
-        `${i2}    for (SObjectField field : row.keySet()) {`,
-        `${i2}        given.add(String.valueOf(field));`,
-        `${i2}    }`,
-        `${i2}}`,
-        `${i2}Map<String, Object> parentIds = createMissingParents(given);`,
-        `${i2}List<SObject> records = build(rows.size());`,
-        `${i2}for (Integer index = 0; index < rows.size(); index++) {`,
-        `${i2}    putAll(records[index], parentIds);`,
-        `${i2}    for (SObjectField field : rows[index].keySet()) {`,
-        `${i2}        records[index].put(field, rows[index].get(field));`,
-        `${i2}    }`,
-        `${i2}}`,
-        `${i2}return save(records);`,
+        ...saveBody(`${PARENTS}.given(overrides.keySet(), rows)`, 'rows.size()', 'rows'),
         `${i1}}`,
         '',
         ...doc(i1, 'Returns the next record number for this transaction.', [], 'The next number, starting at 1.'),
@@ -500,20 +669,17 @@ function engineFile(): string {
         `${i2}return record;`,
         `${i1}}`,
         '',
-        `${i1}private Map<String, Object> createMissingParents(Set<String> given) {`,
-        `${i2}Map<String, Object> parentIds = new Map<String, Object>();`,
-        `${i2}for (String field : parents.keySet()) {`,
-        `${i2}    if (!given.contains(field)) {`,
-        `${i2}        Builder parent = (Builder) Type.forName(parents.get(field)).newInstance();`,
-        `${i2}        parentIds.put(field, parent.engine().insertRecords(1)[0].Id);`,
-        `${i2}    }`,
+        `${i1}private List<SObject> saveGuarded(List<SObject> records) {`,
+        `${i2}Boolean byHand = unguardedOnce;`,
+        `${i2}unguardedOnce = false;`,
+        `${i2}if (guard == null || byHand) {`,
+        `${i2}    return save(records);`,
         `${i2}}`,
-        `${i2}return parentIds;`,
-        `${i1}}`,
-        '',
-        `${i1}private static void putAll(SObject record, Map<String, Object> values) {`,
-        `${i2}for (String field : values.keySet()) {`,
-        `${i2}    record.put(field, values.get(field));`,
+        `${i2}guard.turnOn();`,
+        `${i2}try {`,
+        `${i2}    return save(records);`,
+        `${i2}} finally {`,
+        `${i2}    guard.turnOff();`,
         `${i2}}`,
         `${i1}}`,
         '',
@@ -530,6 +696,121 @@ function engineFile(): string {
         `${i2}    runKey = String.valueOf(Math.abs(Math.mod(Crypto.getRandomInteger(), 900000)) + 100000);`,
         `${i2}}`,
         `${i2}return runKey;`,
+        `${i1}}`,
+        '}'
+    ]);
+}
+
+/** The engine's parent and row work (A45): it saves nothing itself, so the factory-only rule still names only the two classes that insert. */
+function parentsFile(): string {
+    const i1 = '    ';
+    const i2 = '        ';
+    const builder = `${ENGINE}.Builder`;
+    return classFile([
+        `// ${generatedHeader('score/model/*.yaml')}`,
+        ...doc(
+            '',
+            `Makes the parent records ${ENGINE} needs and copies rows onto built records. Kept apart from the engine so each class stays under Code Analyzer's complexity limit; every save still goes through the engine.`
+        ),
+        FACTORY_ANNOTATION,
+        `public with sharing class ${PARENTS} {`,
+        ...doc(
+            i1,
+            'Lists the fields a test set: the engine overrides and every field any row sets.',
+            ['overridden The fields set on the builder.', 'rows Field values for each record.'],
+            'The field API names.'
+        ),
+        `${i1}public static Set<String> given(Set<String> overridden, List<Map<SObjectField, Object>> rows) {`,
+        `${i2}Set<String> fields = new Set<String>(overridden);`,
+        `${i2}for (Map<SObjectField, Object> row : rows) {`,
+        `${i2}    for (SObjectField field : row.keySet()) {`,
+        `${i2}        fields.add(String.valueOf(field));`,
+        `${i2}    }`,
+        `${i2}}`,
+        `${i2}return fields;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves one shared parent for each parent lookup the test did not set and that is not an own parent.',
+            [
+                'parents The builder class of each parent lookup.',
+                'ownParents The lookups that get one parent per record.',
+                'given The fields the test set.'
+            ],
+            'The new parent Id for each lookup.'
+        ),
+        `${i1}public static Map<String, Object> makeShared(Map<String, String> parents, Set<String> ownParents, Set<String> given) {`,
+        `${i2}Map<String, Object> parentIds = new Map<String, Object>();`,
+        `${i2}for (String field : parents.keySet()) {`,
+        `${i2}    if (!given.contains(field) && !ownParents.contains(field)) {`,
+        `${i2}        ${builder} parent = (${builder}) Type.forName(parents.get(field)).newInstance();`,
+        `${i2}        parentIds.put(field, parent.engine().insertRecords(1)[0].Id);`,
+        `${i2}    }`,
+        `${i2}}`,
+        `${i2}return parentIds;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Picks the builder class of each own parent lookup.',
+            [
+                'parents The builder class of each parent lookup.',
+                'ownParents The lookups that get one parent per record.'
+            ],
+            'The builder class of each own parent lookup.'
+        ),
+        `${i1}public static Map<String, String> only(Map<String, String> parents, Set<String> ownParents) {`,
+        `${i2}Map<String, String> ownBuilders = new Map<String, String>();`,
+        `${i2}for (String field : ownParents) {`,
+        `${i2}    ownBuilders.put(field, parents.get(field));`,
+        `${i2}}`,
+        `${i2}return ownBuilders;`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Saves one parent per record for each own parent lookup the test did not set, and puts it on the records.',
+            [
+                'ownBuilders The builder class of each own parent lookup (see only).',
+                'records The built records.',
+                'given The fields the test set.'
+            ]
+        ),
+        `${i1}public static void makeOwn(Map<String, String> ownBuilders, List<SObject> records, Set<String> given) {`,
+        `${i2}for (String field : ownBuilders.keySet()) {`,
+        `${i2}    if (given.contains(field) || records.isEmpty()) {`,
+        `${i2}        continue;`,
+        `${i2}    }`,
+        `${i2}    ${builder} parent = (${builder}) Type.forName(ownBuilders.get(field)).newInstance();`,
+        `${i2}    List<SObject> made = parent.engine().insertRecords(records.size());`,
+        `${i2}    for (Integer index = 0; index < records.size(); index++) {`,
+        `${i2}        records[index].put(field, made[index].Id);`,
+        `${i2}    }`,
+        `${i2}}`,
+        `${i1}}`,
+        '',
+        ...doc(i1, 'Puts the shared parent Ids on every record, then each row over its record.', [
+            'records The built records.',
+            'parentIds The shared parent Id for each lookup.',
+            'rows Field values for each record, or null.'
+        ]),
+        `${i1}public static void fill(List<SObject> records, Map<String, Object> parentIds, List<Map<SObjectField, Object>> rows) {`,
+        `${i2}for (Integer index = 0; index < records.size(); index++) {`,
+        `${i2}    for (String field : parentIds.keySet()) {`,
+        `${i2}        records[index].put(field, parentIds.get(field));`,
+        `${i2}    }`,
+        `${i2}    putRow(records[index], rows == null ? null : rows[index]);`,
+        `${i2}}`,
+        `${i1}}`,
+        '',
+        `${i1}private static void putRow(SObject record, Map<SObjectField, Object> row) {`,
+        `${i2}if (row == null) {`,
+        `${i2}    return;`,
+        `${i2}}`,
+        `${i2}for (SObjectField field : row.keySet()) {`,
+        `${i2}    record.put(field, row.get(field));`,
+        `${i2}}`,
         `${i1}}`,
         '}'
     ]);
@@ -616,6 +897,12 @@ function entryFile(model: Model): string {
     const i1 = '    ';
     const i2 = '        ';
     const i3 = '            ';
+    /** One permission set assignment per user, for a group or a permission set. */
+    const assignEach = (target: string): string[] => [
+        `${i3}    for (User record : users) {`,
+        `${i3}        assignments.add(new PermissionSetAssignment(AssigneeId = record.Id, ${target}));`,
+        `${i3}    }`
+    ];
     const contact = model.byName.get('Contact');
     const account = model.byName.get('Account');
     if (contact === undefined || account === undefined) {
@@ -642,6 +929,11 @@ function entryFile(model: Model): string {
         ...doc(i1, 'Starts a User builder.', [], 'A new builder.'),
         `${i1}public static UserBuilder user() {`,
         `${i2}return new UserBuilder();`,
+        `${i1}}`,
+        '',
+        ...doc(i1, 'Starts a file (ContentVersion) builder.', [], 'A new builder.'),
+        `${i1}public static ContentVersionBuilder contentVersion() {`,
+        `${i2}return new ContentVersionBuilder();`,
         `${i1}}`
     ];
     lines.push(...shortcutMethods(model));
@@ -694,10 +986,23 @@ function entryFile(model: Model): string {
         '',
         ...doc(i2, 'Builds the user without saving it.', [], 'The user.'),
         `${i2}public User buildOne() {`,
-        `${i3}String unique = ${ENGINE}.format('{u}', ${ENGINE}.nextSequence());`,
+        `${i3}return buildMany(1)[0];`,
+        `${i2}}`,
+        '',
+        ...doc(i2, 'Builds users without saving them, with one profile query.', ['count How many.'], 'The users.'),
+        `${i2}public List<User> buildMany(Integer count) {`,
         `${i3}Profile profile = [SELECT Id FROM Profile WHERE Name = :profileName WITH SYSTEM_MODE LIMIT 1];`,
+        `${i3}List<User> users = new List<User>();`,
+        `${i3}for (Integer i = 0; i < count; i++) {`,
+        `${i3}    users.add(newUser(profile.Id));`,
+        `${i3}}`,
+        `${i3}return users;`,
+        `${i2}}`,
+        '',
+        `${i2}private User newUser(Id profileId) {`,
+        `${i3}String unique = ${ENGINE}.format('{u}', ${ENGINE}.nextSequence());`,
         `${i3}return new User(`,
-        `${i3}    ProfileId = profile.Id,`,
+        `${i3}    ProfileId = profileId,`,
         `${i3}    LastName = 'Tester ' + unique,`,
         `${i3}    Email = 'pw.user' + unique + '@example.org',`,
         `${i3}    Username = 'pw.user' + unique + '.' + UserInfo.getOrganizationId() + '@example.org',`,
@@ -716,34 +1021,122 @@ function entryFile(model: Model): string {
             'The saved user.'
         ),
         `${i2}public User insertOne() {`,
-        `${i3}User record = buildOne();`,
-        `${i3}System.runAs(new User(Id = UserInfo.getUserId())) {`,
-        `${i3}    Database.insert(record, AccessLevel.SYSTEM_MODE);`,
-        `${i3}    Database.insert(assignmentsFor(record.Id), AccessLevel.SYSTEM_MODE);`,
-        `${i3}}`,
-        `${i3}return record;`,
+        `${i3}return insertMany(1)[0];`,
         `${i2}}`,
         '',
-        `${i2}private List<PermissionSetAssignment> assignmentsFor(Id userId) {`,
+        ...doc(
+            i2,
+            'Saves many users with the same access in one insert, and their assignments in a second (A22: for tests that need hundreds of users).',
+            ['count How many.'],
+            'The saved users.'
+        ),
+        `${i2}public List<User> insertMany(Integer count) {`,
+        `${i3}List<User> users = buildMany(count);`,
+        `${i3}System.runAs(new User(Id = UserInfo.getUserId())) {`,
+        `${i3}    Database.insert(users, AccessLevel.SYSTEM_MODE);`,
+        `${i3}    Database.insert(assignmentsFor(users), AccessLevel.SYSTEM_MODE);`,
+        `${i3}}`,
+        `${i3}return users;`,
+        `${i2}}`,
+        '',
+        `${i2}private List<PermissionSetAssignment> assignmentsFor(List<User> users) {`,
         `${i3}List<PermissionSetAssignment> assignments = new List<PermissionSetAssignment>();`,
         `${i3}Set<String> found = new Set<String>();`,
         `${i3}List<Id> groupIds = new List<Id>();`,
         `${i3}for (PermissionSetGroup permissionGroup : [SELECT Id, DeveloperName FROM PermissionSetGroup WHERE DeveloperName IN :accessNames WITH SYSTEM_MODE]) {`,
         `${i3}    groupIds.add(permissionGroup.Id);`,
         `${i3}    found.add(permissionGroup.DeveloperName);`,
-        `${i3}    assignments.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetGroupId = permissionGroup.Id));`,
+        ...assignEach('PermissionSetGroupId = permissionGroup.Id'),
         `${i3}}`,
         `${i3}if (!groupIds.isEmpty()) {`,
         `${i3}    Test.calculatePermissionSetGroup(groupIds);`,
         `${i3}}`,
         `${i3}for (PermissionSet permissionSet : [SELECT Id, Name FROM PermissionSet WHERE Name IN :accessNames AND Name NOT IN :found AND IsOwnedByProfile = false AND PermissionSetGroupId = null WITH SYSTEM_MODE]) {`,
         `${i3}    found.add(permissionSet.Name);`,
-        `${i3}    assignments.add(new PermissionSetAssignment(AssigneeId = userId, PermissionSetId = permissionSet.Id));`,
+        ...assignEach('PermissionSetId = permissionSet.Id'),
         `${i3}}`,
         `${i3}if (!found.containsAll(accessNames)) {`,
         `${i3}    throw new IllegalArgumentException('Unknown permission set group or permission set in ' + String.join(accessNames, ', '));`,
         `${i3}}`,
         `${i3}return assignments;`,
+        `${i2}}`,
+        `${i1}}`,
+        '',
+        ...doc(
+            i1,
+            'Builds test files (ContentVersion). A file linked to a record also gets its ContentDocumentLink, which Salesforce makes from First Publish Location.'
+        ),
+        `${i1}public class ContentVersionBuilder {`,
+        `${i2}private String title;`,
+        `${i2}private String extension = 'txt';`,
+        `${i2}private Blob body = Blob.valueOf('Portwood test file');`,
+        `${i2}private Id linkedTo;`,
+        '',
+        ...doc(i2, 'Sets the title.', ['value The title.'], 'This builder.'),
+        `${i2}public ContentVersionBuilder withTitle(String value) {`,
+        `${i3}title = value;`,
+        `${i3}return this;`,
+        `${i2}}`,
+        '',
+        ...doc(
+            i2,
+            'Sets the file name extension, such as pdf or jpg.',
+            ['value The extension, without the dot.'],
+            'This builder.'
+        ),
+        `${i2}public ContentVersionBuilder withExtension(String value) {`,
+        `${i3}extension = value;`,
+        `${i3}return this;`,
+        `${i2}}`,
+        '',
+        ...doc(i2, 'Sets the file contents.', ['value The contents.'], 'This builder.'),
+        `${i2}public ContentVersionBuilder withBody(Blob value) {`,
+        `${i3}body = value;`,
+        `${i3}return this;`,
+        `${i2}}`,
+        '',
+        ...doc(
+            i2,
+            'Makes the contents this many kilobytes, for size limit tests.',
+            ['kilobytes The size in KB.'],
+            'This builder.'
+        ),
+        `${i2}public ContentVersionBuilder withSizeKb(Integer kilobytes) {`,
+        `${i3}body = Blob.valueOf('x'.repeat(kilobytes * 1024));`,
+        `${i3}return this;`,
+        `${i2}}`,
+        '',
+        ...doc(
+            i2,
+            'Links the file to a record through First Publish Location.',
+            ['recordId The record.'],
+            'This builder.'
+        ),
+        `${i2}public ContentVersionBuilder linkedTo(Id recordId) {`,
+        `${i3}linkedTo = recordId;`,
+        `${i3}return this;`,
+        `${i2}}`,
+        '',
+        ...doc(i2, 'Builds files without saving them.', ['count How many.'], 'The files.'),
+        `${i2}public List<ContentVersion> buildMany(Integer count) {`,
+        `${i3}List<ContentVersion> files = new List<ContentVersion>();`,
+        `${i3}for (Integer i = 0; i < count; i++) {`,
+        `${i3}    String name = title == null ? ${ENGINE}.format('Test file {u}', ${ENGINE}.nextSequence()) : title;`,
+        `${i3}    files.add(new ContentVersion(Title = name, PathOnClient = name + '.' + extension, VersionData = body, FirstPublishLocationId = linkedTo));`,
+        `${i3}}`,
+        `${i3}return files;`,
+        `${i2}}`,
+        '',
+        ...doc(i2, 'Saves one file.', [], 'The saved file.'),
+        `${i2}public ContentVersion insertOne() {`,
+        `${i3}return insertMany(1)[0];`,
+        `${i2}}`,
+        '',
+        ...doc(i2, 'Saves files in one insert.', ['count How many.'], 'The saved files.'),
+        `${i2}public List<ContentVersion> insertMany(Integer count) {`,
+        `${i3}List<ContentVersion> files = buildMany(count);`,
+        `${i3}Database.insert(files, AccessLevel.SYSTEM_MODE);`,
+        `${i3}return files;`,
         `${i2}}`,
         `${i1}}`,
         '}'
@@ -807,6 +1200,26 @@ function fixedTests(): string[] {
                 "Integer assigned = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :coordinator.Id AND PermissionSet.Name LIKE 'PW_%'];"
             ]
         ),
+        ...testMethod(
+            'usersInsertManyAssignsAccessToEach',
+            [
+                "Assert.areEqual(3, users.size(), 'insertMany should save the users asked for');",
+                "Assert.areEqual(3, assigned, 'Each user should get the Portwood group');"
+            ],
+            'adminUser()',
+            [
+                `List<User> users = ${ENTRY}.user().withPermissionSetGroup('PW_Coordinator').insertMany(3);`,
+                "Integer assigned = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId IN :users AND PermissionSetGroup.DeveloperName = 'PW_Coordinator'];"
+            ]
+        ),
+        ...testMethod('contentVersionLinksToItsRecord', [
+            `Contact person = ${ENTRY}.contact().insertOne();`,
+            `ContentVersion file = ${ENTRY}.contentVersion().withExtension('pdf').withSizeKb(2).linkedTo(person.Id).insertOne();`,
+            'ContentVersion saved = [SELECT ContentDocumentId, ContentSize FROM ContentVersion WHERE Id = :file.Id];',
+            'Integer links = [SELECT COUNT() FROM ContentDocumentLink WHERE ContentDocumentId = :saved.ContentDocumentId AND LinkedEntityId = :person.Id];',
+            "Assert.areEqual(2048, saved.ContentSize, 'withSizeKb should set the file size');",
+            "Assert.areEqual(1, links, 'linkedTo should link the file to the record');"
+        ]),
         ...testMethod(
             'demographicsStayHiddenWithoutTheirSet',
             [
@@ -912,17 +1325,18 @@ function testFile(model: Model): string {
 }
 
 /** Every factory class and its meta file. */
-export function apexFiles(model: Model): Map<string, string> {
+export function apexFiles(model: Model, guards: ReadonlyMap<string, string> = new Map()): Map<string, string> {
     const files = new Map<string, string>();
     const add = (name: string, body: string): void => {
         files.set(`${CLASSES}/${name}.cls`, body);
         files.set(`${CLASSES}/${name}.cls-meta.xml`, classMeta());
     };
     add(ENGINE, engineFile());
+    add(PARENTS, parentsFile());
     add(ENTRY, entryFile(model));
     add(TEST, testFile(model));
     for (const area of model.areas.filter((item) => areaObjects(item).length > 0)) {
-        add(areaClass(area.area), areaFile(model, area));
+        add(areaClass(area.area), areaFile(model, area, guards));
     }
     return files;
 }

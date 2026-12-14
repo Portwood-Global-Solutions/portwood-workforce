@@ -9,7 +9,7 @@
 public inherited sharing class PW_SetupStepStatusDto {
     /**
      * Step key. One of: Organization, SignIn, Features, Sender, FirstProgram, FirstWaiver, Portal,
-     * Permissions, SampleData, Documents.
+     * Permissions, SampleData, Documents, ProviderRequests.
      */
     @AuraEnabled
     public String stepKey;

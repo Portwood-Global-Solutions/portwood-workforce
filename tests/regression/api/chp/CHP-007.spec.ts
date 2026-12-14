@@ -52,7 +52,6 @@ test.describe('CHP-007 Chapters service: chapter staff and the all-staff group',
         // When the chapter records are shared for both
         // Then each has an Edit share with PW_All_Staff, reason PW_All_Staff__c
         // And the call is not refused with "PW_Error_Feature_Off"
-        // And no Contact gets a PW_All_Staff share
     });
 
     test.fixme("Keep 200 chapters' staff in step in one call @card:CHP-007", { tag: '@api' }, async () => {

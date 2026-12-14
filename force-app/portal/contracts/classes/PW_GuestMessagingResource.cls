@@ -4,8 +4,9 @@
  *
  * Portal endpoints for the Messaging service: POST
  * /services/apexrest/portwood/v1/messaging/<operation> with the inputs as one JSON object, plus
- * "session" (the portal session key) for signed-in calls. PW_RestSupport reads the body, runs the
- * operation, and writes the JSON answer or a labeled error with its HTTP status.
+ * "session" (the portal session key) for signed-in calls; a public call accepts "session" and
+ * ignores it. PW_RestSupport reads the body, runs the operation, and writes the JSON answer or a
+ * labeled error with its HTTP status.
  *
  * Apex REST, not @AuraEnabled, because Aura calls from a React Experience site answer with the
  * app's HTML, not data. Without sharing because the site guest user has no object access of its
@@ -23,6 +24,8 @@ global without sharing class PW_GuestMessagingResource {
         'getMyPreferences' => GetMyPreferencesCall.class,
         'saveMyPreferences' => SaveMyPreferencesCall.class,
         'getMyCalendarFeed' => GetMyCalendarFeedCall.class,
+        'newMyCalendarFeed' => NewMyCalendarFeedCall.class,
+        'turnOffMyCalendarFeed' => TurnOffMyCalendarFeedCall.class,
         'applyOneClick' => ApplyOneClickCall.class
     };
 
@@ -57,7 +60,7 @@ global without sharing class PW_GuestMessagingResource {
      * the portal.
      *
      * Callers: guestToken. Budget: 2 SOQL, 1 DML, 500 ms CPU. Errors: PW_Error_Not_Authorized,
-     * PW_Error_Validation, PW_Error_Rate_Limited.
+     * PW_Error_Validation, PW_Error_Rate_Limited, PW_Error_Not_Found.
      */
     public class ReplyAsVolunteerCall implements PW_ContractSupport.Call {
         public String session;
@@ -112,10 +115,12 @@ global without sharing class PW_GuestMessagingResource {
     }
 
     /**
-     * The JSON body of Messaging.getMyCalendarFeed: the signed-in volunteer's private calendar
-     * link, made on first ask.
+     * The JSON body of Messaging.getMyCalendarFeed: whether the signed-in volunteer's private
+     * calendar link is on, and the day it was made. A47: it only reads: feedOn, createdOn from
+     * Calendar Feed Made On, and feedUrl null, because the key is never stored and so cannot be
+     * shown again.
      *
-     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     * Callers: guestToken. Budget: 1 SOQL, 0 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
      */
     public class GetMyCalendarFeedCall implements PW_ContractSupport.Call {
         public String session;
@@ -130,14 +135,64 @@ global without sharing class PW_GuestMessagingResource {
     }
 
     /**
+     * The JSON body of Messaging.newMyCalendarFeed: make the signed-in volunteer a new private
+     * calendar link, and show it this once. A47: the key is 32 random bytes from
+     * Crypto.generateAesKey(256), written base64url with no padding (43 characters). Portwood
+     * stores only its SHA-256 (Calendar Feed Digest) and today's date (Calendar Feed Made On), and
+     * answers feedOn true, createdOn, and the feedUrl. The old link stops at once
+     * (renderCalendarFeed answers 404 for it).
+     *
+     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Authorized.
+     */
+    public class NewMyCalendarFeedCall implements PW_ContractSupport.Call {
+        public String session;
+
+        /**
+         * Calls Messaging.newMyCalendarFeed.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_MessagingServices.preferences().newMyCalendarFeed(PW_ContractSupport.resolve(session, SELF));
+        }
+    }
+
+    /**
+     * The JSON body of Messaging.turnOffMyCalendarFeed: turn off the signed-in volunteer's private
+     * calendar link. A47: it clears Calendar Feed Digest and Calendar Feed Made On, so the link
+     * answers 404, and answers feedOn false. Turning off a link that is already off changes nothing
+     * and saves nothing.
+     *
+     * Callers: guestToken. Budget: 1 SOQL, 1 DML, 200 ms CPU. Errors: PW_Error_Not_Authorized.
+     */
+    public class TurnOffMyCalendarFeedCall implements PW_ContractSupport.Call {
+        public String session;
+
+        /**
+         * Calls Messaging.turnOffMyCalendarFeed.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_MessagingServices.preferences().turnOffMyCalendarFeed(PW_ContractSupport.resolve(session, SELF));
+        }
+    }
+
+    /**
      * The JSON body of Messaging.applyOneClick: confirm, cancel, or unsubscribe from a single-use
      * link in an email. The link is stored only as the Message's Link Digest, expires at Link
-     * Expires On, and works once (Link Used On).
+     * Expires On, and works once (Link Used On). Links are built with
+     * PW_MessagingPreferencesService.oneClickKey(secret, action) and stored as linkDigest(secret).
+     * A21, A22: the digest, expiry, and single use are checked first; only then does a one-click
+     * Cancel of a shift go through PW_AssignmentSystem.cancelAsSystem(PW_CancelRequestDto)
+     * (ASG-001, without sharing), the system-mode path of Assignment.cancelAssignments, so the spot
+     * goes to the waitlist (Waitlist.promoteNext) and the cancel notice is the same as any other
+     * cancel. A25: the Cancel path takes 4 DML: the rate bucket, Link Used On, the cancel, and the
+     * event it publishes.
      *
-     * Callers: public. Budget: 5 SOQL, 3 DML, 1000 ms CPU. Errors: PW_Error_Msg_Link_Used,
+     * Callers: public. Budget: 5 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Msg_Link_Used,
      * PW_Error_Rate_Limited.
      */
     public class ApplyOneClickCall implements PW_ContractSupport.Call {
+        public String session;
         public String actionKey;
 
         /**

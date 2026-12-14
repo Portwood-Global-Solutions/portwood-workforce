@@ -11,17 +11,17 @@
         {
           "field": "PW_Background_Check__c.PW_Completed_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Consent_Given_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Consent_Waiver__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Decision_Note__c",
@@ -31,7 +31,7 @@
         {
           "field": "PW_Background_Check__c.PW_Expires_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Notice_Sent_On__c",
@@ -41,17 +41,17 @@
         {
           "field": "PW_Background_Check__c.PW_Package_Name__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Provider_Ref__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Provider__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Request_Id__c",
@@ -61,7 +61,7 @@
         {
           "field": "PW_Background_Check__c.PW_Requested_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Reviewed_By__c",
@@ -76,12 +76,12 @@
         {
           "field": "PW_Expense_Claim__c.PW_Amount__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Approved_By__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Booking__c",
@@ -106,12 +106,12 @@
         {
           "field": "PW_Expense_Claim__c.PW_Payout__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Receipt_File_Id__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Seed_Ref__c",
@@ -164,6 +164,11 @@
           "editable": true
         },
         {
+          "field": "PW_Payment__c.PW_Paid_Amount__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payment__c.PW_Paid_On__c",
           "readable": true,
           "editable": true
@@ -181,7 +186,7 @@
         {
           "field": "PW_Payment__c.PW_Refunded_Amount__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payment__c.PW_Registration__c",
@@ -194,19 +199,34 @@
           "editable": false
         },
         {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payment__c.PW_Seed_Ref__c",
           "readable": true,
           "editable": true
         },
         {
+          "field": "PW_Payout_Batch__c.PW_Approval_Note__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payout_Batch__c.PW_Approved_By__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Approved_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
+        },
+        {
+          "field": "PW_Payout_Batch__c.PW_Covered_Period__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Payout_Count__c",
@@ -216,17 +236,17 @@
         {
           "field": "PW_Payout_Batch__c.PW_Provider_Ref__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Provider__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Seed_Ref__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Total_Amount__c",
@@ -236,7 +256,7 @@
         {
           "field": "PW_Payout__c.PW_Hours__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout__c.PW_Over_Year_Limit__c",
@@ -246,12 +266,12 @@
         {
           "field": "PW_Payout__c.PW_Paid_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout__c.PW_Provider_Ref__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout__c.PW_Request_Id__c",
@@ -261,7 +281,57 @@
         {
           "field": "PW_Payout__c.PW_Seed_Ref__c",
           "readable": true,
-          "editable": true
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Action__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Adapter_Name__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Attempts__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Correlation_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Kind__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Payload_Json__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Record_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Seed_Ref__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Sent_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Provider_Outbox__c.PW_Slot__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Stipend_Rule__c.PW_Active__c",
@@ -333,29 +403,29 @@
         },
         {
           "object": "PW_Payout_Batch__c",
-          "allowCreate": true,
+          "allowCreate": false,
           "allowRead": true,
-          "allowEdit": true,
-          "allowDelete": true,
+          "allowEdit": false,
+          "allowDelete": false,
           "viewAllRecords": true,
-          "modifyAllRecords": true
+          "modifyAllRecords": false
         },
         {
           "object": "PW_Payout__c",
-          "allowCreate": true,
-          "allowRead": true,
-          "allowEdit": true,
-          "allowDelete": true,
-          "viewAllRecords": true,
-          "modifyAllRecords": true
-        },
-        {
-          "object": "PW_Provider_Request__e",
-          "allowCreate": true,
+          "allowCreate": false,
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
           "viewAllRecords": false,
+          "modifyAllRecords": false
+        },
+        {
+          "object": "PW_Provider_Outbox__c",
+          "allowCreate": false,
+          "allowRead": true,
+          "allowEdit": false,
+          "allowDelete": false,
+          "viewAllRecords": true,
           "modifyAllRecords": false
         },
         {
@@ -376,12 +446,12 @@
         {
           "field": "PW_Expense_Claim__c.PW_Amount__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Approved_By__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Booking__c",
@@ -406,12 +476,12 @@
         {
           "field": "PW_Expense_Claim__c.PW_Payout__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Receipt_File_Id__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Gift__c.PW_Account__c",
@@ -454,6 +524,11 @@
           "editable": false
         },
         {
+          "field": "PW_Payment__c.PW_Paid_Amount__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payment__c.PW_Paid_On__c",
           "readable": true,
           "editable": false
@@ -484,14 +559,29 @@
           "editable": false
         },
         {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Payout_Batch__c.PW_Approval_Note__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payout_Batch__c.PW_Approved_By__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Approved_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
+        },
+        {
+          "field": "PW_Payout_Batch__c.PW_Covered_Period__c",
+          "readable": true,
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Payout_Count__c",
@@ -501,12 +591,12 @@
         {
           "field": "PW_Payout_Batch__c.PW_Provider_Ref__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Provider__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout_Batch__c.PW_Total_Amount__c",
@@ -516,7 +606,7 @@
         {
           "field": "PW_Payout__c.PW_Hours__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout__c.PW_Over_Year_Limit__c",
@@ -526,12 +616,12 @@
         {
           "field": "PW_Payout__c.PW_Paid_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout__c.PW_Provider_Ref__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Payout__c.PW_Request_Id__c",
@@ -594,19 +684,19 @@
         },
         {
           "object": "PW_Payout_Batch__c",
-          "allowCreate": true,
+          "allowCreate": false,
           "allowRead": true,
-          "allowEdit": true,
-          "allowDelete": true,
+          "allowEdit": false,
+          "allowDelete": false,
           "viewAllRecords": true,
           "modifyAllRecords": false
         },
         {
           "object": "PW_Payout__c",
-          "allowCreate": true,
+          "allowCreate": false,
           "allowRead": true,
-          "allowEdit": true,
-          "allowDelete": true,
+          "allowEdit": false,
+          "allowDelete": false,
           "viewAllRecords": false,
           "modifyAllRecords": false
         },
@@ -633,6 +723,11 @@
       "fieldPermissions": [
         {
           "field": "PW_Payment__c.PW_Contact__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Payment__c.PW_Paid_Amount__c",
           "readable": true,
           "editable": false
         },
@@ -665,6 +760,11 @@
           "field": "PW_Payment__c.PW_Request_Id__c",
           "readable": true,
           "editable": false
+        },
+        {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
+          "readable": true,
+          "editable": false
         }
       ],
       "objectPermissions": [
@@ -686,12 +786,12 @@
         {
           "field": "PW_Expense_Claim__c.PW_Amount__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Approved_By__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Booking__c",
@@ -716,12 +816,12 @@
         {
           "field": "PW_Expense_Claim__c.PW_Payout__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Receipt_File_Id__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Gift__c.PW_Account__c",
@@ -764,6 +864,11 @@
           "editable": false
         },
         {
+          "field": "PW_Payment__c.PW_Paid_Amount__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payment__c.PW_Paid_On__c",
           "readable": true,
           "editable": false
@@ -790,6 +895,11 @@
         },
         {
           "field": "PW_Payment__c.PW_Request_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
           "readable": true,
           "editable": false
         },
@@ -865,17 +975,17 @@
         {
           "field": "PW_Background_Check__c.PW_Completed_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Consent_Given_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Consent_Waiver__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Decision_Note__c",
@@ -885,7 +995,7 @@
         {
           "field": "PW_Background_Check__c.PW_Expires_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Notice_Sent_On__c",
@@ -895,17 +1005,17 @@
         {
           "field": "PW_Background_Check__c.PW_Package_Name__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Provider_Ref__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Provider__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Request_Id__c",
@@ -915,7 +1025,7 @@
         {
           "field": "PW_Background_Check__c.PW_Requested_On__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Background_Check__c.PW_Reviewed_By__c",
@@ -942,32 +1052,32 @@
         {
           "field": "PW_Expense_Claim__c.PW_Amount__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Booking__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Description__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Miles__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Payout__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Expense_Claim__c.PW_Receipt_File_Id__c",
           "readable": true,
-          "editable": true
+          "editable": false
         },
         {
           "field": "PW_Gift__c.PW_Account__c",
@@ -1010,6 +1120,11 @@
           "editable": false
         },
         {
+          "field": "PW_Payment__c.PW_Paid_Amount__c",
+          "readable": true,
+          "editable": false
+        },
+        {
           "field": "PW_Payment__c.PW_Paid_On__c",
           "readable": true,
           "editable": false
@@ -1036,6 +1151,11 @@
         },
         {
           "field": "PW_Payment__c.PW_Request_Id__c",
+          "readable": true,
+          "editable": false
+        },
+        {
+          "field": "PW_Payment__c.PW_Request_Sent_On__c",
           "readable": true,
           "editable": false
         },
@@ -1068,9 +1188,9 @@
       "objectPermissions": [
         {
           "object": "PW_Expense_Claim__c",
-          "allowCreate": true,
+          "allowCreate": false,
           "allowRead": true,
-          "allowEdit": true,
+          "allowEdit": false,
           "allowDelete": false,
           "viewAllRecords": false,
           "modifyAllRecords": false
@@ -1117,6 +1237,12 @@
       "objectPermissions": []
     },
     "PW_Demographics": {
+      "customMetadataTypes": [],
+      "customSettings": [],
+      "fieldPermissions": [],
+      "objectPermissions": []
+    },
+    "PW_Contact_View_All": {
       "customMetadataTypes": [],
       "customSettings": [],
       "fieldPermissions": [],

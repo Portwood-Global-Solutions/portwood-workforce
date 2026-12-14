@@ -15,8 +15,9 @@ private class PW_GuestScreeningResourceTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ScreeningPipelineService', new PW_ScreeningPipelineServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ScreeningReferencesService', new PW_ScreeningReferencesServiceStub());
+        for (String part : new List<String>{ 'Pipeline', 'References', 'Approval' }) {
+            PW_ServiceRegistry.setOverride('PW_Screening' + part + 'Service', Type.forName('PW_Screening' + part + 'ServiceStub').newInstance());
+        }
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {

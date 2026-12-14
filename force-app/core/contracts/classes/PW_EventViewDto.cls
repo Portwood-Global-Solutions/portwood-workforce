@@ -79,4 +79,10 @@ public inherited sharing class PW_EventViewDto {
      */
     @AuraEnabled
     public String publicUrl;
+
+    /**
+     * Ticket types. At most 200 items.
+     */
+    @AuraEnabled
+    public List<PW_EventTicketTypeViewDto> ticketTypes;
 }

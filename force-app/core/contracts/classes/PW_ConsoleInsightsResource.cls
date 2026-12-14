@@ -15,6 +15,7 @@
 @RestResource(urlMapping='/portwood/v1/console/insights/*')
 global with sharing class PW_ConsoleInsightsResource {
     private static final Map<String, Type> OPERATIONS = new Map<String, Type>{
+        'getFeatureSwitches' => GetFeatureSwitchesCall.class,
         'getHomeTodos' => GetHomeTodosCall.class,
         'getInsights' => GetInsightsCall.class,
         'exportInsightsCsv' => ExportInsightsCsvCall.class,
@@ -29,6 +30,23 @@ global with sharing class PW_ConsoleInsightsResource {
     @HttpPost
     global static void handle() {
         PW_RestSupport.serve(OPERATIONS);
+    }
+
+    /**
+     * The JSON body of Insights.getFeatureSwitches: a31: which parts of Portwood are on, read once
+     * when the Console opens so its menu hides the parts that are off. Any Console user may call
+     * it; it answers only the switches, never other settings (Setup.getSettings stays admin-only).
+     *
+     * Callers: staff. Budget: 1 SOQL, 0 DML, 300 ms CPU.
+     */
+    public class GetFeatureSwitchesCall implements PW_ContractSupport.Call {
+        /**
+         * Calls Insights.getFeatureSwitches.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_InsightsServices.home().getFeatureSwitches();
+        }
     }
 
     /**
@@ -50,9 +68,11 @@ global with sharing class PW_ConsoleInsightsResource {
 
     /**
      * The JSON body of Insights.getInsights: tiles and trends for the Insights page, read from
-     * snapshots for past days.
+     * snapshots for past days. A22: report links carry reportId, found by developer name with one
+     * query on Report. canRebuildSnapshots says whether the user may edit Metric Snapshots (a
+     * describe check, no query).
      *
-     * Callers: staff. Budget: 8 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 9 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
      * PW_Error_Ins_Unknown_Metric, PW_Error_Ins_Range_Too_Long.
      */
     public class GetInsightsCall implements PW_ContractSupport.Call {
@@ -102,9 +122,10 @@ global with sharing class PW_ConsoleInsightsResource {
     }
 
     /**
-     * The JSON body of Insights.answerQuestion: answer one question for a range and programs.
+     * The JSON body of Insights.answerQuestion: answer one question for a range and programs. A22:
+     * report links carry reportId, found by developer name with one query on Report.
      *
-     * Callers: staff. Budget: 6 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors:
+     * Callers: staff. Budget: 7 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors:
      * PW_Error_Ins_Unknown_Question, PW_Error_Validation.
      */
     public class AnswerQuestionCall implements PW_ContractSupport.Call {

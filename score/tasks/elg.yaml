@@ -21,8 +21,10 @@ cards:
       PW_QualificationEligibilityCheck, PW_BackgroundEligibilityCheck, PW_SkillEligibilityCheck,
       PW_OverlapEligibilityCheck, PW_StatusEligibilityCheck) each implement PW_IEligibilityCheck and read
       one PW_EligibilityFacts, loaded once for all people and shifts in the call. The reasons and next steps
-      they give are the elg.reason.* and elg.action.* keys of score/labels/errors-eligibility.yaml; this card
-      owns that file for those keys only."
+      they give are elg.* keys of score/labels/errors-eligibility.yaml; this card owns that file for its elg.*
+      keys. Staff see a background check's status only, never its details: PW_BackgroundEligibilityCheck reads
+      the status through PW_EligibilityChecksSystem and its reason names only the status. Test records come
+      from PW_EligibilityTestData, on top of PW_TestDataFactory."
     score_slices:
       - score/model/settings.yaml#PW_Eligibility_Check__mdt
       - score/contracts/eligibility.yaml#Checks
@@ -71,6 +73,8 @@ cards:
       - force-app/core/eligibility/classes/PW_SkillEligibilityCheckTest.cls
       - force-app/core/eligibility/classes/PW_OverlapEligibilityCheckTest.cls
       - force-app/core/eligibility/classes/PW_StatusEligibilityCheckTest.cls
+      - force-app/core/eligibility/classes/PW_EligibilityTestData.cls
+      - force-app/core/eligibility/classes/PW_EligibilityChecksBulkTest.cls
       - tests/regression/api/elg/ELG-001.spec.ts
     read_only:
       - score/contracts/eligibility.yaml
@@ -121,8 +125,7 @@ cards:
       guest:
         - 'checkMyEligibility: no session, a blank, expired, revoked, or forged session, or one without the
           self scope answers 401 before any query'
-        - "checkMyEligibility: a record Id outside the signed-in identity's scope answers
-          PW_Error_Not_Authorized"
+        - "checkMyEligibility: a record Id outside the signed-in identity's scope answers PW_Error_Elg_Unknown_Shift; PW_Error_Not_Authorized is only for a failed session"
       blue_button: []
       regression:
         api: tests/regression/api/elg/ELG-001.spec.ts
@@ -278,6 +281,62 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: ELG-005
+    title: 'Eligibility: read screening clearance in system mode on portal paths'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A23: Screening.getClearance reads in user mode, and the site guest can read no Screening Progress, so on a
+      portal path every volunteer looked not cleared. On portal paths (checkMyEligibility and the group check
+      checkForContacts), learn screening clearance from the new Screening.getClearanceAsSystem, with the Contact Ids
+      already resolved from the PW_Identity; staff paths keep Screening.getClearance. A follow-up of ELG-001, in
+      PW_EligibilityChecksSystem and PW_EligibilityFacts only.'
+    score_slices:
+      - score/contracts/eligibility.yaml#checkMyEligibility
+      - score/contracts/screening.yaml#getClearanceAsSystem
+    implements: []
+    consumes:
+      - Screening.getClearanceAsSystem
+    follows:
+      - ELG-001
+    files:
+      - force-app/core/eligibility/classes/PW_EligibilityChecksSystem.cls
+      - force-app/core/eligibility/classes/PW_EligibilityFacts.cls
+    test_files:
+      - force-app/core/eligibility/classes/PW_EligibilityPortalClearanceTest.cls
+      - tests/regression/api/elg/ELG-005.spec.ts
+    read_only:
+      - score/contracts/eligibility.yaml
+      - score/contracts/screening.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Identity.cls
+      - score/acceptance/elg.feature
+    depends_on:
+      - ELG-001
+      - SCR-001
+    acceptance:
+      feature: score/acceptance/elg.feature
+      scenarios:
+        - A cleared volunteer can take a screened shift from the portal
+        - Check 200 people for a screened role from the portal path in one call
+    test_plan:
+      unit:
+        - 'checkMyEligibility: a volunteer who passed every required step is cleared for the role on the portal'
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - the group check for 200 people and a screened role stays within the checkMyEligibility budget
+      negative:
+        - a volunteer with a Not Started required step is still not cleared on the portal
+      guest:
+        - the portal path answers only for the signed-in person's own Contact, never another Contact Id
+      blue_button: []
+      regression:
+        api: tests/regression/api/elg/ELG-005.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: ELG-004
     title: 'Catch up the ELG cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -293,14 +352,17 @@ cards:
       - ELG-001
       - ELG-002
       - ELG-003
+      - ELG-005
     files: []
     test_files: []
     read_only:
       - score/acceptance/elg.feature
     depends_on:
+      - PLT-012
       - ELG-001
       - ELG-002
       - ELG-003
+      - ELG-005
     acceptance:
       feature: score/acceptance/elg.feature
       scenarios: []
@@ -309,6 +371,7 @@ cards:
         - 'ELG-001: tests written apart from the code (PW_EligibilityChecksServiceTest.cls, PW_EligibilityChecksSelectorTest.cls, PW_EligibilityChecksSystemTest.cls, PW_CheckEligibilityActionTest.cls, PW_EligibilityFactsTest.cls, and a test for each of the seven checks); regression scripts tests/regression/api/elg/ELG-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'ELG-002: tests written apart from the code (PW_EligibilityComplianceServiceTest.cls, PW_EligibilityComplianceSelectorTest.cls, PW_EligibilityComplianceSystemTest.cls); regression scripts tests/regression/api/elg/ELG-002.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'ELG-003: tests written apart from the code (pwCompliance.test.js); regression scripts tests/regression/ui/elg/ELG-003.spec.ts and tests/regression/api/elg/ELG-003.spec.ts pass every scenario, with no fixme; the article check-if-someone-is-cleared-to-serve with a screenshot of every step'
+        - 'ELG-005: tests written apart from the code (PW_EligibilityPortalClearanceTest.cls); regression scripts tests/regression/api/elg/ELG-005.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -317,4 +380,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1200
+      changed_lines: 1600

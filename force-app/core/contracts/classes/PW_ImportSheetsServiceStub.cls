@@ -9,6 +9,9 @@
 public inherited sharing class PW_ImportSheetsServiceStub implements PW_IImportSheetsService {
     /**
      * Not built yet: read a spreadsheet, guess the column matches, and count likely duplicates.
+     * A26: the file is a FileInput, so it is at most 2 MB (A21), and it may hold at most 5,000
+     * rows; a readable file with more rows is refused with PW_Error_Mig_Too_Many_Rows, not
+     * PW_Error_Mig_Bad_File. A 2 MB file of 5,000 rows stages within this budget.
      * @param upload Upload.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -26,7 +29,8 @@ public inherited sharing class PW_ImportSheetsServiceStub implements PW_IImportS
     }
 
     /**
-     * Not built yet: import the first 10 rows so the admin can check them.
+     * Not built yet: import the first 10 rows so the admin can check them. With Make Households on,
+     * inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here (A21).
      * @param batchId Batch id.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -47,7 +51,8 @@ public inherited sharing class PW_ImportSheetsServiceStub implements PW_IImportS
     /**
      * Not built yet: import one chunk of rows (the batch job's work). Before updating an existing
      * record, it saves the fields it changes in the row's Values Before; one bad row is marked
-     * Problem and the rest go on.
+     * Problem and the rest go on. With Make Households on, inserting a Contact adds the household
+     * step's 4 SOQL and 2 DML, counted here (A21).
      * @param batchId Batch id.
      * @param rowIds Row ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
@@ -64,5 +69,29 @@ public inherited sharing class PW_ImportSheetsServiceStub implements PW_IImportS
      */
     public PW_ImportRunResultDto undoImport(Id batchId) {
         throw PW_ContractSupport.notImplemented('Import.undoImport');
+    }
+
+    /**
+     * Not built yet: how far one batch has got (A26): the import wizard asks every few seconds
+     * while PW_ImportJob runs and shows rows done of the total, then the counts when the batch is
+     * Completed or Failed.
+     * @param batchId Batch id.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public PW_ImportProgressDto getImportBatch(Id batchId) {
+        throw PW_ContractSupport.notImplemented('Import.getImportBatch');
+    }
+
+    /**
+     * Not built yet: open a batch that was staged and not yet run, so the import wizard can pick it
+     * up (A26): a Volunteers for Salesforce migration staged on the Move screen, or a spreadsheet
+     * the admin left part way. Answers its preview; the wizard starts at Match columns for a Draft
+     * or Mapped batch and at Try 10 rows for a Checked one. A batch that is Importing, Completed,
+     * Failed, or Undone is refused with PW_Error_Mig_Already_Run.
+     * @param batchId Batch id.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public PW_ImportPreviewDto openStagedBatch(Id batchId) {
+        throw PW_ContractSupport.notImplemented('Import.openStagedBatch');
     }
 }

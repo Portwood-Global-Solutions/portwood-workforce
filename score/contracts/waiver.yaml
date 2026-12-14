@@ -14,7 +14,8 @@ summary: >-
   and emails PW_Waiver_Expiring to people whose acceptance ends in Expiry Reminder (Days Before)
   (PW_Expiry_Reminder_Days__c, 30); a view shows expiresSoon in that window. A kiosk may sign only
   for people booked today on a shift at the kiosk's location, or walk-ins checked in there today;
-  anyone else answers PW_Error_Not_Authorized. An outside acceptance names its channel (Console or
+  anyone else answers PW_Error_Ksk_Not_Here, and a volunteer signing for someone who is not theirs gets
+  PW_Error_Not_Found (A21: PW_Error_Not_Authorized is only for a failed session). An outside acceptance names its channel (Console or
   Paper for staff entry, Portal for a DocGen signing link) and its provider (Native or DocGen). In a
   list call, one bad row fails alone: its RecordResult says why and the other rows still save.
   Waiver requests send PW_Waiver_Request.
@@ -39,6 +40,7 @@ objects:
   KioskDevice: PW_Kiosk_Device__c
   Settings: PW_Settings__mdt
   WaiverAccepted: PW_Waiver_Accepted__e
+  BackgroundCheck: PW_Background_Check__c
 
 enums:
   WaiverStatus: [Draft, Active, Retired]
@@ -66,6 +68,11 @@ types:
       activeSince: Date?
       acceptedCount: Integer
       roleIds: List<Id>
+      programIds:
+        {
+          type: List<Id>,
+          description: 'The programs picked for this version (A31), so New version can start from them'
+        }
   WaiverDraft:
     description: What the waiver wizard saves before Publish.
     fields:
@@ -92,6 +99,19 @@ types:
       forContactId: Id
       forContactName: String
       guardianSigning: Boolean
+      backgroundCheckId:
+        {
+          type: Id,
+          optional: true,
+          description: Set when this is the Background Check Form for one check (A38); sign it with this Id
+        }
+      checkPackage:
+        {
+          type: String,
+          optional: true,
+          maxLength: 80,
+          description: "The check's package, such as Driving Record (A38)"
+        }
   SignWaiverRequest:
     description: One acceptance, signed by the volunteer or by a guardian for a minor.
     fields:
@@ -102,6 +122,8 @@ types:
       consentGiven: Boolean
       scrolledToEnd: Boolean
       textDigestShown: { type: String, maxLength: 64 }
+      backgroundCheckId:
+        { type: Id, optional: true, description: 'The check this signature allows (A38), from listWaiversToSign' }
   SignWaiverResult:
     description: The stored acceptance.
     fields:
@@ -162,7 +184,9 @@ errors:
 operations:
   saveTemplateDraft:
     part: Templates
-    summary: Save the waiver wizard's draft (a new waiver, or a new version of a live one).
+    summary: >-
+      Save the waiver wizard's draft (a new waiver, or a new version of a live one). The picked programIds
+      and roleIds are saved as JSON in Picked Programs and Roles (PW_Scope_Json__c, A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -177,6 +201,8 @@ operations:
     summary: >-
       Publish a waiver version; the old version retires and its acceptances keep pointing at it. Writes
       the Waiver Requirement and a Role Requirement per picked role, or moves them from the old version.
+      The picks come from the draft's Picked Programs and Roles (PW_Scope_Json__c): every current role of a
+      picked program, plus each picked role (A21).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -185,10 +211,10 @@ operations:
     errors: [PW_Error_Not_Found, PW_Error_Wvr_Empty_Body]
     reads: [WaiverTemplate, Requirement, RoleRequirement, Role]
     writes: [WaiverTemplate, Requirement, RoleRequirement]
-    budget: { soql: 4, dml: 3, cpuMs: 1000 }
+    budget: { soql: 5, dml: 4, cpuMs: 1500 }
   listTemplates:
     part: Templates
-    summary: List waivers and their versions for the Waiver Editor.
+    summary: List waivers and their versions for the Waiver Editor, with the roles each one is required for.
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -197,7 +223,7 @@ operations:
     errors: []
     reads: [WaiverTemplate, WaiverSignature]
     writes: []
-    budget: { soql: 2, dml: 0, cpuMs: 500 }
+    budget: { soql: 3, dml: 0, cpuMs: 500 }
   listSignedWaivers:
     part: Signing
     summary: List signed waivers for volunteers (Volunteer 360 Waivers tab).
@@ -229,7 +255,8 @@ operations:
     budget: { soql: 6, dml: 0, cpuMs: 2000, rows: 10000 }
   sendWaiverRequests:
     part: Templates
-    summary: Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab).
+    summary: >-
+      Email volunteers a link to sign a waiver (PW_Waiver_Request; the Send Waiver Request quick action and the Signed tab). A31: the budget counts Messaging.sendTemplated (4 SOQL), the template read, and the portal address (read once a transaction).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -239,24 +266,25 @@ operations:
     errors: [PW_Error_Too_Many, PW_Error_Wvr_Not_Active]
     reads: [Contact, WaiverTemplate]
     writes: [Message]
-    budget: { soql: 4, dml: 1, cpuMs: 1500 }
+    budget: { soql: 7, dml: 1, cpuMs: 1500 }
   listWaiversToSign:
     part: Signing
-    summary: The waivers the signed-in volunteer (or the minors they sign for) must sign now.
+    summary: >-
+      The waivers the signed-in volunteer (or the minors they sign for) must sign now. A38: it also lists, for the signed-in volunteer and the minors they sign for (never at a kiosk), one entry per Background Check at Consent Needed with no Authorization Form: the Active version of the waiver whose Series Code is the Background Check Form setting (PW_Check_Form_Series__c), with backgroundCheckId and checkPackage set. With no such Active waiver, no check is listed.
     callers: [guestToken, kioskToken]
     exposure: [rest]
     inputs:
       forContactId: Id?
     output: List<WaiverToSign>
-    errors: [PW_Error_Not_Authorized]
-    reads: [Contact, WaiverTemplate, WaiverSignature, Requirement]
+    errors: [PW_Error_Not_Authorized, PW_Error_Not_Found, PW_Error_Ksk_Not_Here]
+    reads: [Contact, WaiverTemplate, WaiverSignature, Requirement, BackgroundCheck, Settings]
     writes: []
-    budget: { soql: 5, dml: 0, cpuMs: 800 }
+    budget: { soql: 7, dml: 0, cpuMs: 800 }
   signWaiver:
     part: Signing
     summary: >-
       Store an acceptance with its audit fields and signed PDF; a kiosk may sign for a volunteer at the
-      counter who is booked today at its location or checked in there as a walk-in.
+      counter who is booked today at its location or checked in there as a walk-in. A38: with backgroundCheckId, the template must be the Active Background Check Form, and the check must be the signer's or their minor's and at Consent Needed with no Authorization Form; otherwise PW_Error_Not_Found and nothing is saved. After the signature is saved as usual, it calls ProviderSlots.recordCheckConsent in the same transaction, so the check gets its Authorization Form and Authorized On. A kiosk never signs a Background Check Form.
     callers: [guestToken, kioskToken]
     exposure: [rest]
     inputs:
@@ -268,12 +296,14 @@ operations:
         PW_Error_Wvr_Text_Changed,
         PW_Error_Wvr_Consent_Missing,
         PW_Error_Wvr_Not_Scrolled,
-        PW_Error_Wvr_Guardian_Required
+        PW_Error_Wvr_Guardian_Required,
+        PW_Error_Not_Found,
+        PW_Error_Ksk_Not_Here
       ]
-    reads: [Contact, WaiverTemplate, KioskDevice, Shift, Assignment]
+    reads: [Contact, WaiverTemplate, KioskDevice, Shift, Assignment, BackgroundCheck, Settings]
     writes: [WaiverSignature, ContentVersion, ContentDocumentLink]
     publishes: [WaiverAccepted]
-    budget: { soql: 6, dml: 4, cpuMs: 3000, heapKb: 4000 }
+    budget: { soql: 8, dml: 5, cpuMs: 3000, heapKb: 4000 }
   listMySignedWaivers:
     part: Signing
     summary: The signed-in volunteer's signed waivers, with PDF links.
@@ -290,9 +320,11 @@ operations:
     summary: >-
       Record acceptances signed outside the portal (DocGen, paper), from Flow, with their channel and
       provider. A row with an unknown Contact or a waiver that is not Active fails alone.
+      Admins and coordinators, who may already create acceptances, get class access to the action so a Flow they run can call it (A31); publishing WaiverAccepted is the second DML statement.
     callers: [system]
     exposure: [invocable]
     invocable: PW_RecordSignatureAction
+    flowUsers: [Admin, Coordinator]
     inputs:
       acceptances: List<ExternalAcceptance>
     output: List<RecordResult>
@@ -300,7 +332,7 @@ operations:
     reads: [Contact, WaiverTemplate]
     writes: [WaiverSignature]
     publishes: [WaiverAccepted]
-    budget: { soql: 3, dml: 1, cpuMs: 1500 }
+    budget: { soql: 3, dml: 2, cpuMs: 1500 }
   expireAcceptances:
     part: Signing
     summary: >-

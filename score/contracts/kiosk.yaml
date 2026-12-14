@@ -122,8 +122,9 @@ types:
         {
           type: String,
           maxLength: 64,
-          description: Made by the device for each action. Saved in the Assignment's Offline Actions Applied,
-          so a replay is applied only once.
+          description:
+            "Made by the device for each action. Saved in the Assignment's Offline Actions Applied, so a replay is
+            applied only once."
         }
   OfflineRoster:
     description: >-
@@ -163,7 +164,7 @@ operations:
     errors: [PW_Error_Validation]
     reads: [Location, Event]
     writes: [KioskDevice]
-    budget: { soql: 2, dml: 1, cpuMs: 500 }
+    budget: { soql: 2, dml: 2, cpuMs: 500 }
   listDevices:
     part: Devices
     summary: Registered kiosks.
@@ -178,7 +179,8 @@ operations:
     budget: { soql: 1, dml: 0, cpuMs: 300 }
   retireDevice:
     part: Devices
-    summary: Turn a kiosk off and revoke its sessions.
+    summary: >-
+      Turn a kiosk off and revoke its sessions. A23: Kiosk Devices are never shared. retireDevice checks the caller may edit Kiosk Devices (a describe check), reads the device in user mode (coordinators have View All; Chapter Coordinators and event staff find only their own), then saves through PW_KioskDevicesSystem.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -230,10 +232,11 @@ operations:
     reads: [Assignment, Shift, WaiverSignature, EquipmentLoan]
     writes: [Assignment]
     publishes: [AssignmentChanged]
-    budget: { soql: 5, dml: 1, cpuMs: 800 }
+    budget: { soql: 5, dml: 2, cpuMs: 800 }
   kioskCheckOut:
     part: CheckIn
-    summary: Check someone out at the kiosk; hours come from the times.
+    summary: >-
+      Check someone out at the kiosk; hours come from the times. A28: it never refuses for the daily limit: past dailyHoursLimit, Hours is capped at what fits and Hours Status is Pending for approval, by the rules in PW_HoursRules (HRS-015).
     callers: [kioskToken]
     exposure: [rest]
     inputs:
@@ -243,13 +246,14 @@ operations:
     reads: [Assignment, Shift, EquipmentLoan]
     writes: [Assignment]
     publishes: [AssignmentChanged]
-    budget: { soql: 4, dml: 1, cpuMs: 800 }
+    budget: { soql: 4, dml: 2, cpuMs: 800 }
   kioskWalkIn:
     part: CheckIn
     summary: >-
       Register a walk-up at the kiosk, only for a shift today at the kiosk's place and only when the
       kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself through
-      PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn.
+      PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make Households on, inserting a
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: 5 DML counts the rate limit bucket and the household step.
     callers: [kioskToken]
     exposure: [rest]
     inputs:
@@ -258,7 +262,7 @@ operations:
     errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited]
     reads: [Contact, Shift, WaiverSignature, Settings]
     writes: [Contact, Assignment]
-    budget: { soql: 6, dml: 2, cpuMs: 1000 }
+    budget: { soql: 10, dml: 5, cpuMs: 1000 }
   kioskScanTicket:
     part: CheckIn
     summary: >-
@@ -269,7 +273,7 @@ operations:
     inputs:
       ticketCode: { type: String, maxLength: 64 }
     output: ScanResult
-    errors: [PW_Error_Not_Authorized, PW_Error_Validation]
+    errors: [PW_Error_Not_Authorized, PW_Error_Validation, PW_Error_Ksk_Not_Here]
     reads: [Registration, Event, Attendee]
     writes: [Registration, Attendee]
     budget: { soql: 3, dml: 2, cpuMs: 500 }
@@ -313,7 +317,7 @@ operations:
     summary: >-
       Replay check-ins made without signal, once each, in the order they happened. A lead replays for
       shifts they lead; a kiosk for its place and day. An action whose clientRef is already in the
-      Assignment's Offline Actions Applied is skipped and reported as done.
+      Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline check-out sets hours from its times with the same rules as an online check-out: Hours Status follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28, A29: no check-out is refused, from a kiosk or a shift lead, online or offline: a row that would take the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015).
     callers: [leadToken, kioskToken]
     exposure: [rest]
     inputs:
@@ -323,4 +327,4 @@ operations:
     reads: [Assignment, Shift]
     writes: [Assignment]
     publishes: [AssignmentChanged]
-    budget: { soql: 4, dml: 2, cpuMs: 3000 }
+    budget: { soql: 5, dml: 2, cpuMs: 3000 }

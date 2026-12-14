@@ -14,10 +14,9 @@ private class PW_PortalIdentityContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_PortalIdentitySignInService', new PW_PortalIdentitySignInServiceStub());
-        PW_ServiceRegistry.setOverride('PW_PortalIdentityProfileService', new PW_PortalIdentityProfileServiceStub());
-        PW_ServiceRegistry.setOverride('PW_PortalIdentityLoginService', new PW_PortalIdentityLoginServiceStub());
-        PW_ServiceRegistry.setOverride('PW_PortalIdentityEmailChangeService', new PW_PortalIdentityEmailChangeServiceStub());
+        for (String part : new List<String>{ 'SignIn', 'Profile', 'Login', 'EmailChange' }) {
+            PW_ServiceRegistry.setOverride('PW_PortalIdentity' + part + 'Service', Type.forName('PW_PortalIdentity' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

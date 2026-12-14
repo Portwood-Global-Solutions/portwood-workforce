@@ -11,7 +11,9 @@
  * documentProvider; blank means letters are off. A requirement's pace compares hoursDone with the
  * share of time used from the day it was made to its due date: On Track when hoursDone is at least
  * targetHours times (days passed / days in all), Behind otherwise; pace is blank unless the status
- * is Active, and On Track when there is no due date.
+ * is Active, and On Track when there is no due date. A46: every answer works a requirement's status
+ * out: Closed when saved Closed; Met when saved Met or its approved hours reach the target; Overdue
+ * when its due date has passed short of the target; otherwise Active. The letter still saves Met.
  *
  * Each part is built by one task card as a class in force-app/core/groups/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -25,6 +27,30 @@ public inherited sharing class PW_GroupsServices {
      */
     public static PW_IGroupsGroupsService groups() {
         return (PW_IGroupsGroupsService) PW_ServiceRegistry.resolve('PW_GroupsGroupsService', PW_GroupsGroupsServiceStub.class);
+    }
+
+    /**
+     * The Directory part: staff list groups and open one with its members (A22).
+     * @return PW_GroupsDirectoryService once it is built, else its generated stub
+     */
+    public static PW_IGroupsDirectoryService directory() {
+        return (PW_IGroupsDirectoryService) PW_ServiceRegistry.resolve('PW_GroupsDirectoryService', PW_GroupsDirectoryServiceStub.class);
+    }
+
+    /**
+     * The Rollup part: the nightly group hours roll-up (A35).
+     * @return PW_GroupsRollupService once it is built, else its generated stub
+     */
+    public static PW_IGroupsRollupService rollup() {
+        return (PW_IGroupsRollupService) PW_ServiceRegistry.resolve('PW_GroupsRollupService', PW_GroupsRollupServiceStub.class);
+    }
+
+    /**
+     * The Roster part: staff take members out of a group from its record (A36).
+     * @return PW_GroupsRosterService once it is built, else its generated stub
+     */
+    public static PW_IGroupsRosterService roster() {
+        return (PW_IGroupsRosterService) PW_ServiceRegistry.resolve('PW_GroupsRosterService', PW_GroupsRosterServiceStub.class);
     }
 
     /**

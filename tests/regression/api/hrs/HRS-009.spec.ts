@@ -27,6 +27,15 @@ test.describe('HRS-009 Run your shift as a shift lead', () => {
         // And no roster for Sunday Pantry is shown
     });
 
+    test.fixme("A lead picks today's shift from the shifts they lead @card:HRS-009", { tag: '@api' }, async () => {
+        // Tags: @card:HRS-009 @api @ui @op:Assignment.listMyLedShifts @op:Assignment.listLedRoster @lead
+        // Given Shifts "Saturday Food Sort" today and "Tuesday Pantry" in 3 days whose Lead Volunteer is "Lee Grant"
+        // And Lee is signed in with lead tools
+        // When Lee clicks Lead tools
+        // Then the page lists "Saturday Food Sort" and then "Tuesday Pantry", from Assignment.listMyLedShifts for the next 7 days
+        // And clicking "Saturday Food Sort" opens its roster
+    });
+
     test.fixme('A lead logs impact and an incident @card:HRS-009', { tag: '@api' }, async () => {
         // Tags: @card:HRS-009 @api @ui @op:Impact.listActiveMetricsForLead @op:Impact.logLedImpact @op:Incidents.reportLedIncident @lead
         // Given an active Impact Metric "Pounds Sorted"

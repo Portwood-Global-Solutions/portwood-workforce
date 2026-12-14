@@ -41,6 +41,17 @@ private class PW_ConsoleInsightsResourceTest {
     }
 
     @IsTest
+    static void getFeatureSwitchesAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('getFeatureSwitches', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'getFeatureSwitches should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_FeatureSwitchViewDto>{ new PW_FeatureSwitchViewDto() }), response.responseBody.toString(), 'getFeatureSwitches should answer with the JSON of its result');
+            Assert.areEqual('getFeatureSwitches', RECORDER.operation, 'The resource should hand getFeatureSwitches to its part');
+        }
+    }
+
+    @IsTest
     static void getHomeTodosAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -137,7 +148,7 @@ private class PW_ConsoleInsightsResourceTest {
     }
 
     @IsTest
-    static void getHomeTodosKeepsEachErrorStatus() {
+    static void getFeatureSwitchesKeepsEachErrorStatus() {
         useDoubles();
         Map<String, Integer> statusOf = new Map<String, Integer>{
             'PW_Error_Ins_Range_Too_Long' => 400,
@@ -149,7 +160,7 @@ private class PW_ConsoleInsightsResourceTest {
         System.runAs(runner()) {
             for (String labelKey : statusOf.keySet()) {
                 RECORDER.failure = new PW_Exception('Refused in a test').withLabelKey(labelKey);
-                RestResponse response = post('getHomeTodos', new Map<String, Object>());
+                RestResponse response = post('getFeatureSwitches', new Map<String, Object>());
                 Assert.areEqual(statusOf.get(labelKey), response.statusCode, labelKey + ' should answer its own status');
                 Assert.areEqual(labelKey, PW_RestTestSupport.labelOf(response), 'The answer should carry the label key');
             }
@@ -157,6 +168,15 @@ private class PW_ConsoleInsightsResourceTest {
     }
 
     private class HomeDouble implements PW_IInsightsHomeService {
+        /**
+         * Records Insights.getFeatureSwitches and answers with a sample.
+         * @return one entry per item: one part of Portwood and whether it is on, for the Console
+         *     menu (A31).
+         */
+        public List<PW_FeatureSwitchViewDto> getFeatureSwitches() {
+            return (List<PW_FeatureSwitchViewDto>) RECORDER.answer('getFeatureSwitches', new List<Object>(), new List<PW_FeatureSwitchViewDto>{ new PW_FeatureSwitchViewDto() });
+        }
+
         /**
          * Records Insights.getHomeTodos and answers with a sample.
          * @return one entry per item: one line on the Console Home to-do list, with the wizard its

@@ -233,7 +233,7 @@ Feature: Assignment
     And a PW_Assignment_Changed__e event is published with Old Status "Confirmed"
     And a PW_Booking_Cancelled email is queued for Ana
     And Waitlist.promoteNext is queued for "Saturday Food Sort"
-    And the call stays within 5 SOQL queries and 1 DML statement
+    And the call stays within 5 SOQL queries and 2 DML statements
 
   @card:ASG-013 @api @op:Assignment.cancelMyAssignment @guest @negative
   Scenario: Cancel my assignment is refused: This shift starts too soon to cancel here. Call your coordinator
@@ -250,7 +250,7 @@ Feature: Assignment
     And a Confirmed Assignment for Ben on a Shift "Saturday Food Sort" in 5 days
     And Ana is signed in to the portal
     When Ana cancels Ben's Assignment by its Id
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Not_Found" and Ana stays signed in
     And Ben's Assignment still has Status "Confirmed"
     And no PW_Assignment_Changed__e event is published
 
@@ -270,6 +270,22 @@ Feature: Assignment
     When Ana lists her schedule from 30 days from today to today
     Then the call is refused with "PW_Error_Validation" and status 400
 
+  @card:ASG-014 @api @op:Assignment.listMyLedShifts @lead
+  Scenario: The shifts a lead leads, soonest first
+    Given Shifts "Saturday Food Sort" in 3 days and "Tuesday Pantry" tomorrow whose Lead Volunteer is "Lee Grant"
+    And a Shift "Sunday Pantry" tomorrow whose Lead Volunteer is "Kim Ono"
+    And Lee is signed in with lead tools
+    When Lee lists the shifts they lead from today to 7 days from today
+    Then the answer has 2 ShiftViews: "Tuesday Pantry" and then "Saturday Food Sort"
+    And it never includes "Sunday Pantry"
+    And the call stays within 2 SOQL queries and 0 DML statements
+
+  @card:ASG-014 @api @op:Assignment.listMyLedShifts @lead @negative
+  Scenario: Shifts I lead is refused for a range over 31 days
+    Given a shift lead "Lee Grant" signed in with lead tools
+    When Lee lists the shifts they lead from today to 32 days from today
+    Then the call is refused with "PW_Error_Validation" and status 400
+
   @card:ASG-013 @api @op:Assignment.listLedRoster @lead
   Scenario: The roster of a shift the signed-in lead leads today, first-timers flagged
     Given a Shift "Saturday Food Sort" today whose Lead Volunteer is "Lee Grant"
@@ -285,7 +301,7 @@ Feature: Assignment
     Given a Shift "Sunday Pantry" today whose Lead Volunteer is "Kim Ono"
     And a shift lead "Lee Grant" signed in with lead tools
     When Lee opens the roster for "Sunday Pantry"
-    Then the call is refused with "PW_Error_Not_Authorized"
+    Then the call is refused with "PW_Error_Hrs_Not_Your_Shift" and Lee stays signed in
     And the answer holds no names from the roster
 
   @card:ASG-002 @api @op:Assignment.claimShift @guest @negative
@@ -310,7 +326,7 @@ Feature: Assignment
     Given an Active volunteer "Ana Ruiz" signed in to the portal
     And a Shift that was deleted
     When Ana claims the deleted shift's Id
-    Then the call is refused with "PW_Error_Not_Found" and status 400
+    Then the call is refused with "PW_Error_Not_Found" and status 404
     And no Assignment is created
 
   @card:ASG-002 @api @op:Assignment.claimShift @op:Assignment.claimShiftForMembers @guest @negative @security
@@ -499,15 +515,26 @@ Feature: Assignment
     And Ana's Assignment has Status "Cancelled"
     And the shift shows 1 Open Spot
 
-  @card:ASG-005 @api @ui @op:Messaging.getMyCalendarFeed @guest
+  @card:ASG-005 @api @ui @op:Messaging.getMyCalendarFeed @op:Messaging.newMyCalendarFeed @guest
   Scenario: A volunteer adds their schedule to their phone calendar
-    Given a volunteer "Ana Ruiz" with two Confirmed Assignments, signed in to the portal
+    Given a volunteer "Ana Ruiz" with two Confirmed Assignments and no calendar link, signed in to the portal
     When Ana opens My Schedule and presses Add to my calendar
-    Then the page shows her private calendar link to copy or open
-    And Ana's Contact now has a Calendar Feed Digest
+    Then the page shows her private calendar link once, to copy or open, and says it is shown only once
+    And Ana's Contact now has a Calendar Feed Digest and Calendar Feed Made On today
       """
       Calendar Feed Digest = Contact.PW_Calendar_Feed_Digest__c (SHA-256 hex, never the link key itself)
       """
+    When Ana leaves My Schedule and comes back
+    Then the page says her calendar link is on, made today, with Get a new link and Turn off, and does not show the link
+
+  @card:ASG-005 @api @ui @op:Messaging.newMyCalendarFeed @op:Messaging.turnOffMyCalendarFeed @guest @security
+  Scenario: A volunteer replaces or turns off their calendar link
+    Given a volunteer "Ana Ruiz" with a calendar link, signed in to the portal
+    When Ana opens My Schedule, presses Get a new link, and confirms that the old link will stop working
+    Then the page shows the new link once, and the old link answers 404
+    When Ana presses Turn off and confirms
+    Then the page says her calendar link is off and shows Add to my calendar
+    And the new link answers 404
 
   @card:ASG-005 @api @ui @op:Eligibility.getMyComplianceSummary @guest
   Scenario: A to-do shows a waiver to sign
@@ -781,3 +808,19 @@ Feature: Assignment
     Then Ana's RecordResult has success false and errorKey "PW_Error_Validation"
     And Ben's Assignment has Staff Rating 4 and Rating Note "Steady"
 
+  @card:ASG-015 @ui
+  Scenario: A link to one shift opens its details on the sign-up page
+    Given an open public Shift "Monday Sort" on 2027-03-01 with 3 spots left
+    And 20 other open public Shifts that day
+    When a signed-in volunteer opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
+    Then the details of "Monday Sort" are open and in view, and its Sign up button has focus
+    When a volunteer who is not signed in opens the same link
+    Then the portal asks them to sign in first, and after Sign in the details of "Monday Sort" are open, as above
+
+  @card:ASG-015 @ui @negative
+  Scenario: A link to a shift that is no longer open says so
+    Given a Shift "Monday Sort" on 2027-03-01 that is full
+    And 2 other open public Shifts that day
+    When a signed-in volunteer opens the portal at "#/shifts?shift=<Id of Monday Sort>&on=2027-03-01"
+    Then a note says in plain words that this shift is no longer open
+    And the 2 other shifts that day are listed

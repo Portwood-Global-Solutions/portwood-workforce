@@ -14,8 +14,9 @@ private class PW_IncidentsContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_IncidentsSafetyService', new PW_IncidentsSafetyServiceStub());
-        PW_ServiceRegistry.setOverride('PW_IncidentsSurveysService', new PW_IncidentsSurveysServiceStub());
+        for (String part : new List<String>{ 'Safety', 'Surveys' }) {
+            PW_ServiceRegistry.setOverride('PW_Incidents' + part + 'Service', Type.forName('PW_Incidents' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
