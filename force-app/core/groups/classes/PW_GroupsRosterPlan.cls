@@ -56,7 +56,8 @@ public inherited sharing class PW_GroupsRosterPlan {
             }
         }
         // With no minor staying, every asked adult may leave.
-        decideAdults(record, inAskedOrder(askedAdults), minorsLeft > 0 ? adultsLeft : askedAdults.size() + 1);
+        Integer adultsForMinors = minorsLeft > 0 ? adultsLeft : askedAdults.size() + 1;
+        decideAdults(record, inAskedOrder(askedAdults), adultsForMinors);
     }
 
     /**
@@ -88,7 +89,7 @@ public inherited sharing class PW_GroupsRosterPlan {
         List<PW_Group_Member__c> ordered = new List<PW_Group_Member__c>();
         for (Id memberId : askedOrder) {
             if (members.containsKey(memberId)) {
-                ordered.add(members.remove(memberId));
+                ordered.add(members.get(memberId));
             }
         }
         return ordered;
