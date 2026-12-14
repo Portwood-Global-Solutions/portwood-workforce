@@ -1,11 +1,13 @@
 import { createElement } from 'lwc';
 import * as recordApi from 'lightning/uiRecordApi';
 import addMembers from '@salesforce/apex/PW_GroupsController.addMembers';
+import getGroup from '@salesforce/apex/PW_GroupsController.getGroup';
 import getPartnerReport from '@salesforce/apex/PW_GroupsController.getPartnerReport';
 import PwGroupMembers, { yearOf } from 'c/pwGroupMembers';
 import fixtures from '../../../uiBundles/PW_Console/src/api/mocks/fixtures.json';
 
 jest.mock('@salesforce/apex/PW_GroupsController.addMembers', () => ({ default: jest.fn() }), { virtual: true });
+jest.mock('@salesforce/apex/PW_GroupsController.getGroup', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex/PW_GroupsController.getPartnerReport', () => ({ default: jest.fn() }), {
     virtual: true
 });
@@ -39,8 +41,21 @@ function member(index, overrides = {}) {
     };
 }
 
+/** The group's members as the server has them; getGroup lists them and a save adds to them. */
+let server = [];
+
+/** addMembers answers with these members and the server keeps them, as Groups.addMembers does. */
+function answerSave(answer) {
+    addMembers.mockImplementation(async () => {
+        const byContact = new Map(server.map((row) => [row.contactId, row]));
+        answer.forEach((row) => byContact.set(row.contactId, row));
+        server = [...byContact.values()];
+        return answer;
+    });
+}
+
 async function settle() {
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 10; i += 1) {
         // Lets promise chains and re-renders finish.
         await Promise.resolve();
     }
@@ -76,6 +91,14 @@ async function pick(element, contactId, name, role = 'Member') {
 }
 
 describe('c-pw-group-members', () => {
+    beforeEach(() => {
+        server = [];
+        getGroup.mockImplementation(async () => ({
+            details: { ...fixtures.samples.GroupView, groupId: GROUP_ID },
+            members: [...server]
+        }));
+    });
+
     afterEach(() => {
         while (document.body.firstChild) {
             document.body.removeChild(document.body.firstChild);
@@ -92,7 +115,7 @@ describe('c-pw-group-members', () => {
     });
 
     it('adds Ana and Ben to a group in one save', async () => {
-        addMembers.mockResolvedValue([
+        answerSave([
             member(1, { contactId: ANA, name: 'Ana Ruiz' }),
             member(2, { contactId: BEN, name: 'Ben Ortiz', role: 'Minor', minor: true, waiverCurrent: false })
         ]);
@@ -123,7 +146,7 @@ describe('c-pw-group-members', () => {
     });
 
     it('sends addMembers exactly { groupId, members: [{ contactId, role }] } and nothing else', async () => {
-        addMembers.mockResolvedValue([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
+        answerSave([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
         const element = mount();
         await pick(element, ANA, 'Ana Ruiz');
         button(element, 'Save 1').click();
@@ -138,8 +161,73 @@ describe('c-pw-group-members', () => {
         expect(typeof params.members[0].contactId).toBe('string');
     });
 
+    describe('lists everyone in the group, before and after a save', () => {
+        const MARIA = member(10, { name: 'Maria Rivera', role: 'Leader' });
+        const LEO = member(11, { name: 'Leo Rivera', role: 'Minor', minor: true, waiverCurrent: false });
+
+        it('lists Maria and Leo when the card opens, then Maria, Leo, and Ana after a save', async () => {
+            server = [MARIA, LEO];
+            answerSave([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
+            const element = mount();
+            await settle();
+            expect(getGroup).toHaveBeenCalledWith({ groupId: GROUP_ID });
+            expect(rowNames(element)).toEqual(['Maria Rivera', 'Leo Rivera']);
+            expect(element.shadowRoot.textContent).not.toContain('c.PW_Group_Members_Empty');
+            await pick(element, ANA, 'Ana Ruiz');
+            button(element, 'Save 1').click();
+            await settle();
+            expect(getGroup).toHaveBeenCalledTimes(2);
+            expect(rowNames(element)).toEqual(['Maria Rivera', 'Leo Rivera', 'Ana Ruiz']);
+            expect(element.shadowRoot.querySelector('caption').textContent.trim()).toBe('In the group (3)');
+        });
+
+        it('lists what the server has after a save, not only the answer', async () => {
+            server = [MARIA];
+            answerSave([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
+            const element = mount();
+            await settle();
+            server = [MARIA, LEO];
+            await pick(element, ANA, 'Ana Ruiz');
+            button(element, 'Save 1').click();
+            await settle();
+            expect(rowNames(element)).toEqual(['Maria Rivera', 'Leo Rivera', 'Ana Ruiz']);
+        });
+
+        it('says it is loading until getGroup answers, and only then that no one is in the group', async () => {
+            let answer;
+            getGroup.mockImplementation(
+                () =>
+                    new Promise((resolve) => {
+                        answer = resolve;
+                    })
+            );
+            const element = mount();
+            await settle();
+            expect(element.shadowRoot.textContent).toContain('c.PW_Group_Members_Loading');
+            expect(element.shadowRoot.textContent).not.toContain('c.PW_Group_Members_Empty');
+            answer({ details: fixtures.samples.GroupView, members: [] });
+            await settle();
+            expect(element.shadowRoot.textContent).not.toContain('c.PW_Group_Members_Loading');
+            expect(element.shadowRoot.textContent).toContain('c.PW_Group_Members_Empty');
+        });
+
+        it('shows the message getGroup fails with', async () => {
+            getGroup.mockRejectedValue({ body: { message: 'That group is gone.' } });
+            const element = mount();
+            await settle();
+            expect(element.shadowRoot.querySelector('[role="alert"]').textContent.trim()).toBe('That group is gone.');
+            expect(rowNames(element)).toEqual([]);
+        });
+
+        it('does not read a group on a company record', async () => {
+            mount({ recordId: ACCOUNT_ID, objectApiName: 'Account' });
+            await settle();
+            expect(getGroup).not.toHaveBeenCalled();
+        });
+    });
+
     it('never lists a person twice', async () => {
-        addMembers.mockResolvedValue([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
+        answerSave([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
         const element = mount();
         await pick(element, ANA, 'Ana Ruiz');
         await pick(element, ANA, 'Ana Ruiz', 'Leader');
@@ -194,7 +282,7 @@ describe('c-pw-group-members', () => {
     });
 
     it('a list of 200 members from addMembers renders and pages', async () => {
-        addMembers.mockResolvedValue(Array.from({ length: 200 }, (_, index) => member(index)));
+        answerSave(Array.from({ length: 200 }, (_, index) => member(index)));
         const element = mount();
         await pick(element, ANA, 'Ana Ruiz');
         button(element, 'Save 1').click();
@@ -215,7 +303,7 @@ describe('c-pw-group-members', () => {
     });
 
     it('passes the accessibility check with 200 members and keyboard-reachable controls', async () => {
-        addMembers.mockResolvedValue(Array.from({ length: 200 }, (_, index) => member(index)));
+        answerSave(Array.from({ length: 200 }, (_, index) => member(index)));
         const element = mount({ pageSize: 25 });
         await pick(element, ANA, 'Ana Ruiz');
         button(element, 'Save 1').click();

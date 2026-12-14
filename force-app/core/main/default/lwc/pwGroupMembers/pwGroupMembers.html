@@ -86,6 +86,7 @@
                 <div lwc:if={errorMessage} role="alert" class="slds-text-color_error slds-var-m-top_small">
                     {errorMessage}
                 </div>
+                <p lwc:if={membersLoading} role="status" class="slds-var-m-top_small">{labels.loading}</p>
                 <p lwc:if={isEmpty} class="slds-var-m-top_small">{labels.empty}</p>
                 <template lwc:if={hasMembers}>
                     <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-var-m-top_small">

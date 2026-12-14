@@ -2,15 +2,17 @@
 // Retake: npm run docs:screenshots -- --org <alias> --article add-members-from-a-group-record
 // The org needs the Portwood Group Members card on the Group and Account record pages, the
 // sample data (a group and contacts), and a Corporate Partner account. Step 3 presses Save, so it
-// adds one sample contact to the first group; a rerun adds no one twice.
+// adds one sample contact to Acme Logistics Team; a rerun adds no one twice.
 
 import { test } from '../lib/fixtures.ts';
 import { captureStep } from '../lib/capture.ts';
 import { orgRequestContext } from '../lib/org-auth.ts';
 
 const SLUG = 'add-members-from-a-group-record';
-const FIRST_GROUP = 'SELECT Id FROM PW_Volunteer_Group__c ORDER BY CreatedDate LIMIT 1';
-const FIRST_PARTNER = 'SELECT Id FROM Account WHERE PW_Is_Corporate_Partner__c = true ORDER BY CreatedDate LIMIT 1';
+// The seed creates its records with one timestamp, so pick them by name for the same record each run.
+const SAMPLE_GROUP = "SELECT Id FROM PW_Volunteer_Group__c WHERE Name = 'Acme Logistics Team' LIMIT 1";
+const SAMPLE_PARTNER =
+    "SELECT Id FROM Account WHERE Name = 'Kestrel Printing' AND PW_Is_Corporate_Partner__c = true LIMIT 1";
 
 test(`add members from a group record @article:${SLUG}`, async ({ page, org, playwright }) => {
     const card = page.locator('c-pw-group-members');
@@ -27,8 +29,8 @@ test(`add members from a group record @article:${SLUG}`, async ({ page, org, pla
         }
         return id;
     };
-    const groupId = await firstId(FIRST_GROUP, 'Volunteer Group');
-    const partnerId = await firstId(FIRST_PARTNER, 'Corporate Partner account');
+    const groupId = await firstId(SAMPLE_GROUP, 'Acme Logistics Team group');
+    const partnerId = await firstId(SAMPLE_PARTNER, 'Kestrel Printing partner account');
     await api.dispose();
 
     await org.open(`{{org}}/lightning/r/PW_Volunteer_Group__c/${groupId}/view`);

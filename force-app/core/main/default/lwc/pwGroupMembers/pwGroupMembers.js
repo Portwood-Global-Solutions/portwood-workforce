@@ -2,6 +2,7 @@ import { LightningElement, api, wire } from 'lwc';
 import { getRecord, getFieldValue } from 'lightning/uiRecordApi';
 import CONTACT_NAME from '@salesforce/schema/Contact.Name';
 import addMembers from '@salesforce/apex/PW_GroupsController.addMembers';
+import getGroup from '@salesforce/apex/PW_GroupsController.getGroup';
 import getPartnerReport from '@salesforce/apex/PW_GroupsController.getPartnerReport';
 import title from '@salesforce/label/c.PW_Group_Members_Title';
 import intro from '@salesforce/label/c.PW_Group_Members_Intro';
@@ -118,6 +119,8 @@ export default class PwGroupMembers extends LightningElement {
     notice = null;
     errorMessage = null;
     partner = undefined;
+    /** True once the group's members have been read from Groups.getGroup (or that read failed). */
+    membersLoaded = false;
 
     @wire(getRecord, { recordId: '$pickedId', fields: [CONTACT_NAME] })
     picked;
@@ -175,7 +178,11 @@ export default class PwGroupMembers extends LightningElement {
     }
 
     get isEmpty() {
-        return !this.hasMembers && !this.hasPicks;
+        return this.membersLoaded && !this.hasMembers && !this.hasPicks;
+    }
+
+    get membersLoading() {
+        return !this.isCompany && !this.membersLoaded;
     }
 
     get membersCaption() {
@@ -239,6 +246,24 @@ export default class PwGroupMembers extends LightningElement {
         };
     }
 
+    connectedCallback() {
+        if (!this.isCompany && this.recordId) {
+            this.loadMembers();
+        }
+    }
+
+    /** Lists everyone in the group, from Groups.getGroup. */
+    async loadMembers() {
+        try {
+            const detail = await getGroup({ groupId: this.recordId });
+            this.members = detail?.members ?? [];
+        } catch (error) {
+            this.errorMessage = messageOf(error);
+        } finally {
+            this.membersLoaded = true;
+        }
+    }
+
     handlePerson(event) {
         this.pickedId = event.detail?.recordId ?? null;
     }
@@ -290,9 +315,12 @@ export default class PwGroupMembers extends LightningElement {
             this.notice = saved;
         } catch (error) {
             this.errorMessage = messageOf(error);
-        } finally {
             this.busy = false;
+            return;
         }
+        // Read the group again so the list shows everyone, old and new, as the server has them.
+        await this.loadMembers();
+        this.busy = false;
     }
 
     async handlePartnerReport() {

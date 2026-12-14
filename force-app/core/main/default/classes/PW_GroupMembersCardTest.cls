@@ -65,6 +65,47 @@ private class PW_GroupMembersCardTest {
         }
     }
 
+    /** Answers getGroup with a group of the given size, as the Directory part would. */
+    private class ListingDirectory implements PW_IGroupsDirectoryService {
+        Id askedFor;
+        Integer size;
+
+        ListingDirectory(Integer size) {
+            this.size = size;
+        }
+
+        /**
+         * Not used by the card.
+         * @param sortBy unused
+         * @param afterGroupId unused
+         * @return never returns
+         */
+        public List<PW_GroupViewDto> listGroups(String sortBy, Id afterGroupId) {
+            throw new IllegalArgumentException('listGroups is not part of the members card');
+        }
+
+        /**
+         * Lists size members for the group.
+         * @param groupId the group
+         * @return the group and its members
+         */
+        public PW_GroupDetailDto getGroup(Id groupId) {
+            askedFor = groupId;
+            PW_GroupDetailDto detail = new PW_GroupDetailDto();
+            detail.details = new PW_GroupViewDto();
+            detail.details.groupId = groupId;
+            detail.members = new List<PW_GroupMemberViewDto>();
+            for (Integer serial = 1; serial <= size; serial++) {
+                PW_GroupMemberViewDto row = new PW_GroupMemberViewDto();
+                row.contactId = PW_GroupMembersCardTest.fakeId(Contact.SObjectType, serial);
+                row.name = 'Person ' + serial;
+                row.role = PW_GroupMembersCardTest.ROLE_MEMBER;
+                detail.members.add(row);
+            }
+            return detail;
+        }
+    }
+
     private static User runner() {
         return new User(Id = UserInfo.getUserId());
     }
@@ -172,6 +213,36 @@ private class PW_GroupMembersCardTest {
                 Assert.areEqual(contactIds[index], members[index].contactId, 'Each contact Id should land in order');
                 Assert.areEqual(ROLE_MEMBER, members[index].role, 'Each role should land');
             }
+        }
+    }
+
+    @IsTest
+    static void theCardReadsEveryoneInTheGroupThroughTheController() {
+        System.runAs(runner()) {
+            ListingDirectory directory = new ListingDirectory(6);
+            PW_ServiceRegistry.setOverride('PW_GroupsDirectoryService', directory);
+            Id groupId = fakeId(PW_Volunteer_Group__c.SObjectType, 1);
+
+            Test.startTest();
+            PW_GroupDetailDto detail = PW_GroupsController.getGroup(groupId);
+            Test.stopTest();
+
+            Assert.areEqual(groupId, directory.askedFor, 'The card should ask for its own group');
+            Assert.areEqual(6, detail.members.size(), 'The card should get every member of the group');
+            Assert.areEqual('Person 1', detail.members[0].name, 'Each member should come with a name');
+        }
+    }
+
+    @IsTest
+    static void aGroupOfTwoHundredComesBackWhole() {
+        System.runAs(runner()) {
+            PW_ServiceRegistry.setOverride('PW_GroupsDirectoryService', new ListingDirectory(BULK_SIZE));
+
+            Test.startTest();
+            PW_GroupDetailDto detail = PW_GroupsController.getGroup(fakeId(PW_Volunteer_Group__c.SObjectType, 2));
+            Test.stopTest();
+
+            Assert.areEqual(BULK_SIZE, detail.members.size(), 'All 200 members should reach the card');
         }
     }
 }
