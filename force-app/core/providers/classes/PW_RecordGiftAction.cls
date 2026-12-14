@@ -1,8 +1,9 @@
 /**
  * The Flow action a donation adapter answers with: it stores gifts from the donation slot. It is
  * the only way gifts come in from a provider; Portwood has no web endpoint for them. Takes any
- * number of gifts and passes them to `ProviderSlots.recordGifts` 200 at a time. Gifts are saved as
- * the user the Flow runs as, in user mode.
+ * number of gifts and passes them to `ProviderSlots.recordGifts` 200 at a time. The user the Flow
+ * runs as must hold the PW_Provider_Intake custom permission; without it every gift is refused with
+ * PW_Error_Not_Authorized before anything is read.
  */
 public with sharing class PW_RecordGiftAction {
     /**
@@ -17,6 +18,12 @@ public with sharing class PW_RecordGiftAction {
     )
     public static List<Result> record(List<Request> requests) {
         List<Result> outcomes = new List<Result>();
+        if (!FeatureManagement.checkPermission(PW_ProviderSlotsSlotsService.INTAKE_PERMISSION)) {
+            for (Integer i = 0; i < requests.size(); i++) {
+                outcomes.add(outcome(null, false, PW_Exception.LABEL_NOT_AUTHORIZED));
+            }
+            return outcomes;
+        }
         List<PW_GiftInputDto> chunk = new List<PW_GiftInputDto>();
         for (Request request : requests) {
             chunk.add(request.toDto());
