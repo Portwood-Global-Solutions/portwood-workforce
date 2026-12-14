@@ -100,6 +100,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [See a person's schedule in the Console](see-a-person-schedule-in-the-console.md) | coordinator | assignment | 2 |
 | [Set up a Portwood Workforce development org](set-up-a-development-org.md) | contributor | platform | 9 |
 | [Set up chapters](set-up-chapters.md) | admin | chapters | 7 |
+| [Set up Portwood](set-up-portwood.md) | admin | setup | 7 |
 | [Start a new program](start-a-new-program.md) | coordinator | scheduling | 4 |
 | [Start your day on the Console Home page](start-your-day-on-the-console-home-page.md) | coordinator | insights | 4 |
 

@@ -1263,6 +1263,83 @@
         }
       ]
     },
+    "set-up-portwood": {
+      "title": "Set up Portwood",
+      "audience": "admin",
+      "module": "setup",
+      "cards": [
+        "SET-004"
+      ],
+      "prerequisites": [],
+      "next": "change-portwood-settings",
+      "resource": "PW_Help_set_up_portwood",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Set up Portwood",
+          "instruction": "Click Setup, then Set up Portwood.",
+          "image": "images/set-up-portwood/step-01.png",
+          "alt": "Step 1: The Set up Portwood steps open at the first question.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 2,
+          "title": "Name your organization",
+          "instruction": "Type your organization name, pick your time zone, and click Next.",
+          "image": "images/set-up-portwood/step-02.png",
+          "alt": "Step 2: The Your organization step asks for the name and the time zone.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 3,
+          "title": "Pick how volunteers sign in",
+          "instruction": "Pick Magic link or Salesforce logins and click Next.",
+          "image": "images/set-up-portwood/step-03.png",
+          "alt": "Step 3: The sign-in step shows Magic link and Salesforce logins.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 4,
+          "title": "Give your staff their jobs",
+          "instruction": "Pick a job for each person who uses Portwood and click Next.",
+          "image": "images/set-up-portwood/step-04.png",
+          "alt": "Step 4: The Your team step lists your staff with a job for each one.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 5,
+          "title": "Turn on the portal",
+          "instruction": "Turn on Digital Experiences in Salesforce Setup, then click Check it worked and Next.",
+          "image": "images/set-up-portwood/step-05.png",
+          "alt": "Step 5: The portal step asks if your volunteer portal is on and has a Check it worked button.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 6,
+          "title": "Choose sample data",
+          "instruction": "Pick how much sample data you want, or none, and click Next.",
+          "image": "images/set-up-portwood/step-06.png",
+          "alt": "Step 6: The sample data step lists the sizes you can pick.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        },
+        {
+          "number": 7,
+          "title": "Check and publish",
+          "instruction": "Check your answers and click Publish.",
+          "image": "images/set-up-portwood/step-07.png",
+          "alt": "Step 7: The last step lists your answers with the Publish button.",
+          "link": "/app/c__PW_Console#/setup",
+          "linkLabel": "Set up Portwood"
+        }
+      ]
+    },
     "start-a-new-program": {
       "title": "Start a new program",
       "audience": "coordinator",
@@ -1701,6 +1778,36 @@
       {
         "slug": "change-portwood-settings",
         "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/setup": [
+      {
+        "slug": "set-up-portwood",
+        "step": 1
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 2
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 3
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 4
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 5
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 6
+      },
+      {
+        "slug": "set-up-portwood",
+        "step": 7
       }
     ],
     "/app/c__PW_Console#/shifts/roster": [
