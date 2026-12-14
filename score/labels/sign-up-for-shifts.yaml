@@ -62,6 +62,12 @@ signUp.spotsLeft:
   es_review: true
   description: How many people the shift still needs.
 
+signUp.spots.noLimit:
+  en: No limit
+  es: Sin límite
+  es_review: true
+  description: Spots left for a drop-in (Open-Ended) shift, which is never full.
+
 signUp.place.none:
   en: Place to be set
   es: Lugar por confirmar

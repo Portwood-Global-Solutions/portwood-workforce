@@ -208,8 +208,9 @@ describe('SignUpForShiftsScreen', () => {
             Promise.resolve([
               sample('EligibilityResult', {
                 shiftId: SHIFT.shiftId,
-                eligible: false,
-                reasons: [reason({ code: 'CapacityFull' })],
+                // Live contract: CapacityFull never blocks; the person may join the line.
+                eligible: true,
+                reasons: [reason({ code: 'CapacityFull', blocking: false })],
               }),
             ]),
           'Assignment.claimShift': () =>
@@ -248,6 +249,34 @@ describe('SignUpForShiftsScreen', () => {
     ).toEqual({
       shiftId: SHIFT.shiftId,
     });
+  });
+
+  it('shows an Open-Ended shift (no spots count) as No limit and never full', async () => {
+    const dropIn = { ...SHIFT, spotsLeft: null };
+    const { transport, user } = setup({
+      options: {
+        handlers: {
+          'ShiftGeneration.listOpenShifts': () => Promise.resolve([dropIn]),
+        },
+      },
+    });
+    expect(
+      await screen.findByText(en['signUp.spots.noLimit'])
+    ).toBeInTheDocument();
+    await openShift(user);
+    const signUp = await screen.findByRole('button', { name: 'Sign up' });
+    expect(screen.getByText(en['signUp.spots.noLimit'])).toBeInTheDocument();
+    expect(screen.queryByText(en['signUp.details.full'])).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Join the waitlist' })
+    ).toBeNull();
+    await user.click(signUp);
+    expect(
+      await screen.findByText(en['signUp.done.title'])
+    ).toBeInTheDocument();
+    expect(
+      transport.calls.find(call => call.key === 'Assignment.claimShift')?.input
+    ).toEqual({ shiftId: SHIFT.shiftId });
   });
 
   it('falls back to the waitlist position from the claim when the place cannot be read', async () => {

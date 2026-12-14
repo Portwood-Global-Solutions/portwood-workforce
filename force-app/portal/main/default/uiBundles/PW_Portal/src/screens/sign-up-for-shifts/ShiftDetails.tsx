@@ -12,6 +12,7 @@ import { Button, Card, CheckboxField, Heading, Notice } from '@/ui';
 import {
   errorKey,
   formatShiftTime,
+  isFull,
   isSignedOut,
   reasonActionKey,
   reasonKey,
@@ -167,9 +168,7 @@ export function ShiftDetails({
   const blocking = reasons.filter(
     reason => reason.blocking && reason.code !== 'CapacityFull'
   );
-  const full =
-    shift.spotsLeft <= 0 ||
-    reasons.some(reason => reason.blocking && reason.code === 'CapacityFull');
+  const full = isFull(shift, reasons);
   const eligible = check.state === 'ready' && check.result?.eligible === true;
   const canAct =
     check.state === 'ready' &&
@@ -195,7 +194,11 @@ export function ShiftDetails({
           </>
         )}
         <dt>{t('signUp.column.spots')}</dt>
-        <dd>{plural('signUp.spotsLeft', shift.spotsLeft)}</dd>
+        <dd>
+          {shift.spotsLeft == null
+            ? t('signUp.spots.noLimit')
+            : plural('signUp.spotsLeft', shift.spotsLeft)}
+        </dd>
       </dl>
 
       {check.state === 'checking' && (
