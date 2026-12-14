@@ -31,7 +31,7 @@ public with sharing class PW_GroupsRosterService implements PW_IGroupsRosterServ
                 .withLabelKey(LABEL_TOO_MANY);
         }
         Map<Id, String> refusals = new Map<Id, String>();
-        PW_GroupsRosterPlan plan = new PW_GroupsRosterPlan(new Set<Id>(asked));
+        PW_GroupsRosterPlan plan = new PW_GroupsRosterPlan(asked);
         if (!asked.isEmpty() && Schema.SObjectType.PW_Group_Member__c.isAccessible()) {
             plan.decide(visibleGroups(new Set<Id>(asked)));
             refusals.putAll(plan.refusals);

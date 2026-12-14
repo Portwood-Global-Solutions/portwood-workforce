@@ -5,6 +5,7 @@
  * Needing a Guardian.
  */
 public inherited sharing class PW_GroupsRosterPlan {
+    private final List<Id> askedOrder;
     private final Set<Id> askedIds;
     /** The asked members the user can see. */
     public final Set<Id> found = new Set<Id>();
@@ -17,10 +18,11 @@ public inherited sharing class PW_GroupsRosterPlan {
 
     /**
      * Starts a plan for the members asked for.
-     * @param askedIds the Group Member Ids to take out
+     * @param askedIds the Group Member Ids to take out, in the order asked
      */
-    public PW_GroupsRosterPlan(Set<Id> askedIds) {
-        this.askedIds = askedIds;
+    public PW_GroupsRosterPlan(List<Id> askedIds) {
+        this.askedOrder = askedIds;
+        this.askedIds = new Set<Id>(askedIds);
     }
 
     /**
@@ -34,7 +36,7 @@ public inherited sharing class PW_GroupsRosterPlan {
     }
 
     private void decideGroup(PW_Volunteer_Group__c record) {
-        List<PW_Group_Member__c> askedAdults = new List<PW_Group_Member__c>();
+        Map<Id, PW_Group_Member__c> askedAdults = new Map<Id, PW_Group_Member__c>();
         Integer adultsLeft = 0;
         Integer minorsLeft = 0;
         for (PW_Group_Member__c member : record.PW_Members__r) {
@@ -50,11 +52,11 @@ public inherited sharing class PW_GroupsRosterPlan {
                 minorsLeft++;
             }
             if (isAsked && !isMinor(member)) {
-                askedAdults.add(member);
+                askedAdults.put(member.Id, member);
             }
         }
         // With no minor staying, every asked adult may leave.
-        decideAdults(record, askedAdults, minorsLeft > 0 ? adultsLeft : askedAdults.size() + 1);
+        decideAdults(record, inAskedOrder(askedAdults), minorsLeft > 0 ? adultsLeft : askedAdults.size() + 1);
     }
 
     /**
@@ -77,6 +79,19 @@ public inherited sharing class PW_GroupsRosterPlan {
                 leave(record, adult);
             }
         }
+    }
+
+    private List<PW_Group_Member__c> inAskedOrder(Map<Id, PW_Group_Member__c> members) {
+        if (members.size() < 2) {
+            return members.values();
+        }
+        List<PW_Group_Member__c> ordered = new List<PW_Group_Member__c>();
+        for (Id memberId : askedOrder) {
+            if (members.containsKey(memberId)) {
+                ordered.add(members.remove(memberId));
+            }
+        }
+        return ordered;
     }
 
     private void leave(PW_Volunteer_Group__c record, PW_Group_Member__c member) {
