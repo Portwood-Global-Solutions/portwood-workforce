@@ -76,19 +76,30 @@ public inherited sharing class PW_SwapsCoverageSettings {
      * @param jobId the batch job
      */
     public static void logFailedBatches(String source, Id jobId) {
-        List<AsyncApexJob> runs = [
+        for (AsyncApexJob run : [
             SELECT NumberOfErrors, TotalJobItems
             FROM AsyncApexJob
             WHERE Id = :jobId
             WITH SYSTEM_MODE
             LIMIT 1
-        ];
-        if (!runs.isEmpty() && runs[0].NumberOfErrors > 0) {
-            PW_ErrorLog.log(
-                source,
-                runs[0].NumberOfErrors + ' of ' + runs[0].TotalJobItems + ' batches failed',
-                PW_ErrorLog.SEVERITY_WARNING
-            );
+        ]) {
+            warnIfFailed(source, run.NumberOfErrors, run.TotalJobItems);
         }
+    }
+
+    /**
+     * Logs a warning when any batch of a job failed.
+     * @param source the job class name
+     * @param failed how many batches failed
+     * @param total how many batches ran
+     * @return true when a warning was logged
+     */
+    @TestVisible
+    private static Boolean warnIfFailed(String source, Integer failed, Integer total) {
+        if (failed == null || failed < 1) {
+            return false;
+        }
+        PW_ErrorLog.log(source, failed + ' of ' + total + ' batches failed', PW_ErrorLog.SEVERITY_WARNING);
+        return true;
     }
 }

@@ -18,7 +18,7 @@ private class PW_AutoFillJobTest {
     private static List<PW_Shift__c> openShiftsSoon(Integer count, Integer people) {
         List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
         for (Integer index = 0; index < count; index++) {
-            Datetime startsAt = Datetime.now().addHours(24 + index);
+            Datetime startsAt = Datetime.now().addHours(24).addMinutes(index * 30);
             rows.add(
                 new Map<SObjectField, Object>{
                     PW_Shift__c.PW_Start__c => startsAt,
@@ -92,6 +92,14 @@ private class PW_AutoFillJobTest {
                 [SELECT COUNT() FROM AsyncApexJob WHERE ApexClass.Name = 'PW_AutoFillJob' WITH SYSTEM_MODE],
                 'No batch was started'
             );
+        }
+    }
+
+    @IsTest
+    static void warnsOnlyWhenABatchFailed() {
+        System.runAs(coordinator()) {
+            Assert.isTrue(PW_SwapsCoverageSettings.warnIfFailed('PW_AutoFillJob', 2, 5), 'Two failed batches');
+            Assert.isFalse(PW_SwapsCoverageSettings.warnIfFailed('PW_AutoFillJob', 0, 5), 'None failed');
         }
     }
 }
