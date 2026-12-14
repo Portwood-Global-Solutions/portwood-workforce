@@ -730,6 +730,10 @@
         <name>PW_Error_Int_Bad_Field_Map</name>
     </customLabels>
     <customLabels>
+        <label>Esta persona está marcada como No asignar. Quita esa marca en su registro antes de aprobarla.</label>
+        <name>PW_Error_Int_Do_Not_Place</name>
+    </customLabels>
+    <customLabels>
         <label>Este formulario no está recibiendo solicitudes ahora.</label>
         <name>PW_Error_Int_Form_Closed</name>
     </customLabels>
@@ -1082,8 +1086,28 @@
         <name>PW_Group_Members_Column_Role</name>
     </customLabels>
     <customLabels>
+        <label>Sacar</label>
+        <name>PW_Group_Members_Column_Take_Out</name>
+    </customLabels>
+    <customLabels>
         <label>Exención</label>
         <name>PW_Group_Members_Column_Waiver</name>
+    </customLabels>
+    <customLabels>
+        <label>Su registro de persona se queda en Portwood. Puedes agregarle de nuevo después.</label>
+        <name>PW_Group_Members_Confirm_Body</name>
+    </customLabels>
+    <customLabels>
+        <label>Dejarle</label>
+        <name>PW_Group_Members_Confirm_No</name>
+    </customLabels>
+    <customLabels>
+        <label>¿Sacar a {0} del grupo?</label>
+        <name>PW_Group_Members_Confirm_Title</name>
+    </customLabels>
+    <customLabels>
+        <label>Sí, sacarle</label>
+        <name>PW_Group_Members_Confirm_Yes</name>
     </customLabels>
     <customLabels>
         <label>Nadie agregado todavía. Elige a una persona arriba para empezar.</label>
@@ -1188,6 +1212,18 @@
     <customLabels>
         <label>Guardado. Las personas de abajo están en el grupo.</label>
         <name>PW_Group_Members_Saved</name>
+    </customLabels>
+    <customLabels>
+        <label>Sacar</label>
+        <name>PW_Group_Members_Take_Out</name>
+    </customLabels>
+    <customLabels>
+        <label>Sacar a {0} del grupo</label>
+        <name>PW_Group_Members_Take_Out_For</name>
+    </customLabels>
+    <customLabels>
+        <label>{0} ya no está en el grupo.</label>
+        <name>PW_Group_Members_Taken_Out</name>
     </customLabels>
     <customLabels>
         <label>Miembros del grupo</label>

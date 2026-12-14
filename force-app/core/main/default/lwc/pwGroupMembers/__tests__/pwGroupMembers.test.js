@@ -3,11 +3,22 @@ import * as recordApi from 'lightning/uiRecordApi';
 import addMembers from '@salesforce/apex/PW_GroupsController.addMembers';
 import getGroup from '@salesforce/apex/PW_GroupsController.getGroup';
 import getPartnerReport from '@salesforce/apex/PW_GroupsController.getPartnerReport';
+import removeMembers from '@salesforce/apex/PW_GroupsController.removeMembers';
 import PwGroupMembers, { yearOf } from 'c/pwGroupMembers';
 import fixtures from '../../../uiBundles/PW_Console/src/api/mocks/fixtures.json';
 
 jest.mock('@salesforce/apex/PW_GroupsController.addMembers', () => ({ default: jest.fn() }), { virtual: true });
 jest.mock('@salesforce/apex/PW_GroupsController.getGroup', () => ({ default: jest.fn() }), { virtual: true });
+jest.mock('@salesforce/apex/PW_GroupsController.removeMembers', () => ({ default: jest.fn() }), { virtual: true });
+jest.mock('@salesforce/label/c.PW_Group_Members_Take_Out_For', () => ({ default: 'Take {0} out of the group' }), {
+    virtual: true
+});
+jest.mock('@salesforce/label/c.PW_Group_Members_Confirm_Title', () => ({ default: 'Take {0} out of the group?' }), {
+    virtual: true
+});
+jest.mock('@salesforce/label/c.PW_Group_Members_Taken_Out', () => ({ default: '{0} is out of the group.' }), {
+    virtual: true
+});
 jest.mock('@salesforce/apex/PW_GroupsController.getPartnerReport', () => ({ default: jest.fn() }), {
     virtual: true
 });
@@ -134,7 +145,9 @@ describe('c-pw-group-members', () => {
         });
         expect(rowNames(element)).toEqual(['Ana Ruiz', 'Ben Ortiz']);
         expect(element.shadowRoot.querySelector('caption').textContent.trim()).toBe('In the group (2)');
-        const cells = [...element.shadowRoot.querySelectorAll('tbody td')].map((cell) => cell.textContent.trim());
+        const cells = [...element.shadowRoot.querySelectorAll('tbody td:not(.pw-take-out)')].map((cell) =>
+            cell.textContent.trim()
+        );
         expect(cells).toEqual([
             'c.PW_Group_Members_Role_Member',
             'c.PW_Group_Members_Waiver_Current',
@@ -226,6 +239,153 @@ describe('c-pw-group-members', () => {
         });
     });
 
+    describe('takes a member out from the group record (GRP-015)', () => {
+        const ANA_MEMBER = member(1, { contactId: ANA, name: 'Ana Ruiz' });
+        const BEN_MEMBER = member(2, { contactId: BEN, name: 'Ben Cole' });
+
+        /** removeMembers takes the asked members off the server, or answers each with a refusal. */
+        function answerTakeOut(errorKey) {
+            removeMembers.mockImplementation(async ({ memberIds }) => {
+                if (!errorKey) {
+                    server = server.filter((row) => !memberIds.includes(row.memberId));
+                }
+                return memberIds.map((recordId) => ({ recordId, success: !errorKey, errorKey }));
+            });
+        }
+
+        function takeOutButton(element, name) {
+            return [...element.shadowRoot.querySelectorAll('td.pw-take-out lightning-button')].find(
+                (node) => node.title === `Take ${name} out of the group`
+            );
+        }
+
+        function dialog(element) {
+            return element.shadowRoot.querySelector('[role="alertdialog"]');
+        }
+
+        it('lists Ben only after Ana is taken out and the coordinator confirms', async () => {
+            server = [ANA_MEMBER, BEN_MEMBER];
+            answerTakeOut();
+            const element = mount();
+            await settle();
+            expect(takeOutButton(element, 'Ana Ruiz').label).toBe('c.PW_Group_Members_Take_Out');
+            takeOutButton(element, 'Ana Ruiz').click();
+            await settle();
+            expect(dialog(element).textContent).toContain('Take Ana Ruiz out of the group?');
+            expect(removeMembers).not.toHaveBeenCalled();
+            button(element, 'c.PW_Group_Members_Confirm_Yes').click();
+            await settle();
+            expect(removeMembers).toHaveBeenCalledWith({ memberIds: [ANA_MEMBER.memberId] });
+            expect(getGroup).toHaveBeenCalledTimes(2);
+            expect(dialog(element)).toBeNull();
+            expect(rowNames(element)).toEqual(['Ben Cole']);
+            expect(element.shadowRoot.querySelector('[role="status"]').textContent).toBe(
+                'Ana Ruiz is out of the group.'
+            );
+        });
+
+        it('keeps the member when the coordinator chooses Keep them or presses Escape', async () => {
+            server = [ANA_MEMBER];
+            const element = mount();
+            await settle();
+            takeOutButton(element, 'Ana Ruiz').click();
+            await settle();
+            button(element, 'c.PW_Group_Members_Confirm_No').click();
+            await settle();
+            expect(dialog(element)).toBeNull();
+            takeOutButton(element, 'Ana Ruiz').click();
+            await settle();
+            dialog(element).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+            await settle();
+            expect(dialog(element)).toBeNull();
+            expect(removeMembers).not.toHaveBeenCalled();
+            expect(rowNames(element)).toEqual(['Ana Ruiz']);
+        });
+
+        it('opens the confirm box on Keep them and keeps Tab inside it', async () => {
+            // jsdom does not move focus to custom elements, so record what the card focuses.
+            let focused = null;
+            const focus = jest.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function record() {
+                focused = this;
+            });
+            try {
+                server = [ANA_MEMBER];
+                const element = mount();
+                await settle();
+                takeOutButton(element, 'Ana Ruiz').click();
+                await settle();
+                const keep = button(element, 'c.PW_Group_Members_Confirm_No');
+                const yes = button(element, 'c.PW_Group_Members_Confirm_Yes');
+                expect(focused).toBe(keep);
+                const tabFrom = (from, shiftKey) => {
+                    const event = new KeyboardEvent('keydown', {
+                        key: 'Tab',
+                        shiftKey,
+                        bubbles: true,
+                        cancelable: true
+                    });
+                    from.dispatchEvent(event);
+                    return event;
+                };
+                expect(tabFrom(keep, false).defaultPrevented).toBe(true);
+                expect(focused).toBe(yes);
+                tabFrom(yes, false);
+                expect(focused).toBe(keep);
+                tabFrom(keep, true);
+                expect(focused).toBe(yes);
+                await expect(element).toBeAccessible();
+            } finally {
+                focus.mockRestore();
+            }
+        });
+
+        it('shows the guardian refusal beside the member it kept', async () => {
+            server = [ANA_MEMBER, BEN_MEMBER];
+            answerTakeOut('PW_Error_Grp_Minor_Needs_Guardian');
+            const element = mount();
+            await settle();
+            takeOutButton(element, 'Ana Ruiz').click();
+            await settle();
+            button(element, 'c.PW_Group_Members_Confirm_Yes').click();
+            await settle();
+            expect(rowNames(element).map((name) => name.trim())).toEqual([
+                expect.stringContaining('Ana Ruiz'),
+                'Ben Cole'
+            ]);
+            const refusals = [...element.shadowRoot.querySelectorAll('.pw-refusal')];
+            expect(refusals).toHaveLength(1);
+            expect(refusals[0].closest('tr').querySelector('th').textContent).toContain('Ana Ruiz');
+            expect(refusals[0].textContent.trim()).toBe('c.PW_Error_Grp_Minor_Needs_Guardian');
+        });
+
+        it('shows the message removeMembers fails with', async () => {
+            server = [ANA_MEMBER];
+            removeMembers.mockRejectedValue({ body: { message: 'Something needs a fix.' } });
+            const element = mount();
+            await settle();
+            takeOutButton(element, 'Ana Ruiz').click();
+            await settle();
+            button(element, 'c.PW_Group_Members_Confirm_Yes').click();
+            await settle();
+            expect(element.shadowRoot.querySelector('[role="alert"]').textContent.trim()).toBe(
+                'Something needs a fix.'
+            );
+            expect(rowNames(element)).toEqual(['Ana Ruiz']);
+        });
+
+        it('a group of 200 members renders and pages, each row with Take out', async () => {
+            server = Array.from({ length: 200 }, (_, index) => member(index));
+            const element = mount();
+            await settle();
+            expect(element.shadowRoot.querySelectorAll('td.pw-take-out lightning-button')).toHaveLength(10);
+            button(element, 'c.PW_Group_Members_Next').click();
+            await settle();
+            const buttons = element.shadowRoot.querySelectorAll('td.pw-take-out lightning-button');
+            expect(buttons).toHaveLength(10);
+            expect(buttons[0].title).toBe('Take Person 11 out of the group');
+        });
+    });
+
     it('never lists a person twice', async () => {
         answerSave([member(1, { contactId: ANA, name: 'Ana Ruiz' })]);
         const element = mount();
@@ -314,7 +474,7 @@ describe('c-pw-group-members', () => {
         link.focus();
         expect(element.shadowRoot.activeElement).toBe(link);
         expect(element.shadowRoot.querySelector('table caption')).toBeTruthy();
-        expect(element.shadowRoot.querySelectorAll('thead th[scope="col"]')).toHaveLength(3);
+        expect(element.shadowRoot.querySelectorAll('thead th[scope="col"]')).toHaveLength(4);
     });
 
     describe('on a company Account', () => {

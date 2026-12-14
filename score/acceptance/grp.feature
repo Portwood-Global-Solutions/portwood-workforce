@@ -57,7 +57,7 @@ Feature: Groups
     And Ana and Ben each have a Group Member record in the group with Member Type "Member"
     And no second Contact named "Ana Ruiz" is created
     And the answer lists 2 members, each with minor false
-    And the call stays within 4 SOQL queries and 2 DML statements
+    And with Make Households on, the call stays within 8 SOQL queries and 4 DML statements, Ben's household Account and his move into it among them (A36)
 
   @card:GRP-001 @api @op:Groups.addMembers @negative
   Scenario: Add members is refused: A minor needs a parent or guardian in the group

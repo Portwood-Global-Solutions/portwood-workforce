@@ -26,7 +26,8 @@ public inherited sharing class PW_ReviewDecisionDto {
     public String note { get; set; }
 
     /**
-     * Merge into contact id. Optional.
+     * A36: only with exactly one applicationId; moves that application to this existing Contact
+     * before it is decided. With more, the call is refused with PW_Error_Validation. Optional.
      */
     @AuraEnabled
     public Id mergeIntoContactId { get; set; }

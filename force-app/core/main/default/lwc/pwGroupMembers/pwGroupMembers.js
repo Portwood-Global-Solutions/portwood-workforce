@@ -4,6 +4,7 @@ import CONTACT_NAME from '@salesforce/schema/Contact.Name';
 import addMembers from '@salesforce/apex/PW_GroupsController.addMembers';
 import getGroup from '@salesforce/apex/PW_GroupsController.getGroup';
 import getPartnerReport from '@salesforce/apex/PW_GroupsController.getPartnerReport';
+import removeMembers from '@salesforce/apex/PW_GroupsController.removeMembers';
 import title from '@salesforce/label/c.PW_Group_Members_Title';
 import intro from '@salesforce/label/c.PW_Group_Members_Intro';
 import person from '@salesforce/label/c.PW_Group_Members_Person';
@@ -38,9 +39,27 @@ import partnerAmount from '@salesforce/label/c.PW_Group_Members_Partner_Amount';
 import partnerNone from '@salesforce/label/c.PW_Group_Members_Partner_None';
 import loading from '@salesforce/label/c.PW_Group_Members_Loading';
 import unexpected from '@salesforce/label/c.PW_Error_Unexpected';
+import columnTakeOut from '@salesforce/label/c.PW_Group_Members_Column_Take_Out';
+import takeOut from '@salesforce/label/c.PW_Group_Members_Take_Out';
+import takeOutFor from '@salesforce/label/c.PW_Group_Members_Take_Out_For';
+import confirmTitle from '@salesforce/label/c.PW_Group_Members_Confirm_Title';
+import confirmBody from '@salesforce/label/c.PW_Group_Members_Confirm_Body';
+import confirmYes from '@salesforce/label/c.PW_Group_Members_Confirm_Yes';
+import confirmNo from '@salesforce/label/c.PW_Group_Members_Confirm_No';
+import takenOut from '@salesforce/label/c.PW_Group_Members_Taken_Out';
+import needsGuardian from '@salesforce/label/c.PW_Error_Grp_Minor_Needs_Guardian';
+import notFound from '@salesforce/label/c.PW_Error_Not_Found';
+import validation from '@salesforce/label/c.PW_Error_Validation';
 
 const ACCOUNT = 'Account';
 const MAX_PER_SAVE = 100;
+
+/** The plain-language message for each error key removeMembers answers a member with. */
+const REFUSALS = {
+    PW_Error_Grp_Minor_Needs_Guardian: needsGuardian,
+    PW_Error_Not_Found: notFound,
+    PW_Error_Validation: validation
+};
 
 /** Fills {0}, {1}, ... in a custom label. */
 function fill(label, ...values) {
@@ -101,7 +120,12 @@ export default class PwGroupMembers extends LightningElement {
         partnerRate,
         partnerAmount,
         partnerNone,
-        loading
+        loading,
+        columnTakeOut,
+        takeOut,
+        confirmBody,
+        confirmYes,
+        confirmNo
     };
 
     roleOptions = [
@@ -121,6 +145,11 @@ export default class PwGroupMembers extends LightningElement {
     partner = undefined;
     /** True once the group's members have been read from Groups.getGroup (or that read failed). */
     membersLoaded = false;
+    /** The member the confirm box asks about, or null when it is closed. */
+    confirming = null;
+    /** Why a member was kept back, by Group Member Id. */
+    refusals = {};
+    focusConfirm = false;
 
     @wire(getRecord, { recordId: '$pickedId', fields: [CONTACT_NAME] })
     picked;
@@ -205,7 +234,9 @@ export default class PwGroupMembers extends LightningElement {
             name: member.name,
             roleLabel: this.roleName[member.role] ?? member.role,
             waiver: member.waiverCurrent ? waiverCurrent : waiverMissing,
-            waiverIcon: member.waiverCurrent ? 'utility:success' : 'utility:warning'
+            waiverIcon: member.waiverCurrent ? 'utility:success' : 'utility:warning',
+            takeOutLabel: fill(takeOutFor, member.name),
+            refusal: this.refusals[member.memberId]
         }));
     }
 
@@ -223,6 +254,10 @@ export default class PwGroupMembers extends LightningElement {
 
     get onLastPage() {
         return this.pageNumber >= this.pageCount;
+    }
+
+    get confirmHeading() {
+        return this.confirming ? fill(confirmTitle, this.confirming.name) : '';
     }
 
     get partnerLoaded() {
@@ -288,6 +323,75 @@ export default class PwGroupMembers extends LightningElement {
     handleRemove(event) {
         const contactId = event.currentTarget.dataset.id;
         this.picks = this.picks.filter((pick) => pick.contactId !== contactId);
+    }
+
+    handleTakeOut(event) {
+        const memberId = event.currentTarget.dataset.id;
+        const member = this.members.find((row) => row.memberId === memberId);
+        if (member) {
+            this.confirming = { memberId, name: member.name };
+            this.focusConfirm = true;
+        }
+    }
+
+    renderedCallback() {
+        if (this.focusConfirm) {
+            this.focusConfirm = false;
+            this.confirmButtons()[0]?.focus();
+        }
+    }
+
+    confirmButtons() {
+        return [...this.template.querySelectorAll('[data-confirm]')];
+    }
+
+    /** Keeps the keyboard inside the confirm box; Escape closes it. */
+    handleConfirmKeydown(event) {
+        if (event.key === 'Escape') {
+            this.handleKeep();
+            return;
+        }
+        if (event.key !== 'Tab') {
+            return;
+        }
+        const buttons = this.confirmButtons();
+        // The key comes from the focused button, so its place in the box says where Tab goes next.
+        const at = buttons.indexOf(event.target);
+        const nextAt = event.shiftKey ? at - 1 : at + 1;
+        event.preventDefault();
+        buttons[(nextAt + buttons.length) % buttons.length].focus();
+    }
+
+    handleKeep() {
+        const memberId = this.confirming?.memberId;
+        this.confirming = null;
+        // Puts the keyboard back on the row's Take out button.
+        Promise.resolve().then(() => {
+            this.template.querySelector(`lightning-button[data-id="${memberId}"]`)?.focus();
+        });
+    }
+
+    async handleConfirmTakeOut() {
+        const { memberId, name } = this.confirming;
+        this.confirming = null;
+        this.busy = true;
+        this.errorMessage = null;
+        this.notice = null;
+        try {
+            const [result] = (await removeMembers({ memberIds: [memberId] })) ?? [];
+            const refusals = { ...this.refusals };
+            delete refusals[memberId];
+            if (result?.success) {
+                this.notice = fill(takenOut, name);
+            } else {
+                refusals[memberId] = REFUSALS[result?.errorKey] ?? unexpected;
+            }
+            this.refusals = refusals;
+        } catch (error) {
+            this.errorMessage = messageOf(error);
+        }
+        await this.loadMembers();
+        this.busy = false;
     }
 
     handlePrevious() {

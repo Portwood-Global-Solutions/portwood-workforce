@@ -8,7 +8,7 @@ cards:
 prerequisites: []
 next: index
 deep_links:
-    - /lightning/o/PW_Volunteer_Group__c/list
+    - /app/c__PW_Console#/groups
     - /lightning/o/Account/list
 ---
 
@@ -28,13 +28,15 @@ A group, like a club or a company team, brings people to help. You add them to t
 
 ### Step 1: Open the group
 
-Open **Groups** and click the group's name.
+Search for the group's name at the top of Salesforce and open it.
+
+> Tip: You can see every group in **Groups** in the Portwood Console.
 
 > Tip: The **Group members** card shows who is in the group and if their waiver is signed.
 
 ![Step 1: The group page shows the Group members card with a person picker and a part picker.](images/add-members-from-a-group-record/step-01.png)
 
-**Open this screen:** [Groups]({{org}}/lightning/o/PW_Volunteer_Group__c/list)
+**Open this screen:** [Groups]({{org}}/app/c__PW_Console#/groups)
 
 ### Step 2: Pick people
 
@@ -44,7 +46,7 @@ Pick a person and their part in the group, then click **Add to list**.
 
 ![Step 2: The card lists the people ready to add, each with a Remove button.](images/add-members-from-a-group-record/step-02.png)
 
-**Open this screen:** [Groups]({{org}}/lightning/o/PW_Volunteer_Group__c/list)
+**Open this screen:** [Groups]({{org}}/app/c__PW_Console#/groups)
 
 ### Step 3: Save
 
@@ -54,7 +56,7 @@ Click **Save** to add everyone on the list to the group.
 
 ![Step 3: The card says the people are saved and lists them with their part and waiver.](images/add-members-from-a-group-record/step-03.png)
 
-**Open this screen:** [Groups]({{org}}/lightning/o/PW_Volunteer_Group__c/list)
+**Open this screen:** [Groups]({{org}}/app/c__PW_Console#/groups)
 
 ### Step 4: See a company's hours
 

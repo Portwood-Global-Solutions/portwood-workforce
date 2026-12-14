@@ -17,10 +17,10 @@
         {
           "number": 1,
           "title": "Open the group",
-          "instruction": "Open Groups and click the group's name.",
+          "instruction": "Search for the group's name at the top of Salesforce and open it.",
           "image": "images/add-members-from-a-group-record/step-01.png",
           "alt": "Step 1: The group page shows the Group members card with a person picker and a part picker.",
-          "link": "/lightning/o/PW_Volunteer_Group__c/list",
+          "link": "/app/c__PW_Console#/groups",
           "linkLabel": "Groups"
         },
         {
@@ -29,7 +29,7 @@
           "instruction": "Pick a person and their part in the group, then click Add to list.",
           "image": "images/add-members-from-a-group-record/step-02.png",
           "alt": "Step 2: The card lists the people ready to add, each with a Remove button.",
-          "link": "/lightning/o/PW_Volunteer_Group__c/list",
+          "link": "/app/c__PW_Console#/groups",
           "linkLabel": "Groups"
         },
         {
@@ -38,7 +38,7 @@
           "instruction": "Click Save to add everyone on the list to the group.",
           "image": "images/add-members-from-a-group-record/step-03.png",
           "alt": "Step 3: The card says the people are saved and lists them with their part and waiver.",
-          "link": "/lightning/o/PW_Volunteer_Group__c/list",
+          "link": "/app/c__PW_Console#/groups",
           "linkLabel": "Groups"
         },
         {
@@ -1977,6 +1977,49 @@
         }
       ]
     },
+    "take-members-out-of-a-group": {
+      "title": "Take members out of a group",
+      "audience": "coordinator",
+      "module": "groups",
+      "cards": [
+        "GRP-015"
+      ],
+      "prerequisites": [
+        "add-members-from-a-group-record"
+      ],
+      "next": "index",
+      "resource": "PW_Help_take_members_out_of_a_group",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open the group",
+          "instruction": "Search for the group's name at the top of Salesforce and open it.",
+          "image": "images/take-members-out-of-a-group/step-01.png",
+          "alt": "Step 1: The group page shows the Group members card with a Take out button beside each member.",
+          "link": "/app/c__PW_Console#/groups",
+          "linkLabel": "Groups"
+        },
+        {
+          "number": 2,
+          "title": "Take them out",
+          "instruction": "Click Take out beside a member, then Yes, take them out.",
+          "image": "images/take-members-out-of-a-group/step-02.png",
+          "alt": "Step 2: A box asks if you want to take the person out of the group.",
+          "link": "/app/c__PW_Console#/groups",
+          "linkLabel": "Groups"
+        },
+        {
+          "number": 3,
+          "title": "Check the list",
+          "instruction": "Check that they are no longer in the list.",
+          "image": "images/take-members-out-of-a-group/step-03.png",
+          "alt": "Step 3: The card says the person is out of the group and no longer lists them.",
+          "link": "/app/c__PW_Console#/groups",
+          "linkLabel": "Groups"
+        }
+      ]
+    },
     "update-your-profile": {
       "title": "Update your profile",
       "audience": "volunteer",
@@ -2225,8 +2268,32 @@
     ],
     "/app/c__PW_Console#/groups": [
       {
+        "slug": "add-members-from-a-group-record",
+        "step": 1
+      },
+      {
+        "slug": "add-members-from-a-group-record",
+        "step": 2
+      },
+      {
+        "slug": "add-members-from-a-group-record",
+        "step": 3
+      },
+      {
         "slug": "manage-groups-and-families",
         "step": 1
+      },
+      {
+        "slug": "take-members-out-of-a-group",
+        "step": 1
+      },
+      {
+        "slug": "take-members-out-of-a-group",
+        "step": 2
+      },
+      {
+        "slug": "take-members-out-of-a-group",
+        "step": 3
       }
     ],
     "/app/c__PW_Console#/groups/new": [
@@ -2687,20 +2754,6 @@
       {
         "slug": "add-members-from-a-group-record",
         "step": 4
-      }
-    ],
-    "/lightning/o/PW_Volunteer_Group__c/list": [
-      {
-        "slug": "add-members-from-a-group-record",
-        "step": 1
-      },
-      {
-        "slug": "add-members-from-a-group-record",
-        "step": 2
-      },
-      {
-        "slug": "add-members-from-a-group-record",
-        "step": 3
       }
     ],
     "/lightning/page/home": [
