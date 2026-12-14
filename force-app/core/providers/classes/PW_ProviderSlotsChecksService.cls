@@ -106,8 +106,10 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
             return byReview.get(true);
         }
         Integer waitDays = waitDays();
-        for (PW_Background_Check__c check : SELECTOR.selectByStatuses(asked)) {
-            byReview.get(check.PW_Status__c == STATUS_REVIEW).add(view(check, waitDays));
+        List<PW_Background_Check__c> checks = SELECTOR.selectByStatuses(asked);
+        Set<Id> readable = readablePeople(checks);
+        for (PW_Background_Check__c check : checks) {
+            byReview.get(check.PW_Status__c == STATUS_REVIEW).add(view(check, waitDays, readable));
         }
         byReview.get(true).addAll(byReview.get(false));
         return byReview.get(true);
@@ -145,11 +147,25 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
         return (settings?.PW_Adverse_Wait_Days__c ?? DEFAULT_WAIT_DAYS).intValue();
     }
 
-    private static PW_BackgroundCheckViewDto view(PW_Background_Check__c check, Integer waitDays) {
+    /**
+     * RT-45: a user-mode query answers a lookup parent's Name even when the caller cannot open that
+     * Contact, so a view shows the name only for people PW_ReadableRecords says the caller can read.
+     * @param checks the checks the views are built from
+     * @return the Ids of the checks' people the caller can read
+     */
+    private static Set<Id> readablePeople(List<PW_Background_Check__c> checks) {
+        Set<Id> people = new Set<Id>();
+        for (PW_Background_Check__c check : checks) {
+            people.add(check.PW_Contact__c);
+        }
+        return PW_ReadableRecords.readable(people);
+    }
+
+    private static PW_BackgroundCheckViewDto view(PW_Background_Check__c check, Integer waitDays, Set<Id> readable) {
         PW_BackgroundCheckViewDto row = new PW_BackgroundCheckViewDto();
         row.checkId = check.Id;
         row.contactId = check.PW_Contact__c;
-        row.contactName = check.PW_Contact__r?.Name;
+        row.contactName = readable.contains(check.PW_Contact__c) ? check.PW_Contact__r?.Name : null;
         row.packageName = check.PW_Package_Name__c;
         row.status = check.PW_Status__c;
         row.requestedOn = check.PW_Requested_On__c?.date();
@@ -379,7 +395,7 @@ public with sharing class PW_ProviderSlotsChecksService implements PW_IProviderS
                 PW_ProviderSlotsGuard.turnOff();
             }
             notifyPerson();
-            return view(check, waitDays);
+            return view(check, waitDays, readablePeople(new List<PW_Background_Check__c>{ check }));
         }
 
         private PW_Background_Check__c decision() {

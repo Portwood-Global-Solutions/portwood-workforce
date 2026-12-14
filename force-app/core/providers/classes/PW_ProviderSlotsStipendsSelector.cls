@@ -17,7 +17,7 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
      */
     public List<PW_Expense_Claim__c> selectClaimsByStatuses(Set<String> statuses) {
         return [
-            SELECT Id, PW_Contact__r.Name, PW_Category__c, PW_Spent_On__c, PW_Amount__c, PW_Status__c
+            SELECT Id, PW_Contact__c, PW_Contact__r.Name, PW_Category__c, PW_Spent_On__c, PW_Amount__c, PW_Status__c
             FROM PW_Expense_Claim__c
             WHERE PW_Status__c IN :statuses
             WITH USER_MODE
@@ -322,7 +322,14 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
                 Id,
                 Name,
                 (
-                    SELECT Name, PW_Contact__r.Name, PW_Amount__c, PW_Hours__c, PW_Status__c, PW_Over_Year_Limit__c
+                    SELECT
+                        Name,
+                        PW_Contact__c,
+                        PW_Contact__r.Name,
+                        PW_Amount__c,
+                        PW_Hours__c,
+                        PW_Status__c,
+                        PW_Over_Year_Limit__c
                     FROM PW_Payouts__r
                     ORDER BY Name
                 )

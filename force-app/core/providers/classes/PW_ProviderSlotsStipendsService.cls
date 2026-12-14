@@ -131,7 +131,8 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
             claim.receipt,
             extension
         );
-        return claimView(saved);
+        // The claim is the signed-in volunteer's own, so their own name shows.
+        return claimView(saved, saved.PW_Contact__r?.Name);
     }
 
     /**
@@ -150,8 +151,10 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
         if (!Schema.SObjectType.PW_Expense_Claim__c.isAccessible()) {
             return views;
         }
-        for (PW_Expense_Claim__c claim : SELECTOR.selectClaimsByStatuses(wanted)) {
-            views.add(claimView(claim));
+        List<PW_Expense_Claim__c> claims = SELECTOR.selectClaimsByStatuses(wanted);
+        Map<Id, String> names = readableNames(claims);
+        for (PW_Expense_Claim__c claim : claims) {
+            views.add(claimView(claim, names.get(claim.PW_Contact__c)));
         }
         return views;
     }
@@ -237,12 +240,13 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
             csvCell(PW_Payout__c.PW_Over_Year_Limit__c.getDescribe().getLabel())
         };
         List<String> lines = new List<String>{ String.join(header, ',') };
+        Map<Id, String> names = readableNames(found[0].PW_Payouts__r);
         for (PW_Payout__c payout : found[0].PW_Payouts__r) {
             lines.add(
                 String.join(
                     new List<String>{
                         csvCell(payout.Name),
-                        csvCell(payout.PW_Contact__r?.Name),
+                        csvCell(names.get(payout.PW_Contact__c)),
                         csvCell(String.valueOf(payout.PW_Amount__c?.setScale(2))),
                         csvCell(String.valueOf(payout.PW_Hours__c ?? 0)),
                         csvCell(payout.PW_Status__c),
@@ -356,10 +360,32 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
         }
     }
 
-    private static PW_ExpenseClaimViewDto claimView(PW_Expense_Claim__c claim) {
+    /**
+     * RT-45: a user-mode query answers a lookup parent's Name even when the caller cannot open that
+     * Contact, so names show only for people PW_ReadableRecords says the caller can read.
+     * @param rows claims or payouts, each with PW_Contact__c and PW_Contact__r.Name
+     * @return each readable person's name by Contact Id; a hidden person has no entry
+     */
+    private static Map<Id, String> readableNames(List<SObject> rows) {
+        Set<Id> people = new Set<Id>();
+        for (SObject row : rows) {
+            people.add((Id) row.get('PW_Contact__c'));
+        }
+        Set<Id> readable = PW_ReadableRecords.readable(people);
+        Map<Id, String> names = new Map<Id, String>();
+        for (SObject row : rows) {
+            Id person = (Id) row.get('PW_Contact__c');
+            if (readable.contains(person)) {
+                names.put(person, (String) row.getSObject('PW_Contact__r')?.get('Name'));
+            }
+        }
+        return names;
+    }
+
+    private static PW_ExpenseClaimViewDto claimView(PW_Expense_Claim__c claim, String contactName) {
         PW_ExpenseClaimViewDto view = new PW_ExpenseClaimViewDto();
         view.claimId = claim.Id;
-        view.contactName = claim.PW_Contact__r?.Name;
+        view.contactName = contactName;
         view.kind = claim.PW_Category__c;
         view.claimDate = claim.PW_Spent_On__c;
         view.amount = claim.PW_Amount__c;
