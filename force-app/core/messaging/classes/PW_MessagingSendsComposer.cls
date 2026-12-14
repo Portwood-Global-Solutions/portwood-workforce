@@ -311,6 +311,7 @@ public inherited sharing class PW_MessagingSendsComposer {
             UserInfo.getOrganizationName();
         private final Set<String> untranslated;
         private final Set<String> unsubscribeTemplates;
+        private String preferencesLink;
 
         /**
          * Starts the words of one call.
@@ -341,10 +342,16 @@ public inherited sharing class PW_MessagingSendsComposer {
             );
             String footer = render(label(footerLabel, language), new Map<String, String>{ 'orgName' => orgName });
             if (unsubscribeTemplates.contains(send.templateKey)) {
-                String link = (PW_PortalAddress.baseUrl() ?? '') + preferencesPath;
+                String link = preferencesLink();
                 footer += ' ' + render(label(unsubscribeLabel, language), new Map<String, String>{ 'link' => link });
             }
             return greeting + '\n\n' + text(labelName(send, 'Body'), language, mergeValues) + '\n\n' + footer;
+        }
+
+        // The portal address costs queries, so it is read once a call, not once an email.
+        private String preferencesLink() {
+            preferencesLink = preferencesLink ?? (PW_PortalAddress.baseUrl() ?? '') + preferencesPath;
+            return preferencesLink;
         }
 
         String label(String name, String language) {
