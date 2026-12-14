@@ -183,6 +183,7 @@ private class PW_GroupsGroupsPortalRulesTest {
         Contact pat = named('Pat', 'Morgan');
         PW_Volunteer_Group__c crew = crewLedBy(pat.Id);
         fill(crew.Id, 249);
+        update new PW_Volunteer_Group__c(Id = crew.Id, PW_Hours_This_Year__c = 1234.5);
         PW_MyGroupDto mine;
         Integer queries;
         System.runAs(portalUser()) {
@@ -193,6 +194,7 @@ private class PW_GroupsGroupsPortalRulesTest {
         }
         Assert.areEqual(200, mine.members.size(), 'The answer lists 200 members');
         Assert.areEqual(250, mine.details.memberCount, 'memberCount counts them all');
+        Assert.areEqual(1234.5, mine.details.hoursThisYear, 'Hours this year is the group\'s own nightly total (A52)');
         Assert.areEqual(pat.Id, mine.members[0].contactId, 'Pat comes first');
         for (Integer i = 2; i < mine.members.size(); i++) {
             Assert.isTrue(mine.members[i - 1].name <= mine.members[i].name, 'Then by name');

@@ -8,7 +8,7 @@ public inherited sharing class PW_GroupsGroupsPortalRules {
     private static final Integer TAKEN_EMAILS_PER_DAY = 5;
     private static final Integer DAY_SECONDS = 86400;
     private static final String TAKEN_EMAIL_RATE_KEY = 'grp:taken-email:contact:';
-    private static final String LABEL_EMAIL_TAKEN = 'PW_Error_Idn_Email_Taken';
+    private static final String LABEL_EMAIL_TAKEN = 'PW_Error_Grp_Email_Taken';
     private static final String LABEL_BIRTHDATE_NEEDED = 'PW_Error_Grp_Birthdate_Needed';
     private static final Integer NEW_PEOPLE_CALLS_PER_DAY = 10;
     @TestVisible

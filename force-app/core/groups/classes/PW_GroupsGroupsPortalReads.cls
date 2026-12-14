@@ -68,6 +68,8 @@ public inherited sharing class PW_GroupsGroupsPortalReads {
             PW_GroupsGroupsSystem.contactsWithCurrentWaiver(PW_GroupsGroupsViews.contactIdsOf(shown))
         );
         answer.details.memberCount = Math.max(counted - removedCount, shown.size());
+        // A52: the group's own nightly rollup covers every member, not only the 200 answered.
+        answer.details.hoursThisYear = ledGroup.PW_Hours_This_Year__c == null ? 0 : ledGroup.PW_Hours_This_Year__c;
         return answer;
     }
 }

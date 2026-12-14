@@ -114,6 +114,7 @@ public without sharing class PW_GroupsGroupsSystem {
                 PW_Account__c,
                 PW_Active__c,
                 PW_Member_Count__c,
+                PW_Hours_This_Year__c,
                 (
                     SELECT
                         Id,
