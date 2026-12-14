@@ -33,6 +33,8 @@ public class PW_HoursApprovalSpecData {
      * @return the user
      */
     public static User coordinator() {
+        // Staff cannot read Organization, so learn the zone first, as the test runner.
+        today();
         return PW_TestDataFactory.user().withPermissionSetGroup('PW_Coordinator').insertOne();
     }
 
