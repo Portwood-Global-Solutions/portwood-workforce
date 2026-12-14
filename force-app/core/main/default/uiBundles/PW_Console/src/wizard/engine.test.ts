@@ -8,6 +8,7 @@ import {
   customFieldSentences,
   describeAnswer,
   isEmptyAnswer,
+  isRequired,
   parseNumber,
   pruneInvalidChoices,
   resolveOptions,
@@ -193,6 +194,15 @@ describe('checks', () => {
       params: { max: 10 },
     });
     expect(checkField(count, '3', undefined)).toBeNull();
+    const whenNew = { ...text, required: (a: Answers) => !a.saved };
+    expect(checkField(whenNew, '', undefined, {})).toEqual({
+      field: 'name',
+      key: 'common.error.required',
+    });
+    expect(checkField(whenNew, '', undefined, { saved: 'yes' })).toBeNull();
+    expect(isRequired(whenNew, {})).toBe(true);
+    expect(isRequired(whenNew, { saved: 'yes' })).toBe(false);
+    expect(isRequired({ ...text, required: undefined }, {})).toBe(false);
     expect(checkField(pick, 'z', [{ value: 'a', label: 'A' }])).toEqual({
       field: 'pick',
       key: 'common.error.pickOne',

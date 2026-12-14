@@ -254,6 +254,7 @@ function WizardStepForm<A extends Answers>({
                 key={field.name}
                 field={field}
                 value={wizard.answers[field.name]}
+                answers={wizard.answers}
                 options={wizard.options[field.name]}
                 error={issue ? t(issue.key, issue.params) : undefined}
                 onChange={value => wizard.setAnswer(field.name, value)}

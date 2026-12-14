@@ -254,6 +254,26 @@ describe('Import wizard (MIG-003)', () => {
     ).toBeInTheDocument();
   });
 
+  it('marks the CSV file as needed and asks for it before Columns', async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(
+      await screen.findByRole('button', { name: en['common.action.next'] })
+    );
+    const input = await screen.findByLabelText(en['importWizard.file.field']);
+    expect(input).toBeRequired();
+    expect(
+      screen.queryByText(en['common.field.optional'])
+    ).not.toBeInTheDocument();
+    await user.click(blue(en['common.action.next']));
+    expect(input).toHaveAccessibleDescription(
+      expect.stringContaining(en['common.error.required'])
+    );
+    expect(
+      screen.queryByRole('table', { name: en['importWizard.match.caption'] })
+    ).not.toBeInTheDocument();
+  });
+
   it('asks for an Email column before the trial', async () => {
     const user = userEvent.setup();
     const transport = setup();

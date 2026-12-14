@@ -135,15 +135,26 @@ export function applyDefaults<A extends Answers>(
   return next as A;
 }
 
+/** Whether a field needs an answer, given the answers so far. */
+export function isRequired<A extends Answers>(
+  field: FieldSpec<A>,
+  answers: Answers
+): boolean {
+  return typeof field.required === 'function'
+    ? field.required(answers)
+    : Boolean(field.required);
+}
+
 /** The engine's own checks for one field: required, numbers, length, and choices. */
 export function checkField<A extends Answers>(
   field: FieldSpec<A>,
   value: AnswerValue,
-  choices: ChoiceOption[] | undefined
+  choices: ChoiceOption[] | undefined,
+  answers: Answers = {}
 ): ValidationIssue | null {
   const isChoice = field.kind === 'select' || field.kind === 'radioCards';
   if (isEmptyAnswer(value)) {
-    if (!field.required) return null;
+    if (!isRequired(field, answers)) return null;
     return {
       field: field.name,
       key: isChoice ? 'common.error.pickOne' : 'common.error.required',
@@ -205,7 +216,12 @@ export function validateStep<A extends Answers>(
   const issues: ValidationIssue[] = [];
   const flagged = new Set<string>();
   for (const field of step.fields) {
-    const issue = checkField(field, answers[field.name], options[field.name]);
+    const issue = checkField(
+      field,
+      answers[field.name],
+      options[field.name],
+      answers
+    );
     if (issue) {
       issues.push(issue);
       flagged.add(field.name);
