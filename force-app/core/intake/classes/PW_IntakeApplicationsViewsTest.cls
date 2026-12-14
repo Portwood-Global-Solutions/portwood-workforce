@@ -46,21 +46,11 @@ private class PW_IntakeApplicationsViewsTest {
     @IsTest
     static void aPaperApplicationKeepsItsFile() {
         PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
-        PW_TestDataFactoryIntake.formQuestion()
-            .insertRows(
-                new List<Map<Schema.SObjectField, Object>>{
-                    PW_IntakeApplicationsTestData.question(form.Id, 4, 'Your resume|File|true')
-                }
-            );
-        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.submission('Ed Park', 'ed@example.org');
-        PW_AnswerInputDto resume = PW_IntakeApplicationsTestData.answer(
-            PW_IntakeApplicationsTestData.questions().get('Your resume'),
-            null
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(
+            form.Id,
+            'Ed Park',
+            'ed@example.org'
         );
-        resume.file = new PW_FileInputDto();
-        resume.file.fileName = 'resume.txt';
-        resume.file.fileBase64 = EncodingUtil.base64Encode(Blob.valueOf('Ed Park'));
-        sent.answers.add(resume);
         PW_ApplicationDetailDto detail;
         System.runAs(PW_IntakeApplicationsTestData.coordinator()) {
             detail = new PW_IntakeApplicationsService().submitPaperApplication(sent);

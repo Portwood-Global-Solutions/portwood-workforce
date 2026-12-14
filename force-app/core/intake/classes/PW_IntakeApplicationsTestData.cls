@@ -140,6 +140,27 @@ public class PW_IntakeApplicationsTestData {
     }
 
     /**
+     * Adds a required File question, Your resume, to the form and returns a submission that answers
+     * it with a small text file. Run it as an admin: it reads the questions.
+     * @param formId the form
+     * @param fullName first and last name, split at the first space
+     * @param email the email
+     * @return the submission
+     */
+    public static PW_ApplicationSubmissionDto withResume(Id formId, String fullName, String email) {
+        PW_TestDataFactoryIntake.formQuestion()
+            .insertRows(new List<Map<Schema.SObjectField, Object>>{ question(formId, 4, 'Your resume|File|true') });
+        Id resumeId = questions().get('Your resume');
+        PW_ApplicationSubmissionDto sent = submission(fullName, email);
+        PW_AnswerInputDto resume = answer(resumeId, null);
+        resume.file = new PW_FileInputDto();
+        resume.file.fileName = 'resume.txt';
+        resume.file.fileBase64 = EncodingUtil.base64Encode(Blob.valueOf(fullName));
+        sent.answers.add(resume);
+        return sent;
+    }
+
+    /**
      * A Prospect Contact.
      * @param fullName first and last name, split at the first space
      * @param email the email, or null

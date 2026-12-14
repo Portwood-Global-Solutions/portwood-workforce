@@ -49,4 +49,35 @@ private class PW_IntakeApplicationsSystemTest {
         ];
         Assert.isTrue(saved.PW_Matched_Existing__c && saved.PW_Possible_Duplicate__c, 'Both flags saved');
     }
+
+    @IsTest
+    static void theGuestsFileIsKeptWithTheApplication() {
+        PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(
+            form.Id,
+            'Ed Park',
+            'ed@example.org'
+        );
+        System.runAs(PW_IntakeApplicationsTestData.guest()) {
+            new PW_IntakeApplicationsService().submitApplication(sent);
+        }
+        PW_Application__c saved = [SELECT Id FROM PW_Application__c WITH SYSTEM_MODE LIMIT 1];
+        List<ContentVersion> files = [
+            SELECT Title, ContentDocumentId
+            FROM ContentVersion
+            WHERE FirstPublishLocationId = :saved.Id
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual(1, files.size(), 'The file is kept with the application');
+        Assert.areEqual(
+            1,
+            [
+                SELECT COUNT()
+                FROM PW_Application_Answer__c
+                WHERE PW_File_Id__c = :files[0].ContentDocumentId
+                WITH SYSTEM_MODE
+            ],
+            'The answer points at the file'
+        );
+    }
 }
