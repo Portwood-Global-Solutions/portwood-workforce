@@ -1,13 +1,14 @@
 /**
  * Nightly clean-up of sign-in records: login challenges a day after they expire, portal sessions
  * 90 days after they expire or are revoked, and rate-limit buckets idle for a day. Runs as three
- * chained batches, one per object.
+ * chained batches, one per object. The catalog schedules it through PW_ScheduledWork (A50), so it is
+ * not Schedulable itself.
  *
  * Why system mode and without sharing: this is a system job. Challenges and buckets are created by
  * the portal guest user and sessions belong to volunteers, so no single user can see them all, and
  * expired sign-in records must be removed no matter who owns them.
  */
-public without sharing class PW_IdentityCleanupJob implements Schedulable, Database.Batchable<SObject>, PW_JobCatalog.ScheduledJob {
+public without sharing class PW_IdentityCleanupJob implements PW_ScheduledJob, Database.Batchable<SObject> {
     /** Days a session is kept after it expires or is revoked. */
     public static final Integer SESSION_RETENTION_DAYS = 90;
     private static final Integer BATCH_SIZE = 2000;
@@ -38,10 +39,9 @@ public without sharing class PW_IdentityCleanupJob implements Schedulable, Datab
     }
 
     /**
-     * Starts the first batch.
-     * @param context the schedulable context
+     * Starts the first batch. PW_ScheduledWork calls this on the job's schedule.
      */
-    public void execute(SchedulableContext context) {
+    public void start() {
         Database.executeBatch(new PW_IdentityCleanupJob(STAGE_CHALLENGES), BATCH_SIZE);
     }
 

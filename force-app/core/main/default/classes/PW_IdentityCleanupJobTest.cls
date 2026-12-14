@@ -84,11 +84,26 @@ private class PW_IdentityCleanupJobTest {
     static void scheduleStartsTheFirstBatch() {
         System.runAs(runner()) {
             Test.startTest();
-            new PW_IdentityCleanupJob().execute((SchedulableContext) null);
-            Integer batches = [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'BatchApex' WITH SYSTEM_MODE];
+            new PW_ScheduledWork('PW_IdentityCleanupJob').execute((SchedulableContext) null);
+            Integer batches = [
+                SELECT COUNT()
+                FROM AsyncApexJob
+                WHERE JobType = 'BatchApex' AND ApexClass.Name = 'PW_IdentityCleanupJob'
+                WITH SYSTEM_MODE
+            ];
             Test.stopTest();
             Assert.areEqual(1, batches, 'The schedule starts one batch');
             Assert.areEqual('0 15 3 * * ?', new PW_IdentityCleanupJob().cronExpression(), 'Runs nightly at 3:15');
+        }
+    }
+
+    @IsTest
+    static void isAScheduledJobNotASchedulable() {
+        System.runAs(runner()) {
+            Object job = new PW_IdentityCleanupJob();
+            Assert.isTrue(job instanceof PW_ScheduledJob, 'The job implements PW_ScheduledJob');
+            Assert.isTrue(job instanceof Database.Batchable<SObject>, 'The job is still a batch');
+            Assert.isFalse(job instanceof Schedulable, 'Only PW_ScheduledWork is Schedulable');
         }
     }
 }

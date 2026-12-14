@@ -16,7 +16,10 @@ private class PW_JobCatalogTest {
         PW_JobCatalog.namePrefix = TEST_PREFIX;
     }
 
-    /** Schedules the bystander under the real prefix, before the test prefix is set. */
+    /**
+     * Schedules the bystander under the real prefix, before the test prefix is set.
+     * @return the bystander's CronTrigger
+     */
     private static CronTrigger scheduleBystander() {
         Id bystanderId = System.schedule(BYSTANDER_NAME, '0 0 4 1 1 ? 2099', new Bystander());
         return bystander(bystanderId);
@@ -94,6 +97,61 @@ private class PW_JobCatalogTest {
             Assert.isNull(cleanupEntry().cronTriggerId, 'Nothing is scheduled after unscheduling');
             assertBystanderUntouched(before);
             System.abortJob(before.Id);
+        }
+    }
+
+    private static String runnerClassOf(Id cronTriggerId) {
+        List<AsyncApexJob> jobs = [
+            SELECT ApexClass.Name
+            FROM AsyncApexJob
+            WHERE CronTriggerId = :cronTriggerId
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        return jobs.isEmpty() ? null : jobs[0].ApexClass.Name;
+    }
+
+    private static void assertScheduledThroughRunner(String className, Map<String, String> cronByClass) {
+        PW_JobCatalog.Entry scheduled = PW_JobCatalog.schedule(className);
+        List<CronTrigger> found = [
+            SELECT CronExpression, CronJobDetail.Name
+            FROM CronTrigger
+            WHERE Id = :scheduled.cronTriggerId
+            WITH SYSTEM_MODE
+        ];
+        Assert.areEqual(1, found.size(), className + ' is scheduled');
+        Assert.areEqual(TEST_PREFIX + className, found[0].CronJobDetail.Name, 'Under the prefix and class');
+        Assert.areEqual(cronByClass.get(className), found[0].CronExpression, 'On its own schedule');
+        Assert.areEqual(
+            'PW_ScheduledWork',
+            runnerClassOf(scheduled.cronTriggerId),
+            className + ' runs through PW_ScheduledWork'
+        );
+    }
+
+    @IsTest
+    static void schedulesEveryJobThroughTheOneRunner() {
+        System.runAs(runner()) {
+            Test.startTest();
+            useTestPrefix();
+            Map<String, String> cronByClass = new Map<String, String>();
+            for (PW_JobCatalog.Entry entry : PW_JobCatalog.entries()) {
+                cronByClass.put(entry.className, entry.cronExpression);
+            }
+            Assert.areEqual(
+                new PW_IdentityCleanupJob().cronExpression(),
+                cronByClass.get('PW_IdentityCleanupJob'),
+                'A converted job is in the catalog'
+            );
+            Assert.areEqual(
+                new PW_HoursRollupJob().cronExpression(),
+                cronByClass.get('PW_HoursRollupJob'),
+                'A job not yet converted is in the catalog'
+            );
+            assertScheduledThroughRunner('PW_IdentityCleanupJob', cronByClass);
+            assertScheduledThroughRunner('PW_HoursRollupJob', cronByClass);
+            Assert.areEqual(2, PW_JobCatalog.unscheduleAll(), 'Both test jobs are stopped');
+            Test.stopTest();
         }
     }
 

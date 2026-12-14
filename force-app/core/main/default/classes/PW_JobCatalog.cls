@@ -1,7 +1,9 @@
 /**
  * The catalog of Portwood scheduled jobs. A job joins the catalog by being a `PW_*Job` class that
- * implements `Schedulable` and `PW_JobCatalog.ScheduledJob` with a public no-argument
- * constructor; no shared list has to be edited. The setup assistant lists `entries()` and calls
+ * implements `PW_ScheduledJob` (or, until CON-005, `Schedulable` and `PW_JobCatalog.ScheduledJob`)
+ * with a public no-argument constructor; no shared list has to be edited. Every job is scheduled
+ * as `new PW_ScheduledWork(className)`, so a scheduled job holds no other Portwood code and never
+ * blocks a deploy or an upgrade (A50, docs/build/job-catalog.md). The setup assistant lists `entries()` and calls
  * `schedule(className)` for each job that is not scheduled (one job per call, because
  * `System.schedule` counts against limits), and `unscheduleAll()` before an uninstall.
  */
@@ -17,7 +19,7 @@ public inherited sharing class PW_JobCatalog {
     private static final String CLASS_PATTERN = 'PW\\_%Job';
 
     /**
-     * Implemented by every scheduled Portwood job.
+     * The old job interface, for jobs not yet converted to PW_ScheduledJob. CON-005 removes it.
      */
     public interface ScheduledJob {
         /**
@@ -42,9 +44,9 @@ public inherited sharing class PW_JobCatalog {
             ORDER BY Name
             LIMIT 500
         ]) {
-            Object instance = instantiate(jobClass.Name);
-            if (instance instanceof ScheduledJob && instance instanceof Schedulable) {
-                Entry entry = new Entry(jobClass.Name, ((ScheduledJob) instance).cronExpression());
+            String cron = cronOf(instantiate(jobClass.Name));
+            if (cron != null) {
+                Entry entry = new Entry(jobClass.Name, cron);
                 entry.attach(triggersByName.get(entry.jobName));
                 result.add(entry);
             }
@@ -72,7 +74,7 @@ public inherited sharing class PW_JobCatalog {
             match.cronTriggerId = System.schedule(
                 match.jobName,
                 match.cronExpression,
-                (Schedulable) instantiate(match.className)
+                new PW_ScheduledWork(match.className)
             );
             match.state = 'WAITING';
         }
@@ -104,6 +106,21 @@ public inherited sharing class PW_JobCatalog {
             byName.put(scheduled.CronJobDetail.Name, scheduled);
         }
         return byName;
+    }
+
+    /**
+     * Reads a catalog job's schedule.
+     * @param instance an instance of a PW_*Job class, or null
+     * @return the job's cron expression, or null when the instance is not a catalog job
+     */
+    private static String cronOf(Object instance) {
+        if (instance instanceof PW_ScheduledJob) {
+            return ((PW_ScheduledJob) instance).cronExpression();
+        }
+        if (instance instanceof ScheduledJob && instance instanceof Schedulable) {
+            return ((ScheduledJob) instance).cronExpression();
+        }
+        return null;
     }
 
     private static Object instantiate(String className) {
