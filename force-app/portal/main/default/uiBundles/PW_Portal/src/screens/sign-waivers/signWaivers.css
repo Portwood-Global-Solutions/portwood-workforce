@@ -103,3 +103,10 @@
   gap: var(--pw-space-3);
   margin-block-start: var(--pw-space-4);
 }
+
+/* The one line on a background check form saying each check has its own form. */
+.pw-sign-waivers__note {
+  margin: 0;
+  max-width: 60ch;
+  color: var(--pw-color-text);
+}

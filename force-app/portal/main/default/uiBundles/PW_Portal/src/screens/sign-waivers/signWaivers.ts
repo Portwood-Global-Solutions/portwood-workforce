@@ -5,7 +5,7 @@ import type {
   SignedWaiverView,
   WaiverToSign,
 } from '@/api/generated';
-import type { MessageKey } from '@/i18n';
+import type { MessageKey, MessageParams } from '@/i18n';
 import type { StatusTone } from '@/ui';
 import { labeledErrorKey } from '@/wizard';
 
@@ -20,6 +20,8 @@ export const TYPED_NAME_MAX = 120;
 export const INK_MAX = 400000;
 /** The service's answer when the waiver changed while it was open. */
 export const TEXT_CHANGED = 'PW_Error_Wvr_Text_Changed';
+/** The service's answer for a check that no longer waits for its form. */
+export const NOT_FOUND = 'PW_Error_Not_Found';
 
 const ENTITIES: Record<string, string> = {
   amp: '&',
@@ -64,7 +66,31 @@ export function waiverParagraphs(html: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-/** Waivers to sign by waiver name, then by person. */
+/**
+ * The background check form for one check (A38): the entry carries the check
+ * it is for and that check's package.
+ */
+export function isCheckForm(waiver: WaiverToSign): boolean {
+  return Boolean(waiver.backgroundCheckId);
+}
+
+/**
+ * The words a waiver shows by: its own name, or "Background check form:"
+ * and the check's package for a check form.
+ */
+export function waiverTitle(
+  waiver: WaiverToSign,
+  t: (key: MessageKey, params?: MessageParams) => string
+): string {
+  return isCheckForm(waiver)
+    ? t('signWaivers.checkForm.name', {
+        package:
+          waiver.checkPackage?.trim() || t('signWaivers.checkForm.noPackage'),
+      })
+    : waiver.name;
+}
+
+/** Waivers to sign by waiver name, then by person, then by check package. */
 export function sortToSign(
   waivers: readonly WaiverToSign[],
   locale: string
@@ -72,7 +98,9 @@ export function sortToSign(
   return [...waivers].sort(
     (a, b) =>
       a.name.localeCompare(b.name, locale) ||
-      a.forContactName.localeCompare(b.forContactName, locale)
+      a.forContactName.localeCompare(b.forContactName, locale) ||
+      (a.checkPackage ?? '').localeCompare(b.checkPackage ?? '', locale) ||
+      (a.backgroundCheckId ?? '').localeCompare(b.backgroundCheckId ?? '')
   );
 }
 
@@ -99,25 +127,29 @@ export function pageOf<Row>(
   return rows.slice((page - 1) * size, page * size);
 }
 
-/** A stable key for one waiver and one person. */
+/** A stable key for one waiver and one person, and the check it is for. */
 export function waiverKey(waiver: WaiverToSign): string {
-  return `${waiver.templateId}-${waiver.forContactId}`;
+  const base = `${waiver.templateId}-${waiver.forContactId}`;
+  return waiver.backgroundCheckId
+    ? `${base}-${waiver.backgroundCheckId}`
+    : base;
 }
 
 /**
  * The same waiver for the same person in a fresh list, after a new version
- * went live: same person and name, any version.
+ * went live: same person and name (and the same check, for a check form), any
+ * version.
  */
 export function sameWaiver(
   list: readonly WaiverToSign[],
   open: WaiverToSign
 ): WaiverToSign | undefined {
+  const same = (w: WaiverToSign) =>
+    w.forContactId === open.forContactId &&
+    (w.backgroundCheckId ?? null) === (open.backgroundCheckId ?? null);
   return (
-    list.find(
-      w =>
-        w.templateId === open.templateId && w.forContactId === open.forContactId
-    ) ??
-    list.find(w => w.forContactId === open.forContactId && w.name === open.name)
+    list.find(w => same(w) && w.templateId === open.templateId) ??
+    list.find(w => same(w) && w.name === open.name)
   );
 }
 

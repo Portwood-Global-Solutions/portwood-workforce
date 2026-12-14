@@ -31,6 +31,9 @@ function toSign(overrides: Partial<WaiverToSign> = {}): WaiverToSign {
     forContactId: SELF,
     forContactName: 'Ana Ruiz',
     guardianSigning: false,
+    // An ordinary waiver: the generated sample is a background check form.
+    backgroundCheckId: null,
+    checkPackage: null,
     ...overrides,
   }) as WaiverToSign;
 }
