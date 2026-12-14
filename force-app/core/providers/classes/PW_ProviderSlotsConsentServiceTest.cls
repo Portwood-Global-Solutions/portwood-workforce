@@ -56,14 +56,19 @@ private class PW_ProviderSlotsConsentServiceTest {
         PW_CheckConsentDto bc5Signed = consent(bc5.Id, cy.Id, ws1);
         bc5Signed.signedOn = now;
 
-        Test.startTest();
+        User signedBy = signer();
         List<PW_RecordResultDto> results;
-        System.runAs(signer()) {
+        Integer queries;
+        Integer saves;
+        Test.startTest();
+        System.runAs(signedBy) {
+            Integer startQueries = Limits.getQueries();
+            Integer startSaves = Limits.getDmlStatements();
             results = service()
                 .recordCheckConsent(new List<PW_CheckConsentDto>{ bc5Signed, consent(bc7.Id, cy.Id, ws1) });
+            queries = Limits.getQueries() - startQueries;
+            saves = Limits.getDmlStatements() - startSaves;
         }
-        Integer queries = Limits.getQueries();
-        Integer saves = Limits.getDmlStatements();
         Test.stopTest();
 
         Assert.isTrue(results[0].success, 'BC-5 is recorded');
