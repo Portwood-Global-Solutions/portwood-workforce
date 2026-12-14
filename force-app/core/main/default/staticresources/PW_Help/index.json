@@ -407,7 +407,7 @@
           "title": "Send a test",
           "instruction": "Click Send a test on the slot to see that the provider answers.",
           "image": "images/connect-a-background-check-or-payment-provider/step-07.png",
-          "alt": "Step 7: The Providers page says the test request went to the slot.",
+          "alt": "Step 7: The Providers page says the test request went to the slot and shows when it was sent.",
           "link": "/app/c__PW_Console#/provider-slots",
           "linkLabel": "Providers"
         }
