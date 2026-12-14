@@ -35,8 +35,11 @@ test(`add members from a group record @article:${SLUG}`, async ({ page, org, pla
     await card.getByRole('combobox', { name: 'Person' }).waitFor();
     await captureStep(page, SLUG, 1, { highlight: card });
 
-    // lightning-record-picker searches from the third letter on, so type three and wait for results.
-    await card.getByRole('combobox', { name: 'Person' }).fill('Ana');
+    // lightning-record-picker searches from the third letter on, and only on real key presses (fill
+    // sets the value without them), so type three letters and wait for the results.
+    const personBox = card.getByRole('combobox', { name: 'Person' });
+    await personBox.click();
+    await personBox.pressSequentially('Ana', { delay: 100 });
     const firstMatch = page.getByRole('option').first();
     await firstMatch.waitFor();
     await firstMatch.click();
