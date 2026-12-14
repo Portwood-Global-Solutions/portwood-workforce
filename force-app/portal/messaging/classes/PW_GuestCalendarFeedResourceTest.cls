@@ -23,7 +23,7 @@ private class PW_GuestCalendarFeedResourceTest {
         User guest = PW_TestDataFactory.createUser('Minimum Access - Salesforce', new List<String>());
         System.runAs(guest) {
             String feedUrl = PW_MessagingServices.preferences()
-                .getMyCalendarFeed(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null))
+                .newMyCalendarFeed(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null))
                 .feedUrl;
             RestResponse response = get(feedUrl.substringAfterLast('/'));
             Assert.areEqual(200, response.statusCode, 'A known key gets the feed');

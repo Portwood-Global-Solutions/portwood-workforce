@@ -4,7 +4,9 @@
  * one-click links in emails and the private calendar feed, opened with no session by someone with
  * no object access.
  */
-@IsTest(testFor='ApexClass:PW_MessagingPreferencesSystem, ApexClass:PW_MessagingPreferencesService')
+@IsTest(
+    testFor='ApexClass:PW_MessagingPreferencesSystem, ApexClass:PW_MessagingPreferencesService, ApexClass:PW_MessagingPreferencesFeed'
+)
 private class PW_MessagingPreferencesSystemTest {
     private static User runner() {
         return new User(Id = UserInfo.getUserId());
@@ -223,7 +225,7 @@ private class PW_MessagingPreferencesSystemTest {
         String ics;
         System.runAs(guestLike()) {
             feedUrl = new PW_MessagingPreferencesService()
-                .getMyCalendarFeed(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null))
+                .newMyCalendarFeed(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null))
                 .feedUrl;
             Test.startTest();
             ics = new PW_MessagingPreferencesService().renderCalendarFeed(feedUrl.substringAfterLast('/'));
@@ -254,6 +256,52 @@ private class PW_MessagingPreferencesSystemTest {
             'PW_Error_Rate_Limited',
             refusals[refusals.size() - 1],
             'Guessing past the limit is rate limited'
+        );
+    }
+
+    @IsTest
+    static void clearOldCalendarFeedsClearsOnlyOldSchemeDigests() {
+        Contact ava;
+        System.runAs(runner()) {
+            ava = PW_TestDataFactory.createContacts(1)[0];
+            List<Map<Schema.SObjectField, Object>> oldScheme = new List<Map<Schema.SObjectField, Object>>();
+            for (Integer i = 0; i < 249; i++) {
+                oldScheme.add(
+                    new Map<Schema.SObjectField, Object>{
+                        Contact.PW_Calendar_Feed_Digest__c => PW_Digest.sha256Hex('old' + i)
+                    }
+                );
+            }
+            PW_TestDataFactory.createContacts(oldScheme);
+        }
+        String newLinkUrl;
+        System.runAs(guestLike()) {
+            newLinkUrl = new PW_MessagingPreferencesService()
+                .newMyCalendarFeed(new PW_Identity(ava.Id, PW_Identity.MODE_MAGIC_LINK, null))
+                .feedUrl;
+        }
+        Integer first;
+        Integer second;
+        Integer third;
+        Test.startTest();
+        Assert.areEqual(
+            249,
+            PW_MessagingPreferencesSystem.countOldCalendarFeeds(),
+            'Every old-scheme digest is counted'
+        );
+        first = PW_MessagingPreferencesSystem.clearOldCalendarFeeds();
+        second = PW_MessagingPreferencesSystem.clearOldCalendarFeeds();
+        third = PW_MessagingPreferencesSystem.clearOldCalendarFeeds();
+        Test.stopTest();
+        Assert.areEqual(200, first, 'One statement clears at most 200');
+        Assert.areEqual(49, second, 'The next clears the rest');
+        Assert.areEqual(0, third, 'Nothing is left');
+        Assert.areEqual(0, PW_MessagingPreferencesSystem.countOldCalendarFeeds(), 'No old-scheme digest remains');
+        String kept = PW_MessagingPreferencesSystem.preferencesOf(ava.Id).PW_Calendar_Feed_Digest__c;
+        Assert.areEqual(
+            PW_Digest.sha256Hex(newLinkUrl.substringAfterLast('/').removeEnd('.ics')),
+            kept,
+            'A link made under A47 is kept'
         );
     }
 

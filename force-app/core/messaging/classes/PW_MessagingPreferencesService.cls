@@ -31,7 +31,6 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
     };
     private static final Set<String> CHANNELS = new Set<String>{ 'Email', 'Portal Only' };
     private static final Set<String> LANGUAGES = new Set<String>{ 'en_US', 'es' };
-    private static final String FEED_EXTENSION = '.ics';
 
     /**
      * The signed-in volunteer's notification preferences.
@@ -74,26 +73,33 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
     }
 
     /**
-     * The signed-in volunteer's private calendar link. The key is worked out from the Contact and
-     * the org's secret pepper, so asking again gives the same link; only its digest is saved.
+     * Whether the signed-in volunteer's private calendar link is on, and the day it was made. Only
+     * the key's digest is stored, so the link itself is never shown again here.
      * @param identity the resolved portal identity
-     * @return the link
+     * @return feedOn and createdOn, with feedUrl null
      */
     public PW_CalendarFeedLinkDto getMyCalendarFeed(PW_Identity identity) {
-        Id contactId = requireSelf(identity);
-        Contact person = PW_MessagingPreferencesSystem.preferencesOf(contactId);
-        if (person == null) {
-            throw PW_Exception.notAuthorized('The identity\'s Contact is gone');
-        }
-        String feedKey = PW_Digest.hmacSha256Hex('calendar-feed:' + contactId, PW_IdentitySystem.pepper());
-        String digest = PW_Digest.sha256Hex(feedKey);
-        if (!PW_Digest.constantTimeEquals(person.PW_Calendar_Feed_Digest__c, digest)) {
-            PW_MessagingPreferencesSystem.saveContact(new Contact(Id = contactId, PW_Calendar_Feed_Digest__c = digest));
-        }
-        PW_CalendarFeedLinkDto link = new PW_CalendarFeedLinkDto();
-        link.feedUrl = (PW_PortalAddress.baseUrl() ?? '') + FEED_PATH + feedKey + FEED_EXTENSION;
-        link.createdOn = Date.today();
-        return link;
+        return PW_MessagingPreferencesFeed.status(requireContact(requireSelf(identity)));
+    }
+
+    /**
+     * Makes the signed-in volunteer a new private calendar link and shows it this once; any earlier
+     * link stops at once.
+     * @param identity the resolved portal identity
+     * @return the new link
+     */
+    public PW_CalendarFeedLinkDto newMyCalendarFeed(PW_Identity identity) {
+        return PW_MessagingPreferencesFeed.newLink(requireContact(requireSelf(identity)).Id);
+    }
+
+    /**
+     * Turns off the signed-in volunteer's private calendar link. A link that is already off saves
+     * nothing.
+     * @param identity the resolved portal identity
+     * @return feedOn false
+     */
+    public PW_CalendarFeedLinkDto turnOffMyCalendarFeed(PW_Identity identity) {
+        return PW_MessagingPreferencesFeed.turnOff(requireContact(requireSelf(identity)));
     }
 
     /**
@@ -123,24 +129,11 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
 
     /**
      * The ICS text of one volunteer's upcoming shifts, for calendar apps that hold the feed key.
-     * @param feedKey the key from the feed link
+     * @param feedKey the key from the feed link, with or without the .ics ending
      * @return the ICS text
      */
     public String renderCalendarFeed(String feedKey) {
-        String key = feedKey?.removeEndIgnoreCase(FEED_EXTENSION);
-        Contact person = String.isBlank(key) || key.length() > 64
-            ? null
-            : PW_MessagingPreferencesSystem.contactByFeedDigest(PW_Digest.sha256Hex(key));
-        if (person == null) {
-            PW_RateLimiter.check(
-                'feed:miss:ip:' + PW_SourceNetwork.subject(null),
-                FEED_MISSES_PER_NETWORK,
-                WINDOW_SECONDS
-            );
-            throw new PW_Exception('Unknown calendar feed key').withLabelKey('PW_Error_Not_Found');
-        }
-        PW_RateLimiter.check('feed:key:' + person.PW_Calendar_Feed_Digest__c, FEED_PER_KEY, WINDOW_SECONDS);
-        return new CalendarFeed().render(PW_MessagingPreferencesSystem.upcomingAssignments(person.Id));
+        return PW_MessagingPreferencesFeed.render(feedKey);
     }
 
     /**
@@ -178,6 +171,14 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
      */
     public static String linkDigest(String secret) {
         return PW_Digest.sha256Hex(secret);
+    }
+
+    private static Contact requireContact(Id contactId) {
+        Contact person = PW_MessagingPreferencesSystem.preferencesOf(contactId);
+        if (person == null) {
+            throw PW_Exception.notAuthorized('The identity\'s Contact is gone');
+        }
+        return person;
     }
 
     private static Id requireSelf(PW_Identity identity) {
@@ -306,62 +307,6 @@ public with sharing class PW_MessagingPreferencesService implements PW_IMessagin
             return open && action == 'Cancel'
                 ? new PW_Registration__c(Id = registration.Id, PW_Status__c = 'Cancelled')
                 : null;
-        }
-    }
-
-    /**
-     * The ICS text calendar apps read: one VEVENT per upcoming booked shift, times in UTC.
-     */
-    private class CalendarFeed {
-        private final List<String> lines = new List<String>();
-
-        /**
-         * Builds the calendar.
-         * @param assignments the volunteer's upcoming Assignments with their Shift
-         * @return the ICS text
-         */
-        String render(List<PW_Assignment__c> assignments) {
-            String stamp = utc(Datetime.now());
-            lines.addAll(
-                new List<String>{
-                    'BEGIN:VCALENDAR',
-                    'VERSION:2.0',
-                    'PRODID:-//Portwood Workforce//EN',
-                    'CALSCALE:GREGORIAN',
-                    'METHOD:PUBLISH'
-                }
-            );
-            for (PW_Assignment__c assignment : assignments) {
-                lines.addAll(
-                    new List<String>{
-                        'BEGIN:VEVENT',
-                        'UID:' +
-                        assignment.Id +
-                        '@portwood',
-                        'DTSTAMP:' + stamp,
-                        'DTSTART:' + utc(assignment.PW_Shift__r.PW_Start__c),
-                        'DTEND:' + utc(assignment.PW_Shift__r.PW_End__c ?? assignment.PW_Shift__r.PW_Start__c),
-                        'SUMMARY:' + text(assignment.PW_Shift__r.Name),
-                        'LOCATION:' + text(assignment.PW_Shift__r.PW_Location__r?.Name),
-                        'END:VEVENT'
-                    }
-                );
-            }
-            lines.add('END:VCALENDAR');
-            return String.join(lines, '\r\n') + '\r\n';
-        }
-
-        private String utc(Datetime value) {
-            return value.formatGmt('yyyyMMdd\'T\'HHmmss\'Z\'');
-        }
-
-        private String text(String value) {
-            return (value ?? '')
-                .replace('\\', '\\\\')
-                .replace(';', '\\;')
-                .replace(',', '\\,')
-                .replace('\r', '')
-                .replace('\n', '\\n');
         }
     }
 }

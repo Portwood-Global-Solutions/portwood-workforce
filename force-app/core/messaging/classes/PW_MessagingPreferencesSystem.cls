@@ -12,9 +12,10 @@
  */
 public without sharing class PW_MessagingPreferencesSystem {
     private static final Integer MAX_FEED_SHIFTS = 500;
+    private static final Integer OLD_FEEDS_PER_STATEMENT = 200;
 
     /**
-     * Reads a volunteer's notification preferences and calendar feed digest.
+     * Reads a volunteer's notification preferences and calendar feed digest and date.
      * @param contactId the resolved identity's Contact
      * @return the Contact, or null when it is gone
      */
@@ -29,7 +30,8 @@ public without sharing class PW_MessagingPreferencesSystem {
                 PW_Quiet_Start_Hour__c,
                 PW_Quiet_End_Hour__c,
                 PW_Reminder_Lead_Hours__c,
-                PW_Calendar_Feed_Digest__c
+                PW_Calendar_Feed_Digest__c,
+                PW_Calendar_Feed_Made_On__c
             FROM Contact
             WHERE Id = :contactId
             WITH SYSTEM_MODE
@@ -49,17 +51,51 @@ public without sharing class PW_MessagingPreferencesSystem {
     /**
      * Finds the volunteer whose calendar feed key has this digest.
      * @param feedDigest the SHA-256 digest of the feed key
-     * @return the Contact, or null when no feed has this digest
+     * @return the Contact with its Volunteer Status, or null when no feed has this digest
      */
     public static Contact contactByFeedDigest(String feedDigest) {
         List<Contact> found = [
-            SELECT Id, PW_Calendar_Feed_Digest__c
+            SELECT Id, PW_Calendar_Feed_Digest__c, PW_Volunteer_Status__c
             FROM Contact
             WHERE PW_Calendar_Feed_Digest__c = :feedDigest
             WITH SYSTEM_MODE
             LIMIT 1
         ];
         return found.isEmpty() ? null : found[0];
+    }
+
+    /**
+     * A47 migration: clears up to 200 calendar feed digests made under the old scheme (a digest with
+     * no Calendar Feed Made On), so those old links answer 404. Both fields are Apex-only, so
+     * scripts/migrations/a47-clear-old-calendar-feeds.apex calls this until nothing is left.
+     * @return how many Contacts were cleared
+     */
+    public static Integer clearOldCalendarFeeds() {
+        List<Contact> oldFeeds = [
+            SELECT Id
+            FROM Contact
+            WHERE PW_Calendar_Feed_Digest__c != NULL AND PW_Calendar_Feed_Made_On__c = NULL
+            WITH SYSTEM_MODE
+            LIMIT :OLD_FEEDS_PER_STATEMENT
+        ];
+        for (Contact person : oldFeeds) {
+            person.PW_Calendar_Feed_Digest__c = null;
+        }
+        Database.update(oldFeeds, AccessLevel.SYSTEM_MODE);
+        return oldFeeds.size();
+    }
+
+    /**
+     * A47 migration: how many old-scheme calendar feed digests are left.
+     * @return the count
+     */
+    public static Integer countOldCalendarFeeds() {
+        return [
+            SELECT COUNT()
+            FROM Contact
+            WHERE PW_Calendar_Feed_Digest__c != NULL AND PW_Calendar_Feed_Made_On__c = NULL
+            WITH SYSTEM_MODE
+        ];
     }
 
     /**
