@@ -1,9 +1,14 @@
 import { useEffect, useState } from 'react';
-import type { ChapterView, ConsoleClient } from '@/api/generated';
+import {
+  PwApiError,
+  type ChapterView,
+  type ConsoleClient,
+} from '@/api/generated';
 import { useI18n } from '@/i18n';
 import {
   Button,
   ButtonLink,
+  Notice,
   Page,
   SelectField,
   Table,
@@ -20,6 +25,10 @@ import { MoveDialog } from './MoveDialog';
 import './chapters.css';
 
 export const CHAPTERS_PAGE_SIZE = 25;
+/** Settings, where an admin turns chapters on. */
+export const SETTINGS_ROUTE = '/settings';
+/** What listChapters answers while the chapters feature is off. */
+export const FEATURE_OFF = 'PW_Error_Feature_Off';
 
 type SortKey = 'name' | 'volunteers' | 'hours';
 
@@ -53,6 +62,7 @@ export function ChaptersScreen({
   const [rows, setRows] = useState<ChapterView[]>([]);
   const [state, setState] = useState<TableState>('loading');
   const [error, setError] = useState('');
+  const [off, setOff] = useState(false);
   const [sort, setSort] = useState<SortKey>('name');
   const [page, setPage] = useState(0);
   const [attempt, setAttempt] = useState(0);
@@ -69,6 +79,10 @@ export function ChaptersScreen({
       },
       failure => {
         if (!active) return;
+        if (failure instanceof PwApiError && failure.labelKey === FEATURE_OFF) {
+          setOff(true);
+          return;
+        }
         setError(t(chaptersErrorKey(failure)));
         setState('error');
       }
@@ -147,67 +161,85 @@ export function ChaptersScreen({
       icon="place"
       intro={t('chapters.list.intro')}
       actions={
-        <ButtonLink
-          variant="go"
-          to={NEW_CHAPTER_ROUTE}
-          icon="add"
-          label={t('chapters.list.new')}
-        />
-      }
-    >
-      <div className="pw-chapters-toolbar">
-        <SelectField
-          name="sort"
-          label={t('chapters.list.sort')}
-          value={sort}
-          options={[
-            { value: 'name', label: t('chapters.list.sortName') },
-            { value: 'volunteers', label: t('chapters.list.sortVolunteers') },
-            { value: 'hours', label: t('chapters.list.sortHours') },
-          ]}
-          onChange={value => {
-            setSort(value as SortKey);
-            setPage(0);
-          }}
-        />
-      </div>
-      <Table
-        caption={t('chapters.list.caption', { count: rows.length })}
-        columns={columns}
-        rows={shown}
-        rowKey={c => c.chapterId}
-        state={state}
-        emptyMessage={t('chapters.list.empty')}
-        emptyAction={
+        !off && (
           <ButtonLink
+            variant="go"
             to={NEW_CHAPTER_ROUTE}
             icon="add"
-            label={t('chapters.list.emptyAction')}
+            label={t('chapters.list.new')}
           />
-        }
-        errorMessage={error}
-        onRetry={reload}
-      />
-      {pages > 1 && (
-        <nav
-          className="pw-chapters-pager"
-          aria-label={t('chapters.list.pager')}
-        >
-          <Button
-            icon="back"
-            label={t('chapters.list.previous')}
-            disabled={page === 0}
-            onClick={() => setPage(page - 1)}
+        )
+      }
+    >
+      {off ? (
+        <Notice tone="info" role="status" title={t('chapters.off.title')}>
+          <p>{t('shared.error.featureOff')}</p>
+          <ButtonLink
+            to={SETTINGS_ROUTE}
+            icon="settings"
+            label={t('chapters.off.link')}
           />
-          <span>{t('chapters.list.page', { page: page + 1, pages })}</span>
-          <Button
-            icon="next"
-            iconPosition="end"
-            label={t('chapters.list.next')}
-            disabled={page >= pages - 1}
-            onClick={() => setPage(page + 1)}
+        </Notice>
+      ) : (
+        <>
+          <div className="pw-chapters-toolbar">
+            <SelectField
+              name="sort"
+              label={t('chapters.list.sort')}
+              value={sort}
+              options={[
+                { value: 'name', label: t('chapters.list.sortName') },
+                {
+                  value: 'volunteers',
+                  label: t('chapters.list.sortVolunteers'),
+                },
+                { value: 'hours', label: t('chapters.list.sortHours') },
+              ]}
+              onChange={value => {
+                setSort(value as SortKey);
+                setPage(0);
+              }}
+            />
+          </div>
+          <Table
+            caption={t('chapters.list.caption', { count: rows.length })}
+            columns={columns}
+            rows={shown}
+            rowKey={c => c.chapterId}
+            state={state}
+            emptyMessage={t('chapters.list.empty')}
+            emptyAction={
+              <ButtonLink
+                to={NEW_CHAPTER_ROUTE}
+                icon="add"
+                label={t('chapters.list.emptyAction')}
+              />
+            }
+            errorMessage={error}
+            onRetry={reload}
           />
-        </nav>
+          {pages > 1 && (
+            <nav
+              className="pw-chapters-pager"
+              aria-label={t('chapters.list.pager')}
+            >
+              <Button
+                icon="back"
+                label={t('chapters.list.previous')}
+                disabled={page === 0}
+                onClick={() => setPage(page - 1)}
+              />
+              <span>{t('chapters.list.page', { page: page + 1, pages })}</span>
+              <Button
+                icon="next"
+                iconPosition="end"
+                label={t('chapters.list.next')}
+                disabled={page >= pages - 1}
+                onClick={() => setPage(page + 1)}
+              />
+            </nav>
+          )}
+        </>
       )}
       {moving && (
         <MoveDialog
