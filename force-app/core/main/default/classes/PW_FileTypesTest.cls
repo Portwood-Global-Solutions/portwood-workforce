@@ -22,7 +22,11 @@ private class PW_FileTypesTest {
             };
             for (String hex : typeByHex.keySet()) {
                 Assert.areEqual(typeByHex.get(hex), PW_FileTypes.ofBase64(base64OfHex(hex)), 'From base64: ' + hex);
-                Assert.areEqual(typeByHex.get(hex), PW_FileTypes.ofBytes(EncodingUtil.convertFromHex(hex)), 'From bytes: ' + hex);
+                Assert.areEqual(
+                    typeByHex.get(hex),
+                    PW_FileTypes.ofBytes(EncodingUtil.convertFromHex(hex)),
+                    'From bytes: ' + hex
+                );
             }
         }
     }

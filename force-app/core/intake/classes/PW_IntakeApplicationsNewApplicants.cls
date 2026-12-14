@@ -90,7 +90,7 @@ public inherited sharing class PW_IntakeApplicationsNewApplicants {
             PW_ErrorLog.log(
                 LOG_SOURCE,
                 (formOwnerByContact.size() - ownerByContact.size()) +
-                    ' new applicants kept their owner: neither Household Owner nor the form\'s owner is an active staff user',
+                ' new applicants kept their owner: neither Household Owner nor the form\'s owner is an active staff user',
                 PW_ErrorLog.SEVERITY_WARNING
             );
         }

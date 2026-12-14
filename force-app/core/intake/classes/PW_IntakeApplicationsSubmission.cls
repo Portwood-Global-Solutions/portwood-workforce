@@ -202,7 +202,9 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
                 continue;
             }
             applicationNumber = applicationNumber ?? numberOf(applicationId);
-            String title = (questionById.get(answer.questionId).PW_Question_Text__c + ' ' + applicationNumber)
+            String title = (questionById.get(answer.questionId).PW_Question_Text__c +
+                ' ' +
+                applicationNumber)
                 .left(MAX_QUESTION_TEXT);
             fileByQuestion.put(
                 answer.questionId,

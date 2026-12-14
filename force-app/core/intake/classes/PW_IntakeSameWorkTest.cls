@@ -65,7 +65,10 @@ private class PW_IntakeSameWorkTest {
     static void aKnownApplicantsTypedNameAndPhoneAreKeptAndTheirContactIsUnchanged() {
         PW_IntakeApplicationsTestData.volunteerWithUs();
         Contact ava = PW_IntakeApplicationsTestData.person('Ava Reed', 'ava.reed@example.org', '555-0100');
-        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.submission('Ava Reede', 'ava.reed@example.org');
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.submission(
+            'Ava Reede',
+            'ava.reed@example.org'
+        );
         sent.phone = '555-0199';
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
             new PW_IntakeApplicationsService().submitApplication(sent);
@@ -100,7 +103,11 @@ private class PW_IntakeSameWorkTest {
             queued = Limits.getQueueableJobs();
             Test.stopTest();
         }
-        Contact person = [SELECT OwnerId, AccountId, Account.OwnerId FROM Contact WHERE Id = :application.PW_Contact__c];
+        Contact person = [
+            SELECT OwnerId, AccountId, Account.OwnerId
+            FROM Contact
+            WHERE Id = :application.PW_Contact__c
+        ];
         Assert.areEqual(1, settled, 'One new applicant');
         Assert.isNotNull(person.AccountId, 'A household');
         Assert.areEqual(formOwnerId, person.OwnerId, 'Owned by the form owner while Household Owner is blank');
@@ -155,7 +162,11 @@ private class PW_IntakeSameWorkTest {
         );
         Assert.areEqual(
             0,
-            [SELECT COUNT() FROM PW_Application_Answer__c WHERE PW_Question_Text__c = :PW_IntakeApplicationsSubmission.AS_SENT],
+            [
+                SELECT COUNT()
+                FROM PW_Application_Answer__c
+                WHERE PW_Question_Text__c = :PW_IntakeApplicationsSubmission.AS_SENT
+            ],
             'Staff type the application, so nothing is kept As sent'
         );
     }
@@ -201,7 +212,11 @@ private class PW_IntakeSameWorkTest {
             Test.stopTest();
         }
         Assert.areEqual(200, settled, 'All 200');
-        Assert.areEqual(0, [SELECT COUNT() FROM Contact WHERE Id IN :contactIds AND AccountId = NULL], 'Each has a household');
+        Assert.areEqual(
+            0,
+            [SELECT COUNT() FROM Contact WHERE Id IN :contactIds AND AccountId = NULL],
+            'Each has a household'
+        );
         Assert.isTrue(queries <= 7, 'Within autoApproveApplications\' SOQL budget of 7, used ' + queries);
         Assert.isTrue(dml <= 3, 'And its DML budget of 3, used ' + dml);
     }

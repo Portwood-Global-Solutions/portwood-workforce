@@ -31,7 +31,11 @@ private class PW_IntakeFileAnswersTest {
     @IsTest
     static void aRealPdfNamedExeIsSavedUnderTheNamePortwoodSets() {
         PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
-        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(form.Id, 'Ivy Hall', 'ivy@example.org');
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(
+            form.Id,
+            'Ivy Hall',
+            'ivy@example.org'
+        );
         Id resumeId = PW_IntakeApplicationsTestData.questions().get('Your resume');
         sent.answers.remove(sent.answers.size() - 1);
         sent.answers.add(fileAnswer(resumeId, 'resume.exe', Blob.valueOf(PDF_BYTES)));
@@ -56,7 +60,11 @@ private class PW_IntakeFileAnswersTest {
     @IsTest
     static void anHtmlPageNamedPdfIsRefusedAndNothingIsSaved() {
         PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
-        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(form.Id, 'Ivy Hall', 'ivy@example.org');
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(
+            form.Id,
+            'Ivy Hall',
+            'ivy@example.org'
+        );
         Id resumeId = PW_IntakeApplicationsTestData.questions().get('Your resume');
         sent.answers.remove(sent.answers.size() - 1);
         sent.answers.add(fileAnswer(resumeId, 'resume.pdf', Blob.valueOf('<html><script>alert(1)</script></html>')));
@@ -75,7 +83,10 @@ private class PW_IntakeFileAnswersTest {
         Id whyId = PW_IntakeApplicationsTestData.questions().get(PW_IntakeApplicationsTestData.WHY);
         PW_ApplicationSubmissionDto onlyAFile = PW_IntakeApplicationsTestData.submission('Ivy Hall', 'ivy@example.org');
         onlyAFile.answers[0] = fileAnswer(whyId, 'notes.pdf', Blob.valueOf(PDF_BYTES));
-        PW_ApplicationSubmissionDto textAndAFile = PW_IntakeApplicationsTestData.submission('Ivy Hall', 'ivy2@example.org');
+        PW_ApplicationSubmissionDto textAndAFile = PW_IntakeApplicationsTestData.submission(
+            'Ivy Hall',
+            'ivy2@example.org'
+        );
         textAndAFile.answers[0].file = fileAnswer(whyId, 'notes.pdf', Blob.valueOf(PDF_BYTES)).file;
         List<String> answers = new List<String>();
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
@@ -91,7 +102,11 @@ private class PW_IntakeFileAnswersTest {
     @IsTest
     static void aRequiredFileQuestionNeedsAFile() {
         PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
-        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(form.Id, 'Ivy Hall', 'ivy@example.org');
+        PW_ApplicationSubmissionDto sent = PW_IntakeApplicationsTestData.withResume(
+            form.Id,
+            'Ivy Hall',
+            'ivy@example.org'
+        );
         PW_AnswerInputDto resume = sent.answers[sent.answers.size() - 1];
         resume.file = null;
         resume.value = 'I will bring it on the day';

@@ -4,7 +4,9 @@
  * stays as typed; the per-network limit still stops a flood across many emails; and a second
  * application while one waits is saved, linked, and flagged Possible Duplicate.
  */
-@IsTest(testFor='ApexClass:PW_IntakeApplicationsService, ApexClass:PW_IntakeApplicationsSubmission, ApexClass:PW_IntakeApplicationsSystem')
+@IsTest(
+    testFor='ApexClass:PW_IntakeApplicationsService, ApexClass:PW_IntakeApplicationsSubmission, ApexClass:PW_IntakeApplicationsSystem'
+)
 private class PW_IntakeLimitsTest {
     private static final String RATE_LIMITED = 'PW_Error_Rate_Limited';
 
@@ -43,7 +45,14 @@ private class PW_IntakeLimitsTest {
         PW_IntakeApplicationsTestData.volunteerWithUs();
         List<String> answers = new List<String>();
         System.runAs(PW_IntakeApplicationsTestData.guest()) {
-            for (String email : new List<String>{ 'ava+1@example.org', 'AVA+2@Example.org', 'ava@example.org', 'ava+4@example.org' }) {
+            for (
+                String email : new List<String>{
+                    'ava+1@example.org',
+                    'AVA+2@Example.org',
+                    'ava@example.org',
+                    'ava+4@example.org'
+                }
+            ) {
                 answers.add(answerFor('Ava Reed', email, PW_IntakeApplicationsTestData.SLUG));
             }
         }
