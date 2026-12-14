@@ -27,6 +27,11 @@ private class PW_ProviderRequestJobTest {
         return [SELECT PW_Sent_On__c, PW_Attempts__c FROM PW_Provider_Outbox__c WHERE Id = :requestId WITH SYSTEM_MODE];
     }
 
+    // The job runs the way the catalog schedules it: PW_ScheduledWork finds it by name (A50).
+    private static void runOnSchedule() {
+        new PW_ScheduledWork('PW_ProviderRequestJob').execute((SchedulableContext) null);
+    }
+
     private static Integer warnings() {
         Test.getEventBus().deliver();
         return [
@@ -61,13 +66,13 @@ private class PW_ProviderRequestJobTest {
             }
 
             Test.startTest();
-            new PW_ProviderRequestJob().execute(null);
+            runOnSchedule();
             Integer queries = Limits.getQueries();
             Integer statements = Limits.getDmlStatements();
             Test.stopTest();
             Assert.areEqual(5, reread(stuck.Id).PW_Attempts__c, 'Its fifth attempt');
             Assert.areEqual(1, warnings(), 'The fifth attempt is logged');
-            new PW_ProviderRequestJob().execute(null);
+            runOnSchedule();
 
             Assert.areEqual(2, reread(missed.Id).PW_Attempts__c, 'The missed one gets an attempt each hour');
             Assert.isNull(reread(missed.Id).PW_Sent_On__c, 'The job itself sends nothing');
@@ -79,6 +84,15 @@ private class PW_ProviderRequestJobTest {
             Assert.isTrue(queries <= 1, 'At most 1 SOQL: ' + queries);
             Assert.isTrue(statements <= 2, 'At most 2 DML: ' + statements);
             Assert.areEqual(1, warnings(), 'Logged only once, at its fifth attempt');
+        }
+    }
+
+    @IsTest
+    static void isAScheduledJobNotASchedulable() {
+        System.runAs(runner()) {
+            Object job = new PW_ProviderRequestJob();
+            Assert.isTrue(job instanceof PW_ScheduledJob, 'The job implements PW_ScheduledJob');
+            Assert.isFalse(job instanceof Schedulable, 'Only PW_ScheduledWork is Schedulable');
         }
     }
 

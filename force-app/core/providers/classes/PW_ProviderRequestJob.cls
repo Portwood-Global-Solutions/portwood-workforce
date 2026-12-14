@@ -4,9 +4,10 @@
  * publishes, so whoever schedules it needs no Create on the Provider Request event. It runs as that
  * user; the requests are touched in PW_ProviderSlotsRequestsSystem. It keeps trying every hour until
  * a request is sent, so requests saved before Change Data Capture is on go out once it is (A34);
- * the fifth attempt is logged once.
+ * the fifth attempt is logged once. The catalog schedules it through PW_ScheduledWork (A50), so it is
+ * not Schedulable itself.
  */
-public with sharing class PW_ProviderRequestJob implements Schedulable, PW_JobCatalog.ScheduledJob {
+public with sharing class PW_ProviderRequestJob implements PW_ScheduledJob {
     /** Minutes a request waits for its change event before the job wakes it. */
     public static final Integer WAIT_MINUTES = 15;
 
@@ -19,10 +20,9 @@ public with sharing class PW_ProviderRequestJob implements Schedulable, PW_JobCa
     }
 
     /**
-     * Wakes the requests still unsent.
-     * @param context the schedulable context
+     * Wakes the requests still unsent. PW_ScheduledWork calls this on the job's schedule.
      */
-    public void execute(SchedulableContext context) {
+    public void start() {
         PW_ProviderSlotsServices.requests().retryProviderRequests(WAIT_MINUTES);
     }
 }
