@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { sample } from '@/api/mocks';
@@ -43,7 +43,7 @@ describe('the Sign up for a shift route', () => {
     );
     const menu = screen.getByRole('navigation', { name: 'Portal menu' });
     expect(
-      within(menu).getByRole('link', { name: /Find a shift/ })
+      within(menu).getByRole('link', { name: /Sign up for a shift/ })
     ).toHaveAttribute('href', '/shifts');
   });
 
@@ -82,8 +82,10 @@ describe('the Sign up for a shift route', () => {
     expect(
       await screen.findByRole('button', { name: 'Back to all shifts' })
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'Sign up for a shift' })
-    ).toHaveFocus();
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { level: 1, name: SHIFT.roleName })
+      ).toHaveFocus()
+    );
   });
 });

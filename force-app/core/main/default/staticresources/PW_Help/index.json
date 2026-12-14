@@ -848,6 +848,56 @@
         }
       ]
     },
+    "sign-up-for-a-shift": {
+      "title": "Sign up for a shift",
+      "audience": "volunteer",
+      "module": "assignment",
+      "cards": [
+        "ASG-004"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_sign_up_for_a_shift",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open the list of shifts",
+          "instruction": "Click Sign up for a shift in the portal menu.",
+          "image": "images/sign-up-for-a-shift/step-01.png",
+          "alt": "Step 1: The Sign up for a shift page lists open shifts with the day, the time, the place, and the spots left.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        },
+        {
+          "number": 2,
+          "title": "Open a shift",
+          "instruction": "Click the name of a shift to see the details.",
+          "image": "images/sign-up-for-a-shift/step-02.png",
+          "alt": "Step 2: One shift open, with the day and time, the place, the program, and the spots left.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        },
+        {
+          "number": 3,
+          "title": "Sign up",
+          "instruction": "Click Sign up to save your spot.",
+          "image": "images/sign-up-for-a-shift/step-03.png",
+          "alt": "Step 3: A green note says you are signed up and that we sent you an email.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        },
+        {
+          "number": 4,
+          "title": "Join the waitlist if it is full",
+          "instruction": "If the shift is full, click Join the waitlist instead.",
+          "image": "images/sign-up-for-a-shift/step-04.png",
+          "alt": "Step 4: A full shift with the Join the waitlist button.",
+          "link": "{{site}}/#/shifts",
+          "linkLabel": "Sign up for a shift"
+        }
+      ]
+    },
     "start-a-new-program": {
       "title": "Start a new program",
       "audience": "coordinator",

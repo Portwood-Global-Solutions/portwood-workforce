@@ -7,17 +7,47 @@ signUp.title:
   es_review: true
   description: Heading of the portal page that lists open shifts.
 
-signUp.menu:
-  en: Find a shift
-  es: Buscar un turno
+signUp.eyebrow:
+  en: Shifts
+  es: Turnos
   es_review: true
-  description: The portal menu entry that opens the Sign up for a shift page.
+  description: Short line above the page title that names the part of the portal it belongs to.
+
+signUp.menu:
+  en: Sign up for a shift
+  es: Inscríbete en un turno
+  es_review: true
+  description: The portal menu entry for this page. Same words as the page title.
 
 signUp.intro:
-  en: Pick a shift to see the details. Then sign up.
-  es: Elige un turno para ver los detalles. Luego inscríbete.
+  en: Find a shift that fits your week. Open it to see the details, then sign up.
+  es: Busca un turno que te quede bien. Ábrelo para ver los detalles y luego inscríbete.
   es_review: true
   description: One line under the page heading.
+
+signUp.guide.title:
+  en: How signing up works
+  es: Cómo inscribirte
+  es_review: true
+  description: Title of the How it works band under the intro.
+
+signUp.guide.pick:
+  en: Pick a shift from the list to see the details.
+  es: Elige un turno de la lista para ver los detalles.
+  es_review: true
+  description: How it works, step 1. Matches step 2 of the article Sign up for a shift.
+
+signUp.guide.signUp:
+  en: Click Sign up. We send you an email with the details.
+  es: Haz clic en Inscribirme. Te enviamos un correo con los detalles.
+  es_review: true
+  description: How it works, step 2. Matches step 3 of the article.
+
+signUp.guide.full:
+  en: If the shift is full, click Join the waitlist to get the next open spot.
+  es: Si el turno está lleno, haz clic en Unirme a la lista de espera para tener el próximo lugar libre.
+  es_review: true
+  description: How it works, step 3. Matches step 4 of the article.
 
 signUp.list.caption:
   en: Open shifts
@@ -25,11 +55,23 @@ signUp.list.caption:
   es_review: true
   description: Caption of the table of open shifts.
 
-signUp.list.empty:
-  en: There are no open shifts right now. Check back soon.
-  es: No hay turnos abiertos ahora. Vuelve a mirar pronto.
+signUp.list.captionCount:
+  en: Open shifts ({count})
+  es: Turnos abiertos ({count})
   es_review: true
-  description: Shown when no shift is open.
+  description: Caption of the table of open shifts, with how many there are.
+
+signUp.list.empty:
+  en: No open shifts right now. New shifts come up often, so check again soon.
+  es: No hay turnos abiertos ahora. Salen turnos nuevos seguido, así que vuelve a mirar pronto.
+  es_review: true
+  description: Shown when no shift is open, with a button that looks again.
+
+signUp.list.emptyAction:
+  en: Check again
+  es: Volver a mirar
+  es_review: true
+  description: Button on the empty list that asks for open shifts again.
 
 signUp.column.shift:
   en: Shift
@@ -121,6 +163,18 @@ signUp.details.back:
   es: Volver a todos los turnos
   es_review: true
   description: Link from one shift back to the list.
+
+signUp.details.intro:
+  en: Check the time and place. Then sign up, or join the waitlist if it is full.
+  es: Revisa la hora y el lugar. Luego inscríbete, o únete a la lista de espera si está lleno.
+  es_review: true
+  description: One line under the shift title on the details view.
+
+signUp.details.heading:
+  en: About this shift
+  es: Sobre este turno
+  es_review: true
+  description: Title of the card with the shift details.
 
 signUp.details.program:
   en: Program
@@ -238,10 +292,10 @@ signUp.group.hint:
   description: Hint for the group sign-up boxes.
 
 signUp.group.action:
-  en: Sign up the people I checked
-  es: Inscribir a las personas que marqué
+  en: Sign them up
+  es: Inscribirlos
   es_review: true
-  description: Button that signs up the checked group members.
+  description: Button that signs up the checked group members (3 words or fewer).
 
 signUp.group.working:
   en: Signing them up
@@ -272,6 +326,12 @@ signUp.group.waitlisted:
   es: '{name}: en la lista de espera'
   es_review: true
   description: One group member went on the waitlist.
+
+signUp.group.requested:
+  en: '{name}: waiting for a coordinator'
+  es: '{name}: esperando a un coordinador'
+  es_review: true
+  description: A group member whose earlier request still waits for a coordinator.
 
 signUp.group.notDone:
   en: '{name}: not signed up yet'

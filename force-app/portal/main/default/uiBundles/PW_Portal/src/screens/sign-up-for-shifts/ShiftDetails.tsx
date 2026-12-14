@@ -61,6 +61,19 @@ function ReasonList({ reasons }: { reasons: readonly EligibilityReason[] }) {
   );
 }
 
+/**
+ * What happened to one member. A member who could not go comes back with no
+ * booking and the reasons; one already booked keeps that booking's status.
+ */
+function groupResultKey(result: AssignmentResult): MessageKey {
+  if (result.assignmentId == null || result.status === 'Cancelled') {
+    return 'signUp.group.notDone';
+  }
+  if (result.status === 'Waitlisted') return 'signUp.group.waitlisted';
+  if (result.status === 'Requested') return 'signUp.group.requested';
+  return 'signUp.group.confirmed';
+}
+
 /** One open shift: its details, whether the person may take it, and the sign-up buttons. */
 export function ShiftDetails({
   client,
@@ -179,7 +192,7 @@ export function ShiftDetails({
     members.find(member => member.contactId === contactId)?.name ?? '';
 
   return (
-    <Card title={shift.roleName} level={2} icon="calendar">
+    <Card title={t('signUp.details.heading')} level={2} icon="calendar">
       <dl className="pw-signup__facts">
         <dt>{t('signUp.column.when')}</dt>
         <dd>{when}</dd>
@@ -298,14 +311,9 @@ export function ShiftDetails({
           <ul>
             {groupResults.map(result => (
               <li key={result.contactId}>
-                {t(
-                  result.status === 'Waitlisted'
-                    ? 'signUp.group.waitlisted'
-                    : result.status === 'Requested' ||
-                        result.status === 'Cancelled'
-                      ? 'signUp.group.notDone'
-                      : 'signUp.group.confirmed',
-                  { name: nameOf(result.contactId) }
+                {t(groupResultKey(result), { name: nameOf(result.contactId) })}
+                {result.assignmentId == null && result.reasons.length > 0 && (
+                  <ReasonList reasons={result.reasons} />
                 )}
               </li>
             ))}
