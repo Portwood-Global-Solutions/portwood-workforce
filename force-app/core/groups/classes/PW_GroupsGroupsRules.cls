@@ -1,6 +1,6 @@
 /**
  * The input and age rules of the Groups part of the Groups service: the shape of what callers send
- * (types, lengths, formats, list sizes), and who counts as a minor.
+ * (types, lengths, formats, list sizes), who counts as a minor, and when a group's leader joins it.
  *
  * A person younger than Age Needing a Guardian (Portwood Settings, default 18) is a minor. A child
  * younger than 13 can only be added to a group as a Minor.
@@ -36,7 +36,8 @@ public inherited sharing class PW_GroupsGroupsRules {
     private static Integer guardianAgeOverride;
 
     /**
-     * Refuses a group draft that is missing a name, kind, or leader, or holds a wrong Id.
+     * Refuses a group draft that is missing a name or kind, or holds a wrong Id. The leader is optional
+     * (A22), but one that is given must be a Contact Id.
      * @param draft the group draft
      */
     public static void checkDraft(PW_GroupDraftDto draft) {
@@ -44,6 +45,26 @@ public inherited sharing class PW_GroupsGroupsRules {
         if (!named || !KINDS.contains(draft.kind) || !idsFit(draft)) {
             throw invalid('The group draft is incomplete or too long');
         }
+    }
+
+    /**
+     * The Leader member a saved group needs: none when the group has no leader (A22) or the leader is
+     * already one of its members, otherwise a new Leader member who joins today.
+     * @param groupId the saved group
+     * @param leaderContactId the group's leader, or null
+     * @param memberContactIds the Contacts already in the group
+     * @return the Group Member to save, or null when there is none
+     */
+    public static PW_Group_Member__c leaderMember(Id groupId, Id leaderContactId, Set<Id> memberContactIds) {
+        if (leaderContactId == null || memberContactIds.contains(leaderContactId)) {
+            return null;
+        }
+        return new PW_Group_Member__c(
+            PW_Volunteer_Group__c = groupId,
+            PW_Contact__c = leaderContactId,
+            PW_Member_Type__c = ROLE_LEADER,
+            PW_Joined_On__c = Date.today()
+        );
     }
 
     /**
@@ -139,7 +160,7 @@ public inherited sharing class PW_GroupsGroupsRules {
     }
 
     private static Boolean idsFit(PW_GroupDraftDto draft) {
-        return isIdOf(draft.leaderContactId, Contact.SObjectType) &&
+        return isBlankOrIdOf(draft.leaderContactId, Contact.SObjectType) &&
             isBlankOrIdOf(draft.accountId, Account.SObjectType) &&
             isBlankOrIdOf(draft.groupId, PW_Volunteer_Group__c.SObjectType);
     }

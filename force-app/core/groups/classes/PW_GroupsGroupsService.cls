@@ -15,14 +15,16 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
     private final PW_GroupsGroupsSelector selector = new PW_GroupsGroupsSelector();
 
     /**
-     * Saves a group or household. A new group is Active and gets its leader as a Leader member; a
-     * new leader of a saved group is added as a Leader member too.
+     * Saves a group or household. A new group is Active. A group with a leader gets them as a Leader
+     * member, on its first save or a later one; a group with no leader (A22) is saved with no members
+     * and a blank leader name.
      * @param draft the group
      * @return the group at a glance
      */
     public PW_GroupViewDto saveGroup(PW_GroupDraftDto draft) {
         PW_GroupsGroupsRules.checkDraft(draft);
-        if (selector.contactsById(new Set<Id>{ draft.leaderContactId }).isEmpty()) {
+        Id leaderId = draft.leaderContactId;
+        if (leaderId != null && selector.contactsById(new Set<Id>{ leaderId }).isEmpty()) {
             throw PW_GroupsGroupsRules.invalid('The leader is not a Contact the user can see');
         }
         Set<Id> memberContactIds = memberContactsOf(draft.groupId);
@@ -30,7 +32,7 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
             Id = draft.groupId,
             Name = draft.name.trim(),
             PW_Group_Type__c = draft.kind,
-            PW_Leader__c = draft.leaderContactId,
+            PW_Leader__c = leaderId,
             PW_Account__c = draft.accountId
         );
         if (draft.groupId == null) {
@@ -38,13 +40,8 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
         }
         try {
             Database.upsert(record, AccessLevel.USER_MODE);
-            if (!memberContactIds.contains(draft.leaderContactId)) {
-                PW_Group_Member__c leader = new PW_Group_Member__c(
-                    PW_Volunteer_Group__c = record.Id,
-                    PW_Contact__c = draft.leaderContactId,
-                    PW_Member_Type__c = PW_GroupsGroupsRules.ROLE_LEADER,
-                    PW_Joined_On__c = Date.today()
-                );
+            PW_Group_Member__c leader = PW_GroupsGroupsRules.leaderMember(record.Id, leaderId, memberContactIds);
+            if (leader != null) {
                 Database.insert(leader, AccessLevel.USER_MODE);
             }
         } catch (DmlException error) {
@@ -53,7 +50,9 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
             );
         }
         PW_Volunteer_Group__c saved = selector.groupsWithMembers(new Set<Id>{ record.Id })[0];
-        return PW_GroupsGroupsViews.groupView(saved, saved.PW_Members__r);
+        PW_GroupViewDto view = PW_GroupsGroupsViews.groupView(saved, saved.PW_Members__r);
+        view.leaderName = view.leaderName == null ? '' : view.leaderName;
+        return view;
     }
 
     /**
