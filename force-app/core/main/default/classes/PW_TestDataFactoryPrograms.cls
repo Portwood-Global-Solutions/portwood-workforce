@@ -177,7 +177,7 @@ public class PW_TestDataFactoryPrograms {
      */
     public class ChapterStaffBuilder implements PW_TestDataFactoryEngine.Builder {
         private final PW_TestDataFactoryEngine factory = new PW_TestDataFactoryEngine(PW_Chapter_Staff__c.SObjectType)
-            .byParent('PW_Chapter__c', 'PW_TestDataFactoryPrograms.ChapterBuilder')
+            .byOwnParent('PW_Chapter__c', 'PW_TestDataFactoryPrograms.ChapterBuilder')
             .byDefault('PW_User__c', UserInfo.getUserId());
 
         /**
