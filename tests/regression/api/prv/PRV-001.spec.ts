@@ -4,7 +4,7 @@
 // the card's builder turns each one into a real test and keeps its title. The generator never
 // rewrites this file once it exists (tests/regression/README.md).
 
-import { expect, test } from '../../lib/fixtures.ts';
+import { apexRest, expect, test } from '../../lib/fixtures.ts';
 import {
     RUN,
     consoleCall,
@@ -72,9 +72,7 @@ test.describe('PRV-001 Provider slots service: slots', () => {
         ]);
     });
 
-    test.fixme('Get slot statuses runs in user mode @card:PRV-001', { tag: '@api' }, async () => {
-        // Not built yet: needs the persona-user helper (a staff user with no Portwood permission set, and a
-        // sign-in as that user). The fixtures give one admin session only.
+    test('Get slot statuses runs in user mode @card:PRV-001', { tag: '@api' }, async ({ asPersona }) => {
         // Tags: @card:PRV-001 @api @op:ProviderSlots.getSlotStatuses @negative @security
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -86,6 +84,14 @@ test.describe('PRV-001 Provider slots service: slots', () => {
         // And a staff user "Una Unlisted" with no Portwood permission set
         // When "Una Unlisted" calls ProviderSlots.getSlotStatuses
         // Then the call returns no rows or is refused
+        const una = await asPersona('Una Unlisted');
+        const response = await una.api.request.post(apexRest('console/provider-slots/getSlotStatuses'), { data: {} });
+        // Una holds no Portwood permission set: no rows, or a refusal.
+        if (response.status() === 200) {
+            expect(await response.json()).toEqual([]);
+        } else {
+            expect(response.status()).toBeGreaterThanOrEqual(400);
+        }
     });
 
     test.fixme(

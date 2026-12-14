@@ -4,7 +4,7 @@
 // the card's builder turns each one into a real test and keeps its title. The generator never
 // rewrites this file once it exists (tests/regression/README.md).
 
-import { expect, test } from '../../lib/fixtures.ts';
+import { apexRest, expect, test } from '../../lib/fixtures.ts';
 import {
     RUN,
     check,
@@ -30,7 +30,8 @@ import {
 // Safety Officer's rights, so "Sam Safety" below is that admin. Provider answers go through the Record
 // Background Check Result action, as an adapter's Flow would. People who consented come from the
 // sample data; each check a test opens is closed again with a result, so the next test can order one.
-// A test.fixme left here names the helper it waits for.
+// A test.fixme left here names the helper it waits for. PLT-012's asPersona and guest fixtures fill in
+// the user-mode and web-endpoint scenarios.
 
 test.describe('PRV-002 Provider slots service: checks', () => {
     test.describe.configure({ mode: 'serial' });
@@ -143,22 +144,34 @@ test.describe('PRV-002 Provider slots service: checks', () => {
         }
     );
 
-    test.fixme('Request background checks runs in user mode @card:PRV-002', { tag: '@api' }, async () => {
-        // Not built yet: needs the persona-user helper (a staff user with no Portwood permission set, and a
-        // sign-in as that user). The fixtures give one admin session only.
-        // Tags: @card:PRV-002 @api @op:ProviderSlots.requestBackgroundChecks @negative @security
-        // Given the default Portwood Settings
-        // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
-        // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
-        // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
-        // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-        // And a volunteer "Ava Reed" with Volunteer Status "Active"
-        // And no request in this feature makes an HTTP callout
-        // And a staff user "Una Unlisted" with no Portwood permission set
-        // When "Una Unlisted" calls ProviderSlots.requestBackgroundChecks for "Ben Ortiz" with packageName "Standard County"
-        // Then the call is refused
-        // And no Background Check is saved
-    });
+    test(
+        'Request background checks runs in user mode @card:PRV-002',
+        { tag: '@api' },
+        async ({ orgApi, asPersona }) => {
+            // Tags: @card:PRV-002 @api @op:ProviderSlots.requestBackgroundChecks @negative @security
+            // Given the default Portwood Settings
+            // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
+            // And a staff user "Adrian Admin" with the "Portwood Admin" permission set group
+            // And a staff user "Sam Safety" with the "Portwood Safety Officer" permission set group
+            // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+            // And a volunteer "Ava Reed" with Volunteer Status "Active"
+            // And no request in this feature makes an HTTP callout
+            // And a staff user "Una Unlisted" with no Portwood permission set
+            // When "Una Unlisted" calls ProviderSlots.requestBackgroundChecks for "Ben Ortiz" with packageName "Standard County"
+            // Then the call is refused
+            // And no Background Check is saved
+            const [ben] = await consentedPeople(orgApi, 1);
+            const before = await count(orgApi, 'PW_Background_Check__c', `PW_Contact__c = '${ben}'`);
+            const una = await asPersona('Una Unlisted');
+            const response = await una.api.request.post(apexRest('console/provider-slots/requestBackgroundChecks'), {
+                data: { request: { contactIds: [ben], packageName: 'Standard County' } }
+            });
+            // Una holds no Portwood permission set, so the call is refused (the resource or the service says no).
+            expect(response.status()).toBeGreaterThanOrEqual(400);
+            expect(await response.text()).not.toMatch(/"requestKey"/);
+            expect(await count(orgApi, 'PW_Background_Check__c', `PW_Contact__c = '${ben}'`)).toBe(before);
+        }
+    );
 
     test(
         'Store background check results from Flow or an adapter @card:PRV-002',
@@ -214,9 +227,7 @@ test.describe('PRV-002 Provider slots service: checks', () => {
         }
     );
 
-    test.fixme('There is no web endpoint for provider results @card:PRV-002', { tag: '@api' }, async () => {
-        // Not built yet: needs the guest helper (the portal site's address, so a call with no session reaches the
-        // guest REST resource). The org's API host refuses a call with no session before Portwood runs.
+    test('There is no web endpoint for provider results @card:PRV-002', { tag: '@api' }, async ({ orgApi, guest }) => {
         // Tags: @card:PRV-002 @api @op:ProviderSlots.recordBackgroundCheckResults @negative @security
         // Given the default Portwood Settings
         // And the Provider Adapter records that ship with Portwood, with the Manual adapter active in every slot
@@ -230,6 +241,27 @@ test.describe('PRV-002 Provider slots service: checks', () => {
         // Then the answer is HTTP 404
         // And Background Check "BC-1" still has Status "Requested"
         // And no Portwood Settings field or Provider Adapter field holds a shared secret
+        const [ben] = await consentedPeople(orgApi, 1);
+        const [bc1] = await requestedChecks(orgApi, [ben]);
+        const result = { ...bc1, status: 'Clear', completedOn: day(), providerReference: `DEMO-BC-${RUN}-W` };
+        const response = await guest.post('provider-slots/recordBackgroundCheckResults', { results: [result] });
+        expect(response.status()).toBe(404);
+        expect((await check(orgApi, bc1.checkId)).PW_Status__c).toBe('Requested');
+        // No settings or adapter field holds a shared secret.
+        for (const object of ['PW_Settings__mdt', 'PW_Provider_Adapter__mdt']) {
+            const describe = await orgApi.request.get(
+                `/services/data/v${orgApi.apiVersion}/sobjects/${object}/describe`
+            );
+            expect(describe.status(), object).toBe(200);
+            const names = ((await describe.json()) as { fields: Array<{ name: string }> }).fields.map((f) => f.name);
+            expect(
+                names.filter((name) => /secret|password|token|api_?key|signing/i.test(name)),
+                object
+            ).toEqual([]);
+        }
+        // Close the check, so the next test can order one for the same person.
+        const [closed] = await recordCheckResults(orgApi, [result]);
+        expect(closed.success).toBe(true);
     });
 
     test(
