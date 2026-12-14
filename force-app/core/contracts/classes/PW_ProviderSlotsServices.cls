@@ -18,16 +18,19 @@
  * seconds after the save), which runs as the Automated Process user, so no person publishes and
  * none needs Create on the event; the hourly PW_ProviderRequestJob only touches requests still
  * unsent after 15 minutes so their change event fires again, and never publishes itself. Change
- * Data Capture on the outbox uses one of the org's selected entities (5 by default). Signature is
- * an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and details, keyed
- * from the org's sign-in pepper. An adapter acts only after it checks the request: an Apex adapter
- * calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record, whose Request ID
- * must equal the Correlation ID and whose status must still ask for that action, and pays or
- * charges the record's own amount (a Payout's Amount, a Payment's Amount), never one from the
- * event. Requests carry only data scoped to the resolved Contact. Results come in through the
- * System classes: the Correlation ID must match an open request, only allowed status changes are
- * taken, and every invocable result action needs the custom permission PW_Provider_Intake (Admin
- * has it; an adapter's Flow must run as a user who holds it).
+ * Data Capture on the outbox uses one of the org's selected entities (5 by default). A34: the
+ * package does not select it, because an org with every entity in use would fail the install; the
+ * admin adds Outgoing Provider Request in Setup, Change Data Capture, through Set up Portwood's
+ * ProviderRequests step, and until then requests wait, unsent, and no person publishes them.
+ * Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID, Correlation ID, and
+ * details, keyed from the org's sign-in pepper. An adapter acts only after it checks the request:
+ * an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record,
+ * whose Request ID must equal the Correlation ID and whose status must still ask for that action,
+ * and pays or charges the record's own amount (a Payout's Amount, a Payment's Amount), never one
+ * from the event. Requests carry only data scoped to the resolved Contact. Results come in through
+ * the System classes: the Correlation ID must match an open request, only allowed status changes
+ * are taken, and every invocable result action needs the custom permission PW_Provider_Intake
+ * (Admin has it; an adapter's Flow must run as a user who holds it).
  *
  * Each part is built by one task card as a class in force-app/core/providers/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers

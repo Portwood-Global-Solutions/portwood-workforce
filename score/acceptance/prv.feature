@@ -595,7 +595,14 @@ Feature: Provider slots for background checks, payments, donations, and stipends
     When PW_ProviderRequestJob runs
     Then "Q-2" has Send Attempts 1, and its change event has the trigger publish exactly one PW_Provider_Request__e for it
     And the job itself publishes nothing
-    And "Q-3" is unchanged, and "Q-4" is unchanged and logged once in the error log
+    And "Q-3" is unchanged, and "Q-4" has Send Attempts 6 and was logged only once, at its fifth attempt
+
+  @card:PRV-013 @api @security
+  Scenario: The package never turns on Change Data Capture by itself
+    Given the package folders force-app/core and force-app/portal
+    When the repository checks run
+    Then neither folder holds a PlatformEventChannelMember
+    And force-app/scratch-only, which sfdx-project.json lists with no package, holds the one for Outgoing Provider Request
 
   @card:PRV-013 @api @op:ProviderSlots.publishProviderRequests @system @bulk
   Scenario: Send 200 saved provider requests in one call

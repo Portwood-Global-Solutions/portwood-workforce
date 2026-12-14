@@ -260,7 +260,7 @@ export type ServiceRequirementStatus = 'Active' | 'Met' | 'Overdue' | 'Closed';
 export type SettingsSaveState = 'Saving' | 'Saved' | 'Failed';
 
 /** setup step key (from score/contracts/setup.yaml). */
-export type SetupStepKey = 'Organization' | 'SignIn' | 'Features' | 'Sender' | 'FirstProgram' | 'FirstWaiver' | 'Portal' | 'Permissions' | 'SampleData' | 'Documents';
+export type SetupStepKey = 'Organization' | 'SignIn' | 'Features' | 'Sender' | 'FirstProgram' | 'FirstWaiver' | 'Portal' | 'Permissions' | 'SampleData' | 'Documents' | 'ProviderRequests';
 
 /** shift status (from score/contracts/shift-generation.yaml). */
 export type ShiftStatus = 'Open' | 'Full' | 'Cancelled' | 'Completed';

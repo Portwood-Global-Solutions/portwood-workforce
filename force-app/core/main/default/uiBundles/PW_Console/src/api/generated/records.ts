@@ -2283,7 +2283,7 @@ export interface ProviderOutboxRecord {
   PW_Correlation_Id__c: string | null;
   /** Details. Extra details for the adapter, as JSON. Never holds card or bank numbers. */
   PW_Payload_Json__c: string | null;
-  /** Send Attempts. How many times the hourly job asked for this request to be sent again. It stops at 5. */
+  /** Send Attempts. How many times the hourly job asked for this request to be sent again. Above 0 means it was not sent at once, usually because Change Data Capture is not on for this object. */
   PW_Attempts__c: number | null;
   /** Sent On. When the signed request was published. Blank means it has not gone yet. */
   PW_Sent_On__c: string | null;

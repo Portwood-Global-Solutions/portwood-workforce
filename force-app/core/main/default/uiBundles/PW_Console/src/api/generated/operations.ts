@@ -604,7 +604,7 @@ export type OperationMap = {
     input: { contactIds: T.RecordId[]; roleIds: T.RecordId[]; };
     output: T.ClearanceView[];
   };
-  /** Where Set up Portwood stands. */
+  /** Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. */
   'Setup.getSetupStatus': {
     input: Record<string, never>;
     output: T.SetupStatus;
@@ -634,7 +634,7 @@ export type OperationMap = {
     input: { toggles: T.FeatureToggle[]; };
     output: T.SettingsSaveResult;
   };
-  /** Check that a Salesforce click (for example turning on Digital Experiences) worked. */
+  /** Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data Capture is not on for that object; otherwise it is done. It makes no callout and reads one row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup, Change Data Capture, freeing a slot if all are in use. */
   'Setup.verifySetupStep': {
     input: { stepKey: T.SetupStepKey; };
     output: T.SetupCheckResult;

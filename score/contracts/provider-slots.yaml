@@ -16,7 +16,10 @@ summary: >-
   (Change Data Capture, about 16 seconds after the save), which runs as the Automated Process user, so no
   person publishes and none needs Create on the event; the hourly PW_ProviderRequestJob only touches
   requests still unsent after 15 minutes so their change event fires again, and never publishes itself.
-  Change Data Capture on the outbox uses one of the org's selected entities (5 by default). Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID,
+  Change Data Capture on the outbox uses one of the org's selected entities (5 by default). A34: the
+  package does not select it, because an org with every entity in use would fail the install; the admin
+  adds Outgoing Provider Request in Setup, Change Data Capture, through Set up Portwood's ProviderRequests
+  step, and until then requests wait, unsent, and no person publishes them. Signature is an HMAC-SHA256 over the slot, adapter name, action, record ID,
   Correlation ID, and details, keyed from the org's sign-in pepper. An adapter acts only after it checks
   the request: an Apex adapter calls PW_ProviderRequestSigner.isValid, and every adapter re-reads the record,
   whose Request ID must equal the Correlation ID and whose status must still ask for that action, and pays
@@ -406,8 +409,11 @@ operations:
     summary: >-
       A33: the hourly catch-up. Adds 1 to Send Attempts on Outgoing Provider Requests still unsent 15 minutes
       after they were saved, so their change event fires again and the trigger sends them; it never
-      publishes, so the user who scheduled the job needs no Create on the event. A request at 5 attempts is
-      left alone and logged once in PW_ErrorLog for an admin. Answers how many it touched.
+      publishes, so the user who scheduled the job needs no Create on the event. A34: it keeps trying every
+      hour until the request is sent, so requests saved before an admin turns on Change Data Capture for the
+      outbox go out once it is on; the fifth attempt is logged once in PW_ErrorLog for an admin, and Set up
+      Portwood's ProviderRequests step reads Send Attempts to tell that Change Data Capture is off. Answers
+      how many it touched.
     callers: [system]
     exposure: [internal]
     inputs:

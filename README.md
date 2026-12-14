@@ -42,7 +42,7 @@ Install links will appear here with the first release, along with release notes 
 
 Requirements: Enterprise, Unlimited, or Developer Edition on Hyperforce, Summer '26 or later.
 
-What it uses in your org: Portwood Workforce turns on Change Data Capture for one of its own objects, Outgoing Provider Request (`PW_Provider_Outbox__c`). That takes one of the entities your org can select for Change Data Capture (5 by default, more with the add-on). Portwood uses it so requests to a background check or payment provider are sent by the system, never by a person; nothing leaves your org unless you connect a provider.
+After you install: if you connect a background check or payment provider, add one of Portwood's objects, Outgoing Provider Request (`PW_Provider_Outbox__c`), in Setup > Change Data Capture. Set up Portwood's Provider requests step walks you through it. Portwood uses Change Data Capture so requests to a provider are sent by the system, never by a person. It takes one of the objects your org can select for Change Data Capture (5 by default, more with the add-on); if all 5 are in use, free one first. The package does not select it for you, so an org with all 5 in use can still install. Until you add it, provider requests wait and go out once it is on; nothing leaves your org unless you connect a provider.
 
 ## Deploy from source
 

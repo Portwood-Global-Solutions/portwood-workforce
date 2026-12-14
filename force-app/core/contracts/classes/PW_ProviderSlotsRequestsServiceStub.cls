@@ -30,8 +30,11 @@ public inherited sharing class PW_ProviderSlotsRequestsServiceStub implements PW
      * Not built yet: a33: the hourly catch-up. Adds 1 to Send Attempts on Outgoing Provider
      * Requests still unsent 15 minutes after they were saved, so their change event fires again and
      * the trigger sends them; it never publishes, so the user who scheduled the job needs no Create
-     * on the event. A request at 5 attempts is left alone and logged once in PW_ErrorLog for an
-     * admin. Answers how many it touched.
+     * on the event. A34: it keeps trying every hour until the request is sent, so requests saved
+     * before an admin turns on Change Data Capture for the outbox go out once it is on; the fifth
+     * attempt is logged once in PW_ErrorLog for an admin, and Set up Portwood's ProviderRequests
+     * step reads Send Attempts to tell that Change Data Capture is off. Answers how many it
+     * touched.
      * @param olderThanMinutes Older than minutes. From 15 to 1440.
      * @return never returns; throws PW_Error_Not_Implemented
      */
