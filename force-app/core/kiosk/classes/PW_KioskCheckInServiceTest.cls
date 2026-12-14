@@ -254,6 +254,31 @@ private class PW_KioskCheckInServiceTest {
     }
 
     @IsTest
+    static void aCheckOutPastTheDailyLimitKeepsWhatFitsForACoordinatorToReview() {
+        System.runAs(admin()) {
+            World world = new World();
+            PW_TestDataFactoryScheduling.timeEntry()
+                .withContact(world.ava.Id)
+                .withDate(world.today.PW_Start__c.date())
+                .withHours(PW_HoursRules.dailyLimit() - 1)
+                .withStatus('Approved')
+                .insertOne();
+            update new PW_Assignment__c(
+                Id = world.avaBooking.Id,
+                PW_Status__c = 'Checked In',
+                PW_Check_In_Time__c = Datetime.now().addHours(-3)
+            );
+
+            PW_KioskCheckInResultDto result = service().kioskCheckOut(world.kiosk('Check-In'), world.avaBooking.Id);
+
+            Assert.areEqual('Completed', result.status, 'A kiosk never refuses a check-out');
+            PW_Assignment__c saved = reread(world.avaBooking.Id);
+            Assert.areEqual(1, saved.PW_Hours__c, 'Only the hour left in the day');
+            Assert.areEqual('Pending', saved.PW_Hours_Status__c, 'Cut hours wait for a coordinator');
+        }
+    }
+
+    @IsTest
     static void aWalkUpIsSavedAsANewPersonAndCheckedIn() {
         System.runAs(admin()) {
             World world = new World();

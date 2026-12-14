@@ -17,8 +17,6 @@ public without sharing class PW_KioskCheckInSystem {
     private static final String VALID = 'Valid';
     private static final String OUT = 'Out';
     private static final Integer MAX_NAME = 80;
-    private static final Long MILLIS_PER_HOUR = 3600000L;
-    private static final Decimal DEFAULT_DAILY_LIMIT = 12;
 
     /**
      * An Active kiosk device, with its place, modes, and time zone.
@@ -405,37 +403,9 @@ public without sharing class PW_KioskCheckInSystem {
 
     /**
      * The checks and record shapes behind PW_KioskCheckInService's operations: walk-up answers,
-     * ticket outcomes and admitting a party, and hours from the check-in and check-out times.
+     * ticket outcomes and admitting a party.
      */
     public class Desk {
-        /**
-         * Hours between two times, to two places, up to the daily limit in Portwood Settings.
-         * @param startAt the check-in time
-         * @param endAt the check-out time
-         * @return the hours
-         */
-        public Decimal hoursBetween(Datetime startAt, Datetime endAt) {
-            Decimal hours = Decimal.valueOf(Math.max(0L, endAt.getTime() - startAt.getTime()))
-                .divide(MILLIS_PER_HOUR, 2, RoundingMode.HALF_UP);
-            return Math.min(hours, settings()?.PW_Daily_Hours_Limit__c ?? DEFAULT_DAILY_LIMIT);
-        }
-
-        /**
-         * The Hours Status a check-out gets from the program's or the org's approval mode.
-         * @param programMode the program's Hours Approval Mode, or blank
-         * @return Approved or Pending
-         */
-        public String hoursStatus(String programMode) {
-            String mode = String.isBlank(programMode) || programMode == 'Org Default'
-                ? settings()?.PW_Hours_Approval_Mode__c
-                : programMode;
-            return mode == 'Automatic' ? 'Approved' : 'Pending';
-        }
-
-        PW_Settings__mdt settings() {
-            return PW_Settings__mdt.getInstance('Default');
-        }
-
         /**
          * Refuses walk-up answers without a shift and a name, or with too-long values.
          * @param request the walk-up's answers

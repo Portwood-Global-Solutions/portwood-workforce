@@ -85,7 +85,8 @@ public with sharing class PW_KioskCheckInService implements PW_IKioskCheckInServ
     }
 
     /**
-     * Checks someone out; hours come from the check-in and check-out times, up to the daily limit.
+     * Checks someone out; hours come from the check-in and check-out times. A kiosk never refuses a
+     * check-out: hours past the daily limit are cut to what fits and left Pending (PW_HoursRules).
      * @param identity a kiosk's identity
      * @param assignmentId the assignment
      * @return what the kiosk shows, with the equipment they still have out
@@ -98,10 +99,12 @@ public with sharing class PW_KioskCheckInService implements PW_IKioskCheckInServ
         Datetime now = Datetime.now();
         booking.PW_Status__c = COMPLETED;
         booking.PW_Check_Out_Time__c = now;
-        booking.PW_Hours__c = DESK.hoursBetween(booking.PW_Check_In_Time__c, now);
-        booking.PW_Hours_Status__c = DESK.hoursStatus(
-            booking.PW_Shift__r.PW_Role__r?.PW_Program__r?.PW_Hours_Approval_Mode__c
-        );
+        PW_HoursRules.aroundBookings(new List<PW_Assignment__c>{ booking }, AccessLevel.SYSTEM_MODE)
+            .recordCheckOut(
+                booking,
+                PW_HoursRules.hoursBetween(booking.PW_Check_In_Time__c, now),
+                PW_HoursRules.hoursStatus(booking.PW_Shift__r.PW_Role__r?.PW_Program__r?.PW_Hours_Approval_Mode__c)
+            );
         save(booking, CHECKED_IN);
         PW_KioskCheckInResultDto result = resultFor(booking);
         for (PW_Equipment_Loan__c loan : PW_KioskCheckInSystem.loansOut(booking.PW_Contact__c)) {
