@@ -21,7 +21,7 @@ public inherited sharing class PW_Digest {
 
     /**
      * Returns the lowercase hex HMAC-SHA256 of a UTF-8 string under a key. Used for values that
-     * have so few possibilities (such as a 6-digit code) that a plain digest could be reversed by
+     * have so few possibilities (such as an 8-digit code) that a plain digest could be reversed by
      * trying them all.
      * @param value the value to digest; null is treated as an empty string
      * @param key the secret key; must not be blank

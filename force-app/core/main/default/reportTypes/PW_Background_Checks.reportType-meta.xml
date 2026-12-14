@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>PW_Background_Check__c</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>Background checks by status, for the safety officer. Leaves out the decision notes.</description>
+    <label>Portwood Background Checks</label>
+    <sections>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>Name</field>
+            <table>PW_Background_Check__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Contact__c</field>
+            <table>PW_Background_Check__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Status__c</field>
+            <table>PW_Background_Check__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Package_Name__c</field>
+            <table>PW_Background_Check__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Provider__c</field>
+            <table>PW_Background_Check__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Requested_On__c</field>
+            <table>PW_Background_Check__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Completed_On__c</field>
+            <table>PW_Background_Check__c</table>
+        </columns>
+        <columns>
+            <checkedByDefault>true</checkedByDefault>
+            <field>PW_Expires_On__c</field>
+            <table>PW_Background_Check__c</table>
+        </columns>
+        <masterLabel>Background Checks</masterLabel>
+    </sections>
+</ReportType>

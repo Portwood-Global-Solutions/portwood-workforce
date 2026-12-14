@@ -1,0 +1,114 @@
+# Words for the Contact record page component pwPersonSchedule, card ASG-007.
+# Format: score/labels/README.md.
+
+personScheduleCard.title:
+  customLabel: PW_Person_Schedule_Title
+  en: Schedule
+  es: Horario
+  es_review: true
+  description: Title of the schedule card on a Contact record page.
+
+personScheduleCard.upcoming:
+  customLabel: PW_Person_Schedule_Upcoming
+  en: Upcoming
+  es: Próximos
+  es_review: true
+  description: Tab with the person's upcoming shifts.
+
+personScheduleCard.past:
+  customLabel: PW_Person_Schedule_Past
+  en: Past
+  es: Pasados
+  es_review: true
+  description: Tab with the person's past shifts.
+
+personScheduleCard.none:
+  customLabel: PW_Person_Schedule_None
+  en: This person has no shifts yet.
+  es: Esta persona aún no tiene turnos.
+  es_review: true
+  description: Shown when the person has no shifts at all.
+
+personScheduleCard.noneUpcoming:
+  customLabel: PW_Person_Schedule_None_Upcoming
+  en: No shifts coming up.
+  es: No hay turnos próximos.
+  es_review: true
+  description: Shown when the person has no upcoming shift.
+
+personScheduleCard.nonePast:
+  customLabel: PW_Person_Schedule_None_Past
+  en: No past shifts.
+  es: No hay turnos pasados.
+  es_review: true
+  description: Shown when the person has no past shift.
+
+personScheduleCard.loading:
+  customLabel: PW_Person_Schedule_Loading
+  en: Loading the schedule...
+  es: Cargando el horario...
+  es_review: true
+  description: Shown while the schedule loads.
+
+personScheduleCard.column.shift:
+  customLabel: PW_Person_Schedule_Column_Shift
+  en: Shift
+  es: Turno
+  es_review: true
+  description: Schedule table column with the role name.
+
+personScheduleCard.column.when:
+  customLabel: PW_Person_Schedule_Column_When
+  en: When
+  es: Cuándo
+  es_review: true
+  description: Schedule table column with the date and time.
+
+personScheduleCard.column.status:
+  customLabel: PW_Person_Schedule_Column_Status
+  en: Status
+  es: Estado
+  es_review: true
+  description: Schedule table column with the booking status.
+
+personScheduleCard.attended:
+  customLabel: PW_Person_Schedule_Attended
+  en: Attended, {0} hours
+  es: Asistió, {0} horas
+  es_review: true
+  description: A past shift the person worked, with the hours.
+
+personScheduleCard.noShow:
+  customLabel: PW_Person_Schedule_No_Show
+  en: Did not come
+  es: No vino
+  es_review: true
+  description: A past shift the person missed.
+
+personScheduleCard.page.previous:
+  customLabel: PW_Person_Schedule_Previous
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Button that shows the previous page of shifts.
+
+personScheduleCard.page.next:
+  customLabel: PW_Person_Schedule_Next
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Button that shows the next page of shifts.
+
+personScheduleCard.page.status:
+  customLabel: PW_Person_Schedule_Page_Status
+  en: Page {0} of {1}
+  es: Página {0} de {1}
+  es_review: true
+  description: Where the person is in the schedule pages.
+
+personScheduleCard.openInConsole:
+  customLabel: PW_Person_Schedule_Open_In_Console
+  en: Open in Console
+  es: Abrir en la consola
+  es_review: true
+  description: Link that opens the person's schedule in the Portwood Console.

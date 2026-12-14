@@ -163,3 +163,8 @@
   padding-top: var(--pw-space-4);
   border-top: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
 }
+
+/* A step's own content, such as a preview, above its fields. */
+.pw-wizard__content {
+  margin-bottom: var(--pw-space-4);
+}

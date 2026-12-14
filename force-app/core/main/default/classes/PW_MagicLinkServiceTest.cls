@@ -8,7 +8,7 @@
     testFor='ApexClass:PW_MagicLinkService, ApexClass:PW_IdentitySystem, ApexClass:PW_LoginChallengeDomain, ApexClass:PW_PortalSessionSelector'
 )
 private class PW_MagicLinkServiceTest {
-    private static final String CODE = '123456';
+    private static final String CODE = '12345678';
 
     private static User runner() {
         return new User(Id = UserInfo.getUserId());
@@ -83,6 +83,7 @@ private class PW_MagicLinkServiceTest {
                 known.expiresInMinutes,
                 'The result says how long the code lasts'
             );
+            Assert.areEqual(8, known.codeDigits, 'The result says the code is 8 digits');
             Assert.areEqual(1, queued, 'Only the known address queues the email job (red team RT-12)');
         }
         List<PW_Login_Challenge__c> saved = challenges();
@@ -268,7 +269,7 @@ private class PW_MagicLinkServiceTest {
             );
             for (Integer i = 0; i < PW_MagicLinkService.MAX_CODE_ATTEMPTS; i++) {
                 Assert.isFalse(
-                    PW_MagicLinkService.exchangeCode(person.Email, '000000', null).success,
+                    PW_MagicLinkService.exchangeCode(person.Email, '00000000', null).success,
                     'A wrong code fails'
                 );
             }
@@ -284,12 +285,66 @@ private class PW_MagicLinkServiceTest {
                 PW_MagicLinkService.exchangeCode(person.Email, CODE, null).success,
                 'The right code no longer works'
             );
-            for (String code : new List<String>{ null, '12345', '1234567', 'abcdef' }) {
+            for (String code : new List<String>{ null, '1234567', '123456789', 'abcdefgh' }) {
                 Assert.isFalse(
                     PW_MagicLinkService.exchangeCode(person.Email, code, null).success,
                     'Malformed code fails: ' + code
                 );
             }
+        }
+    }
+
+    @IsTest
+    static void aCodeThatIsNotEightDigitsIsAWrongTry() {
+        System.runAs(runner()) {
+            Contact person = PW_TestDataFactory.createContacts(1)[0];
+            PW_Login_Challenge__c challenge = challengeFor(
+                person,
+                PW_Digest.randomUrlValue(),
+                new Map<Schema.SObjectField, Object>()
+            );
+            String wrong = JSON.serialize(PW_MagicLinkService.exchangeCode(person.Email, '00000000', null));
+            // With the wrong 8-digit code above, these four make five wrong tries, which lock the code.
+            for (
+                String code : new List<String>{
+                    CODE.left(6),
+                    CODE + '9',
+                    CODE.left(7) + 'a',
+                    CODE.left(4) +
+                    ' ' +
+                    CODE.right(4)
+                }
+            ) {
+                Assert.areEqual(
+                    wrong,
+                    JSON.serialize(PW_MagicLinkService.exchangeCode(person.Email, code, null)),
+                    'A code that is not 8 digits gets the answer a wrong code gets: ' + code
+                );
+            }
+            PW_Login_Challenge__c after = [
+                SELECT PW_Attempts__c, PW_Consumed__c
+                FROM PW_Login_Challenge__c
+                WHERE Id = :challenge.Id
+                WITH SYSTEM_MODE
+            ];
+            Assert.areEqual(
+                PW_MagicLinkService.MAX_CODE_ATTEMPTS,
+                after.PW_Attempts__c,
+                'Each counts as one wrong try'
+            );
+            Assert.isTrue(after.PW_Consumed__c, 'Five of them lock the code');
+            String emailDigest = PW_Digest.sha256Hex(PW_Digest.normalizeEmail(person.Email));
+            Assert.areEqual(
+                5,
+                [
+                    SELECT PW_Count__c
+                    FROM PW_Rate_Limit_Bucket__c
+                    WHERE PW_Bucket_Digest__c = :PW_Digest.sha256Hex('verify:email:' + emailDigest)
+                    WITH SYSTEM_MODE
+                ]
+                .PW_Count__c,
+                'Each counts against the address too'
+            );
         }
     }
 

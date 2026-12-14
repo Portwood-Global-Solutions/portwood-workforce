@@ -5,7 +5,7 @@
 //
 // Reads score/design/tokens.json and writes the CSS variables for the React
 // UI bundles, the PW_Tokens static resource (SLDS styling hooks for LWC), and
-// the portal theme (once the portal bundle exists). Fails if any contrast pair in the tokens misses WCAG 2.1 AA.
+// the portal styles (tokens.css, theme.css, and theme.json in PW_Portal/src/styles). Fails if any contrast pair in the tokens misses WCAG 2.1 AA.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

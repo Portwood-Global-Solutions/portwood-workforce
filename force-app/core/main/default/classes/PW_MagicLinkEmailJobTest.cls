@@ -11,7 +11,7 @@ private class PW_MagicLinkEmailJobTest {
 
     private static PW_LoginChallengeDomain.Issued issued() {
         PW_LoginChallengeDomain.Issued result = new PW_LoginChallengeDomain.Issued();
-        result.code = '123456';
+        result.code = '01234567';
         result.linkValue = 'abc';
         return result;
     }
@@ -30,15 +30,19 @@ private class PW_MagicLinkEmailJobTest {
         ];
     }
 
+    // The daily send count is spread over several rows (PW_SharedLimit): their sum.
     private static Integer sentToday() {
-        String digest = PW_Digest.sha256Hex(PW_MagicLinkEmailJob.DAILY_SEND_KEY);
-        List<PW_Rate_Limit_Bucket__c> buckets = [
+        List<String> digests = PW_SharedLimit.digests(PW_MagicLinkEmailJob.DAILY_SEND_KEY);
+        Integer total = 0;
+        for (PW_Rate_Limit_Bucket__c bucket : [
             SELECT PW_Count__c
             FROM PW_Rate_Limit_Bucket__c
-            WHERE PW_Bucket_Digest__c = :digest
+            WHERE PW_Bucket_Digest__c IN :digests
             WITH SYSTEM_MODE
-        ];
-        return buckets.isEmpty() ? 0 : buckets[0].PW_Count__c.intValue();
+        ]) {
+            total += bucket.PW_Count__c.intValue();
+        }
+        return total;
     }
 
     @IsTest
@@ -66,9 +70,9 @@ private class PW_MagicLinkEmailJobTest {
                 'No target record: the guest user who sends it cannot see Contacts'
             );
             Assert.areEqual(
-                'Code 123456 link ' + PORTAL + '/sign-in#link=abc minutes ' + PW_MagicLinkService.CHALLENGE_MINUTES,
+                'Code 0123 4567 link ' + PORTAL + '/sign-in#link=abc minutes ' + PW_MagicLinkService.CHALLENGE_MINUTES,
                 messages[0].getPlainTextBody(),
-                'The body fills in the code, the portal link, and minutes'
+                'The body fills in the code in two groups of 4, the portal link, and minutes'
             );
             Assert.isFalse(messages[0].getSaveAsActivity(), 'Sign-in emails are not saved as activities');
         }

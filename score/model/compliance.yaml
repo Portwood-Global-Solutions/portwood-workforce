@@ -368,6 +368,9 @@ objects:
         label: Requirement
         relationshipName: PW_Role_Requirements
         relationshipLabel: Roles
+        # Read: anyone who can read the requirement and edit the role can link them, so a coordinator
+        # can add a requirement an admin made. The requirement itself stays Public Read Only.
+        sharing: Read
         help: The requirement the role needs.
         sample: { kind: parent }
 

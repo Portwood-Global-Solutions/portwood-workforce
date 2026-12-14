@@ -1,0 +1,11 @@
+.pw-events-pager {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-3);
+  margin-block-start: var(--pw-space-4);
+}
+
+.pw-events-when {
+  display: flex;
+  flex-direction: column;
+}

@@ -1,24 +1,34 @@
 import { readSfdcEnv } from '@/host/sfdcEnv';
 import { helpIndex } from './generated/helpIndex';
 import { createBundledHelpAdapter, type HelpAdapter } from '@/ui';
+import { createStaticCustomFieldsAdapter, type WizardAdapters } from '@/wizard';
+import type { ConsoleClient } from '@/api/generated';
+import { createAppConsoleClient } from '@/api/ApiProvider';
 import {
-  createMemoryDraftAdapter,
-  createStaticCustomFieldsAdapter,
-  type WizardAdapters,
-} from '@/wizard';
-import { mockRequiredShiftFields } from '@/demo/shiftScheduleMock';
+  createSetupDraftAdapter,
+  draftErrorKey,
+  isDraftGone,
+} from './draftAdapter';
 
 /**
- * The Console's adapters. Movement 0 runs on mocks: drafts stay in memory and
- * one sample required field shows the "More details" step. The live draft
- * and custom-field services replace these when their contracts land.
+ * The Console's wizard adapters. Drafts are Wizard Draft records saved through
+ * the Setup service, on the same client every screen gets (createAppConsoleClient
+ * in ApiProvider.tsx: the org's REST resources, or the fixtures in Vitest and
+ * local dev). No wizard asks for extra fields until a contract describes an
+ * org's required fields; the demo route keeps its own sample field. A draft
+ * someone finished or deleted elsewhere shows in plain words on Stop, and the
+ * next Stop saves a new one (the CON-003 error mapper).
  */
-export function createConsoleWizardAdapters(): WizardAdapters {
+export function createConsoleWizardAdapters(
+  client: ConsoleClient = createAppConsoleClient()
+): WizardAdapters {
   return {
-    drafts: createMemoryDraftAdapter(),
-    customFields: createStaticCustomFieldsAdapter({
-      PW_Shift__c: mockRequiredShiftFields,
-    }),
+    drafts: createSetupDraftAdapter(client.setup),
+    customFields: createStaticCustomFieldsAdapter(),
+    errorKey: error =>
+      isDraftGone(error)
+        ? { key: draftErrorKey(error), forgetDraft: true }
+        : null,
   };
 }
 

@@ -1,0 +1,247 @@
+# Words for the guided flow PW_Assign_To_Shift and its shift picker pwShiftPicker, card ASG-008.
+# Format: score/labels/README.md.
+
+assignFlow.title:
+  customLabel: PW_Assign_Flow_Title
+  en: Assign to a shift
+  es: Asignar a un turno
+  es_review: true
+  description: Title of the Assign to a shift flow and its shift picker.
+
+assignFlow.person:
+  customLabel: PW_Assign_Flow_Person
+  en: Person
+  es: Persona
+  es_review: true
+  description: Label of the person picker in the flow.
+
+assignFlow.pickShift:
+  customLabel: PW_Assign_Flow_Pick_Shift
+  en: Pick a shift this person can take.
+  es: Elige un turno que esta persona pueda tomar.
+  es_review: true
+  description: The question on the shift picker step.
+
+assignFlow.loading:
+  customLabel: PW_Assign_Flow_Loading
+  en: Checking who can take each shift...
+  es: Revisando quién puede tomar cada turno...
+  es_review: true
+  description: Shown while eligibility is checked.
+
+assignFlow.none:
+  customLabel: PW_Assign_Flow_None
+  en: There are no open shifts to pick.
+  es: No hay turnos abiertos para elegir.
+  es_review: true
+  description: Shown when the flow found no open shift.
+
+assignFlow.column.shift:
+  customLabel: PW_Assign_Flow_Column_Shift
+  en: Shift
+  es: Turno
+  es_review: true
+  description: Shift picker column with the shift name.
+
+assignFlow.column.when:
+  customLabel: PW_Assign_Flow_Column_When
+  en: When
+  es: Cuándo
+  es_review: true
+  description: Shift picker column with the start time.
+
+assignFlow.column.status:
+  customLabel: PW_Assign_Flow_Column_Status
+  en: Can they take it?
+  es: ¿Puede tomarlo?
+  es_review: true
+  description: Shift picker column with the eligibility answer.
+
+assignFlow.column.pick:
+  customLabel: PW_Assign_Flow_Column_Pick
+  en: Pick
+  es: Elegir
+  es_review: true
+  description: Shift picker column with the Pick button.
+
+assignFlow.eligible:
+  customLabel: PW_Assign_Flow_Eligible
+  en: Yes
+  es: Sí
+  es_review: true
+  description: Shown when the person can take the shift.
+
+assignFlow.pick:
+  customLabel: PW_Assign_Flow_Pick
+  en: Pick
+  es: Elegir
+  es_review: true
+  description: Button that picks a shift.
+
+assignFlow.pickFor:
+  customLabel: PW_Assign_Flow_Pick_For
+  en: 'Pick {0}'
+  es: 'Elegir {0}'
+  es_review: true
+  description: Screen reader name of a row Pick button.
+
+assignFlow.picked:
+  customLabel: PW_Assign_Flow_Picked
+  en: Picked
+  es: Elegido
+  es_review: true
+  description: Shown on the picked shift button.
+
+assignFlow.needPick:
+  customLabel: PW_Assign_Flow_Need_Pick
+  en: Pick a shift this person can take, then go on.
+  es: Elige un turno que esta persona pueda tomar y sigue.
+  es_review: true
+  description: Error when the coordinator goes on without a shift.
+
+assignFlow.page.previous:
+  customLabel: PW_Assign_Flow_Previous
+  en: Previous page
+  es: Página anterior
+  es_review: true
+  description: Button that shows the previous page of shifts.
+
+assignFlow.page.next:
+  customLabel: PW_Assign_Flow_Next
+  en: Next page
+  es: Página siguiente
+  es_review: true
+  description: Button that shows the next page of shifts.
+
+assignFlow.page.status:
+  customLabel: PW_Assign_Flow_Page_Status
+  en: 'Page {0} of {1}'
+  es: 'Página {0} de {1}'
+  es_review: true
+  description: Where the coordinator is in the shift pages.
+
+assignFlow.openInConsole:
+  customLabel: PW_Assign_Flow_Open_In_Console
+  en: Open in Console
+  es: Abrir en la consola
+  es_review: true
+  description: Link that opens the person schedule in the Portwood Console.
+
+assignFlow.done:
+  customLabel: PW_Assign_Flow_Done
+  en: Done. The person is on the shift. They get an email.
+  es: Listo. La persona está en el turno. Recibirá un correo.
+  es_review: true
+  description: Shown on the last flow step after the person is assigned.
+
+assignFlow.reason.capacityFull:
+  customLabel: PW_Assign_Flow_Reason_Capacity_Full
+  en: The shift is full.
+  es: El turno está lleno.
+  es_review: true
+  description: Why the person cannot take the shift (capacity full).
+
+assignFlow.reason.overlap:
+  customLabel: PW_Assign_Flow_Reason_Overlap
+  en: They have another shift at that time.
+  es: Tiene otro turno a esa hora.
+  es_review: true
+  description: Why the person cannot take the shift (overlap).
+
+assignFlow.reason.missingWaiver:
+  customLabel: PW_Assign_Flow_Reason_Missing_Waiver
+  en: They have not signed the waiver.
+  es: No ha firmado la exención.
+  es_review: true
+  description: Why the person cannot take the shift (missing waiver).
+
+assignFlow.reason.expiredWaiver:
+  customLabel: PW_Assign_Flow_Reason_Expired_Waiver
+  en: Their waiver has expired.
+  es: Su exención venció.
+  es_review: true
+  description: Why the person cannot take the shift (expired waiver).
+
+assignFlow.reason.missingTraining:
+  customLabel: PW_Assign_Flow_Reason_Missing_Training
+  en: They have not done the training.
+  es: No ha hecho la capacitación.
+  es_review: true
+  description: Why the person cannot take the shift (missing training).
+
+assignFlow.reason.expiredCredential:
+  customLabel: PW_Assign_Flow_Reason_Expired_Credential
+  en: A card or license they need has expired.
+  es: Venció una tarjeta o licencia que necesita.
+  es_review: true
+  description: Why the person cannot take the shift (expired credential).
+
+assignFlow.reason.belowMinimumAge:
+  customLabel: PW_Assign_Flow_Reason_Below_Minimum_Age
+  en: They are too young for this shift.
+  es: Es muy joven para este turno.
+  es_review: true
+  description: Why the person cannot take the shift (below minimum age).
+
+assignFlow.reason.guardianRequired:
+  customLabel: PW_Assign_Flow_Reason_Guardian_Required
+  en: A parent or guardian must say yes first.
+  es: Un padre o tutor debe aceptar primero.
+  es_review: true
+  description: Why the person cannot take the shift (guardian required).
+
+assignFlow.reason.missingSkill:
+  customLabel: PW_Assign_Flow_Reason_Missing_Skill
+  en: They do not have a skill this shift needs.
+  es: No tiene una habilidad que pide este turno.
+  es_review: true
+  description: Why the person cannot take the shift (missing skill).
+
+assignFlow.reason.screeningIncomplete:
+  customLabel: PW_Assign_Flow_Reason_Screening_Incomplete
+  en: Their screening is not done.
+  es: Su evaluación no está terminada.
+  es_review: true
+  description: Why the person cannot take the shift (screening incomplete).
+
+assignFlow.reason.backgroundCheckNotClear:
+  customLabel: PW_Assign_Flow_Reason_Background_Check_Not_Clear
+  en: Their background check is not clear.
+  es: Su verificación de antecedentes no está aprobada.
+  es_review: true
+  description: Why the person cannot take the shift (background check not clear).
+
+assignFlow.reason.doNotPlace:
+  customLabel: PW_Assign_Flow_Reason_Do_Not_Place
+  en: They are marked do not place.
+  es: Está marcado para no asignar.
+  es_review: true
+  description: Why the person cannot take the shift (do not place).
+
+assignFlow.reason.shiftClosed:
+  customLabel: PW_Assign_Flow_Reason_Shift_Closed
+  en: The shift is closed.
+  es: El turno está cerrado.
+  es_review: true
+  description: Why the person cannot take the shift (shift closed).
+
+assignFlow.reason.customRule:
+  customLabel: PW_Assign_Flow_Reason_Custom_Rule
+  en: A rule your team added says no.
+  es: Una regla de tu equipo dice que no.
+  es_review: true
+  description: Why the person cannot take the shift (custom rule).
+
+assignFlow.assign:
+  customLabel: PW_Assign_Flow_Assign
+  en: Assign
+  es: Asignar
+  es_review: true
+  description: The blue button that books the person on the picked shift.
+
+assignFlow.notPlaced:
+  customLabel: PW_Assign_Flow_Not_Placed
+  en: We could not put this person on the shift. Pick another shift.
+  es: No pudimos poner a esta persona en el turno. Elige otro turno.
+  es_review: true
+  description: Shown when the booking did not place the person.
