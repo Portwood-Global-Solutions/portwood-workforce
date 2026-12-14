@@ -162,6 +162,7 @@ private class PW_ConsoleIntakeResourceTest {
         Map<String, Integer> statusOf = new Map<String, Integer>{
             'PW_Error_Int_Already_Decided' => 400,
             'PW_Error_Int_Bad_Field_Map' => 400,
+            'PW_Error_Int_Do_Not_Place' => 400,
             'PW_Error_Int_Needs_Reason' => 400,
             'PW_Error_Int_Required_Answer' => 400,
             'PW_Error_Int_Slug_Taken' => 400,

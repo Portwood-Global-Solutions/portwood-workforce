@@ -411,6 +411,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Provider_Outbox__c.PW_Attempts__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Provider_Outbox__c.PW_Correlation_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>

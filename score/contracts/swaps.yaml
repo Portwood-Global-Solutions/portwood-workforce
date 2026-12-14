@@ -186,7 +186,8 @@ operations:
     budget: { soql: 14, dml: 4, cpuMs: 3000 }
   requestCoverage:
     part: Coverage
-    summary: Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers.
+    summary: >-
+      Staff flag a gap; the first wave (PW_Cover_Needed) goes to the best-fit eligible volunteers. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -195,12 +196,13 @@ operations:
     errors: [PW_Error_Not_Found, PW_Error_Validation]
     reads: [Shift, Assignment, Settings]
     writes: [CoverageRequest, Message]
-    budget: { soql: 10, dml: 2, cpuMs: 5000 }
+    budget: { soql: 12, dml: 2, cpuMs: 5000 }
   requestLedCoverage:
     part: Coverage
     summary: >-
       A shift lead flags a gap on a shift they lead. A shift they do not lead answers
       PW_Error_Hrs_Not_Your_Shift; PW_Error_Not_Authorized means the session itself failed.
+      A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).
     callers: [leadToken]
     exposure: [rest]
     inputs:
@@ -209,7 +211,7 @@ operations:
     errors: [PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Validation]
     reads: [Shift, Assignment, Settings]
     writes: [CoverageRequest, Message]
-    budget: { soql: 11, dml: 2, cpuMs: 5000 }
+    budget: { soql: 13, dml: 2, cpuMs: 5000 }
   listCoverage:
     part: Coverage
     summary: >-
@@ -227,30 +229,32 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 500 }
   sendCoverageWaves:
     part: Coverage
-    summary: Send the next wave for open coverage requests whose wait has passed. Answers the number of waves sent.
+    summary: >-
+      Send the next wave for open coverage requests whose wait has passed. Answers the number of waves sent. A31: the pool is one read of up to 400 Active volunteers and one of their bookings, scored for every shift in the batch with one Matching.scoreForShifts call and sent with one Messaging.sendTemplated call. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).
     callers: [system]
     exposure: [internal]
     inputs:
       asOf: Datetime
     output: Integer
     errors: []
-    reads: [CoverageRequest, Shift, Assignment, Settings]
+    reads: [CoverageRequest, Shift, Assignment, Contact, Settings]
     writes: [CoverageRequest, Message]
-    budget: { soql: 12, dml: 2, cpuMs: 8000 }
+    budget: { soql: 14, dml: 2, cpuMs: 10000 }
   runAutoFill:
     part: Coverage
     summary: >-
       Nightly, offer open shifts in the next hours to the best-fit volunteers in ranked waves
       (PW_Open_Shift_Offer). Answers the number of emails queued.
+      A31: the pool is one read of up to 400 Active volunteers and one of their bookings, scored for every shift in the batch with one Matching.scoreForShifts call and sent with one Messaging.sendTemplated call. A31: claimLink and bookLink are the portal address (PW_PortalAddress.baseUrl, read once a transaction) followed by /#/shifts?shift=<shiftId>&on=<the shift's start date in the org's time zone, YYYY-MM-DD>, which the Sign Up for Shifts page opens on that shift (ASG-015).
     callers: [system]
     exposure: [internal]
     inputs:
       windowHours: Integer
     output: Integer
     errors: [PW_Error_Feature_Off]
-    reads: [Shift, Assignment, Settings]
+    reads: [Shift, Assignment, Contact, Settings]
     writes: [Message]
-    budget: { soql: 12, dml: 2, cpuMs: 9000 }
+    budget: { soql: 14, dml: 2, cpuMs: 10000 }
   expireSwaps:
     part: Swaps
     summary: Expire offers and claims for shifts that have started. Answers the number of swaps expired.

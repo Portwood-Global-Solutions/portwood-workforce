@@ -1075,7 +1075,7 @@ Feature: Hours
     And no Time Entry is created
     And logging 4 hours for Ana on yesterday's date works
 
-  @card:HRS-015 @api @op:Hours.applyLedRosterActions @lead
+  @card:HRS-016 @api @op:Hours.applyLedRosterActions @lead
   Scenario: A shift lead's check-out past the daily limit is kept, capped, and left for approval
     Given Portwood Settings has Most Hours in a Day 12, the default
     And the program "Food Rescue" has Who Approves Hours "Automatic"

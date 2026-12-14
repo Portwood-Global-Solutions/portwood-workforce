@@ -541,6 +541,7 @@ cards:
     read_only:
       - score/acceptance/inc.feature
     depends_on:
+      - PLT-012
       - INC-001
       - INC-002
       - INC-003

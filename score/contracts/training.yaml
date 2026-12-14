@@ -138,7 +138,7 @@ types:
       contactId: Id
       contactName: String
       credentialType: CredentialType
-      name: String
+      name: { type: String, optional: true, description: 'Blank when the credential has no name (A31)' }
       status: CredentialStatus
       issuedOn: Date?
       expiresOn: Date?

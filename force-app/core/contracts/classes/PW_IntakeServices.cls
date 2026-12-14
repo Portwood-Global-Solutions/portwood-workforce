@@ -9,7 +9,9 @@
  * Intake never writes sign-in records. A new Contact starts with Volunteer Status Applicant and
  * becomes Active when approved. Spam rules come from Portwood Settings: a form sent faster than
  * Fastest Human Form, or with the honeypot filled, gets the usual thank-you and saves nothing;
- * Applications per Email per Day and Public Forms per Hour (One Address) cap the rest.
+ * Applications per Email per Day and Public Forms per Hour (One Address) cap the rest. A36: an
+ * application on a form with Auto-Approve checked is approved by the system soon after it comes in
+ * (autoApproveApplications), and no one approves a Do Not Place person.
  *
  * Each part is built by one task card as a class in force-app/core/intake/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
@@ -31,5 +33,13 @@ public inherited sharing class PW_IntakeServices {
      */
     public static PW_IIntakeApplicationsService applications() {
         return (PW_IIntakeApplicationsService) PW_ServiceRegistry.resolve('PW_IntakeApplicationsService', PW_IntakeApplicationsServiceStub.class);
+    }
+
+    /**
+     * The AutoApprove part: applications on Auto-Approve forms, approved by the system (A36).
+     * @return PW_IntakeAutoApproveService once it is built, else its generated stub
+     */
+    public static PW_IIntakeAutoApproveService autoApprove() {
+        return (PW_IIntakeAutoApproveService) PW_ServiceRegistry.resolve('PW_IntakeAutoApproveService', PW_IntakeAutoApproveServiceStub.class);
     }
 }

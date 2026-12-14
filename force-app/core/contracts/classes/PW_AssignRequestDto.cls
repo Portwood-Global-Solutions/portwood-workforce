@@ -11,30 +11,30 @@ public inherited sharing class PW_AssignRequestDto {
      * Shift id.
      */
     @AuraEnabled
-    public Id shiftId;
+    public Id shiftId { get; set; }
 
     /**
      * Contact ids. At most 200 items.
      */
     @AuraEnabled
-    public List<Id> contactIds;
+    public List<Id> contactIds { get; set; }
 
     /**
      * Group id. Optional.
      */
     @AuraEnabled
-    public Id groupId;
+    public Id groupId { get; set; }
 
     /**
      * Notify. One of: Email, None.
      */
     @AuraEnabled
-    public String notify;
+    public String notify { get; set; }
 
     /**
      * Staff may override a non-blocking reason; the reason is logged. At most 255 characters.
      * Optional.
      */
     @AuraEnabled
-    public String overrideReason;
+    public String overrideReason { get; set; }
 }

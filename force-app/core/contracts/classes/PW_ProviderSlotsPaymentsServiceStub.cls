@@ -13,13 +13,13 @@ public inherited sharing class PW_ProviderSlotsPaymentsServiceStub implements PW
      * Outgoing Provider Request (Action Checkout), both through PW_ProviderSlotsPaymentsSystem.
      * A22, A32 (RT-29): it never publishes. A site guest cannot publish PW_Provider_Request__e,
      * even from system-mode Apex, and no person may, so publishProviderRequests sends each saved
-     * request from the packaged flow PW_Provider_Request_Publish, whose scheduled path runs as the
-     * Automated Process user, and the hourly PW_ProviderRequestJob sends any the flow missed. Every
-     * caller takes the same path, so staff and guest checkouts behave the same. The amount is the
-     * Registration's Amount Due, never the caller's, and only a Registration with Payment Status
-     * Pending and no open Payment gets a request. The caller (EventRegistration) passes only
-     * Registrations of the resolved Contact (A14). The answer's published is false; requestKey is
-     * the Correlation ID the result must bring back.
+     * request from the outbox's change-event trigger, which runs as the Automated Process user
+     * (A33), and the hourly PW_ProviderRequestJob has any it missed sent again. Every caller takes
+     * the same path, so staff and guest checkouts behave the same. The amount is the Registration's
+     * Amount Due, never the caller's, and only a Registration with Payment Status Pending and no
+     * open Payment gets a request. The caller (EventRegistration) passes only Registrations of the
+     * resolved Contact (A14). The answer's published is false; requestKey is the Correlation ID the
+     * result must bring back.
      * @param registrationIds Registration ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

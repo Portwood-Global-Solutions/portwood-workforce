@@ -12,7 +12,7 @@ cards:
     goal: 'Build PW_InsightsHomeService, implementing PW_IInsightsHomeService from score/contracts/insights.yaml:
       the console home to-do list. Queries go in PW_InsightsHomeSelector with bind variables and WITH
       USER_MODE. Calls Hours.listHoursForApproval, Intake.listReviewQueue, Swaps.listSwapsForApproval through
-      the generated PW_*Services accessors.'
+      the generated PW_*Services accessors. A31: IncidentsOpen counts only incidents the caller may read (A23: incidents are never shared, so a coordinator sees the ones she reported; a Safety Officer or admin sees all). The scenario says so.'
     score_slices:
       - score/contracts/insights.yaml#Home
       - score/model/intake.yaml#PW_Application__c
@@ -480,6 +480,53 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: INS-008
+    title: 'Insights service: which parts are on, for the Console menu'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A31: the Console menu shows every part, even ones an admin turned off, because the only read of the switches (Setup.getSettings) is admin-only. Add getFeatureSwitches to PW_InsightsHomeService: the feature switches from Portwood Settings and nothing else, cacheable. A follow-up of INS-001.'
+    score_slices:
+      - score/contracts/insights.yaml#getFeatureSwitches
+      - score/model/settings.yaml#PW_Settings__mdt
+    implements:
+      - Insights.getFeatureSwitches
+    consumes: []
+    follows:
+      - INS-001
+    files:
+      - force-app/core/insights/classes/PW_InsightsHomeService.cls
+    test_files:
+      - force-app/core/insights/classes/PW_InsightsHomeServiceTest.cls
+      - tests/regression/api/ins/INS-008.spec.ts
+    read_only:
+      - score/contracts/insights.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/ins.feature
+    depends_on:
+      - INS-001
+    acceptance:
+      feature: score/acceptance/ins.feature
+      scenarios:
+        - 'Any Console user reads which parts are on'
+    test_plan:
+      unit:
+        - 'getFeatureSwitches answers every feature key with its switch and no other setting; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 calls in one transaction read the settings once'
+      negative:
+        - 'a setting that is blank counts as off'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/ins/INS-008.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 100
   - id: INS-007
     title: 'Catch up the INS cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -498,17 +545,20 @@ cards:
       - INS-004
       - INS-005
       - INS-006
+      - INS-008
     files: []
     test_files: []
     read_only:
       - score/acceptance/ins.feature
     depends_on:
+      - PLT-012
       - INS-001
       - INS-002
       - INS-003
       - INS-004
       - INS-005
       - INS-006
+      - INS-008
     acceptance:
       feature: score/acceptance/ins.feature
       scenarios: []
@@ -520,6 +570,7 @@ cards:
         - 'INS-004: tests written apart from the code (HomeScreen.test.tsx); regression scripts tests/regression/ui/ins/INS-004.spec.ts and tests/regression/api/ins/INS-004.spec.ts pass every scenario, with no fixme; the article start-your-day-on-the-console-home-page with a screenshot of every step'
         - 'INS-005: tests written apart from the code (InsightsScreen.test.tsx); regression scripts tests/regression/ui/ins/INS-005.spec.ts and tests/regression/api/ins/INS-005.spec.ts pass every scenario, with no fixme; the article read-your-volunteer-numbers with a screenshot of every step'
         - 'INS-006: tests written apart from the code; regression scripts tests/regression/ui/ins/INS-006.spec.ts and tests/regression/api/ins/INS-006.spec.ts pass every scenario, with no fixme; the article watch-volunteer-engagement-on-a-dashboard with a screenshot of every step'
+        - 'INS-008: tests written apart from the code (PW_InsightsHomeServiceTest.cls); regression scripts tests/regression/api/ins/INS-008.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -528,4 +579,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 2400
+      changed_lines: 2800

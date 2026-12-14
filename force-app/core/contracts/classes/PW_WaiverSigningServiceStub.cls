@@ -62,7 +62,9 @@ public inherited sharing class PW_WaiverSigningServiceStub implements PW_IWaiver
     /**
      * Not built yet: record acceptances signed outside the portal (DocGen, paper), from Flow, with
      * their channel and provider. A row with an unknown Contact or a waiver that is not Active
-     * fails alone.
+     * fails alone. Admins and coordinators, who may already create acceptances, get class access to
+     * the action so a Flow they run can call it (A31); publishing WaiverAccepted is the second DML
+     * statement.
      * @param acceptances Acceptances. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
