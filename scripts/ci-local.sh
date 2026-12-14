@@ -106,7 +106,6 @@ for dir in force-app/core force-app/portal force-app/docgen-bridge force-app/ema
     mkdir -p "$dir/main/default"
 done
 
-<<<<<<< HEAD
 # Every file the change touches since the base ref, committed or not.
 CHANGED="$(git diff --name-only "$BASE...HEAD" 2>/dev/null; git status --porcelain | cut -c4-)"
 GUEST_PATTERN='^force-app/portal/|/classes/PW_(Guest|Identity|MagicLink|LoginChallenge|RateLimit|Digest|PortalSession)|/(sites|experiences|networks|profiles)/|^tests/guest-security/'
@@ -251,8 +250,6 @@ if [ "$FAST" = 1 ]; then
     exit 1
 fi
 
-=======
->>>>>>> origin/MSG-003-feed-revocable
 # --- Static checks (the same ones GitHub CI runs)
 step "Prettier" npm run --silent format:check
 step "ESLint" npm run --silent lint
@@ -265,6 +262,8 @@ step "Regression generator and helper tests" npm run --silent test:regression-to
 step "CI script tests" npm run --silent test:ci-scripts
 step "Contracts generator tests" npm run --silent test:contracts
 step "Model generator tests" npm run --silent test:model
+lwc_note
+step "LWC Jest with the axe rules" npm run --silent test:lwc
 step "Sample data tests" npm run --silent test:sample-data
 step "Security script check tests" npm run --silent test:security-todo
 step "Regression scripts cover every scenario" node tools/generators/regression/index.ts --check
