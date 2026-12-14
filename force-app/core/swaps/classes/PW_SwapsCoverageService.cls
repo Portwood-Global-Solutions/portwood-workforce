@@ -2,7 +2,9 @@
  * The Coverage part of Swaps: staff and shift leads flag a gap on a shift, and the first wave of
  * "Cover needed" emails (PW_Cover_Needed) goes to the best-fit eligible volunteers. Staff work runs
  * in user mode through PW_SwapsCoverageSelector; a lead's request from the portal runs through
- * PW_SwapsCoverageSystem, only for a shift the lead leads.
+ * PW_SwapsCoverageSystem, only for a shift the lead leads. The coverage waves and the nightly
+ * auto-fill have system callers only (PW_CoverageWaveJob and PW_AutoFillJob), so they read and save
+ * through PW_SwapsCoverageSystem and score each batch with one Matching.scoreForShifts call.
  */
 public with sharing class PW_SwapsCoverageService implements PW_ISwapsCoverageService {
     private static final Set<String> KNOWN_STATUSES = new Set<String>{ 'Open', 'Filled', 'Cancelled', 'Expired' };
@@ -67,21 +69,42 @@ public with sharing class PW_SwapsCoverageService implements PW_ISwapsCoverageSe
     }
 
     /**
-     * Not built yet: waits on a decision about its batch budget (see the SWP-002 report).
-     * @param asOf the time to judge waits from
-     * @return never returns; throws PW_Error_Not_Implemented
+     * Sends the next wave for open coverage requests whose wait (Minutes Between Coverage Rounds)
+     * has passed, at most one batch of them; PW_CoverageWaveJob covers the rest. A request whose
+     * shift filled, started, or was cancelled is closed instead (A31).
+     * @param asOf the time to judge waits from; now when blank
+     * @return how many waves went out
      */
     public Integer sendCoverageWaves(Datetime asOf) {
-        throw PW_ContractSupport.notImplemented('Swaps.sendCoverageWaves');
+        Datetime moment = asOf ?? Datetime.now();
+        PW_SwapsCoverageSystem store = new PW_SwapsCoverageSystem();
+        List<PW_Coverage_Request__c> due = store.selectDueRequests(
+            moment.addMinutes(-PW_SwapsCoverageSettings.waitMinutes()),
+            null,
+            PW_SwapsCoverageSettings.batchSize()
+        );
+        return PW_SwapsCoverageWaves.sendWaves(store, due, moment);
     }
 
     /**
-     * Not built yet: waits on a decision about its batch budget (see the SWP-002 report).
-     * @param windowHours how far ahead to look
-     * @return never returns; throws PW_Error_Not_Implemented
+     * Offers open shifts that start in the next hours to the best-fit volunteers, at most one batch
+     * of shifts; PW_AutoFillJob covers the rest (A31).
+     * @param windowHours how far ahead to look; Auto-Fill Window (Hours) when blank
+     * @return how many shifts were offered to anyone
      */
     public Integer runAutoFill(Integer windowHours) {
-        throw PW_ContractSupport.notImplemented('Swaps.runAutoFill');
+        if (!PW_SwapsCoverageSettings.autoFillOn()) {
+            throw PW_Exception.validation('PW_Error_Feature_Off', 'Nightly Auto-Fill is off');
+        }
+        Integer hours = windowHours == null || windowHours < 1 ? PW_SwapsCoverageSettings.autoFillHours() : windowHours;
+        Datetime now = Datetime.now();
+        PW_SwapsCoverageSystem store = new PW_SwapsCoverageSystem();
+        List<PW_Shift__c> shifts = store.selectOpenShifts(
+            new List<Datetime>{ now, now.addHours(hours) },
+            null,
+            PW_SwapsCoverageSettings.batchSize()
+        );
+        return PW_SwapsCoverageWaves.offer(store, shifts);
     }
 
     private static PW_Coverage_Request__c draft(PW_CoverageRequestInputDto input, Id leadId) {

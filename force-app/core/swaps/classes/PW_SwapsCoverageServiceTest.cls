@@ -1,5 +1,5 @@
 @IsTest(
-    testFor='ApexClass:PW_SwapsCoverageService, ApexClass:PW_SwapsCoverageSelector, ApexClass:PW_SwapsCoverageSystem, ApexClass:PW_SwapsCoverageWaves, ApexClass:PW_SwapsCoverageRules'
+    testFor='ApexClass:PW_SwapsCoverageService, ApexClass:PW_SwapsCoverageSelector, ApexClass:PW_SwapsCoverageSystem, ApexClass:PW_SwapsCoverageWaves, ApexClass:PW_SwapsCoverageRules, ApexClass:PW_SwapsCoverageBatch, ApexClass:PW_SwapsCoverageClosing, ApexClass:PW_SwapsCoverageSettings'
 )
 private class PW_SwapsCoverageServiceTest {
     private static Doubles fakes;
@@ -10,6 +10,8 @@ private class PW_SwapsCoverageServiceTest {
         private final Set<Id> blocked = new Set<Id>();
         private final List<PW_TemplatedSendDto> sent = new List<PW_TemplatedSendDto>();
         private List<Id> scoredPool = new List<Id>();
+        private Integer bulkCalls = 0;
+        private Integer singleCalls = 0;
 
         /**
          * Scores each person with the set score.
@@ -18,6 +20,7 @@ private class PW_SwapsCoverageServiceTest {
          * @return one candidate each
          */
         public List<PW_MatchCandidateDto> scoreForShift(Id shiftId, List<Id> contactIds) {
+            singleCalls++;
             scoredPool = contactIds;
             List<PW_MatchCandidateDto> answer = new List<PW_MatchCandidateDto>();
             for (Id contactId : contactIds) {
@@ -27,6 +30,26 @@ private class PW_SwapsCoverageServiceTest {
                 candidate.score = scores.containsKey(contactId) ? scores.get(contactId) : 1;
                 candidate.eligible = !blocked.contains(contactId);
                 answer.add(candidate);
+            }
+            return answer;
+        }
+
+        /**
+         * Scores each person the same way for every shift, best first.
+         * @param shiftIds the shifts
+         * @param contactIds the people
+         * @return one entry per shift
+         */
+        public List<PW_ShiftScoresDto> scoreForShifts(List<Id> shiftIds, List<Id> contactIds) {
+            bulkCalls++;
+            List<PW_ShiftScoresDto> answer = new List<PW_ShiftScoresDto>();
+            for (Id shiftId : shiftIds) {
+                PW_ShiftScoresDto entry = new PW_ShiftScoresDto();
+                entry.shiftId = shiftId;
+                entry.candidates = scoreForShift(shiftId, contactIds);
+                singleCalls--;
+                entry.candidates.sort(new BestFirst());
+                answer.add(entry);
             }
             return answer;
         }
@@ -96,6 +119,19 @@ private class PW_SwapsCoverageServiceTest {
                 ids.add(email.contactId);
             }
             return ids;
+        }
+    }
+
+    // Highest score first, as Matching answers.
+    private class BestFirst implements Comparator<PW_MatchCandidateDto> {
+        /**
+         * Orders two candidates.
+         * @param left one candidate
+         * @param right the other
+         * @return negative when left comes first
+         */
+        public Integer compare(PW_MatchCandidateDto left, PW_MatchCandidateDto right) {
+            return right.score - left.score;
         }
     }
 
@@ -396,21 +432,174 @@ private class PW_SwapsCoverageServiceTest {
         }
     }
 
+    // A request whose first wave went out to the given people two hours ago.
+    private static PW_Coverage_Request__c waitedRequest(PW_Shift__c shift, List<Contact> asked) {
+        PW_Coverage_Request__c request = PW_TestDataFactoryScheduling.coverageRequest()
+            .withShift(shift.Id)
+            .put('PW_Status__c', 'Open')
+            .put('PW_Spots_Needed__c', 2)
+            .put('PW_Waves_Sent__c', 1)
+            .put('PW_Last_Wave_At__c', Datetime.now().addHours(-2))
+            .insertOne();
+        for (Contact person : asked) {
+            PW_TestDataFactoryEngagement.message()
+                .put('PW_Contact__c', person.Id)
+                .put('PW_Template_Name__c', PW_SwapsCoverageWaves.TEMPLATE)
+                .put('PW_Related_Record_Id__c', String.valueOf(request.Id))
+                .insertOne();
+        }
+        return request;
+    }
+
+    private static PW_Coverage_Request__c saved(Id requestId) {
+        return [
+            SELECT PW_Status__c, PW_Waves_Sent__c, PW_Last_Wave_At__c, PW_Filled_By__c
+            FROM PW_Coverage_Request__c
+            WHERE Id = :requestId
+            WITH SYSTEM_MODE
+        ];
+    }
+
     @IsTest
-    static void theWaveAndAutoFillOperationsAreNotBuiltYet() {
+    static void sendsTheNextWaveForRequestsWhoseWaitHasPassed() {
         System.runAs(coordinator()) {
-            Integer refused = 0;
-            try {
-                service().sendCoverageWaves(Datetime.now());
-            } catch (PW_Exception error) {
-                refused++;
+            PW_Shift__c foodSort = foodSort(null);
+            Contact ben = volunteer('Ben Cole');
+            Contact cara = volunteer('Cara Diaz');
+            Contact dev = volunteer('Dev Shah');
+            PW_Coverage_Request__c waited = waitedRequest(foodSort, new List<Contact>{ ben, cara });
+            PW_Coverage_Request__c recent = waitedRequest(foodSort(null), new List<Contact>());
+            recent.PW_Last_Wave_At__c = Datetime.now().addMinutes(-1);
+            Database.update(recent, AccessLevel.SYSTEM_MODE);
+            useDoubles();
+            fakes.scores.putAll(new Map<Id, Integer>{ ben.Id => 90, cara.Id => 80, dev.Id => 70 });
+            Datetime asOf = Datetime.now();
+
+            Test.startTest();
+            Integer waves = service().sendCoverageWaves(asOf);
+            Test.stopTest();
+
+            Assert.areEqual(1, waves, 'One wave went out');
+            Assert.isTrue(fakes.recipients().contains(dev.Id), 'Dev is asked next');
+            Assert.isFalse(fakes.recipients().contains(ben.Id), 'Ben was asked before');
+            Assert.isFalse(fakes.recipients().contains(cara.Id), 'Cara was asked before');
+            Assert.areEqual(1, fakes.bulkCalls, 'Matching.scoreForShifts once for the batch');
+            Assert.areEqual(0, fakes.singleCalls, 'Never scoreForShift');
+            Assert.areEqual(2, saved(waited.Id).PW_Waves_Sent__c, 'Waves Sent 2');
+            Assert.areEqual(asOf, saved(waited.Id).PW_Last_Wave_At__c, 'Last Wave At now');
+            Assert.areEqual(1, saved(recent.Id).PW_Waves_Sent__c, 'The recent request still waits');
+            String link = fakes.sent[0].mergeValues.get(PW_SwapsCoverageWaves.CLAIM_LINK);
+            Assert.isTrue(link == '' || link.contains('/#/shifts?shift=' + foodSort.Id + '&on='), 'Opens the shift');
+        }
+    }
+
+    @IsTest
+    static void closesRequestsWhoseShiftFilledStartedOrWasCancelled() {
+        System.runAs(coordinator()) {
+            PW_Shift__c full = foodSort(null);
+            PW_Coverage_Request__c filled = waitedRequest(full, new List<Contact>());
+            Contact ben = volunteer('Ben Cole');
+            for (Contact late : new List<Contact>{ volunteer('Ana Ruiz'), ben }) {
+                PW_TestDataFactoryScheduling.assignment()
+                    .withShift(full.Id)
+                    .withContact(late.Id)
+                    .withStatus('Confirmed')
+                    .insertOne();
             }
+            PW_Shift__c cancelled = foodSort(null);
+            cancelled.PW_Status__c = 'Cancelled';
+            Database.update(cancelled, AccessLevel.SYSTEM_MODE);
+            PW_Coverage_Request__c dropped = waitedRequest(cancelled, new List<Contact>());
+            PW_Coverage_Request__c open = waitedRequest(foodSort(null), new List<Contact>());
+            volunteer('Dev Shah');
+            useDoubles();
+
+            Assert.areEqual(1, service().sendCoverageWaves(null), 'Only the open shift gets a wave');
+            Assert.areEqual('Filled', saved(filled.Id).PW_Status__c, 'The full shift closes its request');
+            Assert.isNotNull(saved(filled.Id).PW_Filled_By__c, 'Filled by the last person who booked');
+            Assert.areEqual('Cancelled', saved(dropped.Id).PW_Status__c, 'A cancelled shift is skipped');
+            Assert.areEqual(2, saved(open.Id).PW_Waves_Sent__c, 'The rest still get their wave');
+
+            PW_Coverage_Request__c started = new PW_Coverage_Request__c(
+                PW_Shift__r = new PW_Shift__c(PW_Start__c = Datetime.now().addMinutes(-5), PW_Status__c = 'Open')
+            );
+            Assert.areEqual(
+                'Expired',
+                PW_SwapsCoverageClosing.close(started, new List<PW_Assignment__c>(), Datetime.now()).PW_Status__c,
+                'A shift that started expires its request'
+            );
+        }
+    }
+
+    @IsTest
+    static void aCoverageLinkOpensTheShiftOnThePortal() {
+        System.runAs(coordinator()) {
+            String zone = 'America/Chicago';
+            Datetime nineAm = Datetime.newInstanceGmt(Date.newInstance(2027, 3, 1), Time.newInstance(15, 0, 0, 0));
+            PW_Shift__c monday = new PW_Shift__c(
+                Id = PW_TestDataFactoryScheduling.shift().withStart(nineAm).insertOne().Id,
+                PW_Start__c = nineAm
+            );
+            Assert.areEqual(
+                'https://volunteer.example.org/#/shifts?shift=' + monday.Id + '&on=2027-03-01',
+                PW_SwapsCoverageWaves.shiftLink('https://volunteer.example.org/', monday, zone),
+                'The portal address, then the shift and its day'
+            );
+            Assert.areEqual('', PW_SwapsCoverageWaves.shiftLink(null, monday, zone), 'No address, no link');
+        }
+    }
+
+    @IsTest
+    static void autoFillOffersOpenShiftsSoonToTheBestFit() {
+        System.runAs(coordinator()) {
+            PW_SwapsCoverageSettings.settingsInUse = new PW_Settings__mdt(
+                PW_Auto_Fill_Enabled__c = true,
+                PW_Auto_Fill_Hours__c = 72,
+                PW_Coverage_Wave_Size__c = 2
+            );
+            List<String> names = new List<String>{ 'Sunday Pantry', 'Next Month Sort', 'Full Shift' };
+            List<Integer> hoursAway = new List<Integer>{ 30, 480, 40 };
+            List<Integer> capacities = new List<Integer>{ 2, 3, 0 };
+            Map<String, Id> shiftIds = new Map<String, Id>();
+            for (Integer index = 0; index < 3; index++) {
+                shiftIds.put(
+                    names[index],
+                    PW_TestDataFactoryScheduling.shift()
+                        .withStart(Datetime.now().addHours(hoursAway[index]))
+                        .withCapacity(capacities[index])
+                        .put('Name', names[index])
+                        .insertOne()
+                        .Id
+                );
+            }
+            Contact ana = volunteer('Ana Ruiz');
+            Contact ben = volunteer('Ben Cole');
+            Contact cy = volunteer('Cy Lane');
+            useDoubles();
+            fakes.scores.putAll(new Map<Id, Integer>{ ana.Id => 90, ben.Id => 80, cy.Id => 10 });
+
+            Assert.areEqual(1, service().runAutoFill(72), 'One shift offered');
+            Assert.areEqual(new Set<Id>{ ana.Id, ben.Id }, fakes.recipients(), 'Ana and Ben, the best two');
+            Assert.areEqual(PW_SwapsCoverageWaves.OFFER_TEMPLATE, fakes.sent[0].templateKey, 'Open shift offer');
+            Assert.areEqual(shiftIds.get('Sunday Pantry'), fakes.sent[0].relatedRecordId, 'About Sunday Pantry');
+            Assert.areEqual(1, fakes.bulkCalls, 'Matching.scoreForShifts once');
+        }
+    }
+
+    @IsTest
+    static void autoFillIsRefusedWhileTurnedOff() {
+        System.runAs(coordinator()) {
+            PW_SwapsCoverageSettings.settingsInUse = new PW_Settings__mdt(PW_Auto_Fill_Enabled__c = false);
+            PW_TestDataFactoryScheduling.shift().withStart(Datetime.now().addHours(30)).withCapacity(2).insertOne();
+            volunteer('Ana Ruiz');
+            useDoubles();
             try {
                 service().runAutoFill(72);
+                Assert.fail('Auto-fill is off');
             } catch (PW_Exception error) {
-                refused++;
+                Assert.areEqual('PW_Error_Feature_Off', error.getLabelKey(), 'Feature off');
             }
-            Assert.areEqual(2, refused, 'Both answer not built yet');
+            Assert.isTrue(fakes.sent.isEmpty(), 'No email');
         }
     }
 
