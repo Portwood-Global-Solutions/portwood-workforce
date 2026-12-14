@@ -36,7 +36,9 @@ public interface PW_IKioskCheckInService {
     PW_KioskCheckInResultDto kioskCheckIn(PW_Identity identity, Id assignmentId);
 
     /**
-     * Check someone out at the kiosk; hours come from the times.
+     * Check someone out at the kiosk; hours come from the times. A28: it never refuses for the
+     * daily limit: past dailyHoursLimit, Hours is capped at what fits and Hours Status is Pending
+     * for approval, by the rules in PW_HoursRules (HRS-015).
      *
      * Callers: kioskToken. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here, PW_Error_Hrs_Not_Checked_In.
