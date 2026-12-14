@@ -21,24 +21,6 @@ public without sharing class PW_MatchingRankingSystem extends PW_MatchingRanking
     // without sharing; the selector's own code is inherited sharing.
 
     /**
-     * A shift, in system mode and without sharing.
-     * @param shiftId the shift
-     * @return the shift, or null when it does not exist
-     */
-    public override PW_Shift__c selectShift(Id shiftId) {
-        return super.selectShift(shiftId);
-    }
-
-    /**
-     * A role's wanted skills, in system mode and without sharing.
-     * @param roleId the role
-     * @return its role skills
-     */
-    public override List<PW_Role_Skill__c> selectRoleSkills(Id roleId) {
-        return super.selectRoleSkills(roleId);
-    }
-
-    /**
      * Shifts, in system mode and without sharing (scoreForShifts).
      * @param shiftIds the shifts
      * @return the shifts that exist
@@ -75,15 +57,5 @@ public without sharing class PW_MatchingRankingSystem extends PW_MatchingRanking
      */
     public override List<PW_Assignment__c> selectBookings(Set<Id> contactIds, List<PW_Shift__c> shifts) {
         return super.selectBookings(contactIds, shifts);
-    }
-
-    /**
-     * People whose time is taken during a shift, in system mode and without sharing.
-     * @param contactIds the people to check
-     * @param shift the shift
-     * @return the busy people's Ids
-     */
-    public override Set<Id> selectBusy(Set<Id> contactIds, PW_Shift__c shift) {
-        return super.selectBusy(contactIds, shift);
     }
 }
