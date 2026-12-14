@@ -2,6 +2,12 @@
 # Payment, and Record Payout Flow actions, which write in system mode, so only a user holding the
 # PW_Provider_Intake custom permission may call them. Admins hold it; an org grants it to the user
 # its adapter runs as.
+#
+# A32 (RT-20, RT-24): Payout Batches and Payouts are Read only for every permission set, so staff
+# build and approve batches only through Portwood, which checks PW_Manage_Payouts. Coordinators and
+# admins hold it.
 grants:
   admin:
-    customPermissions: [PW_Provider_Intake]
+    customPermissions: [PW_Provider_Intake, PW_Manage_Payouts]
+  coordinator:
+    customPermissions: [PW_Manage_Payouts]
