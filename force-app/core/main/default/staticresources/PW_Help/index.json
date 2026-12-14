@@ -52,6 +52,49 @@
         }
       ]
     },
+    "add-several-members-to-a-group": {
+      "title": "Add several members to a group",
+      "audience": "coordinator",
+      "module": "groups",
+      "cards": [
+        "GRP-016"
+      ],
+      "prerequisites": [
+        "add-members-from-a-group-record"
+      ],
+      "next": "take-members-out-of-a-group",
+      "resource": "PW_Help_add_several_members_to_a_group",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open the group",
+          "instruction": "Search for the group's name at the top of Salesforce and open it.",
+          "image": "images/add-several-members-to-a-group/step-01.png",
+          "alt": "Step 1: The group page shows the Group members card, whose first line says how to add and take out people.",
+          "link": "/app/c__PW_Console#/groups",
+          "linkLabel": "Groups"
+        },
+        {
+          "number": 2,
+          "title": "Pick a person",
+          "instruction": "Pick a person and their part, then click Add to list.",
+          "image": "images/add-several-members-to-a-group/step-02.png",
+          "alt": "Step 2: The card lists the person ready to add, with the Save button outlined.",
+          "link": "/app/c__PW_Console#/groups",
+          "linkLabel": "Groups"
+        },
+        {
+          "number": 3,
+          "title": "Save, then pick the next person",
+          "instruction": "Click Save, then pick the next person in the empty Person box.",
+          "image": "images/add-several-members-to-a-group/step-03.png",
+          "alt": "Step 3: The card says the save worked, and the Person box is empty and ready for the next person.",
+          "link": "/app/c__PW_Console#/groups",
+          "linkLabel": "Groups"
+        }
+      ]
+    },
     "answer-volunteer-replies": {
       "title": "Answer volunteer replies",
       "audience": "coordinator",
@@ -2277,6 +2320,18 @@
       },
       {
         "slug": "add-members-from-a-group-record",
+        "step": 3
+      },
+      {
+        "slug": "add-several-members-to-a-group",
+        "step": 1
+      },
+      {
+        "slug": "add-several-members-to-a-group",
+        "step": 2
+      },
+      {
+        "slug": "add-several-members-to-a-group",
         "step": 3
       },
       {
