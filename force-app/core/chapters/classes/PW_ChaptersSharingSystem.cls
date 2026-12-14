@@ -6,7 +6,7 @@
  * in user mode, share it with that chapter's group or remove the old chapter's share, and no
  * Portwood permission set grants edit on Group, GroupMember, or the share objects. Only
  * PW_ChaptersSharingService and PW_ChapterSharingJob call this class, with Ids they have checked:
- * records whose own Chapter field names the chapter, and groups named after Portwood chapters. It
+ * records of the objects in PW_ChaptersSharingRecords, and groups named after Portwood chapters. It
  * only touches shares with Portwood's row causes (PW_Chapter_Member__c, PW_All_Staff__c), Manual Contact
  * and Account shares with Portwood's groups (A15: volunteers are private to their owner), groups named
  * PW_Chapter_<chapter Id>, and the packaged PW_All_Staff group. It reads Chapter Staff and permission
@@ -164,69 +164,47 @@ public without sharing class PW_ChaptersSharingSystem {
     }
 
     /**
-     * Reads chapter-shared records with Portwood's shares on them.
-     * @param recordType the object, one of the five chapter-shared objects with an Apex sharing reason
-     * @param recordIds the record Ids
-     * @return the records with PW_Chapter__c and their Portwood shares (both reasons)
+     * Every chapter's sharing group, read in system mode because a run queued by a portal save runs as
+     * the site guest, who cannot read chapters.
+     * @return the group Id by chapter Id, for chapters that have one
      */
-    public static List<SObject> recordsWithShares(Schema.SObjectType recordType, Set<Id> recordIds) {
-        switch on recordType.getDescribe(SObjectDescribeOptions.DEFERRED).getName() {
-            when 'PW_Program__c' {
-                return [
-                    SELECT
-                        Id,
-                        PW_Chapter__c,
-                        (SELECT Id, UserOrGroupId, RowCause FROM Shares WHERE RowCause IN :REASONS)
-                    FROM PW_Program__c
-                    WHERE Id IN :recordIds
-                    WITH SYSTEM_MODE
-                ];
-            }
-            when 'PW_Time_Entry__c' {
-                return [
-                    SELECT
-                        Id,
-                        PW_Chapter__c,
-                        (SELECT Id, UserOrGroupId, RowCause FROM Shares WHERE RowCause IN :REASONS)
-                    FROM PW_Time_Entry__c
-                    WHERE Id IN :recordIds
-                    WITH SYSTEM_MODE
-                ];
-            }
-            when 'PW_Application__c' {
-                return [
-                    SELECT
-                        Id,
-                        PW_Chapter__c,
-                        (SELECT Id, UserOrGroupId, RowCause FROM Shares WHERE RowCause IN :REASONS)
-                    FROM PW_Application__c
-                    WHERE Id IN :recordIds
-                    WITH SYSTEM_MODE
-                ];
-            }
-            when 'PW_Placement__c' {
-                return [
-                    SELECT
-                        Id,
-                        PW_Chapter__c,
-                        (SELECT Id, UserOrGroupId, RowCause FROM Shares WHERE RowCause IN :REASONS)
-                    FROM PW_Placement__c
-                    WHERE Id IN :recordIds
-                    WITH SYSTEM_MODE
-                ];
-            }
-            when else {
-                return [
-                    SELECT
-                        Id,
-                        PW_Chapter__c,
-                        (SELECT Id, UserOrGroupId, RowCause FROM Shares WHERE RowCause IN :REASONS)
-                    FROM PW_Team_Day_Request__c
-                    WHERE Id IN :recordIds
-                    WITH SYSTEM_MODE
-                ];
+    public static Map<Id, Id> groupByChapter() {
+        Map<Id, Id> groups = new Map<Id, Id>();
+        for (PW_Chapter__c chapter : [
+            SELECT Id, PW_Sharing_Group_Id__c
+            FROM PW_Chapter__c
+            WHERE PW_Sharing_Group_Id__c != NULL
+            WITH SYSTEM_MODE
+            LIMIT 10000
+        ]) {
+            String groupId = chapter.PW_Sharing_Group_Id__c;
+            if (groupId instanceof Id) {
+                groups.put(chapter.Id, (Id) groupId);
             }
         }
+        return groups;
+    }
+
+    /**
+     * Reads chapter-shared records with Portwood's shares on them. The query names only the object and
+     * fields of its PW_ChaptersSharingRecords row (constants, never input) and binds every value.
+     * @param recordType one of the objects in PW_ChaptersSharingRecords
+     * @param recordIds the record Ids
+     * @return the records with their row's fields and their Portwood shares (both reasons)
+     */
+    public static List<SObject> recordsWithShares(Schema.SObjectType recordType, Set<Id> recordIds) {
+        PW_ChaptersSharingRecords.Row row = PW_ChaptersSharingRecords.rowOf(recordType);
+        String query =
+            'SELECT ' +
+            String.join(new List<String>(row.fields()), ', ') +
+            ', (SELECT Id, UserOrGroupId, RowCause FROM Shares WHERE RowCause IN :reasons) FROM ' +
+            recordType +
+            ' WHERE Id IN :recordIds';
+        return Database.queryWithBinds(
+            query,
+            new Map<String, Object>{ 'reasons' => REASONS, 'recordIds' => recordIds },
+            AccessLevel.SYSTEM_MODE
+        );
     }
 
     /**

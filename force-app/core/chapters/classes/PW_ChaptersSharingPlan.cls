@@ -2,19 +2,13 @@
  * Works out which chapter and all-staff shares to write and which to remove. While Chapters is on, a
  * record whose Chapter field names a chapter gets one Edit share with that chapter's group (none until
  * the chapter has a group); a record with no chapter, and every record while Chapters is off, gets one
- * Edit share with PW_All_Staff (reason PW_All_Staff__c). Every other Portwood share on it is removed. Programs, Time Entries, Applications, Placements, and Team Day Requests get Apex shares
- * with reason PW_Chapter_Member__c (PW_All_Staff__c for all staff). Volunteer Contacts are sorted out
- * here and planned by PW_ChaptersSharingPeople.
+ * Edit share with PW_All_Staff (reason PW_All_Staff__c). Every other Portwood share on it is removed. Each
+ * object in PW_ChaptersSharingRecords gets Apex shares with reason PW_Chapter_Member__c (PW_All_Staff__c
+ * for all staff), its chapter found through the table's path. Volunteer Contacts are sorted out here and
+ * planned by PW_ChaptersSharingPeople.
  */
 public inherited sharing class PW_ChaptersSharingPlan {
     private static final String EDIT = 'Edit';
-    private static final Map<Schema.SObjectType, Schema.SObjectType> SHARE_TYPES = new Map<Schema.SObjectType, Schema.SObjectType>{
-        PW_Program__c.SObjectType => PW_Program__Share.SObjectType,
-        PW_Time_Entry__c.SObjectType => PW_Time_Entry__Share.SObjectType,
-        PW_Application__c.SObjectType => PW_Application__Share.SObjectType,
-        PW_Placement__c.SObjectType => PW_Placement__Share.SObjectType,
-        PW_Team_Day_Request__c.SObjectType => PW_Team_Day_Request__Share.SObjectType
-    };
 
     /** Shares to remove. */
     public final List<SObject> stale = new List<SObject>();
@@ -43,7 +37,7 @@ public inherited sharing class PW_ChaptersSharingPlan {
         Map<Schema.SObjectType, Set<Id>> sorted = new Map<Schema.SObjectType, Set<Id>>();
         for (Id recordId : recordIds) {
             Schema.SObjectType recordType = recordId?.getSObjectType();
-            if (recordType != Contact.SObjectType && !SHARE_TYPES.containsKey(recordType)) {
+            if (recordType != Contact.SObjectType && PW_ChaptersSharingRecords.rowOf(recordType) == null) {
                 throw new PW_Exception('Only chapter records can be shared').withLabelKey('PW_Error_Chp_Wrong_Object');
             }
             if (!sorted.containsKey(recordType)) {
@@ -56,11 +50,12 @@ public inherited sharing class PW_ChaptersSharingPlan {
 
     /**
      * Plans the shares of some records.
-     * @param records records with PW_Chapter__c and their Portwood shares as Shares
+     * @param records records read with their row's fields and their Portwood shares as Shares
      */
     public void plan(List<SObject> records) {
         for (SObject record : records) {
-            Id chapterId = groupByChapter == null ? null : (Id) record.get('PW_Chapter__c');
+            PW_ChaptersSharingRecords.Row row = PW_ChaptersSharingRecords.rowOf(record.getSObjectType());
+            Id chapterId = groupByChapter == null ? null : row.chapterOf(record);
             if (chapterId == null) {
                 planOne(record, allStaffId, PW_ChaptersSharingSystem.ALL_STAFF);
             } else {
@@ -89,7 +84,7 @@ public inherited sharing class PW_ChaptersSharingPlan {
     }
 
     private static SObject newShare(SObject record, Id groupId, String reason) {
-        SObject share = SHARE_TYPES.get(record.getSObjectType()).newSObject();
+        SObject share = PW_ChaptersSharingRecords.rowOf(record.getSObjectType()).shareType.newSObject();
         share.put('ParentId', record.Id);
         share.put('UserOrGroupId', groupId);
         share.put('AccessLevel', EDIT);

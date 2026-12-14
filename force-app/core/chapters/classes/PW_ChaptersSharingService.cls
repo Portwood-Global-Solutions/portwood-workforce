@@ -80,8 +80,9 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
     /**
      * Shares each record with its chapter's group, or with PW_All_Staff when it has no chapter or
      * Chapters is off, and removes every other Portwood share on it.
-     * @param recordIds up to 200 Programs, Contacts, Time Entries, Applications, Placements, or Team Day
-     * Requests; volunteer Contacts are shared through PW_ChaptersSharingPeople
+     * @param recordIds up to 200 Contacts or records of the objects in PW_ChaptersSharingRecords, each
+     * reaching its chapter through its row's path; volunteer Contacts are shared through
+     * PW_ChaptersSharingPeople
      * @return how many shares were written or removed
      */
     public Integer shareChapterRecords(List<Id> recordIds) {
@@ -93,7 +94,7 @@ public with sharing class PW_ChaptersSharingService implements PW_IChaptersShari
                 new Set<String>{ PW_ChaptersSharingSystem.ALL_STAFF_GROUP }
             )
             .get(PW_ChaptersSharingSystem.ALL_STAFF_GROUP);
-        Map<Id, Id> groupByChapter = selector.groupByChapter();
+        Map<Id, Id> groupByChapter = PW_ChaptersSharingSystem.groupByChapter();
         Map<Id, Id> targets = chaptersOn() ? groupByChapter : null;
         PW_ChaptersSharingPlan plan = new PW_ChaptersSharingPlan(targets, allStaff?.Id);
         Set<Id> people = byType.remove(Contact.SObjectType);
