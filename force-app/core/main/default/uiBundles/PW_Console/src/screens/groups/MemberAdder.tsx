@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiErrorKey } from '@/api/ApiProvider';
 import type { ConsoleClient, GroupRole, PersonSummary } from '@/api/generated';
 import { useI18n, type MessageKey, type MessageParams } from '@/i18n';
@@ -114,17 +114,6 @@ export function MemberAdder(props: {
     }
   };
 
-  // The adder sits inside the wizard's form: Enter in the search box searches, not Next.
-  const onSearchKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (
-      event.key === 'Enter' &&
-      (event.target as HTMLElement).tagName === 'INPUT'
-    ) {
-      event.preventDefault();
-      void search();
-    }
-  };
-
   const person = found?.find(p => p.contactId === pickedId);
   const draft = () =>
     toMemberDraft({ way, person, first, last, birthdate, role });
@@ -171,7 +160,7 @@ export function MemberAdder(props: {
       />
       {way === 'find' ? (
         <>
-          <div className="pw-groups__search" onKeyDown={onSearchKey}>
+          <div className="pw-groups__search">
             <TextField
               name="personSearch"
               type="search"
