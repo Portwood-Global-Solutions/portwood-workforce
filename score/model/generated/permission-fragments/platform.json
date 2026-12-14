@@ -147,7 +147,7 @@
       "objectPermissions": [
         {
           "object": "PW_Application_Submitted__e",
-          "allowCreate": true,
+          "allowCreate": false,
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
@@ -156,7 +156,7 @@
         },
         {
           "object": "PW_Assignment_Changed__e",
-          "allowCreate": true,
+          "allowCreate": false,
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
@@ -210,7 +210,7 @@
         },
         {
           "object": "PW_Waiver_Accepted__e",
-          "allowCreate": true,
+          "allowCreate": false,
           "allowRead": true,
           "allowEdit": false,
           "allowDelete": false,
