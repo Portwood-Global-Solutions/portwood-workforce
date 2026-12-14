@@ -1,5 +1,7 @@
 // Tests for the sample data generator's plan rules: node --test tools/sample-data/*.test.ts
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { findQueries, findQuery, sampleDigestField } from './find.ts';
 import { SAMPLE_DIGEST_MARK, generate } from './generate.ts';
@@ -8,6 +10,8 @@ import { DEFAULT_PLAN, loadOrder, readPlan, sampleKeyField } from './plan.ts';
 import type { Plan, PlanField, PlanObject, PlanRule } from './plan.ts';
 import { SIZES, countsFor } from './sizes.ts';
 import type { Size } from './sizes.ts';
+import { GUARDED_OBJECTS, SEED_CLASS, missingSeedClass, planRollups, saveRoute } from './load.ts';
+import { lateLinksOf } from './partners.ts';
 import { treeRecord } from './tree.ts';
 
 const PLAN = readPlan(DEFAULT_PLAN);
@@ -417,4 +421,183 @@ test('household accounts are made before their people, and removed after them', 
     const firstAccount = records.findIndex((record) => record.type === 'Account');
     const firstContact = records.findIndex((record) => record.type === 'Contact');
     assert.ok(firstAccount < firstContact);
+});
+
+function groupsAndMembers(data: Dataset): { groups: GenRecord[]; members: GenRecord[] } {
+    return {
+        groups: data.byType.get('PW_Volunteer_Group__c') ?? [],
+        members: data.byType.get('PW_Group_Member__c') ?? []
+    };
+}
+
+test('SET-015: every group with a Leader has exactly one Leader member, and it is the Leader, an adult', () => {
+    for (const size of SIZES) {
+        const data = dataset(size);
+        const { groups, members } = groupsAndMembers(data);
+        for (const group of groups) {
+            const leader = group.refs.get('PW_Leader__c');
+            const leaders = members.filter(
+                (member) =>
+                    member.refs.get('PW_Volunteer_Group__c') === group.ref &&
+                    member.values.get('PW_Member_Type__c') === 'Leader'
+            );
+            if (leader === undefined) {
+                assert.equal(leaders.length, 0, `${size} ${group.ref} has no Leader member`);
+                continue;
+            }
+            assert.equal(leaders.length, 1, `${size} ${group.ref} has one Leader member`);
+            assert.equal(leaders[0]?.refs.get('PW_Contact__c'), leader);
+            assert.ok(ageOf(data.byRef.get(leader)?.values.get('Birthdate')) >= 18, 'the Leader is an adult');
+        }
+        assert.ok(
+            groups.some((group) => group.refs.has('PW_Leader__c')),
+            `${size} has led groups`
+        );
+    }
+});
+
+test('SET-015: each Corporate Partner has 3 to 5 adult employees, its Partner Contact among them, none from a family', () => {
+    for (const size of SIZES) {
+        const data = dataset(size);
+        const contacts = data.byType.get('Contact') ?? [];
+        const accounts = data.byType.get('Account') ?? [];
+        const partners = accounts.filter((account) => account.values.get('PW_Is_Corporate_Partner__c') === true);
+        assert.ok(partners.length > 0, `${size} has a corporate partner`);
+        const links = lateLinksOf(data);
+        for (const partner of partners) {
+            const staff = contacts.filter((contact) => contact.refs.get('AccountId') === partner.ref);
+            assert.ok(staff.length >= 3 && staff.length <= 5, `${size} ${partner.ref} has ${staff.length} employees`);
+            for (const person of staff) {
+                assert.ok(ageOf(person.values.get('Birthdate')) >= 18, 'employees are adults');
+                assert.equal(person.values.get('PW_Manages_Household__c'), false, 'and manage no household');
+            }
+            assert.equal(partner.refs.has('PW_Partner_Contact__c'), false, 'the Partner Contact is a late link');
+            const link = links.filter((candidate) => candidate.ref === partner.ref);
+            assert.equal(link.length, 1);
+            assert.equal(link[0]?.field, 'PW_Partner_Contact__c');
+            assert.ok(
+                staff.some((person) => person.ref === link[0]?.target),
+                'the Partner Contact works there'
+            );
+            // The partner loads before its people.
+            assert.ok(data.records.indexOf(partner) < Math.min(...staff.map((person) => data.records.indexOf(person))));
+        }
+        // Nobody left in a household of one that no one lives in, and no family member moved.
+        const homes = accounts.filter((account) => account.fromStory);
+        for (const home of homes) {
+            assert.ok(
+                contacts.some((contact) => contact.refs.get('AccountId') === home.ref),
+                `${home.ref} has people`
+            );
+        }
+        assert.ok(contacts.every((contact) => data.byRef.has(contact.refs.get('AccountId') ?? '')));
+    }
+});
+
+test('SET-015: Company Team groups of a partner are led by, and made of, its employees', () => {
+    let teams = 0;
+    for (const size of SIZES) {
+        for (const seed of ['portwood', 'teams-1', 'teams-2']) {
+            const data = size === 'volume' && seed !== 'portwood' ? undefined : build(size, seed);
+            if (data === undefined) {
+                continue;
+            }
+            const contacts = data.byType.get('Contact') ?? [];
+            const { groups, members } = groupsAndMembers(data);
+            for (const group of groups) {
+                const account = data.byRef.get(group.refs.get('PW_Account__c') ?? '');
+                if (
+                    group.values.get('PW_Group_Type__c') !== 'Company Team' ||
+                    account?.values.get('PW_Is_Corporate_Partner__c') !== true
+                ) {
+                    continue;
+                }
+                teams += 1;
+                const staff = new Set(
+                    contacts.filter((contact) => contact.refs.get('AccountId') === account.ref).map((c) => c.ref)
+                );
+                assert.ok(staff.has(group.refs.get('PW_Leader__c') ?? ''), `${group.ref} is led by an employee`);
+                for (const member of members.filter((m) => m.refs.get('PW_Volunteer_Group__c') === group.ref)) {
+                    assert.ok(staff.has(member.refs.get('PW_Contact__c') ?? ''), `${member.ref} is an employee`);
+                }
+            }
+        }
+    }
+    assert.ok(teams > 0, 'some seed makes a Company Team of a partner');
+});
+
+test('SET-015: the same seed gives the same employees, leaders, and late links twice', () => {
+    const first = build('demo', 'twice');
+    const second = build('demo', 'twice');
+    assert.equal(serialize(first), serialize(second));
+    assert.deepEqual(lateLinksOf(first), lateLinksOf(second));
+});
+
+test('SET-015: the roll-ups run Contacts then groups, 200 Ids a run, and one missing from the org is skipped', () => {
+    const data = build('demo', 'rollups');
+    const ids: Record<string, string> = {};
+    let next = 0;
+    for (const record of data.records) {
+        next += 1;
+        ids[record.ref] = `a00${String(next).padStart(15, '0')}`;
+    }
+    const contacts = (data.byType.get('Contact') ?? []).length;
+    const both = planRollups(new Set(['PW_HoursEntryService', 'PW_GroupsRollupService']), data, { ids });
+    assert.deepEqual(
+        both.map((step) => step.rollup.type),
+        ['Contact', 'PW_Volunteer_Group__c']
+    );
+    assert.equal(both[0]?.chunks?.flat().length, contacts);
+    assert.ok((both[0]?.chunks ?? []).every((chunk) => chunk.length <= 200));
+    assert.match(
+        both[0]?.rollup.script(['a00000000000000001']) ?? '',
+        /PW_HoursServices\.entry\(\)\.recalculateTotals/
+    );
+    assert.match(
+        both[1]?.rollup.script(['a00000000000000001']) ?? '',
+        /PW_GroupsServices\.rollup\(\)\.recalculateGroupHours/
+    );
+    const noGroups = planRollups(new Set(['PW_HoursEntryService']), data, { ids });
+    assert.equal(noGroups[1]?.chunks, undefined, 'a roll-up whose class is missing is skipped');
+    assert.ok(noGroups[0]?.chunks !== undefined, 'and the other still runs');
+    assert.ok(planRollups(new Set(), data, { ids }).every((step) => step.chunks === undefined));
+});
+
+test('SET-017: Background Check and Expense Claim chunks go to PW_SeedGuardedRecords, every other to sObject Collections', () => {
+    assert.deepEqual(saveRoute('PW_Background_Check__c', 'PW_Seed_Ref__c'), {
+        path: '/services/apexrest/portwood/seed/guarded?keyField=PW_Seed_Ref__c',
+        method: 'POST'
+    });
+    assert.equal(saveRoute('PW_Expense_Claim__c', undefined).path, '/services/apexrest/portwood/seed/guarded');
+    assert.deepEqual(saveRoute('Contact', 'PW_Seed_Ref__c'), {
+        path: '/services/data/v67.0/composite/sobjects/Contact/PW_Seed_Ref__c',
+        method: 'PATCH'
+    });
+    assert.equal(saveRoute('PW_Chapter__c', undefined).path, '/services/data/v67.0/composite/sobjects');
+    // Every object with a guard in score/contracts is routed, and the plan seeds both.
+    const contracts = readFileSync('score/contracts/provider-slots.yaml', 'utf8');
+    assert.match(contracts, /PW_BackgroundCheckGuard:\s*\n\s*object: BackgroundCheck/);
+    assert.match(contracts, /PW_ExpenseClaimGuard:\s*\n\s*object: ExpenseClaim/);
+    for (const type of GUARDED_OBJECTS) {
+        assert.ok((dataset('demo').byType.get(type) ?? []).length > 0, `the demo seeds ${type}`);
+    }
+    const message = missingSeedClass(['PW_Background_Check__c']);
+    assert.match(message, /Nothing was loaded/);
+    assert.match(message, /force-app\/scratch-only/);
+});
+
+test('SET-017: no file under force-app/core or force-app/portal names PW_SeedGuardedRecords', () => {
+    const walk = (folder: string): string[] =>
+        readdirSync(folder, { withFileTypes: true }).flatMap((entry) =>
+            entry.isDirectory()
+                ? entry.name === 'node_modules' || entry.name === 'dist'
+                    ? []
+                    : walk(join(folder, entry.name))
+                : [join(folder, entry.name)]
+        );
+    for (const root of ['force-app/core', 'force-app/portal']) {
+        for (const file of walk(root)) {
+            assert.ok(!readFileSync(file, 'latin1').includes(SEED_CLASS), `${file} names ${SEED_CLASS}`);
+        }
+    }
 });

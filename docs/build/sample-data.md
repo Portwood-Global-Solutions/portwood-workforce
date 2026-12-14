@@ -83,6 +83,15 @@ On top of the rules the tool:
 - gives every person a different full name, so the org's duplicate rules have nothing to flag (at
   volume size, when every first name is taken with a last name, the last name gets a second part);
 - puts each household in one town;
+- gives every Corporate Partner account 3 to 5 adult employees, taken from people who live alone (not
+  in a family household): their Account becomes the partner, their own household of one goes away,
+  and the partner's Partner Contact is one of them. An account that cannot get 3 is not a partner
+  (the run says so);
+- gives every Company Team group a partner Account, and has it led by, and made of, that partner's
+  employees;
+- gives every group an adult Leader (a minor picked as Leader hands it to their guardian) and a Group
+  Member row for them with Member Type Leader; no other member of a group is a Leader, as saveGroup
+  does;
 - keeps statuses in line with dates: past shifts are Completed or Cancelled, assignments on past
   shifts are Completed, No Show, Checked In, or Cancelled (with hours only when Completed), future
   ones are Requested, Confirmed, Waitlisted, or Cancelled, and event registrations follow the same
@@ -129,8 +138,28 @@ seeded one could never work. The Apex test fixtures still make them.
    object (a minor and their guardian) go in waves. The request carries
    `Sforce-Duplicate-Rule-Header: allowSave=true`, so a duplicate rule set to Alert lets the record
    save, as it would in the app; a rule set to Block still blocks.
+
+   Background Checks and Expense Claims are the exception (SET-017). Their guard triggers
+   (`PW_BackgroundCheckGuard`, `PW_ExpenseClaimGuard`) refuse any status but the first from outside
+   Portwood code, and no trigger setting turns them off. So their requests go, in the same body, to
+   `POST /services/apexrest/portwood/seed/guarded?keyField=PW_Seed_Ref__c`: the scratch-only Apex class
+   `PW_SeedGuardedRecords` in `force-app/scratch-only` (a package directory with no package, so it is
+   never packaged). It turns `PW_ProviderSlotsGuard` on around the save, upserts in system mode, and
+   answers in the sObject Collections shape. It answers 403 to a user without Modify All Data and 400
+   for any other object. When the data has such records and the class is not in the org, the seed
+   stops before it loads anything and says to deploy `force-app/scratch-only`. (The packaged Apex
+   loader, SET-016, turns the guard on itself.)
 7. **Record what was made.** After every request the new record Ids go into a manifest.
-8. **Verify.** Every object is queried back: each record must be in the org with the sample key the
+8. **Late links.** A corporate partner's Partner Contact works there, so the Account and the Contact
+   point at each other. The partner goes in first without it, and one sObject Collections update per
+   200 fills it in once the people are in. (The tree files from `--generate-only` leave it out.)
+9. **Add up hours.** The Contact hours roll-up (`Hours.recalculateTotals`, through
+   `PW_HoursServices.entry()`) runs over the loaded people, 200 a run of anonymous Apex, and then the
+   group roll-up (`Groups.recalculateGroupHours`, GRP-012) over the loaded groups, so people and groups
+   show Hours This Year without waiting for the nightly jobs. A roll-up whose class
+   (`PW_HoursEntryService`, `PW_GroupsRollupService`) is not in the org yet is reported and skipped;
+   the load still finishes.
+10. **Verify.** Every object is queried back: each record must be in the org with the sample key the
    generator gave it, and each lookup must hold the Id of the record the generator meant. The run
    prints a table of expected and found records, links, and keys, and exits 1 on any difference.
 
