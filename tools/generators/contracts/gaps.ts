@@ -6,7 +6,8 @@
 // When the score adds an operation, or changes one's inputs, the regenerated PW_I<Part>Service gains a
 // method the hand-written PW_<Part>Service does not have yet, so a fresh deploy of the combined code stops
 // at that class. Run this on m1/integration before a fresh build: each line names the class and the
-// missing method. Exits 1 when anything is missing.
+// missing method. A method inherited from a Portwood base class it extends counts. Exits 1 when anything
+// is missing.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -65,6 +66,27 @@ export function signatures(body: string): Set<string> {
     return result;
 }
 
+const EXTENDS = /\bclass\s+\w+\s+extends\s+(PW_\w+)/;
+
+/**
+ * A class's methods and those it inherits from Portwood base classes it extends (PLT-017: a stand-in
+ * base such as PW_ImportSheetsStandIns), following the chain once per class.
+ */
+export function inheritedSignatures(name: string, classes: ReadonlyMap<string, string>): Set<string> {
+    const result = new Set<string>();
+    const seen = new Set<string>();
+    let current: string | undefined = name;
+    while (current !== undefined && !seen.has(current) && classes.has(current)) {
+        seen.add(current);
+        const body = withoutComments(classes.get(current) ?? '');
+        for (const method of signatures(body)) {
+            result.add(method);
+        }
+        current = EXTENDS.exec(body)?.[1];
+    }
+    return result;
+}
+
 /** The gaps between each contract interface and the classes that implement it (stubs and tests aside). */
 export function findGaps(classes: ReadonlyMap<string, string>): Gap[] {
     const gaps: Gap[] = [];
@@ -82,7 +104,7 @@ export function findGaps(classes: ReadonlyMap<string, string>): Gap[] {
             ) {
                 continue;
             }
-            const has = signatures(serviceBody);
+            const has = inheritedSignatures(service, classes);
             for (const method of wanted) {
                 if (!has.has(method)) {
                     gaps.push({ service, contract, method });

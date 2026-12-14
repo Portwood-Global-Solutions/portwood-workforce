@@ -5,7 +5,7 @@
  * write runs in user mode. Each row records What It Did and, for an update, the fields' old
  * values, so undo removes what the batch made and puts back what it changed.
  */
-public with sharing class PW_ImportSheetsService implements PW_IImportSheetsService {
+public with sharing class PW_ImportSheetsService extends PW_ImportSheetsStandIns implements PW_IImportSheetsService {
     @TestVisible
     private static final Integer TRIAL_ROWS = 10;
     @TestVisible

@@ -259,7 +259,7 @@ private class PW_HoursEntryServiceTest {
                 .insertOne();
             Contact ben = person('Cole');
 
-            List<PW_HoursTotalsDto> totals = service().getHoursTotals(new List<Id>{ ben.Id, ana.Id });
+            List<PW_HoursTotalsDto> totals = service().getHoursTotals(new List<Id>{ ben.Id, ana.Id }, null);
 
             Assert.areEqual(2, totals.size(), 'Two entries');
             Assert.areEqual(ben.Id, totals[0].contactId, 'Ben comes first, as asked');
@@ -273,7 +273,7 @@ private class PW_HoursEntryServiceTest {
                 totals[1].valueOfTime,
                 'Ana\'s 40 hours have a value'
             );
-            Assert.isTrue(service().getHoursTotals(null).isEmpty(), 'No people, no totals');
+            Assert.isTrue(service().getHoursTotals(null, null).isEmpty(), 'No people, no totals');
         }
     }
 
@@ -289,7 +289,7 @@ private class PW_HoursEntryServiceTest {
             PW_IHoursEntryService hours = service();
 
             Test.startTest();
-            List<PW_HoursTotalsDto> totals = hours.getHoursTotals(first200);
+            List<PW_HoursTotalsDto> totals = hours.getHoursTotals(first200, null);
             Integer queries = Limits.getQueries();
             Integer statements = Limits.getDmlStatements();
             Integer cpu = Limits.getCpuTime();
@@ -300,7 +300,7 @@ private class PW_HoursEntryServiceTest {
             Assert.areEqual(0, statements, 'No DML');
             Assert.isTrue(cpu <= 500, 'Within 500 ms of CPU: ' + cpu);
             try {
-                hours.getHoursTotals(contactIds);
+                hours.getHoursTotals(contactIds, null);
                 Assert.fail('Totals for 201 people are refused');
             } catch (PW_Exception error) {
                 Assert.areEqual('PW_Error_Too_Many', error.getLabelKey(), 'Totals for 201 people are refused');

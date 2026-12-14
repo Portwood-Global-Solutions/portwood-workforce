@@ -85,4 +85,13 @@ public with sharing class PW_PeopleDirectoryService implements PW_IPeopleDirecto
         dto.chapterName = person.PW_Chapter__r?.Name;
         return dto;
     }
+
+    /**
+     * Stand-in until its card builds it (PLT-017): active staff users for the supervisor and chapter lead pickers (PPL-005).
+     * @param searchText at least 2 characters
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_StaffPickDto> findStaffUsers(String searchText) {
+        throw PW_ContractSupport.notImplemented('People.findStaffUsers');
+    }
 }

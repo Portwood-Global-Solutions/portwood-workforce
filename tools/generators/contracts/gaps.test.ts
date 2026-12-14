@@ -3,7 +3,7 @@
 
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { findGaps, signatures } from './gaps.ts';
+import { findGaps, inheritedSignatures, signatures } from './gaps.ts';
 
 const CONTRACT = `public interface PW_IHoursEntryService {
     /** Totals for people. */
@@ -58,6 +58,42 @@ describe('contracts:gaps (A41)', () => {
                 ])
             ),
             []
+        );
+    });
+
+    it('counts a method inherited from a Portwood base class the service extends (PLT-017)', () => {
+        const live = `public with sharing class PW_HoursEntryService extends PW_HoursEntryStandIns implements PW_IHoursEntryService {
+    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) { return null; }
+}`;
+        const base = `public abstract inherited sharing class PW_HoursEntryStandIns {
+    public virtual PW_HoursSumDto sumHours(PW_HoursSumQueryDto query) { return null; }
+}`;
+        const classes = new Map([
+            ['PW_IHoursEntryService', CONTRACT],
+            ['PW_HoursEntryService', live],
+            ['PW_HoursEntryStandIns', base]
+        ]);
+        assert.deepEqual(findGaps(classes), []);
+        assert.deepEqual([...inheritedSignatures('PW_HoursEntryService', classes)].sort(), [
+            'getHoursTotals(list<id>, pw_daterangedto)',
+            'sumHours(pw_hourssumquerydto)'
+        ]);
+    });
+
+    it('still names a method neither the service nor its base has, and stops at a loop', () => {
+        const live = `public with sharing class PW_HoursEntryService extends PW_HoursEntryStandIns implements PW_IHoursEntryService {
+    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) { return null; }
+}`;
+        const looping = 'public abstract class PW_HoursEntryStandIns extends PW_HoursEntryService {}';
+        assert.deepEqual(
+            findGaps(
+                new Map([
+                    ['PW_IHoursEntryService', CONTRACT],
+                    ['PW_HoursEntryService', live],
+                    ['PW_HoursEntryStandIns', looping]
+                ])
+            ).map((gap) => gap.method),
+            ['sumHours(pw_hourssumquerydto)']
         );
     });
 });

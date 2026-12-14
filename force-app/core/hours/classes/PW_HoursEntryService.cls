@@ -49,11 +49,14 @@ public with sharing class PW_HoursEntryService implements PW_IHoursEntryService 
     }
 
     /**
-     * Totals for people, in the order asked. A person the user cannot see is left out.
+     * Totals for people, in the order asked. A person the user cannot see is left out. The range
+     * totals (A26) are not built yet (HRS-014): with or without a range, the range fields stay
+     * blank, as the contract answers without one (PLT-017).
      * @param contactIds the people, 200 at most
+     * @param range optional; not used until HRS-014
      * @return the totals
      */
-    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds) {
+    public List<PW_HoursTotalsDto> getHoursTotals(List<Id> contactIds, PW_DateRangeDto range) {
         List<PW_HoursTotalsDto> result = new List<PW_HoursTotalsDto>();
         if (contactIds == null || contactIds.isEmpty()) {
             return result;
@@ -83,5 +86,14 @@ public with sharing class PW_HoursEntryService implements PW_IHoursEntryService 
         totals.addEntries(data.approvedEntryTotals(ids));
         List<Contact> changed = totals.changedFrom(data.totals(ids));
         return changed.isEmpty() ? 0 : data.saveTotals(changed);
+    }
+
+    /**
+     * Stand-in until its card builds it (PLT-017): the hours rule in one place, A27 (HRS-014).
+     * @param query what to add up
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public PW_HoursSumDto sumHours(PW_HoursSumQueryDto query) {
+        throw PW_ContractSupport.notImplemented('Hours.sumHours');
     }
 }
