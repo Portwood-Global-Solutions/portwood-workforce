@@ -20,20 +20,31 @@
 //                           after the deploy; on by default with --fresh, off by default with --org
 //
 // Every run assigns the admin access (the PW_Admin permission set group and the PW_Demographics
-// permission set) to the org's user when it is missing, loads the sample data at the regression size, then runs the Playwright projects
+// permission set) to the org's user when it is missing, makes or reuses the staff persona users
+// (tests/regression/lib/personas.ts), gives the portal site's guest user the PW_Guest permission set
+// when it lacks it, loads the sample data at the regression size, runs the nightly hours rollup once
+// so Contact totals are filled, then runs the Playwright projects
 // regression-api and regression-ui over tests/regression/**, filtered by the @card:<ID> tags in the
 // test titles. The HTML report is written to reports/regression/html (git ignores reports/). The
 // summary counts passed, failed, and fixme tests (fixme marks a scenario not built yet;
 // tests/regression/README.md). No step prints a session or a login address.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadCards } from '../../tools/generators/contracts/lib/tasks.ts';
 import { devHubArgs } from '../pool/lib.ts';
 import { PACKAGE_DIRS, REPO_ROOT, sf } from '../lib/common.ts';
+import { describeResult, ensurePersonas } from '../../tests/regression/lib/personas.ts';
 
 const CONSOLE = 'force-app/core/main/default/uiBundles/PW_Console';
+const PORTAL = 'force-app/portal/main/default/uiBundles/PW_Portal';
+/** The portal site whose guest user gets PW_Guest, and the nightly job run once after the seed. */
+const PORTAL_SITE = 'PW_Volunteer_Portal';
+const GUEST_SET = 'PW_Guest';
+const ROLLUP_JOB = 'PW_HoursRollupJob';
+const ROLLUP_TRIES = 60;
 const CONFIG = 'tests/regression/playwright.config.ts';
 const RESULTS = join(REPO_ROOT, 'reports', 'regression', 'results.json');
 const DEFINITION = 'config/project-scratch-def.json';
@@ -232,12 +243,20 @@ function createOrg(options: Options): string {
     return alias;
 }
 
-function buildConsole(): void {
-    const bundle = join(REPO_ROOT, CONSOLE);
-    if (!existsSync(join(bundle, 'node_modules'))) {
-        must(run('npm', ['ci', '--no-audit', '--no-fund'], bundle), 'Installing the Console dependencies');
+function buildBundles(): void {
+    for (const [folder, name] of [
+        [CONSOLE, 'Console'],
+        [PORTAL, 'portal']
+    ]) {
+        const bundle = join(REPO_ROOT, folder);
+        if (!existsSync(join(bundle, 'package.json'))) {
+            continue;
+        }
+        if (!existsSync(join(bundle, 'node_modules'))) {
+            must(run('npm', ['ci', '--no-audit', '--no-fund'], bundle), `Installing the ${name} dependencies`);
+        }
+        must(run('npm', ['run', 'build'], bundle), `Building the ${name}`);
     }
-    must(run('npm', ['run', 'build'], bundle), 'Building the Console');
 }
 
 interface DeployResult {
@@ -355,6 +374,93 @@ function assignAdmin(alias: string): void {
     );
 }
 
+/** Makes or reuses the staff persona users; prints counts only, never a username. */
+function personas(alias: string): void {
+    process.stdout.write(`${describeResult(ensurePersonas(alias))}\n`);
+}
+
+/**
+ * Gives the portal site's guest user the PW_Guest permission set (Apex class access only), as the
+ * install steps do, so guest scripts reach the PW_Guest*Resource classes. Grants nothing else.
+ */
+function guestAccess(alias: string): void {
+    const sites = query<{ GuestUserId?: string }>(
+        alias,
+        `SELECT GuestUserId FROM Site WHERE Name = '${PORTAL_SITE}'`
+    );
+    const guestId = sites[0]?.GuestUserId;
+    if (!guestId || !/^005\w{12,15}$/.test(guestId)) {
+        process.stdout.write(`No ${PORTAL_SITE} site guest user; guest scripts will be refused.\n`);
+        return;
+    }
+    const held = query<{ Id: string }>(
+        alias,
+        `SELECT Id FROM PermissionSetAssignment WHERE AssigneeId = '${guestId}' AND PermissionSet.Name = '${GUEST_SET}'`
+    );
+    if (held.length > 0) {
+        process.stdout.write(`The site guest user already has ${GUEST_SET}.\n`);
+        return;
+    }
+    const sets = query<{ Id: string }>(alias, `SELECT Id FROM PermissionSet WHERE Name = '${GUEST_SET}'`);
+    if (!sets[0]) {
+        throw new Error(`${GUEST_SET} is not in ${alias}. Deploy force-app/portal first.`);
+    }
+    const created = sf([
+        'data',
+        'create',
+        'record',
+        '--sobject',
+        'PermissionSetAssignment',
+        '--values',
+        `AssigneeId=${guestId} PermissionSetId=${sets[0].Id}`,
+        '--target-org',
+        alias
+    ]);
+    if (created.status !== 0) {
+        throw new Error(`Could not give the site guest user ${GUEST_SET}: ${created.message}`);
+    }
+    process.stdout.write(`${GUEST_SET} assigned to the site guest user.\n`);
+}
+
+/** Runs the nightly hours rollup once and waits for it, so Contact hour totals are filled. */
+function rollup(alias: string): void {
+    if (query(alias, `SELECT Id FROM ApexClass WHERE Name = '${ROLLUP_JOB}'`).length === 0) {
+        process.stdout.write(`${ROLLUP_JOB} is not in ${alias} yet; skipped.\n`);
+        return;
+    }
+    const started = new Date(Date.now() - 60_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+    // Found by name, so this compiles in an org without the job.
+    const folder = mkdtempSync(join(tmpdir(), 'pw-rollup-'));
+    const file = join(folder, 'rollup.apex');
+    writeFileSync(
+        file,
+        `Type job = Type.forName('${ROLLUP_JOB}');\n` +
+            'if (job != null) { Database.executeBatch((Database.Batchable<SObject>) job.newInstance(), 200); }\n'
+    );
+    const ran = sf(['apex', 'run', '--file', file, '--target-org', alias]);
+    rmSync(folder, { recursive: true, force: true });
+    if (ran.status !== 0) {
+        throw new Error(`Starting ${ROLLUP_JOB} failed: ${ran.message}`);
+    }
+    for (let attempt = 1; attempt <= ROLLUP_TRIES; attempt += 1) {
+        const jobs = query<{ Status: string; NumberOfErrors: number }>(
+            alias,
+            `SELECT Status, NumberOfErrors FROM AsyncApexJob WHERE ApexClass.Name = '${ROLLUP_JOB}' ` +
+                `AND JobType = 'BatchApex' AND CreatedDate >= ${started} ORDER BY CreatedDate DESC LIMIT 1`
+        );
+        const job = jobs[0];
+        if (job && ['Completed', 'Failed', 'Aborted'].includes(job.Status)) {
+            if (job.Status !== 'Completed' || job.NumberOfErrors > 0) {
+                throw new Error(`${ROLLUP_JOB} ended ${job.Status} with ${job.NumberOfErrors} failed batches.`);
+            }
+            process.stdout.write(`${ROLLUP_JOB} finished.\n`);
+            return;
+        }
+        spawnSync('sleep', ['5']);
+    }
+    throw new Error(`${ROLLUP_JOB} did not finish within ${(ROLLUP_TRIES * 5) / 60} minutes.`);
+}
+
 /** Every local Apex test, with the coverage gate on every class that has lines to cover. */
 function apexTests(alias: string): void {
     must(run(process.execPath, ['scripts/ci/apex-tests.ts', '--org', alias]), 'The Apex tests and coverage gate');
@@ -457,15 +563,18 @@ function main(argv: string[]): number {
         if (options.fresh) {
             alias = phase('Create a scratch org', () => createOrg(options));
             created = true;
-            phase('Build the Console', buildConsole);
+            phase('Build the Console and portal', buildBundles);
             phase('Deploy core and portal', () => deploy(alias));
         }
         if (options.apex ?? options.fresh) {
             phase('Apex tests and coverage gate', () => apexTests(alias));
         }
         phase('Assign admin access', () => assignAdmin(alias));
+        phase('Staff persona users', () => personas(alias));
+        phase('Portal guest access', () => guestAccess(alias));
         if (options.seed) {
             phase('Load sample data (regression size)', () => seed(alias, !options.fresh));
+            phase('Nightly hours rollup', () => rollup(alias));
         }
         status = phase('Run the regression scripts', () => runPlaywright(alias, options, files));
         process.stdout.write(`\n${summarize().join('\n')}\nHTML report: reports/regression/html/index.html\n`);

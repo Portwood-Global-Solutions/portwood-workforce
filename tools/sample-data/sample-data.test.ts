@@ -1,7 +1,7 @@
 // Tests for the sample data generator's plan rules: node --test tools/sample-data/*.test.ts
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { findQuery, sampleDigestField } from './find.ts';
+import { findQueries, findQuery, sampleDigestField } from './find.ts';
 import { SAMPLE_DIGEST_MARK, generate } from './generate.ts';
 import type { Dataset, GenRecord } from './generate.ts';
 import { DEFAULT_PLAN, loadOrder, readPlan, sampleKeyField } from './plan.ts';
@@ -388,6 +388,26 @@ test('reset finds records with no manifest: by sample key, by sample digest, or 
             `${name} has no sample records: only Portwood Apex makes it`
         );
     }
+});
+
+test('reset also removes provider records scripts made on sample people, so the people can go', () => {
+    const soql = (name: string): string[] => findQueries(planObject(name), PLAN).map((query) => query.soql);
+    for (const name of ['PW_Background_Check__c', 'PW_Expense_Claim__c']) {
+        assert.deepEqual(soql(name), [
+            `SELECT Id FROM ${name} WHERE PW_Seed_Ref__c != null`,
+            `SELECT Id FROM ${name} WHERE PW_Contact__r.PW_Seed_Ref__c != null`
+        ]);
+    }
+    assert.deepEqual(soql('PW_Payout__c'), ['SELECT Id FROM PW_Payout__c WHERE PW_Contact__r.PW_Seed_Ref__c != null']);
+    assert.deepEqual(soql('PW_Payout_Batch__c'), [
+        'SELECT Id FROM PW_Payout_Batch__c WHERE Id IN (SELECT PW_Payout_Batch__c FROM PW_Payout__c WHERE PW_Contact__r.PW_Seed_Ref__c != null)'
+    ]);
+    // A keyed object with no required sample parent keeps its one query.
+    assert.equal(soql('PW_Chapter__c').length, 1);
+    // Payouts go before their batches, and every provider row before the people.
+    const order = loadOrder(PLAN);
+    assert.ok(order.indexOf('PW_Payout_Batch__c') < order.indexOf('PW_Payout__c'));
+    assert.ok(order.indexOf('Contact') < order.indexOf('PW_Background_Check__c'));
 });
 
 test('household accounts are made before their people, and removed after them', () => {
