@@ -199,7 +199,7 @@ cards:
       key, which could not be revoked. newMyCalendarFeed makes the key from Crypto.generateAesKey(256)
       (32 random bytes, base64url with no padding: 43 characters), stores only its SHA-256 in Calendar
       Feed Digest and today in Calendar Feed Made On (PW_Calendar_Feed_Made_On__c, new, apexOnly), and
-      answers the URL once; getMyCalendarFeed only reads (feedOn, the stored createdOn, feedUrl null);
+      answers the link once (A57: as feedPath, /services/apexrest/portwood/v1/calendar/<key>.ics, never a whole address, since the site serves Apex REST only under its API path, which Apex cannot read); getMyCalendarFeed only reads (feedOn, the stored createdOn, feedPath null);
       turnOffMyCalendarFeed clears both fields. renderCalendarFeed checks the key's shape (43 base64url
       characters after .ics is removed) before any Contact query, answers one 404 for a bad shape, an
       unknown digest, and an Inactive or Do Not Place volunteer, counts every 404 toward feed:miss:ip (20
@@ -259,6 +259,7 @@ cards:
         - A volunteer turns on a private calendar link and sees it only once
         - A new calendar link stops the old one
         - Turning off the calendar link stops it
+        - The calendar link answers only through the site's API path
         - Confirm, cancel, or unsubscribe from a single-use link in an email
         - The ICS text of one volunteer's upcoming shifts, served to calendar apps by feed key
         - 'Apply one click is refused: This link was already used or has expired'
@@ -275,7 +276,7 @@ cards:
         - "saveMyPreferences: Save the signed-in volunteer's notification preferences; budget 1 SOQL, 1 DML,
           300 ms CPU"
         - 'getMyCalendarFeed (A47): reads only; budget 1 SOQL, 0 DML, 200 ms CPU'
-        - "newMyCalendarFeed (A47): two calls make two different 43-character keys, store only their SHA-256, and the first stops; budget 3 SOQL (1 plus PW_PortalAddress.baseUrl's 2, A53), 1 DML, 300 ms CPU"
+        - 'newMyCalendarFeed (A47): two calls make two different 43-character keys, store only their SHA-256, and the first stops; budget 1 SOQL (A57: feedPath needs no PW_PortalAddress.baseUrl), 1 DML, 300 ms CPU'
         - 'turnOffMyCalendarFeed (A47): clears the digest and date; a second call saves nothing; budget 1 SOQL, 1 DML, 200 ms CPU'
         - 'applyOneClick: Confirm, cancel, or unsubscribe from a single-use link in an email; budget 5 SOQL, 4
           DML, 1000 ms CPU'
@@ -283,6 +284,7 @@ cards:
           feed key; budget 4 SOQL, 1 DML, 1500 ms CPU"
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'newMyCalendarFeed answers feedPath /services/apexrest/portwood/v1/calendar/<43 base64url>.ics and leaves feedUrl null; nothing in the calendar feed code calls PW_PortalAddress (A57)'
       bulk:
         - getMyPreferences with 200 related records in the org stays within its budget
       negative:

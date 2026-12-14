@@ -328,4 +328,17 @@ test.describe('MSG-003 Messaging service: preferences', () => {
             // And a volunteer whose Calendar Feed Made On is set keeps their link
         }
     );
+
+    test.fixme(
+        "The calendar link answers only through the site's API path @card:MSG-003",
+        { tag: '@api' },
+        async () => {
+            // Given the default Portwood Settings
+            // And a volunteer "Ava Reed" with a Confirmed Assignment on a Shift next Saturday
+            // And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+            // When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed
+            // Then a calendar app that asks the real portal site for the site's address, its API path, and that feedPath gets HTTP 200 text/calendar with her shift
+            // And asking the site for the same feedPath without the API path never answers feed data: no text/calendar and no shift
+        }
+    );
 });

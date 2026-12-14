@@ -1345,6 +1345,7 @@ cards:
         - 'SET-017: tests written apart from the code (PW_SeedGuardedRecordsTest.cls, sample-data.test.ts); regression scripts tests/regression/api/set/SET-017.spec.ts pass every scenario, with no fixme'
         - 'SET-018: tests written apart from the code (PW_SetupJobsServiceTest.cls); regression scripts tests/regression/api/set/SET-018.spec.ts pass every scenario, with no fixme'
         - 'SET-019: tests written apart from the code (ScheduledJobsScreen.test.tsx); regression scripts tests/regression/ui/set/SET-019.spec.ts pass every scenario, with no fixme; the article run-portwood-scheduled-jobs has a screenshot of every step'
+        - "remove the Script branch of the embed snippet and OPEN_SHIFTS_PATH from PW_SetupSettingsService: EmbedKind is Frame only (A21), and that address, the site plus /services/apexrest, would miss the site's API path (A57)"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

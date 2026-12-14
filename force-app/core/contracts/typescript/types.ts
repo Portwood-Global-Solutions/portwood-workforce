@@ -588,11 +588,13 @@ export interface BadgeView {
   earnedOn?: IsoDate | null;
 }
 
-/** The volunteer's private calendar link. A47: feedUrl is filled only in the answer of newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256. */
+/** The volunteer's private calendar link. A47: the link is filled only in the answer of newMyCalendarFeed, the one time it is shown; Portwood keeps only its SHA-256. A57: the answer carries feedPath, a path, not an address: the site serves Apex REST only under its API path (SFDC_ENV.apiPath, such as /sf/api), which Apex cannot read, and <site>/services/apexrest/... answers the site's HTML page. The portal page builds the link as location.origin + siteApiPath() + feedPath. feedUrl is never filled; the planner removes it once MSG-003 and ASG-005 have merged, so live code that names it still compiles until then. */
 export interface CalendarFeedLink {
   /** feed on */
   feedOn: boolean;
-  /** Only in newMyCalendarFeed's answer. (at most 255 characters) */
+  /** Only in newMyCalendarFeed's answer: /services/apexrest/portwood/v1/calendar/<key>.ics (at most 120 characters) */
+  feedPath?: string | null;
+  /** A57: never filled; use feedPath (at most 255 characters) */
   feedUrl?: string | null;
   /** The day the current link was made (Calendar Feed Made On). */
   createdOn?: IsoDate | null;

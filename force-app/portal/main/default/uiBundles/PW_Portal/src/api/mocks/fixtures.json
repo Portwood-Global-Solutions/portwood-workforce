@@ -85,6 +85,7 @@
     },
     "CalendarFeedLink": {
       "feedOn": true,
+      "feedPath": "/sample",
       "feedUrl": "/sample",
       "createdOn": "2027-03-06"
     },
@@ -1924,16 +1925,19 @@
     },
     "Messaging.getMyCalendarFeed": {
       "feedOn": true,
+      "feedPath": "/sample",
       "feedUrl": "/sample",
       "createdOn": "2027-03-06"
     },
     "Messaging.newMyCalendarFeed": {
       "feedOn": true,
+      "feedPath": "/sample",
       "feedUrl": "/sample",
       "createdOn": "2027-03-06"
     },
     "Messaging.turnOffMyCalendarFeed": {
       "feedOn": true,
+      "feedPath": "/sample",
       "feedUrl": "/sample",
       "createdOn": "2027-03-06"
     },
