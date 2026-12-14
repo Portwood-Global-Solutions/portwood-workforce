@@ -25,6 +25,8 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     public static final Integer MAX_GIFTS = 200;
     /** The custom permission an adapter's user needs to record gifts. */
     public static final String INTAKE_PERMISSION = 'PW_Provider_Intake';
+    /** The custom permission that makes a user a Portwood admin (A32, RT-29). */
+    public static final String MANAGE_SETUP_PERMISSION = 'PW_Manage_Setup';
 
     private static final String DONATION_SLOT = 'Donation';
     private static final Integer MAX_HANDLER = 80;
@@ -88,12 +90,17 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
     }
 
     /**
-     * Sends a test Provider Request through a slot. The adapter answers it like any request, so
-     * an admin can see the slot works end to end. Nothing is created or changed.
+     * Saves a test request for a slot, which `publishProviderRequests` sends like any request, so
+     * an admin can see the slot works end to end. Admins only (A32, RT-29): the PW_Manage_Setup
+     * check comes first, with no query. It saves one Outgoing Provider Request and publishes
+     * nothing itself.
      * @param slot the slot
-     * @return the slot's status, with lastTestAt set to when the test was sent
+     * @return the slot's status, with lastTestAt set to when the test was saved
      */
     public PW_SlotStatusDto sendTestRequest(String slot) {
+        if (!FeatureManagement.checkPermission(MANAGE_SETUP_PERMISSION)) {
+            throw PW_Exception.notAuthorized('Sending a test request is for admins');
+        }
         if (!SLOTS.contains(slot)) {
             throw PW_Exception.validation(PW_Exception.LABEL_VALIDATION, 'Unknown slot');
         }
@@ -102,9 +109,10 @@ public with sharing class PW_ProviderSlotsSlotsService implements PW_IProviderSl
             READINESS.flowNames(new List<PW_Provider_Adapter__mdt>{ adapter })
         );
         PW_SlotStatusDto status = statusFor(slot, adapter, activeFlows);
-        if (!status.ready || !PW_ProviderSlotsSlotsSystem.publishTest(slot, adapter.PW_Adapter_Name__c)) {
+        if (!status.ready) {
             throw PW_Exception.validation(LABEL_NOT_READY, 'The slot cannot take a test request');
         }
+        PW_ProviderSlotsSlotsSystem.saveTest(slot);
         status.lastTestAt = Datetime.now();
         return status;
     }

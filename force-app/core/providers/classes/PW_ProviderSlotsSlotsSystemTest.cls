@@ -189,11 +189,20 @@ private class PW_ProviderSlotsSlotsSystemTest {
     }
 
     @IsTest
-    static void publishTestSendsATestRequest() {
-        // An admin may publish Provider Request and error log events.
+    static void saveTestSavesATestRequestAndPublishesNothing() {
         User admin = PW_TestDataFactory.user().withPermissionSetGroup('PW_Admin').insertOne();
         System.runAs(admin) {
-            Assert.isTrue(PW_ProviderSlotsSlotsSystem.publishTest('Donation', 'Demo'), 'The test request is published');
+            String correlationId = PW_ProviderSlotsSlotsSystem.saveTest('Donation');
+            PW_Provider_Outbox__c saved = [
+                SELECT PW_Slot__c, PW_Action__c, PW_Record_Id__c, PW_Correlation_Id__c, PW_Sent_On__c
+                FROM PW_Provider_Outbox__c
+                WITH SYSTEM_MODE
+            ];
+            Assert.areEqual('Donation', saved.PW_Slot__c, 'Slot');
+            Assert.areEqual('Test', saved.PW_Action__c, 'A test');
+            Assert.isNull(saved.PW_Record_Id__c, 'Names no record');
+            Assert.areEqual(correlationId, saved.PW_Correlation_Id__c, 'Answers its Correlation ID');
+            Assert.isNull(saved.PW_Sent_On__c, 'Waits to be sent');
         }
     }
 
