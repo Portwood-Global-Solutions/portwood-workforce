@@ -105,6 +105,39 @@ private class PW_GroupMembersCardTest {
     }
 
     @IsTest
+    static void aNewPersonPayloadFillsEveryField() {
+        System.runAs(runner()) {
+            String payload = JSON.serialize(
+                new List<Map<String, Object>>{
+                    new Map<String, Object>{
+                        'firstName' => 'Ana',
+                        'lastName' => 'Ruiz',
+                        'email' => 'ana@example.org',
+                        'birthdate' => '2012-05-01',
+                        'role' => 'Minor'
+                    }
+                }
+            );
+            PW_MemberInputDto member = readAsAura(payload)[0];
+
+            Assert.isNull(member.contactId, 'A new person has no contact Id');
+            Assert.areEqual('Ana', member.firstName, 'The first name should land in the DTO');
+            Assert.areEqual('Ruiz', member.lastName, 'The last name should land in the DTO');
+            Assert.areEqual('ana@example.org', member.email, 'The email should land in the DTO');
+            Assert.areEqual(Date.newInstance(2012, 5, 1), member.birthdate, 'The birthdate should land in the DTO');
+            Assert.areEqual('Minor', member.role, 'The role should land in the DTO');
+
+            PW_MemberInputDto built = new PW_MemberInputDto();
+            built.firstName = member.firstName;
+            built.lastName = member.lastName;
+            built.email = member.email;
+            built.birthdate = member.birthdate;
+            built.role = member.role;
+            Assert.areEqual(JSON.serialize(member), JSON.serialize(built), 'Setting each property should match');
+        }
+    }
+
+    @IsTest
     static void theControllerHandsBothFieldsToTheService() {
         System.runAs(runner()) {
             CapturingGroups groups = new CapturingGroups();
