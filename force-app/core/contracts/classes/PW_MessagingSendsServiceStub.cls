@@ -40,7 +40,12 @@ public inherited sharing class PW_MessagingSendsServiceStub implements PW_IMessa
     }
 
     /**
-     * Not built yet: send bulk batches whose five-minute hold has passed.
+     * Not built yet: send bulk batches whose five-minute hold has passed. A44 (MSG-015): every
+     * Portwood email goes from Sender Address through PW_EmailOutlet (blank means the Salesforce
+     * default; a stale one sends from the default and logs one warning a day). A Message Salesforce
+     * refuses is saved Failed with Error Detail, and a release with refusals logs once with the
+     * count and status codes; an unexpected error in the queued work marks its Messages Failed and
+     * logs once. Nothing is retried on its own.
      * @param asOf As of.
      * @return never returns; throws PW_Error_Not_Implemented
      */

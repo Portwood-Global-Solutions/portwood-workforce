@@ -1460,7 +1460,7 @@ Feature: Application forms, applications, and review
     When the site guest applies as "Ava Reed", email "ava.r@example.org", phone "555-0100"
     Then the usual thank-you comes back, with no error and no 500
     And the application is linked to the existing "Ava Reed" with Possible Duplicate checked, and her Contact is unchanged
-    And the application stays Submitted, and no welcome email is sent
+    And the application stays Submitted, no welcome email is sent, and autoApproveApplications answers "PW_Error_Int_Possible_Duplicate" for it
 
   @card:INT-012 @api @guest
   Scenario: The email match is found whatever the namesakes
