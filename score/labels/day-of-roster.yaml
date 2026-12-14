@@ -293,3 +293,78 @@ dayOfRoster.roster.loadFailed:
   es: No pudimos cargar a las personas de este turno.
   es_review: true
   note: Shown when the roster fails to load.
+dayOfRoster.action.short.checkIn:
+  en: Check in
+  es: Registrar llegada
+  es_review: true
+  note: Visible words of the row button that checks a person in; the full name is read aloud.
+dayOfRoster.action.short.checkOut:
+  en: Check out
+  es: Registrar salida
+  es_review: true
+  note: Visible words of the row button that checks a person out.
+dayOfRoster.action.short.noShow:
+  en: Did not come
+  es: No vino
+  es_review: true
+  note: Visible words of the row button that marks a no-show.
+dayOfRoster.action.short.undo:
+  en: Undo
+  es: Deshacer
+  es_review: true
+  note: Visible words of the row button that undoes the last change.
+dayOfRoster.shift.noneNext:
+  en: Pick another day, or add a shift on the Calendar.
+  es: Elige otro día o agrega un turno en el Calendario.
+  es_review: true
+  note: Shown under "No shifts on this day."; says what to do next.
+dayOfRoster.shift.openCalendar:
+  en: Open the Calendar
+  es: Abrir el Calendario
+  es_review: true
+  note: Button under the no-shifts message.
+dayOfRoster.summary.label:
+  en: At a glance
+  es: De un vistazo
+  es_review: true
+  note: Read-aloud name of the row of counts above the roster.
+dayOfRoster.summary.expected:
+  en: Expected
+  es: Esperados
+  es_review: true
+  note: Count of people signed up who have not come yet.
+dayOfRoster.summary.here:
+  en: Here now
+  es: Aquí ahora
+  es_review: true
+  note: Count of people checked in.
+dayOfRoster.summary.done:
+  en: Done
+  es: Terminaron
+  es_review: true
+  note: Count of people checked out.
+dayOfRoster.summary.missed:
+  en: Did not come
+  es: No vinieron
+  es_review: true
+  note: Count of no-shows.
+dayOfRoster.guide.title:
+  en: How Today works
+  es: Cómo funciona Hoy
+  es_review: true
+  note: Heading of the three short steps under the Today intro.
+dayOfRoster.guide.pick:
+  en: Pick the day and the shift.
+  es: Elige el día y el turno.
+  es_review: true
+  note: Step 1 of How Today works.
+dayOfRoster.guide.checkIn:
+  en: Press Check in as each person arrives.
+  es: Presiona Registrar llegada cuando llegue cada persona.
+  es_review: true
+  note: Step 2 of How Today works.
+dayOfRoster.guide.closeOut:
+  en: When everyone has left, press Close out shift. It saves hours and sends thank-yous.
+  es: Cuando todos se hayan ido, presiona Cerrar turno. Guarda las horas y envía los agradecimientos.
+  es_review: true
+  note: Step 3 of How Today works.

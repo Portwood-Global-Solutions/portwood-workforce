@@ -3,6 +3,8 @@ import type { ConsoleClient, ShiftView } from '@/api/generated';
 import { useI18n, type MessageKey } from '@/i18n';
 import {
   Button,
+  ButtonLink,
+  HowItWorks,
   LinkButton,
   Notice,
   Page,
@@ -208,6 +210,8 @@ export function CalendarScreen({
   return (
     <Page
       title={t('calendar.title')}
+      eyebrow={t('console.menu.section.shifts')}
+      icon="calendar"
       intro={t('calendar.intro')}
       actions={
         <Button
@@ -218,7 +222,22 @@ export function CalendarScreen({
         />
       }
     >
-      <div className="pw-calendar__bar">
+      <HowItWorks
+        title={t('calendar.how.title')}
+        steps={[
+          t('calendar.how.week'),
+          t('calendar.how.change'),
+          t('calendar.how.pick'),
+        ]}
+      />
+      <div
+        className="pw-calendar__bar"
+        role="group"
+        aria-label={t('calendar.week.caption', {
+          start: i18n.formatDate(start),
+          end: i18n.formatDate(addDays(start, 6)),
+        })}
+      >
         <Button
           icon="back"
           label={t('calendar.week.previous')}
@@ -281,6 +300,23 @@ export function CalendarScreen({
         }
         onRetry={() => setVersion(v => v + 1)}
         emptyMessage={t('calendar.empty')}
+        emptyAction={
+          <div className="pw-calendar__empty">
+            <p>{t('calendar.empty.next')}</p>
+            <div className="pw-calendar__bar">
+              <Button
+                icon="add"
+                label={t('calendar.action.add')}
+                onClick={() => setOpen({ kind: 'add' })}
+              />
+              <ButtonLink
+                to="/schedules/new"
+                icon="repeat"
+                label={t('calendar.empty.schedule')}
+              />
+            </div>
+          </div>
+        }
       />
       {pages > 1 && (
         <nav

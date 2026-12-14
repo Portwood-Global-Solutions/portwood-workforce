@@ -1,0 +1,60 @@
+.pw-inbox__filter,
+.pw-inbox__actions,
+.pw-inbox__pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--pw-space-3);
+  margin-block: var(--pw-space-4);
+}
+
+.pw-inbox__thread {
+  display: grid;
+  gap: var(--pw-space-3);
+  margin-block-end: var(--pw-space-6);
+  padding: var(--pw-space-4);
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+  border-radius: var(--pw-radius-md);
+  background: var(--pw-color-surface-default);
+}
+
+.pw-inbox__messages {
+  display: grid;
+  gap: var(--pw-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-inbox__message {
+  max-inline-size: 40rem;
+  padding: var(--pw-space-3);
+  border-radius: var(--pw-radius-md);
+}
+
+.pw-inbox__message--them {
+  justify-self: start;
+  background: var(--pw-color-surface-sunken);
+}
+
+.pw-inbox__message--us {
+  justify-self: end;
+  border: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+}
+
+.pw-inbox__who,
+.pw-inbox__text {
+  margin: 0;
+}
+
+.pw-inbox__who {
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-inbox__when {
+  font-weight: var(--pw-font-weight-regular);
+}
+
+.pw-inbox__text {
+  white-space: pre-wrap;
+}

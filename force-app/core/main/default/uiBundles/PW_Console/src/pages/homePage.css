@@ -1,0 +1,53 @@
+/* Home: the to-do list and drafts on the left, every task by section on the right. */
+.pw-home {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(var(--pw-size-card-min), 1fr);
+  align-items: start;
+  gap: var(--pw-space-6);
+}
+
+.pw-home__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-6);
+}
+
+.pw-home__tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-4);
+}
+
+.pw-home__group h3 {
+  margin-bottom: var(--pw-space-1);
+  color: var(--pw-color-text-muted);
+  font-size: var(--pw-font-size-sm);
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-home__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pw-home__link {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-2);
+  min-height: var(--pw-size-control);
+  color: var(--pw-color-text-link);
+  font-weight: var(--pw-font-weight-medium);
+  text-decoration: none;
+}
+
+.pw-home__link:hover {
+  color: var(--pw-color-text-link-hover);
+  text-decoration: underline;
+}
+
+@media (max-width: 64rem) {
+  .pw-home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

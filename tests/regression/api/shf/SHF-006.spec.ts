@@ -12,7 +12,7 @@ test.describe('SHF-006 Manage shifts on the calendar', () => {
         // Given three "Sorter" shifts last week on Monday, Wednesday, and Saturday, each with People Needed 6
         // And a coordinator has the Console open on the Calendar on last week
         //   """
-        //   {{org}}/lightning/n/PW_Console#/calendar
+        //   {{org}}/app/c__PW_Console#/calendar
         //   """
         // When the coordinator picks the three shifts and copies them 14 days ahead
         // Then three new Open shifts exist next week on Monday, Wednesday, and Saturday at the same times with People Needed 6

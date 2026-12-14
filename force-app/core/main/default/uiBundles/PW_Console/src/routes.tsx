@@ -50,6 +50,7 @@ export const demoScreenRoute: ConsoleScreenRoute = {
     </DemoAdapters>
   ),
   wizardIds: [NEW_SHIFT_SCHEDULE_ID],
+  help: 'new-shift-schedule',
 };
 
 /**

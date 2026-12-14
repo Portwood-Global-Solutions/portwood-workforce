@@ -41,5 +41,6 @@ export function createConsoleWizardAdapters(
 export function createConsoleHelpAdapter(): HelpAdapter {
   return createBundledHelpAdapter(helpIndex, {
     orgUrl: readSfdcEnv().orgUrl,
+    helpRoute: '/help',
   });
 }
