@@ -8,6 +8,18 @@
  */
 public inherited sharing class PW_PeopleDirectoryServiceStub implements PW_IPeopleDirectoryService {
     /**
+     * Not built yet: a31: active Standard users (internal staff, never portal, guest, or
+     * integration users) whose name starts with or contains searchText, at most 20, sorted by name,
+     * for the Placements supervisor and New chapter lead pickers. Setup.listStaffUsers stays
+     * admin-only; this answers only Id and name, which every internal user can already see.
+     * @param searchText At least 2 characters. At most 80 characters.
+     * @return never returns; throws PW_Error_Not_Implemented
+     */
+    public List<PW_StaffPickDto> findStaffUsers(String searchText) {
+        throw PW_ContractSupport.notImplemented('People.findStaffUsers');
+    }
+
+    /**
      * Not built yet: search people by part of a name or an email, a page at a time, sorted by last
      * name and then first name. Runs in user mode, so each person sees only the people they may
      * see.

@@ -11,7 +11,10 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
      * Not built yet: keep each chapter's public group membership in step with its Chapter
      * Coordinator and its Chapter Staff, and the all-staff group's membership in step with the
      * org-wide staff permission set groups. The all-staff part runs while the chapters feature is
-     * off too.
+     * off too. A29: while the chapters feature is off it does only the all-staff part, leaves the
+     * chapter groups alone, and answers the count; it never answers PW_Error_Feature_Off, because
+     * its callers are the nightly job and the Chapter Staff trigger. A31: with Chapters off it is
+     * refused with PW_Error_Feature_Off and changes nothing.
      * @param chapterIds Chapter ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -65,17 +68,22 @@ public inherited sharing class PW_ChaptersSharingServiceStub implements PW_IChap
     }
 
     /**
-     * Not built yet: share the given records soon instead of at the nightly run: queue one
-     * PW_ChapterSharingQueue run per transaction that calls shareChapterRecords for them, so a
-     * Program, Time Entry, Application, Placement, Team Day Request, Background Check, Expense
-     * Claim, or Impact Metric that was just made or moved to another chapter reaches its chapter
-     * group or PW_All_Staff in seconds. Services that make or move those records call it after
-     * their DML. Answers how many records were queued. A23: one-line after insert and after update
-     * triggers on each shared object (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport,
-     * so a new record is queued whoever saved it, portal and imports included. When no Queueable is
-     * left in the transaction (inside a Queueable or a batch) it queues nothing and leaves the
-     * records to the nightly run; it checks Limits.getQueueableJobs() first, because a
-     * LimitException cannot be caught.
+     * Not built yet: share the given records soon instead of at the nightly run: queue a
+     * PW_ChapterSharingQueue run that calls shareChapterRecords for them, so a Program, Time Entry,
+     * Application, Placement, Team Day Request, Background Check, Expense Claim, or Impact Metric
+     * that was just made or moved to another chapter reaches its chapter group or PW_All_Staff in
+     * seconds. Services that make or move those records call it after their DML. Answers how many
+     * records were queued. A23: one-line after insert and after update triggers on each shared
+     * object (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport, so a new record is
+     * queued whoever saved it, portal and imports included. A25: a Queueable keeps the state it had
+     * when it was enqueued, so a later call cannot add Ids to a run already queued (the CHP-005
+     * deploy test lost them). Each call enqueues its own run for its records while
+     * Limits.getQueueableJobs() is below Limits.getLimitQueueableJobs(), so the second 200-row
+     * chunk of an import or a big save is shared in seconds too. Only when none is left does it
+     * queue nothing, answer 0, and leave the records to the nightly run. It checks first, because a
+     * LimitException cannot be caught. Inside a Queueable only one more job can be enqueued, so a
+     * chain hands the remaining Ids on: a Queueable that got 0 passes those Ids to its next link
+     * instead of dropping them.
      * @param recordIds Record ids. At most 200 items.
      * @return never returns; throws PW_Error_Not_Implemented
      */

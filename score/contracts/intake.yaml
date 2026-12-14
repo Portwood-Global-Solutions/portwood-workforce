@@ -9,12 +9,14 @@ summary: >-
   starts with Volunteer Status Applicant and becomes Active when approved. Spam rules come from
   Portwood Settings: a form sent faster than Fastest Human Form, or with the honeypot filled, gets the
   usual thank-you and saves nothing; Applications per Email per Day and Public Forms per Hour (One
-  Address) cap the rest.
+  Address) cap the rest. A36: an application on a form with Auto-Approve checked is approved by the
+  system soon after it comes in (autoApproveApplications), and no one approves a Do Not Place person.
 access: [Admin, Coordinator, ChapterCoordinator]
 
 parts:
   Forms: Build, publish, and list intake forms, and serve the public form.
   Applications: Applications in, the review queue, and decisions.
+  AutoApprove: Applications on Auto-Approve forms, approved by the system (A36).
 
 objects:
   Contact: Contact
@@ -27,12 +29,15 @@ objects:
   RateLimitBucket: PW_Rate_Limit_Bucket__c
   Message: PW_Message__c
   ApplicationSubmitted: PW_Application_Submitted__e
+  ProviderOutbox: PW_Provider_Outbox__c
   Settings: PW_Settings__mdt
 
 enums:
   QuestionType: [Text, Long Text, Picklist, Multi-Select, Date, Checkbox, Number, Email, Phone, File]
   ApplicationStatus: [Submitted, In Review, Approved, Waitlisted, Declined]
   ReviewOutcome: [Approved, Waitlisted, Declined]
+  # A36: why a Contact may be the same person; screens show each key through their own labels.
+  MatchReason: [email, phone, name]
   ContactField:
     [
       Email,
@@ -58,8 +63,10 @@ enums:
 
 picklists:
   QuestionType: PW_Form_Question__c.PW_Answer_Type__c
+  ContactField: PW_Form_Question__c.PW_Maps_To_Field__c
   ApplicationStatus: PW_Application__c.PW_Status__c
   ReviewOutcome: { field: PW_Application__c.PW_Status__c, subset: true }
+  MatchReason: none
 
 types:
   FormQuestionView:
@@ -76,8 +83,7 @@ types:
         {
           type: ContactField,
           optional: true,
-          description: The Contact field the answer fills in. Only these fields; any other (OwnerId,
-          for one) is refused.
+          description: 'The Contact field the answer fills in. Only these fields; any other (OwnerId, for one) is refused.'
         }
   IntakeFormView:
     description: A form, ready to render.
@@ -147,6 +153,12 @@ types:
           description: 'A22: Matched an Existing Person; true when the email matched a Contact already in the org'
         }
       reviewerName: String?
+      contactHidden:
+        {
+          type: Boolean,
+          optional: true,
+          description: 'A36: true when the applicant is a Contact the user cannot open; contactName is blank then'
+        }
   AnswerView:
     description: A question and its answer, read back for review.
     fields:
@@ -159,7 +171,11 @@ types:
       contactId: Id
       name: String
       email: String?
-      matchReason: String
+      matchReason:
+        {
+          type: MatchReason,
+          description: 'A36: the strongest reason, as a key (email, phone, or name) that each screen shows through its labels'
+        }
       score: Integer
   ApplicationDetail:
     description: Everything a reviewer sees on the right side of Application Review.
@@ -173,7 +189,12 @@ types:
       applicationIds: { type: List<Id>, maxItems: 200 }
       outcome: ReviewOutcome
       note: { type: String, optional: true, maxLength: 1000, description: Saved as Decision Note. Needed to decline. }
-      mergeIntoContactId: Id?
+      mergeIntoContactId:
+        {
+          type: Id,
+          optional: true,
+          description: 'A36: only with exactly one applicationId; moves that application to this existing Contact before it is decided. With more, the call is refused with PW_Error_Validation'
+        }
 
 errors:
   PW_Error_Int_Form_Closed: This form is not taking applications right now.
@@ -182,6 +203,9 @@ errors:
   PW_Error_Int_Bad_Field_Map: That question points at a field Portwood can't fill. Pick another field.
   PW_Error_Int_Already_Decided: Someone already decided this application.
   PW_Error_Int_Needs_Reason: Say why you are declining. We use it to tell them kindly.
+  PW_Error_Int_Do_Not_Place: This person is marked Do Not Place. Clear that on their record before you approve them.
+  PW_Error_Int_Not_Auto_Approve: This form is not set to say yes on its own. Staff will decide.
+  PW_Error_Int_No_Sender: Pick a Sender Address in Portwood Settings. Then forms can say yes on their own.
 
 operations:
   getPublicForm:
@@ -202,7 +226,7 @@ operations:
       Take a public application; match or create the Contact (a new one gets Volunteer Status
       Applicant); the answer is the same for known and unknown emails, and for spam caught by the
       honeypot or the Fastest Human Form setting. With Make Households on, inserting a
-      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org.
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user.
     callers: [public]
     exposure: [rest]
     inputs:
@@ -210,14 +234,13 @@ operations:
     output: SubmitResult
     errors: [PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer, PW_Error_Validation]
     reads: [IntakeForm, FormQuestion, Contact, RateLimitBucket, Settings]
-    writes: [Contact, Application, ApplicationAnswer, ContentVersion, RateLimitBucket]
-    publishes: [ApplicationSubmitted]
+    writes: [Contact, Application, ApplicationAnswer, ContentVersion, RateLimitBucket, ProviderOutbox]
     budget: { soql: 12, dml: 7, cpuMs: 2000, heapKb: 6000 }
   submitPaperApplication:
     part: Applications
     summary: >-
       Staff type in a paper application; same matching rules, but staff see the duplicates. With Make Households on, inserting a
-      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org.
+      Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email matched a Contact already in the org. A36: the match runs in system mode, as the public form's does, so a paper application never makes a second Contact for someone the staff member cannot open; what comes back is read in user mode: such a Contact answers contactHidden true with a blank contactName, and duplicates list only Contacts the user can open. A39 (as RT-21): it publishes nothing. The site guest and staff have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider Request per application with Kind Application Submitted (Record ID the application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes the event as the Automated Process user.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -225,9 +248,8 @@ operations:
     output: ApplicationDetail
     errors: [PW_Error_Int_Required_Answer, PW_Error_Validation]
     reads: [IntakeForm, FormQuestion, Contact]
-    writes: [Contact, Application, ApplicationAnswer, ContentVersion]
-    publishes: [ApplicationSubmitted]
-    budget: { soql: 12, dml: 6, cpuMs: 2000 }
+    writes: [Contact, Application, ApplicationAnswer, ContentVersion, ProviderOutbox]
+    budget: { soql: 13, dml: 6, cpuMs: 2000 }
   listForms:
     part: Forms
     summary: List forms for the Form Builder.
@@ -297,12 +319,48 @@ operations:
       person in the program's screening plan (Screening.enrollVolunteers), and sends the welcome email
       (template PW_Application_Approved) with a sign-in link from PortalIdentity.issueWelcomeLinks.
       A decline needs a note and sends PW_Application_Declined; waitlisting sends PW_Application_Waitlisted.
+      A36: approving a person whose Volunteer Status is Do Not Place answers PW_Error_Int_Do_Not_Place for
+      that application, which stays as it was and sends nothing, while the rest go on. mergeIntoContactId
+      works with exactly one application; with more, the call is refused with PW_Error_Validation. A39: the follow-up enrolls through Screening.enrollApprovedVolunteers (system mode, so the same code works when auto-approve runs as the Automated Process user), and the sign-in link goes in the secret merge value loginLink, so it is never stored in the Message or held for quiet hours (RT-18).
     callers: [staff, lwc]
     exposure: [aura]
     inputs:
       decision: ReviewDecision
     output: List<RecordResult>
-    errors: [PW_Error_Too_Many, PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason]
+    errors:
+      [
+        PW_Error_Too_Many,
+        PW_Error_Validation,
+        PW_Error_Int_Already_Decided,
+        PW_Error_Int_Needs_Reason,
+        PW_Error_Int_Do_Not_Place
+      ]
     reads: [Application, Contact]
     writes: [Application, Contact, Message]
     budget: { soql: 6, dml: 3, cpuMs: 3000 }
+
+  autoApproveApplications:
+    part: AutoApprove
+    summary: >-
+      A36: PW_ApplicationSubmittedTrigger (on PW_Application_Submitted__e, as the Automated Process user)
+      calls this for the applications that just came in, from the Apply page or on paper. Each one on a form
+      with Auto-Approve checked is approved as decideApplications approves (Volunteer Status Active, the
+      program's screening plan, and the welcome email with a sign-in link), with no reviewer. A Do Not Place
+      person's application stays Submitted for a coordinator and sends nothing; one already decided is left
+      alone; applications on other forms are skipped. The Apply page's answer does not change. A39: the event comes from the outbox (publishOutboxEvents), so it now arrives. An application on a form without Auto-Approve answers PW_Error_Int_Not_Auto_Approve. When Sender Address (PW_Sender_Email__c) is blank it approves nothing: each application stays Submitted and answers PW_Error_Int_No_Sender, logged once a day, because mail from the Automated Process user's own address may not arrive. PW_ApplicationSubmittedHandler sets a savepoint per chunk; when the follow-up throws, it rolls back, so those applications stay Submitted for a coordinator with nothing sent, logs once in PW_ErrorLog, and goes on with the next chunk.
+    callers: [system]
+    exposure: [internal]
+    inputs:
+      applicationIds: { type: List<Id>, maxItems: 200 }
+    output: List<RecordResult>
+    errors:
+      [
+        PW_Error_Too_Many,
+        PW_Error_Int_Do_Not_Place,
+        PW_Error_Int_Already_Decided,
+        PW_Error_Int_Not_Auto_Approve,
+        PW_Error_Int_No_Sender
+      ]
+    reads: [Application, IntakeForm, Contact, Settings]
+    writes: [Application, Contact, Message]
+    budget: { soql: 7, dml: 3, cpuMs: 3000 }

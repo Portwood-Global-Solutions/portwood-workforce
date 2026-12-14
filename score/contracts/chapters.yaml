@@ -92,8 +92,9 @@ types:
       fillRate:
         {
           type: Decimal,
-          description: Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the range,
-          from 0 to 1 (0.80 is 80 percent)
+          description:
+            "Spots filled (Confirmed through Completed) over People Needed on the chapter's shifts in the range,
+            from 0 to 1 (0.80 is 80 percent)"
         }
   PublicChapter:
     description: A chapter a volunteer can follow.
@@ -126,7 +127,8 @@ operations:
     budget: { soql: 4, dml: 3, cpuMs: 800 }
   listChapters:
     part: Core
-    summary: Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them.
+    summary: >-
+      Chapters with their scorecards; a chapter coordinator sees only the chapters shared with them. A29: a user with an org-wide staff permission set group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer, the PW_All_Staff rule) sees every chapter; anyone else, such as a user with only PW_Chapter_Coordinator, sees the chapters they coordinate or are on the Chapter Staff of. One query reads the running user's own permission set assignments (CHP-013).
     callers: [staff]
     exposure: [aura]
     cacheable: true
@@ -136,7 +138,7 @@ operations:
     errors: [PW_Error_Validation, PW_Error_Feature_Off]
     reads: [Chapter, Contact, Program, Assignment, Settings]
     writes: []
-    budget: { soql: 5, dml: 0, cpuMs: 3000, rows: 40000 }
+    budget: { soql: 6, dml: 0, cpuMs: 3000, rows: 40000 }
   assignToChapter:
     part: Core
     summary: >-
@@ -156,13 +158,14 @@ operations:
     summary: >-
       Keep each chapter's public group membership in step with its Chapter Coordinator and its Chapter
       Staff, and the all-staff group's membership in step with the org-wide staff permission set groups.
-      The all-staff part runs while the chapters feature is off too.
+      The all-staff part runs while the chapters feature is off too. A29: while the chapters feature is off it does only the all-staff part, leaves the chapter groups alone, and answers the count; it never answers PW_Error_Feature_Off, because its callers are the nightly job and the Chapter Staff trigger.
+      A31: with Chapters off it is refused with PW_Error_Feature_Off and changes nothing.
     callers: [system]
     exposure: [internal]
     inputs:
       chapterIds: List<Id>
     output: Integer
-    errors: [PW_Error_Too_Many]
+    errors: [PW_Error_Too_Many, PW_Error_Feature_Off]
     reads: [Chapter, ChapterStaff, Group, GroupMembership, PermissionSetAssignment]
     writes: [Chapter, Group, GroupMembership]
     budget: { soql: 5, dml: 3, cpuMs: 3000 }
@@ -242,11 +245,11 @@ operations:
   queueSharing:
     part: Sharing
     summary: >-
-      Share the given records soon instead of at the nightly run: queue one PW_ChapterSharingQueue run per
-      transaction that calls shareChapterRecords for them, so a Program, Time Entry, Application, Placement,
+      Share the given records soon instead of at the nightly run: queue a PW_ChapterSharingQueue run that calls
+      shareChapterRecords for them, so a Program, Time Entry, Application, Placement,
       Team Day Request, Background Check, Expense Claim, or Impact Metric that was just made or moved to another chapter
       reaches its chapter group or PW_All_Staff in seconds. Services that make or move those records call it
-      after their DML. Answers how many records were queued. A23: one-line after insert and after update triggers on each shared object (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport, so a new record is queued whoever saved it, portal and imports included. When no Queueable is left in the transaction (inside a Queueable or a batch) it queues nothing and leaves the records to the nightly run; it checks Limits.getQueueableJobs() first, because a LimitException cannot be caught.
+      after their DML. Answers how many records were queued. A23: one-line after insert and after update triggers on each shared object (CHP-010 to CHP-012) call it through PW_SharingTriggerSupport, so a new record is queued whoever saved it, portal and imports included. A25: a Queueable keeps the state it had when it was enqueued, so a later call cannot add Ids to a run already queued (the CHP-005 deploy test lost them). Each call enqueues its own run for its records while Limits.getQueueableJobs() is below Limits.getLimitQueueableJobs(), so the second 200-row chunk of an import or a big save is shared in seconds too. Only when none is left does it queue nothing, answer 0, and leave the records to the nightly run. It checks first, because a LimitException cannot be caught. Inside a Queueable only one more job can be enqueued, so a chain hands the remaining Ids on: a Queueable that got 0 passes those Ids to its next link instead of dropping them.
     callers: [system]
     exposure: [internal]
     inputs:

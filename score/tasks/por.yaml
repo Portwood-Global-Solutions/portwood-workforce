@@ -224,6 +224,62 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: POR-004
+    title: 'Portal shell: help on every page, and the design checks'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A31: the Console has a help panel per route, src/designRules.test.tsx, and npm run check:layout (DES-004, DES-006); the portal has none of them, its route type has no help field, and its help index is empty, so a portal article (IDN-008's update-your-profile is waiting) cannot be opened from its page. Add to the portal shell that POR-001 built: a help field on each route naming its article slug (and helpStep where it opens a step), a Help link in the layout that opens that article from the portal's help index, the index filled from docs/how-to articles whose audience is volunteer, a designRules test for the portal (help points at a real article, no label says (optional), axe finds nothing on each route), and check:layout for the portal at 1400px and 390px. Follow docs/design/standard.md; the design lead owns it. A follow-up of POR-001."
+    score_slices:
+      - score/acceptance/por.feature
+    implements: []
+    consumes: []
+    follows:
+      - POR-001
+      - POR-002
+    files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/routes.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/PortalLayout.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/navigation.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/help.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/e2e/layout-check.ts
+      - force-app/portal/main/default/uiBundles/PW_Portal/package.json
+      - score/labels/portal-shell.yaml
+    test_files:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/designRules.test.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/routes.test.tsx
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/portal/PortalLayout.test.tsx
+      - tests/regression/ui/por/POR-004.spec.ts
+    read_only:
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/api/generated/
+      - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
+      - docs/design/standard.md
+      - score/design/tokens.json
+      - score/acceptance/por.feature
+    depends_on:
+      - POR-001
+      - POR-002
+    acceptance:
+      feature: score/acceptance/por.feature
+      scenarios:
+        - 'Every portal page has help that opens its article'
+        - 'Portal pages pass the layout check at desktop and phone widths'
+    test_plan:
+      unit:
+        - 'every route with a help field names an article that exists, and helpStep a real step of it'
+        - 'the help index lists only volunteer articles'
+      bulk:
+        - 'the layout check covers every portal route at 1400px and 390px'
+      negative:
+        - 'a route whose article is missing fails designRules.test.tsx with the route named'
+        - 'keyboard-only: the Help link is reachable with visible focus; axe finds no WCAG 2.1 AA violations'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/por/POR-004.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: POR-003
     title: 'Catch up the POR cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -238,13 +294,16 @@ cards:
     covers:
       - POR-001
       - POR-002
+      - POR-004
     files: []
     test_files: []
     read_only:
       - score/acceptance/por.feature
     depends_on:
+      - PLT-012
       - POR-001
       - POR-002
+      - POR-004
     acceptance:
       feature: score/acceptance/por.feature
       scenarios: []
@@ -252,6 +311,7 @@ cards:
       unit:
         - 'POR-001: tests written apart from the code (routes.test.tsx, PortalLayout.test.tsx, navigation.test.ts, session.test.ts, ApiProvider.test.tsx); regression scripts tests/regression/ui/por/POR-001.spec.ts and tests/regression/api/por/POR-001.spec.ts pass every scenario, with no fixme; the article get-around-the-volunteer-portal with a screenshot of every step; a red team pass over its guest and public paths'
         - 'POR-002: tests written apart from the code (App.test.tsx); regression scripts tests/regression/ui/por/POR-002.spec.ts and tests/regression/api/por/POR-002.spec.ts pass every scenario, with no fixme; the article turn-on-the-volunteer-portal with a screenshot of every step; a red team pass over its guest and public paths'
+        - 'POR-004: tests written apart from the code (designRules.test.tsx, routes.test.tsx, PortalLayout.test.tsx); regression scripts tests/regression/ui/por/POR-004.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -260,4 +320,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 800
+      changed_lines: 1200

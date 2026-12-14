@@ -57,7 +57,7 @@ public inherited sharing class PW_IncidentDraftDto {
     public String description;
 
     /**
-     * The one person hurt or involved. Optional.
+     * The one person hurt or involved, if any (Person Involved). Optional.
      */
     @AuraEnabled
     public Id involvedContactId;

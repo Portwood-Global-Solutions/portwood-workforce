@@ -644,7 +644,7 @@ cards:
       longer clears the session: the session line becomes 'Signed-in calls carry the session in the POST body
       only. A 401 clears it and the route guard shows Sign in. Saving a new email keeps the session: the change
       waits for both addresses, and when it is verified every session of the Contact ends (RT-02), so the next
-      call answers 401.'"
+      call answers 401.' (8) A29: sendTemplated now refuses urgent templates, so send PW_Address_Change_Approve, PW_Address_Change_Verify, and PW_Address_Changed through PW_MessagingSendsService.sendUrgent (MSG-013), the one path for urgent mail; a Code Analyzer rule lets only force-app/core/identity call it."
     score_slices:
       - score/contracts/portal-identity.yaml#saveMyProfile
       - score/contracts/portal-identity.yaml#EmailChange
@@ -697,10 +697,12 @@ cards:
       - force-app/portal/main/default/uiBundles/PW_Portal/src/ui/
       - tests/security/api/identity.security.test.ts
       - score/acceptance/idn.feature
+      - force-app/core/messaging/classes/PW_MessagingSendsService.cls
     depends_on:
       - IDN-002
       - IDN-005
       - MSG-001
+      - MSG-013
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios:
@@ -724,6 +726,8 @@ cards:
         - the raw key is never stored in a record, Message, Error Log, or debug line
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - the address-change mail goes through sendUrgent, and sendTemplated is never called with an urgent
+          template (A29)
       bulk:
         - confirming for a Contact with 200 portal sessions ends all of them in one DML and stays within budget
       negative:
@@ -964,6 +968,54 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 200
+  - id: IDN-012
+    title: 'Portal identity: welcome links work as the Automated Process user'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A39, from the INT-009 builder: issueWelcomeLinks is system-only, but it reads Contacts in user mode (PW_PortalIdentitySignInSelector through PW_Selector.queryWhere), so as the Automated Process user, which Intake's auto-approve runs as, it throws or finds no one and the welcome email goes without a link. Read those Contacts in system mode through PW_PortalIdentitySignInSystem (without sharing, with a header comment saying why), still only Active people with an email. Nothing else changes: the portal address comes from Portwood Settings or the portal site's own domain, which already works with no site context. A follow-up of IDN-001."
+    score_slices:
+      - score/contracts/portal-identity.yaml#issueWelcomeLinks
+      - score/model/people.yaml#Contact
+    implements: []
+    consumes: []
+    follows:
+      - IDN-001
+    files:
+      - force-app/core/identity/classes/PW_PortalIdentitySignInService.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInSelector.cls
+      - force-app/core/identity/classes/PW_PortalIdentitySignInSystem.cls
+    test_files:
+      - force-app/core/identity/classes/PW_PortalIdentityWelcomeLinksTest.cls
+      - tests/regression/api/idn/IDN-012.spec.ts
+    read_only:
+      - score/contracts/portal-identity.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_Selector.cls
+      - score/acceptance/idn.feature
+    depends_on:
+      - IDN-001
+    acceptance:
+      feature: score/acceptance/idn.feature
+      scenarios:
+        - 'Welcome links work when the system approves an application'
+    test_plan:
+      unit:
+        - 'issueWelcomeLinks run as a user with no Portwood permission set answers one link per Active person with an email; budget 2 SOQL, 1 DML, 2000 ms CPU'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - '200 people in one call stay within the budget'
+      negative:
+        - 'people with no email, or not Active, still get no link'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/idn/IDN-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 120
+
   - id: IDN-007
     title: 'Catch up the IDN cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -986,11 +1038,13 @@ cards:
       - IDN-009
       - IDN-010
       - IDN-011
+      - IDN-012
     files: []
     test_files: []
     read_only:
       - score/acceptance/idn.feature
     depends_on:
+      - PLT-012
       - IDN-001
       - IDN-002
       - IDN-003
@@ -1001,6 +1055,7 @@ cards:
       - IDN-009
       - IDN-010
       - IDN-011
+      - IDN-012
     acceptance:
       feature: score/acceptance/idn.feature
       scenarios: []
@@ -1016,6 +1071,7 @@ cards:
         - 'IDN-009: tests written apart from the code (PW_MagicLinkServiceTest.cls, PW_MagicLinkServiceAbuseTest.cls, PW_SharedLimitTest.cls, PW_MagicLinkEmailJobTest.cls, PW_PortalIdentitySignInServiceTest.cls); regression scripts tests/regression/api/idn/IDN-009.spec.ts and tests/regression/ui/idn/IDN-009.spec.ts pass every scenario, with no fixme; the red team re-test of 8-digit codes passes'
         - 'IDN-010: tests written apart from the code (PeoplePicker.test.tsx); regression scripts tests/regression/api/idn/IDN-010.spec.ts and tests/regression/ui/idn/IDN-010.spec.ts pass every scenario, with no fixme; the article find-people-for-portal-sign-ins with a screenshot of every step'
         - 'IDN-011: regression scripts tests/regression/api/idn/IDN-011.spec.ts pass every scenario, with no fixme'
+        - 'IDN-012: tests written apart from the code (PW_PortalIdentityWelcomeLinksTest.cls); regression scripts tests/regression/api/idn/IDN-012.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -1024,4 +1080,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4000
+      changed_lines: 4400

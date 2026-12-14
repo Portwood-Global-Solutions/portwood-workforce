@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_ProviderSlotsController, ApexClass:PW_ProviderSlotsServices, ApexClass:PW_ProviderSlotsSlotsServiceStub, ApexClass:PW_ProviderSlotsChecksServiceStub, ApexClass:PW_ProviderSlotsPaymentsServiceStub, ApexClass:PW_ProviderSlotsCheckoutServiceStub, ApexClass:PW_ProviderSlotsStipendsServiceStub')
+@IsTest(testFor='ApexClass:PW_ProviderSlotsController, ApexClass:PW_ProviderSlotsServices, ApexClass:PW_ProviderSlotsSlotsServiceStub, ApexClass:PW_ProviderSlotsChecksServiceStub, ApexClass:PW_ProviderSlotsPaymentsServiceStub, ApexClass:PW_ProviderSlotsRequestsServiceStub, ApexClass:PW_ProviderSlotsStipendsServiceStub, ApexClass:PW_ProviderSlotsOutboxServiceStub')
 private class PW_ProviderSlotsContractTest {
 
     private static User runner() {
@@ -17,8 +17,9 @@ private class PW_ProviderSlotsContractTest {
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new PW_ProviderSlotsSlotsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsChecksService', new PW_ProviderSlotsChecksServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsPaymentsService', new PW_ProviderSlotsPaymentsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ProviderSlotsCheckoutService', new PW_ProviderSlotsCheckoutServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsRequestsService', new PW_ProviderSlotsRequestsServiceStub());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new PW_ProviderSlotsStipendsServiceStub());
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsOutboxService', new PW_ProviderSlotsOutboxServiceStub());
     }
 
     @IsTest
@@ -27,8 +28,9 @@ private class PW_ProviderSlotsContractTest {
             Assert.isInstanceOfType(PW_ProviderSlotsServices.slots(), PW_IProviderSlotsSlotsService.class, 'The registry should hand out the Slots part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.checks(), PW_IProviderSlotsChecksService.class, 'The registry should hand out the Checks part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.payments(), PW_IProviderSlotsPaymentsService.class, 'The registry should hand out the Payments part');
-            Assert.isInstanceOfType(PW_ProviderSlotsServices.checkout(), PW_IProviderSlotsCheckoutService.class, 'The registry should hand out the Checkout part');
+            Assert.isInstanceOfType(PW_ProviderSlotsServices.requests(), PW_IProviderSlotsRequestsService.class, 'The registry should hand out the Requests part');
             Assert.isInstanceOfType(PW_ProviderSlotsServices.stipends(), PW_IProviderSlotsStipendsService.class, 'The registry should hand out the Stipends part');
+            Assert.isInstanceOfType(PW_ProviderSlotsServices.outbox(), PW_IProviderSlotsOutboxService.class, 'The registry should hand out the Outbox part');
         }
     }
 
@@ -137,14 +139,27 @@ private class PW_ProviderSlotsContractTest {
     }
 
     @IsTest
-    static void publishCheckoutRequestsReachesItsPart() {
+    static void publishProviderRequestsReachesItsPart() {
         useStub();
         System.runAs(runner()) {
             try {
-                PW_ProviderSlotsServices.checkout().publishCheckoutRequests(null);
-                Assert.fail('publishCheckoutRequests should answer with the not-built-yet error from its part stub');
+                PW_ProviderSlotsServices.requests().publishProviderRequests(null);
+                Assert.fail('publishProviderRequests should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
-                Assert.areEqual('ProviderSlots.publishCheckoutRequests', PW_ContractSupport.lastNotImplemented, 'The Checkout part should answer publishCheckoutRequests');
+                Assert.areEqual('ProviderSlots.publishProviderRequests', PW_ContractSupport.lastNotImplemented, 'The Requests part should answer publishProviderRequests');
+            }
+        }
+    }
+
+    @IsTest
+    static void retryProviderRequestsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ProviderSlotsServices.requests().retryProviderRequests(null);
+                Assert.fail('retryProviderRequests should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('ProviderSlots.retryProviderRequests', PW_ContractSupport.lastNotImplemented, 'The Requests part should answer retryProviderRequests');
             }
         }
     }
@@ -228,6 +243,19 @@ private class PW_ProviderSlotsContractTest {
     }
 
     @IsTest
+    static void approvePayoutBatchReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ProviderSlotsServices.stipends().approvePayoutBatch(null, null, null);
+                Assert.fail('approvePayoutBatch should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('ProviderSlots.approvePayoutBatch', PW_ContractSupport.lastNotImplemented, 'The Stipends part should answer approvePayoutBatch');
+            }
+        }
+    }
+
+    @IsTest
     static void exportPayoutCsvReachesItsPart() {
         useStub();
         System.runAs(runner()) {
@@ -249,6 +277,19 @@ private class PW_ProviderSlotsContractTest {
                 Assert.fail('recordPayoutResults should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('ProviderSlots.recordPayoutResults', PW_ContractSupport.lastNotImplemented, 'The Stipends part should answer recordPayoutResults');
+            }
+        }
+    }
+
+    @IsTest
+    static void publishOutboxEventsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ProviderSlotsServices.outbox().publishOutboxEvents(null);
+                Assert.fail('publishOutboxEvents should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('ProviderSlots.publishOutboxEvents', PW_ContractSupport.lastNotImplemented, 'The Outbox part should answer publishOutboxEvents');
             }
         }
     }

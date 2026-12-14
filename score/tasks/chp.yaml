@@ -15,7 +15,7 @@ cards:
       while the chapters setting (feature key chapters) is off. Queries go in PW_ChaptersCoreSelector with bind variables and
       WITH USER_MODE. Portal and public operations read and write through PW_ChaptersCoreSystem (without
       sharing, with a header comment), filtered to the resolved identity's Contact or what it may act for; the
-      generated PW_GuestChaptersResource already resolves the session."
+      generated PW_GuestChaptersResource already resolves the session. A29: the builder split the work (17:55) into PW_ChaptersCoreViews and PW_ChaptersCoreFollows; both are this card's. Who sees every chapter in listChapters is defined by CHP-013."
     score_slices:
       - score/contracts/chapters.yaml#Core
       - score/model/people.yaml#Contact
@@ -37,6 +37,8 @@ cards:
       - force-app/core/chapters/classes/PW_ChaptersCoreService.cls
       - force-app/core/chapters/classes/PW_ChaptersCoreSelector.cls
       - force-app/core/chapters/classes/PW_ChaptersCoreSystem.cls
+      - force-app/core/chapters/classes/PW_ChaptersCoreViews.cls
+      - force-app/core/chapters/classes/PW_ChaptersCoreFollows.cls
     test_files:
       - force-app/core/chapters/classes/PW_ChaptersCoreServiceTest.cls
       - force-app/core/chapters/classes/PW_ChaptersCoreSelectorTest.cls
@@ -70,7 +72,7 @@ cards:
       unit:
         - 'saveChapter: Save a chapter and its coordinators, and keep its sharing group in step; budget 4
           SOQL, 3 DML, 800 ms CPU'
-        - 'listChapters: Chapters with their scorecards; budget 5 SOQL, 0 DML, 3000 ms CPU'
+        - 'listChapters: Chapters with their scorecards; budget 6 SOQL, 0 DML, 3000 ms CPU'
         - 'assignToChapter: Put programs or volunteers into a chapter and share them; budget 5 SOQL, 6 DML,
           2500 ms CPU'
         - 'listPublicChapters: Chapters anyone can see and follow; budget 1 SOQL, 0 DML, 200 ms CPU'
@@ -364,7 +366,7 @@ cards:
       PW_ChapterSharingJob. Writes shares and groups through PW_ChaptersSharingSystem (without sharing, with a
       header comment: a coordinator who moves a record cannot share it with another chapter's group in user
       mode). Queries go in PW_ChaptersSharingSelector with bind variables. Setup objects (Group,
-      GroupMember) are written in a separate transaction from the shares (mixed DML)."
+      GroupMember) are written in a separate transaction from the shares (mixed DML). A26: also implement queueSharing with the Queueable PW_ChapterSharingQueue, as built: one run per call while a Queueable is left (A25), so services can share new and moved records at once; SHF-012 is the first caller. A27: the builder split the work for Code Analyzer's complexity limit (17:55) into PW_ChapterMembersJob, which writes group members in a transaction of its own, and PW_ChaptersSharingPlan; both are this card's files. A31: recalculateSharing with Chapters off is refused with PW_Error_Feature_Off and changes nothing."
     score_slices:
       - score/contracts/chapters.yaml#Sharing
       - score/model/programs.yaml#PW_Chapter__c
@@ -374,20 +376,27 @@ cards:
       - score/model/scheduling.yaml#PW_Placement__c
       - score/model/intake.yaml#PW_Application__c
       - score/model/partners.yaml#PW_Team_Day_Request__c
+      - score/contracts/chapters.yaml#queueSharing
     implements:
       - Chapters.recalculateSharing
       - Chapters.shareChapterRecords
+      - Chapters.queueSharing
     consumes: []
     files:
       - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
       - force-app/core/chapters/classes/PW_ChapterSharingJob.cls
+      - force-app/core/chapters/classes/PW_ChapterSharingQueue.cls
+      - force-app/core/chapters/classes/PW_ChapterMembersJob.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingPlan.cls
     test_files:
       - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelectorTest.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSystemTest.cls
       - force-app/core/chapters/classes/PW_ChapterSharingJobTest.cls
+      - force-app/core/chapters/classes/PW_ChapterSharingQueueTest.cls
+      - force-app/core/chapters/classes/PW_ChapterMembersJobTest.cls
       - tests/regression/api/chp/CHP-005.spec.ts
     read_only:
       - score/contracts/chapters.yaml
@@ -419,12 +428,16 @@ cards:
       bulk:
         - recalculateSharing with 200 items in one call stays within its budget
         - shareChapterRecords with 200 items in one call stays within its budget
+        - queueSharing for 200 records enqueues one job, and a second call in the same transaction enqueues a
+          second job with its own records, so neither waits for the nightly run (A25)
+        - with no Queueable left, queueSharing answers 0, queues nothing, and does not throw
       negative:
         - recalculateSharing refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and
           try again.")
         - shareChapterRecords refuses with PW_Error_Chp_Wrong_Object for a record with no Chapter field
         - shares written by people or other apps (row causes other than PW_Chapter_Member__c, and Manual
           ContactShares to other groups) are never removed
+        - 'recalculateSharing refuses with PW_Error_Feature_Off while Chapters is off'
       guest: []
       blue_button: []
       regression:
@@ -449,7 +462,7 @@ cards:
       a trigger on Chapter Staff whose handler queues PW_ChapterStaffSyncJob, which runs recalculateSharing for
       the changed chapters in its own transaction (GroupMember is a setup object), and have the nightly
       PW_ChapterSharingJob run recalculateSharing for every chapter and the all-staff group before it shares
-      records. Background Checks and Expense Claims join the chapter and all-staff sharing too, by the chapter of their Person (A14).'
+      records. Background Checks and Expense Claims join the chapter and all-staff sharing too, by the chapter of their Person (A14). A25: like Chapters.queueSharing, each trigger chunk enqueues its own PW_ChapterStaffSyncJob for its chapters while Limits.getQueueableJobs() allows, because a Queueable keeps the chapter Ids it was enqueued with; only with none left does it queue nothing and leave the groups to the nightly run. A29: the builder put the group membership work in PW_ChaptersSharingMembers, this card''s. Background Checks and Expense Claims were not shared, because PLT-002 never added their sharing reasons; A29 adds the reasons to the model and CHP-010 shares them.'
     score_slices:
       - score/contracts/chapters.yaml#Sharing
       - score/contracts/chapters.yaml#recalculateSharing
@@ -468,6 +481,7 @@ cards:
       - force-app/core/chapters/classes/PW_ChapterSharingJob.cls
       - force-app/core/chapters/classes/PW_ChapterStaffSyncJob.cls
       - force-app/core/chapters/classes/PW_ChapterStaffTriggerHandler.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingMembers.cls
       - force-app/core/chapters/triggers/PW_ChapterStaffTrigger.trigger
     test_files:
       - force-app/core/chapters/classes/PW_ChapterStaffSyncJobTest.cls
@@ -500,8 +514,9 @@ cards:
           only PW_Chapter_Coordinator; budget 5 SOQL, 3 DML, 3000 ms CPU"
         - 'shareChapterRecords: a record with no chapter, and every record while Chapters is off, has one
           PW_All_Staff__c Edit share with PW_All_Staff, and loses it once it has a chapter; volunteer Contacts are CHP-008 (A15)'
-        - adding or removing a Chapter Staff record queues PW_ChapterStaffSyncJob once per transaction, and the
-          job brings those chapters' groups in step
+        - adding or removing a Chapter Staff record queues a PW_ChapterStaffSyncJob for its chapter, and the job
+          brings those chapters' groups in step; a second trigger chunk in the same transaction queues a second
+          job, and with no Queueable left none is queued and the save still works (A25)
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -526,7 +541,7 @@ cards:
     section: service
     effort: xhigh
     user_facing: false
-    goal: 'A15: change shareChapterRecords as score/contracts/chapters.yaml now says. Every volunteer Contact is
+    goal: "A15: change shareChapterRecords as score/contracts/chapters.yaml now says. Every volunteer Contact is
       shared Read/Edit with PW_All_Staff, and with their chapter group when they have one. Read the Contact
       default from Organization.DefaultContactAccess (not EntityDefinition, which answered Private for
       Controlled by Parent in the A15 check): Private or Read gives a Manual ContactShare; Controlled by Parent
@@ -539,14 +554,11 @@ cards:
       our scratch orgs, so typed code would break the deploy and the package install there. A volunteer with
       no Account is skipped (the share would be saved and give no access); PW_HouseholdJob runs at 01:30,
       before PW_ChapterSharingJob at 02:30, so the nightly run shares them once they have one. A follow-up of
-      CHP-005 and CHP-007, in their sharing files. Also implement queueSharing with the Queueable
-      PW_ChapterSharingQueue (one enqueue per transaction), so services can share new and moved records at
-      once; SHF-012 is the first caller.'
+      CHP-005 and CHP-007, in their sharing files. queueSharing and PW_ChapterSharingQueue are CHP-005's (A26). A29: the builder put the volunteer share work in PW_ChaptersSharingPeople, this card's. Its ContactShare path runs only in an org with Private Contact sharing, so it still needs one run in such a scratch org (the conductor runs it) before its coverage counts."
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
       - score/model/README.md
-    implements:
-      - Chapters.queueSharing
+    implements: []
     consumes: []
     follows:
       - CHP-005
@@ -555,10 +567,9 @@ cards:
       - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
-      - force-app/core/chapters/classes/PW_ChapterSharingQueue.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingPeople.cls
     test_files:
       - force-app/core/chapters/classes/PW_ChaptersSharingServiceTest.cls
-      - force-app/core/chapters/classes/PW_ChapterSharingQueueTest.cls
       - tests/regression/api/chp/CHP-008.spec.ts
     read_only:
       - score/contracts/chapters.yaml
@@ -589,7 +600,6 @@ cards:
           @IsTest(testFor=...)
       bulk:
         - 200 volunteers with household Accounts are shared in one call within the budget
-        - queueSharing for 200 records enqueues one job, and calling it twice in a transaction still enqueues one
       negative:
         - a company Account gets a Read share only, so the other Contacts of the company are not opened for
           editing
@@ -624,12 +634,14 @@ cards:
       (Screening.submitReference) queues its share, and record the answer in the pull request; if the guest cannot
       enqueue, tell the conductor (the nightly run still shares). Tests elsewhere that count queued jobs may now see
       PW_ChapterSharingQueue: filter by class name. A follow-up of CHP-005, CHP-007, and CHP-008, in their sharing files;
-      build it right after queueSharing (CHP-008), before CHP-009."
+      build it right after queueSharing (CHP-008), before CHP-009. A25: queueSharing enqueues a run per call while Queueables are left, so each 200-row trigger chunk of a large save gets its own run; expect a second job for the second chunk, not 0. Only with no Queueable left (inside a Queueable that used its one child job) does a chunk answer 0. A29: add Background Check and Expense Claim to the table, by the chapter of their Person (PW_Contact__c), with a trigger each; CHP-007 was to share them (A14), but their sharing reasons were missing until A29 added them to score/model/provider-slots.yaml. A Background Check's result fields stay safety-officer and admin only; the share gives the record, not those fields."
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
       - score/contracts/chapters.yaml#queueSharing
       - score/model/screening.yaml#PW_Volunteer_Screening__c
       - score/model/training.yaml#PW_Course_Enrollment__c
+      - score/model/provider-slots.yaml#PW_Background_Check__c
+      - score/model/provider-slots.yaml#PW_Expense_Claim__c
     implements: []
     consumes:
       - Chapters.queueSharing
@@ -648,6 +660,8 @@ cards:
       - force-app/core/chapters/triggers/PW_CourseEnrollmentSharing.trigger
       - force-app/core/chapters/triggers/PW_ScreeningPlanSharing.trigger
       - force-app/core/chapters/triggers/PW_CourseSharing.trigger
+      - force-app/core/chapters/triggers/PW_BackgroundCheckSharing.trigger
+      - force-app/core/chapters/triggers/PW_ExpenseClaimSharing.trigger
     test_files:
       - force-app/core/chapters/classes/PW_SharingTriggerSupportTest.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingRecordsTest.cls
@@ -675,7 +689,8 @@ cards:
         - Save 200 Screening Progress records and they are shared in one queued job
     test_plan:
       unit:
-        - shareChapterRecords shares each of the six objects with the chapter group of its path, or with PW_All_Staff,
+        - shareChapterRecords shares each of the eight objects (with Background Check and Expense Claim, A29) with the
+          chapter group of its path, or with PW_All_Staff,
           and moves the share when the path changes
         - queueChanged queues inserted rows and rows whose chapter path changed, and skips other updates
         - queueChanged never throws when the Chapters service is a stub or no Queueable is left, and the save goes on
@@ -683,6 +698,8 @@ cards:
           @IsTest(testFor=...)
       bulk:
         - 200 Screening Progress records inserted at once are queued in one PW_ChapterSharingQueue job
+        - 400 Screening Progress records inserted at once are queued in two jobs, one per 200-row trigger chunk,
+          so none waits for the nightly run (A25)
       negative:
         - inside a Queueable that already used its one child job, the trigger queues nothing and the save still works
       guest:
@@ -917,6 +934,64 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: CHP-013
+    title: 'Chapters service: who sees every chapter'
+    section: service
+    effort: high
+    user_facing: false
+    goal: "A29: listChapters (CHP-001) decided who sees every chapter by whether the user may delete Programs, a
+      stand-in for national staff. Define it the way the all-staff group does (CHP-007): a user with an org-wide
+      staff permission set group (PW_Admin, PW_Coordinator, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer)
+      is national staff and sees every chapter; anyone else, such as a user with only PW_Chapter_Coordinator, sees
+      the chapters they coordinate or are on the Chapter Staff of. Read only the running user's own
+      PermissionSetAssignments, in one query through PW_ChaptersCoreSystem (system mode, with a header comment),
+      and take the group names from the list CHP-007 keeps in PW_ChaptersSharingMembers, so the two rules cannot
+      drift. listChapters becomes 6 SOQL. A follow-up of CHP-001, in its files."
+    score_slices:
+      - score/contracts/chapters.yaml#listChapters
+    implements: []
+    consumes: []
+    follows:
+      - CHP-001
+    files:
+      - force-app/core/chapters/classes/PW_ChaptersCoreService.cls
+      - force-app/core/chapters/classes/PW_ChaptersCoreSystem.cls
+    test_files:
+      - force-app/core/chapters/classes/PW_ChaptersCoreServiceTest.cls
+      - tests/regression/api/chp/CHP-013.spec.ts
+    read_only:
+      - score/contracts/chapters.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/chapters/classes/PW_ChaptersSharingMembers.cls
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/chp.feature
+    depends_on:
+      - CHP-001
+      - CHP-007
+    acceptance:
+      feature: score/acceptance/chp.feature
+      scenarios:
+        - Who sees every chapter follows the all-staff rule
+    test_plan:
+      unit:
+        - 'listChapters: a user with PW_Coordinator, PW_Admin, PW_Shift_Lead, PW_Event_Staff, or PW_Safety_Officer sees
+          every chapter; a user with only PW_Chapter_Coordinator sees their own; budget 6 SOQL, 0 DML, 3000 ms CPU'
+        - the permission set read covers only the running user
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - listChapters with 200 chapters stays within its budget
+      negative:
+        - a user with only PW_Chapter_Coordinator who may delete Programs through another permission set still sees
+          only their own chapters
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/chp/CHP-013.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: CHP-006
     title: 'Catch up the CHP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -940,11 +1015,13 @@ cards:
       - CHP-010
       - CHP-011
       - CHP-012
+      - CHP-013
     files: []
     test_files: []
     read_only:
       - score/acceptance/chp.feature
     depends_on:
+      - PLT-012
       - CHP-001
       - CHP-002
       - CHP-003
@@ -956,6 +1033,7 @@ cards:
       - CHP-010
       - CHP-011
       - CHP-012
+      - CHP-013
     acceptance:
       feature: score/acceptance/chp.feature
       scenarios: []
@@ -972,6 +1050,7 @@ cards:
         - 'CHP-010: tests written apart from the code (PW_SharingTriggerSupportTest.cls, PW_ChaptersSharingRecordsTest.cls); regression scripts tests/regression/api/chp/CHP-010.spec.ts pass every scenario, with no fixme'
         - 'CHP-011: tests written apart from the code (PW_ChaptersSharingMoreTest.cls); regression scripts tests/regression/api/chp/CHP-011.spec.ts pass every scenario, with no fixme'
         - 'CHP-012: tests written apart from the code (PW_ChaptersSharingSetupTest.cls); regression scripts tests/regression/api/chp/CHP-012.spec.ts pass every scenario, with no fixme'
+        - 'CHP-013: tests written apart from the code (PW_ChaptersCoreServiceTest.cls); regression scripts tests/regression/api/chp/CHP-013.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -980,4 +1059,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 4400
+      changed_lines: 4800

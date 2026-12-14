@@ -42,10 +42,17 @@ public with sharing class PW_IntakeController {
      * the person in the program's screening plan (Screening.enrollVolunteers), and sends the
      * welcome email (template PW_Application_Approved) with a sign-in link from
      * PortalIdentity.issueWelcomeLinks. A decline needs a note and sends PW_Application_Declined;
-     * waitlisting sends PW_Application_Waitlisted.
+     * waitlisting sends PW_Application_Waitlisted. A36: approving a person whose Volunteer Status
+     * is Do Not Place answers PW_Error_Int_Do_Not_Place for that application, which stays as it was
+     * and sends nothing, while the rest go on. mergeIntoContactId works with exactly one
+     * application; with more, the call is refused with PW_Error_Validation. A39: the follow-up
+     * enrolls through Screening.enrollApprovedVolunteers (system mode, so the same code works when
+     * auto-approve runs as the Automated Process user), and the sign-in link goes in the secret
+     * merge value loginLink, so it is never stored in the Message or held for quiet hours (RT-18).
      *
      * Callers: staff, lwc. Budget: 6 SOQL, 3 DML, 3000 ms CPU. Errors: PW_Error_Too_Many,
-     * PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason.
+     * PW_Error_Validation, PW_Error_Int_Already_Decided, PW_Error_Int_Needs_Reason,
+     * PW_Error_Int_Do_Not_Place.
      * @param decision Decision.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

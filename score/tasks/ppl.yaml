@@ -228,6 +228,54 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 400
+  - id: PPL-005
+    title: 'People service: find staff users for pickers'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A31: the Placements supervisor and New chapter lead pickers need staff users, and Setup.listStaffUsers is admin-only. Add findStaffUsers to PW_PeopleDirectoryService, with its query in PW_PeopleDirectorySelector (WITH USER_MODE, bind variables): active Standard users only, never portal, guest, or integration users, Id and name only. A follow-up of PPL-001.'
+    score_slices:
+      - score/contracts/people.yaml#findStaffUsers
+    implements:
+      - People.findStaffUsers
+    consumes: []
+    follows:
+      - PPL-001
+    files:
+      - force-app/core/people/classes/PW_PeopleDirectoryService.cls
+      - force-app/core/people/classes/PW_PeopleDirectorySelector.cls
+    test_files:
+      - force-app/core/people/classes/PW_PeopleDirectoryServiceTest.cls
+      - tests/regression/api/ppl/PPL-005.spec.ts
+    read_only:
+      - score/contracts/people.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/ppl.feature
+    depends_on:
+      - PPL-001
+    acceptance:
+      feature: score/acceptance/ppl.feature
+      scenarios:
+        - 'A coordinator finds staff users by name for a picker'
+        - 'Portal, guest, and integration users never appear in the staff picker'
+    test_plan:
+      unit:
+        - 'findStaffUsers: at most 20, sorted by name, Id and name only; budget 1 SOQL, 0 DML, 300 ms CPU'
+        - 'every test class gets its records from PW_TestDataFactory and names the classes it tests in @IsTest(testFor=...)'
+      bulk:
+        - 'an org with 200 staff users answers 20 for a common search'
+      negative:
+        - 'a search under 2 characters is refused with PW_Error_Validation'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/ppl/PPL-005.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 150
   - id: PPL-002
     title: 'Catch up the PPL cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -246,14 +294,17 @@ cards:
       - PPL-001
       - PPL-003
       - PPL-004
+      - PPL-005
     files: []
     test_files: []
     read_only:
       - score/acceptance/ppl.feature
     depends_on:
+      - PLT-012
       - PPL-001
       - PPL-003
       - PPL-004
+      - PPL-005
     acceptance:
       feature: score/acceptance/ppl.feature
       scenarios: []
@@ -264,6 +315,7 @@ cards:
           pass every scenario, with no fixme'
         - 'PPL-003: tests written apart from the code (PW_PeopleHouseholdsServiceTest.cls, PW_PeopleHouseholdsSystemTest.cls, PW_HouseholdJobTest.cls, PW_ContactTriggerHandlerTest.cls); regression scripts tests/regression/api/ppl/PPL-003.spec.ts pass every scenario, with no fixme'
         - 'PPL-004: tests written apart from the code (PW_PeopleHouseholdCleanupServiceTest.cls, PW_HouseholdCleanupJobTest.cls); regression scripts tests/regression/api/ppl/PPL-004.spec.ts pass every scenario, with no fixme'
+        - 'PPL-005: tests written apart from the code (PW_PeopleDirectoryServiceTest.cls); regression scripts tests/regression/api/ppl/PPL-005.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -272,4 +324,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1200
+      changed_lines: 1600

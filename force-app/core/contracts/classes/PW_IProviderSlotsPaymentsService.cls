@@ -12,13 +12,17 @@
 public interface PW_IProviderSlotsPaymentsService {
     /**
      * Save a checkout request for paid registrations: one Payment per Registration, Status Pending,
-     * with a new Correlation ID as Request ID and Request Sent On blank. A22: it does not publish.
-     * A site guest cannot publish PW_Provider_Request__e, even from system-mode Apex, so the
-     * packaged flow PW_Payment_Request_Publish sends each saved request from a scheduled path that
-     * runs as the Automated Process user (publishCheckoutRequests), and the hourly
-     * PW_CheckoutRequestJob sends any the flow missed. Every caller takes the same path, so staff
-     * and guest checkouts behave the same. The answer's published is false; requestKey is the
-     * Correlation ID the result must bring back.
+     * with a new Correlation ID as Request ID and Request Sent On blank, and one Outgoing Provider
+     * Request (Action Checkout), both through PW_ProviderSlotsPaymentsSystem. A22, A32 (RT-29): it
+     * never publishes. A site guest cannot publish PW_Provider_Request__e, even from system-mode
+     * Apex, and no person may, so publishProviderRequests sends each saved request from the
+     * outbox's change-event trigger, which runs as the Automated Process user (A33), and the hourly
+     * PW_ProviderRequestJob has any it missed sent again. Every caller takes the same path, so
+     * staff and guest checkouts behave the same. The amount is the Registration's Amount Due, never
+     * the caller's, and only a Registration with Payment Status Pending and no open Payment gets a
+     * request. The caller (EventRegistration) passes only Registrations of the resolved Contact
+     * (A14). The answer's published is false; requestKey is the Correlation ID the result must
+     * bring back.
      *
      * Callers: system. Budget: 3 SOQL, 2 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Slot_Not_Ready.
@@ -30,11 +34,15 @@ public interface PW_IProviderSlotsPaymentsService {
 
     /**
      * Store payment results and confirm or release the registrations, through the invocable action
-     * only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed.
+     * only. Paid sends PW_Payment_Received; Failed sends PW_Payment_Failed. A32 (RT-25): a negative
+     * amount, a Paid amount that is not the Payment's Amount, or refunds that would add up to more
+     * than Amount Received fail that row with PW_Error_Prv_Wrong_Amount and change nothing. Paid
+     * keeps the amount in Amount Received and Refunded adds to Refunded Amount; Amount never
+     * changes.
      *
      * Callers: system. Budget: 3 SOQL, 3 DML, 1500 ms CPU. Errors: PW_Error_Too_Many,
      * PW_Error_Prv_Unknown_Request, PW_Error_Prv_Replayed_Result, PW_Error_Not_Authorized,
-     * PW_Error_Prv_Bad_Status_Change.
+     * PW_Error_Prv_Bad_Status_Change, PW_Error_Prv_Wrong_Amount.
      * @param results Results. At most 200 items.
      * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
      *     as a whole for one bad record.

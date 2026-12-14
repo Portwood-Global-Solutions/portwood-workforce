@@ -60,4 +60,11 @@ public inherited sharing class PW_ApplicationSummaryDto {
      */
     @AuraEnabled
     public String reviewerName;
+
+    /**
+     * A36: true when the applicant is a Contact the user cannot open; contactName is blank then.
+     * Optional.
+     */
+    @AuraEnabled
+    public Boolean contactHidden;
 }
