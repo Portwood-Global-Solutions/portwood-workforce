@@ -49,9 +49,9 @@
   --pw-color-text-link-hover: var(--pw-palette-blue-800);
   --pw-color-surface-default: var(--pw-palette-neutral-0);
   --pw-color-surface-canvas: var(--pw-palette-neutral-50);
-  --pw-color-surface-sunken: var(--pw-palette-neutral-100);
+  --pw-color-surface-sunken: var(--pw-palette-neutral-50);
   --pw-color-surface-scrim: var(--pw-palette-shade-scrim);
-  --pw-color-border-subtle: var(--pw-palette-neutral-200);
+  --pw-color-border-subtle: var(--pw-palette-neutral-100);
   --pw-color-border-control: var(--pw-palette-neutral-500);
   --pw-color-border-strong: var(--pw-palette-neutral-700);
   --pw-color-border-selected: var(--pw-palette-blue-600);
@@ -69,6 +69,9 @@
   --pw-color-action-secondary-border: var(--pw-palette-neutral-500);
   --pw-color-action-selected-bg: var(--pw-palette-blue-50);
   --pw-color-action-selected-border: var(--pw-palette-blue-600);
+  --pw-color-action-disabled-bg: var(--pw-palette-neutral-100);
+  --pw-color-action-disabled-text: var(--pw-palette-neutral-600);
+  --pw-color-action-disabled-border: var(--pw-palette-neutral-300);
   --pw-color-status-success-text: var(--pw-palette-green-800);
   --pw-color-status-success-bg: var(--pw-palette-green-50);
   --pw-color-status-success-icon: var(--pw-palette-green-700);
@@ -88,7 +91,7 @@
   --pw-color-focus-ring: var(--pw-palette-blue-900);
   --pw-color-brand-header-bg: var(--pw-palette-neutral-0);
   --pw-color-brand-header-text: var(--pw-palette-neutral-900);
-  --pw-color-brand-accent: var(--pw-palette-blue-700);
+  --pw-color-brand-accent: var(--pw-palette-blue-600);
   --pw-color-brand-on-accent: var(--pw-palette-neutral-0);
 
   /* font */
@@ -117,7 +120,7 @@
   --pw-type-question-size: var(--pw-font-size-2xl);
   --pw-type-question-weight: var(--pw-font-weight-bold);
   --pw-type-question-line-height: var(--pw-font-line-height-tight);
-  --pw-type-section-title-size: var(--pw-font-size-xl);
+  --pw-type-section-title-size: var(--pw-font-size-lg);
   --pw-type-section-title-weight: var(--pw-font-weight-semibold);
   --pw-type-section-title-line-height: var(--pw-font-line-height-snug);
   --pw-type-body-size: var(--pw-font-size-md);
@@ -153,7 +156,7 @@
   --pw-radius-none: 0;
   --pw-radius-sm: 0.25rem;
   --pw-radius-md: 0.5rem;
-  --pw-radius-lg: 0.75rem;
+  --pw-radius-lg: var(--pw-radius-xl);
   --pw-radius-xl: 1rem;
   --pw-radius-pill: 9999px;
 
@@ -163,7 +166,7 @@
   --pw-border-width-accent: 4px;
 
   /* shadow */
-  --pw-shadow-sm: 0 1px 2px var(--pw-palette-shade-soft);
+  --pw-shadow-sm: 0 1px 3px var(--pw-palette-shade-soft);
   --pw-shadow-md: 0 2px 8px var(--pw-palette-shade-medium);
   --pw-shadow-lg: 0 12px 32px var(--pw-palette-shade-strong);
 

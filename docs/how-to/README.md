@@ -78,6 +78,29 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 
 | Article | For | Module | Steps |
 | --- | --- | --- | --- |
+| [Answer volunteer replies](answer-volunteer-replies.md) | coordinator | messaging | 3 |
+| [Approve swaps and find cover](approve-swaps-and-find-cover.md) | coordinator | swaps | 3 |
+| [Build a training course](build-a-training-course.md) | coordinator | training | 4 |
+| [Change Portwood settings](change-portwood-settings.md) | admin | setup | 4 |
+| [Check people in at an event](check-people-in-at-an-event.md) | coordinator | events | 3 |
+| [Check people in on the day](check-people-in-on-the-day.md) | coordinator | hours | 7 |
+| [Check uploaded credentials](check-uploaded-credentials.md) | coordinator | training | 2 |
+| [Choose what impact to count](choose-what-impact-to-count.md) | admin | impact | 4 |
+| [Connect a background check or payment provider](connect-a-background-check-or-payment-provider.md) | admin | provider-slots | 7 |
+| [Create an event](create-an-event.md) | coordinator | events | 7 |
+| [Fill a shift](fill-a-shift.md) | coordinator | assignment | 4 |
+| [Find your way around the Console](find-your-way-around-the-console.md) | coordinator | console | 3 |
+| [Import volunteers from a spreadsheet](import-volunteers-from-a-spreadsheet.md) | admin | import | 6 |
+| [Make an impact report for funders](make-an-impact-report-for-funders.md) | coordinator | impact | 3 |
+| [Manage shifts on the Calendar](manage-shifts-on-the-calendar.md) | coordinator | scheduling | 5 |
+| [Move from Volunteers for Salesforce](move-from-volunteers-for-salesforce.md) | admin | import | 3 |
+| [Make a shift schedule (practice run)](new-shift-schedule.md) | coordinator | console | 10 |
+| [Pay stipends and expenses](pay-stipends-and-expenses.md) | admin | provider-slots | 5 |
+| [Plan a recurring schedule](plan-a-recurring-schedule.md) | coordinator | scheduling | 4 |
+| [See a person's schedule in the Console](see-a-person-schedule-in-the-console.md) | coordinator | assignment | 2 |
 | [Set up a Portwood Workforce development org](set-up-a-development-org.md) | contributor | platform | 9 |
+| [Set up chapters](set-up-chapters.md) | admin | chapters | 7 |
+| [Start a new program](start-a-new-program.md) | coordinator | scheduling | 4 |
+| [Start your day on the Console Home page](start-your-day-on-the-console-home-page.md) | coordinator | insights | 4 |
 
 <!-- GENERATED:index end -->

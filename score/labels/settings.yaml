@@ -1,0 +1,332 @@
+# Strings of the Settings wizard (card SET-005, screen settings).
+# Format: score/labels/README.md.
+
+settingsScreen.menu:
+  en: 'Settings'
+  es: 'Ajustes'
+  es_review: true
+  description: 'Menu entry that opens Portwood Settings.'
+
+settingsScreen.title:
+  en: 'Change Portwood settings'
+  es: 'Cambiar los ajustes de Portwood'
+  es_review: true
+  description: 'Heading of the Settings wizard.'
+
+settingsScreen.draftTitle:
+  en: 'Finish changing Portwood settings'
+  es: 'Termina de cambiar los ajustes de Portwood'
+  es_review: true
+  description: 'Name of a stopped Settings wizard on Home.'
+
+settingsScreen.stopped:
+  en: 'Your changes are saved as a draft. Nothing changed yet.'
+  es: 'Tus cambios están guardados como borrador. Todavía no cambió nada.'
+  es_review: true
+  description: 'Toast after Stop.'
+
+settingsScreen.on:
+  en: 'on'
+  es: 'activado'
+  es_review: true
+  description: 'Word for a part that is on.'
+
+settingsScreen.off:
+  en: 'off'
+  es: 'desactivado'
+  es_review: true
+  description: 'Word for a part that is off.'
+
+settingsScreen.features.name:
+  en: 'Features'
+  es: 'Funciones'
+  es_review: true
+  description: 'Progress list name of the Features step.'
+
+settingsScreen.features.question:
+  en: 'Which parts of Portwood do you use?'
+  es: '¿Qué partes de Portwood usas?'
+  es_review: true
+  description: 'Question of the Features step.'
+
+settingsScreen.features.hint:
+  en: 'Menus show only the parts that are on.'
+  es: 'Los menús muestran solo las partes activadas.'
+  es_review: true
+  description: 'Hint of the Features step.'
+
+settingsScreen.feature.chapters:
+  en: 'Chapters'
+  es: 'Sedes'
+  es_review: true
+  description: 'Feature: chapters.'
+
+settingsScreen.feature.events:
+  en: 'Events'
+  es: 'Eventos'
+  es_review: true
+  description: 'Feature: events.'
+
+settingsScreen.feature.screening:
+  en: 'Background checks'
+  es: 'Verificación de antecedentes'
+  es_review: true
+  description: 'Feature: screening.'
+
+settingsScreen.feature.training:
+  en: 'Training'
+  es: 'Capacitación'
+  es_review: true
+  description: 'Feature: training.'
+
+settingsScreen.feature.stipends:
+  en: 'Stipends'
+  es: 'Estipendios'
+  es_review: true
+  description: 'Feature: stipends.'
+
+settingsScreen.feature.kiosk:
+  en: 'Check-in kiosk'
+  es: 'Quiosco de registro'
+  es_review: true
+  description: 'Feature: kiosk.'
+
+settingsScreen.feature.leaderboard:
+  en: 'Leaderboard'
+  es: 'Tabla de posiciones'
+  es_review: true
+  description: 'Feature: leaderboard.'
+
+settingsScreen.feature.waitlist:
+  en: 'Waitlists'
+  es: 'Listas de espera'
+  es_review: true
+  description: 'Feature: waitlist.'
+
+settingsScreen.feature.autoFill:
+  en: 'Fill open spots from the waitlist'
+  es: 'Llenar lugares libres desde la lista de espera'
+  es_review: true
+  description: 'Feature: autoFill.'
+
+settingsScreen.hours.name:
+  en: 'Hours'
+  es: 'Horas'
+  es_review: true
+  description: 'Progress list name of the Hours step.'
+
+settingsScreen.hours.question:
+  en: 'Who approves volunteer hours?'
+  es: '¿Quién aprueba las horas de los voluntarios?'
+  es_review: true
+  description: 'Question of the Hours step.'
+
+settingsScreen.hours.hint:
+  en: 'A program can choose someone else.'
+  es: 'Un programa puede elegir a otra persona.'
+  es_review: true
+  description: 'Hint of the Hours step.'
+
+settingsScreen.hours.automatic:
+  en: 'No one, they count right away'
+  es: 'Nadie, cuentan de inmediato'
+  es_review: true
+  description: 'Choice: Automatic.'
+
+settingsScreen.hours.coordinator:
+  en: 'Coordinator'
+  es: 'Coordinador'
+  es_review: true
+  description: 'Choice: Coordinator.'
+
+settingsScreen.hours.shiftLead:
+  en: 'Shift lead'
+  es: 'Líder de turno'
+  es_review: true
+  description: 'Choice: Shift Lead.'
+
+settingsScreen.groups.name:
+  en: 'Groups'
+  es: 'Grupos'
+  es_review: true
+  description: 'Progress list name of the Groups step.'
+
+settingsScreen.groups.question:
+  en: 'How big can a group be and still sign up on its own?'
+  es: '¿Qué tan grande puede ser un grupo para inscribirse solo?'
+  es_review: true
+  description: 'Question of the Groups step.'
+
+settingsScreen.groups.hint:
+  en: 'Bigger groups wait for staff to say yes.'
+  es: 'Los grupos más grandes esperan a que el personal diga que sí.'
+  es_review: true
+  description: 'Hint of the Groups step.'
+
+settingsScreen.groups.field:
+  en: 'Small group size'
+  es: 'Tamaño de grupo pequeño'
+  es_review: true
+  description: 'Label of the small group size box.'
+
+settingsScreen.reminders.name:
+  en: 'Reminders'
+  es: 'Recordatorios'
+  es_review: true
+  description: 'Progress list name of the Reminders step.'
+
+settingsScreen.reminders.question:
+  en: 'When do volunteers get shift reminders?'
+  es: '¿Cuándo reciben los voluntarios los recordatorios?'
+  es_review: true
+  description: 'Question of the Reminders step.'
+
+settingsScreen.reminders.hint:
+  en: 'Count the hours before the shift starts.'
+  es: 'Cuenta las horas antes de que empiece el turno.'
+  es_review: true
+  description: 'Hint of the Reminders step.'
+
+settingsScreen.reminders.first:
+  en: 'First reminder, hours before'
+  es: 'Primer recordatorio, horas antes'
+  es_review: true
+  description: 'Label of the first reminder box.'
+
+settingsScreen.reminders.second:
+  en: 'Second reminder, hours before'
+  es: 'Segundo recordatorio, horas antes'
+  es_review: true
+  description: 'Label of the second reminder box.'
+
+settingsScreen.reminders.secondHint:
+  en: 'Type 0 to send only one reminder.'
+  es: 'Escribe 0 para enviar solo un recordatorio.'
+  es_review: true
+  description: 'Hint under the second reminder box.'
+
+settingsScreen.website.name:
+  en: 'Website sign-up'
+  es: 'Inscripción en tu sitio web'
+  es_review: true
+  description: 'Progress list name of the Website sign-up step.'
+
+settingsScreen.website.question:
+  en: 'Want sign-ups on your own website?'
+  es: '¿Quieres inscripciones en tu propio sitio web?'
+  es_review: true
+  description: 'Question of the Website sign-up step.'
+
+settingsScreen.website.hint:
+  en: 'Copy this code into your website. You can skip this step.'
+  es: 'Copia este código en tu sitio web. Puedes saltar este paso.'
+  es_review: true
+  description: 'Hint of the Website sign-up step.'
+
+settingsScreen.website.kind:
+  en: 'Kind of code'
+  es: 'Tipo de código'
+  es_review: true
+  description: 'Label of the snippet kind choice.'
+
+settingsScreen.website.frame:
+  en: 'A frame'
+  es: 'Un marco'
+  es_review: true
+  description: 'Choice: the Frame snippet.'
+
+settingsScreen.website.frameHint:
+  en: 'Shows the sign-up page inside your page.'
+  es: 'Muestra la página de inscripción dentro de tu página.'
+  es_review: true
+  description: 'Hint of the Frame choice.'
+
+settingsScreen.website.script:
+  en: 'A script'
+  es: 'Un script'
+  es_review: true
+  description: 'Choice: the Script snippet.'
+
+settingsScreen.website.scriptHint:
+  en: 'Adds a sign-up button to your page.'
+  es: 'Agrega un botón de inscripción a tu página.'
+  es_review: true
+  description: 'Hint of the Script choice.'
+
+settingsScreen.website.code:
+  en: 'Code for your website'
+  es: 'Código para tu sitio web'
+  es_review: true
+  description: 'Label of the snippet box.'
+
+settingsScreen.website.loading:
+  en: 'Writing the code…'
+  es: 'Escribiendo el código…'
+  es_review: true
+  description: 'While the snippet loads.'
+
+settingsScreen.website.copy:
+  en: 'Copy'
+  es: 'Copiar'
+  es_review: true
+  description: 'Button that copies the snippet.'
+
+settingsScreen.website.copied:
+  en: 'Copied. Paste it into your website.'
+  es: 'Copiado. Pégalo en tu sitio web.'
+  es_review: true
+  description: 'Shown after Copy.'
+
+settingsScreen.website.allow:
+  en: "Next, add your site in Salesforce Setup. Put it in the portal's clickjack list and its CORS list."
+  es: 'En la Configuración de Salesforce, agrega la dirección de tu sitio web a los ajustes de clickjack y CORS del sitio del portal.'
+  es_review: true
+  description: 'Reminder after Copy.'
+
+settingsScreen.review.feature:
+  en: '{name}: {state}.'
+  es: '{name}: {state}.'
+  es_review: true
+  description: 'Review sentence for one feature.'
+
+settingsScreen.review.hoursAutomatic:
+  en: 'Hours count right away, with no approval.'
+  es: 'Las horas cuentan de inmediato, sin aprobación.'
+  es_review: true
+  description: 'Review sentence when hours need no approval.'
+
+settingsScreen.review.hours:
+  en: '{who} approves hours.'
+  es: '{who} aprueba las horas.'
+  es_review: true
+  description: 'Review sentence with who approves hours.'
+
+settingsScreen.review.groups:
+  en: 'Groups of {count} or fewer sign up on their own.'
+  es: 'Los grupos de {count} o menos se inscriben solos.'
+  es_review: true
+  description: 'Review sentence with the small group size.'
+
+settingsScreen.review.reminders:
+  en: 'Reminders go {first} and {second} hours before a shift.'
+  es: 'Los recordatorios salen {first} y {second} horas antes de un turno.'
+  es_review: true
+  description: 'Review sentence with both reminders.'
+
+settingsScreen.review.oneReminder:
+  en: 'One reminder goes {first} hours before a shift.'
+  es: 'Un recordatorio sale {first} horas antes de un turno.'
+  es_review: true
+  description: 'Review sentence when the second reminder is off.'
+
+settingsScreen.done:
+  en: 'Saving your settings. They update in about a minute.'
+  es: 'Guardando tus ajustes. Se actualizan en un minuto.'
+  es_review: true
+  description: 'Done message after Save.'
+
+settingsScreen.next.home:
+  en: 'Go to Home'
+  es: 'Ir a Inicio'
+  es_review: true
+  description: "What's next: Home."

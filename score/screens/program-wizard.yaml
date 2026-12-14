@@ -1,0 +1,30 @@
+# Screen: Programs and the New program wizard (card SHF-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/program-wizard/
+key: program-wizard
+card: SHF-004
+labels: score/labels/program-wizard.yaml
+article: start-a-new-program
+routes:
+  - path: /programs
+    title: programs.list.title
+    kind: list
+    menu: { section: shifts, label: programs.list.title, icon: list }
+    calls: [ShiftGeneration.listPrograms]
+    shows: Every program by name, 25 a page, with status, roles, and shifts ahead.
+  - path: /programs/new
+    title: programs.wizard.title
+    kind: wizard
+    wizard: shf-program-wizard
+    menu: { section: shifts, label: programs.menu.new, icon: add }
+    calls: [ShiftGeneration.listPrograms, ShiftGeneration.saveProgramDraft, ShiftGeneration.publishProgram]
+    steps:
+      - { id: name, field: name, required: true, checks: [a name no other program has] }
+      - { id: roles, field: roles, required: true, checks: [one role a line, at most 80 letters each] }
+      - { id: hours, field: hoursApprover, default: Org Default }
+      - { id: review, publish: [saveProgramDraft, publishProgram] }
+    stop: Saves the program as a Draft with its roles (saveProgramDraft), then the wizard draft with its id.
+    errors:
+      PW_Error_Shf_No_Roles: roles
+      PW_Error_Validation: name
+      PW_Error_Not_Found: review
+    whats_next: [/schedules/new?program=<id>, /programs]

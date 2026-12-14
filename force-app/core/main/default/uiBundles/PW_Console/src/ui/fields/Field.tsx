@@ -67,6 +67,8 @@ interface FieldProps extends Omit<FieldBaseProps, 'name'> {
   ids: FieldIds;
   children: ReactNode;
   className?: string;
+  /** Search boxes are always optional, so they do not say so. */
+  hideOptional?: boolean;
 }
 
 /** Label, hint, and error around one control. The error sits above the control. */
@@ -78,6 +80,7 @@ export function Field({
   required,
   labelHidden,
   className,
+  hideOptional,
   children,
 }: FieldProps) {
   return (
@@ -89,7 +92,7 @@ export function Field({
         className={cx('pw-field__label', labelHidden && 'pw-visually-hidden')}
       >
         {label}
-        <OptionalTag required={required} />
+        <OptionalTag required={required || hideOptional} />
       </label>
       {hint && (
         <p id={ids.hintId} className="pw-field__hint">
