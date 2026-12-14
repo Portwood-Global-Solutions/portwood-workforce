@@ -1431,6 +1431,12 @@ export interface HoursTotals {
   firstServedOn?: IsoDate | null;
   /** last served on */
   lastServedOn?: IsoDate | null;
+  /** Approved hours dated in the asked range; blank with no range */
+  rangeHours?: number | null;
+  /** rangeHours times the Value of an Hour setting; blank with no range */
+  rangeValueOfTime?: number | null;
+  /** Completed shifts dated in the asked range; blank with no range */
+  rangeShifts?: number | null;
 }
 
 /** One logged outcome. */
@@ -1561,6 +1567,30 @@ export interface ImportPreview {
   likelyDuplicates: number;
   /** issues (at most 200 items) */
   issues: ImportRowIssue[];
+}
+
+/** How far a batch has got, for the import wizard to show while PW_ImportJob runs (A26). */
+export interface ImportProgress {
+  /** batch id */
+  batchId: RecordId;
+  /** kind */
+  kind: ImportKind;
+  /** status */
+  status: ImportBatchStatus;
+  /** row count */
+  rowCount: number;
+  /** Rows no longer Pending (Imported */
+  rowsDone: number;
+  /** created */
+  created: number;
+  /** updated */
+  updated: number;
+  /** skipped */
+  skipped: number;
+  /** failed */
+  failed: number;
+  /** undo until */
+  undoUntil?: IsoDateTime | null;
 }
 
 /** A row that needs attention. */
@@ -2481,9 +2511,9 @@ export interface ProgramView {
   roleCount: number;
   /** upcoming shifts */
   upcomingShifts: number;
-  /** open spots */
+  /** Open Spots summed over upcoming shifts only (not yet started, not Cancelled); Open-Ended shifts add none */
   openSpots: number;
-  /** hours to date */
+  /** Approved Hours summed over past shifts whose Status is Completed */
   hoursToDate: number;
   /** The program's roles, by name (at most 200 items) */
   roles: RoleSummary[];
@@ -4098,6 +4128,7 @@ export interface ContractTypes {
   ImpactRow: ImpactRow;
   ImportFile: ImportFile;
   ImportPreview: ImportPreview;
+  ImportProgress: ImportProgress;
   ImportRowIssue: ImportRowIssue;
   ImportRunResult: ImportRunResult;
   IncidentDraft: IncidentDraft;

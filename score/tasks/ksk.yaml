@@ -146,6 +146,7 @@ cards:
         - Find people on today's roster at this kiosk by name or QR code
         - Check someone in at the kiosk and list any waivers they must sign first
         - Check someone out at the kiosk; hours come from the times
+        - A kiosk check-out past the daily limit is kept, capped, and left for approval
         - Register a walk-up at the kiosk; they sign the waiver next
         - Scan an event ticket at a kiosk in Tickets mode
         - Hand out or take back equipment
@@ -254,7 +255,7 @@ cards:
         - "getOfflineRoster: Today's roster for a lead's device to cache, with emergency contacts; budget 3
           SOQL, 0 DML, 800 ms CPU"
         - 'syncOfflineActions: Replay check-ins made without signal, once each, in the order they happened;
-          budget 4 SOQL, 2 DML, 3000 ms CPU'
+          budget 5 SOQL, 2 DML, 3000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -564,13 +565,12 @@ cards:
     section: service
     effort: high
     user_facing: false
-    goal: "A22: syncOfflineActions (KSK-003) replays an offline check-out but did not set hours the way an
-      online check-out does. Make the replayed check-out set Hours from its times, set Hours Status from Who
-      Approves Hours (the program's, or the setting hoursApprovalMode for Org Default: Automatic makes it
-      Approved, otherwise Pending), and fail that row with PW_Error_Hrs_Hours_Too_High when it would take the
-      person past dailyHoursLimit on that day, leaving the other rows applied. Use the same rule the online
-      check-out uses (KSK-002, HRS-001); if that rule is private to another card's class, ask the conductor
-      to move it into a shared class rather than copy it. A follow-up of KSK-003."
+    goal: "A22, A28: syncOfflineActions (KSK-003) replays an offline check-out but did not set hours the way
+      an online check-out does. Make the replayed check-out set Hours from its times and Hours Status with
+      PW_HoursRules.hoursStatus (HRS-015). A kiosk never refuses a check-out (decision D15): when the row would
+      take the person past PW_HoursRules.dailyLimit() on that day, counting hoursByPersonDay, apply it with
+      Hours capped at fitsInDay and Hours Status Pending for approval. The replay's own Assignment read can
+      cover the day's Completed Assignments, so the rules add 1 SOQL (5 in all). A follow-up of KSK-003."
     score_slices:
       - score/contracts/kiosk.yaml#syncOfflineActions
       - score/contracts/hours.yaml
@@ -589,26 +589,29 @@ cards:
       - score/contracts/hours.yaml
       - force-app/core/contracts/classes/
       - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - force-app/core/main/default/classes/PW_HoursRules.cls
       - score/acceptance/ksk.feature
     depends_on:
       - KSK-003
       - KSK-002
+      - HRS-015
     acceptance:
       feature: score/acceptance/ksk.feature
       scenarios:
         - An offline check-out sets hours and Hours Status like an online one
-        - An offline check-out past the daily limit fails only its own row
+        - An offline check-out past the daily limit is kept, capped, and left for approval
         - Replay 200 offline check-outs in one call
     test_plan:
       unit:
         - 'syncOfflineActions: a check-out row sets Hours from its times and Hours Status from Who Approves
-          Hours; budget 4 SOQL, 2 DML, 3000 ms CPU'
+          Hours; budget 5 SOQL, 2 DML, 3000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
         - 200 offline check-outs in one call stay within the syncOfflineActions budget
       negative:
-        - a row past dailyHoursLimit fails with PW_Error_Hrs_Hours_Too_High and the other rows still apply
+        - a row past dailyHoursLimit is never refused; it is applied with Hours capped at what fits and Hours
+          Status Pending, and the other rows apply as usual
       guest: []
       blue_button: []
       regression:

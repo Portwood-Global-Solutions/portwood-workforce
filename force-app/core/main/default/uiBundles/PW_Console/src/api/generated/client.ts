@@ -219,12 +219,12 @@ export class HoursClient {
     return this.transport.invoke('Hours.closeOutShift', input);
   }
 
-  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. */
+  /** Staff log hours for one or more people. Staff-logged hours are saved Approved (Approved By and Approved On set), and the people's totals are brought up to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; only a kiosk check-out caps them instead. */
   logHours(input: InputOf<'Hours.logHours'>): Promise<OutputOf<'Hours.logHours'>> {
     return this.transport.invoke('Hours.logHours', input);
   }
 
-  /** Totals for people (Volunteer 360 header, volunteer summary card). */
+  /** Totals for people (Volunteer 360 header, volunteer summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and rangeShifts from the person's Approved hours on Completed Assignments and Approved Time Entries dated in the range, start and end included (two aggregate queries); without one those fields are blank and the rest is unchanged. A27: the range totals come from PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses. */
   getHoursTotals(input: InputOf<'Hours.getHoursTotals'>): Promise<OutputOf<'Hours.getHoursTotals'>> {
     return this.transport.invoke('Hours.getHoursTotals', input);
   }
@@ -263,7 +263,7 @@ export class ImpactClient {
     return this.transport.invoke('Impact.logImpact', input);
   }
 
-  /** The funder impact report for a period, programs, or a grant. */
+  /** The funder impact report for a period, programs, or a grant. A27: hours, valueOfTime, unduplicatedVolunteers, and each row's hours come from Hours.sumHours with the report's range and programs, so the report counts hours the way the rest of Portwood does, at the same SOQL count whatever the number of people. */
   getImpactReport(input: InputOf<'Impact.getImpactReport'>): Promise<OutputOf<'Impact.getImpactReport'>> {
     return this.transport.invoke('Impact.getImpactReport', input);
   }
@@ -287,7 +287,7 @@ export class ImportClient {
     this.transport = transport;
   }
 
-  /** Read a spreadsheet, guess the column matches, and count likely duplicates. */
+  /** Read a spreadsheet, guess the column matches, and count likely duplicates. A26: the file is a FileInput, so it is at most 2 MB (A21), and it may hold at most 5,000 rows; a readable file with more rows is refused with PW_Error_Mig_Too_Many_Rows, not PW_Error_Mig_Bad_File. A 2 MB file of 5,000 rows stages within this budget. */
   stageFile(input: InputOf<'Import.stageFile'>): Promise<OutputOf<'Import.stageFile'>> {
     return this.transport.invoke('Import.stageFile', input);
   }
@@ -310,6 +310,16 @@ export class ImportClient {
   /** Remove every record one batch created and restore what it updated, from each Import Row's What It Did and Values Before. Works for 7 days after the import. */
   undoImport(input: InputOf<'Import.undoImport'>): Promise<OutputOf<'Import.undoImport'>> {
     return this.transport.invoke('Import.undoImport', input);
+  }
+
+  /** How far one batch has got (A26): the import wizard asks every few seconds while PW_ImportJob runs and shows rows done of the total, then the counts when the batch is Completed or Failed. */
+  getImportBatch(input: InputOf<'Import.getImportBatch'>): Promise<OutputOf<'Import.getImportBatch'>> {
+    return this.transport.invoke('Import.getImportBatch', input);
+  }
+
+  /** Open a batch that was staged and not yet run, so the import wizard can pick it up (A26): a Volunteers for Salesforce migration staged on the Move screen, or a spreadsheet the admin left part way. Answers its preview; the wizard starts at Match columns for a Draft or Mapped batch and at Try 10 rows for a Checked one. A batch that is Importing, Completed, Failed, or Undone is refused with PW_Error_Mig_Already_Run. */
+  openStagedBatch(input: InputOf<'Import.openStagedBatch'>): Promise<OutputOf<'Import.openStagedBatch'>> {
+    return this.transport.invoke('Import.openStagedBatch', input);
   }
 
   /** Check whether Volunteers for Salesforce is installed and count its records, with describe checks only. */
@@ -516,7 +526,7 @@ export class MessagingClient {
     return this.transport.invoke('Messaging.listThreads', input);
   }
 
-  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). */
+  /** A coordinator answers a volunteer by email (template PW_Staff_Reply); the reply is logged on the thread. A21: it sends through Messaging.sendTemplated with the thread's threadRef; PW_Staff_Reply is a conversation template, so the logged Message holds only the reply text, it is never held, and at the daily limit it fails with PW_Error_Msg_Daily_Limit. A22: 4 SOQL (the user-mode visibility read, the reply context, and the composer's system-mode Contact read) and 2 DML (the sendTemplated insert, and marking the thread's unread Inbound Messages Read only when there are any). A25: marking the Inbound Messages Read goes through PW_MessagingInboxSystem, after the user-mode visibility read, because Messages are never shared and a coordinator cannot edit an Inbound Message they do not own. */
   replyToVolunteer(input: InputOf<'Messaging.replyToVolunteer'>): Promise<OutputOf<'Messaging.replyToVolunteer'>> {
     return this.transport.invoke('Messaging.replyToVolunteer', input);
   }
@@ -597,7 +607,7 @@ export class ProviderSlotsClient {
     return this.transport.invoke('ProviderSlots.configureSlot', input);
   }
 
-  /** Send a test request through a slot and report whether a result came back. */
+  /** Send a test request through a slot and report whether a result came back. A25: publishing the test PW_Provider_Request__e with EventBus.publish counts as 1 DML. */
   sendTestRequest(input: InputOf<'ProviderSlots.sendTestRequest'>): Promise<OutputOf<'ProviderSlots.sendTestRequest'>> {
     return this.transport.invoke('ProviderSlots.sendTestRequest', input);
   }
@@ -867,7 +877,7 @@ export class ShiftGenerationClient {
     return this.transport.invoke('ShiftGeneration.publishProgram', input);
   }
 
-  /** Programs with their staffing at a glance (Programs list, wizards' first step). */
+  /** Programs with their staffing at a glance (Programs list, wizards' first step). A25: openSpots counts upcoming shifts only, and hoursToDate counts past Completed shifts only (see ProgramView). */
   listPrograms(input: InputOf<'ShiftGeneration.listPrograms'>): Promise<OutputOf<'ShiftGeneration.listPrograms'>> {
     return this.transport.invoke('ShiftGeneration.listPrograms', input);
   }

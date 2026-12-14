@@ -96,7 +96,10 @@ global with sharing class PW_ConsoleHoursResource {
     /**
      * The JSON body of Hours.logHours: staff log hours for one or more people. Staff-logged hours
      * are saved Approved (Approved By and Approved On set), and the people's totals are brought up
-     * to date through recalculateTotals. A date in the future answers PW_Error_Validation.
+     * to date through recalculateTotals. A date in the future answers PW_Error_Validation. A28:
+     * hours past dailyHoursLimit for a person and day, counting the Completed Assignments and Time
+     * Entries already on that day (PW_HoursRules), are still refused with
+     * PW_Error_Hrs_Hours_Too_High; only a kiosk check-out caps them instead.
      *
      * Callers: staff. Budget: 8 SOQL, 2 DML, 2000 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Too_Many, PW_Error_Hrs_Hours_Too_High.
@@ -115,19 +118,24 @@ global with sharing class PW_ConsoleHoursResource {
 
     /**
      * The JSON body of Hours.getHoursTotals: totals for people (Volunteer 360 header, volunteer
-     * summary card).
+     * summary card). A26: with the optional range it also answers rangeHours, rangeValueOfTime, and
+     * rangeShifts from the person's Approved hours on Completed Assignments and Approved Time
+     * Entries dated in the range, start and end included (two aggregate queries); without one those
+     * fields are blank and the rest is unchanged. A27: the range totals come from
+     * PW_HoursTotalsAggregate, the one place the hours rule lives, which sumHours also uses.
      *
-     * Callers: staff, lwc. Budget: 2 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
+     * Callers: staff, lwc. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Too_Many.
      */
     public class GetHoursTotalsCall implements PW_ContractSupport.Call {
         public List<Id> contactIds;
+        public PW_DateRangeDto range;
 
         /**
          * Calls Hours.getHoursTotals.
          * @return the operation result
          */
         public Object call() {
-            return PW_HoursServices.entry().getHoursTotals(contactIds);
+            return PW_HoursServices.entry().getHoursTotals(contactIds, range);
         }
     }
 

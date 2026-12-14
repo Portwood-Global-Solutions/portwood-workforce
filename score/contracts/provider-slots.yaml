@@ -232,7 +232,8 @@ operations:
     budget: { soql: 2, dml: 0, cpuMs: 1500 }
   sendTestRequest:
     part: Slots
-    summary: Send a test request through a slot and report whether a result came back.
+    summary: >-
+      Send a test request through a slot and report whether a result came back. A25: publishing the test PW_Provider_Request__e with EventBus.publish counts as 1 DML.
     callers: [staff]
     exposure: [aura]
     inputs:
@@ -242,7 +243,7 @@ operations:
     reads: [ProviderAdapter]
     writes: []
     publishes: [ProviderRequest]
-    budget: { soql: 2, dml: 0, cpuMs: 1500 }
+    budget: { soql: 2, dml: 1, cpuMs: 1500 }
   requestBackgroundChecks:
     part: Checks
     summary: >-

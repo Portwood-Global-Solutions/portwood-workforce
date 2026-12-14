@@ -251,6 +251,7 @@ cards:
       - CON-001
       - CON-002
       - CON-004
+      - CON-006
     files: []
     test_files: []
     read_only:
@@ -259,6 +260,7 @@ cards:
       - CON-001
       - CON-002
       - CON-004
+      - CON-006
     acceptance:
       feature: score/acceptance/con.feature
       scenarios: []
@@ -267,6 +269,7 @@ cards:
         - 'CON-001: tests written apart from the code (routes.test.tsx, ConsoleLayout.test.tsx, navigation.test.ts, console.test.tsx, ApiProvider.test.tsx); regression scripts tests/regression/ui/con/CON-001.spec.ts and tests/regression/api/con/CON-001.spec.ts pass every scenario, with no fixme; the article find-your-way-around-the-console with a screenshot of every step'
         - 'CON-002: tests written apart from the code (services.test.ts, draftAdapter.test.ts); regression scripts tests/regression/ui/con/CON-002.spec.ts and tests/regression/api/con/CON-002.spec.ts pass every scenario, with no fixme; the article pick-up-a-wizard-where-you-stopped with a screenshot of every step'
         - 'CON-004: tests written apart from the code (Wizard.test.tsx, engine.test.ts, and the tests for the error mapper); regression scripts tests/regression/ui/con/CON-004.spec.ts pass every scenario, with no fixme'
+        - 'CON-006: tests written apart from the code (onNext.test.tsx); regression scripts tests/regression/ui/con/CON-006.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -275,7 +278,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 1200
+      changed_lines: 1600
   - id: CON-004
     title: 'Wizard engine: labeled publish errors and custom step content'
     section: platform
@@ -411,6 +414,72 @@ cards:
       guest: []
       blue_button: []
       regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: CON-006
+    title: 'Wizard engine: an async onNext hook and a main button label per wizard'
+    section: platform
+    effort: xhigh
+    user_facing: false
+    goal: "A26, from MIG-003 and MIG-004. In the shared wizard engine (src/wizard): (1) WizardStep gets an
+      optional async onNext(answers, context) that runs when the blue button is pressed on that step, after the
+      step's checks pass. While it runs, the blue button shows it is busy (aria-busy, the catalog's working
+      words) and ignores more presses, and Back and Stop wait. When it resolves, the answers it returns are
+      merged in (never over an answer the person gave on a later step) and the wizard moves on, so the next
+      step can show the result (MIG-003 runs its 10-row trial this way). When it fails, the wizard stays on
+      the step and shows the message the way Publish errors show (CON-004: apiErrorMessage for a label key,
+      common.wizard.publishFailed without one), keeping every answer. (2) WizardDefinition gets an optional
+      publishLabelKey, the label of the review step's blue button, so a wizard can say Start (MIG-004) or
+      Send; without it the button says Publish as now, and the progress list and review sentences use the same
+      word. Both work in the portal through the alias to the Console kit (decision D1). A follow-up of
+      CON-004, in src/wizard; the CON-000 demo wizard script must keep passing."
+    score_slices:
+      - score/contracts/_common.yaml
+      - score/design/tokens.json
+    implements: []
+    consumes: []
+    follows:
+      - CON-004
+    files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/
+    test_files:
+      - force-app/core/main/default/uiBundles/PW_Console/src/wizard/onNext.test.tsx
+      - tests/regression/ui/con/CON-006.spec.ts
+    read_only:
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/generated/
+      - force-app/core/main/default/uiBundles/PW_Console/src/api/mocks/
+      - force-app/core/main/default/uiBundles/PW_Console/src/i18n/
+      - force-app/core/main/default/uiBundles/PW_Console/src/ui/
+      - score/acceptance/con.feature
+    depends_on:
+      - CON-004
+    acceptance:
+      feature: score/acceptance/con.feature
+      scenarios:
+        - A step can run work before the wizard moves on
+        - A step whose work fails stays put with its message
+        - A wizard can name its main button
+    test_plan:
+      unit:
+        - onNext runs only after the step's checks pass; the blue button is busy and ignores a second press;
+          Back and Stop wait until it settles
+        - the answers onNext returns are merged and the next step can read them; an answer the person gave is
+          never overwritten
+        - a failed onNext keeps the step and every answer and shows the message as a refused Publish does
+        - publishLabelKey sets the review step's blue button label; a wizard without it still says Publish
+        - every string comes from the message catalog; no hard-coded text
+      bulk: []
+      negative:
+        - an onNext that never settles can still be left with Stop after 30 seconds, which saves a draft
+        - "keyboard-only: focus stays on the busy button, then moves to the next step's question or to the
+          message; axe finds no WCAG 2.1 AA violations"
+      guest: []
+      blue_button:
+        - the CON-000 demo wizard still reaches the end with required answers only and the blue button only
+        - a wizard with an onNext step reaches Publish with the blue button only
+      regression:
+        ui: tests/regression/ui/con/CON-006.spec.ts
     budget:
       ci_attempts: 3
       changed_lines: 400

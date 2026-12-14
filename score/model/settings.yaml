@@ -223,7 +223,7 @@ objects:
         type: Number(2,0)
         label: Most Hours in a Day
         default: 12
-        help: Hours for one person on one day above this are refused as a likely mistake.
+        help: Hours for one person on one day above this are refused as a likely mistake. A kiosk check-out keeps what fits and leaves it for approval.
       PW_Check_Ins_Per_Hour__c:
         type: Number(4,0)
         label: Self Check-In Tries per Hour
