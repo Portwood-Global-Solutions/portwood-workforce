@@ -6,10 +6,6 @@
  * version it replaces, and nothing else.
  */
 public without sharing class PW_WaiverTemplatesSystem {
-    private PW_WaiverTemplatesSystem() {
-        return;
-    }
-
     /**
      * Saves the published version's status, Activated On, and Text Hash, and the retired versions'
      * status, in one DML statement. Each record carries only Id and the fields to change.
