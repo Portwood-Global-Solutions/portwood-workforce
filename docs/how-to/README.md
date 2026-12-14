@@ -92,6 +92,7 @@ It also fails when a user-facing task card in `score/tasks/*.yaml` (one with `us
 | [Fill a shift](fill-a-shift.md) | coordinator | assignment | 4 |
 | [Find your way around the Console](find-your-way-around-the-console.md) | coordinator | console | 3 |
 | [Import volunteers from a spreadsheet](import-volunteers-from-a-spreadsheet.md) | admin | import | 6 |
+| [Log hours for your ongoing role](log-hours-for-your-ongoing-role.md) | volunteer | placements | 3 |
 | [Make an impact report for funders](make-an-impact-report-for-funders.md) | coordinator | impact | 3 |
 | [Manage shifts on the Calendar](manage-shifts-on-the-calendar.md) | coordinator | scheduling | 5 |
 | [Move from Volunteers for Salesforce](move-from-volunteers-for-salesforce.md) | admin | import | 3 |

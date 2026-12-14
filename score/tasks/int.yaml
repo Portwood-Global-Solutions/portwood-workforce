@@ -93,7 +93,7 @@ cards:
       and write through PW_IntakeApplicationsSystem (without sharing, with a header comment), filtered to the
       resolved identity's Contact or what it may act for; the generated PW_GuestIntakeResource already
       resolves the session. Calls Screening.enrollVolunteers, Messaging.sendTemplated through the generated
-      PW_*Services accessors. A22: submitApplication and submitPaperApplication set PW_Matched_Existing__c when the email matched a Contact already in the org; a Multi-Select (Pick some) answer arrives as its choices joined by ; with no spaces, and is saved that way."
+      PW_*Services accessors. A22: submitApplication and submitPaperApplication set PW_Matched_Existing__c when the email matched a Contact already in the org; a Multi-Select (Pick some) answer arrives as its choices joined by ; with no spaces, and is saved that way. A31 (security): Maps To Contact Field is now a restricted picklist of ContactField, so a save of any other value is refused by the platform. The apply path still never trusts the stored value: before an answer fills a Contact field, check the field is in ContactField and skip (and log) any other."
     score_slices:
       - score/contracts/intake.yaml#Applications
       - score/model/people.yaml#Contact
@@ -146,6 +146,7 @@ cards:
         - 'Submit application is refused: Answer every question marked Required'
         - 'Decide applications is refused: Someone already decided this application'
         - Decide applications is refused when a decline has no reason
+        - A question can map only to the Contact fields Portwood fills
     test_plan:
       unit:
         - 'submitApplication: Take a public application; match or create the Contact; the answer is the same
@@ -159,6 +160,8 @@ cards:
           with a magic link; budget 6 SOQL, 3 DML, 3000 ms CPU'
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
+        - 'submitApplication and submitPaperApplication write a mapped answer only when its field is in
+          ContactField; any other stored value is skipped and logged, never written'
       bulk:
         - submitApplication with 200 related records in the org stays within its budget
       negative:

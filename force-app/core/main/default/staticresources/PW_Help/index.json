@@ -744,6 +744,47 @@
         }
       ]
     },
+    "log-hours-for-your-ongoing-role": {
+      "title": "Log hours for your ongoing role",
+      "audience": "volunteer",
+      "module": "placements",
+      "cards": [
+        "PLC-003"
+      ],
+      "prerequisites": [],
+      "next": "index",
+      "resource": "PW_Help_log_hours_for_your_ongoing_role",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open My roles",
+          "instruction": "Click My roles in the portal menu.",
+          "image": "images/log-hours-for-your-ongoing-role/step-01.png",
+          "alt": "Step 1: My roles lists each of your ongoing roles with its days and hours.",
+          "link": "{{site}}/#/my-commitments",
+          "linkLabel": "My roles"
+        },
+        {
+          "number": 2,
+          "title": "Open Log hours",
+          "instruction": "On your role, click Log hours.",
+          "image": "images/log-hours-for-your-ongoing-role/step-02.png",
+          "alt": "Step 2: The Log hours box asks for the day, the hours, and what you did.",
+          "link": "{{site}}/#/my-commitments",
+          "linkLabel": "My roles"
+        },
+        {
+          "number": 3,
+          "title": "Send your hours",
+          "instruction": "Type the hours and what you did, then click Log hours.",
+          "image": "images/log-hours-for-your-ongoing-role/step-03.png",
+          "alt": "Step 3: The Log hours box is filled in and ready to send.",
+          "link": "{{site}}/#/my-commitments",
+          "linkLabel": "My roles"
+        }
+      ]
+    },
     "make-an-impact-report-for-funders": {
       "title": "Make an impact report for funders",
       "audience": "coordinator",
