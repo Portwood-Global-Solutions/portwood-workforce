@@ -33,11 +33,12 @@ public inherited sharing class PW_ChaptersCoreSelector {
 
     /**
      * Reads the chapters on the scorecard, by name.
-     * @param coordinatorId when set, only the chapters this user coordinates; when null, every chapter
+     * @param userId when set, only the chapters this user coordinates or is on the Chapter Staff of; when
+     * null, every chapter
      * @return the chapters
      */
-    public List<PW_Chapter__c> scorecardChapters(Id coordinatorId) {
-        if (coordinatorId == null) {
+    public List<PW_Chapter__c> scorecardChapters(Id userId) {
+        if (userId == null) {
             return [
                 SELECT Id, Name, PW_Region__c, PW_Coordinator__c, PW_Coordinator__r.Name
                 FROM PW_Chapter__c
@@ -46,14 +47,25 @@ public inherited sharing class PW_ChaptersCoreSelector {
                 LIMIT 1000
             ];
         }
-        return [
-            SELECT Id, Name, PW_Region__c, PW_Coordinator__c, PW_Coordinator__r.Name
+        List<PW_Chapter__c> own = new List<PW_Chapter__c>();
+        for (PW_Chapter__c chapter : [
+            SELECT
+                Id,
+                Name,
+                PW_Region__c,
+                PW_Coordinator__c,
+                PW_Coordinator__r.Name,
+                (SELECT Id FROM PW_Staff__r WHERE PW_User__c = :userId LIMIT 1)
             FROM PW_Chapter__c
-            WHERE PW_Coordinator__c = :coordinatorId
             WITH USER_MODE
             ORDER BY Name
             LIMIT 1000
-        ];
+        ]) {
+            if (chapter.PW_Coordinator__c == userId || !chapter.PW_Staff__r.isEmpty()) {
+                own.add(chapter);
+            }
+        }
+        return own;
     }
 
     /**

@@ -15,6 +15,15 @@ public inherited sharing class PW_ChaptersSharingMembers {
     private final Map<Id, Set<Id>> wanted = new Map<Id, Set<Id>>();
 
     /**
+     * The org-wide staff permission set groups, whose users are national staff and members of
+     * PW_All_Staff. listChapters (CHP-013) reads them here so the two rules cannot drift.
+     * @return a copy of the group developer names
+     */
+    public static List<String> staffGroups() {
+        return new List<String>(STAFF_GROUPS);
+    }
+
+    /**
      * Adds the chapters' groups, each with its coordinator and staff.
      * @param chapters chapters with PW_Sharing_Group_Id__c and PW_Coordinator__r.IsActive
      */

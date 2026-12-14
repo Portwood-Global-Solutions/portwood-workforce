@@ -8,6 +8,10 @@
  * active chapters' names and regions; every follow read and write is filtered to the Contact that
  * PW_IdentityResolver resolved, and chapter Ids from the browser are checked against active chapters
  * here before anything is written.
+ *
+ * It also reads the running user's own permission set group assignments, in system mode because no
+ * Portwood permission set grants read on PermissionSetAssignment; listChapters uses the answer to decide
+ * who is national staff, by the same group list as the all-staff group (PW_ChaptersSharingMembers).
  */
 public without sharing class PW_ChaptersCoreSystem {
     /**
@@ -68,5 +72,21 @@ public without sharing class PW_ChaptersCoreSystem {
         if (!added.isEmpty()) {
             Database.insert(added, AccessLevel.SYSTEM_MODE);
         }
+    }
+
+    /**
+     * Whether the running user is national staff: they hold an org-wide staff permission set group, the
+     * same rule that puts users in PW_All_Staff. Reads only the running user's own assignments.
+     * @return true when they see every chapter
+     */
+    public static Boolean isNationalStaff() {
+        Id userId = UserInfo.getUserId();
+        List<String> groupNames = PW_ChaptersSharingMembers.staffGroups();
+        return [
+                SELECT COUNT()
+                FROM PermissionSetAssignment
+                WHERE AssigneeId = :userId AND PermissionSetGroup.DeveloperName IN :groupNames
+                WITH SYSTEM_MODE
+            ] > 0;
     }
 }

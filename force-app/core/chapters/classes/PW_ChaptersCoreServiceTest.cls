@@ -1,4 +1,6 @@
-@IsTest(testFor='ApexClass:PW_ChaptersCoreService, ApexClass:PW_ChaptersCoreViews, ApexClass:PW_ChaptersCoreFollows')
+@IsTest(
+    testFor='ApexClass:PW_ChaptersCoreService, ApexClass:PW_ChaptersCoreViews, ApexClass:PW_ChaptersCoreFollows, ApexClass:PW_ChaptersCoreSystem, ApexClass:PW_ChaptersCoreSelector, ApexClass:PW_ChaptersSharingMembers'
+)
 private class PW_ChaptersCoreServiceTest {
     private static final PW_ChaptersCoreService SERVICE = new PW_ChaptersCoreService();
     private static final String VALIDATION = PW_Exception.LABEL_VALIDATION;
@@ -220,7 +222,7 @@ private class PW_ChaptersCoreServiceTest {
 
             Test.startTest();
             rows = SERVICE.listChapters(null);
-            Assert.isTrue(Limits.getQueries() <= 5, 'listChapters should stay within 5 SOQL queries');
+            Assert.isTrue(Limits.getQueries() <= 6, 'listChapters should stay within 6 SOQL queries');
             Assert.areEqual(0, Limits.getDmlStatements(), 'listChapters should not write');
             Test.stopTest();
 
@@ -257,6 +259,88 @@ private class PW_ChaptersCoreServiceTest {
             List<PW_ChapterViewDto> rows = SERVICE.listChapters(null);
             Assert.areEqual(1, rows.size(), 'Casey sees only the chapter she coordinates');
             Assert.areEqual('North Chapter', rows[0].name, 'It is North Chapter');
+        }
+    }
+
+    @IsTest
+    static void everyOrgWideStaffGroupSeesEveryChapter() {
+        Map<String, User> staff = new Map<String, User>();
+        for (String groupName : PW_ChaptersSharingMembers.staffGroups()) {
+            staff.put(groupName, userWith(new List<String>{ groupName }));
+        }
+        System.runAs(userWith(new List<String>{ 'PW_Admin' })) {
+            chapter('North Chapter', null);
+            chapter('Lakeside Chapter', null);
+        }
+        Test.startTest();
+        for (String groupName : staff.keySet()) {
+            Assert.areEqual(2, chaptersSeenBy(staff.get(groupName)), groupName + ' sees every chapter');
+        }
+        Test.stopTest();
+        Assert.areEqual(5, staff.size(), 'Five org-wide staff groups');
+    }
+
+    private static Integer chaptersSeenBy(User person) {
+        Integer seen;
+        System.runAs(person) {
+            chaptersOn();
+            Integer before = Limits.getQueries();
+            seen = SERVICE.listChapters(null).size();
+            Assert.isTrue(Limits.getQueries() - before <= 6, 'listChapters should stay within 6 SOQL queries');
+        }
+        return seen;
+    }
+
+    @IsTest
+    static void chapterStaffSeeTheirChaptersAndNothingMore() {
+        User casey = userWith(new List<String>{ 'PW_Chapter_Coordinator' });
+        User dana = PW_TestDataFactory.user()
+            .withAccess('PW_Chapter_Coordinator')
+            .withAccess('PW_Grants_Admin_Coord')
+            .insertOne();
+        System.runAs(userWith(new List<String>{ 'PW_Admin' })) {
+            chapter('North Chapter', casey.Id);
+            PW_Chapter__c lakeside = chapter('Lakeside Chapter', null);
+            chapter('River City Chapter', null);
+            PW_TestDataFactoryPrograms.chapterStaff()
+                .put('PW_Chapter__c', lakeside.Id)
+                .put('PW_User__c', dana.Id)
+                .insertOne();
+        }
+        System.runAs(dana) {
+            chaptersOn();
+            Assert.isTrue(Schema.SObjectType.PW_Program__c.isDeletable(), 'Dana may delete programs');
+            Assert.isFalse(PW_ChaptersCoreSystem.isNationalStaff(), 'Dana is not national staff');
+            List<PW_ChapterViewDto> rows = SERVICE.listChapters(null);
+            Assert.areEqual(1, rows.size(), 'Dana sees only the chapter she is staff of');
+            Assert.areEqual('Lakeside Chapter', rows[0].name, 'It is Lakeside Chapter');
+        }
+        System.runAs(casey) {
+            Assert.isFalse(PW_ChaptersCoreSystem.isNationalStaff(), 'Only Casey\'s own assignments count');
+        }
+    }
+
+    @IsTest
+    static void listChaptersTakes200Chapters() {
+        User casey = userWith(new List<String>{ 'PW_Chapter_Coordinator' });
+        User runner = userWith(new List<String>{ 'PW_Admin' });
+        System.runAs(runner) {
+            List<Map<SObjectField, Object>> rows = new List<Map<SObjectField, Object>>();
+            for (Integer index = 0; index < 200; index++) {
+                rows.add(
+                    new Map<SObjectField, Object>{
+                        PW_Chapter__c.PW_Coordinator__c => Math.mod(index, 2) == 0 ? casey.Id : null
+                    }
+                );
+            }
+            PW_TestDataFactoryPrograms.chapter().insertRows(rows);
+        }
+        Test.startTest();
+        Assert.areEqual(200, chaptersSeenBy(runner), 'National staff see all 200');
+        Assert.areEqual(100, chaptersSeenBy(casey), 'Casey sees the 100 she coordinates');
+        Test.stopTest();
+        System.runAs(runner) {
+            Assert.isTrue(Limits.getCpuTime() <= 3000, 'listChapters should stay within 3000 ms of CPU');
         }
     }
 

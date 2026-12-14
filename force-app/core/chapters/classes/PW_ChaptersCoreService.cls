@@ -5,9 +5,10 @@
  * Every operation answers PW_Error_Feature_Off while Chapters On is cleared in Portwood Settings,
  * except listPublicChapters, which answers an empty list (the rule is in PW_ChaptersCoreViews, the
  * portal operations in PW_ChaptersCoreFollows). Staff operations run in user mode through
- * PW_ChaptersCoreSelector. National staff (who may delete programs, with View All) see every chapter's
- * scorecard; a chapter coordinator sees only the chapters they coordinate, and counts only the records
- * chapter sharing gives them. Public and portal operations go through PW_ChaptersCoreSystem, filtered
+ * PW_ChaptersCoreSelector. National staff (users with an org-wide staff permission set group, the same
+ * rule as the all-staff group, A29) see every chapter's scorecard; anyone else, such as a Chapter
+ * Coordinator, sees only the chapters they coordinate or are on the Chapter Staff of, and counts only the
+ * records chapter sharing gives them. Public and portal operations go through PW_ChaptersCoreSystem, filtered
  * to active chapters and the signed-in volunteer's own follows. Sharing is left to the Sharing part:
  * saveChapter calls recalculateSharing and assignToChapter calls shareChapterRecords.
  */
@@ -50,7 +51,7 @@ public with sharing class PW_ChaptersCoreService implements PW_IChaptersCoreServ
     public List<PW_ChapterViewDto> listChapters(PW_DateRangeDto range) {
         PW_ChaptersCoreViews.requireChaptersOn();
         List<Datetime> window = PW_ChaptersCoreViews.window(range);
-        Boolean national = Schema.SObjectType.PW_Program__c.isDeletable();
+        Boolean national = PW_ChaptersCoreSystem.isNationalStaff();
         List<PW_Chapter__c> chapters = selector.scorecardChapters(national ? null : UserInfo.getUserId());
         Set<Id> chapterIds = new Map<Id, PW_Chapter__c>(chapters).keySet();
         Map<String, Map<Id, Decimal>> totals = new Map<String, Map<Id, Decimal>>{
