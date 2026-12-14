@@ -340,6 +340,58 @@ const index = {
         }
       ]
     },
+    "create-a-waiver": {
+      "title": "Create a waiver",
+      "audience": "coordinator",
+      "module": "waivers",
+      "cards": [
+        "WVR-003"
+      ],
+      "prerequisites": [
+        "start-a-new-program"
+      ],
+      "next": "index",
+      "resource": "PW_Help_create_a_waiver",
+      "page": "article.html",
+      "steps": [
+        {
+          "number": 1,
+          "title": "Open Waivers",
+          "instruction": "Click People, then Waivers, then New waiver, type a name, and click Next.",
+          "image": "images/create-a-waiver/step-01.png",
+          "alt": "Step 1: The New waiver steps ask for the name of the waiver.",
+          "link": "/app/c__PW_Console#/waivers",
+          "linkLabel": "Waivers"
+        },
+        {
+          "number": 2,
+          "title": "Type the text",
+          "instruction": "Type what the waiver says and click Next.",
+          "image": "images/create-a-waiver/step-02.png",
+          "alt": "Step 2: The New waiver steps ask for the text of the waiver.",
+          "link": "/app/c__PW_Console#/waivers/new",
+          "linkLabel": "New waiver"
+        },
+        {
+          "number": 3,
+          "title": "Pick who signs and how often",
+          "instruction": "Check each program whose people must sign, and click Next.",
+          "image": "images/create-a-waiver/step-03.png",
+          "alt": "Step 3: The New waiver steps list your programs with a box to check for each one.",
+          "link": "/app/c__PW_Console#/waivers/new",
+          "linkLabel": "New waiver"
+        },
+        {
+          "number": 4,
+          "title": "Preview and activate",
+          "instruction": "Read the preview and click Publish to put the waiver in use.",
+          "image": "images/create-a-waiver/step-04.png",
+          "alt": "Step 4: The last step lists your answers and shows the waiver text as people will read it.",
+          "link": "/app/c__PW_Console#/waivers/new",
+          "linkLabel": "New waiver"
+        }
+      ]
+    },
     "create-an-event": {
       "title": "Create an event",
       "audience": "coordinator",
@@ -1263,6 +1315,26 @@ const index = {
       },
       {
         "slug": "build-a-training-course",
+        "step": 4
+      }
+    ],
+    "/app/c__PW_Console#/waivers": [
+      {
+        "slug": "create-a-waiver",
+        "step": 1
+      }
+    ],
+    "/app/c__PW_Console#/waivers/new": [
+      {
+        "slug": "create-a-waiver",
+        "step": 2
+      },
+      {
+        "slug": "create-a-waiver",
+        "step": 3
+      },
+      {
+        "slug": "create-a-waiver",
         "step": 4
       }
     ],
