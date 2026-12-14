@@ -41,6 +41,21 @@ common.shell.help.title:
   en: Help
   es: Ayuda
   note: Heading of the help panel.
+common.shell.menu.open:
+  en: Menu
+  es: Menú
+  es_review: true
+  note: Button on phones that opens the main menu.
+common.shell.menu.close:
+  en: Close menu
+  es: Cerrar el menú
+  es_review: true
+  note: The same button once the phone menu is open.
+common.shell.subnav.label:
+  en: '{section} pages'
+  es: 'Páginas de {section}'
+  es_review: true
+  note: Name of the row of links under the menu for the section on screen, such as "Shifts pages".
 
 # Help
 common.help.link:

@@ -1,0 +1,48 @@
+/* Swaps and cover: the tabs, the action bars, and the status filters. */
+.pw-swaps-coverage__tabs {
+  display: flex;
+  gap: var(--pw-space-2);
+  margin: var(--pw-space-4) 0;
+  border-bottom: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
+}
+
+.pw-swaps-coverage__tab {
+  padding: var(--pw-space-2) var(--pw-space-4);
+  border: 0;
+  border-bottom: var(--pw-border-width-thick) solid transparent;
+  background: none;
+  color: var(--pw-color-text-default);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pw-swaps-coverage__tab[aria-selected='true'] {
+  border-bottom-color: var(--pw-color-border-selected);
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-swaps-coverage__tab:focus-visible {
+  outline: var(--pw-focus-ring-width) solid var(--pw-color-focus-ring);
+  outline-offset: var(--pw-focus-ring-offset);
+}
+
+.pw-swaps-coverage__bar,
+.pw-swaps-coverage__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+  margin: var(--pw-space-4) 0;
+  padding: 0;
+  border: 0;
+}
+
+.pw-swaps-coverage__filters legend {
+  margin-bottom: var(--pw-space-2);
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-swaps-coverage__row-error {
+  display: block;
+  color: var(--pw-color-status-danger-text);
+}

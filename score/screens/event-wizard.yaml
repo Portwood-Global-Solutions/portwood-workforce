@@ -1,0 +1,58 @@
+# Screen: Events and the New event wizard (card EVT-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/event-wizard/
+key: event-wizard
+card: EVT-004
+labels: score/labels/event-wizard.yaml
+article: create-an-event
+routes:
+  - path: /events
+    title: events.list.title
+    kind: list
+    menu: { section: events, label: events.list.title, icon: list }
+    calls: [EventRegistration.listEvents]
+    shows: Events from today through 90 days ahead, 25 a page, soonest or latest first, with status and how many signed up.
+  - path: /events/new
+    title: events.wizard.title
+    kind: wizard
+    wizard: evt-event-wizard
+    menu: { section: events, label: events.menu.new, icon: add }
+    calls:
+      [
+        ShiftGeneration.listPrograms,
+        ProviderSlots.getSlotStatuses,
+        EventRegistration.saveEventDraft,
+        EventRegistration.publishEvent
+      ]
+    steps:
+      - {
+          id: program,
+          field: programId,
+          required: true,
+          checks: [only Active programs are offered],
+          default: the only Active program
+        }
+      - { id: name, field: name, required: true }
+      - {
+          id: when,
+          fields: [date, start, end],
+          required: true,
+          default: 10:00 to 12:00,
+          checks: [ends after it starts]
+        }
+      - { id: who, field: eventType, default: Attendee }
+      - { id: sessions, field: sessions, checks: [one part a line, at most 80 letters each] }
+      - {
+          id: tickets,
+          fields: [ticketName, price, spots],
+          default: one free ticket named General (D5),
+          checks: [a paid ticket needs the Payment slot ready]
+        }
+      - { id: review, publish: [saveEventDraft, publishEvent] }
+    stop: Saves the event as a Draft (saveEventDraft) once it has a program, name, time, and ticket, then the wizard draft with its id.
+    errors:
+      PW_Error_Validation: name
+      PW_Error_Shf_Ends_Before_Start: when
+      PW_Error_Evt_No_Tickets: tickets
+      PW_Error_Prv_Slot_Not_Ready: tickets
+      PW_Error_Not_Found: review
+    whats_next: [the event's public page, /events]

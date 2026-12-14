@@ -1,0 +1,48 @@
+# Words of the in-app help pages (DES-003): the list of every article at
+# #/help and one article at #/help/<slug>. The help panel uses common.yaml.
+
+help.index.title:
+  en: Help
+  es: Ayuda
+  es_review: true
+  note: Title of the page that lists every help article.
+help.index.intro:
+  en: Each page shows one task, step by step, with a picture of each step.
+  es: Cada página muestra una tarea, paso a paso, con una imagen de cada paso.
+  es_review: true
+  note: Intro under the help list title.
+help.index.caption:
+  en: Help pages
+  es: Páginas de ayuda
+  es_review: true
+  note: Name of the list of help pages, for screen readers.
+help.index.empty:
+  en: There are no help pages yet.
+  es: Todavía no hay páginas de ayuda.
+  es_review: true
+  note: Shown when the help list is empty.
+help.article.eyebrow:
+  en: Help
+  es: Ayuda
+  es_review: true
+  note: Small line above an article's title.
+help.article.steps:
+  en: '{count} steps'
+  es: '{count} pasos'
+  es_review: true
+  note: How many steps an article has, beside its name in the list.
+help.article.missing:
+  en: We can't find that help page.
+  es: No encontramos esa página de ayuda.
+  es_review: true
+  note: Shown when the address names an article that does not exist.
+help.article.all:
+  en: All help pages
+  es: Todas las páginas de ayuda
+  es_review: true
+  note: Link back to the list of every help article.
+help.article.next:
+  en: 'Next: {title}'
+  es: 'Siguiente: {title}'
+  es_review: true
+  note: Link to the article to read after this one.

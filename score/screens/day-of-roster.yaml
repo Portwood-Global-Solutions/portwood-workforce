@@ -1,0 +1,36 @@
+# Screen: Today, the day-of roster and the Close out wizard (card HRS-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/day-of-roster/
+key: day-of-roster
+card: HRS-004
+labels: score/labels/day-of-roster.yaml
+article: check-people-in-on-the-day
+routes:
+  - path: /today
+    title: dayOfRoster.title
+    kind: list
+    wizard: hrs-close-out
+    menu: { section: hours, label: dayOfRoster.title, icon: check }
+    calls:
+      [
+        ShiftGeneration.listCalendar,
+        Assignment.listShiftRoster,
+        Hours.applyRosterActions,
+        Hours.addWalkIn,
+        Hours.closeOutShift
+      ]
+    shows: >-
+      The day's shifts (today by default, ?shift=<id> picks one), then the roster, 25 a page, sorted
+      by name, with Check in, Check out, Did not come, and Undo on each row. Add walk-in opens a box;
+      Close out shift opens the wizard.
+    steps:
+      - { id: came, field: came_<assignmentId>, default: checked for Here now and Done }
+      - { id: note, field: note, required: false }
+      - { id: review, publish: [closeOutShift] }
+    stop: Saves the wizard draft with the shift id; Home opens it at /today?draft=<id>.
+    errors:
+      PW_Error_Hrs_Shift_Not_Today: roster (before the wizard opens) and review
+      PW_Error_Hrs_Not_Checked_In: roster
+      PW_Error_Too_Many: roster
+      PW_Error_Validation: walk-in box and review
+      PW_Error_Not_Found: roster and review
+    whats_next: [/today]

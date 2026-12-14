@@ -9,7 +9,9 @@
 //   - a scenario has no @card: tag,
 //   - a @card: tag names a card that does not exist,
 //   - a scenario a card names is not tagged with that card,
-//   - a feature file repeats a scenario name.
+//   - a feature file repeats a scenario name,
+//   - a Console link is not {{org}}/app/c__PW_Console#/<route> (/lightning/n/PW_Console and
+//     /lightning/app/c__PW_Console show Lightning's "no navigation items" page, not the Console).
 // Conventions are in score/acceptance/README.md.
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -20,6 +22,9 @@ import { parse } from 'yaml';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TASKS_DIR = join(ROOT, 'score', 'tasks');
 const ACCEPTANCE_DIR = join(ROOT, 'score', 'acceptance');
+
+/** Console links that do not open the UI bundle; the only shape that does is {{org}}/app/c__PW_Console#/. */
+const WRONG_CONSOLE_LINK = /\/lightning\/(?:n\/PW_Console|app\/c__PW_Console)/;
 
 interface Card {
     id: string;
@@ -132,7 +137,16 @@ function main(): number {
             byFeature.set(path, []);
             continue;
         }
-        const scenarios = parseFeature(readFileSync(full, 'utf8'));
+        const text = readFileSync(full, 'utf8');
+        text.split(/\r?\n/).forEach((line, index) => {
+            if (WRONG_CONSOLE_LINK.test(line)) {
+                problems.push(
+                    `${path}:${index + 1}: a Console link must be {{org}}/app/c__PW_Console#/<route>; ` +
+                        '/lightning/n/PW_Console and /lightning/app/c__PW_Console do not open the Console'
+                );
+            }
+        });
+        const scenarios = parseFeature(text);
         byFeature.set(path, scenarios);
         const seen = new Set<string>();
         for (const scenario of scenarios) {
