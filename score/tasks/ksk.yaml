@@ -645,6 +645,7 @@ cards:
     read_only:
       - score/acceptance/ksk.feature
     depends_on:
+      - PLT-012
       - KSK-001
       - KSK-002
       - KSK-003

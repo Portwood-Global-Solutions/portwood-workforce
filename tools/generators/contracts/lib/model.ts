@@ -102,6 +102,8 @@ export interface Operation {
     callers: Caller[];
     exposure: Exposure[];
     invocable?: string;
+    /** Staff accesses whose permission sets get class access to the invocable action, for Flows they run (A31). */
+    flowUsers?: string[];
     rest?: string;
     cacheable: boolean;
     inputs: Field[];
@@ -121,6 +123,14 @@ export interface Job {
     schedule: string;
     calls: string;
     batchSize?: number;
+}
+
+/** A before-save trigger that refuses changes made outside Portwood code (A32). */
+export interface Guard {
+    name: string;
+    object: string;
+    error: string;
+    summary: string;
 }
 
 export interface Part {
@@ -166,6 +176,7 @@ export interface Contract {
     errors: Record<string, string>;
     operations: Operation[];
     jobs: Job[];
+    guards: Guard[];
     providers: Provider[];
 }
 
@@ -346,6 +357,9 @@ function parseOperation(
     if (typeof spec.invocable === 'string') {
         op.invocable = spec.invocable;
     }
+    if (spec.flowUsers !== undefined) {
+        op.flowUsers = asStringList(spec.flowUsers);
+    }
     if (typeof spec.rest === 'string') {
         op.rest = spec.rest;
     }
@@ -394,6 +408,11 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
             job.batchSize = body.batchSize;
         }
         return job;
+    });
+    const guards: Guard[] = Object.entries(asRecord(doc.guards)).map(([name, spec]) => {
+        const body = asRecord(spec);
+        const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+        return { name, object: text(body.object), error: text(body.error), summary: text(body.summary) };
     });
     const providers: Provider[] = Object.entries(asRecord(doc.providers)).map(([name, spec]) => {
         const body = asRecord(spec);
@@ -452,6 +471,7 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         errors,
         operations,
         jobs,
+        guards,
         providers
     };
 }

@@ -19,6 +19,7 @@ global with sharing class PW_ConsoleGroupsResource {
         'addMembers' => AddMembersCall.class,
         'listGroups' => ListGroupsCall.class,
         'getGroup' => GetGroupCall.class,
+        'removeMembers' => RemoveMembersCall.class,
         'listTeamDayRequests' => ListTeamDayRequestsCall.class,
         'convertTeamDay' => ConvertTeamDayCall.class,
         'getPartnerReport' => GetPartnerReportCall.class,
@@ -35,7 +36,9 @@ global with sharing class PW_ConsoleGroupsResource {
     }
 
     /**
-     * The JSON body of Groups.saveGroup: save a group or household.
+     * The JSON body of Groups.saveGroup: save a group or household. A22, A35: the leader is
+     * optional. With a leader, the leader is added as a Leader member; with none, the group is
+     * saved with no members and a blank leader name.
      *
      * Callers: staff. Budget: 3 SOQL, 2 DML, 500 ms CPU. Errors: PW_Error_Validation.
      */
@@ -75,7 +78,9 @@ global with sharing class PW_ConsoleGroupsResource {
      * The JSON body of Groups.listGroups: staff list active groups and households with their member
      * counts (the Member Count roll-up), sorted by sortBy: Name (A to Z), Newest, or Largest. At
      * most 2000 groups in one answer; afterGroupId, the groupId of the last group of an earlier
-     * answer, continues after it. Only groups the user can see are listed (user mode).
+     * answer, continues after it. Only groups the user can see are listed (user mode). A35:
+     * hoursThisYear is the group's Hours This Year field, which PW_GroupHoursRollupJob fills each
+     * night; the list reads no Group Member rows, so 2000 groups fit the 2001-row budget.
      *
      * Callers: staff. Budget: 2 SOQL, 0 DML, 1500 ms CPU, 2001 rows. Errors: PW_Error_Validation.
      */
@@ -95,9 +100,11 @@ global with sharing class PW_ConsoleGroupsResource {
     /**
      * The JSON body of Groups.getGroup: one group with its members and whether each one's waiver is
      * current, for staff. A group that does not exist or that the user cannot see answers
-     * PW_Error_Not_Found.
+     * PW_Error_Not_Found. A35: details.hoursThisYear is the group's Hours This Year field, as in
+     * listGroups, so the list and the group agree. A36: the group members card (GRP-009) reads it
+     * to list everyone in the group, before and after a save.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
      */
     public class GetGroupCall implements PW_ContractSupport.Call {
         public Id groupId;
@@ -108,6 +115,28 @@ global with sharing class PW_ConsoleGroupsResource {
          */
         public Object call() {
             return PW_GroupsServices.directory().getGroup(groupId);
+        }
+    }
+
+    /**
+     * The JSON body of Groups.removeMembers: a36: staff take people out of a group from its record
+     * (the group members card). Their Contacts stay. Taking out the group's Leader also clears the
+     * group's Leader. Taking out the last adult of a group that still has a Minor is refused for
+     * that member with PW_Error_Grp_Minor_Needs_Guardian, and a member that is gone or hidden
+     * answers PW_Error_Not_Found; the rest go on, one result per member.
+     *
+     * Callers: staff, lwc. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Not_Found, PW_Error_Grp_Minor_Needs_Guardian.
+     */
+    public class RemoveMembersCall implements PW_ContractSupport.Call {
+        public List<Id> memberIds;
+
+        /**
+         * Calls Groups.removeMembers.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_GroupsServices.roster().removeMembers(memberIds);
         }
     }
 

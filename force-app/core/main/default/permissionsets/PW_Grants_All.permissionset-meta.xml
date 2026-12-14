@@ -203,6 +203,10 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <field>PW_Assignment__c.PW_Payout__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <field>PW_Assignment__c.PW_Reminders_Sent__c</field>
         <readable>true</readable>
     </fieldPermissions>

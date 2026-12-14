@@ -11,9 +11,13 @@
  */
 public interface PW_ISetupWizardService {
     /**
-     * Where Set up Portwood stands.
+     * Where Set up Portwood stands. A34: the ProviderRequests step (setupUrl
+     * /lightning/setup/CdcObjectEnablement/home) is not done when any provider slot has an active
+     * adapter and an Outgoing Provider Request is still unsent after its first retry (Send Attempts
+     * 1 or more, Sent On blank), which means Change Data Capture is not on for that object;
+     * otherwise it is done. It makes no callout and reads one row at most.
      *
-     * Callers: staff. Budget: 7 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
+     * Callers: staff. Budget: 8 SOQL, 0 DML, 1000 ms CPU. Errors: PW_Error_Set_Not_Admin.
      * @return where setup stands.
      */
     PW_SetupStatusDto getSetupStatus();
@@ -29,11 +33,17 @@ public interface PW_ISetupWizardService {
     PW_SettingsSaveResultDto saveOrgProfile(PW_OrgProfileInputDto input);
 
     /**
-     * Check that a Salesforce click (for example turning on Digital Experiences) worked.
+     * Check that a Salesforce click (for example turning on Digital Experiences) worked. A34: the
+     * ProviderRequests step (setupUrl /lightning/setup/CdcObjectEnablement/home) is not done when
+     * any provider slot has an active adapter and an Outgoing Provider Request is still unsent
+     * after its first retry (Send Attempts 1 or more, Sent On blank), which means Change Data
+     * Capture is not on for that object; otherwise it is done. It makes no callout and reads one
+     * row at most. A failed check says, in plain words, to add Outgoing Provider Request in Setup,
+     * Change Data Capture, freeing a slot if all are in use.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 4 SOQL, 0 DML, 500 ms CPU. Errors: PW_Error_Validation.
      * @param stepKey Step key. One of: Organization, SignIn, Features, Sender, FirstProgram,
-     *     FirstWaiver, Portal, Permissions, SampleData, Documents.
+     *     FirstWaiver, Portal, Permissions, SampleData, Documents, ProviderRequests.
      * @return whether a Salesforce click the admin made worked.
      */
     PW_SetupCheckResultDto verifySetupStep(String stepKey);

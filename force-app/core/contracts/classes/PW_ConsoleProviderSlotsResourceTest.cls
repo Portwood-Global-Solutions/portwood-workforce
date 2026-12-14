@@ -180,6 +180,17 @@ private class PW_ConsoleProviderSlotsResourceTest {
     }
 
     @IsTest
+    static void approvePayoutBatchAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('approvePayoutBatch', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'approvePayoutBatch should answer 200');
+            Assert.areEqual(JSON.serialize(new PW_PayoutBatchViewDto()), response.responseBody.toString(), 'approvePayoutBatch should answer with the JSON of its result');
+            Assert.areEqual('approvePayoutBatch', RECORDER.operation, 'The resource should hand approvePayoutBatch to its part');
+        }
+    }
+
+    @IsTest
     static void exportPayoutCsvAnswers() {
         useDoubles();
         System.runAs(runner()) {
@@ -197,7 +208,9 @@ private class PW_ConsoleProviderSlotsResourceTest {
             'PW_Error_Not_Authorized' => 401,
             'PW_Error_Not_Found' => 404,
             'PW_Error_Prv_Bad_Adapter' => 400,
+            'PW_Error_Prv_Bad_Status_Change' => 400,
             'PW_Error_Prv_Needs_Note' => 400,
+            'PW_Error_Prv_Period_Taken' => 400,
             'PW_Error_Prv_Slot_Not_Ready' => 400,
             'PW_Error_Prv_Waiting_Period' => 400,
             'PW_Error_Too_Many' => 400,
@@ -341,6 +354,17 @@ private class PW_ConsoleProviderSlotsResourceTest {
          */
         public PW_PayoutBatchViewDto buildPayoutBatch(PW_DateRangeDto range) {
             return (PW_PayoutBatchViewDto) RECORDER.answer('buildPayoutBatch', new List<Object>{ range }, new PW_PayoutBatchViewDto());
+        }
+
+        /**
+         * Records ProviderSlots.approvePayoutBatch and answers with a sample.
+         * @param batchId Batch id.
+         * @param overLimit Over limit. One of: Hold, Send.
+         * @param note Note. At most 255 characters. Optional.
+         * @return a batch of payouts for a period.
+         */
+        public PW_PayoutBatchViewDto approvePayoutBatch(Id batchId, String overLimit, String note) {
+            return (PW_PayoutBatchViewDto) RECORDER.answer('approvePayoutBatch', new List<Object>{ batchId, overLimit, note }, new PW_PayoutBatchViewDto());
         }
 
         /**

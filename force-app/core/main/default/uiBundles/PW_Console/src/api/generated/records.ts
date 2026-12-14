@@ -431,6 +431,8 @@ export interface AssignmentRecord {
   PW_Survey_Sent_On__c: string | null;
   /** Offline Actions Applied. The keys of check-ins and check-outs made offline that were already applied, so a replay never applies twice. */
   PW_Offline_Refs__c: string | null;
+  /** Stipend Paid In. The payout that paid this shift's Per Hour or Per Shift stipend. A shift with one is never paid again. */
+  PW_Payout__c: SalesforceId | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
   PW_Seed_Ref__c: string | null;
 }
@@ -510,7 +512,7 @@ export const BACKGROUND_CHECK_STATUS_VALUES = [
 /** One Status value on Background Check. */
 export type BackgroundCheckStatus = (typeof BACKGROUND_CHECK_STATUS_VALUES)[number];
 
-/** Background Check (PW_Background_Check__c). One background check and its result. Only safety officers and admins see the result details. */
+/** Background Check (PW_Background_Check__c). One background check and its result. Only safety officers and admins see the result details. A32 (RT-27): Status and Person change only through Portwood code (the trigger PW_BackgroundCheckGuard, PRV-015); the package, provider, consent, and dates are system-managed. */
 export interface BackgroundCheckRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -526,9 +528,9 @@ export interface BackgroundCheckRecord {
   PW_Provider__c: string | null;
   /** Provider Reference. The provider's ID for this check. */
   PW_Provider_Ref__c: string | null;
-  /** Check Package. The kind of check ordered, such as Basic or Driving Record. */
+  /** Check Package. The kind of check ordered, such as Basic or Driving Record. The person's consent is for this package only. */
   PW_Package_Name__c: string | null;
-  /** Authorized On. When the person agreed to the check. */
+  /** Authorized On. When the person agreed to the check. Consent counts for 30 days, and only for this check and its package. */
   PW_Consent_Given_On__c: string | null;
   /** Authorization Form. The signed consent form for the check. */
   PW_Consent_Waiver__c: SalesforceId | null;
@@ -1130,7 +1132,7 @@ export const EXPENSE_CLAIM_STATUS_VALUES = [
 /** One Status value on Expense Claim. */
 export type ExpenseClaimStatus = (typeof EXPENSE_CLAIM_STATUS_VALUES)[number];
 
-/** Expense Claim (PW_Expense_Claim__c). Money a person spent or miles they drove, sent in for repayment with a receipt. */
+/** Expense Claim (PW_Expense_Claim__c). Money a person spent or miles they drove, sent in for repayment with a receipt. A32 (RT-19): Status, Person, and Date change only through Portwood code (the trigger PW_ExpenseClaimGuard, PRV-016); Amount, the receipt, Approved By, and Payout are system-managed. */
 export interface ExpenseClaimRecord {
   /** Record Id. */
   Id: SalesforceId;
@@ -1160,7 +1162,7 @@ export interface ExpenseClaimRecord {
   PW_Approved_By__c: SalesforceId | null;
   /** Decision Note. Why the claim was rejected, or approved when it puts the person over the Yearly Stipend Limit. */
   PW_Decision_Note__c: string | null;
-  /** Payout. The payout that repaid this claim. */
+  /** Payout. The payout that repaid this claim. Cleared by Portwood when that payout fails, so the next batch pays it. */
   PW_Payout__c: SalesforceId | null;
   /** Sample Data Key. Set by the sample data tool. Blank on real records. */
   PW_Seed_Ref__c: string | null;
@@ -1950,7 +1952,9 @@ export interface PaymentRecord {
   PW_Purpose__c: PaymentPurpose;
   /** Amount. The amount paid. */
   PW_Amount__c: number;
-  /** Refunded Amount. How much was refunded, if any. */
+  /** Amount Received. What the payment app says it took. A Paid result must match Amount, and Amount itself never changes. */
+  PW_Paid_Amount__c: number | null;
+  /** Refunded Amount. How much was refunded, if any. Never more than Amount Received. */
   PW_Refunded_Amount__c: number | null;
   /** Status. Set by the payment provider's result. */
   PW_Status__c: PaymentStatus;
@@ -1999,8 +2003,12 @@ export interface PayoutBatchRecord {
   PW_Payout_Count__c: number | null;
   /** Approved By. The staff member who approved the batch. */
   PW_Approved_By__c: SalesforceId | null;
-  /** Approved On. When the batch was approved. */
+  /** Approved On. When the batch was approved. Nothing is sent before this. */
   PW_Approved_On__c: string | null;
+  /** Approval Note. Why payouts over the Yearly Stipend Limit were sent with the batch, when they were. */
+  PW_Approval_Note__c: string | null;
+  /** Covered Period. The period's first and last day, such as 2026-11-01/2026-11-30. Unique, so one period is never built twice. */
+  PW_Covered_Period__c: string | null;
   /** Provider. The adapter that sends the money, such as Manual. */
   PW_Provider__c: string | null;
   /** Provider Reference. The provider's ID for this batch. */
@@ -2255,7 +2263,35 @@ export interface ProviderAdapterMetadata {
   PW_Description__c: string | null;
 }
 
-/** Provider Request (PW_Provider_Request__e). Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action. */
+/** Outgoing Provider Request (PW_Provider_Outbox__c). A provider request Portwood saved to send (A32, RT-21). Change Data Capture is on for this object (A33): its change-event trigger runs as the Automated Process user and calls publishProviderRequests, which turns it into a signed PW_Provider_Request__e, so no person needs Create on the event. */
+export interface ProviderOutboxRecord {
+  /** Record Id. */
+  Id: SalesforceId;
+  /** Request Number */
+  Name: string;
+  /** Owner. */
+  OwnerId: SalesforceId;
+  /** Slot. Background Check, Payment, Donation, or Stipend. */
+  PW_Slot__c: string | null;
+  /** Adapter Name. The adapter that was active for the slot when the request was saved. */
+  PW_Adapter_Name__c: string | null;
+  /** Action. What is asked, such as Order, Checkout, Send, or Test. */
+  PW_Action__c: string | null;
+  /** Record ID. The Portwood record the request is about. Blank for a test request. */
+  PW_Record_Id__c: string | null;
+  /** Correlation ID. The ID the adapter must send back with its result. The record keeps it as its Request ID. */
+  PW_Correlation_Id__c: string | null;
+  /** Details. Extra details for the adapter, as JSON. Never holds card or bank numbers. */
+  PW_Payload_Json__c: string | null;
+  /** Send Attempts. How many times the hourly job asked for this request to be sent again. Above 0 means it was not sent at once, usually because Change Data Capture is not on for this object. */
+  PW_Attempts__c: number | null;
+  /** Sent On. When the signed request was published. Blank means it has not gone yet. */
+  PW_Sent_On__c: string | null;
+  /** Sample Data Key. Set by the sample data tool. Blank on real records. */
+  PW_Seed_Ref__c: string | null;
+}
+
+/** Provider Request (PW_Provider_Request__e). Published when a slot needs outside work, such as ordering a background check. An adapter subscribes and answers through an invocable action. A32 (RT-21), A33: published only by publishProviderRequests, from the Outgoing Provider Request change-event trigger as the Automated Process user, and signed. */
 export interface ProviderRequestEvent {
   /** Slot. Background Check, Payment, Donation, or Stipend. */
   PW_Slot__c: string | null;
@@ -2269,6 +2305,8 @@ export interface ProviderRequestEvent {
   PW_Correlation_Id__c: string | null;
   /** Details. Extra details for the adapter, as JSON. Never holds card or bank numbers. */
   PW_Payload_Json__c: string | null;
+  /** Signature. HMAC-SHA256, in hex, of the slot, adapter name, action, record ID, Correlation ID, and details, joined by new lines, keyed from the org's sign-in pepper. An Apex adapter checks it with PW_ProviderRequestSigner.isValid before it acts. */
+  PW_Signature__c: string | null;
 }
 
 /** Type values on Credential (PW_Qualification__c.PW_Qualification_Type__c). */
@@ -3447,6 +3485,8 @@ export interface VolunteerGroupRecord {
   PW_Account__c: SalesforceId | null;
   /** Members. How many members are on the group's list. */
   PW_Member_Count__c: number | null;
+  /** Hours This Year. The Hours This Year of everyone now in the group, added together. Added up each night. */
+  PW_Hours_This_Year__c: number | null;
   /** Active. Clear this when the group stops signing up together. */
   PW_Active__c: boolean;
   /** Description. Anything staff should know about the group. */
@@ -3768,6 +3808,7 @@ export const OBJECT_API_NAMES = {
   portalSession: "PW_Portal_Session__c",
   program: "PW_Program__c",
   providerAdapter: "PW_Provider_Adapter__mdt",
+  providerOutbox: "PW_Provider_Outbox__c",
   providerRequest: "PW_Provider_Request__e",
   qualification: "PW_Qualification__c",
   quizQuestion: "PW_Quiz_Question__c",

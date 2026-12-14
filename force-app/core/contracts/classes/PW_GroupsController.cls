@@ -42,6 +42,72 @@ public with sharing class PW_GroupsController {
     }
 
     /**
+     * One group with its members and whether each one's waiver is current, for staff. A group that
+     * does not exist or that the user cannot see answers PW_Error_Not_Found. A35:
+     * details.hoursThisYear is the group's Hours This Year field, as in listGroups, so the list and
+     * the group agree. A36: the group members card (GRP-009) reads it to list everyone in the
+     * group, before and after a save.
+     *
+     * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 800 ms CPU. Errors: PW_Error_Not_Found.
+     * @param groupId Group id.
+     * @return one group with its members, for staff (A22).
+     */
+    @AuraEnabled
+    public static PW_GroupDetailDto getGroup(Id groupId) {
+        return (PW_GroupDetailDto) PW_ContractSupport.run(new GetGroupCall(groupId));
+    }
+
+    private class GetGroupCall implements PW_ContractSupport.Call {
+        private final Id groupId;
+
+        GetGroupCall(Id groupId) {
+            this.groupId = groupId;
+        }
+
+        /**
+         * Calls Groups.getGroup.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_GroupsServices.directory().getGroup(groupId);
+        }
+    }
+
+    /**
+     * A36: staff take people out of a group from its record (the group members card). Their
+     * Contacts stay. Taking out the group's Leader also clears the group's Leader. Taking out the
+     * last adult of a group that still has a Minor is refused for that member with
+     * PW_Error_Grp_Minor_Needs_Guardian, and a member that is gone or hidden answers
+     * PW_Error_Not_Found; the rest go on, one result per member.
+     *
+     * Callers: staff, lwc. Budget: 2 SOQL, 2 DML, 1000 ms CPU. Errors: PW_Error_Too_Many,
+     * PW_Error_Not_Found, PW_Error_Grp_Minor_Needs_Guardian.
+     * @param memberIds Member ids. At most 200 items.
+     * @return one entry per item: the outcome for one record in a bulk call. Bulk calls never fail
+     *     as a whole for one bad record.
+     */
+    @AuraEnabled
+    public static List<PW_RecordResultDto> removeMembers(List<Id> memberIds) {
+        return (List<PW_RecordResultDto>) PW_ContractSupport.run(new RemoveMembersCall(memberIds));
+    }
+
+    private class RemoveMembersCall implements PW_ContractSupport.Call {
+        private final List<Id> memberIds;
+
+        RemoveMembersCall(List<Id> memberIds) {
+            this.memberIds = memberIds;
+        }
+
+        /**
+         * Calls Groups.removeMembers.
+         * @return the operation result
+         */
+        public Object call() {
+            return PW_GroupsServices.roster().removeMembers(memberIds);
+        }
+    }
+
+    /**
      * Hours by company and the matching amount each owes.
      *
      * Callers: staff, lwc. Budget: 3 SOQL, 0 DML, 3000 ms CPU, 40000 rows. Errors:

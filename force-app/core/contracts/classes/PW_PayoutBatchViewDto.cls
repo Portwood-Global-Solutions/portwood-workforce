@@ -4,7 +4,7 @@
  *
  * A batch of payouts for a period.
  *
- * Used by ProviderSlots.buildPayoutBatch.
+ * Used by ProviderSlots.buildPayoutBatch, ProviderSlots.approvePayoutBatch.
  */
 public inherited sharing class PW_PayoutBatchViewDto {
     /**

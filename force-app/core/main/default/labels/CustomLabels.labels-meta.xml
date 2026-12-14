@@ -1706,6 +1706,30 @@
         <value>This puts them over the yearly stipend limit. Add a note to approve it.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Prv_No_Mileage_Rule</fullName>
+        <categories>errors-provider-slots</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A mileage claim has no Per Mile Stipend Rule in effect on its date (A32).</shortDescription>
+        <value>Mileage isn't set up for that date. Ask your coordinator.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Prv_Period_Taken</fullName>
+        <categories>errors-provider-slots</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A payout batch for the same period was already built (A32).</shortDescription>
+        <value>Another payout batch already covers that period.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Prv_Portwood_Only</fullName>
+        <categories>errors-provider-slots</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A claim or check field was changed outside Portwood code (A32).</shortDescription>
+        <value>Only Portwood can change this. Use the Portwood screens instead.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Prv_Replayed_Result</fullName>
         <categories>errors-provider-slots</categories>
         <language>en_US</language>
@@ -1736,6 +1760,14 @@
         <protected>false</protected>
         <shortDescription>A provider step was tried before its waiting period ended.</shortDescription>
         <value>The waiting period isn't over yet.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Error_Prv_Wrong_Amount</fullName>
+        <categories>errors-provider-slots</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A payment result's amount is wrong or refunds more than was paid (A32).</shortDescription>
+        <value>That amount doesn't match what Portwood asked for.</value>
     </labels>
     <labels>
         <fullName>PW_Error_Rate_Limited</fullName>
