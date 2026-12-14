@@ -49,26 +49,6 @@ public inherited sharing class PW_GroupsGroupsRules {
     }
 
     /**
-     * The Leader member a saved group needs: none when the group has no leader (A22) or the leader is
-     * already one of its members, otherwise a new Leader member who joins today.
-     * @param groupId the saved group
-     * @param leaderContactId the group's leader, or null
-     * @param memberContactIds the Contacts already in the group
-     * @return the Group Member to save, or null when there is none
-     */
-    public static PW_Group_Member__c leaderMember(Id groupId, Id leaderContactId, Set<Id> memberContactIds) {
-        if (leaderContactId == null || memberContactIds.contains(leaderContactId)) {
-            return null;
-        }
-        return new PW_Group_Member__c(
-            PW_Volunteer_Group__c = groupId,
-            PW_Contact__c = leaderContactId,
-            PW_Member_Type__c = ROLE_LEADER,
-            PW_Joined_On__c = Date.today()
-        );
-    }
-
-    /**
      * Refuses a member list that is empty, too long, or holds a person who is not valid.
      * @param members the people to add
      * @param maxItems the most people one call may add

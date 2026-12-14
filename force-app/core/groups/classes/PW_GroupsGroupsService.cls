@@ -17,8 +17,9 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
 
     /**
      * Saves a group or household. A new group is Active. A group with a leader gets them as a Leader
-     * member, on its first save or a later one; a group with no leader (A22) is saved with no members
-     * and a blank leader name.
+     * member, on its first save or a later one; a leader who is already a member becomes the Leader
+     * member, and whoever led before becomes a Member (A46). A group with no leader (A22) is saved
+     * with no members and a blank leader name.
      * @param draft the group
      * @return the group at a glance
      */
@@ -28,7 +29,7 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
         if (leaderId != null && selector.contactsById(new Set<Id>{ leaderId }).isEmpty()) {
             throw PW_GroupsGroupsRules.notFound('The leader is not a Contact the user can see');
         }
-        Set<Id> memberContactIds = memberContactsOf(draft.groupId);
+        List<PW_Group_Member__c> existingMembers = membersBefore(draft.groupId);
         PW_Volunteer_Group__c record = new PW_Volunteer_Group__c(
             Id = draft.groupId,
             Name = draft.name.trim(),
@@ -41,9 +42,13 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
         }
         try {
             Database.upsert(record, AccessLevel.USER_MODE);
-            PW_Group_Member__c leader = PW_GroupsGroupsRules.leaderMember(record.Id, leaderId, memberContactIds);
-            if (leader != null) {
-                Database.insert(leader, AccessLevel.USER_MODE);
+            List<PW_Group_Member__c> changes = PW_GroupsGroupsLeaders.leaderChanges(
+                record.Id,
+                leaderId,
+                existingMembers
+            );
+            if (!changes.isEmpty()) {
+                Database.upsert(changes, AccessLevel.USER_MODE);
             }
         } catch (DmlException error) {
             throw PW_GroupsGroupsRules.invalid(
@@ -96,7 +101,7 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
      * @return the group and its members
      */
     public PW_MyGroupDto getMyGroup(PW_Identity identity) {
-        return myGroup(PW_GroupsGroupsSystem.groupLedBy(identity), null);
+        return PW_GroupsGroupsPortalReads.myGroup(PW_GroupsGroupsSystem.groupLedBy(identity), 0);
     }
 
     /**
@@ -104,7 +109,9 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
      * the leader is their guardian or manages their household; any other Id answers Not Found. New
      * minors get the leader as their guardian when the leader is an adult, and new people join the
      * household the leader manages. A new person's email that any Contact already uses is refused,
-     * and those refusals are limited per leader (red team RT-39 to RT-41).
+     * and those refusals are limited per leader (red team RT-39 to RT-41). Every new person needs a
+     * birthdate, the role is Member or Minor, and calls that make new people are limited per leader;
+     * existing members are read only for the Contacts the call names (RT-42 to RT-44).
      * @param identity the resolved portal identity
      * @param members the people to add, at most 20
      * @return one entry per person
@@ -112,23 +119,26 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
     public List<PW_GroupMemberViewDto> addMyGroupMembers(PW_Identity identity, List<PW_MemberInputDto> members) {
         PW_Volunteer_Group__c ledGroup = PW_GroupsGroupsSystem.groupLedBy(identity);
         PW_GroupsGroupsRules.checkMembers(members, MAX_PORTAL_MEMBERS);
+        PW_GroupsGroupsPortalRules.checkMembers(members);
         Contact leader = ledGroup.PW_Leader__r;
         Id householdId = leader.PW_Manages_Household__c == true ? leader.AccountId : null;
-        Set<Id> askedIds = PW_GroupsGroupsRules.contactIdsOf(members);
-        askedIds.remove(identity.contactId);
-        Map<Id, Contact> known = PW_GroupsGroupsSystem.contactsInLeaderScope(askedIds, identity.contactId, householdId);
-        if (!known.keySet().containsAll(askedIds)) {
-            throw PW_GroupsGroupsRules.notFound('A member Id is outside the leader\'s group and household');
-        }
+        Map<Id, Contact> known = PW_GroupsGroupsPortalReads.knownInScope(members, identity.contactId, householdId);
         known.put(identity.contactId, leader);
         Id guardianId = PW_GroupsGroupsPortalRules.isAdultLeader(leader) ? identity.contactId : null;
-        PW_GroupsGroupsPlan plan = new PW_GroupsGroupsPlan(ledGroup)
+        PW_GroupsGroupsPlan plan = new PW_GroupsGroupsPlan(
+                ledGroup,
+                PW_GroupsGroupsPortalReads.existingMembersFor(ledGroup, known)
+            )
             .forNewPeople(householdId, guardianId)
             .include(members, known);
         plan.refuseYoungAccounts();
         plan.requireGuardians();
         PW_GroupsGroupsPortalRules.refuseTakenEmails(identity.contactId, members);
-        PW_GroupsGroupsSystem.insertContacts(plan.newContacts());
+        List<Contact> newPeople = plan.newContacts();
+        if (!newPeople.isEmpty()) {
+            PW_GroupsGroupsPortalRules.countNewPeople(identity.contactId);
+        }
+        PW_GroupsGroupsSystem.insertContacts(newPeople);
         PW_GroupsGroupsSystem.insertMembers(plan.newMembers());
         return plan.views(PW_GroupsGroupsSystem.contactsWithCurrentWaiver(plan.contactIds()));
     }
@@ -145,34 +155,23 @@ public with sharing class PW_GroupsGroupsService implements PW_IGroupsGroupsServ
         if (!PW_GroupsGroupsRules.isIdOf(memberId, PW_Group_Member__c.SObjectType)) {
             throw PW_GroupsGroupsRules.invalid('A Group Member Id is required');
         }
-        PW_Group_Member__c target = PW_GroupsGroupsSystem.memberOf(ledGroup, memberId);
+        PW_Group_Member__c target = PW_GroupsGroupsSystem.memberInGroup(ledGroup.Id, memberId);
         if (target.PW_Contact__c == identity.contactId) {
             throw PW_GroupsGroupsRules.invalid('The leader cannot take themselves out of their group');
         }
         PW_GroupsGroupsSystem.deleteMember(target);
-        return myGroup(ledGroup, target.Id);
+        return PW_GroupsGroupsPortalReads.myGroup(ledGroup, 1);
     }
 
-    private Set<Id> memberContactsOf(Id groupId) {
+    private List<PW_Group_Member__c> membersBefore(Id groupId) {
         if (groupId == null) {
-            return new Set<Id>();
+            return new List<PW_Group_Member__c>();
         }
         List<PW_Volunteer_Group__c> existing = selector.groupsWithMembers(new Set<Id>{ groupId });
         if (existing.isEmpty()) {
             throw PW_GroupsGroupsRules.notFound('The group is not one the user can see');
         }
-        return PW_GroupsGroupsViews.contactIdsOf(existing[0].PW_Members__r);
-    }
-
-    private static PW_MyGroupDto myGroup(PW_Volunteer_Group__c ledGroup, Id removedMemberId) {
-        Set<Id> contactIds = PW_GroupsGroupsViews.contactIdsOf(
-            PW_GroupsGroupsViews.membersOf(ledGroup, removedMemberId)
-        );
-        return PW_GroupsGroupsViews.myGroup(
-            ledGroup,
-            removedMemberId,
-            PW_GroupsGroupsSystem.contactsWithCurrentWaiver(contactIds)
-        );
+        return existing[0].PW_Members__r;
     }
 
     private static void insertUserMode(List<SObject> records) {

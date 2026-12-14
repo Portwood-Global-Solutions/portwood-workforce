@@ -32,22 +32,69 @@ public without sharing class PW_GroupsGroupsSystem {
 
     /**
      * Finds a Group Member in the leader's group. One in another group answers exactly as one that
-     * no longer exists, Not Found, with no query to tell them apart (red team RT-41).
-     * @param ledGroup the leader's group, with its members
+     * no longer exists, Not Found, with the same one query (red team RT-41).
+     * @param groupId the leader's group
      * @param memberId the Group Member Id the browser sent
      * @return the Group Member
      */
-    public static PW_Group_Member__c memberOf(PW_Volunteer_Group__c ledGroup, Id memberId) {
-        for (PW_Group_Member__c member : ledGroup.PW_Members__r) {
-            if (member.Id == memberId) {
-                return member;
-            }
+    public static PW_Group_Member__c memberInGroup(Id groupId, Id memberId) {
+        List<PW_Group_Member__c> found = [
+            SELECT Id, PW_Contact__c, PW_Member_Type__c
+            FROM PW_Group_Member__c
+            WHERE Id = :memberId AND PW_Volunteer_Group__c = :groupId
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
+        if (found.isEmpty()) {
+            throw PW_GroupsGroupsRules.notFound('The Group Member is not in the leader\'s group');
         }
-        throw PW_GroupsGroupsRules.notFound('The Group Member is not in the leader\'s group');
+        return found[0];
     }
 
     /**
-     * Reads the active group a Contact leads, newest first, with its members.
+     * Reads a group's members other than its leader, by name, up to a count (A46: a group is never
+     * read whole).
+     * @param groupId the group
+     * @param leaderContactId the leader, whose own rows come with the group
+     * @param maxRows the most members to read
+     * @return the members, by name
+     */
+    public static List<PW_Group_Member__c> otherMembers(Id groupId, Id leaderContactId, Integer maxRows) {
+        return [
+            SELECT
+                Id,
+                PW_Contact__c,
+                PW_Member_Type__c,
+                PW_Contact__r.Name,
+                PW_Contact__r.Birthdate,
+                PW_Contact__r.PW_Guardian__c,
+                PW_Contact__r.PW_Hours_This_Year__c
+            FROM PW_Group_Member__c
+            WHERE PW_Volunteer_Group__c = :groupId AND PW_Contact__c != :leaderContactId
+            WITH SYSTEM_MODE
+            ORDER BY PW_Contact__r.Name ASC, Id ASC
+            LIMIT :maxRows
+        ];
+    }
+
+    /**
+     * Reads a group's members for some Contacts only: the people a call names and their guardians.
+     * @param groupId the group
+     * @param contactIds the Contacts
+     * @return their Group Members in the group
+     */
+    public static List<PW_Group_Member__c> membersFor(Id groupId, Set<Id> contactIds) {
+        return [
+            SELECT Id, PW_Contact__c, PW_Member_Type__c
+            FROM PW_Group_Member__c
+            WHERE PW_Volunteer_Group__c = :groupId AND PW_Contact__c IN :contactIds
+            WITH SYSTEM_MODE
+        ];
+    }
+
+    /**
+     * Reads the active group a Contact leads, newest first, with its member count and only the
+     * leader's own member rows; the other members are read apart, at most 200 (A46).
      * @param leaderContactId the signed-in volunteer's Contact
      * @return the group, or null when the Contact leads no active group
      */
@@ -66,6 +113,8 @@ public without sharing class PW_GroupsGroupsSystem {
                 PW_Leader__r.PW_Manages_Household__c,
                 PW_Account__c,
                 PW_Active__c,
+                PW_Member_Count__c,
+                PW_Hours_This_Year__c,
                 (
                     SELECT
                         Id,
@@ -76,6 +125,7 @@ public without sharing class PW_GroupsGroupsSystem {
                         PW_Contact__r.PW_Guardian__c,
                         PW_Contact__r.PW_Hours_This_Year__c
                     FROM PW_Members__r
+                    WHERE PW_Contact__c = :leaderContactId
                     ORDER BY CreatedDate ASC, Id ASC
                 )
             FROM PW_Volunteer_Group__c

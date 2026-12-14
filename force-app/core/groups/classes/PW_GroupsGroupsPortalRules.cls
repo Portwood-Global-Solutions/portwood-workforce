@@ -1,13 +1,46 @@
 /**
- * The rules only the portal group paths follow (red team RT-39 and RT-40): a new person may not take
- * an email any Contact uses, those refusals are limited per leader, and only an adult leader is made
- * the guardian of the minors they add. Staff paths do not use them.
+ * The rules only the portal group paths follow (red team RT-39 to RT-44): a new person may not take
+ * an email any Contact uses, and those refusals are limited per leader; only an adult leader is made
+ * the guardian of the minors they add; every new person needs a birthdate; the role is Member or
+ * Minor; and calls that make new people are limited per leader. Staff paths do not use them.
  */
 public inherited sharing class PW_GroupsGroupsPortalRules {
     private static final Integer TAKEN_EMAILS_PER_DAY = 5;
     private static final Integer DAY_SECONDS = 86400;
     private static final String TAKEN_EMAIL_RATE_KEY = 'grp:taken-email:contact:';
-    private static final String LABEL_EMAIL_TAKEN = 'PW_Error_Idn_Email_Taken';
+    private static final String LABEL_EMAIL_TAKEN = 'PW_Error_Grp_Email_Taken';
+    private static final String LABEL_BIRTHDATE_NEEDED = 'PW_Error_Grp_Birthdate_Needed';
+    private static final Integer NEW_PEOPLE_CALLS_PER_DAY = 10;
+    @TestVisible
+    private static final String NEW_PEOPLE_RATE_KEY = 'grp:new-people:contact:';
+
+    /**
+     * Refuses what only staff may do or skip: the role Leader (only staff name a group's leader,
+     * through saveGroup), and a new person with no birthdate, so the under-13 and guardian rules
+     * always apply (RT-43, RT-44).
+     * @param members the people to add, already checked by PW_GroupsGroupsRules.checkMembers
+     */
+    public static void checkMembers(List<PW_MemberInputDto> members) {
+        for (PW_MemberInputDto member : members) {
+            if (member.role == PW_GroupsGroupsRules.ROLE_LEADER) {
+                throw PW_GroupsGroupsRules.invalid('Only staff name a group\'s leader');
+            }
+        }
+        for (PW_MemberInputDto member : members) {
+            if (member.contactId == null && member.birthdate == null) {
+                throw PW_Exception.validation(LABEL_BIRTHDATE_NEEDED, 'A new person needs a birthdate');
+            }
+        }
+    }
+
+    /**
+     * Counts a call that makes new people against the leader's day, 10 a day (at most 200 new
+     * people), after every other check has passed (RT-42).
+     * @param leaderId the signed-in leader's Contact
+     */
+    public static void countNewPeople(Id leaderId) {
+        PW_RateLimiter.check(NEW_PEOPLE_RATE_KEY + leaderId, NEW_PEOPLE_CALLS_PER_DAY, DAY_SECONDS);
+    }
 
     /**
      * Says whether a group's leader may be made the guardian of the minors they add: an adult, so
@@ -18,6 +51,16 @@ public inherited sharing class PW_GroupsGroupsPortalRules {
      */
     public static Boolean isAdultLeader(Contact leader) {
         return leader != null && leader.PW_Guardian__c == null && !PW_GroupsGroupsRules.isMinor(leader.Birthdate);
+    }
+
+    /**
+     * Says whether an existing person counts as a minor for want of a Birthdate: one whose Guardian
+     * is set (RT-43).
+     * @param person the Contact, with Birthdate and PW_Guardian__c
+     * @return true when they have no Birthdate and a Guardian
+     */
+    public static Boolean isWardWithNoBirthdate(Contact person) {
+        return person.Id != null && person.Birthdate == null && person.PW_Guardian__c != null;
     }
 
     /**

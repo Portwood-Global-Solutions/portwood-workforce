@@ -597,7 +597,7 @@ private class PW_GroupsGroupsServiceTest {
             views = SERVICE
                 .addMyGroupMembers(
                     signedIn(maria.Id),
-                    new List<PW_MemberInputDto>{ existing(leo.Id, 'Minor'), existing(maria.Id, 'Leader') }
+                    new List<PW_MemberInputDto>{ existing(leo.Id, 'Minor'), existing(maria.Id, 'Member') }
                 );
         }
         Assert.areEqual(2, views.size(), 'Leo and Maria should be listed');

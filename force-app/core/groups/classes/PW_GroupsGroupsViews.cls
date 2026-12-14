@@ -4,37 +4,25 @@
  */
 public inherited sharing class PW_GroupsGroupsViews {
     /**
-     * The group a leader leads, with its members, leaving out one that was just taken out.
-     * @param ledGroup the group, with its members and their Contacts
-     * @param removedMemberId a Group Member to leave out, or null
+     * The group a leader leads, with the members the answer shows (A46: at most 200, the leader
+     * first, then by name). The caller sets details.memberCount to the count of all its members.
+     * @param ledGroup the group, with its leader's name
+     * @param shown the members to list, with their Contacts
      * @param withWaiver the Contacts with a current waiver
      * @return the answer
      */
-    public static PW_MyGroupDto myGroup(PW_Volunteer_Group__c ledGroup, Id removedMemberId, Set<Id> withWaiver) {
-        List<PW_Group_Member__c> members = membersOf(ledGroup, removedMemberId);
+    public static PW_MyGroupDto myGroup(
+        PW_Volunteer_Group__c ledGroup,
+        List<PW_Group_Member__c> shown,
+        Set<Id> withWaiver
+    ) {
         PW_MyGroupDto answer = new PW_MyGroupDto();
-        answer.details = groupView(ledGroup, members);
+        answer.details = groupView(ledGroup, shown);
         answer.members = new List<PW_GroupMemberViewDto>();
-        for (PW_Group_Member__c member : members) {
+        for (PW_Group_Member__c member : shown) {
             answer.members.add(memberView(member, withWaiver));
         }
         return answer;
-    }
-
-    /**
-     * The group's members, leaving out one that was just taken out.
-     * @param ledGroup the group, with its members
-     * @param removedMemberId a Group Member to leave out, or null
-     * @return the members
-     */
-    public static List<PW_Group_Member__c> membersOf(PW_Volunteer_Group__c ledGroup, Id removedMemberId) {
-        List<PW_Group_Member__c> members = new List<PW_Group_Member__c>();
-        for (PW_Group_Member__c member : ledGroup.PW_Members__r) {
-            if (member.Id != removedMemberId) {
-                members.add(member);
-            }
-        }
-        return members;
     }
 
     /**

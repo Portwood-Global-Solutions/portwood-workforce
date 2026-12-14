@@ -11,7 +11,7 @@
     testFor='ApexClass:PW_GroupsGroupsService, ApexClass:PW_GroupsGroupsPortalRules, ApexClass:PW_GroupsGroupsSystem, ApexClass:PW_GroupsGroupsRules'
 )
 private class PW_GroupsGroupsAbuseTest {
-    private static final String EMAIL_TAKEN = 'PW_Error_Idn_Email_Taken';
+    private static final String EMAIL_TAKEN = 'PW_Error_Grp_Email_Taken';
     private static final String NOT_FOUND = 'PW_Error_Not_Found';
     private static final String NEEDS_GUARDIAN = 'PW_Error_Grp_Minor_Needs_Guardian';
     private static final PW_GroupsGroupsService SERVICE = new PW_GroupsGroupsService();
