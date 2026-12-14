@@ -281,3 +281,26 @@ Feature: Platform: identity and sharing
     When PW_JobCatalogTest runs
     Then every test in it passes
     And both jobs are still scheduled, with the same CronTrigger Ids and next run times
+
+  @card:PLT-021 @api
+  Scenario: A deploy goes through while Portwood jobs are scheduled
+    Given "Portwood: PW_IdentityCleanupJob" and "Portwood: PW_HoursRollupJob" are scheduled through the job catalog
+    And PW_HoursRollupJob is not converted yet, so it is still Schedulable
+    When PW_IdentityCleanupJob, PW_HoursRollupJob, PW_HoursServices, PW_IdentitySystem, and PW_JobCatalog are deployed again
+    Then the deploy succeeds
+    And both jobs are still scheduled with the same CronTrigger Ids, and each CronTrigger runs PW_ScheduledWork
+
+  @card:PLT-021 @api @negative
+  Scenario: A scheduled job whose class is gone stops itself
+    Given PW_ScheduledWork is scheduled as "Portwood: PW_NoSuchJob" for the class "PW_NoSuchJob"
+    When it runs
+    Then its CronTrigger is gone
+    And the failure names PW_NoSuchJob, and every other scheduled job is still there
+
+  @card:PLT-022 @api @negative
+  Scenario: A scheduled class that names other Portwood code fails the scan
+    Given a new class PW_NightlyThingJob that implements Schedulable
+    And a PW_ScheduledWork that names PW_ErrorLog
+    When the Code Analyzer scan runs with Portwood's custom checks
+    Then the scan fails, naming both classes and docs/build/job-catalog.md
+    And with PW_NightlyThingJob implementing PW_ScheduledJob and PW_ScheduledWork naming only PW_ScheduledJob, the scan passes
