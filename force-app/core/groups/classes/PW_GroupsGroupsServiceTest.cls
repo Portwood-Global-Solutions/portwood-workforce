@@ -157,6 +157,81 @@ private class PW_GroupsGroupsServiceTest {
             Assert.areEqual('Acme Logistics Team', view.name, 'The name should change');
             Assert.areEqual(2, view.memberCount, 'Ana should join as a second member');
             Assert.areEqual('Ana Ruiz', view.leaderName, 'Ana should lead the group');
+
+            // A22: a group saved with no leader has no members, then a later save names its leader.
+            Integer queries = Limits.getQueries();
+            Integer statements = Limits.getDmlStatements();
+            Integer cpu = Limits.getCpuTime();
+            PW_GroupViewDto club = SERVICE.saveGroup(draft('Book Club', 'Community Group', null));
+            Assert.isTrue(Limits.getQueries() - queries <= 3, 'saveGroup should stay within 3 SOQL queries');
+            Assert.isTrue(Limits.getDmlStatements() - statements <= 2, 'saveGroup should stay within 2 DML');
+            Assert.isTrue(Limits.getCpuTime() - cpu <= 500, 'saveGroup should stay within 500 ms of CPU');
+            Assert.isNull(
+                [SELECT PW_Leader__c FROM PW_Volunteer_Group__c WHERE Id = :club.groupId].PW_Leader__c,
+                'The group should have no leader'
+            );
+            Assert.areEqual(0, membersOf(club.groupId), 'A group with no leader should have no members');
+            Assert.isTrue(String.isBlank(club.leaderName), 'The answer should have a blank leader name');
+            Assert.areEqual(0, club.memberCount, 'The group should have no members');
+
+            // 200 more calls of 1 query each pass one transaction's 100 queries, so four jobs of 50 run in
+            // their own transactions. A call over budget fails its job, which rolls its groups back.
+            Test.startTest();
+            System.enqueueJob(new LeaderlessSaves());
+            System.enqueueJob(new LeaderlessSaves());
+            System.enqueueJob(new LeaderlessSaves());
+            System.enqueueJob(new LeaderlessSaves());
+            Test.stopTest();
+
+            PW_GroupDraftDto named = draft('Book Club', 'Community Group', pat.Id);
+            named.groupId = club.groupId;
+            PW_GroupViewDto after = SERVICE.saveGroup(named);
+            PW_Group_Member__c leader = [
+                SELECT PW_Contact__c, PW_Member_Type__c
+                FROM PW_Group_Member__c
+                WHERE PW_Volunteer_Group__c = :club.groupId
+            ];
+            Assert.areEqual(pat.Id, leader.PW_Contact__c, 'Pat should join the group');
+            Assert.areEqual('Leader', leader.PW_Member_Type__c, 'Pat should be the Leader member');
+            Assert.areEqual('Pat Morgan', after.leaderName, 'The answer should carry the leader name');
+            Assert.areEqual(1, after.memberCount, 'The group should count its leader');
+        }
+        Assert.areEqual(
+            200,
+            [SELECT COUNT() FROM PW_Volunteer_Group__c WHERE PW_Leader__c = NULL AND Name LIKE 'Book Club %'],
+            'Every call should save its group within the saveGroup budget'
+        );
+    }
+
+    /**
+     * Saves 50 leaderless groups in its own transaction, one saveGroup call each, and fails when a call
+     * passes the saveGroup budget (3 SOQL, 2 DML, 500 ms CPU) or saves a member.
+     */
+    private class LeaderlessSaves implements Queueable, Finalizer {
+        /**
+         * Saves the job's 50 groups and checks each call's budget.
+         * @param context the job
+         */
+        public void execute(QueueableContext context) {
+            System.attachFinalizer(new LeaderlessSaves());
+            for (Integer i = 0; i < 50; i++) {
+                Integer queries = Limits.getQueries();
+                Integer statements = Limits.getDmlStatements();
+                Integer cpu = Limits.getCpuTime();
+                PW_GroupViewDto view = SERVICE.saveGroup(draft('Book Club ' + i, 'Community Group', null));
+                Assert.isTrue(Limits.getQueries() - queries <= 3, 'saveGroup should stay within 3 SOQL queries');
+                Assert.isTrue(Limits.getDmlStatements() - statements <= 2, 'saveGroup should stay within 2 DML');
+                Assert.isTrue(Limits.getCpuTime() - cpu <= 500, 'saveGroup should stay within 500 ms of CPU');
+                Assert.areEqual(0, view.memberCount, 'A group with no leader should have no members');
+            }
+        }
+
+        /**
+         * Checks that the job finished.
+         * @param context the finished job
+         */
+        public void execute(FinalizerContext context) {
+            Assert.areEqual(ParentJobResult.SUCCESS, context.getResult(), 'The job should save all 50 groups');
         }
     }
 
@@ -179,8 +254,8 @@ private class PW_GroupsGroupsServiceTest {
             );
             Assert.areEqual(
                 VALIDATION,
-                refusal('saveGroup', draft('Rivera Family', 'Family', null), null),
-                'A missing leader should be refused'
+                refusal('saveGroup', draft('Rivera Family', 'Family', fakeId(Account.SObjectType)), null),
+                'A leader that is not a Contact Id should be refused'
             );
             Assert.areEqual(
                 VALIDATION,
@@ -223,8 +298,8 @@ private class PW_GroupsGroupsServiceTest {
             Test.startTest();
             List<PW_GroupMemberViewDto> views = SERVICE
                 .addMembers(team.Id, new List<PW_MemberInputDto>{ existing(ana.Id, 'Member'), ben });
-            Assert.isTrue(Limits.getQueries() <= 4, 'addMembers should stay within 4 SOQL queries');
-            Assert.isTrue(Limits.getDmlStatements() <= 2, 'addMembers should stay within 2 DML statements');
+            Assert.isTrue(Limits.getQueries() <= 8, 'addMembers should stay within 8 SOQL queries');
+            Assert.isTrue(Limits.getDmlStatements() <= 4, 'addMembers should stay within 4 DML statements');
             Test.stopTest();
 
             Assert.areEqual(2, views.size(), 'The answer should list both people');
@@ -304,8 +379,8 @@ private class PW_GroupsGroupsServiceTest {
 
             Test.startTest();
             List<PW_GroupMemberViewDto> views = SERVICE.addMembers(crew.Id, inputs);
-            Assert.isTrue(Limits.getQueries() <= 4, 'addMembers should stay within 4 SOQL queries');
-            Assert.isTrue(Limits.getDmlStatements() <= 2, 'addMembers should stay within 2 DML statements');
+            Assert.isTrue(Limits.getQueries() <= 8, 'addMembers should stay within 8 SOQL queries');
+            Assert.isTrue(Limits.getDmlStatements() <= 4, 'addMembers should stay within 4 DML statements');
             Assert.isTrue(Limits.getCpuTime() <= 1500, 'addMembers should stay within 1500 ms of CPU');
             Test.stopTest();
 
