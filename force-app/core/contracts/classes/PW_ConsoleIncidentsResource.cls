@@ -33,9 +33,10 @@ global with sharing class PW_ConsoleIncidentsResource {
      * The JSON body of Incidents.reportIncident: file an incident from the Console and tell the
      * safety contacts. The service checks the caller may create Incidents, then saves through
      * PW_IncidentsSafetySystem, because reporters write the private details but cannot read them
-     * back.
+     * back. A23: Location is filled from the Shift's Location, else the Event's, else the draft's
+     * locationId. Its budget counts notifySafetyContacts, which it calls.
      *
-     * Callers: staff. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 10 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Validation,
      * PW_Error_Not_Authorized.
      */
     public class ReportIncidentCall implements PW_ContractSupport.Call {
@@ -70,7 +71,10 @@ global with sharing class PW_ConsoleIncidentsResource {
 
     /**
      * The JSON body of Incidents.updateIncident: the safety officer records follow-up and moves an
-     * incident toward closed.
+     * incident toward closed. A23: it first checks the caller may edit Incidents (a describe check:
+     * safety officers and admins), then reads and saves the incident through
+     * PW_IncidentsSafetySystem, so the safety officer follows up incidents others reported; no
+     * Modify All and no sharing.
      *
      * Callers: staff, lwc. Budget: 2 SOQL, 1 DML, 300 ms CPU. Errors: PW_Error_Not_Found,
      * PW_Error_Validation, PW_Error_Not_Authorized, PW_Error_Inc_Needs_Outcome.
@@ -89,9 +93,12 @@ global with sharing class PW_ConsoleIncidentsResource {
 
     /**
      * The JSON body of Incidents.getSatisfaction: average ratings per program or lead, small groups
-     * hidden.
+     * hidden. A23: a staff user who cannot read Survey Responses (object access) gets
+     * PW_Error_Not_Authorized. The A21 not-yours rule is for portal operations; staff operations
+     * keep Not_Authorized for missing access.
      *
-     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation.
+     * Callers: staff. Budget: 3 SOQL, 0 DML, 1500 ms CPU. Errors: PW_Error_Validation,
+     * PW_Error_Not_Authorized.
      */
     public class GetSatisfactionCall implements PW_ContractSupport.Call {
         public PW_SatisfactionQueryDto query;

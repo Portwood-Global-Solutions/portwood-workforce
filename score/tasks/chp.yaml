@@ -449,7 +449,7 @@ cards:
       a trigger on Chapter Staff whose handler queues PW_ChapterStaffSyncJob, which runs recalculateSharing for
       the changed chapters in its own transaction (GroupMember is a setup object), and have the nightly
       PW_ChapterSharingJob run recalculateSharing for every chapter and the all-staff group before it shares
-      records. Background Checks and Expense Claims join the chapter and all-staff sharing too, by the chapter of their Person (A14).'
+      records. Background Checks and Expense Claims join the chapter and all-staff sharing too, by the chapter of their Person (A14). A25: like Chapters.queueSharing, each trigger chunk enqueues its own PW_ChapterStaffSyncJob for its chapters while Limits.getQueueableJobs() allows, because a Queueable keeps the chapter Ids it was enqueued with; only with none left does it queue nothing and leave the groups to the nightly run.'
     score_slices:
       - score/contracts/chapters.yaml#Sharing
       - score/contracts/chapters.yaml#recalculateSharing
@@ -500,8 +500,9 @@ cards:
           only PW_Chapter_Coordinator; budget 5 SOQL, 3 DML, 3000 ms CPU"
         - 'shareChapterRecords: a record with no chapter, and every record while Chapters is off, has one
           PW_All_Staff__c Edit share with PW_All_Staff, and loses it once it has a chapter; volunteer Contacts are CHP-008 (A15)'
-        - adding or removing a Chapter Staff record queues PW_ChapterStaffSyncJob once per transaction, and the
-          job brings those chapters' groups in step
+        - adding or removing a Chapter Staff record queues a PW_ChapterStaffSyncJob for its chapter, and the job
+          brings those chapters' groups in step; a second trigger chunk in the same transaction queues a second
+          job, and with no Queueable left none is queued and the save still works (A25)
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
@@ -540,7 +541,7 @@ cards:
       no Account is skipped (the share would be saved and give no access); PW_HouseholdJob runs at 01:30,
       before PW_ChapterSharingJob at 02:30, so the nightly run shares them once they have one. A follow-up of
       CHP-005 and CHP-007, in their sharing files. Also implement queueSharing with the Queueable
-      PW_ChapterSharingQueue (one enqueue per transaction), so services can share new and moved records at
+      PW_ChapterSharingQueue (one enqueue per call while a Queueable is left, A25), so services can share new and moved records at
       once; SHF-012 is the first caller.'
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
@@ -589,7 +590,9 @@ cards:
           @IsTest(testFor=...)
       bulk:
         - 200 volunteers with household Accounts are shared in one call within the budget
-        - queueSharing for 200 records enqueues one job, and calling it twice in a transaction still enqueues one
+        - queueSharing for 200 records enqueues one job, and a second call in the same transaction enqueues a
+          second job with its own records, so neither waits for the nightly run (A25)
+        - with no Queueable left, queueSharing answers 0, queues nothing, and does not throw
       negative:
         - a company Account gets a Read share only, so the other Contacts of the company are not opened for
           editing
@@ -601,6 +604,101 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 300
+  - id: CHP-010
+    title: 'Chapters sharing: share screening and training records with staff'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: "A23: Screening Progress is Private and staff have no Modify All, so a coordinator or safety officer could
+      not decide or book a step on a record someone else made, and a Chapter Coordinator saw only their own. Under
+      option A (Modify All stays with admins), share these records Read/Edit like Programs: Volunteer Screening,
+      Reference, Qualification, and Course Enrollment by the chapter of their Person (PW_Contact__c); Screening Plan
+      by its Program's chapter, or its Role's Program's; Course always with PW_All_Staff. The chapter group gets
+      reason PW_Chapter_Member__c; PW_All_Staff gets PW_All_Staff__c for records with no chapter, and for all of them
+      while Chapters is off. The reasons are in score/model. Make shareChapterRecords table-driven, one row per object
+      naming the path to its chapter (or none), so CHP-011 only adds rows. New records reach it without touching each
+      service: write PW_SharingTriggerSupport.queueChanged(List<SObject> rows, Map<Id, SObject> oldRows), called from a
+      one-line after insert and after update trigger per object, which queues inserted rows and rows whose chapter
+      path changed through Chapters.queueSharing (PW_ChaptersServices, 200 at a time). It never throws or blocks the
+      save: when the Chapters service is still a stub, or no Queueable is left (make queueSharing check
+      Limits.getQueueableJobs() first), the nightly run shares them. Make PW_ChapterSharingJob take these objects
+      too, reading only records made or changed since its last good run plus the person records of Contacts whose
+      chapter changed since then, never every row. In a scratch org, check that a portal call as the site guest
+      (Screening.submitReference) queues its share, and record the answer in the pull request; if the guest cannot
+      enqueue, tell the conductor (the nightly run still shares). Tests elsewhere that count queued jobs may now see
+      PW_ChapterSharingQueue: filter by class name. A follow-up of CHP-005, CHP-007, and CHP-008, in their sharing files;
+      build it right after queueSharing (CHP-008), before CHP-009. A25: queueSharing enqueues a run per call while Queueables are left, so each 200-row trigger chunk of a large save gets its own run; expect a second job for the second chunk, not 0. Only with no Queueable left (inside a Queueable that used its one child job) does a chunk answer 0."
+    score_slices:
+      - score/contracts/chapters.yaml#shareChapterRecords
+      - score/contracts/chapters.yaml#queueSharing
+      - score/model/screening.yaml#PW_Volunteer_Screening__c
+      - score/model/training.yaml#PW_Course_Enrollment__c
+    implements: []
+    consumes:
+      - Chapters.queueSharing
+    follows:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+    files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
+      - force-app/core/chapters/classes/PW_SharingTriggerSupport.cls
+      - force-app/core/chapters/triggers/PW_VolunteerScreeningSharing.trigger
+      - force-app/core/chapters/triggers/PW_ReferenceSharing.trigger
+      - force-app/core/chapters/triggers/PW_QualificationSharing.trigger
+      - force-app/core/chapters/triggers/PW_CourseEnrollmentSharing.trigger
+      - force-app/core/chapters/triggers/PW_ScreeningPlanSharing.trigger
+      - force-app/core/chapters/triggers/PW_CourseSharing.trigger
+    test_files:
+      - force-app/core/chapters/classes/PW_SharingTriggerSupportTest.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingRecordsTest.cls
+      - tests/regression/api/chp/CHP-010.spec.ts
+    read_only:
+      - score/contracts/chapters.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/chp.feature
+      - score/contracts/screening.yaml
+      - score/contracts/training.yaml
+    depends_on:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - PLT-002
+    acceptance:
+      feature: score/acceptance/chp.feature
+      scenarios:
+        - A safety officer decides a step on Screening Progress a coordinator made
+        - A Chapter Coordinator sees the screenings of their own chapter only
+        - A reference answered on the public form is shared with staff
+        - Save 200 Screening Progress records and they are shared in one queued job
+    test_plan:
+      unit:
+        - shareChapterRecords shares each of the six objects with the chapter group of its path, or with PW_All_Staff,
+          and moves the share when the path changes
+        - queueChanged queues inserted rows and rows whose chapter path changed, and skips other updates
+        - queueChanged never throws when the Chapters service is a stub or no Queueable is left, and the save goes on
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 Screening Progress records inserted at once are queued in one PW_ChapterSharingQueue job
+        - 400 Screening Progress records inserted at once are queued in two jobs, one per 200-row trigger chunk,
+          so none waits for the nightly run (A25)
+      negative:
+        - inside a Queueable that already used its one child job, the trigger queues nothing and the save still works
+      guest:
+        - the scratch-org check that a site guest save (Screening.submitReference) queues its share, recorded in the
+          pull request
+      blue_button: []
+      regression:
+        api: tests/regression/api/chp/CHP-010.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: CHP-009
     title: 'Chapters service: share Impact Metrics with staff'
     section: service
@@ -613,7 +711,7 @@ cards:
       is off. Extend shareChapterRecords and the nightly PW_ChapterSharingJob to take Impact Metrics (both
       sharing reasons are in score/model/operations.yaml), and call Chapters.queueSharing from IMP-001's
       saveMetric after it inserts a metric or changes its Program, so the share lands in seconds. A follow-up of
-      CHP-008, in its sharing files, and of IMP-001, in PW_ImpactOutcomesService only."
+      CHP-008, in its sharing files, and of IMP-001, in PW_ImpactOutcomesService only. A23: CHP-010 now comes first; add Impact Metrics as a row in its table-driven shareChapterRecords."
     score_slices:
       - score/contracts/chapters.yaml#shareChapterRecords
       - score/model/operations.yaml#PW_Impact_Metric__c
@@ -625,6 +723,7 @@ cards:
       - CHP-007
       - CHP-008
       - IMP-001
+      - CHP-010
     files:
       - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
       - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
@@ -648,6 +747,7 @@ cards:
       - CHP-008
       - IMP-001
       - PLT-002
+      - CHP-010
     acceptance:
       feature: score/acceptance/chp.feature
       scenarios:
@@ -670,6 +770,158 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 200
+  - id: CHP-011
+    title: 'Chapters sharing: share the other records staff change'
+    section: service
+    effort: xhigh
+    user_facing: false
+    goal: "A23 audit: the gap CHP-010 fixes is on every Private or Public Read Only object staff change. Add table rows
+      and triggers (with PW_SharingTriggerSupport) for these, as score/contracts/chapters.yaml says: by the chapter of
+      their Person: Staff Note, Service Requirement, Volunteer Badge, Volunteer Milestone, Volunteer
+      Skill, Availability; Survey Response by its Program's chapter, else its Person's; Shift Swap by the Program of
+      its offered booking's shift; Volunteer Group by its Leader's; Intake Form by its own Chapter, else its Program''s. CHP-012 takes the setup records. Not shared, on purpose: Incident (the safety officer has Modify All; others see what
+      they reported), Message (shift leads, event staff, and safety officers see only what they sent; MSG-002 and
+      MSG-007 reach other messages through system paths), Wizard Draft (each user's own), and objects no staff
+      operation changes (Waiver Acceptance, Payment, Gift, Equipment Loan, Invite). Data Request, Bulk Send, and Kiosk Device are not shared either (sharing would widen who reads them); DRQ-001, MSG-007, and KSK-001 take a checked system path. A follow-up of CHP-010."
+    score_slices:
+      - score/contracts/chapters.yaml#shareChapterRecords
+    implements: []
+    consumes:
+      - Chapters.queueSharing
+    follows:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - CHP-009
+      - CHP-010
+    files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
+      - force-app/core/chapters/triggers/PW_StaffNoteSharing.trigger
+      - force-app/core/chapters/triggers/PW_ServiceRequirementSharing.trigger
+      - force-app/core/chapters/triggers/PW_VolunteerBadgeSharing.trigger
+      - force-app/core/chapters/triggers/PW_VolunteerMilestoneSharing.trigger
+      - force-app/core/chapters/triggers/PW_VolunteerSkillSharing.trigger
+      - force-app/core/chapters/triggers/PW_AvailabilitySharing.trigger
+      - force-app/core/chapters/triggers/PW_SurveyResponseSharing.trigger
+      - force-app/core/chapters/triggers/PW_ShiftSwapSharing.trigger
+      - force-app/core/chapters/triggers/PW_VolunteerGroupSharing.trigger
+      - force-app/core/chapters/triggers/PW_IntakeFormSharing.trigger
+    test_files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingMoreTest.cls
+      - tests/regression/api/chp/CHP-011.spec.ts
+    read_only:
+      - score/contracts/chapters.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/chp.feature
+      - force-app/core/chapters/classes/PW_SharingTriggerSupport.cls
+    depends_on:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - CHP-009
+      - CHP-010
+    acceptance:
+      feature: score/acceptance/chp.feature
+      scenarios:
+        - Any coordinator can change an intake form another coordinator made
+        - A Chapter Coordinator reads the staff notes of their own chapter's volunteers
+        - A coordinator decides a swap a volunteer asked for in the portal
+        - Save 200 Volunteer Skills and they are shared in one queued job
+    test_plan:
+      unit:
+        - shareChapterRecords shares each of the ten objects by its path, or with PW_All_Staff only
+        - Incidents and Messages get no Portwood share
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 Volunteer Skills inserted at once are queued in one PW_ChapterSharingQueue job
+      negative:
+        - a Chapter Coordinator in North cannot read a staff note about a volunteer in South
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/chp/CHP-011.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
+  - id: CHP-012
+    title: 'Chapters sharing: share setup records with all staff'
+    section: service
+    effort: high
+    user_facing: false
+    goal: 'A23 audit: setup records are Public Read Only, so a coordinator could not change a course, template,
+      requirement, tag, chapter, milestone, payout batch, or import batch another coordinator made. Add table rows and
+      triggers (with PW_SharingTriggerSupport) that share each of these Read/Edit with PW_All_Staff only (reason
+      PW_All_Staff__c), whatever the chapter: Waiver Template, Requirement, Tag, Chapter (trigger
+      PW_ChapterRecordSharing), Milestone, Payout Batch, Import Batch. Chapter Coordinators are not in PW_All_Staff, so
+      they still change only the ones they made. A follow-up of CHP-011.'
+    score_slices:
+      - score/contracts/chapters.yaml#shareChapterRecords
+    implements: []
+    consumes:
+      - Chapters.queueSharing
+    follows:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - CHP-009
+      - CHP-010
+      - CHP-011
+    files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingService.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSelector.cls
+      - force-app/core/chapters/classes/PW_ChaptersSharingSystem.cls
+      - force-app/core/chapters/triggers/PW_WaiverTemplateSharing.trigger
+      - force-app/core/chapters/triggers/PW_RequirementSharing.trigger
+      - force-app/core/chapters/triggers/PW_TagSharing.trigger
+      - force-app/core/chapters/triggers/PW_ChapterRecordSharing.trigger
+      - force-app/core/chapters/triggers/PW_MilestoneSharing.trigger
+      - force-app/core/chapters/triggers/PW_PayoutBatchSharing.trigger
+      - force-app/core/chapters/triggers/PW_ImportBatchSharing.trigger
+    test_files:
+      - force-app/core/chapters/classes/PW_ChaptersSharingSetupTest.cls
+      - tests/regression/api/chp/CHP-012.spec.ts
+    read_only:
+      - score/contracts/chapters.yaml
+      - force-app/core/contracts/classes/
+      - force-app/core/main/default/classes/PW_Exception.cls
+      - force-app/core/main/default/classes/PW_ErrorLog.cls
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/chp.feature
+      - force-app/core/chapters/classes/PW_SharingTriggerSupport.cls
+    depends_on:
+      - CHP-005
+      - CHP-007
+      - CHP-008
+      - CHP-009
+      - CHP-010
+      - CHP-011
+    acceptance:
+      feature: score/acceptance/chp.feature
+      scenarios:
+        - Any coordinator can change a waiver template another coordinator made
+        - Save 200 tags and they are shared in one queued job
+    test_plan:
+      unit:
+        - shareChapterRecords shares each of the seven setup objects with PW_All_Staff only, never a chapter group
+        - every test class gets its records from PW_TestDataFactory and names the classes it tests in
+          @IsTest(testFor=...)
+      bulk:
+        - 200 Tags inserted at once are queued in one PW_ChapterSharingQueue job
+      negative:
+        - a Chapter Coordinator cannot change a requirement a coordinator made
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/chp/CHP-012.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 400
   - id: CHP-006
     title: 'Catch up the CHP cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -690,6 +942,9 @@ cards:
       - CHP-007
       - CHP-008
       - CHP-009
+      - CHP-010
+      - CHP-011
+      - CHP-012
     files: []
     test_files: []
     read_only:
@@ -703,6 +958,9 @@ cards:
       - CHP-007
       - CHP-008
       - CHP-009
+      - CHP-010
+      - CHP-011
+      - CHP-012
     acceptance:
       feature: score/acceptance/chp.feature
       scenarios: []
@@ -716,6 +974,9 @@ cards:
         - 'CHP-007: tests written apart from the code (PW_ChapterStaffSyncJobTest.cls, PW_ChapterStaffTriggerHandlerTest.cls, PW_ChaptersSharingServiceTest.cls); regression scripts tests/regression/api/chp/CHP-007.spec.ts pass every scenario, with no fixme; a red team pass over who can read and change what'
         - 'CHP-008: tests written apart from the code (PW_ChaptersSharingServiceTest.cls, PW_ChapterSharingQueueTest.cls); regression scripts tests/regression/api/chp/CHP-008.spec.ts pass every scenario, with no fixme, in a scratch org with Controlled by Parent and one with Private Contact sharing'
         - 'CHP-009: tests written apart from the code (PW_ChaptersSharingServiceTest.cls, PW_ImpactOutcomesServiceTest.cls); regression scripts tests/regression/api/chp/CHP-009.spec.ts pass every scenario, with no fixme'
+        - 'CHP-010: tests written apart from the code (PW_SharingTriggerSupportTest.cls, PW_ChaptersSharingRecordsTest.cls); regression scripts tests/regression/api/chp/CHP-010.spec.ts pass every scenario, with no fixme'
+        - 'CHP-011: tests written apart from the code (PW_ChaptersSharingMoreTest.cls); regression scripts tests/regression/api/chp/CHP-011.spec.ts pass every scenario, with no fixme'
+        - 'CHP-012: tests written apart from the code (PW_ChaptersSharingSetupTest.cls); regression scripts tests/regression/api/chp/CHP-012.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'
@@ -724,4 +985,4 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 3200
+      changed_lines: 4400

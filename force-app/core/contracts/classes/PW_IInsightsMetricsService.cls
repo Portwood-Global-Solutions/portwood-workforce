@@ -11,9 +11,11 @@
  */
 public interface PW_IInsightsMetricsService {
     /**
-     * Tiles and trends for the Insights page, read from snapshots for past days.
+     * Tiles and trends for the Insights page, read from snapshots for past days. A22: report links
+     * carry reportId, found by developer name with one query on Report. canRebuildSnapshots says
+     * whether the user may edit Metric Snapshots (a describe check, no query).
      *
-     * Callers: staff. Budget: 8 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
+     * Callers: staff. Budget: 9 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors: PW_Error_Validation,
      * PW_Error_Ins_Unknown_Metric, PW_Error_Ins_Range_Too_Long.
      * @param query Query.
      * @return tiles and trends for the chosen filters.
@@ -39,9 +41,10 @@ public interface PW_IInsightsMetricsService {
     List<PW_QuestionItemDto> listQuestions();
 
     /**
-     * Answer one question for a range and programs.
+     * Answer one question for a range and programs. A22: report links carry reportId, found by
+     * developer name with one query on Report.
      *
-     * Callers: staff. Budget: 6 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors:
+     * Callers: staff. Budget: 7 SOQL, 0 DML, 4000 ms CPU, 40000 rows. Errors:
      * PW_Error_Ins_Unknown_Question, PW_Error_Validation.
      * @param questionKey Question key. One of: how-many-active-people, how-many-hours,
      *     how-many-shifts-filled, how-full-are-shifts, how-many-no-shows, how-many-new-volunteers,

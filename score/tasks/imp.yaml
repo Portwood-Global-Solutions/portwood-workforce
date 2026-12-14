@@ -106,7 +106,7 @@ cards:
       the funder impact report, the hours export, and the printed report. Queries go in
       PW_ImpactReportSelector with bind variables and WITH USER_MODE. Calls Hours.getHoursTotals through the
       generated PW_*Services accessors. The printed report shows the logo from the setting logoFile (a
-      ContentVersion Id) when one is set, and the org name otherwise.'
+      ContentVersion Id) when one is set, and the org name otherwise. A22: make the PDF with PW_DocumentProviders.resolve().renderPdf(templateKey, recordId, values) (generated in force-app/core/contracts/classes), before any DML in the transaction, because a Visualforce render counts as a callout; resolve() throws PW_Error_Rec_No_Document_Provider when the setting is blank or names no provider. Replace any interim System.Callable call with it. The templateKey is PW_Funder_Document.'
     score_slices:
       - score/contracts/impact.yaml#Report
       - score/model/scheduling.yaml#PW_Assignment__c

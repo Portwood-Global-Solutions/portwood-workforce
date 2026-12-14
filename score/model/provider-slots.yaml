@@ -429,6 +429,7 @@ objects:
     description: A group of stipend and expense payouts for one period, approved together and sent to the stipend provider slot.
     name: { type: Text, label: Batch Name }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
     sample: { count: 3, fixtures: 1 }

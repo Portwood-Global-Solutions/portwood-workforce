@@ -47,7 +47,11 @@ private class PW_SetupWizardServiceTest {
         }
     }
 
-    /** Stands in for the Chapters sharing service: keeps the chapters, or fails with a label. */
+    /**
+     * Stands in for the Chapters sharing service: keeps the chapters, or fails with a label. Tests
+     * about assignments use it too, because the live service enqueues a members job from the
+     * wizard's own Queueable, and tests allow only one level of Queueables.
+     */
     private class FakeSharing implements PW_IChaptersSharingService {
         List<Id> chapterIds;
 
@@ -67,6 +71,15 @@ private class PW_SetupWizardServiceTest {
          * @return nothing
          */
         public Integer shareChapterRecords(List<Id> recordIds) {
+            return null;
+        }
+
+        /**
+         * Not used here.
+         * @param recordIds the records
+         * @return nothing
+         */
+        public Integer queueSharing(List<Id> recordIds) {
             return null;
         }
     }
@@ -500,6 +513,7 @@ private class PW_SetupWizardServiceTest {
 
     @IsTest
     static void assignPermissionsGivesUsersPortwoodGroups() {
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new FakeSharing());
         User cara = user(null);
         User dev = user(null);
         System.runAs(user('PW_Admin')) {
@@ -542,6 +556,7 @@ private class PW_SetupWizardServiceTest {
 
     @IsTest
     static void oneUserWhoCannotBeFoundDoesNotStopTheOthers() {
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new FakeSharing());
         User cara = user(null);
         User dev = user(null);
         dev.IsActive = false;
@@ -610,6 +625,7 @@ private class PW_SetupWizardServiceTest {
 
     @IsTest
     static void give200AssignmentsInOneCall() {
+        PW_ServiceRegistry.setOverride('PW_ChaptersSharingService', new FakeSharing());
         List<String> groupNames = new List<String>(PW_SetupWizardService.GROUPS);
         List<User> users = new List<User>();
         for (Integer i = 0; i < 30; i++) {

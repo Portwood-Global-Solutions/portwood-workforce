@@ -285,7 +285,9 @@ cards:
       the service in plain words: an errorKey mapper on the wizard turns the label key of a failed Publish or
       draft save (PW_Error_*, including the drafts adapter's Draft_Gone) into the step that fixes it and the
       message to show there, so the wizard reopens that step with the message on it and keeps every answer. A
-      wizard with no mapping for a key shows the general message on the review step. When saving a draft
+      wizard with no mapping for a key shows the service's own message on the review step (A22:
+      apiErrorMessage(error) for a PwApiError, which reads its label key); only a failure with no label key,
+      such as a lost connection, shows common.wizard.publishFailed. This holds for every wizard. When saving a draft
       fails, the message comes from draftErrorKey(wizardKey): the wizard's own label when its catalog has
       one, else the general draft message. A step may also carry custom content (a preview, a count, a
       read-back) in place of a question, with the same Back link, blue button, and red Stop button. SHF-004,
@@ -323,7 +325,8 @@ cards:
       unit:
         - an errorKey mapper sends a label key to the step that fixes it; useWizard opens that step, shows the
           catalog message for the key there, and keeps every answer
-        - a key with no mapping shows the general message on the review step, never the raw error text
+        - a key with no mapping shows that key's own message (apiErrorMessage) on the review step, never the raw
+          error text; only a failure with no label key shows common.wizard.publishFailed
         - draftErrorKey(wizardKey) gives the wizard's own label key when the catalog has it, and the general
           key when it does not
         - a custom-content step renders what the wizard gives it, with Back as a plain link, the blue button,

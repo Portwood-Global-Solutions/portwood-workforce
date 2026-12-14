@@ -7,7 +7,8 @@
  * follow-up by the safety officer tracked to closure; and post-shift and post-event surveys that
  * feed a satisfaction score per program and per lead. Safety contacts are the active users in the
  * Safety Officer permission set group, plus the Safety Inbox address in Portwood Settings when one
- * is set.
+ * is set. A23: Incidents get no sharing and no new Modify All, so everyone sees only the ones they
+ * reported; updateIncident reaches the rest through a system path.
  *
  * Each part is built by one task card as a class in force-app/core/incidents/classes with a public
  * no-argument constructor that touches no data. Until a part is built, its generated stub answers
