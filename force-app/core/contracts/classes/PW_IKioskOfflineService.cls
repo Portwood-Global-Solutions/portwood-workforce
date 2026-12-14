@@ -40,10 +40,10 @@ public interface PW_IKioskOfflineService {
      * for shifts they lead; a kiosk for its place and day. An action whose clientRef is already in
      * the Assignment's Offline Actions Applied is skipped and reported as done. A22: an offline
      * check-out sets hours from its times with the same rules as an online check-out: Hours Status
-     * follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28: a kiosk
-     * never refuses a check-out, online or offline: a row that would take the person past
-     * dailyHoursLimit on that day is still applied, with Hours capped at what fits and Hours Status
-     * Pending for approval. The rules come from PW_HoursRules (HRS-015).
+     * follows Who Approves Hours (Automatic makes it Approved, otherwise Pending), A28, A29: no
+     * check-out is refused, from a kiosk or a shift lead, online or offline: a row that would take
+     * the person past dailyHoursLimit on that day is still applied, with Hours capped at what fits
+     * and Hours Status Pending for approval. The rules come from PW_HoursRules (HRS-015).
      *
      * Callers: leadToken, kioskToken. Budget: 5 SOQL, 2 DML, 3000 ms CPU. Errors:
      * PW_Error_Not_Authorized, PW_Error_Hrs_Not_Your_Shift, PW_Error_Too_Many.

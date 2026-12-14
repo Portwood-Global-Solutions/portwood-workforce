@@ -12,8 +12,9 @@ public inherited sharing class PW_HoursEntryServiceStub implements PW_IHoursEntr
      * (Approved By and Approved On set), and the people's totals are brought up to date through
      * recalculateTotals. A date in the future answers PW_Error_Validation. A28: hours past
      * dailyHoursLimit for a person and day, counting the Completed Assignments and Time Entries
-     * already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High; only
-     * a kiosk check-out caps them instead.
+     * already on that day (PW_HoursRules), are still refused with PW_Error_Hrs_Hours_Too_High;
+     * every check-out (kiosk, shift lead, or staff; online or offline) caps them instead (A29,
+     * D15).
      * @param request Request.
      * @return never returns; throws PW_Error_Not_Implemented
      */

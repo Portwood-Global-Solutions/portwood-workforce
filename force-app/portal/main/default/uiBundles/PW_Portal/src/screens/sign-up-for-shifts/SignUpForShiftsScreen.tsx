@@ -233,7 +233,10 @@ export function SignUpForShifts({
       id: 'spots',
       header: t('signUp.column.spots'),
       align: 'end',
-      cell: shift => plural('signUp.spotsLeft', shift.spotsLeft),
+      cell: shift =>
+        shift.spotsLeft == null
+          ? t('signUp.spots.noLimit')
+          : plural('signUp.spotsLeft', shift.spotsLeft),
     },
   ];
 

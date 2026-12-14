@@ -29,7 +29,7 @@ Feature: Hours
     And the answer has one result per action, each with no errorKey
     And one PW_Assignment_Changed__e event is published per Assignment with New Status "Checked In", "Completed", and "No Show"
     And Waitlist.promoteNext is queued to fill the spot Dee left open on the shift
-    And the call stays within 4 SOQL queries and 2 DML statements
+    And the call stays within 5 SOQL queries and 2 DML statements
 
   @card:HRS-001 @api @op:Hours.applyRosterActions @negative
   Scenario: Apply roster actions is refused: Check this person in before you check them out
@@ -75,7 +75,7 @@ Feature: Hours
     When the coordinator sends 200 CheckIn actions in one call
     Then all 200 Assignments have Status "Checked In"
     And 200 PW_Assignment_Changed__e events are published
-    And the call stays within 4 SOQL queries, 2 DML statements, and 2000 ms of CPU
+    And the call stays within 5 SOQL queries, 2 DML statements, and 2000 ms of CPU
 
   @card:HRS-001 @api @op:Hours.applyLedRosterActions @lead
   Scenario: A shift lead checks people in, out, or marks no-shows on a shift they lead
@@ -90,7 +90,7 @@ Feature: Hours
     Then Ana's Assignment has Status "Checked In" and Check-In Time 9:40 today
     And Ben's Assignment has Status "No Show"
     And two PW_Assignment_Changed__e events are published
-    And the call stays within 5 SOQL queries and 2 DML statements
+    And the call stays within 6 SOQL queries and 2 DML statements
 
   @card:HRS-001 @api @op:Hours.applyLedRosterActions @lead @negative @security
   Scenario: A shift lead cannot check people in on a shift they do not lead
@@ -107,7 +107,7 @@ Feature: Hours
     And Lee is signed in with lead tools
     When Lee sends 200 CheckIn actions in one call
     Then all 200 Assignments have Status "Checked In"
-    And the call stays within 5 SOQL queries, 2 DML statements, and 2000 ms of CPU
+    And the call stays within 6 SOQL queries, 2 DML statements, and 2000 ms of CPU
 
   @card:HRS-001 @api @op:Hours.addWalkIn
   Scenario: Staff add a walk-in to a shift; an existing Contact is matched by email or name and phone
@@ -177,7 +177,7 @@ Feature: Hours
     And the answer has completed 2, noShows 1, hoursRecorded 5.00, and thankYousQueued 2
     And a Message with Template "PW_Thank_You" and Status "Queued" exists for Ana and for Ben, and none for Dee
     And a PW_Assignment_Changed__e event is published for each of the three Assignments
-    And the call stays within 5 SOQL queries and 4 DML statements
+    And the call stays within 6 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.closeOutShift @negative
   Scenario: Closing out a shift that was removed is refused
@@ -197,7 +197,7 @@ Feature: Hours
     And Dee's Assignment has Status "No Show"
     And the Shift has Status "Completed"
     And a Message with Template "PW_Thank_You" and Status "Queued" exists for Ana and for Ben
-    And the call stays within 6 SOQL queries and 4 DML statements
+    And the call stays within 7 SOQL queries and 4 DML statements
 
   @card:HRS-001 @api @op:Hours.closeOutLedShift @lead @negative @security
   Scenario: A shift lead cannot close out a shift they do not lead
@@ -1075,3 +1075,13 @@ Feature: Hours
     And no Time Entry is created
     And logging 4 hours for Ana on yesterday's date works
 
+  @card:HRS-015 @api @op:Hours.applyLedRosterActions @lead
+  Scenario: A shift lead's check-out past the daily limit is kept, capped, and left for approval
+    Given Portwood Settings has Most Hours in a Day 12, the default
+    And the program "Food Rescue" has Who Approves Hours "Automatic"
+    And "Ana Ruiz" already has a Completed Assignment with 10 hours today
+    And Ana is Checked In on a "Food Rescue" Shift "Evening Sort" today whose Lead Volunteer is "Lee Grant", with Check-In Time 4 hours ago
+    And Lee is signed in with lead tools
+    When Lee sends a CheckOut action for Ana's Assignment
+    Then the action is done and Ana's Assignment has Status "Completed"
+    And Ana's Assignment has Hours 2.00 and Hours Status "Pending", for a coordinator to approve
