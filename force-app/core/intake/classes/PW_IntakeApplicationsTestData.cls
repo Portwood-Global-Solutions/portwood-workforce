@@ -18,6 +18,7 @@ public class PW_IntakeApplicationsTestData {
     // Question Ids as last read, so submissions can be built inside System.runAs, where a user
     // with no Intake access cannot read the questions.
     private static Map<String, Id> lastQuestions = new Map<String, Id>();
+    private static Id lastFormId;
 
     /**
      * A user with no Portwood access, like the portal guest or Una Unlisted.
@@ -53,6 +54,7 @@ public class PW_IntakeApplicationsTestData {
             .put('PW_Program__c', program.Id)
             .put('PW_Active__c', true)
             .insertOne();
+        lastFormId = form.Id;
         PW_TestDataFactoryIntake.formQuestion()
             .insertRows(
                 new List<Map<Schema.SObjectField, Object>>{
@@ -119,7 +121,8 @@ public class PW_IntakeApplicationsTestData {
 
     /**
      * A submission to the form with every required answer and a Multi-Select answer, started two
-     * minutes ago. Uses the questions as last read by volunteerWithUs or questions.
+     * minutes ago, with a real formStamp for the form volunteerWithUs made, issued then (A41,
+     * RT-38). Uses the questions as last read by volunteerWithUs or questions.
      * @param fullName first and last name, split at the first space
      * @param email the email
      * @return the submission
@@ -132,6 +135,9 @@ public class PW_IntakeApplicationsTestData {
         submission.lastName = fullName.substringAfter(' ');
         submission.email = email;
         submission.startedAt = Datetime.now().addMinutes(-2);
+        submission.formStamp = lastFormId == null
+            ? null
+            : PW_IntakeFormStamp.stampFor(lastFormId, submission.startedAt);
         submission.answers = new List<PW_AnswerInputDto>{
             answer(ids.get(WHY), 'I like to help'),
             answer(ids.get(DAYS), 'Monday;Saturday')
@@ -152,6 +158,7 @@ public class PW_IntakeApplicationsTestData {
             .insertRows(new List<Map<Schema.SObjectField, Object>>{ question(formId, 4, 'Your resume|File|true') });
         Id resumeId = questions().get('Your resume');
         PW_ApplicationSubmissionDto sent = submission(fullName, email);
+        sent.formStamp = PW_IntakeFormStamp.stampFor(formId, sent.startedAt);
         PW_AnswerInputDto resume = answer(resumeId, null);
         resume.file = new PW_FileInputDto();
         resume.file.fileName = 'resume.pdf';

@@ -65,16 +65,17 @@ public inherited sharing class PW_IntakeApplicationsSubmission {
     }
 
     /**
-     * True for a submission a person did not send: the honeypot is filled, or it came sooner
-     * than the fastest a person fills a form.
-     * @param input the submission, possibly incomplete
+     * True for a submission a person did not send: the honeypot is filled, or it came sooner than
+     * the fastest a person fills a form. A41 (RT-38): the time is the one in formStamp, which
+     * getPublicForm issued for this form; startedAt is not used. A missing, altered, other-form, or
+     * day-old stamp counts as automated.
+     * @param form the form the submission is for
      * @param minSeconds Fastest Human Form (Seconds)
      * @return whether to answer as usual and save nothing
      */
-    public static Boolean looksAutomated(PW_ApplicationSubmissionDto input, Integer minSeconds) {
-        return String.isNotBlank(input?.honeypot) ||
-            (input?.startedAt != null &&
-            input.startedAt.addSeconds(minSeconds) > Datetime.now());
+    public Boolean looksAutomated(PW_Intake_Form__c form, Integer minSeconds) {
+        Datetime issued = PW_IntakeFormStamp.issuedAt(input.formStamp, form.Id);
+        return String.isNotBlank(input.honeypot) || issued == null || issued.addSeconds(minSeconds) > Datetime.now();
     }
 
     /**

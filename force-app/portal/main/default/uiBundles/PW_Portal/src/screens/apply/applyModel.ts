@@ -102,12 +102,17 @@ async function answerFor(
   return { questionId, value: (value ?? '').trim() || null };
 }
 
-/** The submission Intake.submitApplication takes. No session: this is a public operation. */
+/**
+ * The submission Intake.submitApplication takes. No session: this is a public operation. A41
+ * (RT-38): formStamp is sent back exactly as getPublicForm gave it, and the server times Fastest
+ * Human Form from it; startedAt is still sent for the contract but no longer used.
+ */
 export async function submissionFrom(
   slug: string,
   values: ApplyAnswers,
   questions: FormQuestionView[],
-  startedAt: Date
+  startedAt: Date,
+  formStamp: string | null | undefined
 ): Promise<ApplicationSubmission> {
   const ordered = [...questions].sort((a, b) => a.sortOrder - b.sortOrder);
   return {
@@ -121,6 +126,7 @@ export async function submissionFrom(
     ),
     honeypot: null,
     startedAt: startedAt.toISOString(),
+    formStamp: formStamp ?? null,
   };
 }
 

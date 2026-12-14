@@ -246,11 +246,12 @@ private class PW_IntakeApplicationsServiceTest {
 
     @IsTest
     static void aFilledHoneypotOrATooFastFormSavesNothing() {
-        PW_IntakeApplicationsTestData.volunteerWithUs();
+        PW_Intake_Form__c form = PW_IntakeApplicationsTestData.volunteerWithUs();
         PW_ApplicationSubmissionDto honeypot = PW_IntakeApplicationsTestData.submission('Dee Moss', 'dee@example.org');
         honeypot.honeypot = 'http://spam.example';
         PW_ApplicationSubmissionDto tooFast = PW_IntakeApplicationsTestData.submission('Dee Moss', 'dee@example.org');
-        tooFast.startedAt = Datetime.now().addSeconds(-1);
+        // A41 (RT-38): timed from the stamp getPublicForm issued, never from startedAt.
+        tooFast.formStamp = PW_IntakeFormStamp.stampFor(form.Id, Datetime.now().addSeconds(-1));
         PW_SubmitResultDto first;
         PW_SubmitResultDto second;
         System.runAs(PW_IntakeApplicationsTestData.guest()) {

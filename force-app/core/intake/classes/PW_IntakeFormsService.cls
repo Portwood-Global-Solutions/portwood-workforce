@@ -20,7 +20,8 @@ public with sharing class PW_IntakeFormsService implements PW_IIntakeFormsServic
 
     /**
      * An active form by its web address, for the public Apply page. A closed form and an unknown
-     * address get the same answer.
+     * address get the same answer. A41 (RT-38): it also answers formStamp, which the page sends
+     * back and Fastest Human Form is timed from (PW_IntakeFormStamp).
      * @param slug the web address
      * @return the form
      */
@@ -29,7 +30,10 @@ public with sharing class PW_IntakeFormsService implements PW_IIntakeFormsServic
         if (form?.PW_Active__c != true) {
             throw PW_Exception.validation(FORM_CLOSED, 'No active form at that address');
         }
-        return toView(form);
+        PW_IntakeFormViewDto view = toView(form);
+        // A41 (RT-38): the page sends this back, and Fastest Human Form is timed from it.
+        view.formStamp = PW_IntakeFormStamp.issue(form.Id);
+        return view;
     }
 
     /**

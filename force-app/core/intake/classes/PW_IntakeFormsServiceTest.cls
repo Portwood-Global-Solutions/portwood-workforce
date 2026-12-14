@@ -122,6 +122,8 @@ private class PW_IntakeFormsServiceTest {
             );
         }
         PW_TestDataFactoryIntake.formQuestion().insertRows(rows);
+        // The form stamp key is made once per org, on first use (A41, RT-38); make it before measuring.
+        PW_IntakeFormStamp.issue(form.Id);
         System.runAs(new User(Id = UserInfo.getUserId())) {
             Test.startTest();
             PW_IntakeFormViewDto view = new PW_IntakeFormsService().getPublicForm('volunteer-with-us');

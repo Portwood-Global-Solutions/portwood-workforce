@@ -13,6 +13,7 @@ const FORM: IntakeFormView = sample('IntakeFormView', {
   name: 'Volunteer With Us',
   slug: 'volunteer-with-us',
   active: true,
+  formStamp: 'a9XPW00000000012AA.1797230000000.stamp-from-the-server',
   questions: [
     sample('FormQuestionView', {
       questionId: 'a9YPW0000000001AAA',
@@ -148,6 +149,8 @@ describe('Apply to volunteer (INT-005)', () => {
         lastName: 'Park',
         email: 'eve.park@example.org',
         honeypot: null,
+        // A41 (RT-38): the stamp getPublicForm gave the page, sent back unchanged.
+        formStamp: 'a9XPW00000000012AA.1797230000000.stamp-from-the-server',
       })
     );
     expect(input.submission.answers).toEqual([

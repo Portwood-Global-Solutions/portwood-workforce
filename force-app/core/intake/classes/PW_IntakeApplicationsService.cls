@@ -1,12 +1,14 @@
 /**
  * The Applications part of the Intake service: applications in, the review queue, and decisions.
  *
- * The public Apply page sends submitApplication with no session. Spam (the honeypot filled, or a
- * form sent faster than Fastest Human Form) gets the usual thank-you and saves nothing. Then the
- * fields are checked, Public Forms per Hour (One Address) is counted, the form and answers are
- * checked, and only then is Applications per Email per Day counted, on the address without its plus
- * part (A41, RT-37), through PW_RateLimiter (digests only); the form, the matching Contacts, and the save
- * go through PW_IntakeApplicationsSystem. Known and unknown emails get the same SubmitResult.
+ * The public Apply page sends submitApplication with no session. The fields are checked, Public
+ * Forms per Hour (One Address) is counted, and the form is read; a closed or unknown form is
+ * refused. Spam (the honeypot filled, or a form sent sooner than Fastest Human Form after the
+ * formStamp getPublicForm issued for it, or with no such stamp) then gets the usual thank-you and
+ * saves nothing, after reading the candidates as a real submission does (A41, RT-38). Otherwise the
+ * answers are checked, and only then is Applications per Email per Day counted, on the address
+ * without its plus part (A41, RT-37), through PW_RateLimiter (digests only); the form, the matching
+ * Contacts, and the save go through PW_IntakeApplicationsSystem. Known and unknown emails get the same SubmitResult.
  * A41 (RT-30): both paths link by email only. The public form saves a new Contact past the org's Alert
  * duplicate rules, and answers the usual thank-you when the save fails for any other reason, after
  * rolling back and logging the form and the status code only, so the answer never differs by what
@@ -53,14 +55,6 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
      * @return accepted, with the message to show
      */
     public PW_SubmitResultDto submitApplication(PW_ApplicationSubmissionDto submission) {
-        if (
-            PW_IntakeApplicationsSubmission.looksAutomated(
-                submission,
-                setting(settings?.PW_Form_Min_Seconds__c, DEFAULT_MIN_SECONDS)
-            )
-        ) {
-            return received();
-        }
         PW_IntakeApplicationsSubmission application = new PW_IntakeApplicationsSubmission(submission);
         // A41 (RT-37): the network is counted first; the email only for a submission that would be
         // saved, so a stranger cannot use up someone's applications with a closed or made-up form.
@@ -72,6 +66,15 @@ public with sharing class PW_IntakeApplicationsService implements PW_IIntakeAppl
         PW_Intake_Form__c form = PW_IntakeApplicationsSystem.formBySlug(application.input.formSlug);
         if (form?.PW_Active__c != true) {
             throw PW_Exception.validation(FORM_CLOSED, 'No active form at that address');
+        }
+        if (application.looksAutomated(form, setting(settings?.PW_Form_Min_Seconds__c, DEFAULT_MIN_SECONDS))) {
+            // A41 (RT-38): a caught submission has been counted against the network and has read its
+            // form, as a real one has; it also reads the candidates and the waiting check before it
+            // answers, so its timing does not tell a bot it was caught. It never counts against the
+            // email, which anyone could type (RT-37).
+            PW_IntakeApplicationsSystem.candidatesFor(application.person());
+            PW_IntakeApplicationsSystem.hasWaiting(null, form.Id);
+            return received();
         }
         application.checkAnswers(form);
         count(
