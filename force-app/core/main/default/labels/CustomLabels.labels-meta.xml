@@ -1722,6 +1722,14 @@
         <value>Portwood can't find that Flow or Apex class. Check the name.</value>
     </labels>
     <labels>
+        <fullName>PW_Error_Prv_Bad_Status_Change</fullName>
+        <categories>errors-provider-slots</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A provider result tried a status change the record cannot take.</shortDescription>
+        <value>That status change isn't allowed for this record.</value>
+    </labels>
+    <labels>
         <fullName>PW_Error_Prv_Consent_Missing</fullName>
         <categories>errors-provider-slots</categories>
         <language>en_US</language>
@@ -2168,6 +2176,334 @@
         <protected>false</protected>
         <shortDescription>The scanned ticket belongs to another event.</shortDescription>
         <value>This ticket is for a different event.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Add_To_List</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that puts the picked person on the list to save.</shortDescription>
+        <value>Add to list</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Column_Name</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column.</shortDescription>
+        <value>Name</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Column_Role</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column.</shortDescription>
+        <value>Part</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Column_Take_Out</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Header of the column with the Take out buttons (GRP-015).</shortDescription>
+        <value>Take out</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Column_Waiver</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column: whether their waiver is current.</shortDescription>
+        <value>Waiver</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Confirm_Body</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Text of the confirm box.</shortDescription>
+        <value>Their person record stays in Portwood. You can add them again later.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Confirm_No</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button in the confirm box that closes it and keeps the member.</shortDescription>
+        <value>Keep them</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Confirm_Title</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title of the confirm box. {0} is the person.</shortDescription>
+        <value>Take {0} out of the group?</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Confirm_Yes</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button in the confirm box that takes the member out.</shortDescription>
+        <value>Yes, take them out</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Empty</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The card has no members to show.</shortDescription>
+        <value>No one added yet. Pick a person above to start.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Intro</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Line at the top of the members card.</shortDescription>
+        <value>Pick a person and their part, press Add to list, then Save. Use Take out to remove someone.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Loading</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>While the card waits for Salesforce.</shortDescription>
+        <value>Loading…</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Members</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Caption of the members table, with how many.</shortDescription>
+        <value>In the group ({0})</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Next</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Pager button.</shortDescription>
+        <value>Next</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Open_In_Console</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Link to the matching Console page.</shortDescription>
+        <value>Open in Console</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Page_Status</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Where you are in the pages.</shortDescription>
+        <value>Page {0} of {1}</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Partner_Amount</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label of the match amount.</shortDescription>
+        <value>Match amount</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Partner_Button</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that loads the partner report for this company.</shortDescription>
+        <value>Partner report</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Partner_Hours</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label of the hours.</shortDescription>
+        <value>Hours</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Partner_Intro</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Line at the top of the partner card.</shortDescription>
+        <value>See this year's hours from this company's people and the amount they match.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Partner_None</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The company has no row in the report.</shortDescription>
+        <value>No partner hours from this company this year. Check that Corporate Partner is on.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Partner_People</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label of the people count.</shortDescription>
+        <value>People</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Partner_Rate</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label of the match per hour.</shortDescription>
+        <value>Match per hour</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Partner_Title</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title of the card on a company Account record page.</shortDescription>
+        <value>Partner hours</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Pending</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Heading of the list of people to save, with how many.</shortDescription>
+        <value>Ready to add ({0})</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Person</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label of the person picker.</shortDescription>
+        <value>Person</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Previous</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Pager button.</shortDescription>
+        <value>Previous</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Remove</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that takes a person off the list to save.</shortDescription>
+        <value>Remove</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Remove_For</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Spoken name of the Remove button.</shortDescription>
+        <value>Remove {0}</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Role</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Label of the part picker.</shortDescription>
+        <value>Part in the group</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Role_Leader</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Part: a leader.</shortDescription>
+        <value>Leader</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Role_Member</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Part: a member.</shortDescription>
+        <value>Member</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Role_Minor</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Part: a minor, who needs a guardian in the group.</shortDescription>
+        <value>Minor (under 18)</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Save</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Button that adds everyone on the list, with how many.</shortDescription>
+        <value>Save {0}</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Saved</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>After Save works.</shortDescription>
+        <value>Saved. The people below are in the group.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Take_Out</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Row button that takes a member out of the group (GRP-015).</shortDescription>
+        <value>Take out</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Take_Out_For</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Spoken name of the Take out button. {0} is the person.</shortDescription>
+        <value>Take {0} out of the group</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Taken_Out</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Shown after a member is taken out. {0} is the person.</shortDescription>
+        <value>{0} is out of the group.</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Title</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title of the members card on a group record page.</shortDescription>
+        <value>Group members</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Waiver_Current</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The member's waiver is current.</shortDescription>
+        <value>Signed</value>
+    </labels>
+    <labels>
+        <fullName>PW_Group_Members_Waiver_Missing</fullName>
+        <categories>group-members-card</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>The member has no current waiver.</shortDescription>
+        <value>Not signed</value>
     </labels>
     <labels>
         <fullName>PW_Household_Name</fullName>

@@ -1,0 +1,13 @@
+.pw-provider-slots__actions,
+.pw-provider-slots__off,
+.pw-provider-slots__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-2);
+}
+
+.pw-provider-slots__pager {
+  gap: var(--pw-space-3);
+  margin-block: var(--pw-space-4);
+}

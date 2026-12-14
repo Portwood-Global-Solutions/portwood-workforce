@@ -1,0 +1,37 @@
+/* Team days: the toolbar, the closed-day flag, the pager, and the request line in Make shift. */
+.pw-team-days__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--pw-space-4);
+}
+
+/* Kit fields keep space under them for forms; in a toolbar the controls line up instead. */
+.pw-team-days__toolbar .pw-field {
+  margin-bottom: 0;
+}
+
+.pw-team-days__dates {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pw-space-1);
+}
+
+.pw-team-days__closed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pw-space-1);
+  font-size: var(--pw-type-caption-size);
+}
+
+.pw-team-days__pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-4);
+}
+
+.pw-team-days__for {
+  margin: 0;
+  font-weight: var(--pw-type-label-weight);
+}

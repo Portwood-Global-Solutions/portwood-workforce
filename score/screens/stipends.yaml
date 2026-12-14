@@ -1,0 +1,56 @@
+# Screen: Stipends and expenses (card PRV-007; the batch list and Approve batch, card PRV-018).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/stipends/
+key: stipends
+card: PRV-007
+labels: score/labels/stipends.yaml
+article: pay-stipends-and-expenses
+routes:
+  - path: /stipends
+    title: stipendsScreen.list.title
+    kind: list
+    menu: { section: setup, label: stipendsScreen.menu, icon: check }
+    calls: [ProviderSlots.listExpenseClaims, ProviderSlots.decideExpenseClaims]
+    shows: >-
+      Every Submitted expense claim, 25 a page, sorted by date, person, or amount, with the person, kind,
+      date, and amount. A check box picks rows; Approve or Reject decides up to 200 at once, with an
+      optional note. Build a payout opens the payout wizard.
+    errors:
+      PW_Error_Too_Many: list
+      PW_Error_Prv_Needs_Note: list
+  - path: /stipends/payout
+    title: stipendsScreen.payout.title
+    kind: wizard
+    wizard: prv-payout-wizard
+    calls: [ProviderSlots.buildPayoutBatch]
+    steps:
+      - { id: range, fields: [startDate, endDate], default: last month, checks: [end not before start] }
+      - { id: review, publish: [buildPayoutBatch] }
+    stop: Saves the wizard draft.
+    errors:
+      PW_Error_Validation: range
+      PW_Error_Prv_Slot_Not_Ready: review
+    whats_next: [/stipends/batch/<id>, /stipends]
+  - path: /stipends/batches
+    title: stipendsScreen.batches.title
+    kind: list
+    calls: [ProviderSlots.listPayoutBatches]
+    shows: >-
+      A45 (PRV-018): payout batches, newest first, the ones not sent yet by default (Show picks all), with
+      the dates, payouts, total, how many go over the yearly limit, and the status in words and with an
+      icon. Each batch's dates open it.
+  - path: /stipends/batch/:batchId
+    title: stipendsScreen.batch.title
+    kind: detail
+    calls: [ProviderSlots.getPayoutBatch, ProviderSlots.approvePayoutBatch, ProviderSlots.exportPayoutCsv]
+    shows: >-
+      The batch's status in words and with an icon, who approved it and the note, the payouts over the
+      yearly limit first (filter Over Limit), then every payout 200 at a time (Show more payouts loads the
+      next page). A Draft batch shows Approve and send when the user holds PW_Manage_Payouts (canManage):
+      the held payouts stay held unless Send the held ones too is checked with a note; the blue button asks
+      once, in words, then approves. Download CSV makes the batch's CSV for the payment tool and links to the
+      file.
+    errors:
+      PW_Error_Not_Found: detail
+      PW_Error_Prv_Needs_Note: note
+      PW_Error_Prv_Bad_Status_Change: detail
+      PW_Error_Not_Authorized: detail

@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useI18n, type MessageKey } from '@/i18n';
+import { useI18n, type MessageKey, type MessageParams } from '@/i18n';
 import type { WizardAdapters } from './adapters';
 import {
   buildSteps,
   REVIEW_STEP_ID,
   applyDefaults,
+  draftErrorKey,
+  labeledErrorKey,
+  mapWizardError,
   pruneInvalidChoices,
   resolveOptions,
   validateStep,
@@ -18,6 +21,9 @@ import type {
   ValidationIssue,
   WizardDefinition,
   WizardDraft,
+  WizardErrorMapper,
+  WizardErrorPhase,
+  WizardErrorTarget,
   WizardExit,
   WizardStep,
 } from './types';
@@ -31,6 +37,11 @@ export interface UseWizardOptions<A extends Answers> {
   /** Picks up a draft where it stopped. */
   initialDraft?: WizardDraft | null;
   onExit?: (exit: WizardExit) => void;
+  /**
+   * Plain messages for errors from Publish or Stop, after the definition's own
+   * errorKey and before the adapters' one. Unknown errors keep the generic message.
+   */
+  errorKey?: WizardErrorMapper<A>;
 }
 
 export interface WizardController<A extends Answers> {
@@ -48,6 +59,8 @@ export interface WizardController<A extends Answers> {
   issues: ValidationIssue[];
   /** A problem saving or publishing, in plain words. */
   failure: MessageKey | null;
+  /** Values for the placeholders in `failure`, if it has any. */
+  failureParams?: MessageParams;
   result: PublishResult | null;
   draftId: string | undefined;
   /** Bumps each time a step is shown, so the view knows when to move focus. */
@@ -67,6 +80,7 @@ export function useWizard<A extends Answers>({
   adapters,
   initialDraft,
   onExit,
+  errorKey,
 }: UseWizardOptions<A>): WizardController<A> {
   const i18n = useI18n();
   const [status, setStatus] = useState<WizardStatus>('starting');
@@ -77,7 +91,15 @@ export function useWizard<A extends Answers>({
   const [currentId, setCurrentId] = useState<string | null>(null);
   const [options, setOptions] = useState<StepOptions>({});
   const [issues, setIssues] = useState<ValidationIssue[]>([]);
-  const [failure, setFailure] = useState<MessageKey | null>(null);
+  const [failure, setFailureState] = useState<{
+    key: MessageKey;
+    params?: MessageParams;
+  } | null>(null);
+  const setFailure = useCallback(
+    (key: MessageKey | null, params?: MessageParams) =>
+      setFailureState(key ? { key, params } : null),
+    []
+  );
   const [result, setResult] = useState<PublishResult | null>(null);
   const [draftId, setDraftId] = useState<string | undefined>(
     initialDraft?.draftId
@@ -126,7 +148,7 @@ export function useWizard<A extends Answers>({
       setStatus('ready');
       setStepVersion(v => v + 1);
     },
-    [definition.id, i18n]
+    [definition.id, i18n, setFailure]
   );
 
   // Start: find the org's required fields, then show the first step (or the draft's step).
@@ -185,6 +207,72 @@ export function useWizard<A extends Answers>({
     setIssues(current => current.filter(issue => issue.field !== name));
   }, []);
 
+  /**
+   * Shows a failed Publish or Stop in plain words: on the step a mapper names
+   * (reopened, with the message on its field), else above the buttons. With no
+   * mapping, a failed Publish shows the catalog message for the service's label
+   * key, or the general one; a failed Stop shows the wizard's own draft message
+   * (draftErrorKey), or the general one. Every answer is kept.
+   */
+  const showError = useCallback(
+    async (error: unknown, phase: WizardErrorPhase) => {
+      const target: WizardErrorTarget<A> | null = mapWizardError<A>(
+        error,
+        { phase, answers: answersRef.current },
+        [
+          definition.errorKey,
+          errorKey,
+          adapters.errorKey as WizardErrorMapper<A> | undefined,
+        ]
+      );
+      if (!target) {
+        setFailure(
+          phase === 'publish'
+            ? (labeledErrorKey(error) ?? 'common.wizard.publishFailed')
+            : draftErrorKey(definition.id)
+        );
+        setStatus('ready');
+        return;
+      }
+      if (target.forgetDraft) setDraftId(undefined);
+      let from = answersRef.current;
+      if (target.answers) {
+        from = { ...from, ...target.answers };
+        answersRef.current = from;
+        setAnswers(from);
+      }
+      const step = visibleSteps(allSteps, from).find(
+        s => s.id === target.stepId
+      );
+      if (!step) {
+        setFailure(target.key, target.params);
+        setStatus('ready');
+        return;
+      }
+      if (step.id !== currentId) await enterStep(allSteps, step.id, from);
+      else setStatus('ready');
+      const onField = step.fields.some(field => field.name === target.field);
+      setIssues([
+        {
+          field: onField ? target.field : undefined,
+          key: target.key,
+          params: target.params,
+        },
+      ]);
+      setIssueVersion(v => v + 1);
+    },
+    [
+      definition.id,
+      definition.errorKey,
+      errorKey,
+      adapters.errorKey,
+      allSteps,
+      currentId,
+      enterStep,
+      setFailure,
+    ]
+  );
+
   const publish = useCallback(async () => {
     setStatus('publishing');
     setFailure(null);
@@ -198,11 +286,10 @@ export function useWizard<A extends Answers>({
       setResult(published);
       setStatus('published');
       setStepVersion(v => v + 1);
-    } catch {
-      setFailure('common.wizard.publishFailed');
-      setStatus('ready');
+    } catch (error: unknown) {
+      await showError(error, 'publish');
     }
-  }, [adapters.drafts, definition, draftId]);
+  }, [adapters.drafts, definition, draftId, setFailure, showError]);
 
   const next = useCallback(async () => {
     if (status !== 'ready') return;
@@ -268,9 +355,8 @@ export function useWizard<A extends Answers>({
       setDraftId(saved.draftId);
       setStatus('ready');
       onExit?.({ reason: 'stopped', draftId: saved.draftId });
-    } catch {
-      setFailure('common.wizard.draftFailed');
-      setStatus('ready');
+    } catch (error: unknown) {
+      await showError(error, 'save');
     }
   }, [
     status,
@@ -282,6 +368,8 @@ export function useWizard<A extends Answers>({
     answers,
     i18n,
     onExit,
+    setFailure,
+    showError,
   ]);
 
   return {
@@ -294,7 +382,8 @@ export function useWizard<A extends Answers>({
     isReview,
     options,
     issues,
-    failure,
+    failure: failure?.key ?? null,
+    failureParams: failure?.params,
     result,
     draftId,
     stepVersion,

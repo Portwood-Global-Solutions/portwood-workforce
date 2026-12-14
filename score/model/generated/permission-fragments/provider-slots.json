@@ -440,7 +440,9 @@
       ]
     },
     "PW_Coordinator": {
-      "customMetadataTypes": [],
+      "customMetadataTypes": [
+        "PW_Provider_Adapter__mdt"
+      ],
       "customSettings": [],
       "fieldPermissions": [
         {
@@ -718,7 +720,9 @@
       "objectPermissions": []
     },
     "PW_Event_Staff": {
-      "customMetadataTypes": [],
+      "customMetadataTypes": [
+        "PW_Provider_Adapter__mdt"
+      ],
       "customSettings": [],
       "fieldPermissions": [
         {
@@ -969,7 +973,9 @@
       ]
     },
     "PW_Safety_Officer": {
-      "customMetadataTypes": [],
+      "customMetadataTypes": [
+        "PW_Provider_Adapter__mdt"
+      ],
       "customSettings": [],
       "fieldPermissions": [
         {

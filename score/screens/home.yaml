@@ -1,0 +1,26 @@
+# The Console Home to-do list. Owner: INS-004.
+# Built in force-app/core/main/default/uiBundles/PW_Console/src/screens/home/.
+key: home
+card: INS-004
+app: console
+route: home # the shell's Home (#/) shows the same HomeTodos card; see the note below
+deep_link: '{{org}}/app/c__PW_Console#/home'
+title: common.home.title
+help: start-your-day-on-the-console-home-page
+kind: list # one line per kind of waiting work, each a link to the screen that does it
+loads:
+  - Insights.getHomeTodos # on open, and again with Try again after a failure
+regions:
+  todos:
+    columns: [task, count]
+    page_size: 25
+    rules:
+      - Lines come highest priority first, as the service sends them; the screen keeps that order.
+      - The words of each task come from the line's labelKey; a key the catalog does not know shows the kind.
+      - Each task is a link to its route (the part after the hash), so a click opens that screen.
+      - An empty list says you are all caught up.
+      - A failed call shows its plain message and a Try again button, never raw JSON.
+      - More than 25 lines page with Back and Next; the page number is announced.
+notes:
+  - 'CON-001 owns the shell index route (src/routes.tsx, src/pages/HomePage.tsx). To show the list on #/, HomePage renders <HomeTodos /> from src/screens/home/HomeTodos.tsx above its cards.'
+errors: []

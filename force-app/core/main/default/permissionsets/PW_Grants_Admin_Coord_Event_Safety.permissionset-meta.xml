@@ -9,6 +9,10 @@
         <apexClass>PW_ProviderSlotsController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>PW_Provider_Adapter__mdt</name>
+    </customMetadataTypeAccesses>
     <description>Grants shared by Admin, Coordinator, Event Staff, Safety Officer. Part of their permission set groups; assign a group, not this set.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>Portwood Grants: Admin, Coordinator, Event Staff, Safety Officer</label>

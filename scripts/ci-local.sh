@@ -121,6 +121,14 @@ guest_suite() {
     fi
 }
 
+# Jest for Lightning web components with the axe rules (card PLT-004). The harness proof always runs;
+# Jest itself has nothing to run until the first component lands, so say so.
+lwc_note() {
+    if [ -z "$(find force-app -path '*/node_modules' -prune -o -path '*/lwc/*' -name '*.js' -print 2>/dev/null | head -1)" ]; then
+        echo "LWC Jest: no Lightning web component in force-app yet; only the harness proof runs."
+    fi
+}
+
 # --- The Movement 1 fast lane: one card against the shared org, holding its deploy lock
 if [ "$FAST" = 1 ]; then
     if [ -z "$CARD_LIST" ]; then
@@ -134,6 +142,8 @@ if [ "$FAST" = 1 ]; then
     step "Generators (--check)" npm run --silent generate:check
     step "Contracts and task cards" npm run --silent contracts:validate
     step "Acceptance scenarios" npm run --silent acceptance:check
+    lwc_note
+    step "LWC Jest with the axe rules" npm run --silent test:lwc
     for BUNDLE in "$CONSOLE" "$PORTAL"; do
         if [ -f "$BUNDLE/package.json" ] && { [ "$DEPLOY_ALL" = 1 ] || grep -q "^$BUNDLE/" <<<"$CHANGED"; }; then
             step "$(basename "$BUNDLE"): install, Vitest, and build" bash -c 'cd "$1" && { [ -d node_modules ] || npm ci --no-audit --no-fund >/dev/null; } && npm test && npm run build' _ "$BUNDLE"
@@ -252,6 +262,8 @@ step "Regression generator and helper tests" npm run --silent test:regression-to
 step "CI script tests" npm run --silent test:ci-scripts
 step "Contracts generator tests" npm run --silent test:contracts
 step "Model generator tests" npm run --silent test:model
+lwc_note
+step "LWC Jest with the axe rules" npm run --silent test:lwc
 step "Sample data tests" npm run --silent test:sample-data
 step "Security script check tests" npm run --silent test:security-todo
 step "Regression scripts cover every scenario" node tools/generators/regression/index.ts --check

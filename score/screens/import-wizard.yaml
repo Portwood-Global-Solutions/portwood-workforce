@@ -1,0 +1,42 @@
+# Screen: Import from a spreadsheet, a wizard (card MIG-003).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/import-wizard/
+key: import-wizard
+card: MIG-003
+labels: score/labels/import-wizard.yaml
+article: import-volunteers-from-a-spreadsheet
+routes:
+  - path: /import
+    title: importWizard.menu.title
+    kind: wizard
+    wizard: mig-import-wizard
+    menu: { section: setup, label: importWizard.menu.title, icon: upload }
+    calls: [Import.stageFile, Import.saveMapping, Import.runTrial, Import.runImport, Import.undoImport]
+    steps:
+      - { id: kind, field: kind, default: Volunteers, choices: [Volunteers, Hours, Shifts] }
+      - { id: file, field: file, required: true, note: A resumed draft keeps its staged batch and needs no new file. }
+      - id: match
+        calls: [Import.stageFile]
+        content: The row count and one picker per column, filled with the service's guesses.
+        checks:
+          [
+            the file was read,
+            each place takes one column,
+            Email matched (People and Hours),
+            Role Start and End matched (Shifts)
+          ]
+        note: The file is staged when the step opens; a new file picked after Back is staged again.
+      - { id: dupes, field: duplicateAction, default: Update Existing, skip: unless People }
+      - id: trial
+        calls: [Import.saveMapping, Import.runTrial]
+        content: What the first 10 rows did, then the rows with a problem (row, column, plain words) that will be skipped.
+        note: The trial runs when the step opens, and again when the matches change.
+      - { id: review, publish: [runImport] }
+    stop: Saves the wizard draft with the staged batch; the file itself is left out.
+    errors:
+      PW_Error_Mig_Bad_File: match
+      PW_Error_Validation: match
+      PW_Error_Not_Found: trial (from saveMapping), file (from runImport)
+      PW_Error_Mig_No_Email_Column: trial
+      PW_Error_Mig_Trial_First: trial
+      PW_Error_Mig_Undo_Expired: undo box
+    whats_next: [Undo this import, which asks first and calls Import.undoImport]

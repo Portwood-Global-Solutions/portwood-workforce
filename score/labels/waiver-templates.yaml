@@ -1,0 +1,427 @@
+# Strings of the Waivers list and the New waiver wizard (card WVR-003, screen waiver-templates).
+# Format: score/labels/README.md.
+
+waivers.list.title:
+  en: 'Waivers'
+  es: 'Exenciones'
+  es_review: true
+  description: 'Heading of the Waivers list and its menu entry.'
+
+waivers.list.intro:
+  en: 'Each waiver is the text people read and sign before they help.'
+  es: 'Cada exención es el texto que la gente lee y firma antes de ayudar.'
+  es_review: true
+  description: 'Line under the Waivers heading.'
+
+waivers.list.new:
+  en: 'New waiver'
+  es: 'Nueva exención'
+  es_review: true
+  description: 'Blue button that starts the New waiver wizard.'
+
+waivers.list.caption:
+  en: 'Your waivers, by name'
+  es: 'Tus exenciones, por nombre'
+  es_review: true
+  description: 'Caption of the Waivers table.'
+
+waivers.list.empty:
+  en: 'You have no waivers yet.'
+  es: 'Todavía no tienes exenciones.'
+  es_review: true
+  description: 'The Waivers list has no rows.'
+
+waivers.list.emptyAction:
+  en: 'Write your first waiver'
+  es: 'Escribe tu primera exención'
+  es_review: true
+  description: 'Button in the empty Waivers list that starts the wizard.'
+
+waivers.list.error:
+  en: 'We could not load your waivers.'
+  es: 'No pudimos cargar tus exenciones.'
+  es_review: true
+  description: 'The Waivers list failed to load.'
+
+waivers.list.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Column header for the waiver name.'
+
+waivers.list.version:
+  en: 'Version'
+  es: 'Versión'
+  es_review: true
+  description: 'Column header for the version number.'
+
+waivers.list.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column header for the version status.'
+
+waivers.list.since:
+  en: 'In use since'
+  es: 'En uso desde'
+  es_review: true
+  description: 'Column header for the date the version went live.'
+
+waivers.list.signed:
+  en: 'Signed'
+  es: 'Firmadas'
+  es_review: true
+  description: 'Column header for how many people signed this version.'
+
+waivers.list.actions:
+  en: 'Actions'
+  es: 'Acciones'
+  es_review: true
+  description: 'Column header for the row buttons.'
+
+waivers.list.status.active:
+  en: 'In use'
+  es: 'En uso'
+  es_review: true
+  description: 'Status word for the version people sign now.'
+
+waivers.list.status.draft:
+  en: 'Draft'
+  es: 'Borrador'
+  es_review: true
+  description: 'Status word for a version not yet in use.'
+
+waivers.list.status.retired:
+  en: 'Old version'
+  es: 'Versión anterior'
+  es_review: true
+  description: 'Status word for a version a newer one replaced.'
+
+waivers.list.finish:
+  en: 'Finish'
+  es: 'Terminar'
+  es_review: true
+  description: 'Row button that opens a draft waiver in the wizard.'
+
+waivers.list.finishFor:
+  en: 'Finish {name}'
+  es: 'Terminar {name}'
+  es_review: true
+  description: 'Screen reader name of the Finish button for one waiver.'
+
+waivers.list.newVersion:
+  en: 'New version'
+  es: 'Nueva versión'
+  es_review: true
+  description: 'Row button that starts a new version of a waiver.'
+
+waivers.list.newVersionFor:
+  en: 'New version of {name}'
+  es: 'Nueva versión de {name}'
+  es_review: true
+  description: 'Screen reader name of the New version button for one waiver.'
+
+waivers.list.pager:
+  en: 'Pages of waivers'
+  es: 'Páginas de exenciones'
+  es_review: true
+  description: 'Name of the page buttons under the Waivers table.'
+
+waivers.list.previous:
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Button that shows the previous page of waivers.'
+
+waivers.list.next:
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Button that shows the next page of waivers.'
+
+waivers.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page of the Waivers list is shown.'
+
+waivers.menu.new:
+  en: 'New waiver'
+  es: 'Nueva exención'
+  es_review: true
+  description: 'Menu entry that starts the New waiver wizard.'
+
+waivers.wizard.title:
+  en: 'New waiver'
+  es: 'Nueva exención'
+  es_review: true
+  description: 'Heading of the New waiver wizard.'
+
+waivers.wizard.intro:
+  en: 'Write the waiver, pick who signs it, and put it in use.'
+  es: 'Escribe la exención, elige quién la firma y ponla en uso.'
+  es_review: true
+  description: 'Line under the New waiver heading.'
+
+waivers.wizard.loadFailed:
+  en: 'We could not load your programs. Try again soon.'
+  es: 'No pudimos cargar tus programas. Inténtalo pronto.'
+  es_review: true
+  description: 'The wizard could not load what it needs.'
+
+waivers.wizard.stopped:
+  en: 'We saved your waiver as a draft.'
+  es: 'Guardamos tu exención como borrador.'
+  es_review: true
+  description: 'Message after Stop saves a draft.'
+
+waivers.wizard.name.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: 'Progress list name of the name step.'
+
+waivers.wizard.name.question:
+  en: 'What is this waiver called?'
+  es: '¿Cómo se llama esta exención?'
+  es_review: true
+  description: 'Question on the name step.'
+
+waivers.wizard.name.hint:
+  en: 'People see this name when they sign.'
+  es: 'La gente ve este nombre cuando firma.'
+  es_review: true
+  description: 'Hint on the name step.'
+
+waivers.wizard.name.field:
+  en: 'Waiver name'
+  es: 'Nombre de la exención'
+  es_review: true
+  description: 'Label of the name field.'
+
+waivers.wizard.name.taken:
+  en: 'Another waiver has this name. Pick a new one.'
+  es: 'Otra exención tiene este nombre. Elige otro.'
+  es_review: true
+  description: 'Error when the name is in use.'
+
+waivers.wizard.text.name:
+  en: 'Text'
+  es: 'Texto'
+  es_review: true
+  description: 'Progress list name of the text step.'
+
+waivers.wizard.text.question:
+  en: 'What does the waiver say?'
+  es: '¿Qué dice la exención?'
+  es_review: true
+  description: 'Question on the text step.'
+
+waivers.wizard.text.hint:
+  en: 'Leave a blank line between parts.'
+  es: 'Deja una línea en blanco entre las partes.'
+  es_review: true
+  description: 'Hint on the text step.'
+
+waivers.wizard.text.field:
+  en: 'Waiver text'
+  es: 'Texto de la exención'
+  es_review: true
+  description: 'Label of the text field.'
+
+waivers.wizard.programs.name:
+  en: 'Who signs'
+  es: 'Quién firma'
+  es_review: true
+  description: 'Progress list name of the programs step.'
+
+waivers.wizard.programs.question:
+  en: 'Who must sign it?'
+  es: '¿Quién debe firmarla?'
+  es_review: true
+  description: 'Question on the programs step.'
+
+waivers.wizard.programs.hint:
+  en: 'Everyone in the programs you pick signs before they help.'
+  es: 'Todos en los programas que elijas firman antes de ayudar.'
+  es_review: true
+  description: 'Hint on the programs step.'
+
+waivers.wizard.programs.legend:
+  en: 'Programs'
+  es: 'Programas'
+  es_review: true
+  description: 'Name of the program checkboxes.'
+
+waivers.wizard.programs.none:
+  en: 'Pick at least one program.'
+  es: 'Elige al menos un programa.'
+  es_review: true
+  description: 'Error when no program is picked.'
+
+waivers.wizard.programs.tooMany:
+  en: 'Pick {max} programs or fewer.'
+  es: 'Elige {max} programas o menos.'
+  es_review: true
+  description: 'Error when too many programs are picked.'
+
+waivers.wizard.programs.empty:
+  en: 'You have no programs yet. Make one first.'
+  es: 'Todavía no tienes programas. Haz uno primero.'
+  es_review: true
+  description: 'The programs step has nothing to pick.'
+
+waivers.wizard.programs.emptyAction:
+  en: 'Go to Programs'
+  es: 'Ir a Programas'
+  es_review: true
+  description: 'Link from the empty programs step to the Programs list.'
+
+waivers.wizard.often.name:
+  en: 'How often'
+  es: 'Cada cuánto'
+  es_review: true
+  description: 'Progress list name of the how often step.'
+
+waivers.wizard.often.question:
+  en: 'How often do people sign it?'
+  es: '¿Cada cuánto la firma la gente?'
+  es_review: true
+  description: 'Question on the how often step.'
+
+waivers.wizard.often.hint:
+  en: 'When time runs out, people sign again.'
+  es: 'Cuando se acaba el tiempo, la gente firma otra vez.'
+  es_review: true
+  description: 'Hint on the how often step.'
+
+waivers.wizard.often.field:
+  en: 'How often'
+  es: 'Cada cuánto'
+  es_review: true
+  description: 'Label of the how often choices.'
+
+waivers.wizard.often.yearly:
+  en: 'Every year'
+  es: 'Cada año'
+  es_review: true
+  description: 'Choice: sign again after 12 months.'
+
+waivers.wizard.often.twoYears:
+  en: 'Every two years'
+  es: 'Cada dos años'
+  es_review: true
+  description: 'Choice: sign again after 24 months.'
+
+waivers.wizard.often.once:
+  en: 'Only once'
+  es: 'Solo una vez'
+  es_review: true
+  description: 'Choice: one signature lasts.'
+
+waivers.wizard.guardian.name:
+  en: 'Minors'
+  es: 'Menores'
+  es_review: true
+  description: 'Progress list name of the minors step.'
+
+waivers.wizard.guardian.question:
+  en: 'Does a parent sign for people under 18?'
+  es: '¿Firma un padre o madre por los menores de 18?'
+  es_review: true
+  description: 'Question on the minors step.'
+
+waivers.wizard.guardian.hint:
+  en: 'We use the birth date on file.'
+  es: 'Usamos la fecha de nacimiento guardada.'
+  es_review: true
+  description: 'Hint on the minors step.'
+
+waivers.wizard.guardian.field:
+  en: 'Parent signs'
+  es: 'Firma un padre o madre'
+  es_review: true
+  description: 'Label of the minors choices.'
+
+waivers.wizard.guardian.yes:
+  en: 'Yes, a parent signs'
+  es: 'Sí, firma un padre o madre'
+  es_review: true
+  description: 'Choice: a parent signs for minors.'
+
+waivers.wizard.guardian.no:
+  en: 'No, they sign for themselves'
+  es: 'No, firman ellos mismos'
+  es_review: true
+  description: 'Choice: minors sign for themselves.'
+
+waivers.wizard.review.name:
+  en: 'The waiver is called {name}.'
+  es: 'La exención se llama {name}.'
+  es_review: true
+  description: 'Review sentence with the waiver name.'
+
+waivers.wizard.review.newVersion:
+  en: 'This is a new version of {name}.'
+  es: 'Esta es una nueva versión de {name}.'
+  es_review: true
+  description: 'Review sentence when the wizard makes a new version.'
+
+waivers.wizard.review.programs:
+  plural:
+    one: { en: 'Everyone in {programs} signs it.', es: 'Todos en {programs} la firman.' }
+    other:
+      {
+        en: 'Everyone in these {count} programs signs it: {programs}.',
+        es: 'Todos en estos {count} programas la firman: {programs}.'
+      }
+  es_review: true
+  description: 'Review sentence with the picked programs.'
+
+waivers.wizard.review.yearly:
+  en: 'People sign it every year.'
+  es: 'La gente la firma cada año.'
+  es_review: true
+  description: 'Review sentence for every year.'
+
+waivers.wizard.review.twoYears:
+  en: 'People sign it every two years.'
+  es: 'La gente la firma cada dos años.'
+  es_review: true
+  description: 'Review sentence for every two years.'
+
+waivers.wizard.review.once:
+  en: 'People sign it only once.'
+  es: 'La gente la firma solo una vez.'
+  es_review: true
+  description: 'Review sentence for only once.'
+
+waivers.wizard.review.guardianYes:
+  en: 'A parent signs for people under 18.'
+  es: 'Un padre o madre firma por los menores de 18.'
+  es_review: true
+  description: 'Review sentence when a parent signs.'
+
+waivers.wizard.review.guardianNo:
+  en: 'People under 18 sign for themselves.'
+  es: 'Los menores de 18 firman ellos mismos.'
+  es_review: true
+  description: 'Review sentence when minors sign.'
+
+waivers.wizard.review.preview:
+  en: 'What people will read'
+  es: 'Lo que leerá la gente'
+  es_review: true
+  description: 'Name of the waiver text preview.'
+
+waivers.wizard.done:
+  en: '{name} version {version} is in use. People will sign it next time.'
+  es: '{name} versión {version} está en uso. La gente la firmará la próxima vez.'
+  es_review: true
+  description: 'Message after the waiver goes live.'
+
+waivers.wizard.next.list:
+  en: 'See all waivers'
+  es: 'Ver todas las exenciones'
+  es_review: true
+  description: 'Button after Publish that opens the Waivers list.'

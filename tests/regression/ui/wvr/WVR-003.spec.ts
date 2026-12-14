@@ -11,7 +11,7 @@ test.describe('WVR-003 Create a waiver', () => {
         // Tags: @card:WVR-003 @api @ui @op:Waiver.saveTemplateDraft @op:Waiver.activateTemplate
         // Given an admin has the Console open on New Waiver
         //   """
-        //   {{org}}/lightning/n/PW_Console#/waivers/new
+        //   {{org}}/app/c__PW_Console#/waivers/new
         //   """
         // And a Program "Food Rescue" with a Role "Food Sort"
         // When the admin types the waiver text, picks "Food Rescue", picks "Every year", reviews it, and clicks Activate

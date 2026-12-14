@@ -1,0 +1,30 @@
+# Screen: Door, where staff check people in at an event (card EVT-005).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/event-door/
+key: event-door
+card: EVT-005
+labels: score/labels/event-door.yaml
+article: check-people-in-at-an-event
+routes:
+  - path: /events/door
+    title: eventDoor.title
+    kind: task
+    menu: { section: events, label: eventDoor.menu, icon: check }
+    params: { event: the event whose door is open; left out, the screen lists today's events }
+    calls: [EventRegistration.listEvents, EventRegistration.scanTicket, EventRegistration.registerWalkUp]
+    shows: >-
+      Today's Published events, 25 a page, soonest or latest first. Picking one opens its door: the
+      checked-in and signed-up counts, a ticket code box with one blue Check in button, the scan answer
+      in words with an icon (Admitted, AlreadyAdmitted, WrongEvent, Cancelled, NotFound), and Add walk-up.
+    dialogs:
+      - id: walk-up
+        title: eventDoor.walkUp.title
+        fields: [firstName, lastName, email, ticketTypeId]
+        required: [firstName, lastName, ticketTypeId]
+        calls: [EventRegistration.registerWalkUp]
+        sends: one adult attendee, joinWaitlist false
+        gap: >-
+          The contract gives staff no read of an event's Ticket Types (EventView has none), so the
+          ticket list comes from a loader the route leaves empty until the contract adds one.
+    errors:
+      PW_Error_Validation: scan box, or the Add walk-up box
+      PW_Error_Evt_Sold_Out: Add walk-up box

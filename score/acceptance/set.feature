@@ -496,7 +496,7 @@ Feature: Setup
   Scenario: An admin finishes setup with only the required answers
     Given an admin has the Console open on Set up Portwood
       """
-      {{org}}/lightning/n/PW_Console#/setup
+      {{org}}/app/c__PW_Console#/setup
       """
     And staff users "Cara Diaz" and "Dev Shah"
     When the admin types "Riverside Food Bank", keeps the suggested time zone, keeps Magic link for sign-in, picks Cara as a coordinator and Dev as a shift lead, and presses only the blue button through to Finish
@@ -587,7 +587,7 @@ Feature: Setup
     Given Portwood Settings has Events On false
     And an admin has the Console open on Settings
       """
-      {{org}}/lightning/n/PW_Console#/settings
+      {{org}}/app/c__PW_Console#/settings
       """
     And the Console menu has no Events item
     When the admin turns on Events on the Features step and saves on the review step

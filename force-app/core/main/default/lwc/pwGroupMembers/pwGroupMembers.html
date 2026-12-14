@@ -1,0 +1,195 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="standard:groups">
+        <a slot="actions" href={consoleUrl} class="slds-text-link">{labels.openInConsole}</a>
+        <div class="slds-var-p-horizontal_medium">
+            <template lwc:if={isCompany}>
+                <p class="slds-var-m-bottom_small">{labels.partnerIntro}</p>
+                <lightning-button
+                    icon-name="utility:chart"
+                    label={labels.partnerButton}
+                    disabled={busy}
+                    onclick={handlePartnerReport}
+                ></lightning-button>
+                <div lwc:if={errorMessage} role="alert" class="slds-text-color_error slds-var-m-top_small">
+                    {errorMessage}
+                </div>
+                <template lwc:if={partnerLoaded}>
+                    <dl lwc:if={partnerRow} class="slds-list_horizontal slds-wrap slds-var-m-top_small">
+                        <dt class="slds-item_label slds-text-color_weak">{labels.partnerPeople}</dt>
+                        <dd class="slds-item_detail">{partnerRow.people}</dd>
+                        <dt class="slds-item_label slds-text-color_weak">{labels.partnerHours}</dt>
+                        <dd class="slds-item_detail">{partnerRow.hours}</dd>
+                        <dt class="slds-item_label slds-text-color_weak">{labels.partnerRate}</dt>
+                        <dd class="slds-item_detail">{partnerRow.rate}</dd>
+                        <dt class="slds-item_label slds-text-color_weak">{labels.partnerAmount}</dt>
+                        <dd class="slds-item_detail">{partnerRow.amount}</dd>
+                    </dl>
+                    <p lwc:else role="status" class="slds-var-m-top_small">{labels.partnerNone}</p>
+                </template>
+            </template>
+            <template lwc:else>
+                <p class="slds-var-m-bottom_small">{labels.intro}</p>
+                <div class="slds-grid slds-wrap slds-grid_vertical-align-end slds-gutters_x-small">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-record-picker
+                            data-person
+                            label={labels.person}
+                            object-api-name="Contact"
+                            onchange={handlePerson}
+                        ></lightning-record-picker>
+                    </div>
+                    <div class="slds-col">
+                        <lightning-combobox
+                            label={labels.role}
+                            value={pickedRole}
+                            options={roleOptions}
+                            onchange={handleRole}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-grow-none">
+                        <lightning-button
+                            icon-name="utility:add"
+                            label={labels.addToList}
+                            disabled={addDisabled}
+                            onclick={handleAddToList}
+                        ></lightning-button>
+                    </div>
+                </div>
+                <template lwc:if={hasPicks}>
+                    <h3 class="slds-text-heading_small slds-var-m-top_medium">{pendingText}</h3>
+                    <ul class="slds-var-m-vertical_x-small">
+                        <template for:each={shownPicks} for:item="pick">
+                            <li
+                                key={pick.contactId}
+                                class="slds-grid slds-grid_vertical-align-center slds-var-p-vertical_xx-small"
+                            >
+                                <span class="slds-col">{pick.name} · {pick.roleLabel}</span>
+                                <lightning-button
+                                    icon-name="utility:close"
+                                    label={labels.remove}
+                                    title={pick.removeLabel}
+                                    data-id={pick.contactId}
+                                    disabled={busy}
+                                    onclick={handleRemove}
+                                ></lightning-button>
+                            </li>
+                        </template>
+                    </ul>
+                    <lightning-button
+                        variant="brand"
+                        icon-name="utility:save"
+                        label={saveLabel}
+                        disabled={saveDisabled}
+                        onclick={handleSave}
+                    ></lightning-button>
+                </template>
+                <div lwc:if={notice} role="status" class="slds-text-color_success slds-var-m-top_small">{notice}</div>
+                <div lwc:if={errorMessage} role="alert" class="slds-text-color_error slds-var-m-top_small">
+                    {errorMessage}
+                </div>
+                <p lwc:if={membersLoading} role="status" class="slds-var-m-top_small">{labels.loading}</p>
+                <p lwc:if={isEmpty} class="slds-var-m-top_small">{labels.empty}</p>
+                <template lwc:if={hasMembers}>
+                    <table class="slds-table slds-table_bordered slds-table_cell-buffer slds-var-m-top_small">
+                        <caption class="slds-text-heading_small slds-text-align_left slds-var-p-vertical_x-small">
+                            {membersCaption}
+                        </caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">{labels.columnName}</th>
+                                <th scope="col">{labels.columnRole}</th>
+                                <th scope="col">{labels.columnWaiver}</th>
+                                <th scope="col">{labels.columnTakeOut}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <template for:each={shownMembers} for:item="member">
+                                <tr key={member.key}>
+                                    <th scope="row" class="slds-cell-wrap">
+                                        {member.name}
+                                        <p lwc:if={member.refusal} class="slds-text-color_error pw-refusal">
+                                            {member.refusal}
+                                        </p>
+                                    </th>
+                                    <td class="slds-cell-wrap">{member.roleLabel}</td>
+                                    <td class="slds-cell-wrap">
+                                        <lightning-icon
+                                            icon-name={member.waiverIcon}
+                                            size="x-small"
+                                            alternative-text=""
+                                            class="slds-var-m-right_xx-small"
+                                        ></lightning-icon>
+                                        {member.waiver}
+                                    </td>
+                                    <td class="pw-take-out">
+                                        <div class="pw-take-out-button">
+                                            <lightning-button
+                                                icon-name="utility:close"
+                                                label={labels.takeOut}
+                                                title={member.takeOutLabel}
+                                                data-id={member.key}
+                                                disabled={busy}
+                                                onclick={handleTakeOut}
+                                            ></lightning-button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                    <div lwc:if={hasPages} class="slds-grid slds-grid_align-spread slds-var-m-top_small">
+                        <lightning-button
+                            icon-name="utility:chevronleft"
+                            label={labels.previous}
+                            disabled={onFirstPage}
+                            onclick={handlePrevious}
+                        ></lightning-button>
+                        <span role="status">{pageText}</span>
+                        <lightning-button
+                            icon-name="utility:chevronright"
+                            icon-position="right"
+                            label={labels.next}
+                            disabled={onLastPage}
+                            onclick={handleNext}
+                        ></lightning-button>
+                    </div>
+                </template>
+            </template>
+        </div>
+        <template lwc:if={confirming}>
+            <section
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="pw-confirm-title"
+                aria-describedby="pw-confirm-body"
+                class="slds-modal slds-fade-in-open slds-modal_small"
+                onkeydown={handleConfirmKeydown}
+            >
+                <div class="slds-modal__container">
+                    <div class="slds-modal__header">
+                        <h2 id="pw-confirm-title" class="slds-modal__title slds-hyphenate">{confirmHeading}</h2>
+                    </div>
+                    <div id="pw-confirm-body" class="slds-modal__content slds-var-p-around_medium">
+                        <p>{labels.confirmBody}</p>
+                    </div>
+                    <div class="slds-modal__footer">
+                        <lightning-button
+                            data-confirm
+                            label={labels.confirmNo}
+                            class="slds-var-m-right_x-small"
+                            onclick={handleKeep}
+                        ></lightning-button>
+                        <lightning-button
+                            data-confirm
+                            variant="destructive"
+                            icon-name="utility:close"
+                            label={labels.confirmYes}
+                            onclick={handleConfirmTakeOut}
+                        ></lightning-button>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+        </template>
+    </lightning-card>
+</template>

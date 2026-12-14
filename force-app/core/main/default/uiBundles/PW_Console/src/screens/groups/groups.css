@@ -1,0 +1,39 @@
+/* Groups: the toolbars, the person adder, and the pager. */
+.pw-groups__toolbar,
+.pw-groups__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--pw-space-4);
+}
+
+/* Kit fields keep space under them for forms; in a toolbar the controls line up instead. */
+.pw-groups__toolbar .pw-field,
+.pw-groups__search .pw-field {
+  margin-bottom: 0;
+}
+
+.pw-groups__search {
+  margin-bottom: var(--pw-space-6);
+}
+
+.pw-groups__toolbar {
+  margin-bottom: var(--pw-space-6);
+}
+
+.pw-groups__adder {
+  margin-bottom: var(--pw-space-6);
+}
+
+.pw-groups__new {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  column-gap: var(--pw-space-4);
+}
+
+.pw-groups__pager {
+  display: flex;
+  align-items: center;
+  gap: var(--pw-space-4);
+  margin-top: var(--pw-space-4);
+}

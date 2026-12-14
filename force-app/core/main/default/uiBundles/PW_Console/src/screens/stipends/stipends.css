@@ -1,0 +1,44 @@
+/* The toolbar above the claims: fields bottom-aligned on one row. */
+.pw-stipends__toolbar,
+.pw-stipends__picked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--pw-space-4);
+}
+
+/* The bar that shows when claims are picked: the count, the note, and the decisions. */
+.pw-stipends__picked .pw-field {
+  flex: 1 1 16rem;
+}
+
+.pw-stipends__count {
+  align-self: center;
+  font-weight: var(--pw-font-weight-semibold);
+}
+
+.pw-stipends__pager,
+.pw-stipends__download {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--pw-space-3);
+}
+
+/* Approve and send (PRV-018): the held choice, the note, and the blue button, stacked. */
+.pw-stipends__approve {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--pw-space-3);
+}
+
+.pw-stipends__approve .pw-field {
+  align-self: stretch;
+}
+
+@media (max-width: 40rem) {
+  .pw-stipends__picked > .pw-button {
+    flex: 1 1 auto;
+  }
+}

@@ -1,5 +1,10 @@
 import { createContext, useContext } from 'react';
-import type { Answers, FieldSpec, WizardDraft } from './types';
+import type {
+  Answers,
+  FieldSpec,
+  WizardDraft,
+  WizardErrorMapper,
+} from './types';
 
 /** Saves and finds wizard drafts. The live one calls a Portwood Apex service. */
 export interface DraftAdapter {
@@ -20,6 +25,8 @@ export interface CustomFieldsAdapter {
 export interface WizardAdapters {
   drafts: DraftAdapter;
   customFields: CustomFieldsAdapter;
+  /** Messages for errors every wizard in the app can meet, such as a draft someone deleted. */
+  errorKey?: WizardErrorMapper;
 }
 
 /** Keeps drafts in memory. For tests and the Movement 0 demo only. */
@@ -71,6 +78,7 @@ export function createMockWizardAdapters(
   return {
     drafts: partial.drafts ?? createMemoryDraftAdapter(),
     customFields: partial.customFields ?? createStaticCustomFieldsAdapter(),
+    ...(partial.errorKey ? { errorKey: partial.errorKey } : {}),
   };
 }
 
