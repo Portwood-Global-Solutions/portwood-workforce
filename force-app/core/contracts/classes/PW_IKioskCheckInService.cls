@@ -27,7 +27,7 @@ public interface PW_IKioskCheckInService {
      * another place's or another day's roster answers Not Here; an Id that is not an Assignment
      * answers Not Authorized.
      *
-     * Callers: kioskToken. Budget: 5 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 5 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param assignmentId Assignment id.
@@ -38,7 +38,7 @@ public interface PW_IKioskCheckInService {
     /**
      * Check someone out at the kiosk; hours come from the times.
      *
-     * Callers: kioskToken. Budget: 4 SOQL, 1 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 4 SOQL, 2 DML, 800 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Ksk_Not_Here, PW_Error_Hrs_Not_Checked_In.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param assignmentId Assignment id.
@@ -51,9 +51,9 @@ public interface PW_IKioskCheckInService {
      * the kiosk has the Walk-Ins mode; they sign the waiver next. The kiosk does this itself
      * through PW_KioskCheckInSystem; it does not call the staff Hours.addWalkIn. With Make
      * Households on, inserting a Contact adds the household step's 4 SOQL and 2 DML, counted here
-     * (A21).
+     * (A21). A22: 5 DML counts the rate limit bucket and the household step.
      *
-     * Callers: kioskToken. Budget: 10 SOQL, 4 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: kioskToken. Budget: 10 SOQL, 5 DML, 1000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Validation, PW_Error_Ksk_Not_Here, PW_Error_Rate_Limited.
      * @param identity the resolved portal identity; limit every read and write to it
      * @param request Request.

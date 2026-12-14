@@ -124,6 +124,28 @@ export interface Part {
     summary: string;
 }
 
+/** One method of a provider interface; types are plain Apex types, such as Id or Map<String, String>. */
+export interface ProviderMethod {
+    name: string;
+    summary: string;
+    params: { name: string; type: string; description: string }[];
+    returns: { type: string; description: string };
+}
+
+/**
+ * An extension point (A22): an Apex interface that another class implements, named in a Portwood
+ * Settings field. The generator writes the interface and a resolver that reads the setting.
+ */
+export interface Provider {
+    name: string;
+    summary: string;
+    /** The PW_Settings__mdt field that names the implementing class. */
+    setting: string;
+    /** The label key the resolver throws when the setting is blank or names no implementation. */
+    error: string;
+    methods: ProviderMethod[];
+}
+
 export const DEFAULT_PART = 'Core';
 
 export interface Contract {
@@ -140,6 +162,7 @@ export interface Contract {
     errors: Record<string, string>;
     operations: Operation[];
     jobs: Job[];
+    providers: Provider[];
 }
 
 export interface Problem {
@@ -347,6 +370,49 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         }
         return job;
     });
+    const providers: Provider[] = Object.entries(asRecord(doc.providers)).map(([name, spec]) => {
+        const body = asRecord(spec);
+        const text = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
+        const provider: Provider = {
+            name,
+            summary: text(body.summary),
+            setting: text(body.setting),
+            error: text(body.error),
+            methods: Object.entries(asRecord(body.methods)).map(([methodName, methodSpec]) => {
+                const method = asRecord(methodSpec);
+                const returns = asRecord(method.returns);
+                return {
+                    name: methodName,
+                    summary: text(method.summary),
+                    params: Object.entries(asRecord(method.params)).map(([paramName, paramSpec]) => {
+                        const param = asRecord(paramSpec);
+                        return { name: paramName, type: text(param.type), description: text(param.description) };
+                    }),
+                    returns: { type: text(returns.type), description: text(returns.description) }
+                };
+            })
+        };
+        const where = `providers.${name}`;
+        if (!/^PW_[A-Za-z]+$/.test(name) || name.length > 39) {
+            problems.push({ file, message: `${where}: name it PW_<Words>, at most 39 characters` });
+        }
+        if (!/^PW_\w+__c$/.test(provider.setting)) {
+            problems.push({ file, message: `${where}.setting: name the PW_Settings__mdt field (PW_..._c)` });
+        }
+        if (!(provider.error in errors) && !/^PW_Error_/.test(provider.error)) {
+            problems.push({ file, message: `${where}.error: give the PW_Error_ label key the resolver throws` });
+        }
+        if (provider.summary === '' || provider.methods.length === 0) {
+            problems.push({ file, message: `${where}: needs a summary and at least one method` });
+        }
+        for (const method of provider.methods) {
+            const types = [...method.params.map((param) => param.type), method.returns.type];
+            if (types.some((type) => !/^[A-Z][A-Za-z]*(<[A-Za-z, ]+>)?$/.test(type))) {
+                problems.push({ file, message: `${where}.${method.name}: each type must be a plain Apex type` });
+            }
+        }
+        return provider;
+    });
     return {
         file,
         service,
@@ -360,7 +426,8 @@ function parseContract(file: string, doc: Raw, problems: Problem[]): Contract {
         types,
         errors,
         operations,
-        jobs
+        jobs,
+        providers
     };
 }
 

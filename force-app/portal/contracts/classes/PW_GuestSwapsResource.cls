@@ -79,7 +79,7 @@ global without sharing class PW_GuestSwapsResource {
      * for approval unless the org auto-approves. The person who offered it gets PW_Swap_Claimed, or
      * both get PW_Swap_Approved.
      *
-     * Callers: guestToken. Budget: 14 SOQL, 3 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
+     * Callers: guestToken. Budget: 14 SOQL, 4 DML, 2000 ms CPU. Errors: PW_Error_Not_Authorized,
      * PW_Error_Swp_Already_Claimed, PW_Error_Swp_Own_Offer, PW_Error_Swp_Too_Late,
      * PW_Error_Asg_Not_Eligible, PW_Error_Asg_Overlap, PW_Error_Not_Found.
      */

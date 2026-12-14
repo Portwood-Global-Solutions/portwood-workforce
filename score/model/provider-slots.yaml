@@ -181,6 +181,12 @@ objects:
         systemManaged: true
         help: The Correlation ID Portwood sent in the checkout request. A result must bring it back, and is stored once.
         sample: { kind: blank }
+      PW_Request_Sent_On__c:
+        type: DateTime
+        label: Request Sent On
+        systemManaged: true
+        help: When the checkout request went to the payment app. Blank means it has not gone yet.
+        sample: { kind: blank }
       PW_Paid_On__c:
         type: DateTime
         label: Paid On
@@ -423,6 +429,7 @@ objects:
     description: A group of stipend and expense payouts for one period, approved together and sent to the stipend provider slot.
     name: { type: Text, label: Batch Name }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff }
     access:
       coordinator: CREDV
     sample: { count: 3, fixtures: 1 }

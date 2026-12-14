@@ -281,7 +281,7 @@ Feature: Swaps
     Then every Shift Swap has Status "Approved"
     And 200 offered Assignments are "Cancelled" and 200 new Confirmed Assignments have Source "Swap"
     And the answer has 200 RecordResults with success true
-    And the call stays within 14 SOQL queries, 3 DML statements, and 3000 ms of CPU
+    And the call stays within 14 SOQL queries, 4 DML statements, and 3000 ms of CPU
 
   @card:SWP-001 @api @op:Swaps.expireSwaps @system
   Scenario: Expire offers and claims for shifts that have started
