@@ -154,8 +154,9 @@ public class PW_IntakeApplicationsTestData {
         PW_ApplicationSubmissionDto sent = submission(fullName, email);
         PW_AnswerInputDto resume = answer(resumeId, null);
         resume.file = new PW_FileInputDto();
-        resume.file.fileName = 'resume.txt';
-        resume.file.fileBase64 = EncodingUtil.base64Encode(Blob.valueOf(fullName));
+        resume.file.fileName = 'resume.pdf';
+        // A41 (RT-31): only a real document or picture is taken, judged by its first bytes.
+        resume.file.fileBase64 = EncodingUtil.base64Encode(Blob.valueOf('%PDF-1.7\n% ' + fullName + '\n%%EOF'));
         sent.answers.add(resume);
         return sent;
     }

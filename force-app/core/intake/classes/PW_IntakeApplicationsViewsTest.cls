@@ -57,7 +57,9 @@ private class PW_IntakeApplicationsViewsTest {
         }
         PW_AnswerViewDto saved = detail.answers[detail.answers.size() - 1];
         Assert.areEqual('Your resume', saved.questionLabel, 'The file question is last');
-        Assert.areEqual('resume.txt', saved.file.fileName, 'The file name');
+        String applicationNumber = [SELECT Name FROM PW_Application__c LIMIT 1].Name;
+        // A41 (RT-31): Portwood names the file from the question and the application number.
+        Assert.areEqual('Your resume ' + applicationNumber, saved.file.fileName, 'The file name');
         Assert.isTrue(saved.file.downloadUrl.endsWith(saved.file.contentVersionId), 'A download link');
     }
 
