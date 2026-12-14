@@ -21,7 +21,7 @@ public inherited sharing class PW_GroupsRosterPlan {
      * @param askedIds the Group Member Ids to take out, in the order asked
      */
     public PW_GroupsRosterPlan(List<Id> askedIds) {
-        this.askedOrder = askedIds;
+        this.askedOrder = new List<Id>(new Set<Id>(askedIds));
         this.askedIds = new Set<Id>(askedIds);
     }
 

@@ -114,11 +114,14 @@ private class PW_GroupsRosterServiceTest {
             member(family.Id, child('Leo').Id, ROLE_MINOR);
 
             Test.startTest();
-            List<PW_RecordResultDto> results = SERVICE.removeMembers(new List<Id>{ carlosMember.Id, mariaMember.Id });
+            List<PW_RecordResultDto> results = SERVICE.removeMembers(
+                new List<Id>{ carlosMember.Id, mariaMember.Id, carlosMember.Id }
+            );
             Test.stopTest();
 
             Assert.isTrue(results[0].success, 'Carlos goes out first');
             Assert.areEqual(NEEDS_GUARDIAN, results[1].errorKey, 'Maria is the last adult, so she stays');
+            Assert.isTrue(results[2].success, 'Carlos asked twice gets the same answer twice');
             Assert.areEqual(
                 new Set<Id>{ mariaMember.Id },
                 stillThere(new List<Id>{ carlosMember.Id, mariaMember.Id }),
