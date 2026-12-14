@@ -1341,3 +1341,65 @@ Feature: Application forms, applications, and review
     And Intake Form "Volunteer With Us" has no Form Questions
     When "Andy Admin" saves a Form Question on "Volunteer With Us" straight to the record with Maps To Contact Field "MobilePhone"
     Then the Form Question is saved
+
+  @card:INT-004 @ui @op:Intake.getApplicationDetail
+  Scenario: Possible duplicates say why in plain words
+    Given a coordinator
+    And an application from "Sam Lee" with a possible duplicate "Samuel Lee" who has the same phone number
+    When the coordinator opens the application in Application Review
+    Then the duplicate's reason shows the words of its review-queue label for phone, such as "Same phone number"
+    And no reason shows a bare key such as "phone"
+
+  @card:INT-005 @ui @op:Intake.submitApplication
+  Scenario: The thank-you shows words, never a label key
+    Given a published form "Warehouse helpers" with no Confirmation Message
+    And a published form "Event day helpers" whose Confirmation Message is "See you Saturday!"
+    When a new person sends "Warehouse helpers"
+    Then the page shows the words of the apply.received label, not the key
+    And sending "Event day helpers" shows "See you Saturday!"
+
+  @card:INT-008 @api @op:Intake.submitPaperApplication @security
+  Scenario: A paper application finds a person the staff member cannot open, without showing them
+    Given a chapter coordinator for the "North" chapter
+    And a Contact "Jo Park" with email "jo@example.org" that only "South" chapter staff can open
+    When the chapter coordinator enters a paper application for "Jo Park" with email "jo@example.org"
+    Then the application is linked to the existing Contact, no second Contact is made, and Matched an Existing Person is checked
+    And the answer has contactHidden true and a blank contactName
+    And no possible duplicate in the answer is a Contact the chapter coordinator cannot open
+
+  @card:INT-008 @api @op:Intake.decideApplications @negative
+  Scenario: Approving a Do Not Place person is refused for that application
+    Given a coordinator
+    And submitted applications from "Kim Diaz", whose Volunteer Status is Do Not Place, and from "Lee Ono"
+    When the coordinator approves both
+    Then Kim's result is refused with "PW_Error_Int_Do_Not_Place", her application stays Submitted, she stays Do Not Place, and she gets no email
+    And Lee's application is Approved and Lee is Active
+
+  @card:INT-008 @api @op:Intake.decideApplications @negative
+  Scenario: Moving applications to an existing person takes one application at a time
+    Given a coordinator
+    And two submitted applications and an existing Contact "Maria Rivera"
+    When the coordinator approves both with mergeIntoContactId set to Maria
+    Then the call is refused with "PW_Error_Validation"
+    And neither application changes
+
+  @card:INT-009 @api @op:Intake.autoApproveApplications @system
+  Scenario: An application on an Auto-Approve form is approved without review
+    Given a published form "Event day helpers" with Auto-Approve checked, for a program with a screening plan
+    When a new person "Ana Ruiz" sends it from the Apply page
+    Then the Apply page answers with the same thank-you as any other form
+    And soon after, her application is Approved with no reviewer, she is Active, she is on the program's screening plan, and she gets the welcome email with a sign-in link
+
+  @card:INT-009 @api @op:Intake.autoApproveApplications @system @negative
+  Scenario: Auto-approve leaves a Do Not Place person for review
+    Given a published form "Event day helpers" with Auto-Approve checked
+    And a Contact "Kim Diaz" with Volunteer Status Do Not Place
+    When Kim sends the form with her email
+    Then her application stays Submitted for a coordinator, she stays Do Not Place, and she gets no email
+
+  @card:INT-009 @api @op:Intake.autoApproveApplications @system @bulk
+  Scenario: Auto-approve 200 applications from one batch of events
+    Given 200 submitted applications on an Auto-Approve form, made by the factory
+    When their Application Submitted events arrive in one batch
+    Then all 200 are Approved
+    And the call stays within 7 SOQL queries, 3 DML statements, and 3000 ms of CPU

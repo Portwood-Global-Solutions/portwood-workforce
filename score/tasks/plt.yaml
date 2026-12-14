@@ -712,3 +712,40 @@ cards:
     budget:
       ci_attempts: 3
       changed_lines: 4800
+  - id: PLT-014
+    title: 'Catch up the Aura input DTOs: deploy their setters and check them in the org'
+    section: catchup
+    effort: high
+    user_facing: false
+    goal: 'A36: Aura fills a custom Apex parameter only through property setters, and the contracts generator wrote every DTO with plain fields, so each DTO an LWC or Flow screen sends reached Apex empty (the GRP-009 builder found it). The generator now writes { get; set; } on those DTOs and the types nested in them, and writes PW_AuraInputDtosTest, which sets and reads every property; tools/generators/contracts/contracts.test.ts fails if one of them lacks setters. Ten DTOs changed: PW_AssignRequestDto, PW_CancelRequestDto, PW_ChapterAssignmentDto, PW_CheckReviewDto, PW_DateRangeDto, PW_IncidentUpdateDto, PW_MemberInputDto, PW_ReviewDecisionDto, PW_StaffNoteInputDto, and PW_TagRequestDto. Deploy them and the test to the preview org, then check each screen that sends one. PW_DateRangeDto feeds Groups.getPartnerReport on the Account card, which is broken in the org until this lands. All the files are generator output, so this card changes none; a fault goes back to the generator.'
+    score_slices:
+      - score/contracts/groups.yaml#getPartnerReport
+      - score/contracts/groups.yaml#addMembers
+    implements: []
+    consumes: []
+    covers: []
+    files: []
+    test_files: []
+    read_only:
+      - force-app/core/contracts/classes/
+      - tools/generators/contracts/
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios: []
+    test_plan:
+      unit:
+        - 'the ten DTOs and PW_AuraInputDtosTest deploy with force-app/core; PW_AuraInputDtosTest passes, and each DTO shows 100% coverage'
+        - 'npm run test:contracts passes: every Aura input DTO declares { get; set; } on every field'
+        - 'the Account card partner report (Groups.getPartnerReport) answers for the dates picked, and the group members card (GRP-009) saves its picks'
+        - 'the other screens that send these DTOs reach Apex with their values: run the regression scripts that exist for ASG-006, ASG-008, CHP-004, INC-006, INT-006, PRV-009, and RET-004'
+      bulk: []
+      negative:
+        - 'a DTO an LWC sends that lost its setters fails npm run test:contracts before it reaches an org'
+      guest: []
+      blue_button: []
+      regression: {}
+    budget:
+      ci_attempts: 3
+      changed_lines: 40

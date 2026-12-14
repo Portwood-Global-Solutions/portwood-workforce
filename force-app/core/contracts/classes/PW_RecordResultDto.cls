@@ -5,8 +5,9 @@
  * The outcome for one record in a bulk call. Bulk calls never fail as a whole for one bad record.
  *
  * Used by Assignment.rateAssignments, Chapters.assignToChapter, DataRequests.decideDataRequests,
- * Hours.decideHours, Hours.decideLedHours, Impact.logImpact, Impact.logLedImpact,
- * Intake.decideApplications, Messaging.sendTemplated, PortalIdentity.createPortalUsers,
+ * Groups.removeMembers, Hours.decideHours, Hours.decideLedHours, Impact.logImpact,
+ * Impact.logLedImpact, Intake.decideApplications, Intake.autoApproveApplications,
+ * Messaging.sendTemplated, PortalIdentity.createPortalUsers,
  * ProviderSlots.recordBackgroundCheckResults, ProviderSlots.recordPaymentResults,
  * ProviderSlots.recordGifts, ProviderSlots.decideExpenseClaims, ProviderSlots.recordPayoutResults,
  * Recognition.awardBadge, Retention.sendNudges, Retention.tagRecords, Screening.enrollVolunteers,

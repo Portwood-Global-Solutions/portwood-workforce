@@ -160,6 +160,9 @@ export type LeaderboardChoice = 'Shown' | 'Hidden';
 /** leaderboard scope (from score/contracts/recognition.yaml). */
 export type LeaderboardScope = 'ThisYear' | 'AllTime';
 
+/** match reason (from score/contracts/intake.yaml). */
+export type MatchReason = 'email' | 'phone' | 'name';
+
 /** message direction (from score/contracts/messaging.yaml). */
 export type MessageDirection = 'Outbound' | 'Inbound';
 
@@ -399,6 +402,8 @@ export interface ApplicationSummary {
   matchedExisting: boolean;
   /** reviewer name */
   reviewerName?: string | null;
+  /** A36: true when the applicant is a Contact the user cannot open; contactName is blank then */
+  contactHidden?: boolean | null;
 }
 
 /** Staff put one or more people on one shift. */
@@ -1025,8 +1030,8 @@ export interface DuplicateCandidate {
   name: string;
   /** email */
   email?: string | null;
-  /** match reason */
-  matchReason: string;
+  /** A36: the strongest reason, as a key (email, phone, or name) that each screen shows through its labels */
+  matchReason: MatchReason;
   /** score */
   score: number;
 }
@@ -2871,7 +2876,7 @@ export interface ReviewDecision {
   outcome: ReviewOutcome;
   /** Saved as Decision Note. Needed to decline. (at most 1000 characters) */
   note?: string | null;
-  /** merge into contact id */
+  /** A36: only with exactly one applicationId; moves that application to this existing Contact before it is decided. With more, the call is refused with PW_Error_Validation */
   mergeIntoContactId?: RecordId | null;
 }
 
