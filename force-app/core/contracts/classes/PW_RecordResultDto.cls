@@ -10,7 +10,8 @@
  * Messaging.sendTemplated, PortalIdentity.createPortalUsers,
  * ProviderSlots.recordBackgroundCheckResults, ProviderSlots.recordPaymentResults,
  * ProviderSlots.recordGifts, ProviderSlots.decideExpenseClaims, ProviderSlots.recordPayoutResults,
- * Recognition.awardBadge, Retention.sendNudges, Retention.tagRecords, Screening.enrollVolunteers,
+ * ProviderSlots.recordCheckConsent, Recognition.awardBadge, Retention.sendNudges,
+ * Retention.tagRecords, Screening.enrollVolunteers, Screening.enrollApprovedVolunteers,
  * Screening.requestReferences, Setup.assignPermissions, Swaps.decideSwaps, Training.enrollInCourse,
  * Training.recordCourseResults, Training.decideCredentials, Training.grantQuizTries,
  * Waiver.sendWaiverRequests, Waiver.recordExternalAcceptances.

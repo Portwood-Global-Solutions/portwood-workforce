@@ -252,6 +252,10 @@
         <value xsi:type="xsd:double">5</value>
     </values>
     <values>
+        <field>PW_Check_Form_Series__c</field>
+        <value xsi:type="xsd:string">background-check-authorization</value>
+    </values>
+    <values>
         <field>PW_Auto_Fill_Enabled__c</field>
         <value xsi:type="xsd:boolean">false</value>
     </values>

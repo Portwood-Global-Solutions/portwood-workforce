@@ -29,6 +29,9 @@ Rules (the lint checks all of them: npm run docs:lint):
 - Every step: one sentence that says what to do, an optional code block, a screenshot, and an "Open this screen" link.
 - Screenshot paths are images/<slug>/step-NN.png, two digits. The journey run makes them. Never edit them by hand.
 - Alt text starts with "Step N:" and says what the screen shows, so a screen reader user gets the same help.
+- Pictures leave out the Salesforce header and app bar (the crop rule). When a step's action happens there, such as
+  searching at the top of Salesforce, the picture shows the result of the step instead, and the alt text says what
+  the reader sees once it is done. The lint checks the alt text, never that the picture shows the action.
 - Links that start with {{org}} open that exact screen in the reader's own org. Use {{repo}} for files in the code.
 - Delete this comment block in your copy.
 -->
