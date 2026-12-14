@@ -121,14 +121,16 @@
                                         {member.waiver}
                                     </td>
                                     <td class="pw-take-out">
-                                        <lightning-button
-                                            icon-name="utility:close"
-                                            label={labels.takeOut}
-                                            title={member.takeOutLabel}
-                                            data-id={member.key}
-                                            disabled={busy}
-                                            onclick={handleTakeOut}
-                                        ></lightning-button>
+                                        <div class="pw-take-out-button">
+                                            <lightning-button
+                                                icon-name="utility:close"
+                                                label={labels.takeOut}
+                                                title={member.takeOutLabel}
+                                                data-id={member.key}
+                                                disabled={busy}
+                                                onclick={handleTakeOut}
+                                            ></lightning-button>
+                                        </div>
                                     </td>
                                 </tr>
                             </template>
