@@ -5,14 +5,17 @@
  * one change event go out in one publish call, and a second change event publishes nothing; a
  * refused publish leaves its row unsent and logs once.
  *
- * Tests that call the service themselves keep Change Data Capture off, so the outbox's
- * change-event trigger does not publish the rows first.
+ * Change Data Capture: where it is selected for the outbox in the org, its change-event trigger
+ * runs inside Apex tests at Test.stopTest and at deliver, and would publish the rows first. Tests
+ * that call the service themselves hold the rows with
+ * PW_TriggerHandler.bypass('PW_Provider_Outbox__ChangeEvent').
  */
 @IsTest(
     testFor='ApexClass:PW_ProviderSlotsOutboxService, ApexClass:PW_ProviderSlotsOutboxSystem, ApexClass:PW_ProviderOutboxChangeHandler, ApexClass:PW_ProviderSlotsRequestsSelector'
 )
 private class PW_ProviderSlotsOutboxServiceTest {
     private static final PW_IProviderSlotsOutboxService SERVICE = new PW_ProviderSlotsOutboxService();
+    private static final String CHANGE_EVENT = 'PW_Provider_Outbox__ChangeEvent';
 
     private static User runner() {
         return new User(Id = UserInfo.getUserId());
@@ -40,6 +43,7 @@ private class PW_ProviderSlotsOutboxServiceTest {
 
     @IsTest
     static void eachUnsentEventRowIsPublishedOnceAndProviderRequestsAreLeft() {
+        PW_TriggerHandler.bypass(CHANGE_EVENT);
         List<Contact> people = PW_TestDataFactory.createContacts(1);
         Id eventRow = eventRows(people)[0];
         PW_ProviderRequestOutbox.Request donation = PW_ProviderRequestOutbox.request('Donation', 'Test', null);
@@ -72,6 +76,7 @@ private class PW_ProviderSlotsOutboxServiceTest {
 
     @IsTest
     static void publishProviderRequestsSkipsEventRows() {
+        PW_TriggerHandler.bypass(CHANGE_EVENT);
         List<Id> eventRow = eventRows(PW_TestDataFactory.createContacts(1));
         Integer sent;
         System.runAs(runner()) {
@@ -104,6 +109,7 @@ private class PW_ProviderSlotsOutboxServiceTest {
 
     @IsTest
     static void aRefusedPublishLeavesItsRowUnsentAndLogsOnce() {
+        PW_TriggerHandler.bypass(CHANGE_EVENT);
         List<Contact> people = PW_TestDataFactory.createContacts(2);
         // A Person ID longer than the event's field (18) is refused by the platform.
         PW_Provider_Outbox__c refused = PW_OutboxEvents.queueAll(
