@@ -236,7 +236,8 @@ private class PW_ConsoleGroupsResourceTest {
         /**
          * Records Groups.getMyGroup and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
-         * @return the group or household the signed-in volunteer leads.
+         * @return the group or household the signed-in volunteer leads. A46: at most 200 members,
+         *     the leader first, then by name; details.memberCount counts them all.
          */
         public PW_MyGroupDto getMyGroup(PW_Identity identity) {
             return (PW_MyGroupDto) RECORDER.answer('getMyGroup', new List<Object>{ identity }, new PW_MyGroupDto());
@@ -256,7 +257,8 @@ private class PW_ConsoleGroupsResourceTest {
          * Records Groups.removeMyGroupMember and answers with a sample.
          * @param identity the resolved portal identity; limit every read and write to it
          * @param memberId Member id.
-         * @return the group or household the signed-in volunteer leads.
+         * @return the group or household the signed-in volunteer leads. A46: at most 200 members,
+         *     the leader first, then by name; details.memberCount counts them all.
          */
         public PW_MyGroupDto removeMyGroupMember(PW_Identity identity, Id memberId) {
             return (PW_MyGroupDto) RECORDER.answer('removeMyGroupMember', new List<Object>{ identity, memberId }, new PW_MyGroupDto());

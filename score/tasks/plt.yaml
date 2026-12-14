@@ -644,7 +644,7 @@ cards:
     section: platform
     effort: high
     user_facing: false
-    goal: "A42, while the maintainer decides between the wide and the narrow option (A40 All Staff audit). PLT-002 gave Placement and Team Day Request the All Staff sharing reason, and a share never gives more than a persona's object access. So shift leads (Read on Placement, no View All) would read every Placement with no chapter, and every Placement while Chapters is off; event staff (Read/Edit on Team Day Request) would read and edit every request; and a chapter's group does the same inside its chapter. The model now gives shift leads nothing on Placement and event staff nothing on Team Day Request. No Portwood screen needs either grant: the Placements and Groups services serve admins, coordinators, and Chapter Coordinators only. Placements are not on shifts and events name no staff, so neither persona has an own row to keep, and no Apex share or scoped query is built; if the maintainer wants a Placement's Staff Supervisor or an event's staff to see theirs, a later card adds one. (1) Deploy the regenerated permission sets with force-app/core: PW_Grants_Admin_Coord_Chapter, PW_Grants_Admin_Coord_Chapter_Portal, PW_Grants_Admin_Coord_Event_Chapter, PW_Grants_Admin_Coord_Event_Chapter_Portal, and PW_Grants_Admin_Coord_Lead_Chapter_Portal. They are generator output, so this card changes none; a fault goes back to the model. (2) Write PW_StaffReachTest: shift leads, event staff, and a coordinator from the factory (PSGs PW_Shift_Lead, PW_Event_Staff, PW_Coordinator), added to PW_All_Staff and to a chapter's group, with the records shared through the factory engine's saveRows as PW_StaffSharingTest does (reasons PW_All_Staff__c and PW_Chapter_Member__c). Prove in user mode that neither share shows these rows to these personas, and that the coordinator still reads and edits them. (3) Fix the Chapter sharing paragraph of score/model/README.md, which says shift leads and event staff see everything through View All: say that shift leads have no Placement access and event staff no Team Day Request access (A42), and that every other staff persona that can read a shared Private object already has View All on it, which tools/generators/model/staff-reach.test.ts checks. If the maintainer picks the wide option, revert the two A42 lines in score/model/scheduling.yaml and score/model/partners.yaml, regenerate, and drop the NO_REACH pairs from staff-reach.test.ts and these tests."
+    goal: "A42, while the maintainer decides between the wide and the narrow option (A40 All Staff audit). PLT-002 gave Placement and Team Day Request the All Staff sharing reason, and a share never gives more than a persona's object access. So shift leads (Read on Placement, no View All) would read every Placement with no chapter, and every Placement while Chapters is off; event staff (Read/Edit on Team Day Request) would read and edit every request; and a chapter's group does the same inside its chapter. The model now gives shift leads nothing on Placement and event staff nothing on Team Day Request. No Portwood screen needs either grant: the Placements and Groups services serve admins, coordinators, and Chapter Coordinators only. Placements are not on shifts and events name no staff, so neither persona has an own row to keep, and no Apex share or scoped query is built; if the maintainer wants a Placement's Staff Supervisor or an event's staff to see theirs, a later card adds one. (1) Deploy the regenerated permission sets with force-app/core: PW_Grants_Admin_Coord_Chapter, PW_Grants_Admin_Coord_Chapter_Portal, PW_Grants_Admin_Coord_Event_Chapter, PW_Grants_Admin_Coord_Event_Chapter_Portal, and PW_Grants_Admin_Coord_Lead_Chapter_Portal. They are generator output, so this card changes none; a fault goes back to the model. (2) Write PW_StaffReachTest: shift leads, event staff, and a coordinator from the factory (PSGs PW_Shift_Lead, PW_Event_Staff, PW_Coordinator), added to PW_All_Staff and to a chapter's group, with the records shared through the factory engine's saveRows as PW_StaffSharingTest does (reasons PW_All_Staff__c and PW_Chapter_Member__c). Prove in user mode that neither share shows these rows to these personas, and that the coordinator still reads and edits them. (3) Fix the Chapter sharing paragraph of score/model/README.md, which says shift leads and event staff see everything through View All: say that shift leads have no Placement access and event staff no Team Day Request access (A42), and that every other staff persona that can read a shared Private object already has View All on it, which tools/generators/model/staff-reach.test.ts checks. If the maintainer picks the wide option, revert the two A42 lines in score/model/scheduling.yaml and score/model/partners.yaml, regenerate, and drop the NO_REACH pairs from staff-reach.test.ts and these tests. A46: the maintainer chose the narrow option, 'Only their own'. Shift leads now hold Read on Placement, held to the Placements they supervise by the restriction rule PW_Placement_Supervised_Only and the custom permission PW_Supervised_Placements_Only (both generated from score/model/permission-sets.yaml; PLC-006 proves the rule). So PW_StaffReachTest checks that Leo finds 0 Placements in user mode and cannot open Ana's by its Id because the rule hides it, not that Placement is closed to him (Schema isAccessible is now true for shift leads); the counts stay as strict. Event staff keep no Team Day Request access until Events name their staff. The README paragraph says the same."
     score_slices:
       - score/model/scheduling.yaml#PW_Placement__c
       - score/model/partners.yaml#PW_Team_Day_Request__c
@@ -751,6 +751,99 @@ cards:
       ci_attempts: 3
       changed_lines: 80
 
+  - id: PLT-018
+    title: 'Regression runs: personas open pages with no password prompt, and sign-in limits reset in scratch orgs'
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A46, from the GRP-010 catch-up. (1) tests/regression/lib/personas.ts opens a persona's page through frontdoor, and Salesforce shows Change Your Password to a user who never had a password, so no UI script can run as Casey Coordinator or the other personas. Find what Salesforce needs, measured in a scratch org, and fix it in the persona setup. The likely fix is a random password made inside the org (System.setPassword in anonymous Apex, from Crypto.generateAesKey) and never read back, so no one knows a password. No password, session, or frontdoor URL in the repo, logs, reports, or files. (2) exchangeLink allows 30 link trades per 15 minutes from one network, and a full regression run signs in more often than that from one runner. Never bypass the limit in code: no setting, test flag, or allow list in Apex. In a scratch org only, the runner clears the rate-limit buckets (PW_Rate_Limit_Bucket__c) as the admin at the start of a run, and rateLimits.ts gives a helper that clears them and tries a sign-in once more when it answers PW_Error_Rate_Limited; MSG-014 owns tests/regression/lib/portalSession.ts, so ask that builder (or the conductor) to call the helper there. Before any delete the helper checks the org is a scratch org (Organization: IsSandbox false and TrialExpirationDate set, and the alias is not the Dev Hub) and refuses anything else. A script that tests a limit clears the buckets itself first."
+    score_slices:
+      - score/contracts/portal-identity.yaml#exchangeLink
+    implements: []
+    consumes: []
+    follows:
+      - PLT-012
+    files:
+      - tests/regression/lib/personas.ts
+      - scripts/ci/regression.ts
+      - tests/regression/lib/rateLimits.ts
+    test_files:
+      - tests/regression/lib/personas.test.ts
+      - tests/regression/lib/rateLimits.test.ts
+      - tests/regression/api/plt/PLT-018.spec.ts
+      - tests/regression/ui/plt/PLT-018.spec.ts
+    read_only:
+      - force-app/core/main/default/classes/PW_RateLimiter.cls
+      - tests/regression/lib/portalSession.ts
+      - docs/build/org-checks.md
+      - score/acceptance/plt.feature
+    depends_on:
+      - PLT-012
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A persona opens a Console page with no password prompt'
+        - 'A full regression run signs in more than 30 times in 15 minutes'
+        - 'The limit reset refuses an org that is not a scratch org'
+    test_plan:
+      unit:
+        - 'with a fake sf runner, the reset runs only after the scratch check answers yes, never for a sandbox, a production org, or the Dev Hub'
+        - 'the retry helper tries once more after PW_Error_Rate_Limited and fails with the first answer the second time'
+        - 'no password, session, or frontdoor URL reaches stdout, stderr, or the report'
+      bulk: []
+      negative:
+        - 'the reset refuses a sandbox, a production org, and the Dev Hub alias before any query or delete'
+      guest: []
+      blue_button: []
+      regression:
+        ui: tests/regression/ui/plt/PLT-018.spec.ts
+        api: tests/regression/api/plt/PLT-018.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 220
+
+  - id: PLT-019
+    title: "A shared check before showing a lookup's parent fields"
+    section: platform
+    effort: high
+    user_facing: false
+    goal: "A46 (RT-45). A user-mode query answers a lookup's parent fields (PW_Contact__r.Name) even when the caller cannot open that parent: sharing filters the rows of the object queried and of its child subqueries, not the records its lookups point at, as a lookup field in Salesforce shows a name its user cannot open. PRV-021's test proved it for Contact names. Build one core helper, PW_ReadableRecords (force-app/core/main/default/classes, inherited sharing): readable(Set<Id>) answers the Ids the running user can read, with one user-mode Id query per object type among them; a type the user has no Read on answers none, with no error; blanks and duplicates are ignored. A service calls it once per answer with every parent Id it is about to show, and answers a parent's fields only for those Ids (blank otherwise; the row itself still comes back). A master-detail parent, an object whose org-wide default is Read, and a User need no check. Make the red-team template (docs/security/templates/rt-lookup-parent-fields.md) a passing test of the helper. Each area's catch-up applies it to the fields RT-45 lists."
+    score_slices:
+      - docs/security/templates/rt-lookup-parent-fields.md
+    implements: []
+    consumes: []
+    files:
+      - force-app/core/main/default/classes/PW_ReadableRecords.cls
+    test_files:
+      - force-app/core/main/default/classes/PW_ReadableRecordsTest.cls
+      - tests/regression/api/plt/PLT-019.spec.ts
+    read_only:
+      - docs/security/templates/rt-lookup-parent-fields.md
+      - docs/security/m0-red-team.md
+      - force-app/core/main/default/classes/PW_TestDataFactory.cls
+      - score/acceptance/plt.feature
+    depends_on: []
+    acceptance:
+      feature: score/acceptance/plt.feature
+      scenarios:
+        - 'A coordinator sees the names only of people they can open'
+    test_plan:
+      unit:
+        - 'readable answers only the Ids the running user can read, for Contacts and for a Private custom object, with one query per object type'
+        - 'Ids of an object the user has no Read on answer none, with no exception; a null Id and a duplicate are ignored; an empty set makes no query'
+        - 'the template test passes: a user-mode lookup read still gives the name of a Contact the user cannot open (it fails if the platform ever stops that, so RT-45 is looked at again), and the helper drops it'
+      bulk:
+        - '2,000 Ids over 3 object types: 3 queries'
+      negative:
+        - 'a user with no Portwood permission set gets an empty answer'
+      guest: []
+      blue_button: []
+      regression:
+        api: tests/regression/api/plt/PLT-019.spec.ts
+    budget:
+      ci_attempts: 3
+      changed_lines: 160
+
   - id: PLT-003
     title: 'Catch up the PLT cards: tests, articles, regression scripts, red team'
     section: catchup
@@ -781,6 +874,8 @@ cards:
       - PLT-013
       - PLT-015
       - PLT-017
+      - PLT-018
+      - PLT-019
     files: []
     test_files: []
     read_only:
@@ -800,6 +895,8 @@ cards:
       - PLT-013
       - PLT-015
       - PLT-017
+      - PLT-018
+      - PLT-019
     acceptance:
       feature: score/acceptance/plt.feature
       scenarios: []
@@ -821,6 +918,8 @@ cards:
         - 'PLT-013: tests written apart from the code (test-custom-rules.ts); regression scripts tests/regression/api/plt/PLT-013.spec.ts pass every scenario, with no fixme'
         - 'PLT-015: tests written apart from the code (PW_StaffReachTest.cls); regression scripts tests/regression/api/plt/PLT-015.spec.ts pass every scenario, with no fixme'
         - 'PLT-017: tests written apart from the code (PW_ContractStandInsTest.cls); regression scripts tests/regression/api/plt/PLT-017.spec.ts pass every scenario, with no fixme'
+        - 'PLT-018: regression scripts tests/regression/ui/plt/PLT-018.spec.ts and tests/regression/api/plt/PLT-018.spec.ts pass every scenario, with no fixme'
+        - 'PLT-019: tests written apart from the code (PW_ReadableRecordsTest.cls); regression scripts tests/regression/api/plt/PLT-019.spec.ts pass every scenario, with no fixme'
       bulk: []
       negative:
         - a covered card whose regression script still holds a test.fixme or test.skip keeps this card open
@@ -829,7 +928,7 @@ cards:
       regression: {}
     budget:
       ci_attempts: 3
-      changed_lines: 5600
+      changed_lines: 6400
   - id: PLT-014
     title: "Catch up generator fixes: Aura input DTO setters and the factory's Chapter Staff rows"
     section: catchup

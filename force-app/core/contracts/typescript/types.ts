@@ -588,12 +588,14 @@ export interface BadgeView {
   earnedOn?: IsoDate | null;
 }
 
-/** The volunteer's private calendar link. */
+/** The volunteer's private calendar link. A47: feedUrl is filled only in the answer of newMyCalendarFeed, the one time the link is shown; Portwood keeps only its SHA-256. */
 export interface CalendarFeedLink {
-  /** feed url */
-  feedUrl: string;
-  /** created on */
-  createdOn: IsoDate;
+  /** feed on */
+  feedOn: boolean;
+  /** Only in newMyCalendarFeed's answer. (at most 255 characters) */
+  feedUrl?: string | null;
+  /** The day the current link was made (Calendar Feed Made On). */
+  createdOn?: IsoDate | null;
 }
 
 /** Which shifts the calendar shows. */
@@ -2000,7 +2002,7 @@ export interface MatchCandidate {
   lastServedOn?: IsoDate | null;
 }
 
-/** Someone to add to a group. Minors need a birthdate so guardian rules apply. */
+/** Someone to add to a group. Minors need a birthdate so guardian rules apply. A46: in the portal every new person needs a birthdate, and the role is Member or Minor (only staff name a leader). */
 export interface MemberInput {
   /** contact id */
   contactId?: RecordId | null;
@@ -2138,7 +2140,7 @@ export interface MyDataFile {
   content: string;
 }
 
-/** The group or household the signed-in volunteer leads. */
+/** The group or household the signed-in volunteer leads. A46: at most 200 members, the leader first, then by name; details.memberCount counts them all. */
 export interface MyGroup {
   /** details */
   details: GroupView;

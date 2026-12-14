@@ -129,6 +129,12 @@ function checkEngines(result: RunResult): number {
     for (const { bundle } of bundles.filter((entry) => !entry.built)) {
         problems.push(`UI bundle ${bundle} has no build to scan. Run npm run build in it first.`);
     }
+    for (const { bundle } of bundles.filter((entry) => entry.stale)) {
+        problems.push(
+            `UI bundle ${bundle} was built before its sources last changed, so its uibundle findings compare ` +
+                'an old build with new sources. Run npm run build in it, then scan again.'
+        );
+    }
     if (bundles.length > 0) {
         process.stdout.write(`UI bundles scanned: ${bundles.map((entry) => entry.bundle).join(', ')}\n`);
     }

@@ -622,6 +622,10 @@
         <name>PW_Error_Feature_Off</name>
     </customLabels>
     <customLabels>
+        <label>Agrega la fecha de nacimiento de cada persona nueva. Portwood la necesita para seguir las reglas sobre menores.</label>
+        <name>PW_Error_Grp_Birthdate_Needed</name>
+    </customLabels>
+    <customLabels>
         <label>Un menor de edad necesita a su madre, padre o tutor en el grupo.</label>
         <name>PW_Error_Grp_Minor_Needs_Guardian</name>
     </customLabels>
