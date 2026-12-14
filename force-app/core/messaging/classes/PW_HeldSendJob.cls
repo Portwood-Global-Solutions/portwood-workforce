@@ -13,6 +13,13 @@
  * (a confirmation after a portal sign-up), the Messages are read and saved through
  * `PW_MessagingSendsSystem`. The queued work is the inner `Run` class, since Salesforce does not
  * let one class be both Queueable and Schedulable.
+ *
+ * Which address the email goes from is `PW_EmailOutlet`'s choice (Sender Address, MSG-015); this job
+ * only adds the Org Display Name, which the outlet clears when it sets the Sender Address. A release
+ * with refusals logs one entry with the count and Salesforce's status codes only (its message text
+ * can hold the address). If the queued work stops on an unexpected error, its finalizer logs it once
+ * and marks the job's still-Queued Messages Failed with Error Detail. Failed Messages are never sent
+ * again on their own: a release takes only Queued ones.
  */
 public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCatalog.ScheduledJob {
     /** Status of a Message handed to Salesforce. */
@@ -28,6 +35,8 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
     private static final Integer DETAIL_MAX_LENGTH = 255;
     /** Error Detail of a Message whose hidden link could not go out at once. */
     public static final String UNSENT_HIDDEN_LINK = 'Not sent: its link is not kept, so it cannot wait. Ask again.';
+    /** Error Detail of a Message whose send stopped on an unexpected error. */
+    public static final String STOPPED_BY_ERROR = 'Not sent: an unexpected error stopped the send. It is not retried; send it again if needed.';
 
     /**
      * Runs at the top of every hour.
@@ -87,10 +96,10 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
             return 0;
         }
         PW_Settings__mdt settings = PW_Settings__mdt.getInstance('Default');
-        Id senderId = PW_MessagingSendsSystem.senderAddressId(settings?.PW_Sender_Email__c);
         List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
         for (PW_Message__c message : messages) {
-            emails.add(toEmail(message, senderId, settings?.PW_Org_Display_Name__c));
+            // The outlet sets the Sender Address (MSG-015); the job never chooses one itself.
+            emails.add(toEmail(message, null, settings?.PW_Org_Display_Name__c));
         }
         handedOver = emails;
         List<PW_EmailOutlet.Result> outcomes;
@@ -122,13 +131,18 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
         }
     }
 
+    @TestVisible
     private static Integer saveOutcomes(List<PW_Message__c> messages, List<PW_EmailOutlet.Result> outcomes) {
         Datetime sentAt = Datetime.now();
         Integer sent = 0;
+        Set<String> codes = new Set<String>();
         List<PW_Message__c> updates = new List<PW_Message__c>();
         for (Integer i = 0; i < outcomes.size(); i++) {
             Boolean ok = outcomes[i].sent;
             sent += ok ? 1 : 0;
+            if (!ok) {
+                codes.add(outcomes[i].statusCode ?? 'UNKNOWN');
+            }
             messages[i].PW_Status__c = ok ? STATUS_SENT : STATUS_FAILED;
             updates.add(
                 new PW_Message__c(
@@ -140,7 +154,67 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
             );
         }
         PW_MessagingSendsSystem.saveDelivery(updates);
+        logRefusals(outcomes.size() - sent, outcomes.size(), codes);
         return sent;
+    }
+
+    // One entry per release with refusals: the count and status codes, never an address or text.
+    private static void logRefusals(Integer refused, Integer total, Set<String> codes) {
+        if (refused == 0) {
+            return;
+        }
+        List<String> sorted = new List<String>(codes);
+        sorted.sort();
+        PW_ErrorLog.log(
+            SOURCE,
+            refused + ' of ' + total + ' email(s) refused by Salesforce: ' + String.join(sorted, ', '),
+            PW_ErrorLog.SEVERITY_WARNING
+        );
+    }
+
+    /**
+     * Marks the Messages still Queued Failed with Error Detail, after an unexpected error stopped
+     * their send. They are not retried.
+     * @param messageIds the job's Messages
+     */
+    @TestVisible
+    private static void failStillQueued(Set<Id> messageIds) {
+        List<PW_Message__c> stuck = new List<PW_Message__c>();
+        for (PW_Message__c message : PW_MessagingSendsSystem.queuedMessages(messageIds)) {
+            stuck.add(
+                new PW_Message__c(Id = message.Id, PW_Status__c = STATUS_FAILED, PW_Error_Detail__c = STOPPED_BY_ERROR)
+            );
+        }
+        PW_MessagingSendsSystem.saveDelivery(stuck);
+    }
+
+    /**
+     * Runs after the queued work: on an unexpected error, logs it once and fails the job's Messages
+     * that are still Queued, so none is left with no trace.
+     */
+    @TestVisible
+    private inherited sharing class FailOnError implements System.Finalizer {
+        private final Set<Id> messageIds;
+
+        /**
+         * Builds the finalizer.
+         * @param messageIds the job's Messages; null when it releases held email
+         */
+        public FailOnError(Set<Id> messageIds) {
+            this.messageIds = messageIds;
+        }
+
+        /**
+         * Logs an unexpected error and fails the Messages it stopped.
+         * @param context the finalizer context
+         */
+        public void execute(System.FinalizerContext context) {
+            if (context.getResult() != System.ParentJobResult.UNHANDLED_EXCEPTION) {
+                return;
+            }
+            PW_ErrorLog.log(SOURCE, context.getException(), context.getAsyncApexJobId());
+            failStillQueued(messageIds);
+        }
     }
 
     @TestVisible
@@ -213,7 +287,7 @@ public inherited sharing class PW_HeldSendJob implements Schedulable, PW_JobCata
          * @param context the queueable context
          */
         public void execute(QueueableContext context) {
-            System.attachFinalizer(new PW_JobFinalizer(SOURCE));
+            System.attachFinalizer(new FailOnError(messageIds));
             if (messageIds == null) {
                 PW_MessagingServices.sends().releaseHeldSends(Datetime.now());
             } else {

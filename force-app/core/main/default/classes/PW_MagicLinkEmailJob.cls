@@ -14,7 +14,8 @@
  * default 1000; `requestLink` stops issuing at the same cap), give or take the few that jobs
  * sending at the same moment can pass it by (`PW_SharedLimit`), or when the org's daily email
  * allowance would run out (red team RT-07); each skip is logged as a warning. The email leaves through
- * `PW_EmailOutlet`, the one way out for Portwood email (MSG-014).
+ * `PW_EmailOutlet`, the one way out for Portwood email (MSG-014), which also sets the Sender Address
+ * it goes from (MSG-015): this job never chooses a sender.
  *
  * The subject and body come from custom labels `PW_Email_Magic_Link_Subject` and
  * `PW_Email_Magic_Link_Body` (body placeholders: {0} code, in two groups of 4 digits, {1} sign-in link,
