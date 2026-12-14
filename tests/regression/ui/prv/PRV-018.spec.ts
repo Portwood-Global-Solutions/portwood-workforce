@@ -13,7 +13,7 @@ test.describe('PRV-018 Approve a payout batch before it is paid', () => {
         // And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
         // And a Draft Payout Batch "PB-5" with Pending Payouts for "Ava Reed" and "Ben Ortiz"
         // And "Casey Coordinator" is signed in to the Console
-        // When "Casey Coordinator" opens the Console at "#/providers/stipends", opens "PB-5", and clicks the blue Approve and send button, and confirms
+        // When "Casey Coordinator" opens the Console at "#/stipends/batches", opens "PB-5", and clicks the blue Approve and send button, and confirms
         // Then the batch shows as Approved, in words and with an icon
         // And ProviderSlots.approvePayoutBatch was called once, and 2 Outgoing Provider Requests with Action "Send" are saved
     });

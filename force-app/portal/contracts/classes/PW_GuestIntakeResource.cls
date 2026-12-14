@@ -69,9 +69,12 @@ global without sharing class PW_GuestIntakeResource {
      * File questions (INT-013). Known and unknown emails do the same queries and the same DML
      * (INT-014). The per-network limit is counted first and the per-email limit (plus-addressing
      * removed) only for a submission that passes the form checks (INT-015). Fastest Human Form is
-     * timed from formStamp, never from startedAt (INT-016).
+     * timed from formStamp, never from startedAt (INT-016). A45: the DML budget is 8, as measured
+     * in pwv-preview: the new Contact's insert counts 3 (the insert and the household step's 2),
+     * the application, its answers, its files, and the outbox row 1 each, and INT-012's savepoint 1
+     * (Database.setSavepoint counts as a DML statement).
      *
-     * Callers: public. Budget: 13 SOQL, 7 DML, 2000 ms CPU, 6000 KB heap. Errors:
+     * Callers: public. Budget: 13 SOQL, 8 DML, 2000 ms CPU, 6000 KB heap. Errors:
      * PW_Error_Rate_Limited, PW_Error_Int_Form_Closed, PW_Error_Int_Required_Answer,
      * PW_Error_Validation.
      */

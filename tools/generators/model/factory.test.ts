@@ -52,10 +52,16 @@ describe('a join object whose unique pair is a parent and a shared value (A39)',
     });
 
     it('makes one parent per record in the engine, for insertMany and saveRows', () => {
-        const engine = apexFiles(model).get(ENGINE) ?? '';
+        const files = apexFiles(model);
+        const engine = files.get(ENGINE) ?? '';
+        const parentsHelper = files.get(ENGINE.replace('Engine.cls', 'Parents.cls')) ?? '';
         assert.match(engine, /public PW_TestDataFactoryEngine byOwnParent\(String field, String builderType\)/);
-        assert.equal(engine.match(/putOwnParents\(records, given\);/g)?.length, 2);
-        assert.match(engine, /parent\.engine\(\)\.insertRecords\(records\.size\(\)\)/);
+        assert.equal(
+            engine.match(/PW_TestDataFactoryParents\.makeOwn\(parents, ownParents, records, given\);/g)?.length,
+            2
+        );
+        assert.match(parentsHelper, /parent\.engine\(\)\.insertRecords\(records\.size\(\)\)/);
+        assert.doesNotMatch(parentsHelper, /Database\.insert|\binsert\s/, 'only the engine saves records');
     });
 });
 

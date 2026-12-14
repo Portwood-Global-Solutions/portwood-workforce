@@ -27,7 +27,10 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
      * Known and unknown emails do the same queries and the same DML (INT-014). The per-network
      * limit is counted first and the per-email limit (plus-addressing removed) only for a
      * submission that passes the form checks (INT-015). Fastest Human Form is timed from formStamp,
-     * never from startedAt (INT-016).
+     * never from startedAt (INT-016). A45: the DML budget is 8, as measured in pwv-preview: the new
+     * Contact's insert counts 3 (the insert and the household step's 2), the application, its
+     * answers, its files, and the outbox row 1 each, and INT-012's savepoint 1
+     * (Database.setSavepoint counts as a DML statement).
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */
@@ -37,17 +40,21 @@ public inherited sharing class PW_IntakeApplicationsServiceStub implements PW_II
 
     /**
      * Not built yet: staff type in a paper application; same matching rules (A44: email only links;
-     * name and phone only flag), but staff see the duplicates. With Make Households on, inserting a
-     * Contact adds the household step's 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an
-     * Existing Person when the email matched a Contact already in the org. A36: the match runs in
-     * system mode, as the public form's does, so a paper application never makes a second Contact
-     * for someone the staff member cannot open; what comes back is read in user mode: such a
-     * Contact answers contactHidden true with a blank contactName, and duplicates list only
-     * Contacts the user can open. A39 (as RT-21): it publishes nothing. The site guest and staff
-     * have only Read on PW_Application_Submitted__e, so a publish was refused; instead it saves one
-     * Outgoing Provider Request per application with Kind Application Submitted (Record ID the
-     * application; details the Person ID and Form ID) through PW_OutboxEvents.queue, and
-     * publishOutboxEvents publishes the event as the Automated Process user.
+     * name and phone only flag), but staff see the duplicates. A45: the DML budget is 8, as
+     * submitApplication's: it saves the same rows (a new Contact counts 3 with the household step,
+     * then the application, answers, files, and outbox row) through the same save, which takes
+     * INT-012's savepoint. The old 6 was short by the files row before the savepoint; this is
+     * counted, not measured. With Make Households on, inserting a Contact adds the household step's
+     * 4 SOQL and 2 DML, counted here (A21). A22: sets Matched an Existing Person when the email
+     * matched a Contact already in the org. A36: the match runs in system mode, as the public
+     * form's does, so a paper application never makes a second Contact for someone the staff member
+     * cannot open; what comes back is read in user mode: such a Contact answers contactHidden true
+     * with a blank contactName, and duplicates list only Contacts the user can open. A39 (as
+     * RT-21): it publishes nothing. The site guest and staff have only Read on
+     * PW_Application_Submitted__e, so a publish was refused; instead it saves one Outgoing Provider
+     * Request per application with Kind Application Submitted (Record ID the application; details
+     * the Person ID and Form ID) through PW_OutboxEvents.queue, and publishOutboxEvents publishes
+     * the event as the Automated Process user.
      * @param submission Submission.
      * @return never returns; throws PW_Error_Not_Implemented
      */

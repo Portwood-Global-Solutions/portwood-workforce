@@ -19,6 +19,7 @@ private class PW_ConsoleProviderSlotsResourceTest {
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsSlotsService', new SlotsDouble());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsChecksService', new ChecksDouble());
         PW_ServiceRegistry.setOverride('PW_ProviderSlotsStipendsService', new StipendsDouble());
+        PW_ServiceRegistry.setOverride('PW_ProviderSlotsBatchesService', new BatchesDouble());
     }
 
     private static RestResponse post(String operation, Map<String, Object> body) {
@@ -187,6 +188,38 @@ private class PW_ConsoleProviderSlotsResourceTest {
             Assert.areEqual(200, response.statusCode, 'approvePayoutBatch should answer 200');
             Assert.areEqual(JSON.serialize(new PW_PayoutBatchViewDto()), response.responseBody.toString(), 'approvePayoutBatch should answer with the JSON of its result');
             Assert.areEqual('approvePayoutBatch', RECORDER.operation, 'The resource should hand approvePayoutBatch to its part');
+        }
+    }
+
+    @IsTest
+    static void listPayoutBatchesAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listPayoutBatches', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'listPayoutBatches should answer 200');
+            Assert.areEqual(JSON.serialize(new List<PW_PayoutBatchViewDto>{ new PW_PayoutBatchViewDto() }), response.responseBody.toString(), 'listPayoutBatches should answer with the JSON of its result');
+            Assert.areEqual('listPayoutBatches', RECORDER.operation, 'The resource should hand listPayoutBatches to its part');
+        }
+    }
+
+    @IsTest
+    static void listPayoutBatchesTakesABulkList() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('listPayoutBatches', new Map<String, Object>{ 'statuses' => PW_RestTestSupport.many('Draft', 5) });
+            Assert.areEqual(200, response.statusCode, 'listPayoutBatches should take 5 items in one call');
+            Assert.areEqual(5, ((List<Object>) RECORDER.args[0]).size(), 'listPayoutBatches should hand every item to its part');
+        }
+    }
+
+    @IsTest
+    static void getPayoutBatchAnswers() {
+        useDoubles();
+        System.runAs(runner()) {
+            RestResponse response = post('getPayoutBatch', new Map<String, Object>());
+            Assert.areEqual(200, response.statusCode, 'getPayoutBatch should answer 200');
+            Assert.areEqual(JSON.serialize(new PW_PayoutBatchDetailDto()), response.responseBody.toString(), 'getPayoutBatch should answer with the JSON of its result');
+            Assert.areEqual('getPayoutBatch', RECORDER.operation, 'The resource should hand getPayoutBatch to its part');
         }
     }
 
@@ -384,6 +417,29 @@ private class PW_ConsoleProviderSlotsResourceTest {
          */
         public List<PW_RecordResultDto> recordPayoutResults(List<PW_PayoutResultDto> results) {
             return (List<PW_RecordResultDto>) RECORDER.answer('recordPayoutResults', new List<Object>{ results }, new List<PW_RecordResultDto>{ new PW_RecordResultDto() });
+        }
+    }
+
+    private class BatchesDouble implements PW_IProviderSlotsBatchesService {
+        /**
+         * Records ProviderSlots.listPayoutBatches and answers with a sample.
+         * @param statuses Statuses. Each one of: Draft, Approved, Sent, Completed, Failed. At most
+         *     5 items.
+         * @return one entry per item: a batch of payouts for a period.
+         */
+        public List<PW_PayoutBatchViewDto> listPayoutBatches(List<String> statuses) {
+            return (List<PW_PayoutBatchViewDto>) RECORDER.answer('listPayoutBatches', new List<Object>{ statuses }, new List<PW_PayoutBatchViewDto>{ new PW_PayoutBatchViewDto() });
+        }
+
+        /**
+         * Records ProviderSlots.getPayoutBatch and answers with a sample.
+         * @param batchId Batch id.
+         * @param afterPayoutId After payout id. Optional.
+         * @param filter Blank is All. One of: All, Over Limit. Optional.
+         * @return a payout batch with one page of its payouts (A45).
+         */
+        public PW_PayoutBatchDetailDto getPayoutBatch(Id batchId, Id afterPayoutId, String filter) {
+            return (PW_PayoutBatchDetailDto) RECORDER.answer('getPayoutBatch', new List<Object>{ batchId, afterPayoutId, filter }, new PW_PayoutBatchDetailDto());
         }
     }
 }
