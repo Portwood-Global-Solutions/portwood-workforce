@@ -219,7 +219,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
 
     /**
      * A CSV of a payout batch for the org's accounts payable tool, saved as a file on the batch.
-     * It holds the payout number, person, amount, status, and yearly limit flag; no Request ID
+     * It holds the payout number, person, amount, hours, status, and yearly limit flag; no Request ID
      * (A32, RT-29), and no bank or tax details.
      * @param batchId the batch
      * @return the file
@@ -232,6 +232,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
             csvCell(PW_Payout__c.Name.getDescribe().getLabel()),
             csvCell(PW_Payout__c.PW_Contact__c.getDescribe().getLabel()),
             csvCell(PW_Payout__c.PW_Amount__c.getDescribe().getLabel()),
+            csvCell(PW_Payout__c.PW_Hours__c.getDescribe().getLabel()),
             csvCell(PW_Payout__c.PW_Status__c.getDescribe().getLabel()),
             csvCell(PW_Payout__c.PW_Over_Year_Limit__c.getDescribe().getLabel())
         };
@@ -243,6 +244,7 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
                         csvCell(payout.Name),
                         csvCell(payout.PW_Contact__r?.Name),
                         csvCell(String.valueOf(payout.PW_Amount__c?.setScale(2))),
+                        csvCell(String.valueOf(payout.PW_Hours__c ?? 0)),
                         csvCell(payout.PW_Status__c),
                         csvCell(String.valueOf(payout.PW_Over_Year_Limit__c))
                     },

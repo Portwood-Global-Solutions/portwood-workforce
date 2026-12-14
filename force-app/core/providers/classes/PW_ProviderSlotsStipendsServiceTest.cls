@@ -665,6 +665,7 @@ private class PW_ProviderSlotsStipendsServiceTest {
         List<String> lines = csv.trim().split('\r\n');
         Assert.areEqual(3, lines.size(), 'A header and two payouts');
         Assert.isTrue(csv.contains('"30.00"'), 'With the amounts');
+        Assert.isTrue(lines[0].contains(PW_Payout__c.PW_Hours__c.getDescribe().getLabel()), 'With the hours');
         Assert.isTrue(csv.contains('\'=SUM(A1)'), 'A formula is kept as text');
         Assert.isFalse(csv.contains('key-'), 'No Request ID anywhere (A32, RT-29)');
         Assert.isFalse(csv.contains(PW_Payout__c.PW_Request_Id__c.getDescribe().getLabel()), 'No Request ID column');

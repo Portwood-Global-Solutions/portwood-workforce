@@ -322,7 +322,7 @@ public inherited sharing class PW_ProviderSlotsStipendsSelector {
                 Id,
                 Name,
                 (
-                    SELECT Name, PW_Contact__r.Name, PW_Amount__c, PW_Status__c, PW_Over_Year_Limit__c
+                    SELECT Name, PW_Contact__r.Name, PW_Amount__c, PW_Hours__c, PW_Status__c, PW_Over_Year_Limit__c
                     FROM PW_Payouts__r
                     ORDER BY Name
                 )
