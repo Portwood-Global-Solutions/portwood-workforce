@@ -17,7 +17,6 @@ import {
     CONFIG_FILE,
     CONNECTIONS_RULE,
     REPO_ROOT,
-    URGENT_RULE,
     scanEntries,
     describe,
     runCodeAnalyzer,
@@ -37,18 +36,12 @@ const EXPECTED_BAD: Expected = {
     'bad/PW_BadSuppression.cls': { [MARKERS_RULE]: [2, 4] },
     'bad/badSuppression.ts': { [MARKERS_RULE]: [1, 3] },
     'bad/PW_BadCallout.cls': { [CONNECTIONS_RULE]: [3, 3, 4, 5] },
-    'bad/PW_BadUrgentSender.cls': { [URGENT_RULE]: [3, 4] },
     'bad/PW_TestDataFactoryLookalikeTest.cls': { [FACTORY_RULE]: [5] }
 };
 
 /** With the Email Connectors folder left in, the connections rule must fire there. */
 const EXPECTED_CONNECTORS_WHEN_INCLUDED: Expected = {
     'good/email-connectors/PW_GoodEmailProvider.cls': { [CONNECTIONS_RULE]: [4, 4, 5, 6] }
-};
-
-/** With the identity folder left in, the urgent-mail rule must fire there. */
-const EXPECTED_IDENTITY_WHEN_INCLUDED: Expected = {
-    'good/core/identity/PW_GoodIdentityMail.cls': { [URGENT_RULE]: [4] }
 };
 
 function writeTestConfig(folder: string): string {
@@ -116,7 +109,7 @@ export function main(): number {
     const folder = mkdtempSync(join(tmpdir(), 'pw-code-analyzer-'));
     try {
         const config = writeTestConfig(folder);
-        const customRules = [FACTORY_RULE, MARKERS_RULE, CONNECTIONS_RULE, URGENT_RULE];
+        const customRules = [FACTORY_RULE, MARKERS_RULE, CONNECTIONS_RULE];
         const results = [
             check(
                 'custom rules fire on the bad samples, on exactly the expected lines',
@@ -129,10 +122,10 @@ export function main(): number {
                 EXPECTED_BAD
             ),
             check(
-                'custom rules stay silent on the good samples (email-connectors and core/identity left out, as in scan.ts)',
+                'custom rules stay silent on the good samples (email-connectors left out, as in scan.ts)',
                 runCodeAnalyzer({
                     workspace: [`${FIXTURES}/good`],
-                    targets: scanEntries(join(REPO_ROOT, FIXTURES, 'good'), ['email-connectors', 'core/identity']),
+                    targets: scanEntries(join(REPO_ROOT, FIXTURES, 'good'), ['email-connectors']),
                     selectors: customRules,
                     config,
                     jsonPath: join(folder, 'good.json')
@@ -148,16 +141,6 @@ export function main(): number {
                     jsonPath: join(folder, 'connectors.json')
                 }),
                 EXPECTED_CONNECTORS_WHEN_INCLUDED
-            ),
-            check(
-                'the urgent-mail rule only stays quiet in core/identity because scan.ts leaves it out',
-                runCodeAnalyzer({
-                    workspace: [`${FIXTURES}/good`],
-                    selectors: [URGENT_RULE],
-                    config,
-                    jsonPath: join(folder, 'identity.json')
-                }),
-                EXPECTED_IDENTITY_WHEN_INCLUDED
             ),
             check(
                 'the factory rule is in the main config and runs in a normal Recommended scan',

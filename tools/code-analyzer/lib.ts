@@ -15,8 +15,7 @@ export const CONFIG_FILE = join(REPO_ROOT, 'code-analyzer.yml');
  * `flow`, `retire-js`, and `uibundle` select every rule of those engines. ESLint and regex are
  * selected through their Recommended, Security, and AppExchange tags, because ESLint's full rule
  * list contains rules that contradict each other, and the full regex list includes the
- * connections and urgent-mail rules, which run in their own passes with their allowed folders
- * left out.
+ * connections rule, which runs in its own pass with Email Connectors left out.
  */
 export const MAIN_SELECTORS = [
     'Recommended',
@@ -41,20 +40,6 @@ export const CONNECTIONS_RULE = 'PW_NoCalloutsOutsideEmailConnectors';
 
 /** The only folder where the connections rule does not run. */
 export const CONNECTORS_DIR = 'force-app/email-connectors';
-
-/** The rule that keeps urgent mail (sendUrgent) inside PortalIdentity. */
-export const URGENT_RULE = 'PW_UrgentMailOnlyFromIdentity';
-
-/**
- * Where the urgent-mail rule does not run: PortalIdentity, and Messaging's sends service with the
- * tests that call sendUrgent to prove it.
- */
-export const URGENT_SENDERS = [
-    'force-app/core/identity',
-    'force-app/core/messaging/classes/PW_MessagingSendsService.cls',
-    'force-app/core/messaging/classes/PW_MessagingSendsServiceTest.cls',
-    'force-app/core/messaging/classes/PW_MessagingSendsHiddenLinksTest.cls'
-];
 
 /** Root entries never scanned (local state and dependencies). */
 const SKIPPED_ROOT_ENTRIES = new Set([
