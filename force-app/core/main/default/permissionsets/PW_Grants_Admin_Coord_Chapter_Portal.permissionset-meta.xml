@@ -58,32 +58,26 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Amount__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Booking__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Description__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Miles__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Payout__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
         <field>PW_Expense_Claim__c.PW_Receipt_File_Id__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -171,6 +165,46 @@
     </fieldPermissions>
     <fieldPermissions>
         <field>PW_Stipend_Rule__c.PW_Role__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Account__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Chapter__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Contact__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Earliest_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Event__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Interests__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Latest_Date__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Program__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Requester_Email__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <field>PW_Team_Day_Request__c.PW_Requester_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -281,8 +315,6 @@
         <object>PW_Course__c</object>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <object>PW_Expense_Claim__c</object>
     </objectPermissions>

@@ -1,0 +1,494 @@
+# Strings of the import wizard (card MIG-003, screen import-wizard).
+# Format: score/labels/README.md.
+
+importWizard.menu.title:
+  en: 'Import from a spreadsheet'
+  es: 'Importar desde una hoja de cálculo'
+  es_review: true
+  description: 'Menu item and title of the import wizard.'
+
+importWizard.stopped:
+  en: 'We saved your import. Open it from Home to go on.'
+  es: 'Guardamos tu importación. Ábrela desde Inicio para seguir.'
+  es_review: true
+  description: 'Toast after Stop saves the import as a draft.'
+
+importWizard.kind.name:
+  en: 'What'
+  es: 'Qué'
+  es_review: true
+  description: 'Progress list name of the What is in the file step.'
+
+importWizard.kind.question:
+  en: 'What is in the file?'
+  es: '¿Qué hay en el archivo?'
+  es_review: true
+  description: 'Question of the first step.'
+
+importWizard.kind.hint:
+  en: 'Pick what each row is.'
+  es: 'Elige qué es cada fila.'
+  es_review: true
+  description: 'Hint under the What is in the file question.'
+
+importWizard.kind.field:
+  en: 'What is in the file'
+  es: 'Qué hay en el archivo'
+  es_review: true
+  description: 'Label of the kind choices, read aloud.'
+
+importWizard.kind.volunteers:
+  en: 'People'
+  es: 'Personas'
+  es_review: true
+  description: 'Choice: each row is a person.'
+
+importWizard.kind.volunteersHint:
+  en: 'One person on each row.'
+  es: 'Una persona en cada fila.'
+  es_review: true
+  description: 'Hint under the People choice.'
+
+importWizard.kind.hours:
+  en: 'Hours'
+  es: 'Horas'
+  es_review: true
+  description: 'Choice: each row is hours someone gave.'
+
+importWizard.kind.hoursHint:
+  en: 'Hours someone gave, one entry on each row.'
+  es: 'Horas que alguien dio, una en cada fila.'
+  es_review: true
+  description: 'Hint under the Hours choice.'
+
+importWizard.kind.shifts:
+  en: 'Shifts'
+  es: 'Turnos'
+  es_review: true
+  description: 'Choice: each row is a shift.'
+
+importWizard.kind.shiftsHint:
+  en: 'One shift on each row.'
+  es: 'Un turno en cada fila.'
+  es_review: true
+  description: 'Hint under the Shifts choice.'
+
+importWizard.file.name:
+  en: 'File'
+  es: 'Archivo'
+  es_review: true
+  description: 'Progress list name of the file step.'
+
+importWizard.file.question:
+  en: 'Which file?'
+  es: '¿Qué archivo?'
+  es_review: true
+  description: 'Question of the file step.'
+
+importWizard.file.hint:
+  en: 'Save your spreadsheet as a CSV file first.'
+  es: 'Primero guarda tu hoja de cálculo como archivo CSV.'
+  es_review: true
+  description: 'Hint under the file question.'
+
+importWizard.file.field:
+  en: 'CSV file'
+  es: 'Archivo CSV'
+  es_review: true
+  description: 'Label of the file picker.'
+
+importWizard.match.name:
+  en: 'Columns'
+  es: 'Columnas'
+  es_review: true
+  description: 'Progress list name of the column matching step.'
+
+importWizard.match.question:
+  en: 'Which column is which?'
+  es: '¿Qué columna es cuál?'
+  es_review: true
+  description: 'Question of the column matching step.'
+
+importWizard.match.hint:
+  en: 'We guessed. Fix any that are wrong.'
+  es: 'Adivinamos. Corrige las que estén mal.'
+  es_review: true
+  description: 'Hint under the column matching question.'
+
+importWizard.match.reading:
+  en: 'Reading your file'
+  es: 'Leyendo tu archivo'
+  es_review: true
+  description: 'Shown while a new file is read.'
+
+importWizard.match.rows:
+  en: 'Rows in {fileName}: {count}'
+  es: 'Filas en {fileName}: {count}'
+  es_review: true
+  description: 'How many rows the file has.'
+
+importWizard.match.caption:
+  en: 'Columns in your file'
+  es: 'Columnas de tu archivo'
+  es_review: true
+  description: 'Caption of the column matching table.'
+
+importWizard.match.column:
+  en: 'Column'
+  es: 'Columna'
+  es_review: true
+  description: 'Column header: the column name in the file.'
+
+importWizard.match.samples:
+  en: 'Examples'
+  es: 'Ejemplos'
+  es_review: true
+  description: 'Column header: sample values from the file.'
+
+importWizard.match.target:
+  en: 'Goes into'
+  es: 'Va a'
+  es_review: true
+  description: "Column header and picker label: where the column's values go."
+
+importWizard.match.targetFor:
+  en: 'Where {column} goes'
+  es: 'Dónde va {column}'
+  es_review: true
+  description: "Read-aloud label of one column's picker."
+
+importWizard.match.needsShiftColumns:
+  en: 'Match the Role, Start, and End columns.'
+  es: 'Empareja las columnas Puesto, Inicio y Fin.'
+  es_review: true
+  description: 'A shifts file needs these three columns matched.'
+
+importWizard.match.twice:
+  en: 'Each place can take only one column.'
+  es: 'Cada lugar puede tener solo una columna.'
+  es_review: true
+  description: 'Two columns were matched to the same place.'
+
+importWizard.target.firstName:
+  en: 'First name'
+  es: 'Nombre'
+  es_review: true
+  description: "Import target: the person's first name."
+
+importWizard.target.lastName:
+  en: 'Last name'
+  es: 'Apellido'
+  es_review: true
+  description: "Import target: the person's last name."
+
+importWizard.target.email:
+  en: 'Email'
+  es: 'Correo electrónico'
+  es_review: true
+  description: "Import target: the person's email."
+
+importWizard.target.mobilePhone:
+  en: 'Mobile'
+  es: 'Celular'
+  es_review: true
+  description: "Import target: the person's mobile phone."
+
+importWizard.target.phone:
+  en: 'Phone'
+  es: 'Teléfono'
+  es_review: true
+  description: "Import target: the person's phone."
+
+importWizard.target.mailingStreet:
+  en: 'Street'
+  es: 'Calle'
+  es_review: true
+  description: "Import target: the street of the person's address."
+
+importWizard.target.mailingCity:
+  en: 'City'
+  es: 'Ciudad'
+  es_review: true
+  description: "Import target: the city of the person's address."
+
+importWizard.target.mailingState:
+  en: 'State'
+  es: 'Estado'
+  es_review: true
+  description: "Import target: the state of the person's address."
+
+importWizard.target.mailingPostalCode:
+  en: 'Postal code'
+  es: 'Código postal'
+  es_review: true
+  description: "Import target: the postal code of the person's address."
+
+importWizard.target.birthdate:
+  en: 'Birthday'
+  es: 'Fecha de nacimiento'
+  es_review: true
+  description: "Import target: the person's birthday."
+
+importWizard.target.date:
+  en: 'Date'
+  es: 'Fecha'
+  es_review: true
+  description: 'Import target: the day the hours were given.'
+
+importWizard.target.hours:
+  en: 'Hours'
+  es: 'Horas'
+  es_review: true
+  description: 'Import target: how many hours.'
+
+importWizard.target.program:
+  en: 'Program'
+  es: 'Programa'
+  es_review: true
+  description: 'Import target: the program of the hours.'
+
+importWizard.target.description:
+  en: 'What they did'
+  es: 'Qué hicieron'
+  es_review: true
+  description: 'Import target: a note about the hours.'
+
+importWizard.target.shiftName:
+  en: 'Shift name'
+  es: 'Nombre del turno'
+  es_review: true
+  description: "Import target: the shift's name."
+
+importWizard.target.role:
+  en: 'Role'
+  es: 'Puesto'
+  es_review: true
+  description: "Import target: the shift's role."
+
+importWizard.target.start:
+  en: 'Start'
+  es: 'Inicio'
+  es_review: true
+  description: 'Import target: when the shift starts.'
+
+importWizard.target.end:
+  en: 'End'
+  es: 'Fin'
+  es_review: true
+  description: 'Import target: when the shift ends.'
+
+importWizard.target.capacity:
+  en: 'People needed'
+  es: 'Personas necesarias'
+  es_review: true
+  description: 'Import target: how many people the shift needs.'
+
+importWizard.target.notes:
+  en: 'What to know'
+  es: 'Qué saber'
+  es_review: true
+  description: 'Import target: notes for the shift.'
+
+importWizard.dupes.name:
+  en: 'Matches'
+  es: 'Coincidencias'
+  es_review: true
+  description: 'Progress list name of the matches step.'
+
+importWizard.dupes.question:
+  en: 'What if a row matches someone you have?'
+  es: '¿Y si una fila coincide con alguien que ya tienes?'
+  es_review: true
+  description: 'Question of the matches step.'
+
+importWizard.dupes.hint:
+  en: 'We match people by email.'
+  es: 'Buscamos a las personas por correo electrónico.'
+  es_review: true
+  description: 'Hint under the matches question.'
+
+importWizard.dupes.field:
+  en: 'When a row matches'
+  es: 'Cuando una fila coincide'
+  es_review: true
+  description: 'Label of the match choices, read aloud.'
+
+importWizard.dupes.likely:
+  en: '{count} rows look like people you already have.'
+  es: '{count} filas parecen personas que ya tienes.'
+  es_review: true
+  description: 'How many rows match people already in the org.'
+
+importWizard.dupes.update:
+  en: 'Update them'
+  es: 'Actualizarlas'
+  es_review: true
+  description: 'Choice: fill in what the file has.'
+
+importWizard.dupes.updateHint:
+  en: 'Fill in what the file has.'
+  es: 'Completar con lo que tiene el archivo.'
+  es_review: true
+  description: 'Hint under Update them.'
+
+importWizard.dupes.skip:
+  en: 'Leave them alone'
+  es: 'Dejarlas como están'
+  es_review: true
+  description: 'Choice: skip rows that match.'
+
+importWizard.dupes.skipHint:
+  en: 'Skip that row.'
+  es: 'Saltar esa fila.'
+  es_review: true
+  description: 'Hint under Leave them alone.'
+
+importWizard.dupes.createNew:
+  en: 'Add them again'
+  es: 'Agregarlas otra vez'
+  es_review: true
+  description: 'Choice: make a new record anyway.'
+
+importWizard.dupes.createNewHint:
+  en: 'Make a new record anyway.'
+  es: 'Crear un registro nuevo de todos modos.'
+  es_review: true
+  description: 'Hint under Add them again.'
+
+importWizard.trial.name:
+  en: 'Try 10 rows'
+  es: 'Probar 10 filas'
+  es_review: true
+  description: 'Progress list name and heading of the trial step.'
+
+importWizard.trial.working:
+  en: 'Trying the first 10 rows'
+  es: 'Probando las primeras 10 filas'
+  es_review: true
+  description: 'Shown while the trial runs.'
+
+importWizard.trial.result:
+  en: 'First 10 rows: {created} added, {updated} updated, {skipped} skipped, {failed} with a problem.'
+  es: 'Primeras 10 filas: {created} agregadas, {updated} actualizadas, {skipped} saltadas, {failed} con un problema.'
+  es_review: true
+  description: 'What the 10-row trial did.'
+
+importWizard.trial.check:
+  en: 'Look at a few of them before you import the rest.'
+  es: 'Revisa algunas antes de importar el resto.'
+  es_review: true
+  description: 'Line under the trial result.'
+
+importWizard.trial.problems:
+  en: 'Rows with a problem. They will be skipped.'
+  es: 'Filas con un problema. Se saltarán.'
+  es_review: true
+  description: 'Caption of the table of rows with a problem.'
+
+importWizard.trial.row:
+  en: 'Row'
+  es: 'Fila'
+  es_review: true
+  description: 'Column header: the row number in the file.'
+
+importWizard.trial.problem:
+  en: 'Problem'
+  es: 'Problema'
+  es_review: true
+  description: 'Column header: what is wrong with the row.'
+
+importWizard.review.kind:
+  en: 'Each row is: {kind}.'
+  es: 'Cada fila es: {kind}.'
+  es_review: true
+  description: 'Review sentence: what the rows are.'
+
+importWizard.review.rows:
+  en: 'Import the rest of the {count} rows in {fileName}.'
+  es: 'Importar el resto de las {count} filas de {fileName}.'
+  es_review: true
+  description: 'Review sentence: what Import does.'
+
+importWizard.review.dupes:
+  en: 'When a row matches: {action}.'
+  es: 'Cuando una fila coincide: {action}.'
+  es_review: true
+  description: 'Review sentence: what happens to matches.'
+
+importWizard.done:
+  en: 'The rest is importing now. {created} added so far.'
+  es: 'El resto se está importando. {created} agregadas hasta ahora.'
+  es_review: true
+  description: 'Done view after Import starts the rest.'
+
+importWizard.next.undo:
+  en: 'Undo this import'
+  es: 'Deshacer esta importación'
+  es_review: true
+  description: 'Done view button that opens the Undo box.'
+
+importWizard.undo.title:
+  en: 'Undo this import?'
+  es: '¿Deshacer esta importación?'
+  es_review: true
+  description: 'Title of the Undo box.'
+
+importWizard.undo.body:
+  en: 'This removes what the import added and puts back what it changed. Records made by hand stay.'
+  es: 'Esto quita lo que agregó la importación y devuelve lo que cambió. Lo hecho a mano se queda.'
+  es_review: true
+  description: 'Text of the Undo box.'
+
+importWizard.undo.confirm:
+  en: 'Undo import'
+  es: 'Deshacer importación'
+  es_review: true
+  description: 'Red button in the Undo box that removes what the import added.'
+
+importWizard.undo.working:
+  en: 'Undoing'
+  es: 'Deshaciendo'
+  es_review: true
+  description: 'The Undo button while it works.'
+
+importWizard.undo.done:
+  en: 'Undone: {created} removed, {updated} put back.'
+  es: 'Deshecho: {created} quitadas, {updated} devueltas.'
+  es_review: true
+  description: 'Toast after an import is undone.'
+
+importWizard.intro:
+  en: 'Bring people, shifts, or hours in from a CSV file. You try 10 rows first.'
+  es: 'Trae personas, turnos u horas desde un archivo CSV. Primero pruebas 10 filas.'
+  es_review: true
+  description: 'One-line intro under the import page title.'
+
+importWizard.how.title:
+  en: 'How an import works'
+  es: 'Cómo funciona una importación'
+  es_review: true
+  description: 'Heading of the short steps under the import intro.'
+
+importWizard.how.file:
+  en: 'Pick what the rows are and your CSV file.'
+  es: 'Elige qué son las filas y tu archivo CSV.'
+  es_review: true
+  description: 'Step 1 of How an import works.'
+
+importWizard.how.match:
+  en: 'Match each column to a field.'
+  es: 'Une cada columna con un campo.'
+  es_review: true
+  description: 'Step 2 of How an import works.'
+
+importWizard.how.try:
+  en: 'We try 10 rows. If they look right, import the rest.'
+  es: 'Probamos 10 filas. Si se ven bien, importa el resto.'
+  es_review: true
+  description: 'Step 3 of How an import works.'
+
+importWizard.how.undo:
+  en: 'Made a mistake? You can undo the import for a while after.'
+  es: '¿Te equivocaste? Puedes deshacer la importación por un tiempo.'
+  es_review: true
+  description: 'Step 4 of How an import works.'

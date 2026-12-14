@@ -14,8 +14,9 @@ private class PW_SwapsContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_SwapsSwapsService', new PW_SwapsSwapsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_SwapsCoverageService', new PW_SwapsCoverageServiceStub());
+        for (String part : new List<String>{ 'Swaps', 'Coverage' }) {
+            PW_ServiceRegistry.setOverride('PW_Swaps' + part + 'Service', Type.forName('PW_Swaps' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest

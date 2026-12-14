@@ -11,7 +11,7 @@ test.describe('SET-004 Set up Portwood', () => {
         // Tags: @card:SET-004 @api @ui @op:Setup.getSetupStatus @op:Setup.saveOrgProfile @op:Setup.assignPermissions @op:Setup.verifySetupStep
         // Given an admin has the Console open on Set up Portwood
         //   """
-        //   {{org}}/lightning/n/PW_Console#/setup
+        //   {{org}}/app/c__PW_Console#/setup
         //   """
         // And staff users "Cara Diaz" and "Dev Shah"
         // When the admin types "Riverside Food Bank", keeps the suggested time zone, keeps Magic link for sign-in, picks Cara as a coordinator and Dev as a shift lead, and presses only the blue button through to Finish
@@ -45,6 +45,15 @@ test.describe('SET-004 Set up Portwood', () => {
             // And Where Set up Portwood stands shows the FirstProgram and FirstWaiver steps as done
         }
     );
+
+    test.fixme('The Your team step lists the active staff to choose from @card:SET-004', { tag: '@ui' }, async () => {
+        // Tags: @card:SET-004 @api @ui @op:Setup.listStaffUsers @op:Setup.assignPermissions
+        // Given an admin has the Console open on Set up Portwood at the Your team step
+        // And active staff users "Cara Diaz" with the "PW_Coordinator" group and "Dev Shah" with none
+        // When the step opens
+        // Then it lists "Cara Diaz" (shown as a coordinator already) and "Dev Shah", by name, from Setup.listStaffUsers
+        // And choosing "Dev Shah" as a shift lead and pressing the blue button gives Dev the "PW_Shift_Lead" group
+    });
 
     test.fixme('A failed step check says what to fix @card:SET-004', { tag: '@ui' }, async () => {
         // Tags: @card:SET-004 @api @ui @op:Setup.verifySetupStep

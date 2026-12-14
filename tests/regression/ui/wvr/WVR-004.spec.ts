@@ -11,7 +11,7 @@ test.describe('WVR-004 See who signed a waiver', () => {
         // Tags: @card:WVR-004 @api @ui @op:Waiver.listWaiverRoster
         // Given a coordinator has the Console open on Waivers, Signed
         //   """
-        //   {{org}}/lightning/n/PW_Console#/waivers/signed
+        //   {{org}}/app/c__PW_Console#/waivers/signed
         //   """
         // And a Saturday Shift "Saturday Food Sort" whose role requires the Active "Warehouse Waiver"
         // And Ana Ruiz, Ben Cole, and Cara Diaz have Confirmed Assignments on it

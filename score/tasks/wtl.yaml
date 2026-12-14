@@ -18,7 +18,7 @@ cards:
       write through PW_WaitlistCoreSystem (without sharing, with a header comment), filtered to the resolved
       identity's Contact or what it may act for; the generated PW_GuestWaitlistResource already resolves the
       session. Calls Eligibility.checkEligibility, Messaging.sendTemplated through the generated PW_*Services
-      accessors."
+      accessors. A23: promoteNext on an Open-Ended shift promotes everyone eligible on its waitlist. A23: promoteNext reads and writes through PW_WaitlistSystem in system mode for every caller, because portal paths queue it as the site guest, whose user mode sees nothing; callers check who may act before they queue it."
     score_slices:
       - score/contracts/waitlist.yaml#Core
       - score/model/people.yaml#Contact
@@ -39,6 +39,9 @@ cards:
       - force-app/core/waitlist/classes/PW_WaitlistCoreService.cls
       - force-app/core/waitlist/classes/PW_WaitlistCoreSelector.cls
       - force-app/core/waitlist/classes/PW_WaitlistCoreSystem.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCorePass.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCoreChecks.cls
+      - force-app/core/waitlist/classes/PW_WaitlistCoreNotices.cls
     test_files:
       - force-app/core/waitlist/classes/PW_WaitlistCoreServiceTest.cls
       - force-app/core/waitlist/classes/PW_WaitlistCoreSelectorTest.cls
@@ -80,13 +83,13 @@ cards:
         - every test class gets its records from PW_TestDataFactory and names the classes it tests in
           @IsTest(testFor=...)
       bulk:
-        - promoteNext with 200 items in one call stays within its budget
+        - promoteNext with 50 shifts (its most, A21) in one call stays within its budget with one
+          Eligibility.checkEligibility call
         - promoteManually with 200 items in one call stays within its budget
         - reorderWaitlist with 200 items in one call stays within its budget
       negative:
         - listWaitlist refuses with PW_Error_Not_Found ("We couldn't find that. It may have been removed.")
-        - promoteNext refuses with PW_Error_Too_Many ("That is too many at once. Pick 200 or fewer and try
-          again.")
+        - promoteNext refuses more than 50 shifts with PW_Error_Too_Many and changes nothing
         - promoteManually refuses with PW_Error_Validation ("Something needs a fix. Check the answers marked
           in red.")
         - promoteManually refuses with PW_Error_Wtl_Not_Waitlisted ("That person is not on the waitlist for
@@ -295,9 +298,11 @@ cards:
     read_only:
       - score/acceptance/wtl.feature
     depends_on:
+      - PLT-012
       - WTL-001
       - WTL-002
       - WTL-003
+      - PLT-019
     acceptance:
       feature: score/acceptance/wtl.feature
       scenarios: []
@@ -306,6 +311,7 @@ cards:
         - 'WTL-001: tests written apart from the code (PW_WaitlistCoreServiceTest.cls, PW_WaitlistCoreSelectorTest.cls, PW_WaitlistCoreSystemTest.cls); regression scripts tests/regression/api/wtl/WTL-001.spec.ts pass every scenario, with no fixme; a red team pass over its guest and public paths'
         - 'WTL-002: tests written apart from the code (WaitlistScreen.test.tsx); regression scripts tests/regression/ui/wtl/WTL-002.spec.ts and tests/regression/api/wtl/WTL-002.spec.ts pass every scenario, with no fixme; the article work-the-waitlist with a screenshot of every step'
         - 'WTL-003: tests written apart from the code (pwWaitlist.test.js); regression scripts tests/regression/ui/wtl/WTL-003.spec.ts and tests/regression/api/wtl/WTL-003.spec.ts pass every scenario, with no fixme; the article work-the-waitlist-from-a-shift-record with a screenshot of every step'
+        - "RT-45 (A46): WaitlistEntry.contactName (Waitlist.listWaitlist, reorderWaitlist; PW_WaitlistCoreSelector) come from lookups in user-mode reads. Show them only for parents PW_ReadableRecords (PLT-019) says the caller can read, a blank otherwise, in the covered card's files; add the template test (docs/security/templates/rt-lookup-parent-fields.md) for each operation. Where a blank would break the screen, the persona needs a share for those people, not a hidden name: say so to the conductor. The check costs one query per parent object; ask the planner for a budget change where an operation has no room"
       bulk: []
       negative:
         - 'a covered card whose regression script still holds a test.fixme or test.skip keeps this card open'

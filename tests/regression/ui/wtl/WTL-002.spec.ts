@@ -11,7 +11,7 @@ test.describe('WTL-002 Work the waitlist', () => {
         // Tags: @card:WTL-002 @api @ui @op:Waitlist.listWaitlist @op:Waitlist.promoteManually
         // Given a coordinator has the Console open on the waitlist for a full Shift "Saturday Food Sort"
         //   """
-        //   {{org}}/lightning/n/PW_Console#/shifts/waitlist
+        //   {{org}}/app/c__PW_Console#/shifts/waitlist
         //   """
         // And the shift has 3 People Needed and 2 Confirmed Assignments
         // And Ana Ruiz is waitlisted at position 1 and Ben Cole at position 2

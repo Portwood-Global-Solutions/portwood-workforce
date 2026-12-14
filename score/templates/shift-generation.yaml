@@ -5,7 +5,7 @@ templates:
     when: 'Staff change the time, place, or details of a shift someone is booked on.'
     sentBy: [ShiftGeneration.updateShifts]
     optOut: transactional
-    merge: [shiftName, shiftStart, locationName, manageLink]
+    merge: [shiftName, shiftStart, locationName, { name: manageLink, secret: true }]
     subject: email.shiftChanged.subject
     body: email.shiftChanged.body
   PW_Shift_Cancelled:

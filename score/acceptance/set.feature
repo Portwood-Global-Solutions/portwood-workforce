@@ -71,6 +71,7 @@ Feature: Setup
       """
       ContentVersion (Title = logo, PathOnClient = logo.png)
       """
+    And the file is shared with the portal site, so a guest on the portal sees the logo
     And the answer has a deploymentId and pending true
     And the background deployment sets Organization Name "Riverside Food Bank", Sign-In Mode "Small", and Default Time Zone "America/Chicago" on Portwood Settings
       """
@@ -127,6 +128,31 @@ Feature: Setup
     Given an admin
     When the admin checks a step named "Bogus"
     Then the call is refused with "PW_Error_Validation"
+
+  @card:SET-011 @api @op:Setup.listStaffUsers
+  Scenario: List the staff users an admin can give Portwood groups to
+    Given an admin
+    And active staff users "Dev Shah" with no Portwood group and "Cara Diaz" with the "PW_Coordinator" group
+    And an inactive staff user "Ina Old", a portal user "Pat Gray", and the site guest user
+    When the admin calls Setup.listStaffUsers
+    Then the answer lists "Cara Diaz" with groups ["PW_Coordinator"] and then "Dev Shah" with no groups, each with userId, name, and email
+      """
+      StaffUserView = { userId, name, email, groups: List<PortwoodGroup> }
+      """
+    And it lists the admin too, and never "Ina Old", "Pat Gray", or the guest user
+
+  @card:SET-011 @api @op:Setup.listStaffUsers @negative
+  Scenario: A coordinator cannot list staff users
+    Given a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Setup.listStaffUsers
+    Then the call is refused with "PW_Error_Set_Not_Admin"
+
+  @card:SET-011 @api @op:Setup.listStaffUsers @bulk
+  Scenario: List staff users stops at 200
+    Given an admin and 250 active staff users
+    When the admin calls Setup.listStaffUsers
+    Then the answer has 200 StaffUserViews, the first 200 by name
+    And the call stays within 2 SOQL queries and 0 DML statements
 
   @card:SET-001 @api @op:Setup.assignPermissions
   Scenario: Give users Portwood permission set groups
@@ -330,14 +356,7 @@ Feature: Setup
     Then the answer is an HTML snippet with one frame whose address is the portal site's open-shifts page
     And the snippet names no host other than the org's own portal site
     And the snippet loads no script, font, or style from anywhere else
-
-  @card:SET-002 @api @op:Setup.buildEmbedSnippet
-  Scenario: The script snippet loads only from the org's own portal site
-    Given an admin
-    And the portal site "PW_Volunteer_Portal" exists with URL prefix "volunteer"
-    When the admin asks for the "Script" snippet
-    Then the answer is an HTML snippet whose script comes from the portal site itself
-    And it reads open shifts from the portal's public endpoint and names no other host
+    And the call stays within 3 SOQL queries and 0 DML statements
 
   @card:SET-002 @api @op:Setup.buildEmbedSnippet @negative
   Scenario: Write the embed snippet is refused before the portal site exists
@@ -345,6 +364,23 @@ Feature: Setup
     And the portal site "PW_Volunteer_Portal" does not exist
     When the admin asks for the "Frame" snippet
     Then the call is refused with "PW_Error_Set_Site_Missing"
+
+  @card:SET-012 @api @op:Setup.getSettingsSaveStatus
+  Scenario: A settings save says when it is saved or why it failed
+    Given an admin who saved a setting change and got a deploymentId
+    When the admin asks for the save's status
+    Then the answer has state "Saving" while no Portwood Error Log entry has that deploymentId as its Context ID
+    And it has state "Saved" once the deployment's callback writes an INFO entry for it
+    And it has state "Failed" with messageKey "PW_Error_Set_Save_Failed" once the callback writes an ERROR entry for it
+    And the call stays within 1 SOQL query and 0 DML statements
+
+  @card:SET-002 @api @op:Setup.saveSettings @negative
+  Scenario: Save settings is refused when the org does not let Apex deploy
+    Given an admin
+    And the org refuses metadata deployments from Apex
+    When the admin saves Who Approves Hours "Coordinator"
+    Then the call is refused with "PW_Error_Set_Save_Failed"
+    And Portwood Settings keeps its old Who Approves Hours
 
   @card:SET-002 @api @op:Setup.getPortalBranding @public
   Scenario: The portal's logo, colors, and name
@@ -460,7 +496,7 @@ Feature: Setup
   Scenario: An admin finishes setup with only the required answers
     Given an admin has the Console open on Set up Portwood
       """
-      {{org}}/lightning/n/PW_Console#/setup
+      {{org}}/app/c__PW_Console#/setup
       """
     And staff users "Cara Diaz" and "Dev Shah"
     When the admin types "Riverside Food Bank", keeps the suggested time zone, keeps Magic link for sign-in, picks Cara as a coordinator and Dev as a shift lead, and presses only the blue button through to Finish
@@ -487,6 +523,14 @@ Feature: Setup
     Then a Program "Food Rescue" with Status "Active" and a Role "Food Sort" exist
     And an Active Waiver Template "General Waiver" is required for "Food Sort"
     And Where Set up Portwood stands shows the FirstProgram and FirstWaiver steps as done
+
+  @card:SET-004 @api @ui @op:Setup.listStaffUsers @op:Setup.assignPermissions
+  Scenario: The Your team step lists the active staff to choose from
+    Given an admin has the Console open on Set up Portwood at the Your team step
+    And active staff users "Cara Diaz" with the "PW_Coordinator" group and "Dev Shah" with none
+    When the step opens
+    Then it lists "Cara Diaz" (shown as a coordinator already) and "Dev Shah", by name, from Setup.listStaffUsers
+    And choosing "Dev Shah" as a shift lead and pressing the blue button gives Dev the "PW_Shift_Lead" group
 
   @card:SET-004 @api @ui @op:Setup.verifySetupStep
   Scenario: A failed step check says what to fix
@@ -543,7 +587,7 @@ Feature: Setup
     Given Portwood Settings has Events On false
     And an admin has the Console open on Settings
       """
-      {{org}}/lightning/n/PW_Console#/settings
+      {{org}}/app/c__PW_Console#/settings
       """
     And the Console menu has no Events item
     When the admin turns on Events on the Features step and saves on the review step
@@ -558,9 +602,9 @@ Feature: Setup
     When the admin opens Website sign-up, picks the frame snippet, and clicks Copy
     Then the clipboard holds the snippet from buildEmbedSnippet
     And the screen says the snippet was copied
-    And the screen tells the admin to allow their website's address in the site's clickjack and CORS settings
+    And the screen tells the admin to allow their website's address in the site's clickjack settings
 
-  @card:SET-005 @api @ui @op:Setup.getSettings @op:Setup.saveSettings
+  @card:SET-005 @api @ui @op:Setup.getSettings @op:Setup.saveSettings @op:Setup.getSettingsSaveStatus
   Scenario: A setting change is saved and shown on the review step
     Given Portwood Settings has Who Approves Hours "Automatic"
     And an admin has the Console open on Settings
@@ -568,7 +612,7 @@ Feature: Setup
     Then the review step read back "Coordinator approves hours" before Save
     And saveSettings is called with hoursApprovalMode "Coordinator"
     And when the background deployment finishes, Portwood Settings has Who Approves Hours "Coordinator"
-    And the screen says the change is saving and then that it is saved
+    And the screen says the change is saving, asks getSettingsSaveStatus every few seconds, and says it is saved when the answer is Saved
 
   @card:SET-005 @api @ui @op:Setup.saveSettings
   Scenario: Settings reaches Save with only the blue button
@@ -699,3 +743,71 @@ Feature: Setup
     Then the number of sample records loaded matches the answer, give or take records a rule leaves blank
     And loading again while a sample data job is still running is refused with "PW_Error_Validation"
 
+  @card:SET-013 @api @op:Setup.verifySetupStep @negative
+  Scenario: Provider requests are not ready when a request is still unsent after its first retry
+    Given an admin
+    And the Payments slot uses the "Demo" adapter
+    And an Outgoing Provider Request saved an hour ago with Send Attempts 1 and Sent On blank
+    When the admin checks the ProviderRequests step
+    Then the answer is a SetupCheckResult for stepKey "ProviderRequests" with passed false
+    And its messageKey names a label that tells the admin to add Outgoing Provider Request in Setup, Change Data Capture
+    And getSetupStatus shows the step not done, with setupUrl "/lightning/setup/CdcObjectEnablement/home"
+
+  @card:SET-013 @api @op:Setup.verifySetupStep
+  Scenario: The provider requests step is done when no request is waiting
+    Given an admin
+    And the Payments slot uses the "Demo" adapter
+    And every Outgoing Provider Request has Sent On set
+    When the admin checks the ProviderRequests step
+    Then the answer is a SetupCheckResult for stepKey "ProviderRequests" with passed true
+
+  @card:SET-014 @ui @op:Setup.verifySetupStep
+  Scenario: The provider requests step sends the admin to Change Data Capture
+    Given an admin signed in to the Console
+    When the admin opens Set up Portwood and goes to the Provider requests step
+    Then the step explains in plain words why Portwood needs Change Data Capture on Outgoing Provider Request, and how to free a slot
+    And its Open Change Data Capture link goes to "/lightning/setup/CdcObjectEnablement/home"
+    And clicking Check shows what verifySetupStep found, in words
+
+  @card:SET-015 @api
+  Scenario: The seed puts every group's leader in the group
+    Given a scratch org loaded with npm run seed
+    Then every Volunteer Group with a Leader has a Group Member record for that Leader with Member Type "Leader"
+    And no group has a second Leader member
+
+  @card:SET-015 @api
+  Scenario: The seed gives each corporate partner a few employees
+    Given a scratch org loaded with npm run seed
+    Then every Account with Corporate Partner checked has 3 to 5 adult Contacts whose Account it is
+    And its Partner Contact is one of them
+    And every Company Team group with that Account is led by, and made of, those employees
+
+  @card:SET-015 @api
+  Scenario: The seed adds up hours after it loads
+    Given a scratch org loaded with npm run seed
+    Then Contacts with approved hours this year have Hours This Year above 0
+    And each Volunteer Group's Hours This Year is the sum of its members' Hours This Year
+
+  @card:SET-016 @api
+  Scenario: Sample data loaded in Set up Portwood has leaders in their groups, partner employees, and hours added up
+    Given an admin
+    When the admin loads Small sample data and the job finishes
+    Then every group's Leader is a Leader member of it
+    And every Corporate Partner account has 3 to 5 adult employees, including its Partner Contact
+    And Contacts and groups show Hours This Year without waiting for the night
+
+  @card:SET-017 @api
+  Scenario: The seed saves guarded records with their sampled statuses
+    Given a scratch org with Portwood and force-app/scratch-only deployed, including the triggers PW_BackgroundCheckGuard and PW_ExpenseClaimGuard
+    When the maintainer runs npm run seed with --reset
+    Then the load finishes, and the Background Checks and Expense Claims keep their sampled statuses
+    And a staff user with the "Portwood Safety Officer" permission set group still cannot change a check's Status straight on the record
+
+  @card:SET-017 @api @security
+  Scenario: Only the seed saves guarded records past the guard, and never from the package
+    Given the scratch-only class PW_SeedGuardedRecords is in the org
+    When a staff user without Modify All Data posts Background Checks to it
+    Then the answer is 403 and nothing is saved
+    When an admin posts Contacts to it
+    Then the answer is 400 and nothing is saved
+    And no file under force-app/core or force-app/portal holds PW_SeedGuardedRecords

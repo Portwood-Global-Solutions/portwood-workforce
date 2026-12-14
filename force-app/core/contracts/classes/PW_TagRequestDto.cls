@@ -11,11 +11,11 @@ public inherited sharing class PW_TagRequestDto {
      * Record ids. At most 200 items.
      */
     @AuraEnabled
-    public List<Id> recordIds;
+    public List<Id> recordIds { get; set; }
 
     /**
      * Tag names. At most 10 items.
      */
     @AuraEnabled
-    public List<String> tagNames;
+    public List<String> tagNames { get; set; }
 }

@@ -1,0 +1,92 @@
+# Strings for the public Apply page (score/screens/apply.yaml). Owner: INT-005.
+
+apply.loading:
+  en: Getting the form…
+  es: Cargando el formulario…
+  es_review: true
+  description: Shown while the form loads.
+apply.intro:
+  en: Tell us about you. It takes about five minutes.
+  es: Cuéntanos de ti. Toma unos cinco minutos.
+  es_review: true
+  description: "One line under the form's name."
+apply.requiredNote:
+  en: Questions marked Required need an answer.
+  es: Las preguntas marcadas como obligatorias necesitan respuesta.
+  es_review: true
+  description: Note at the top of the form.
+apply.you:
+  en: About you
+  es: Sobre ti
+  es_review: true
+  description: Heading of the name and email part.
+apply.questions:
+  en: Your answers
+  es: Tus respuestas
+  es_review: true
+  description: "Heading of the form's own questions."
+apply.firstName:
+  en: First name
+  es: Nombre
+  es_review: true
+  description: Field label.
+apply.lastName:
+  en: Last name
+  es: Apellido
+  es_review: true
+  description: Field label.
+apply.email:
+  en: Email
+  es: Correo electrónico
+  es_review: true
+  description: Field label.
+apply.emailHint:
+  en: We send your next steps here.
+  es: Aquí te enviamos los próximos pasos.
+  es_review: true
+  description: Hint under the email field.
+apply.phone:
+  en: Phone
+  es: Teléfono
+  es_review: true
+  description: Field label.
+apply.badEmail:
+  en: 'Type an email like name@example.org.'
+  es: 'Escribe un correo como nombre@ejemplo.org.'
+  es_review: true
+  description: Error for an email that does not look right.
+apply.pickSome:
+  en: Pick all that fit.
+  es: Elige todas las que apliquen.
+  es_review: true
+  description: Hint for a question with more than one choice.
+apply.fixFirst:
+  en: Please fix the answers marked in red.
+  es: Corrige las respuestas marcadas en rojo.
+  es_review: true
+  description: Shown at the top when answers need a fix.
+apply.send:
+  en: Send my application
+  es: Enviar mi solicitud
+  es_review: true
+  description: The blue button that sends the form.
+apply.sending:
+  en: Sending…
+  es: Enviando…
+  es_review: true
+  description: Shown on the blue button while it sends.
+apply.thanks.title:
+  en: 'Thank you!'
+  es: '¡Gracias!'
+  es_review: true
+  description: Heading after the form is sent.
+apply.thanks.body:
+  en: We got your application. Watch your email for what comes next.
+  es: Recibimos tu solicitud. Revisa tu correo para ver qué sigue.
+  es_review: true
+  description: Shown after the form is sent.
+apply.unavailable:
+  en: We can't show this form
+  es: No podemos mostrar este formulario
+  es_review: true
+  description: Page heading when the form is closed or cannot load.

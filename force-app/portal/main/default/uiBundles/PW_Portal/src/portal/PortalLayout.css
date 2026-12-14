@@ -1,19 +1,9 @@
-/* The portal shell: header, menu, and page. Only tokens, no raw colors. */
-
-/* The org's brand color (applyBranding) drives the portal's primary buttons. */
+/*
+ * The portal shell: the same header, tabs, and page edge as the Console. Only
+ * tokens, no raw colors. The org's brand color (applyBranding) marks the
+ * header line and the tab on screen; it never recolors the blue Go button.
+ */
 .pw-portal {
-  --pw-color-action-primary-bg: var(--pw-color-brand-accent);
-  --pw-color-action-primary-bg-hover: color-mix(
-    in srgb,
-    var(--pw-color-brand-accent) 85%,
-    var(--pw-color-text-default)
-  );
-  --pw-color-action-primary-bg-active: color-mix(
-    in srgb,
-    var(--pw-color-brand-accent) 70%,
-    var(--pw-color-text-default)
-  );
-  --pw-color-action-primary-text: var(--pw-color-brand-on-accent);
   min-height: 100vh;
 }
 
@@ -21,54 +11,60 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--pw-space-3);
-  padding: var(--pw-space-3) var(--pw-space-4);
+  gap: var(--pw-space-2) var(--pw-space-6);
+  padding: 0 var(--pw-space-6);
   background: var(--pw-color-brand-header-bg);
   color: var(--pw-color-brand-header-text);
-  border-bottom: var(--pw-border-width-accent) solid
-    var(--pw-color-brand-accent);
+  border-top: var(--pw-border-width-thick) solid var(--pw-color-brand-accent);
+  border-bottom: var(--pw-border-width-thin) solid var(--pw-color-border-subtle);
 }
 
 .pw-portal__brand {
   display: inline-flex;
   align-items: center;
   gap: var(--pw-space-2);
+  min-width: 0;
+  padding-block: var(--pw-space-3);
   color: inherit;
   font-size: var(--pw-font-size-lg);
-  font-weight: var(--pw-font-weight-semibold);
+  font-weight: var(--pw-font-weight-bold);
   text-decoration: none;
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 
 .pw-portal__logo {
-  max-height: var(--pw-space-10);
+  max-height: var(--pw-portal-logo-max-height);
   max-width: var(--pw-size-half);
   object-fit: contain;
 }
 
 .pw-portal__hello {
-  margin-inline-start: auto;
-  color: inherit;
+  color: var(--pw-color-text-muted);
+  font-size: var(--pw-font-size-md);
 }
 
 .pw-portal__menu-toggle {
   display: inline-flex;
   align-items: center;
   gap: var(--pw-space-2);
+  min-height: var(--pw-size-control);
   margin-inline-start: auto;
-  padding: var(--pw-space-2) var(--pw-space-3);
-  border: var(--pw-border-width-thin) solid var(--pw-color-border-control);
+  padding: 0 var(--pw-space-4);
+  border: var(--pw-border-width-thin) solid
+    var(--pw-color-action-secondary-border);
   border-radius: var(--pw-radius-md);
-  background: var(--pw-color-surface-default);
-  color: var(--pw-color-text-default);
+  background: var(--pw-color-action-secondary-bg);
+  color: var(--pw-color-action-secondary-text);
   font: inherit;
+  font-weight: var(--pw-font-weight-semibold);
   cursor: pointer;
 }
 
+/* Phones: the menu opens under the header as a list. */
 .pw-portal__menu {
   display: none;
-  flex-basis: 100%;
+  flex-basis: var(--pw-size-full);
+  padding-block-end: var(--pw-space-3);
 }
 
 .pw-portal__menu[data-open='true'] {
@@ -84,23 +80,29 @@
   list-style: none;
 }
 
-.pw-portal__menu a {
+.pw-portal__menu a,
+.pw-portal__menu .pw-button {
   display: flex;
   align-items: center;
   gap: var(--pw-space-2);
-  padding: var(--pw-space-2) var(--pw-space-3);
+  min-height: var(--pw-size-control);
+  padding: 0 var(--pw-space-3);
   border-radius: var(--pw-radius-md);
-  color: inherit;
+  color: var(--pw-color-text-muted);
+  font-weight: var(--pw-font-weight-medium);
   text-decoration: none;
-}
-
-.pw-portal__menu a[aria-current='page'] {
-  background: var(--pw-color-brand-accent);
-  color: var(--pw-color-brand-on-accent);
+  white-space: nowrap;
 }
 
 .pw-portal__menu a:hover {
-  text-decoration: underline;
+  background: var(--pw-color-surface-canvas);
+  color: var(--pw-color-text-default);
+}
+
+.pw-portal__menu a[aria-current='page'] {
+  background: var(--pw-color-action-selected-bg);
+  color: var(--pw-color-text-link);
+  font-weight: var(--pw-font-weight-semibold);
 }
 
 .pw-portal__menu-toggle:focus-visible,
@@ -114,7 +116,12 @@
   outline: none;
 }
 
+/* Wide screens: one row of tabs, like the Console. */
 @media (min-width: 48rem) {
+  .pw-portal__header {
+    flex-wrap: nowrap;
+  }
+
   .pw-portal__menu-toggle {
     display: none;
   }
@@ -122,17 +129,58 @@
   .pw-portal__menu,
   .pw-portal__menu[data-open='false'] {
     display: block;
+    flex: 1;
     flex-basis: auto;
-    margin-inline-start: auto;
+    align-self: stretch;
+    min-width: 0;
+    padding: 0;
+    overflow-x: auto;
   }
 
   .pw-portal__menu ul {
     flex-direction: row;
-    flex-wrap: wrap;
+    height: var(--pw-size-full);
+    gap: 0;
+  }
+
+  .pw-portal__menu a,
+  .pw-portal__menu .pw-button {
+    height: var(--pw-size-full);
+    padding: 0 var(--pw-space-4);
+    border-radius: 0;
+  }
+
+  .pw-portal__menu a[aria-current='page'] {
+    background: none;
+    color: var(--pw-color-text-default);
+    font-weight: var(--pw-font-weight-bold);
+    box-shadow: inset 0 calc(-1 * var(--pw-border-width-accent)) 0
+      var(--pw-color-brand-accent);
+  }
+
+  .pw-portal__menu li:last-child {
+    margin-inline-start: auto;
   }
 
   .pw-portal__hello {
-    margin-inline-start: 0;
     order: 1;
+    white-space: nowrap;
+  }
+}
+
+/* Phones: brand and Menu share one row; the greeting shows on wider screens only. */
+@media (max-width: 47.99rem) {
+  .pw-portal__header {
+    padding: 0 var(--pw-space-4);
+  }
+
+  .pw-portal__brand {
+    flex: 1;
+    overflow-wrap: normal;
+    font-size: var(--pw-font-size-md);
+  }
+
+  .pw-portal__hello {
+    display: none;
   }
 }

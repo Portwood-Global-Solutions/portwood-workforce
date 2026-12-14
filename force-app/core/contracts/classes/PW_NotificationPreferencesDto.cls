@@ -33,19 +33,19 @@ public inherited sharing class PW_NotificationPreferencesDto {
     public String preferredLanguage;
 
     /**
-     * The hour (0 to 23) after which non-urgent email waits. Optional.
+     * The hour (0 to 23) after which non-urgent email waits. From 0 to 23. Optional.
      */
     @AuraEnabled
     public Integer quietHoursStart;
 
     /**
-     * The hour (0 to 23) when waiting email goes out. Optional.
+     * The hour (0 to 23) when waiting email goes out. From 0 to 23. Optional.
      */
     @AuraEnabled
     public Integer quietHoursEnd;
 
     /**
-     * Hours before a shift for the first reminder. Optional.
+     * Hours before a shift for the first reminder. From 1 to 168. Optional.
      */
     @AuraEnabled
     public Integer reminderLeadHours;

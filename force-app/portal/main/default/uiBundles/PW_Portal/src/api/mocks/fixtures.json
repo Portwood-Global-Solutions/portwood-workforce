@@ -25,7 +25,8 @@
         }
       ],
       "honeypot": "Sample honeypot",
-      "startedAt": "2027-03-06T15:00:00.000Z"
+      "startedAt": "2027-03-06T15:00:00.000Z",
+      "formStamp": "Sample form stamp"
     },
     "AssignmentResult": {
       "contactId": "003PW0000753944110",
@@ -83,6 +84,7 @@
       "earnedOn": "2027-03-06"
     },
     "CalendarFeedLink": {
+      "feedOn": true,
       "feedUrl": "/sample",
       "createdOn": "2027-03-06"
     },
@@ -312,7 +314,10 @@
       "noShows": 3,
       "valueOfTime": 12.5,
       "firstServedOn": "2027-03-06",
-      "lastServedOn": "2027-03-06"
+      "lastServedOn": "2027-03-06",
+      "rangeHours": 12.5,
+      "rangeValueOfTime": 12.5,
+      "rangeShifts": 3
     },
     "ImpactEntryInput": {
       "metricId": "a0PPW0001894411258",
@@ -338,6 +343,7 @@
     "IncidentDraft": {
       "shiftId": "a0PPW0002889133517",
       "eventId": "a0PPW0002202439377",
+      "locationId": "a0PPW0000310819166",
       "occurredAt": "2027-03-06T15:00:00.000Z",
       "kind": "Injury",
       "severity": "Low",
@@ -381,7 +387,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "KioskCheckInResult": {
       "assignmentId": "a0PPW0002882205924",
@@ -396,7 +403,9 @@
           "textDigest": "Sample text digest",
           "forContactId": "003PW0000464133433",
           "forContactName": "Sample for contact name",
-          "guardianSigning": true
+          "guardianSigning": true,
+          "backgroundCheckId": "a0PPW0000060367626",
+          "checkPackage": "Sample check package"
         }
       ],
       "equipmentDue": ["Sample equipment due"]
@@ -537,7 +546,7 @@
       "stepName": "Sample step name",
       "stepType": "Interview",
       "status": "Not Started",
-      "actionKey": "sample.key"
+      "actionKey": "attendInterview"
     },
     "MyWaitlistPlace": {
       "assignmentId": "a0PPW0003446720685",
@@ -889,6 +898,23 @@
         "downloadUrl": "/sample"
       }
     },
+    "ShiftView": {
+      "shiftId": "a0PPW0000441304205",
+      "roleId": "a0PPW0000681786721",
+      "roleName": "Sample role name",
+      "programName": "Sample program name",
+      "startsAt": "2027-03-06T15:00:00.000Z",
+      "endsAt": "2027-03-06T18:00:00.000Z",
+      "capacity": 3,
+      "filled": 3,
+      "openSpots": 3,
+      "openEnded": true,
+      "status": "Open",
+      "visibility": "Same as Role",
+      "locationId": "a0PPW0001813698846",
+      "locationName": "Sample location name",
+      "leadName": "Sample lead name"
+    },
     "SignInAck": {
       "messageKey": "sample.key",
       "codeLength": 3
@@ -904,7 +930,8 @@
       "inkImage": "Sample ink image",
       "consentGiven": true,
       "scrolledToEnd": true,
-      "textDigestShown": "Sample text digest shown"
+      "textDigestShown": "Sample text digest shown",
+      "backgroundCheckId": "a0PPW0003252209286"
     },
     "SignWaiverResult": {
       "acceptanceId": "a0PPW0003212411419",
@@ -1036,7 +1063,9 @@
       "textDigest": "Sample text digest",
       "forContactId": "003PW0000464133433",
       "forContactName": "Sample for contact name",
-      "guardianSigning": true
+      "guardianSigning": true,
+      "backgroundCheckId": "a0PPW0000060367626",
+      "checkPackage": "Sample check package"
     },
     "WalkInRequest": {
       "shiftId": "a0PPW0002814938575",
@@ -1135,6 +1164,25 @@
         "checkedInAt": "2027-03-06T15:00:00.000Z",
         "checkedOutAt": "2027-03-06T18:00:00.000Z",
         "firstShift": true
+      }
+    ],
+    "Assignment.listMyLedShifts": [
+      {
+        "shiftId": "a0PPW0000441304205",
+        "roleId": "a0PPW0000681786721",
+        "roleName": "Sample role name",
+        "programName": "Sample program name",
+        "startsAt": "2027-03-06T15:00:00.000Z",
+        "endsAt": "2027-03-06T18:00:00.000Z",
+        "capacity": 3,
+        "filled": 3,
+        "openSpots": 3,
+        "openEnded": true,
+        "status": "Open",
+        "visibility": "Same as Role",
+        "locationId": "a0PPW0001813698846",
+        "locationName": "Sample location name",
+        "leadName": "Sample lead name"
       }
     ],
     "Assignment.listLedRoster": [
@@ -1478,7 +1526,10 @@
       "noShows": 3,
       "valueOfTime": 12.5,
       "firstServedOn": "2027-03-06",
-      "lastServedOn": "2027-03-06"
+      "lastServedOn": "2027-03-06",
+      "rangeHours": 12.5,
+      "rangeValueOfTime": 12.5,
+      "rangeShifts": 3
     },
     "Hours.listLedHoursForApproval": [
       {
@@ -1577,7 +1628,8 @@
           "options": ["Sample options"],
           "mapsToField": "Email"
         }
-      ]
+      ],
+      "formStamp": "Sample form stamp"
     },
     "Intake.submitApplication": {
       "accepted": true,
@@ -1613,7 +1665,9 @@
           "textDigest": "Sample text digest",
           "forContactId": "003PW0000464133433",
           "forContactName": "Sample for contact name",
-          "guardianSigning": true
+          "guardianSigning": true,
+          "backgroundCheckId": "a0PPW0000060367626",
+          "checkPackage": "Sample check package"
         }
       ],
       "equipmentDue": ["Sample equipment due"]
@@ -1631,7 +1685,9 @@
           "textDigest": "Sample text digest",
           "forContactId": "003PW0000464133433",
           "forContactName": "Sample for contact name",
-          "guardianSigning": true
+          "guardianSigning": true,
+          "backgroundCheckId": "a0PPW0000060367626",
+          "checkPackage": "Sample check package"
         }
       ],
       "equipmentDue": ["Sample equipment due"]
@@ -1649,7 +1705,9 @@
           "textDigest": "Sample text digest",
           "forContactId": "003PW0000464133433",
           "forContactName": "Sample for contact name",
-          "guardianSigning": true
+          "guardianSigning": true,
+          "backgroundCheckId": "a0PPW0000060367626",
+          "checkPackage": "Sample check package"
         }
       ],
       "equipmentDue": ["Sample equipment due"]
@@ -1865,6 +1923,17 @@
       "reminderLeadHours": 3
     },
     "Messaging.getMyCalendarFeed": {
+      "feedOn": true,
+      "feedUrl": "/sample",
+      "createdOn": "2027-03-06"
+    },
+    "Messaging.newMyCalendarFeed": {
+      "feedOn": true,
+      "feedUrl": "/sample",
+      "createdOn": "2027-03-06"
+    },
+    "Messaging.turnOffMyCalendarFeed": {
+      "feedOn": true,
       "feedUrl": "/sample",
       "createdOn": "2027-03-06"
     },
@@ -2053,7 +2122,7 @@
         "stepName": "Sample step name",
         "stepType": "Interview",
         "status": "Not Started",
-        "actionKey": "sample.key"
+        "actionKey": "attendInterview"
       }
     ],
     "Setup.getPortalBranding": {
@@ -2204,7 +2273,9 @@
         "textDigest": "Sample text digest",
         "forContactId": "003PW0000464133433",
         "forContactName": "Sample for contact name",
-        "guardianSigning": true
+        "guardianSigning": true,
+        "backgroundCheckId": "a0PPW0000060367626",
+        "checkPackage": "Sample check package"
       }
     ],
     "Waiver.signWaiver": {

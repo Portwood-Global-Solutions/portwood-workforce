@@ -1,0 +1,32 @@
+# Screen: Waivers and the New waiver wizard (card WVR-003).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/waiver-templates/
+key: waiver-templates
+card: WVR-003
+labels: score/labels/waiver-templates.yaml
+article: create-a-waiver
+routes:
+  - path: /waivers
+    title: waivers.list.title
+    kind: list
+    menu: { section: people, label: waivers.list.title, icon: waiver }
+    calls: [Waiver.listTemplates]
+    shows: Every waiver version by name, 25 a page, with status, date in use, and how many signed. A row button starts a new version.
+  - path: /waivers/new
+    title: waivers.wizard.title
+    kind: wizard
+    wizard: wvr-waiver-wizard
+    menu: { section: people, label: waivers.menu.new, icon: add }
+    calls: [ShiftGeneration.listPrograms, Waiver.listTemplates, Waiver.saveTemplateDraft, Waiver.activateTemplate]
+    steps:
+      - { id: name, field: name, required: true, checks: [a name no other waiver has] }
+      - { id: text, field: text, required: true, checks: [some text] }
+      - { id: programs, field: programs, required: true, checks: [one to 50 programs] }
+      - { id: often, field: often, default: every year }
+      - { id: guardian, field: guardian, default: yes }
+      - { id: review, preview: the waiver text, publish: [saveTemplateDraft, activateTemplate] }
+    stop: Saves the answers as a wizard draft (Setup.saveWizardDraft).
+    errors:
+      PW_Error_Wvr_Empty_Body: text
+      PW_Error_Validation: name
+      PW_Error_Not_Found: review
+    whats_next: [/waivers]

@@ -1,0 +1,28 @@
+.pw-placements-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-4);
+  align-items: end;
+}
+
+.pw-placements-toolbar > * {
+  inline-size: min(100%, 20rem);
+}
+
+.pw-placements-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-2);
+}
+
+.pw-placements-pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pw-space-3);
+  align-items: center;
+}
+
+.pw-placements-end {
+  display: grid;
+  gap: var(--pw-space-4);
+}

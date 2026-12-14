@@ -11,7 +11,7 @@ test.describe('SWP-003 Approve swaps and find cover', () => {
         // Tags: @card:SWP-003 @api @ui @op:Swaps.listSwapsForApproval @op:Swaps.decideSwaps
         // Given a coordinator has the Console open on Swaps
         //   """
-        //   {{org}}/lightning/n/PW_Console#/swaps
+        //   {{org}}/app/c__PW_Console#/swaps
         //   """
         // And a volunteer "Ben Cole" whose "Saturday Food Sort" offer was claimed by "Ana Ruiz", who is eligible
         // When the coordinator checks Ben's swap and clicks Approve

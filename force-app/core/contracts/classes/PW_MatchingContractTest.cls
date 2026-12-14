@@ -14,8 +14,9 @@ private class PW_MatchingContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_MatchingRankingService', new PW_MatchingRankingServiceStub());
-        PW_ServiceRegistry.setOverride('PW_MatchingSkillsService', new PW_MatchingSkillsServiceStub());
+        for (String part : new List<String>{ 'Ranking', 'Skills' }) {
+            PW_ServiceRegistry.setOverride('PW_Matching' + part + 'Service', Type.forName('PW_Matching' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
@@ -61,6 +62,19 @@ private class PW_MatchingContractTest {
                 Assert.fail('scoreForShift should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Matching.scoreForShift', PW_ContractSupport.lastNotImplemented, 'The Ranking part should answer scoreForShift');
+            }
+        }
+    }
+
+    @IsTest
+    static void scoreForShiftsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_MatchingServices.ranking().scoreForShifts(null, null);
+                Assert.fail('scoreForShifts should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Matching.scoreForShifts', PW_ContractSupport.lastNotImplemented, 'The Ranking part should answer scoreForShifts');
             }
         }
     }

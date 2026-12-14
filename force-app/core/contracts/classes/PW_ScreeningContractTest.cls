@@ -6,7 +6,7 @@
  * through the controller and answers with a labeled error, every other operation reaches its part,
  * and the registry hands out every part.
  */
-@IsTest(testFor='ApexClass:PW_ScreeningServices, ApexClass:PW_ScreeningPipelineServiceStub, ApexClass:PW_ScreeningReferencesServiceStub')
+@IsTest(testFor='ApexClass:PW_ScreeningServices, ApexClass:PW_ScreeningPipelineServiceStub, ApexClass:PW_ScreeningReferencesServiceStub, ApexClass:PW_ScreeningApprovalServiceStub')
 private class PW_ScreeningContractTest {
 
     private static User runner() {
@@ -14,8 +14,9 @@ private class PW_ScreeningContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_ScreeningPipelineService', new PW_ScreeningPipelineServiceStub());
-        PW_ServiceRegistry.setOverride('PW_ScreeningReferencesService', new PW_ScreeningReferencesServiceStub());
+        for (String part : new List<String>{ 'Pipeline', 'References', 'Approval' }) {
+            PW_ServiceRegistry.setOverride('PW_Screening' + part + 'Service', Type.forName('PW_Screening' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
@@ -23,6 +24,7 @@ private class PW_ScreeningContractTest {
         System.runAs(runner()) {
             Assert.isInstanceOfType(PW_ScreeningServices.pipeline(), PW_IScreeningPipelineService.class, 'The registry should hand out the Pipeline part');
             Assert.isInstanceOfType(PW_ScreeningServices.references(), PW_IScreeningReferencesService.class, 'The registry should hand out the References part');
+            Assert.isInstanceOfType(PW_ScreeningServices.approval(), PW_IScreeningApprovalService.class, 'The registry should hand out the Approval part');
         }
     }
 
@@ -79,6 +81,19 @@ private class PW_ScreeningContractTest {
     }
 
     @IsTest
+    static void enrollApprovedVolunteersReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ScreeningServices.approval().enrollApprovedVolunteers(null, null);
+                Assert.fail('enrollApprovedVolunteers should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Screening.enrollApprovedVolunteers', PW_ContractSupport.lastNotImplemented, 'The Approval part should answer enrollApprovedVolunteers');
+            }
+        }
+    }
+
+    @IsTest
     static void decideStepsReachesItsPart() {
         useStub();
         System.runAs(runner()) {
@@ -126,6 +141,19 @@ private class PW_ScreeningContractTest {
                 Assert.fail('getClearance should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Screening.getClearance', PW_ContractSupport.lastNotImplemented, 'The Pipeline part should answer getClearance');
+            }
+        }
+    }
+
+    @IsTest
+    static void getClearanceAsSystemReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_ScreeningServices.pipeline().getClearanceAsSystem(null, null);
+                Assert.fail('getClearanceAsSystem should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Screening.getClearanceAsSystem', PW_ContractSupport.lastNotImplemented, 'The Pipeline part should answer getClearanceAsSystem');
             }
         }
     }

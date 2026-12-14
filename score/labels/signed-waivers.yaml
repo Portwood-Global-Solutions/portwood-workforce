@@ -1,0 +1,306 @@
+# Strings of the Signed waivers page (card WVR-004, screen signed-waivers).
+# Format: score/labels/README.md.
+
+signedWaivers.title:
+  en: 'Signed waivers'
+  es: 'Exenciones firmadas'
+  es_review: true
+  description: 'Heading of the Signed waivers page.'
+
+signedWaivers.menu:
+  en: 'Signed waivers'
+  es: 'Exenciones firmadas'
+  es_review: true
+  description: 'Menu entry for the Signed waivers page.'
+
+signedWaivers.intro:
+  en: 'See who signed, and ask the rest to sign.'
+  es: 'Mira quién firmó y pide a los demás que firmen.'
+  es_review: true
+  description: 'Line under the Signed waivers heading.'
+
+signedWaivers.state.signed:
+  en: 'Signed'
+  es: 'Firmada'
+  es_review: true
+  description: 'Status words: the person has a good signature.'
+
+signedWaivers.state.expiresSoon:
+  en: 'Runs out soon'
+  es: 'Vence pronto'
+  es_review: true
+  description: 'Status words: the signature runs out soon.'
+
+signedWaivers.state.expired:
+  en: 'Expired'
+  es: 'Vencida'
+  es_review: true
+  description: 'Status words: the signature ran out.'
+
+signedWaivers.state.revoked:
+  en: 'Taken back'
+  es: 'Anulada'
+  es_review: true
+  description: 'Status words: the signature was taken back.'
+
+signedWaivers.state.notSigned:
+  en: 'Not signed'
+  es: 'Sin firmar'
+  es_review: true
+  description: 'Status words: the person has not signed.'
+
+signedWaivers.state.pending:
+  en: 'Waiting'
+  es: 'En espera'
+  es_review: true
+  description: 'Status words: the signature is waiting.'
+
+signedWaivers.filter.waiver:
+  en: 'Waiver'
+  es: 'Exención'
+  es_review: true
+  description: 'Label of the waiver filter.'
+
+signedWaivers.filter.allWaivers:
+  en: 'All waivers'
+  es: 'Todas las exenciones'
+  es_review: true
+  description: 'Waiver filter choice for every waiver.'
+
+signedWaivers.filter.show:
+  en: 'Show'
+  es: 'Mostrar'
+  es_review: true
+  description: 'Label of the signed filter.'
+
+signedWaivers.filter.everyone:
+  en: 'Everyone'
+  es: 'Todos'
+  es_review: true
+  description: 'Show filter choice for everyone.'
+
+signedWaivers.filter.notSigned:
+  en: 'Only people who still need to sign'
+  es: 'Solo quienes aún deben firmar'
+  es_review: true
+  description: 'Show filter choice for people who have not signed.'
+
+signedWaivers.filter.day:
+  en: 'Shifts on'
+  es: 'Turnos del día'
+  es_review: true
+  description: 'Label of the shift day filter.'
+
+signedWaivers.filter.dayHint:
+  en: 'Leave it empty to see every shift ahead.'
+  es: 'Déjalo vacío para ver todos los turnos próximos.'
+  es_review: true
+  description: 'Hint under the shift day filter.'
+
+signedWaivers.list.caption:
+  en: 'Who must sign, by next shift'
+  es: 'Quién debe firmar, por próximo turno'
+  es_review: true
+  description: 'Caption of the signed waivers table.'
+
+signedWaivers.list.empty:
+  en: 'No one matches these filters.'
+  es: 'Nadie coincide con estos filtros.'
+  es_review: true
+  description: 'The signed waivers table has no rows.'
+
+signedWaivers.list.error:
+  en: 'We could not load who signed.'
+  es: 'No pudimos cargar quién firmó.'
+  es_review: true
+  description: 'The signed waivers table failed to load.'
+
+signedWaivers.list.pickPage:
+  en: 'Pick everyone on this page who needs to sign'
+  es: 'Elegir a todos en esta página que deben firmar'
+  es_review: true
+  description: 'Box that picks every row on the page.'
+
+signedWaivers.list.name:
+  en: 'Name'
+  es: 'Nombre'
+  es_review: true
+  description: "Column header for the person's name."
+
+signedWaivers.list.waiver:
+  en: 'Waiver'
+  es: 'Exención'
+  es_review: true
+  description: 'Column header for the waiver name.'
+
+signedWaivers.list.status:
+  en: 'Status'
+  es: 'Estado'
+  es_review: true
+  description: 'Column header for the signature status.'
+
+signedWaivers.list.expires:
+  en: 'Runs out'
+  es: 'Vence'
+  es_review: true
+  description: 'Column header for the date the signature runs out.'
+
+signedWaivers.list.never:
+  en: 'Never'
+  es: 'Nunca'
+  es_review: true
+  description: 'The signature never runs out.'
+
+signedWaivers.list.nextShift:
+  en: 'Next shift'
+  es: 'Próximo turno'
+  es_review: true
+  description: "Column header for the person's next shift."
+
+signedWaivers.list.copies:
+  en: 'Signed copies'
+  es: 'Copias firmadas'
+  es_review: true
+  description: 'Column header for the signed copies button.'
+
+signedWaivers.list.see:
+  en: 'See copies'
+  es: 'Ver copias'
+  es_review: true
+  description: "Row button that shows a person's signed copies."
+
+signedWaivers.list.seeFor:
+  en: 'See signed copies for {name}'
+  es: 'Ver copias firmadas de {name}'
+  es_review: true
+  description: 'Screen reader name of the See copies button.'
+
+signedWaivers.list.pager:
+  en: 'Pages of people'
+  es: 'Páginas de personas'
+  es_review: true
+  description: 'Name of the page buttons under the table.'
+
+signedWaivers.list.previous:
+  en: 'Previous'
+  es: 'Anterior'
+  es_review: true
+  description: 'Button that shows the previous page.'
+
+signedWaivers.list.next:
+  en: 'Next'
+  es: 'Siguiente'
+  es_review: true
+  description: 'Button that shows the next page.'
+
+signedWaivers.list.page:
+  en: 'Page {page} of {pages}'
+  es: 'Página {page} de {pages}'
+  es_review: true
+  description: 'Which page is shown.'
+
+signedWaivers.copies.title:
+  en: 'Signed copies for {name}'
+  es: 'Copias firmadas de {name}'
+  es_review: true
+  description: 'Heading of the signed copies window.'
+
+signedWaivers.copies.caption:
+  en: 'Waivers this person signed, newest first'
+  es: 'Exenciones que firmó esta persona, la más nueva primero'
+  es_review: true
+  description: 'Caption of the signed copies table.'
+
+signedWaivers.copies.empty:
+  en: 'This person has not signed a waiver yet.'
+  es: 'Esta persona aún no ha firmado una exención.'
+  es_review: true
+  description: 'The signed copies table has no rows.'
+
+signedWaivers.copies.error:
+  en: 'We could not load the signed copies.'
+  es: 'No pudimos cargar las copias firmadas.'
+  es_review: true
+  description: 'The signed copies failed to load.'
+
+signedWaivers.copies.waiver:
+  en: 'Waiver'
+  es: 'Exención'
+  es_review: true
+  description: 'Column header for the waiver and version.'
+
+signedWaivers.copies.version:
+  en: '{name}, version {version}'
+  es: '{name}, versión {version}'
+  es_review: true
+  description: 'The waiver name and version.'
+
+signedWaivers.copies.signedOn:
+  en: 'Signed on'
+  es: 'Firmada el'
+  es_review: true
+  description: 'Column header for when it was signed.'
+
+signedWaivers.copies.signedBy:
+  en: 'Signed by'
+  es: 'Firmada por'
+  es_review: true
+  description: 'Column header for who signed.'
+
+signedWaivers.copies.copy:
+  en: 'Copy'
+  es: 'Copia'
+  es_review: true
+  description: 'Column header for the signed copy link.'
+
+signedWaivers.copies.open:
+  en: 'Open the signed copy of {name}'
+  es: 'Abrir la copia firmada de {name}'
+  es_review: true
+  description: 'Link that opens the signed copy.'
+
+signedWaivers.copies.none:
+  en: 'No copy yet'
+  es: 'Aún no hay copia'
+  es_review: true
+  description: 'There is no signed copy file yet.'
+
+signedWaivers.send.button:
+  en: 'Send request'
+  es: 'Enviar solicitud'
+  es_review: true
+  description: 'Blue button that emails a sign link to the picked people.'
+
+signedWaivers.send.busy:
+  en: 'Sending'
+  es: 'Enviando'
+  es_review: true
+  description: 'The Send request button while it works.'
+
+signedWaivers.send.none:
+  en: 'Pick at least one person first.'
+  es: 'Primero elige al menos a una persona.'
+  es_review: true
+  description: 'Send request was clicked with no one picked.'
+
+signedWaivers.send.done:
+  plural:
+    one: { en: '1 request was sent.', es: 'Se envió 1 solicitud.' }
+    other: { en: '{count} requests were sent.', es: 'Se enviaron {count} solicitudes.' }
+  es_review: true
+  description: 'Message after Send request.'
+
+signedWaivers.send.failed:
+  plural:
+    one:
+      {
+        en: "1 request could not be sent. Check that person's email.",
+        es: 'No se pudo enviar 1 solicitud. Revisa el correo de esa persona.'
+      }
+    other:
+      {
+        en: "{count} requests could not be sent. Check those people's emails.",
+        es: 'No se pudieron enviar {count} solicitudes. Revisa sus correos.'
+      }
+  es_review: true
+  description: 'Message when some requests failed.'

@@ -39,7 +39,7 @@ public inherited sharing class PW_TeamDayRequestInputDto {
     public Date earliestDate;
 
     /**
-     * On or after earliestDate.
+     * On or after earliestDate, at most 365 days out.
      */
     @AuraEnabled
     public Date latestDate;

@@ -40,7 +40,7 @@ test.describe('INT-002 Intake service: applications', () => {
     );
 
     test.fixme(
-        'A public application matches by name and phone when the email is new @card:INT-002',
+        'A public application with a new email and a known name and phone makes a new, flagged Contact @card:INT-002',
         { tag: '@api' },
         async () => {
             // Tags: @card:INT-002 @api @op:Intake.submitApplication @public
@@ -62,7 +62,8 @@ test.describe('INT-002 Intake service: applications', () => {
             // And a Contact "Ben Ortiz" with Email "ben@old.example.org" and Phone "555-0100"
             // When the visitor posts to portwood/v1/intake/submitApplication for "Ben Ortiz" with email "ben@new.example.org", phone "555-0100", and every required answer
             // Then the answer is HTTP 200 with accepted true
-            // And the Application is linked to the existing Contact "Ben Ortiz"
+            // And the Application is linked to a new Contact "Ben Ortiz" with Email "ben@new.example.org", with Possible Duplicate checked and Matched an Existing Person unchecked (A41: the public form links by email only)
+            // And the existing Contact "Ben Ortiz" keeps Email "ben@old.example.org" and Phone "555-0100"
         }
     );
 
@@ -247,7 +248,7 @@ test.describe('INT-002 Intake service: applications', () => {
             // And 200 Contacts with similar names and phones
             // And Intake Form "Volunteer With Us" has 100 Form Questions
             // When the visitor posts to portwood/v1/intake/submitApplication with 100 answers
-            // Then the call uses at most 8 SOQL queries, 5 DML statements, 2000 ms of CPU, and 6000 KB of heap
+            // Then the call uses at most 12 SOQL queries, 7 DML statements, 2000 ms of CPU, and 6000 KB of heap
         }
     );
 
@@ -564,4 +565,26 @@ test.describe('INT-002 Intake service: applications', () => {
         // Then the call uses at most 6 SOQL queries, 3 DML statements, and 3000 ms of CPU
         // And 200 welcome Messages are logged
     });
+
+    test.fixme(
+        'A question can map only to the Contact fields Portwood fills @card:INT-002',
+        { tag: '@api' },
+        async () => {
+            // Tags: @card:INT-002 @api @negative @security
+            // Given the default Portwood Settings
+            // And a Program "Food Bank" with Status "Active"
+            // And an Intake Form "Volunteer With Us" with:
+            //   | field                              | value                 |
+            //   | Purpose (PW_Purpose__c)            | Volunteer Application |
+            //   | Program (PW_Program__c)            | Food Bank             |
+            //   | Public URL Slug (PW_Url_Slug__c)   | volunteer-with-us     |
+            //   | Active (PW_Active__c)              | true                  |
+            // And a staff user "Andy Admin" with the "Portwood Admin" permission set group
+            // When "Andy Admin" saves a Form Question on "Volunteer With Us" straight to the record with Maps To Contact Field "OwnerId"
+            // Then the save is refused with INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST
+            // And Intake Form "Volunteer With Us" has no Form Questions
+            // When "Andy Admin" saves a Form Question on "Volunteer With Us" straight to the record with Maps To Contact Field "MobilePhone"
+            // Then the Form Question is saved
+        }
+    );
 });

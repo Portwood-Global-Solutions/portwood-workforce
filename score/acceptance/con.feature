@@ -45,7 +45,7 @@ Feature: Console shell
     And no shared route table or menu file names that screen
     When a coordinator opens the Console
     Then the menu lists the screen under "Shifts" with its label from the message catalog
-    And opening "{{org}}/lightning/n/PW_Console#/sample" shows the screen
+    And opening "{{org}}/app/c__PW_Console#/sample" shows the screen
     And clicking the menu entry goes to "#/sample"
 
   @card:CON-001 @ui
@@ -59,7 +59,7 @@ Feature: Console shell
   @card:CON-001 @ui
   Scenario: An unknown route shows the not-found page
     Given a coordinator has the Console open
-    When the coordinator opens "{{org}}/lightning/n/PW_Console#/no-such-screen"
+    When the coordinator opens "{{org}}/app/c__PW_Console#/no-such-screen"
     Then the not-found page says the page was not found, in plain words from the message catalog
     And it offers a link back to Home
     And the menu still works
@@ -136,8 +136,9 @@ Feature: Console shell
   Scenario: A refused Publish with no mapping shows the general message on the review step
     Given a wizard that maps no label keys
     When Publish is refused with "PW_Error_Stale_Record"
-    Then the review step shows the message for "PW_Error_Stale_Record" in plain words, not the raw error
+    Then the review step shows the message for "PW_Error_Stale_Record" in plain words (apiErrorMessage), not the raw error and not common.wizard.publishFailed
     And every answer is kept
+    And when Publish fails with no label key, such as a lost connection, the review step shows common.wizard.publishFailed
 
   @card:CON-004 @ui
   Scenario: A wizard whose draft cannot be saved says so in its own words
@@ -161,3 +162,31 @@ Feature: Console shell
     Then the step shows the preview, with Back as a plain link, the blue button, and the red Stop button
     And the blue button goes on to the next step without asking anything
 
+  @card:CON-006 @ui
+  Scenario: A step can run work before the wizard moves on
+    Given a wizard whose second step has an onNext hook that takes 2 seconds and returns a count
+    When the person presses the blue button on that step
+    Then the blue button shows it is working and ignores a second press, and Back and Stop wait
+    And the next step shows the count the hook returned
+
+  @card:CON-006 @ui @negative
+  Scenario: A step whose work fails stays put with its message
+    Given a wizard whose second step has an onNext hook that fails with "PW_Error_Mig_Trial_First"
+    When the person presses the blue button on that step
+    Then the step stays open with the message for "PW_Error_Mig_Trial_First" in plain words
+    And every answer is kept
+
+  @card:CON-006 @ui
+  Scenario: A wizard can name its main button
+    Given a wizard whose publishLabelKey names a label that says "Start"
+    When the person reaches the review step
+    Then the blue button says "Start"
+    And a wizard with no publishLabelKey still says "Publish"
+
+  @card:CON-007 @ui
+  Scenario: The Console menu hides parts that are turned off
+    Given Portwood Settings with Kiosk On unchecked
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group, signed in to the Console
+    When "Casey Coordinator" opens the Console
+    Then the menu has no Kiosk entry
+    And opening "#/kiosk" still shows that page

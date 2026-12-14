@@ -57,6 +57,11 @@ objects:
         help: How many people each shift needs.
         sample: { kind: number, min: 3, max: 15 }
         factory: '6'
+      PW_Open_Ended__c:
+        type: Checkbox
+        label: Open-Ended
+        help: Checked for a drop-in schedule. Its shifts have no limit on people. Copied to every shift it makes.
+        sample: { kind: bool, p: 0.03 }
       PW_Starts_On__c:
         type: Date
         label: Starts On
@@ -127,6 +132,8 @@ objects:
     description: One dated slot on a role. Filled and Waitlist roll up from Assignments; Open Spots is a formula.
     name: { type: Text, label: Shift Name }
     sharing: ControlledByParent
+    # A21: updateShifts (SHF-003) may move a shift to another role.
+    reparentable: true
     access:
       coordinator: CRED
       chapterCoordinator: CRED
@@ -257,7 +264,7 @@ objects:
         unique: true
         staffOnly: true
         help: The code in the shift's QR poster. People scan it on site to check in.
-        sample: { kind: code, length: 8 }
+        sample: { kind: code, length: 12 }
         factory: "'CHK{u}'"
       PW_Notes__c:
         type: LongText(4000)
@@ -443,6 +450,15 @@ objects:
         systemManaged: true
         help: The keys of check-ins and check-outs made offline that were already applied, so a replay never applies twice.
         sample: { kind: blank }
+      PW_Payout__c:
+        type: Lookup(PW_Payout__c)
+        label: Stipend Paid In
+        relationshipName: PW_Paid_Assignments
+        relationshipLabel: Paid Assignments
+        systemManaged: true
+        help: The payout that paid this shift's Per Hour or Per Shift stipend. A shift with one is never paid again.
+        description: A32 (RT-20). Set by buildPayoutBatch and cleared by Portwood only when that payout fails.
+        sample: { kind: blank }
 
   PW_Time_Entry__c:
     label: Time Entry
@@ -563,6 +579,7 @@ objects:
     description: A person offers their booking; someone eligible claims it; staff approve, or it approves itself by setting.
     name: { type: AutoNumber, label: Swap Number, format: 'SWP-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
@@ -691,10 +708,14 @@ objects:
     description: An ongoing commitment such as weekly tutoring or board service, with a schedule, a supervisor, and a term.
     name: { type: AutoNumber, label: Placement Number, format: 'PLC-{000000}' }
     sharing: Private
-    sharingReasons: { PW_Chapter_Member__c: Chapter Member }
+    sharingReasons: { PW_Chapter_Member__c: Chapter Member, PW_All_Staff__c: All Staff, PW_Supervisor__c: Supervisor }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
+      # A42, A43, A46: the maintainer chose "Only their own". shiftLead gets R (never V) together with the
+      # custom permission PW_Supervised_Placements_Only and the restriction rule PW_Placement_Supervised_Only
+      # (score/model/permission-sets.yaml), so an All Staff or Chapter Member share still shows a lead only the
+      # Placements they supervise (staff-reach.test.ts).
       shiftLead: R
       portal: R
     sample: { count: 15, fixtures: 2 }
@@ -786,6 +807,7 @@ objects:
     description: Court-ordered, school, or scholarship hours tracked against a target and a due date, with a verification letter.
     name: { type: AutoNumber, label: Requirement Number, format: 'SVC-{000000}' }
     sharing: Private
+    sharingReasons: { PW_All_Staff__c: All Staff, PW_Chapter_Member__c: Chapter Member }
     access:
       coordinator: CREDV
       chapterCoordinator: CRE

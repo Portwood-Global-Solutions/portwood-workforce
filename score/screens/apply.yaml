@@ -1,0 +1,33 @@
+# The public Apply page in the Portwood Workforce portal. Owner: INT-005.
+# Built in force-app/portal/main/default/uiBundles/PW_Portal/src/screens/apply/.
+key: apply
+card: INT-005
+app: portal
+route: apply/:slug
+access: public
+deep_link: '{{portal}}/#/apply/<slug>'
+title: (the form's name)
+help: apply-to-volunteer
+kind: form # one page: a visitor applies once, so the questions sit together under one blue button
+loads:
+  - Intake.getPublicForm # by the slug in the address; a closed form shows its plain message
+actions:
+  - Intake.submitApplication # public: no session field is ever sent
+regions:
+  you:
+    fields: [firstName, lastName, email, phone]
+    rules:
+      - The form's email question is this Email field; its answer is sent for that question too.
+  questions:
+    rules:
+      - Each question uses the kit field for its kind of answer; Pick some is a box per choice.
+      - Blank required answers show Answer every question marked Required next to each, and nothing is sent.
+      - A refusal (rate limit, closed form, required answer, validation) shows its plain words above the form; every answer is kept.
+  thanks:
+    rules:
+      - The answer is the same thank-you whether or not the email was known (the service makes it so).
+errors:
+  - PW_Error_Rate_Limited
+  - PW_Error_Int_Form_Closed
+  - PW_Error_Int_Required_Answer
+  - PW_Error_Validation

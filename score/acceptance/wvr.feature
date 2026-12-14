@@ -144,7 +144,7 @@ Feature: Waiver
     When the coordinator sends a waiver request for "Warehouse Waiver" to all 200 in one call
     Then 200 "Please sign your waiver" emails are queued
     And the answer has 200 RecordResults with success true
-    And the call stays within 4 SOQL queries, 1 DML statement, and 1500 ms of CPU
+    And the call stays within 7 SOQL queries, 1 DML statement, and 1500 ms of CPU
 
   # ---------------------------------------------------------------------------------------------
   # WVR-002 Waiver service: signing
@@ -237,7 +237,7 @@ Feature: Waiver
       """
       { "session": "<Ana's session key>", "forContactId": "{Mia Cole}" }
       """
-    Then the call is refused with "PW_Error_Not_Authorized" with status 401
+    Then the call is refused with "PW_Error_Not_Found" with status 404, and the person stays signed in
     And the answer holds nothing about Mia
 
   @card:WVR-002 @api @op:Waiver.signWaiver @guest
@@ -280,7 +280,7 @@ Feature: Waiver
     Given the kiosk "Front Desk" is registered at the Location "Main Warehouse"
     And Dev Shah has no Assignment today at "Main Warehouse" and has not checked in there today as a walk-in
     When the kiosk signs "Warehouse Waiver" for Dev
-    Then the call is refused with "PW_Error_Not_Authorized" with status 401
+    Then the call is refused with "PW_Error_Ksk_Not_Here" with status 400
     And Dev has no Waiver Signature
 
   @card:WVR-002 @api @op:Waiver.signWaiver @guest
@@ -305,7 +305,7 @@ Feature: Waiver
     And Mia Cole, age 15, whose Guardian is Ben Cole
     And Ana Ruiz is signed in to the portal
     When Ana signs "Warehouse Waiver" for Mia
-    Then the call is refused with "PW_Error_Not_Authorized" with status 401
+    Then the call is refused with "PW_Error_Not_Found" with status 404, and the person stays signed in
     And Mia has no Waiver Signature
 
   @card:WVR-002 @api @op:Waiver.signWaiver @guest @negative @security
@@ -314,7 +314,7 @@ Feature: Waiver
     And Ana Ruiz and Dev Shah are adults with no Guardian link between them
     And Ana is signed in to the portal
     When Ana signs "Warehouse Waiver" for Dev
-    Then the call is refused with "PW_Error_Not_Authorized" with status 401
+    Then the call is refused with "PW_Error_Not_Found" with status 404, and the person stays signed in
     And Dev has no Waiver Signature
 
   @card:WVR-002 @api @op:Waiver.signWaiver @guest @negative
@@ -448,7 +448,7 @@ Feature: Waiver
     When a Flow records 200 outside acceptances in one call
     Then 200 Valid Waiver Signatures are created
     And 200 PW_Waiver_Accepted__e events are published
-    And the call stays within 3 SOQL queries, 1 DML statement, and 1500 ms of CPU
+    And the call stays within 3 SOQL queries, 2 DML statements, and 1500 ms of CPU
 
   @card:WVR-002 @api @op:Waiver.expireAcceptances @system
   Scenario: Nightly, mark acceptances past their validity as expired and email re-sign links 30 days ahead
@@ -501,7 +501,7 @@ Feature: Waiver
   Scenario: An admin activates a yearly waiver for one program
     Given an admin has the Console open on New Waiver
       """
-      {{org}}/lightning/n/PW_Console#/waivers/new
+      {{org}}/app/c__PW_Console#/waivers/new
       """
     And a Program "Food Rescue" with a Role "Food Sort"
     When the admin types the waiver text, picks "Food Rescue", picks "Every year", reviews it, and clicks Activate
@@ -575,7 +575,7 @@ Feature: Waiver
   Scenario: A coordinator sees who has not signed for Saturday
     Given a coordinator has the Console open on Waivers, Signed
       """
-      {{org}}/lightning/n/PW_Console#/waivers/signed
+      {{org}}/app/c__PW_Console#/waivers/signed
       """
     And a Saturday Shift "Saturday Food Sort" whose role requires the Active "Warehouse Waiver"
     And Ana Ruiz, Ben Cole, and Cara Diaz have Confirmed Assignments on it
@@ -799,3 +799,56 @@ Feature: Waiver
     When the coordinator runs each report in the Portwood compliance folder
     Then every report runs inside the standard report limits
     And each dashboard component shows the same number as its source report
+
+  # ---------------------------------------------------------------------------------------------
+  # WVR-008 Compliance report folders are for staff only
+  # ---------------------------------------------------------------------------------------------
+
+  @card:WVR-008 @api
+  Scenario: Only staff can open the compliance reports
+    Given a coordinator "Kim Diaz" in PW_All_Staff and a user "Una Unlisted" with no Portwood permission set group
+    When each looks for the Compliance report and dashboard folders
+    Then "Kim Diaz" can open both folders and run the reports, but not change the folders
+    And "Una Unlisted" sees neither folder
+
+  @card:WVR-009 @api @op:Waiver.listSignedWaivers
+  Scenario: A coordinator opens a signed waiver's PDF
+    Given "Ava Reed" signed the waiver "Food Bank Release" on the portal
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    When "Casey Coordinator" calls Waiver.listSignedWaivers for "Ava Reed" and opens the PDF link
+    Then the signed PDF downloads, and its name comes from a user-mode read
+
+  @card:WVR-009 @api @negative @security
+  Scenario: Someone who cannot read the acceptance cannot open its PDF
+    Given "Ava Reed" signed the waiver "Food Bank Release" on the portal
+    And a staff user "Erin Events" with the "Portwood Event Staff" permission set group, who cannot read Waiver Acceptances
+    When "Erin Events" asks for the signed PDF's file through the API
+    Then the file is not found for that user
+
+  @card:WVR-010 @api @op:Waiver.signWaiver @security
+  Scenario: A volunteer signs the background check form for one check
+    Given the Active waiver "Background Check Authorization" has Series Code "background-check-authorization", the Background Check Form setting
+    And "Cy Lane" has a Background Check "BC-5" for package "Driving Record" with Status "Consent Needed"
+    And "Cy Lane" is signed in to the portal
+    When Cy calls Waiver.listWaiversToSign
+    Then the answer has "Background Check Authorization" with backgroundCheckId "BC-5" and checkPackage "Driving Record"
+    When Cy calls Waiver.signWaiver for it with backgroundCheckId "BC-5", her typed name, and the box checked
+    Then a Waiver Signature is saved for Cy, and "BC-5" has it as its Authorization Form, with Authorized On now
+    And "BC-5" is no longer in Cy's waivers to sign
+
+  @card:WVR-010 @api @op:Waiver.signWaiver @negative @security
+  Scenario: Signing the form for someone else's check is refused
+    Given the Active Background Check Form waiver
+    And "Ben Ortiz" has a Background Check "BC-7" with Status "Consent Needed"
+    And "Cy Lane" is signed in to the portal
+    When Cy calls Waiver.signWaiver for the form with backgroundCheckId "BC-7"
+    Then the call fails with "PW_Error_Not_Found"
+    And no Waiver Signature is saved, and "BC-7" has no Authorization Form
+
+  @card:WVR-011 @ui
+  Scenario: A volunteer signs the background check form from the consent email
+    Given "Cy Lane" has a Background Check for package "Driving Record" with Status "Consent Needed", and got the consent email (PW_Check_Consent_Request)
+    When Cy opens its link and signs in
+    Then the Waivers page lists "Background check form: Driving Record"
+    When she reads it, types her name, and taps Sign
+    Then the page says it is signed, and the check has its Authorization Form

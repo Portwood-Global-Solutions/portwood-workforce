@@ -1,0 +1,29 @@
+# Screen: Impact report for funders (card IMP-004).
+# Code: force-app/core/main/default/uiBundles/PW_Console/src/screens/impact-report/
+key: impact-report
+card: IMP-004
+labels: score/labels/impact-report.yaml
+article: make-an-impact-report-for-funders
+routes:
+  - path: /impact/report
+    title: impactReport.menu.title
+    kind: report
+    menu: { section: reports, label: impactReport.menu.title, icon: article }
+    calls: [ShiftGeneration.listPrograms, Impact.getImpactReport, Impact.exportHoursCsv, Impact.generateFunderDocument]
+    filters:
+      - { id: period, default: lastMonth, choices: [lastMonth, thisYear, lastYear, custom] }
+      - { id: startDate, required: true }
+      - { id: endDate, required: true, checks: [not before startDate] }
+      - { id: programId, note: Blank reports every program. }
+      - { id: grantName, checks: [at most 120 letters] }
+    shows: Hours, unduplicated volunteers, and the value of their time (with the hourly rate), then each outcome with its program and amount; a small group shows Hidden, with a note of how many are hidden.
+    actions:
+      - { id: show, button: go, calls: [Impact.getImpactReport] }
+      - { id: csv, button: plain, calls: [Impact.exportHoursCsv], note: Uses the query of the report on show. }
+      - { id: pdf, button: plain, calls: [Impact.generateFunderDocument], format: Pdf }
+      - { id: word, button: plain, calls: [Impact.generateFunderDocument], format: Word }
+    files: Each answer links the saved file on the org's Lightning host, in a new tab.
+    errors:
+      PW_Error_Validation: endDate
+      PW_Error_Rec_No_Document_Provider: files
+      PW_Error_Not_Authorized: form

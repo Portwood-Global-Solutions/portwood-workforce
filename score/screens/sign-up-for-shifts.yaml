@@ -1,0 +1,41 @@
+# Portal page: Sign up for a shift. Card ASG-004.
+key: sign-up-for-shifts
+app: portal
+title: signUp.title
+route: '#/shifts'
+link: '{{site}}/#/shifts'
+audience: volunteer
+signed_in: true
+labels: score/labels/sign-up-for-shifts.yaml
+article: sign-up-for-a-shift
+code: force-app/portal/main/default/uiBundles/PW_Portal/src/screens/sign-up-for-shifts/
+operations:
+  - ShiftGeneration.listOpenShifts
+  - Eligibility.checkMyEligibility
+  - Assignment.claimShift
+  - Assignment.claimShiftForMembers
+  - Waitlist.getMyWaitlistPlace
+views:
+  - id: list
+    what: The page header (icon tile, the eyebrow Shifts, the title, the intro) and a How it works band whose
+      three steps match the article. Open shifts from listOpenShifts (blank range, so the next 60 days), 25 to
+      a page, sorted by date (soonest or latest first), in a kit Table that stacks on phones. The caption says
+      how many. Each row shows the role (a link that opens the shift) with its program under it, the short day
+      with the hours under it, the place, and the spots left, or No limit for an Open-Ended shift. No blue
+      button on the list. Empty, it says what to do and offers Check again.
+  - id: shift
+    what: One shift's details, with the role as the page title. Opening it calls checkMyEligibility for that
+      shift. Eligible shows the blue Sign up button. Full (no spots left, or CapacityFull, which never blocks)
+      shows Join the waitlist instead. An Open-Ended shift is never full. Any other blocking reason shows the
+      reasons in plain words with a link to fix each (a portal route or a path on the site only) and no button.
+  - id: signed-up
+    what: claimShift answered Confirmed. Shows the time and place and says an email is on its way.
+  - id: waitlisted
+    what: claimShift answered Waitlisted. getMyWaitlistPlace gives the place and how many people are ahead.
+  - id: group
+    what: Shown on a shift when the portal hands the page the people a group leader or household manager may
+      sign up. claimShiftForMembers signs up the checked people and lists what happened for each, with the
+      reasons for anyone who could not go.
+session:
+  no_session: Sends the person to Sign in and calls nothing.
+  not_authorized: Clears the stored session, shows the message, and offers Sign in.

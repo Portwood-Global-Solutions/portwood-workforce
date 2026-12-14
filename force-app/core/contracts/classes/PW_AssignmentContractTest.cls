@@ -14,8 +14,9 @@ private class PW_AssignmentContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_AssignmentStaffService', new PW_AssignmentStaffServiceStub());
-        PW_ServiceRegistry.setOverride('PW_AssignmentPortalService', new PW_AssignmentPortalServiceStub());
+        for (String part : new List<String>{ 'Staff', 'Portal' }) {
+            PW_ServiceRegistry.setOverride('PW_Assignment' + part + 'Service', Type.forName('PW_Assignment' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
@@ -139,6 +140,19 @@ private class PW_AssignmentContractTest {
                 Assert.fail('listMySchedule should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Assignment.listMySchedule', PW_ContractSupport.lastNotImplemented, 'The Portal part should answer listMySchedule');
+            }
+        }
+    }
+
+    @IsTest
+    static void listMyLedShiftsReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_AssignmentServices.portal().listMyLedShifts(null, null, null);
+                Assert.fail('listMyLedShifts should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Assignment.listMyLedShifts', PW_ContractSupport.lastNotImplemented, 'The Portal part should answer listMyLedShifts');
             }
         }
     }

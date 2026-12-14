@@ -344,56 +344,6 @@
           "field": "Account.Website",
           "readable": true,
           "editable": false
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Account__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Chapter__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Contact__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Earliest_Date__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Event__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Interests__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Latest_Date__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Program__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Requester_Email__c",
-          "readable": true,
-          "editable": true
-        },
-        {
-          "field": "PW_Team_Day_Request__c.PW_Requester_Name__c",
-          "readable": true,
-          "editable": true
         }
       ],
       "objectPermissions": [
@@ -402,15 +352,6 @@
           "allowCreate": false,
           "allowRead": true,
           "allowEdit": false,
-          "allowDelete": false,
-          "viewAllRecords": false,
-          "modifyAllRecords": false
-        },
-        {
-          "object": "PW_Team_Day_Request__c",
-          "allowCreate": false,
-          "allowRead": true,
-          "allowEdit": true,
           "allowDelete": false,
           "viewAllRecords": false,
           "modifyAllRecords": false
@@ -719,6 +660,22 @@
       "objectPermissions": []
     },
     "PW_Demographics": {
+      "customMetadataTypes": [],
+      "customSettings": [],
+      "fieldPermissions": [],
+      "objectPermissions": [
+        {
+          "object": "Account",
+          "allowCreate": false,
+          "allowRead": true,
+          "allowEdit": false,
+          "allowDelete": false,
+          "viewAllRecords": false,
+          "modifyAllRecords": false
+        }
+      ]
+    },
+    "PW_Contact_View_All": {
       "customMetadataTypes": [],
       "customSettings": [],
       "fieldPermissions": [],

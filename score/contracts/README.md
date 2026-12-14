@@ -97,7 +97,7 @@ Objects are named once, in the `objects:` map at the top of the file. If the dat
 | `List<T>` | `List<T>` | `T[]` |
 | `Map<String,T>` | `Map<String, T>` | `Record<string, T>` |
 
-- A field written as `name: Type` is required; `name: Type?` is optional. The long form is `name: { type: Type, optional: true, maxLength: 255, maxItems: 200, format: email, description: ... }`.
+- A field written as `name: Type` is required; `name: Type?` is optional. The long form is `name: { type: Type, optional: true, maxLength: 255, maxItems: 200, min: 0, max: 23, format: email, description: ... }`; `min` and `max` are for numbers. Quote a description that holds a comma (`description: "On or after earliestDate, at most 365 days out"`): inside `{ }` YAML ends a plain value at the first comma, and the loader refuses the stray key that the rest of the sentence would become (A30).
 - Every list input holds at most 200 items unless `maxItems` says otherwise, and every service method must stay inside its budget at that size.
 - Files travel as base64 strings with a file name (`fileName`, `fileBase64`); the service writes the ContentVersion.
 - Field names never contain Token, Signature, Hash, PIN, Secret, or Password (the validator's guard for Code Analyzer's sensitive-data rule). Use `inkImage`, `textDigest`, `unlockCode`. The inputs `session`, `sessionKey`, and `identity` are taken by the generated portal entry points.
@@ -158,6 +158,10 @@ A staff caller with none of the Portwood permission set groups the contract's `a
 
 `budget` is the most one call may spend at the largest allowed input: SOQL queries, DML statements, and CPU milliseconds (`rows` and `heapKb` are optional). The contract tests and the 200-record bulk tests on each task card hold the service to it.
 
+### Providers (extension points)
+
+A contract may declare `providers:`, an Apex interface that another class implements and a Portwood Settings field names (A22). Each one gives a `summary`, the `setting` field (`PW_..._c` on `PW_Settings__mdt`), the `error` label key to throw when there is no provider, and `methods`, each with a `summary`, `params` (name to `{ type, description }`, plain Apex types), and `returns` (`{ type, description }`). The generator writes the interface, the resolver `<Name>s.resolve()`, and its test. Example: `PW_DocumentProvider` in `recognition.yaml`, which `PW_DocumentProviders.resolve()` finds through `PW_Document_Provider__c`.
+
 ## What the generator writes
 
 All of it carries a `GENERATED` header naming its source, and `--check` fails CI when it drifts.
@@ -172,6 +176,7 @@ All of it carries a `GENERATED` header naming its source, and `--check` fails CI
 | Aura controller `PW_<Service>Controller`, only for operations with the `lwc` or `flow` caller | `force-app/core/contracts/classes/` |
 | `PW_RestSupport` (serves every generated REST resource), `PW_RestTestSupport`, and their test | `force-app/core/contracts/classes/` |
 | `PW_ServiceRegistry`, `PW_ContractSupport`, and their test | `force-app/core/contracts/classes/` |
+| Provider interfaces (`providers:`), their resolver `<Name>s`, and its test | `force-app/core/contracts/classes/` |
 | Contract tests `PW_<Service>ContractTest` | `force-app/core/contracts/classes/` |
 | Portal REST resource `PW_Guest<Service>Resource` and `PW_Guest<Service>ResourceTest` | `force-app/portal/contracts/classes/` |
 | Every contract type, and the transport and mock shapes, as type-only TypeScript both bundles re-export (never built into a bundle, never deployed) | `force-app/core/contracts/typescript/` |
@@ -187,9 +192,10 @@ Every entry point hands its inputs to a small inner `Call` class, and `PW_Contra
 1. Write `PW_<Service><Part>Service` in `force-app/core/<folder>/classes/`, `public with sharing`, with a public no-argument constructor that touches no data, implementing `PW_I<Service><Part>Service`.
 2. `PW_ServiceRegistry` finds it by name at run time. Until it exists, the registry hands out the stub, so every generated controller and resource already compiles, deploys, and answers with a labeled "not built yet" error.
 3. Portal operations arrive with a resolved `PW_Identity`. Do their reads and writes in `PW_<Service>System` (`without sharing`, system mode, every query filtered to the identity's Contact or the group, household, or led shifts it may act for), never in the user-mode service class.
-4. Call another service through its parts: `PW_EligibilityServices.checks().checkEligibility(contactIds, shiftIds)`.
-5. Tests can swap any part with `PW_ServiceRegistry.setOverride('PW_<Service><Part>Service', double)`.
-6. Never edit generated files. Change the contract, run the generator, and commit both.
+4. Before an answer shows a lookup's parent fields (a person's, program's, or event's name through `PW_Contact__r.Name` and the like), pass every parent Id to `PW_ReadableRecords.readable(ids)` once and fill those fields only for the Ids it returns; leave the rest blank and keep the row. A user-mode query answers a parent's fields even when the caller cannot open the parent (RT-45). Master-detail parents, objects whose org-wide default is Read, and User lookups need no check. Prove it with the test in `docs/security/templates/rt-lookup-parent-fields.md`.
+5. Call another service through its parts: `PW_EligibilityServices.checks().checkEligibility(contactIds, shiftIds)`.
+6. Tests can swap any part with `PW_ServiceRegistry.setOverride('PW_<Service><Part>Service', double)`.
+7. Never edit generated files. Change the contract, run the generator, and commit both.
 
 ### How a screen plugs in
 

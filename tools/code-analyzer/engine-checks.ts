@@ -10,9 +10,11 @@
 //   inbound email handlers), so when the Apex has any of those, it must find at least one.
 // - Its own log must have no ERROR lines.
 // - Every UI bundle must be built (its dist/ folder exists), because the uibundle engine scans
-//   the built bundle and skips a bundle with no build.
+//   the built bundle and skips a bundle with no build. The build must also be newer than every
+//   source file: the engine checks each sourcemap against today's sources, so a build made before a
+//   merge or a generator run reports dozens of sourcemap problems the code does not have (A46).
 
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 export interface SfgeSummary {
@@ -95,16 +97,40 @@ export function apexWithEntryPoints(root: string, folders: string[]): string[] {
     });
 }
 
-/** Lists the UI bundles (folders with ui-bundle.json) under the given folders, and whether each is built. */
-export function uiBundles(root: string, folders: string[]): { bundle: string; built: boolean }[] {
-    const bundles: { bundle: string; built: boolean }[] = [];
+/**
+ * Lists the UI bundles (folders with ui-bundle.json) under the given folders, whether each is built,
+ * and whether a source file changed after its build (stale).
+ */
+export function uiBundles(root: string, folders: string[]): { bundle: string; built: boolean; stale: boolean }[] {
+    const bundles: { bundle: string; built: boolean; stale: boolean }[] = [];
     walk(root, folders, (path, name) => {
         if (name === 'ui-bundle.json') {
             const bundle = relative(root, join(path, '..'));
-            bundles.push({ bundle, built: existsSync(join(root, bundle, 'dist')) });
+            const dist = join(root, bundle, 'dist');
+            const built = existsSync(dist);
+            const stale = built && newestChange(join(root, bundle, 'src')) > newestChange(dist);
+            bundles.push({ bundle, built, stale });
         }
     });
     return bundles.sort((a, b) => a.bundle.localeCompare(b.bundle));
+}
+
+/** The latest modification time of any file under a folder (0 when it has none). */
+function newestChange(folder: string): number {
+    if (!existsSync(folder)) {
+        return 0;
+    }
+    let newest = 0;
+    for (const entry of readdirSync(folder, { withFileTypes: true })) {
+        const path = join(folder, entry.name);
+        const time = entry.isDirectory()
+            ? entry.name === 'node_modules'
+                ? 0
+                : newestChange(path)
+            : statSync(path).mtimeMs;
+        newest = Math.max(newest, time);
+    }
+    return newest;
 }
 
 function apexFiles(root: string, folders: string[]): string[] {

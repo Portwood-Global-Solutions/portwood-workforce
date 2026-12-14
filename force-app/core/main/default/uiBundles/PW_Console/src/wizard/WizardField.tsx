@@ -10,11 +10,14 @@ import {
   TextField,
   TimeField,
 } from '@/ui';
+import { isRequired } from './engine';
 import type { Answers, AnswerValue, ChoiceOption, FieldSpec } from './types';
 
 export interface WizardFieldProps<A extends Answers> {
   field: FieldSpec<A>;
   value: AnswerValue;
+  /** The answers so far, for a field whose need for an answer depends on them. */
+  answers?: Answers;
   options: ChoiceOption[] | undefined;
   error: string | undefined;
   onChange: (value: AnswerValue) => void;
@@ -38,6 +41,7 @@ export function WizardField<A extends Answers>({
   field,
   value,
   options,
+  answers = {},
   error,
   onChange,
 }: WizardFieldProps<A>) {
@@ -48,7 +52,7 @@ export function WizardField<A extends Answers>({
       field.label ?? (field.labelKey ? i18n.t(field.labelKey) : field.name),
     hint: field.hint ?? (field.hintKey ? i18n.t(field.hintKey) : undefined),
     error,
-    required: field.required,
+    required: isRequired(field, answers),
     labelHidden: field.labelHidden,
   };
   const text = typeof value === 'string' ? value : '';

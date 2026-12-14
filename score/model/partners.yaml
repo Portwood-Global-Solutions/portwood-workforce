@@ -18,6 +18,7 @@ objects:
       safetyOfficer: R
       portal: R
       demographics: R
+      contactViewAll: R
     sample: { count: 15, fixtures: 3 }
     standardFields:
       Name:
@@ -81,7 +82,9 @@ objects:
     access:
       coordinator: CREDV
       chapterCoordinator: CRE
-      eventStaff: RE
+      # A42: no eventStaff. A share (All Staff, or Chapter Member) would let them read and edit every request it names, other events' too (staff-reach.test.ts).
+      # A46: the maintainer chose "Only their own" (event staff see team day requests for their own events). Events do not name
+      # their staff yet, so no own-event share exists and event staff keep no access. That share waits until Events name their staff.
       portal: CR
     sample: { count: 8, fixtures: 2 }
     fields:

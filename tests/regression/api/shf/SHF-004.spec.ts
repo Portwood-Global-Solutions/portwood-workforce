@@ -11,7 +11,7 @@ test.describe('SHF-004 Start a new program', () => {
         // Tags: @card:SHF-004 @api @ui @op:ShiftGeneration.saveProgramDraft @op:ShiftGeneration.publishProgram
         // Given a coordinator has the Console open on New Program
         //   """
-        //   {{org}}/lightning/n/PW_Console#/programs/new
+        //   {{org}}/app/c__PW_Console#/programs/new
         //   """
         // When the coordinator names the program "Food Rescue", adds the role "Sorter", and presses only the blue button through to Publish
         // Then the review step read back the program name and the role "Sorter" before Publish

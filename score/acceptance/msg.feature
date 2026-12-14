@@ -62,7 +62,32 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     Then the queued Message's HTML body shows "Ana &lt;b&gt;Ruiz&lt;/b&gt;" as text, never as markup
     And the note keeps "Join me!" and holds no http, https, www, or mailto link, and no anchor
     And the plain-text body holds no link from the note either
-    And the template's own joinLink is still in the body
+    And the email handed to Salesforce has the template's own joinLink, and the logged Message has "(hidden for security)" in its place, because joinLink is secret
+
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system @security
+  Scenario: Sign-in and email-change mail goes at once, and its secrets reach only the email
+    Given the Portwood Settings Quiet Hours Start is 21 and Quiet Hours End is 8, and it is 22:30 in the org's Default Time Zone
+    And a volunteer "Ava Reed" with Email "ava@example.org", Email Opt Out checked, and Preferred Channel "Portal Only"
+    When the system calls PW_MessagingSendsService.sendUrgent (A29; sendTemplated refuses urgent templates) with:
+      """json
+      {
+        "sends": [
+          { "contactId": "{Contact Ava Reed}", "templateKey": "PW_Login_Link", "mergeValues": { "loginDigits": "48213907", "loginLink": "https://portal.example.org/sign-in#link=K7Q2M9XA", "minutes": "15" } },
+          { "contactId": "{Contact Ava Reed}", "templateKey": "PW_Address_Change_Approve", "mergeValues": { "newEmail": "ava.new@example.org", "approveLink": "https://portal.example.org/confirm-email#link=P3W8R2TZ", "minutes": "30" } }
+        ]
+      }
+      """
+    Then both rows succeed and both emails are handed to Salesforce now, not held for quiet hours or skipped for Email Opt Out or Portal Only
+    And the emails hold "48213907", "K7Q2M9XA", and "P3W8R2TZ"
+    And neither logged Message (PW_Message__c.PW_Body__c), no Error Log, and no debug output holds "48213907", "K7Q2M9XA", or "P3W8R2TZ"; each logged Message has "(hidden for security)" in their place
+    And when the daily email limit is used up, the same sends fail their rows with "PW_Error_Msg_Daily_Limit" and nothing is held to send later
+
+  @card:MSG-001 @api @op:Messaging.sendTemplated @system
+  Scenario: Mail to a plain address is written in the language the sender names
+    Given no Contact or User has the address "eva.nueva@example.org"
+    When the system calls Messaging.sendTemplated with one send to emailAddress "eva.nueva@example.org", language "es", and template "PW_Address_Change_Verify"
+    Then the email uses the Spanish version of the template
+    And the same send with no language uses the English version
 
   @card:MSG-001 @api @op:Messaging.sendTemplated @system @negative
   Scenario: Send templated is refused when Salesforce's daily email limit is reached
@@ -181,7 +206,8 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And the Portwood Settings Bulk Send Wait (Minutes) is 5
-    And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", and "Cy Lane", and "Cy Lane" has Email Opt Out checked
+    And Shift "Saturday Sort" has Confirmed Assignments for "Ava Reed", "Ben Ortiz", "Cy Lane", and "Dee Diaz"
+    And "Cy Lane" has Email Opt Out checked, "Dee Diaz" has Preferred Channel "Portal Only", and "Ava Reed" has News Email Opt-In unchecked
     When "Casey Coordinator" calls Messaging.sendMessage with:
       """json
       {
@@ -192,10 +218,11 @@ Feature: Messages, reminders, and how volunteers want to hear from us
         }
       }
       """
-    Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 1, and stopUntil 5 minutes from now
+    Then the call succeeds and returns a SendResult with queued 2, skippedOptOut 2, and stopUntil 5 minutes from now
     And one Bulk Send (PW_Broadcast__c) is saved with:
       | field                          | value               |
       | Subject (PW_Subject__c)        | Parking has moved   |
+      | Kind (PW_Kind__c)              | Operational         |
       | Status (PW_Status__c)          | Scheduled           |
       | Send At (PW_Send_At__c)        | 5 minutes from now  |
       | Recipients (PW_Recipient_Count__c) | 2               |
@@ -242,6 +269,30 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And Shift "Saturday Sort" has a Confirmed Assignment for "Ava Reed"
     When "Casey Coordinator" calls Messaging.sendMessage to Shift "Saturday Sort" with sendAt yesterday
     Then the call is refused with "PW_Error_Validation"
+
+  @card:MSG-007 @api @op:Messaging.sendMessage
+  Scenario: A News bulk send goes only to people who opted in to news email
+    Given the default Portwood Settings
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And volunteers "Ava Reed" with News Email Opt-In checked, "Ben Ortiz" with it unchecked, and "Dee Diaz" with it checked and Preferred Channel "Portal Only", none with a shift in 90 days
+    When "Casey Coordinator" calls Messaging.sendMessage to the NoShiftInDays audience with days 90, subject "We miss you", a body, and no kind
+    Then the call succeeds and returns a SendResult with queued 1 and skippedOptOut 2
+    And the Bulk Send has Kind "News", and only "Ava Reed" has a Queued Message
+    And the same send with kind "News" to Shift "Saturday Sort" also skips everyone without News Email Opt-In
+
+  @card:MSG-007 @api @op:Messaging.sendMessage @negative
+  Scenario: Operational is only for a roster, and the Tag audience waits for tags
+    Given the default Portwood Settings
+    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
+    And a volunteer "Ava Reed" with no shift in 90 days
+    And these cases, each tried on its own:
+      | audience kind  | kind        |
+      | NoShiftInDays  | Operational |
+      | Contacts       | Operational |
+      | Tag            |             |
+    When "Casey Coordinator" calls Messaging.sendMessage with the case's audience kind and kind, a subject, and a body
+    Then the call is refused with "PW_Error_Validation"
+    And no Bulk Send is saved
 
   @card:MSG-007 @api @op:Messaging.stopSend
   Scenario: Stop a held bulk send (the red Stop sending button on Home)
@@ -292,7 +343,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Bulk Send "Old news" with Status "Sent"
     And a Bulk Send "Never mind" with Status "Stopped"
     When "Casey Coordinator" calls Messaging.listPendingSends
-    Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", and sendsAt 4 minutes from now
+    Then the call returns one PendingSend with subject "Parking has moved", recipients 2, createdByName "Casey Coordinator", sendsAt 4 minutes from now, and kind "Operational"
 
   @card:MSG-007 @api @op:Messaging.sendReminders @system
   Scenario: Send shift and event reminders whose lead time has come
@@ -479,7 +530,7 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And "Ben Ortiz" has a Message "Private note to Ben"
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
     When "Ava Reed" posts to portwood/v1/messaging/replyAsVolunteer with bodyText "Hi" and inReplyToId the Id of "Private note to Ben"
-    Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
     And no Message is logged
 
   @card:MSG-002 @api @op:Messaging.replyAsVolunteer @guest @negative
@@ -616,18 +667,37 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     When "Ava Reed" posts to portwood/v1/messaging/saveMyPreferences with emailOptIn false and an extra field "contactId" set to "Ben Ortiz"
     Then the answer is HTTP 400 or 401 and "Ben Ortiz" still has News Email Opt-In checked
 
-  @card:MSG-003 @api @op:Messaging.getMyCalendarFeed @guest
-  Scenario: The signed-in volunteer's private calendar link, made on first ask
+  @card:MSG-003 @api @op:Messaging.newMyCalendarFeed @op:Messaging.getMyCalendarFeed @guest @security
+  Scenario: A volunteer turns on a private calendar link and sees it only once
     Given the default Portwood Settings
-    And a Program "Food Bank" with Status "Active"
-    And a Role "Sorter" in Program "Food Bank"
-    And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
-    And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And a volunteer "Ava Reed" with a blank Calendar Feed Digest
     And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
-    When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed twice
-    Then both answers are HTTP 200 with the same feedUrl
-    And Contact "Ava Reed" now has a Calendar Feed Digest (PW_Calendar_Feed_Digest__c) that is the SHA-256 of the key in the feedUrl, not the key itself
+    When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed
+    Then the answer is HTTP 200 with feedOn true, createdOn today, and a feedUrl whose key is 43 base64url characters
+    And Contact "Ava Reed" has a Calendar Feed Digest that is the SHA-256 of that key, not the key itself, and Calendar Feed Made On today
+    When "Ava Reed" posts to portwood/v1/messaging/getMyCalendarFeed
+    Then the answer is HTTP 200 with feedOn true, createdOn today, and feedUrl null
+    And that call saved nothing
+
+  @card:MSG-003 @api @op:Messaging.newMyCalendarFeed @op:Messaging.renderCalendarFeed @guest @public @security
+  Scenario: A new calendar link stops the old one
+    Given the default Portwood Settings
+    And a volunteer "Ava Reed" with a Confirmed Assignment on a Shift next Saturday
+    And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+    When "Ava Reed" posts to portwood/v1/messaging/newMyCalendarFeed twice
+    Then the two feedUrls have different keys
+    And a calendar app that asks PW_GuestCalendarFeedResource for the first link gets HTTP 404 with label key "PW_Error_Not_Found"
+    And the second link answers ICS text with her shift
+
+  @card:MSG-003 @api @op:Messaging.turnOffMyCalendarFeed @op:Messaging.renderCalendarFeed @guest @public @security
+  Scenario: Turning off the calendar link stops it
+    Given the default Portwood Settings
+    And a volunteer "Ava Reed" with a private calendar link
+    And "Ava Reed" has a portal session with Sign-In Type "Magic Link"
+    When "Ava Reed" posts to portwood/v1/messaging/turnOffMyCalendarFeed
+    Then the answer is HTTP 200 with feedOn false
+    And Contact "Ava Reed" has a blank Calendar Feed Digest and a blank Calendar Feed Made On
+    And a calendar app that asks for her link gets HTTP 404 with label key "PW_Error_Not_Found"
 
   @card:MSG-003 @api @op:Messaging.applyOneClick @public
   Scenario: Confirm, cancel, or unsubscribe from a single-use link in an email
@@ -705,11 +775,13 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
     And "Ava Reed" has a Confirmed Assignment on Shift "Saturday Sort" and a Cancelled Assignment on another Shift
+    And "Ava Reed" has a Requested Assignment on a Shift that ended yesterday
     And "Ben Ortiz" has a Confirmed Assignment on a third Shift
     And "Ava Reed" has a private calendar link
     When a calendar app requests "Ava Reed"'s feed from PW_GuestCalendarFeedResource with her feed key and no session
     Then the answer is ICS text with one VEVENT, for "Saturday Sort", with its start and end times
-    And the answer holds nothing about "Ben Ortiz" or the cancelled shift
+    And that VEVENT holds only a UID, DTSTART, DTEND, SUMMARY "Saturday Sort", and LOCATION with the location's name
+    And the answer holds nothing about "Ben Ortiz", the cancelled shift, or the shift that ended
 
   @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @negative
   Scenario: Render calendar feed is refused for an unknown feed key
@@ -718,10 +790,49 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And a Role "Sorter" in Program "Food Bank"
     And a Shift "Saturday Sort" for Role "Sorter" next Saturday from 09:00 to 12:00 with People Needed 20
     And a staff user "Casey Coordinator" with the "Portwood Coordinator" permission set group
-    When a calendar app requests a feed from PW_GuestCalendarFeedResource with a random feed key
+    When a calendar app requests a feed from PW_GuestCalendarFeedResource with a random key of 43 base64url characters
     Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
+    And the miss counts toward that network's feed:miss:ip bucket
 
-  @card:MSG-003 @api @op:Messaging.getMyCalendarFeed @op:Messaging.getMyPreferences @op:Messaging.saveMyPreferences @guest @negative @security
+  @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @negative @security
+  Scenario: A feed key of the wrong shape answers Not Found without looking anyone up
+    Given the default Portwood Settings
+    And these cases, each tried on its own:
+      | key                                            |
+      | an empty key                                   |
+      | 42 base64url characters                        |
+      | 44 base64url characters                        |
+      | 43 characters with a "+" in them               |
+      | a 64-character hex digest of a real Contact Id |
+    When a calendar app requests a feed from PW_GuestCalendarFeedResource with the case's key
+    Then the answer is HTTP 404 with label key "PW_Error_Not_Found"
+    And no Contact was read, and the miss counts toward the network's feed:miss:ip bucket
+
+  @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @negative @security
+  Scenario: Guessing feed keys stops after 20 misses an hour from one network
+    Given the default Portwood Settings
+    And a volunteer "Ava Reed" with a private calendar link
+    And a network that asked for 20 unknown feed keys in the last hour
+    When that network asks for a 21st unknown key, and then for Ava's real link
+    Then both answers are HTTP 429 with label key "PW_Error_Rate_Limited"
+
+  @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @negative @security
+  Scenario: An Inactive or Do Not Place volunteer's feed answers Not Found
+    Given the default Portwood Settings
+    And volunteers "Ava Reed" and "Ben Ortiz", each with a private calendar link and a Confirmed Assignment next Saturday
+    And "Ava Reed" has Volunteer Status "Inactive" and "Ben Ortiz" has Volunteer Status "Do Not Place"
+    When a calendar app asks PW_GuestCalendarFeedResource for each link
+    Then both answers are HTTP 404 with label key "PW_Error_Not_Found", the same as an unknown key
+
+  @card:MSG-003 @api @op:Messaging.renderCalendarFeed @public @security
+  Scenario: Links made under the old calendar feed scheme stop once their digests are cleared
+    Given a volunteer "Ava Reed" whose Calendar Feed Digest was made under the old scheme (an HMAC of her Contact Id), with a blank Calendar Feed Made On
+    When the maintainer runs the one-time A47 clean-up after the new code is live
+    Then Ava's Calendar Feed Digest is blank
+    And a calendar app that asks for the old link gets HTTP 404 with label key "PW_Error_Not_Found"
+    And a volunteer whose Calendar Feed Made On is set keeps their link
+
+  @card:MSG-003 @api @op:Messaging.getMyCalendarFeed @op:Messaging.newMyCalendarFeed @op:Messaging.turnOffMyCalendarFeed @op:Messaging.getMyPreferences @op:Messaging.saveMyPreferences @guest @negative @security
   Scenario: Messaging preferences refuses a missing, expired, or forged session
     Given the default Portwood Settings
     And a Program "Food Bank" with Status "Active"
@@ -741,6 +852,13 @@ Feature: Messages, reminders, and how volunteers want to hear from us
       | saveMyPreferences | a portal session with Sign-In Type "Kiosk" (no self scope)                |
       | getMyCalendarFeed | no session                                                                |
       | getMyCalendarFeed | a portal session with Sign-In Type "Magic Link" that was revoked          |
+      | newMyCalendarFeed | no session                                                                |
+      | newMyCalendarFeed | a forged session key that matches no Portal Session                       |
+      | newMyCalendarFeed | a portal session with Sign-In Type "Magic Link" that was revoked          |
+      | newMyCalendarFeed | a portal session with Sign-In Type "Kiosk" (no self scope)                |
+      | turnOffMyCalendarFeed | no session                                                            |
+      | turnOffMyCalendarFeed | a forged session key that matches no Portal Session                   |
+      | turnOffMyCalendarFeed | a portal session with Sign-In Type "Magic Link" that expired 1 minute ago |
     And "Ava Reed" has the case's session
     When the portal posts to portwood/v1/messaging/the case's operation with that session
     Then the answer is HTTP 401 with label key "PW_Error_Not_Authorized"
@@ -1058,3 +1176,109 @@ Feature: Messages, reminders, and how volunteers want to hear from us
     And Eva's email has the Spanish greeting and footer
     And no greeting or footer text is written in Apex; each comes from a custom label
 
+  # ---------------------------------------------------------------------------------------------
+  # MSG-011 Messaging service: one-click links in reminders (A21)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-011 @api @op:Messaging.sendReminders @system
+  Scenario: A shift reminder carries one-click Confirm and Cancel links
+    Given a Confirmed Assignment for "Ana Ruiz" on a Shift "Saturday Sort" whose reminder time has come
+    When the reminder job runs
+    Then Ana gets a PW_Shift_Reminder email with a confirmLink and a cancelLink
+    And her reminder's Message has a Link Digest and Link Expires On the shift's start
+    And the Message body shows "(hidden for security)" in place of both links
+
+  @card:MSG-011 @api @op:Messaging.applyOneClick @op:Assignment.cancelAssignments @public
+  Scenario: A one-click Cancel from a reminder hands the spot to the waitlist
+    Given Ana's reminder for the full Shift "Saturday Sort" and "Ben Cole" first on its waitlist
+    When someone opens the reminder's cancelLink
+    Then Ana's Assignment has Status "Cancelled" and she gets the usual cancel notice
+    And Ben's Assignment becomes "Confirmed" through Waitlist.promoteNext
+    And opening the same link again answers "PW_Error_Msg_Link_Used"
+
+  @card:MSG-011 @api @op:Messaging.applyOneClick @public @negative @security
+  Scenario: A forged or expired one-click Cancel key cancels nothing
+    Given Ana's reminder for the Shift "Saturday Sort", whose cancelLink has expired, and "Ben Cole" first on its waitlist
+    When someone posts the expired key, then a forged key one character different from a live one, to portwood/v1/messaging/applyOneClick with no session
+    Then both answers are HTTP 400 with label key "PW_Error_Msg_Link_Used"
+    And Ana's Assignment is still "Confirmed", Ben is still on the waitlist, and no cancel notice is queued
+    And PW_AssignmentSystem.cancelAsSystem was never called
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-012 A calendar file on a templated email (A23)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @system
+  Scenario: An interview email carries a calendar file
+    Given "Ana Ruiz" has an email address
+    When Screening asks Messaging to send PW_Interview_Booked to Ana with a calendar invite for next Tuesday 10:00 for 30 minutes at "Main Office, Room 2"
+      """
+      calendarInvite: { eventKey: "<Ana's Screening Progress Id>", title: "Interview", startsAt: "<next Tuesday 10:00>", durationMinutes: 30, place: "Main Office, Room 2" }
+      """
+    Then the email has invite.ics attached, one event from 10:00 to 10:30 with UID from the eventKey
+    And booking a new time with the same eventKey sends an event with the same UID
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @system
+  Scenario: A send with a calendar file in quiet hours goes now
+    Given it is quiet hours for "Ana Ruiz"
+    When Screening asks Messaging to send PW_Interview_Booked to Ana with a calendar invite
+    Then the email goes now with its calendar file and is not held
+
+  @card:MSG-012 @api @op:Messaging.sendTemplated @bulk
+  Scenario: Send 200 emails with calendar files in one call
+    Given 200 volunteers with email addresses
+    When one sendTemplated call sends each of them an email with a calendar invite
+    Then each email has its own invite.ics and the call stays within its budget
+
+  # ---------------------------------------------------------------------------------------------
+  # MSG-013 Urgent mail only through sendUrgent (A29, RT-18)
+  # ---------------------------------------------------------------------------------------------
+
+  @card:MSG-013 @api @op:Messaging.sendTemplated @system @security
+  Scenario: Urgent mail goes only through sendUrgent
+    Given a volunteer "Ava Reed" with Email "ava@example.org" and Email Opt Out checked
+    When the system calls Messaging.sendTemplated with a PW_Address_Changed send to Ava
+    Then that row fails with "PW_Error_Validation" and no Message is logged for it
+    And PW_MessagingSendsService.sendUrgent with the same send succeeds, and the email is handed to Salesforce now
+    And sendUrgent with a PW_Thank_You send fails that row with "PW_Error_Validation"
+    And npm run scan fails with PW_UrgentMailOnlyFromIdentity for a call to sendUrgent outside force-app/core/identity
+
+  @card:MSG-014 @api @guest @security
+  Scenario: A regression script signs in through the real sign-in email
+    Given a scratch org with force-app/scratch-only deployed and the scratch mailbox on
+    And a volunteer "Ava Reed" with an email address
+    When a script calls PortalIdentity.requestSignIn for Ava's address as the site guest
+    Then the sign-in email is saved in the scratch mailbox, and the org's daily email count does not change
+    When the script takes that mail and trades its link through PortalIdentity.exchangeLink
+    Then portwood/v1 calls made with the session act for "Ava Reed" only
+    And the mail is deleted, and no code, link, or mail body appears in the report or the console
+
+  @card:MSG-014 @api @security
+  Scenario: Only a scratch org with the mailbox on keeps Portwood email from going out
+    Given the scratch mailbox is off
+    When Portwood sends a sign-in email
+    Then it goes out through Salesforce email, and nothing is saved in the scratch mailbox
+    And no file under force-app/core or force-app/portal calls Messaging.sendEmail except PW_EmailOutlet
+    And no packaged folder holds PW_ScratchMailbox, PW_Scratch_Mail__c, or PW_Scratch_Mailbox__c
+
+  @card:MSG-015 @api @security
+  Scenario: Every Portwood email goes from the Sender Address
+    Given Sender Address in Portwood Settings is the verified organization-wide address "volunteer@example.org"
+    When a volunteer asks for a sign-in email, auto-approve sends a welcome email, and a coordinator replies to a volunteer
+    Then each email goes from "volunteer@example.org"
+    And with Sender Address blank the same emails go from the Salesforce default, and auto-approve still waits for a Sender Address
+
+  @card:MSG-015 @api
+  Scenario: A Sender Address that is no longer set up still sends, and says so once a day
+    Given Sender Address is "old@example.org", which is no longer an organization-wide address
+    When two sign-in emails are sent the same day
+    Then both go from the Salesforce default
+    And PW_ErrorLog has one warning about Sender Address, with no recipient, subject, or body
+
+  @card:MSG-015 @api
+  Scenario: A send that fails after the save is logged once and shows on the Message
+    Given 200 Queued Messages, 3 of them to addresses Salesforce refuses
+    When the held-send job releases them
+    Then 197 Messages are Sent and 3 are Failed with Error Detail
+    And PW_ErrorLog has one entry with the count and Salesforce's status codes
+    And when the job's work throws an unexpected error, its Messages are Failed with Error Detail and logged once, not left Queued

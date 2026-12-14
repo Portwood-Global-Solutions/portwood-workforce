@@ -14,10 +14,9 @@ private class PW_MessagingContractTest {
     }
 
     private static void useStub() {
-        PW_ServiceRegistry.setOverride('PW_MessagingSendsService', new PW_MessagingSendsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_MessagingBroadcastsService', new PW_MessagingBroadcastsServiceStub());
-        PW_ServiceRegistry.setOverride('PW_MessagingInboxService', new PW_MessagingInboxServiceStub());
-        PW_ServiceRegistry.setOverride('PW_MessagingPreferencesService', new PW_MessagingPreferencesServiceStub());
+        for (String part : new List<String>{ 'Sends', 'Broadcasts', 'Inbox', 'Preferences' }) {
+            PW_ServiceRegistry.setOverride('PW_Messaging' + part + 'Service', Type.forName('PW_Messaging' + part + 'ServiceStub').newInstance());
+        }
     }
 
     @IsTest
@@ -169,6 +168,32 @@ private class PW_MessagingContractTest {
                 Assert.fail('getMyCalendarFeed should answer with the not-built-yet error from its part stub');
             } catch (PW_Exception error) {
                 Assert.areEqual('Messaging.getMyCalendarFeed', PW_ContractSupport.lastNotImplemented, 'The Preferences part should answer getMyCalendarFeed');
+            }
+        }
+    }
+
+    @IsTest
+    static void newMyCalendarFeedReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_MessagingServices.preferences().newMyCalendarFeed(null);
+                Assert.fail('newMyCalendarFeed should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Messaging.newMyCalendarFeed', PW_ContractSupport.lastNotImplemented, 'The Preferences part should answer newMyCalendarFeed');
+            }
+        }
+    }
+
+    @IsTest
+    static void turnOffMyCalendarFeedReachesItsPart() {
+        useStub();
+        System.runAs(runner()) {
+            try {
+                PW_MessagingServices.preferences().turnOffMyCalendarFeed(null);
+                Assert.fail('turnOffMyCalendarFeed should answer with the not-built-yet error from its part stub');
+            } catch (PW_Exception error) {
+                Assert.areEqual('Messaging.turnOffMyCalendarFeed', PW_ContractSupport.lastNotImplemented, 'The Preferences part should answer turnOffMyCalendarFeed');
             }
         }
     }

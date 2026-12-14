@@ -4,7 +4,7 @@
     <fullName>PW_Calendar_Feed_Digest__c</fullName>
     <caseSensitive>false</caseSensitive>
     <externalId>true</externalId>
-    <inlineHelpText>SHA-256 fingerprint of the private calendar feed link. The link itself is never stored.</inlineHelpText>
+    <inlineHelpText>SHA-256 fingerprint of the private calendar feed key (32 random bytes). The key itself is never stored.</inlineHelpText>
     <label>Calendar Feed Digest</label>
     <length>64</length>
     <type>Text</type>
