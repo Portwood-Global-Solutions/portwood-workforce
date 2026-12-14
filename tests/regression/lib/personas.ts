@@ -40,8 +40,25 @@ export const PERSONAS: readonly Persona[] = [
 export const PERSONA_DEPARTMENT = 'Portwood regression persona';
 /** The reserved domain for persona usernames and emails. */
 export const PERSONA_DOMAIN = 'persona.example.org';
-/** Profiles to try, in order: Standard User needs a Salesforce license; the platform one is the fallback. */
-export const PERSONA_PROFILES = ['Standard User', 'Standard Platform User'];
+/** Every persona is a Standard User, on a Salesforce license. */
+export const PERSONA_PROFILE = 'Standard User';
+/**
+ * The personas the runner makes before the scripts run. An Enterprise scratch org has 5 Salesforce
+ * licenses and the admin holds one, so the other personas are made when a script first asks for
+ * them, turning off a persona no script in this run needs (SEAT_ORDER) when no license is free.
+ */
+export const DEFAULT_PERSONAS = ['Adrian Admin', 'Casey Coordinator', 'Sam Safety', 'Una Unlisted'];
+/** Which persona gives up its license first when another needs one. */
+export const SEAT_ORDER = [
+    'Chris Chapter',
+    'Lee Lead',
+    'Erin Events',
+    'Una Unlisted',
+    'Sam Safety',
+    'Adrian Admin',
+    'Casey Coordinator'
+];
+const LICENSE_FULL = /LICENSE_LIMIT_EXCEEDED|license/i;
 
 const ALIAS = /^[A-Za-z0-9._-]+$/;
 const ID = /^[a-zA-Z0-9]{15}(?:[a-zA-Z0-9]{3})?$/;
@@ -51,7 +68,9 @@ const GROUP_READY_TRIES = 30;
 export function persona(name: string): Persona {
     const found = PERSONAS.find((item) => item.name === name);
     if (!found) {
-        throw new Error(`"${name}" is not a regression persona. Use one of: ${PERSONAS.map((p) => p.name).join(', ')}.`);
+        throw new Error(
+            `"${name}" is not a regression persona. Use one of: ${PERSONAS.map((p) => p.name).join(', ')}.`
+        );
     }
     return found;
 }
@@ -97,6 +116,8 @@ export interface EnsureResult {
     readonly reused: string[];
     readonly retired: string[];
     readonly regranted: string[];
+    /** Personas turned off to free a license for another. */
+    readonly parked: string[];
 }
 
 interface UserRow {
@@ -121,13 +142,20 @@ function sleep(ms: number): void {
 }
 
 class Org {
-    constructor(
-        readonly alias: string,
-        private readonly sf: SfRunner
-    ) {}
+    readonly alias: string;
+    private readonly sf: SfRunner;
+
+    constructor(alias: string, sf: SfRunner) {
+        this.alias = alias;
+        this.sf = sf;
+    }
+
+    attempt<T>(args: string[]): SfResult<T> {
+        return this.sf<T>([...args, '--target-org', this.alias]);
+    }
 
     run<T>(args: string[], what: string): T {
-        const answer = this.sf<T>([...args, '--target-org', this.alias]);
+        const answer = this.attempt<T>(args);
         if (answer.status !== 0 || answer.result === undefined) {
             throw new Error(`${what} in ${this.alias} failed: ${scrub(answer.message)}`);
         }
@@ -179,35 +207,21 @@ function readyGroups(org: Org, names: string[], wait: (ms: number) => void): Map
     throw new Error(`The permission set groups in ${org.alias} did not finish recalculating.`);
 }
 
-function createUser(org: Org, sf: SfRunner, item: Persona, username: string, alias: string): void {
+function createUserArgs(item: Persona, username: string, alias: string): string[] {
     const [firstName, ...rest] = item.name.split(' ');
-    let last = '';
-    for (const profileName of PERSONA_PROFILES) {
-        const answer = sf<{ fields?: { id?: string } }>([
-            'org',
-            'create',
-            'user',
-            '--target-org',
-            org.alias,
-            '--set-alias',
-            alias,
-            `username=${username}`,
-            `email=${item.key}@${PERSONA_DOMAIN}`,
-            `firstName=${firstName}`,
-            `lastName=${rest.join(' ')}`,
-            `profileName=${profileName}`,
-            `department=${PERSONA_DEPARTMENT}`
-        ]);
-        if (answer.status === 0) {
-            return;
-        }
-        last = scrub(answer.message);
-        // Only a missing license or profile moves on to the next profile.
-        if (!/licen[cs]e|profile/i.test(answer.message)) {
-            break;
-        }
-    }
-    throw new Error(`Could not make the persona user "${item.name}" in ${org.alias}: ${last}`);
+    return [
+        'org',
+        'create',
+        'user',
+        '--set-alias',
+        alias,
+        `username=${username}`,
+        `email=${item.key}@${PERSONA_DOMAIN}`,
+        `firstName=${firstName}`,
+        `lastName=${rest.join(' ')}`,
+        `profileName=${PERSONA_PROFILE}`,
+        `department=${PERSONA_DEPARTMENT}`
+    ];
 }
 
 /**
@@ -229,7 +243,34 @@ export function ensurePersonas(
     const org = new Org(orgAlias, sf);
     const orgId = org.run<{ id?: string }>(['org', 'display'], 'Reading the org').id ?? '';
     const wanted = new Map(chosen.map((item) => [item.name, personaUsername(item, orgId)]));
-    const result: EnsureResult = { users: [], created: [], reused: [], retired: [], regranted: [] };
+    const result: EnsureResult = { users: [], created: [], reused: [], retired: [], regranted: [], parked: [] };
+    const everyone = new Map(PERSONAS.map((item) => [personaUsername(item, orgId), item.name]));
+
+    /** Runs a step that takes a license; when none is free, turns off a persona not asked for, and tries again. */
+    const withSeat = (args: string[], what: string): void => {
+        let answer = org.attempt(args);
+        while (answer.status !== 0 && LICENSE_FULL.test(answer.message)) {
+            const active = org.query<UserRow>(
+                `SELECT Id, Username, IsActive FROM User WHERE IsActive = true AND Username IN (${[...everyone.keys()].map(quote).join(',')})`,
+                'Reading the active persona users'
+            );
+            const spare = SEAT_ORDER.filter((name) => !chosen.some((item) => item.name === name))
+                .map((name) => active.find((user) => everyone.get(user.Username) === name))
+                .find((user): user is UserRow => user !== undefined);
+            if (!spare) {
+                throw new Error(
+                    `${what} in ${orgAlias} failed: no Salesforce license is free, and every persona that has one is needed.`
+                );
+            }
+            const name = everyone.get(spare.Username) as string;
+            org.update('User', spare.Id, 'IsActive=false', `Turning off "${name}" to free a license`);
+            result.parked.push(name);
+            answer = org.attempt(args);
+        }
+        if (answer.status !== 0) {
+            throw new Error(`${what} in ${orgAlias} failed: ${scrub(answer.message)}`);
+        }
+    };
 
     const existing = () =>
         org.query<UserRow>(
@@ -245,7 +286,20 @@ export function ensurePersonas(
         const alias = personaAlias(orgAlias, item.name);
         if (known.get(alias) === user.Username) {
             if (!user.IsActive) {
-                org.update('User', user.Id, 'IsActive=true', `Turning on "${item.name}"`);
+                withSeat(
+                    [
+                        'data',
+                        'update',
+                        'record',
+                        '--sobject',
+                        'User',
+                        '--record-id',
+                        user.Id,
+                        '--values',
+                        'IsActive=true'
+                    ],
+                    `Turning on "${item.name}"`
+                );
             }
             result.reused.push(item.name);
             continue;
@@ -259,7 +313,10 @@ export function ensurePersonas(
         if (result.reused.includes(item.name)) {
             continue;
         }
-        createUser(org, sf, item, wanted.get(item.name) as string, personaAlias(orgAlias, item.name));
+        withSeat(
+            createUserArgs(item, wanted.get(item.name) as string, personaAlias(orgAlias, item.name)),
+            `Making the persona user "${item.name}"`
+        );
         result.created.push(item.name);
     }
 
@@ -318,14 +375,16 @@ export function describeResult(result: EnsureResult): string {
     if (result.retired.length > 0) {
         parts.push(`${result.retired.length} replaced (${result.retired.join(', ')})`);
     }
+    if (result.parked.length > 0) {
+        parts.push(`turned off to free a license: ${result.parked.join(', ')}`);
+    }
     if (result.regranted.length > 0) {
         parts.push(`access reset for ${result.regranted.join(', ')}`);
     }
     return `${parts.join(', ')}.`;
 }
 
-/** Whether this machine's CLI holds a sign-in alias for every persona of the org. */
-export function personasReady(orgAlias: string, sf: SfRunner = runSf): boolean {
-    const known = aliases(sf);
-    return PERSONAS.every((item) => (known.get(personaAlias(orgAlias, item.name)) ?? '') !== '');
+/** Whether this machine's CLI holds a sign-in alias for the persona in the org. */
+export function personaKnown(orgAlias: string, name: string, sf: SfRunner = runSf): boolean {
+    return (aliases(sf).get(personaAlias(orgAlias, name)) ?? '') !== '';
 }

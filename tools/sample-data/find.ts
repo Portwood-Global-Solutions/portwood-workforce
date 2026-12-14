@@ -113,7 +113,11 @@ export function findQuery(object: PlanObject, plan: Plan): FindQuery | undefined
     }
     for (const child of plan.objects) {
         const childFilter = child === object ? undefined : sampleParentFilter(child, plan);
-        if (childFilter === undefined || sampleKeyField(child) !== undefined || sampleDigestField(child) !== undefined) {
+        if (
+            childFilter === undefined ||
+            sampleKeyField(child) !== undefined ||
+            sampleDigestField(child) !== undefined
+        ) {
             continue;
         }
         const lookup = child.fields.find((field) => isReference(field) && field.referenceTo === object.apiName);

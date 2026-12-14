@@ -8,7 +8,8 @@
 //
 // Options
 //   --fresh                 create a scratch org from config/project-scratch-def.json for --duration-days
-//                           (default 1), build the Console, deploy force-app/core and force-app/portal, and
+//                           (default 1), build the Console and portal, deploy force-app/core and
+//                           force-app/portal, then force-app/scratch-only (never packaged; A34), and
 //                           delete the org at the end unless --keep
 //   --alias <alias>         alias for the --fresh org (default pw-regression-<time>)
 //   --dev-hub <alias>       Dev Hub for --fresh (default $PW_DEV_HUB, else the CLI's default Dev Hub)
@@ -30,16 +31,18 @@
 // tests/regression/README.md). No step prints a session or a login address.
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { loadCards } from '../../tools/generators/contracts/lib/tasks.ts';
 import { devHubArgs } from '../pool/lib.ts';
 import { PACKAGE_DIRS, REPO_ROOT, sf } from '../lib/common.ts';
-import { describeResult, ensurePersonas } from '../../tests/regression/lib/personas.ts';
+import { DEFAULT_PERSONAS, describeResult, ensurePersonas } from '../../tests/regression/lib/personas.ts';
 
 const CONSOLE = 'force-app/core/main/default/uiBundles/PW_Console';
 const PORTAL = 'force-app/portal/main/default/uiBundles/PW_Portal';
+/** Metadata for scratch orgs and CI only, never packaged (A34). Deployed after core and portal. */
+const SCRATCH_ONLY = 'force-app/scratch-only';
 /** The portal site whose guest user gets PW_Guest, and the nightly job run once after the seed. */
 const PORTAL_SITE = 'PW_Volunteer_Portal';
 const GUEST_SET = 'PW_Guest';
@@ -289,6 +292,50 @@ function deploy(alias: string): void {
         throw new Error(`The deploy failed: ${result.message}\n${lines.join('\n')}`);
     }
     process.stdout.write(`Deployed ${result.result?.numberComponentsDeployed ?? 0} components.\n`);
+    deployScratchOnly(alias);
+}
+
+/** Files under a folder, ignoring READMEs (which keep an empty package directory in git). */
+function hasMetadata(folder: string): boolean {
+    if (!existsSync(folder)) {
+        return false;
+    }
+    return readdirSync(folder, { recursive: true, withFileTypes: true }).some(
+        (entry) => entry.isFile() && !/^README/i.test(entry.name)
+    );
+}
+
+/**
+ * Deploys force-app/scratch-only after core and portal (A34): metadata the package leaves out, such as
+ * the Change Data Capture channel member for Outgoing Provider Request, which an org with every Change
+ * Data Capture entity in use would refuse at install. Scratch orgs and CI get it; installs never do.
+ */
+function deployScratchOnly(alias: string): void {
+    if (!hasMetadata(join(REPO_ROOT, SCRATCH_ONLY))) {
+        process.stdout.write(`${SCRATCH_ONLY} has no metadata yet; skipped.\n`);
+        return;
+    }
+    process.stdout.write(`Deploying ${SCRATCH_ONLY}...\n`);
+    const result = sf<DeployResult>([
+        'project',
+        'deploy',
+        'start',
+        '--source-dir',
+        SCRATCH_ONLY,
+        '--target-org',
+        alias,
+        '--wait',
+        '30'
+    ]);
+    if (result.status !== 0) {
+        const failures = [result.result?.details?.componentFailures ?? []].flat() as Array<{
+            fullName?: string;
+            problem?: string;
+        }>;
+        const lines = failures.slice(0, 20).map((failure) => `  ${failure.fullName}: ${failure.problem}`);
+        throw new Error(`The ${SCRATCH_ONLY} deploy failed: ${result.message}\n${lines.join('\n')}`);
+    }
+    process.stdout.write(`Deployed ${result.result?.numberComponentsDeployed ?? 0} scratch-only components.\n`);
 }
 
 interface Records<T> {
@@ -374,9 +421,12 @@ function assignAdmin(alias: string): void {
     );
 }
 
-/** Makes or reuses the staff persona users; prints counts only, never a username. */
+/**
+ * Makes or reuses the staff persona users the most scenarios name; the rest are made when a script
+ * first asks for one (the org has 5 Salesforce licenses). Prints counts only, never a username.
+ */
 function personas(alias: string): void {
-    process.stdout.write(`${describeResult(ensurePersonas(alias))}\n`);
+    process.stdout.write(`${describeResult(ensurePersonas(alias, { names: DEFAULT_PERSONAS }))}\n`);
 }
 
 /**
@@ -384,10 +434,7 @@ function personas(alias: string): void {
  * install steps do, so guest scripts reach the PW_Guest*Resource classes. Grants nothing else.
  */
 function guestAccess(alias: string): void {
-    const sites = query<{ GuestUserId?: string }>(
-        alias,
-        `SELECT GuestUserId FROM Site WHERE Name = '${PORTAL_SITE}'`
-    );
+    const sites = query<{ GuestUserId?: string }>(alias, `SELECT GuestUserId FROM Site WHERE Name = '${PORTAL_SITE}'`);
     const guestId = sites[0]?.GuestUserId;
     if (!guestId || !/^005\w{12,15}$/.test(guestId)) {
         process.stdout.write(`No ${PORTAL_SITE} site guest user; guest scripts will be refused.\n`);

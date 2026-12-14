@@ -58,8 +58,7 @@ export async function siteBase(api: OrgApi): Promise<string> {
     const rows = ((await response.json()) as { records: DomainSiteRow[] }).records;
     // The Experience site is served from the my.site.com domain; the Salesforce Sites one does not serve it.
     const row =
-        rows.find((item) => item.Domain?.Domain.includes('.my.site.com')) ??
-        rows.find((item) => !!item.Domain?.Domain);
+        rows.find((item) => item.Domain?.Domain.includes('.my.site.com')) ?? rows.find((item) => !!item.Domain?.Domain);
     if (!row?.Domain) {
         throw new Error(`The org has no address for the ${PORTAL_SITE} site. Deploy force-app/portal first.`);
     }
@@ -119,7 +118,7 @@ export async function issueSignInLink(contactId: string, alias: string = orgAlia
         "System.debug(LoggingLevel.ERROR, 'PWLINK ' + issued.linkValue);"
     ].join('\n');
     const folder = mkdtempSync(join(tmpdir(), 'pw-portal-'));
-    let output = '';
+    let output: string;
     try {
         const file = join(folder, 'issue.apex');
         writeFileSync(file, code);
@@ -133,7 +132,9 @@ export async function issueSignInLink(contactId: string, alias: string = orgAlia
     const link = /\|PWLINK ([A-Za-z0-9_-]{20,})/.exec(output)?.[1];
     if (!link) {
         const reason = /"(?:compileProblem|exceptionMessage)"\s*:\s*"([^"]+)"/.exec(output)?.[1];
-        throw new Error(`Could not issue a sign-in link for the volunteer${reason ? `: ${reason.slice(0, 200)}` : '.'}`);
+        throw new Error(
+            `Could not issue a sign-in link for the volunteer${reason ? `: ${reason.slice(0, 200)}` : '.'}`
+        );
     }
     return link;
 }

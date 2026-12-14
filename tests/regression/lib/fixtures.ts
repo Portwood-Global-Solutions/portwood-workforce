@@ -13,9 +13,9 @@
 //   `portalSession(guest, contactId)` from lib/portalSession.ts signs a volunteer in (PLT-012).
 // The runner (npm run regression) names the org in PW_ORG_ALIAS. No fixture prints or stores a session.
 
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type APIRequest, type Page } from '@playwright/test';
 import { loginToOrg, orgAlias, orgRequestContext, type OrgApi, type OrgSession } from '../../journeys/lib/org-auth.ts';
-import { ensurePersonas, persona, personaAlias, personasReady } from './personas.ts';
+import { ensurePersonas, persona, personaAlias, personaKnown } from './personas.ts';
 import { guestContext, type Guest } from './portalSession.ts';
 
 /** A staff persona the script acts as. Nothing here holds a username or a password. */
@@ -29,14 +29,23 @@ export interface PersonaSession {
     page(): Promise<{ page: Page; org: OrgSession }>;
 }
 
-let personasChecked = false;
-
-/** Makes the persona users if the runner did not (a script run straight through Playwright). */
-function personasFor(alias: string): void {
-    if (!personasChecked && !personasReady(alias)) {
-        ensurePersonas(alias);
+/**
+ * An API session for a persona. Makes the persona's user when this machine has none yet (the runner
+ * makes only DEFAULT_PERSONAS), and turns it back on when it was turned off to free a license.
+ */
+async function personaApi(request: APIRequest, name: string): Promise<OrgApi> {
+    const org = orgAlias();
+    const alias = personaAlias(org, name);
+    if (!personaKnown(org, name)) {
+        ensurePersonas(org, { names: [name] });
     }
-    personasChecked = true;
+    try {
+        return await orgRequestContext(request, alias);
+    } catch {
+        // A turned-off user cannot sign in; turn it on (freeing a license if needed) and try once more.
+        ensurePersonas(org, { names: [name] });
+        return orgRequestContext(request, alias);
+    }
 }
 
 export const test = base.extend<
@@ -51,8 +60,7 @@ export const test = base.extend<
         await provide(async (name: string) => {
             persona(name); // an unknown name fails here, before any request
             const alias = personaAlias(orgAlias(), name);
-            personasFor(orgAlias());
-            const api = await orgRequestContext(playwright.request, alias);
+            const api = await personaApi(playwright.request, name);
             opened.push(() => api.dispose());
             let userId: string | undefined;
             return {
