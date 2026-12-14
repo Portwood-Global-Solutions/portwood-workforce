@@ -166,27 +166,33 @@ public without sharing class PW_ProviderSlotsStipendsSystem {
         if (receipt == null) {
             return claim;
         }
+        // The file is titled at insert: a guest's new file belongs to the site's default owner, so the
+        // site guest can neither read it back nor rename it, even in system mode. The claim (a Portwood
+        // record this class saves) gives its number, and the file's link to the claim gives its document.
+        List<PW_Expense_Claim__c> numbered = [
+            SELECT Name
+            FROM PW_Expense_Claim__c
+            WHERE Id = :claim.Id
+            WITH SYSTEM_MODE
+            LIMIT 1
+        ];
         ContentVersion file = new ContentVersion(
-            Title = RECEIPT_TITLE.trim(),
+            Title = RECEIPT_TITLE + (numbered.isEmpty() ? '' : numbered[0].Name),
             PathOnClient = RECEIPT_TITLE.trim() + '.' + extension,
             VersionData = EncodingUtil.base64Decode(receipt.fileBase64),
             FirstPublishLocationId = claim.Id
         );
         Database.insert(file, AccessLevel.SYSTEM_MODE);
-        // One read gives both the claim number and the file's document; one save sets the file's
-        // title and the claim's Receipt File ID, so a claim with a receipt stays within its budget.
-        ContentVersion saved = [
-            SELECT ContentDocumentId, FirstPublishLocation.Name
-            FROM ContentVersion
-            WHERE Id = :file.Id
+        List<ContentDocumentLink> links = [
+            SELECT ContentDocumentId
+            FROM ContentDocumentLink
+            WHERE LinkedEntityId = :claim.Id
             WITH SYSTEM_MODE
+            LIMIT 1
         ];
-        claim.PW_Receipt_File_Id__c = saved.ContentDocumentId;
+        claim.PW_Receipt_File_Id__c = links.isEmpty() ? null : links[0].ContentDocumentId;
         Database.update(
-            new List<SObject>{
-                new PW_Expense_Claim__c(Id = claim.Id, PW_Receipt_File_Id__c = saved.ContentDocumentId),
-                new ContentVersion(Id = file.Id, Title = RECEIPT_TITLE + saved.FirstPublishLocation.Name)
-            },
+            new PW_Expense_Claim__c(Id = claim.Id, PW_Receipt_File_Id__c = claim.PW_Receipt_File_Id__c),
             AccessLevel.SYSTEM_MODE
         );
         return claim;

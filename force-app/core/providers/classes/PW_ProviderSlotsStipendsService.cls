@@ -131,8 +131,8 @@ public with sharing class PW_ProviderSlotsStipendsService implements PW_IProvide
             claim.receipt,
             extension
         );
-        // The claim is the signed-in volunteer's own, so their own name shows.
-        return claimView(saved, saved.PW_Contact__r?.Name);
+        // The contract leaves contactName blank in the claimant's own answer.
+        return claimView(saved, null);
     }
 
     /**
